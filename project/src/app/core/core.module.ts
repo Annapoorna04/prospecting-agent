@@ -4,11 +4,13 @@ import { MainLayoutComponent } from './layout/main-layout/main-layout.component'
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
 import { BrowserModule } from '@angular/platform-browser';
+import { ComingSoonComponent } from './components/coming-soon/coming-soon.component';
 
 
 @NgModule({
   declarations: [
-    MainLayoutComponent
+    MainLayoutComponent,
+    ComingSoonComponent
   ],
   imports: [
     BrowserModule,
@@ -16,6 +18,6 @@ import { BrowserModule } from '@angular/platform-browser';
     SharedModule,
     RouterModule
   ],
-  exports: [MainLayoutComponent]
+  exports: [MainLayoutComponent, ComingSoonComponent]
 })
 export class CoreModule { }
