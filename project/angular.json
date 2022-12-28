@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
-  "newProjectRoot": "projects",
+  "newProjectRoot": "hiperbrains-ui",
   "projects": {
     "hiperbrains-ui": {
       "projectType": "application",
@@ -10,28 +10,28 @@
           "style": "scss"
         }
       },
-      "root": "projects/hiperbrains-ui",
-      "sourceRoot": "projects/hiperbrains-ui/src",
+      "root": "hiperbrains-ui",
+      "sourceRoot": "src",
       "prefix": "hb",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/hiperbrains-ui",
-            "index": "projects/hiperbrains-ui/src/index.html",
-            "main": "projects/hiperbrains-ui/src/main.ts",
+            "index": "src/index.html",
+            "main": "src/main.ts",
             "polyfills": [
               "zone.js"
             ],
-            "tsConfig": "projects/hiperbrains-ui/tsconfig.app.json",
+            "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "projects/hiperbrains-ui/src/favicon.ico",
-              "projects/hiperbrains-ui/src/assets"
+              "src/favicon.ico",
+              "src/assets"
             ],
             "styles": [
               "@angular/material/prebuilt-themes/indigo-pink.css",
-              "projects/hiperbrains-ui/src/styles.scss"
+              "src/styles.scss"
             ],
             "scripts": []
           },
@@ -87,20 +87,23 @@
               "zone.js",
               "zone.js/testing"
             ],
-            "tsConfig": "projects/hiperbrains-ui/tsconfig.spec.json",
+            "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "projects/hiperbrains-ui/src/favicon.ico",
-              "projects/hiperbrains-ui/src/assets"
+              "src/favicon.ico",
+              "src/assets"
             ],
             "styles": [
               "@angular/material/prebuilt-themes/indigo-pink.css",
-              "projects/hiperbrains-ui/src/styles.scss"
+              "src/styles.scss"
             ],
             "scripts": []
           }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
