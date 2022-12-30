@@ -1,21 +1,121 @@
-.spacer {
-    flex: 1 0 auto;
+.login-btn {
+    background: none;
+    border: 1px solid var(--gray);
+    color: var(--gray);
 }
 
-.body-text {
-    color: cadetblue;
-    size: 18px;
+.signup-btn {
+    background: black;
+    border: 1px solid var(--gray);
+    color: white;
 }
 
-.bgcol {
-    background-color: grey;
-    border: 2px black solid;
-}
-
-.center-text {
+.home-icon-box {
+    width: 111px;
+    height: 111px;
+    background: linear-gradient(98.26deg, #dbedff 11.06%, #f7ffd8 93.57%);
+    border-radius: 50%;
     text-align: center;
+    padding: 20px;
+    position: absolute;
+    top: -51px;
 }
 
-.full-width {
-    width:100%;
+.home-grid p {
+    font-size: 18px;
+    line-height: 26px;
+    min-height: 116px;
 }
+
+.grids {
+    background: #FFFFFF;
+    box-shadow: 0px 0px 50px #C7E2FE;
+    padding: 78px 20px 20px 20px;
+    position: relative;
+}
+
+.home-box {
+    background: url(../../../assets/images/home-bg.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+    height: 600px;
+}
+
+.banner-h2 {
+    font-size: 52px;
+    line-height: 55px;
+}
+
+/* responsive style------------------------------------------------------------------------------ */
+@media screen and (max-width: 768px) {
+    .grids {
+        margin-bottom: 103px;
+    }
+
+    .contact-box {
+        margin-top: 55px;
+    }
+
+    .why-us {
+        text-align: center;
+    }
+
+    .home-box {
+        background-position: bottom;
+    }
+
+    .home-grid {
+        margin-bottom: 0px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .banner-h2 {
+        font-size: 37px;
+        line-height: 39px;
+    }
+
+    .home-box p {
+        font-size: 16px;
+        line-height: 21px;
+    }
+
+    .text-right {
+        text-align: center;
+    }
+
+    .logo {
+        text-align: center;
+        margin: 30px 0px 30px 0px !important;
+    }
+}
+
+
+
+
+
+
+
+
+
+// .spacer {
+//     flex: 1 0 auto;
+// }
+
+// .body-text {
+//     color: cadetblue;
+//     size: 18px;
+// }
+
+// .bgcol {
+//     background-color: grey;
+//     border: 2px black solid;
+// }
+
+// .center-text {
+//     text-align: center;
+// }
+
+// .full-width {
+//     width:100%;
+// }
