@@ -5,12 +5,14 @@ import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
 import { BrowserModule } from '@angular/platform-browser';
 import { ComingSoonComponent } from './components/coming-soon/coming-soon.component';
+import { VerifyEmailComponent } from './components/verify-email/verify-email.component';
 
 
 @NgModule({
   declarations: [
     MainLayoutComponent,
-    ComingSoonComponent
+    ComingSoonComponent,
+    VerifyEmailComponent
   ],
   imports: [
     BrowserModule,
@@ -18,6 +20,10 @@ import { ComingSoonComponent } from './components/coming-soon/coming-soon.compon
     SharedModule,
     RouterModule
   ],
-  exports: [MainLayoutComponent, ComingSoonComponent]
+  exports: [
+    MainLayoutComponent,
+    ComingSoonComponent,
+    VerifyEmailComponent
+  ]
 })
 export class CoreModule { }

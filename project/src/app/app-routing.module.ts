@@ -1,11 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { VerifyEmailComponent } from './core/components/verify-email/verify-email.component';
 import { ComingSoonComponent } from './core/components/coming-soon/coming-soon.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
   { path: 'coming-soon', component: ComingSoonComponent},
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
+  { path: 'verify-email', component: VerifyEmailComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: '**', redirectTo: 'home' }
 ];
