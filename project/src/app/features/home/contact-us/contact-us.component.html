@@ -1,40 +1,48 @@
-<div class="text-center">
-    <div class="contact-box">
-        <h3 class="sub-title">Contact Us</h3>
-        <form [formGroup]="contactForm" class="contact-form">
-            <div class="row">
-                <div class="col-md-6 mt-3">
-                    <mat-form-field appearance="fill" class="full-width">
-                        <mat-label>First Name</mat-label>
-                        <input matInput placeholder="" formControlName="firstName" required>
-                        <mat-error *ngIf="contactForm.get('firstName')?.invalid">Please enter First Name</mat-error>
-                    </mat-form-field>
+
+<div class="contact-box">
+    <h3 class="sub-title">Contact Us</h3>
+    <form [formGroup]="contactForm" novalidate class="contact-form">
+        <div class="row">
+            <div class="col-md-6 mt-3">
+                <div class="field">
+                    <label for="firstName" class="block">First Name</label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched}" pInputText placeholder="" formControlName="firstName" required />
+                    <span class="p-error block" *ngIf="contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched">
+                        <small *ngIf="contactForm.get('firstName')?.errors?.['required']">Please enter First Name</small>
+                    </span>
                 </div>
-                <div class="col-md-6 mt-3">
-                    <mat-form-field appearance="fill" class="full-width">
-                        <mat-label>Last Name</mat-label>
-                        <input matInput placeholder="" formControlName="lastName" required>
-                        <mat-error *ngIf="contactForm.get('lastName')?.invalid">Please enter Last name</mat-error>
-                    </mat-form-field>
+            </div>
+            <div class="col-md-6 mt-3">
+                <div class="field">
+                    <label for="lastName" class="block">Last Name</label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}" pInputText placeholder="" formControlName="lastName" required />
+                    <span class="p-error block" *ngIf="contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched">
+                        <small *ngIf="contactForm.get('lastName')?.errors?.['required']">Please enter Last name</small>
+                    </span>
                 </div>
-            <div class="col-md-12 mt-3">
-                <mat-form-field appearance="fill" class="full-width">
-                    <mat-label>Enter your email</mat-label>
-                    <input matInput placeholder="someone@domain.com" formControlName="email" required>
-                    <mat-error *ngIf="contactForm.get('email')?.invalid">Invalid Email</mat-error>
-                </mat-form-field>
             </div>
             <div class="col-md-12 mt-3">
-                <mat-form-field class="full-width">
-                    <mat-label>Message</mat-label>
-                    <textarea formControlName="message" matInput placeholder="Message here.." required></textarea>
-                    <mat-error *ngIf="contactForm.get('message')?.invalid">Please enter the message</mat-error>
-                </mat-form-field>
+                <div class="field">
+                    <label for="email" class="block">Enter your email</label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('email')?.invalid && contactForm.get('email')?.touched}" pInputText placeholder="" formControlName="email" required />
+                    <span class="p-error block" *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+                        <small *ngIf="contactForm.get('email')?.errors?.['required']">Please enter Email</small>
+                        <small *ngIf="contactForm.get('email')?.errors?.['email']">Invalid Email</small>
+                    </span>
+                </div>
             </div>
             <div class="col-md-12 mt-3">
-                <button class="btns main-btn" color="primary" mat-raised-button>Send</button>
+                <div class="field">
+                    <label for="message" class="block">Message</label>
+                    <textarea rows="5" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('message')?.invalid && contactForm.get('message')?.touched}" placeholder="" formControlName="message" required></textarea>
+                    <span class="p-error block" *ngIf="contactForm.get('message')?.invalid && contactForm.get('message')?.touched">
+                        <small *ngIf="contactForm.get('message')?.errors?.['required']">Please enter the message</small>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3">
+                <button pButton type="button" class="p-button-raised p-button-lg">Send</button>
             </div>
         </div>
     </form>
-    </div>
 </div>
