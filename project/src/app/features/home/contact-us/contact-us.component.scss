@@ -40,3 +40,17 @@ mat-form-field {
     padding: 33px;
     border-top: 4px solid var(--blue);
 }
+
+.field {
+    label {
+        display: block;
+    }
+
+    .p-inputtext, textarea {
+        width: 100%;
+    }
+
+    .p-error {
+        display: block;
+    }
+}
