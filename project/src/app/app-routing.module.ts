@@ -3,6 +3,9 @@ import { RouterModule, Routes } from '@angular/router';
 import { VerifyEmailComponent } from './core/components/verify-email/verify-email.component';
 import { ComingSoonComponent } from './core/components/coming-soon/coming-soon.component';
 import { ForgotPasswordComponent } from './core/components/forgot-password/forgot-password.component';
+import { VerifiedComponent } from './core/components/verified/verified.component';
+import { PendingComponent } from './core/components/pending/pending.component';
+import { ExpiredComponent } from './core/components/expired/expired.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
@@ -10,6 +13,9 @@ const routes: Routes = [
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
   { path: 'verify-email', component: VerifyEmailComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'verified', component: VerifiedComponent },
+  { path: 'pending', component: PendingComponent },
+  { path: 'expired', component: ExpiredComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: '**', redirectTo: 'home' }
 ];

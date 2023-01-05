@@ -7,6 +7,11 @@ import { BrowserModule } from '@angular/platform-browser';
 import { ComingSoonComponent } from './components/coming-soon/coming-soon.component';
 import { VerifyEmailComponent } from './components/verify-email/verify-email.component';
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
+import { VerifiedComponent } from './components/verified/verified.component';
+import { PendingComponent } from './components/pending/pending.component';
+import { ExpiredComponent } from './components/expired/expired.component';
+import { EmailHeaderComponent } from './layout/email-header/email-header.component';
+import { EmailFooterComponent } from './layout/email-footer/email-footer.component';
 
 
 @NgModule({
@@ -14,7 +19,12 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
     MainLayoutComponent,
     ComingSoonComponent,
     VerifyEmailComponent,
-    ForgotPasswordComponent
+    ForgotPasswordComponent,
+    VerifiedComponent,
+    PendingComponent,
+    ExpiredComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent
   ],
   imports: [
     BrowserModule,
@@ -25,7 +35,13 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
   exports: [
     MainLayoutComponent,
     ComingSoonComponent,
-    VerifyEmailComponent
+    VerifyEmailComponent,
+    ForgotPasswordComponent,
+    VerifiedComponent,
+    PendingComponent,
+    ExpiredComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent
   ]
 })
 export class CoreModule { }
