@@ -2,25 +2,32 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-// import { MaterialModule } from './material.module';
 import { ReactiveFormsModule } from '@angular/forms';
-import { PrimengModule } from './primeng.module';
+import { PrimeNgModule } from './primeng.module';
+import { MainLayoutComponent } from './components/layout/main-layout/main-layout.component';
+import { EmailHeaderComponent } from './components/layout/email-header/email-header.component';
+import { EmailFooterComponent } from './components/layout/email-footer/email-footer.component';
 
 @NgModule({
-  declarations: [],
+  declarations: [
+    MainLayoutComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent
+  ],
   imports: [
     CommonModule,
     RouterModule,
-    // MaterialModule,
-    PrimengModule,
+    PrimeNgModule,
     FormsModule,
     ReactiveFormsModule
   ],
   exports: [
+    MainLayoutComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent,
     CommonModule,
     RouterModule,
-    // MaterialModule,
-    PrimengModule,
+    PrimeNgModule,
     FormsModule,
     ReactiveFormsModule
   ]

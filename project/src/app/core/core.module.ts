@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { MainLayoutComponent } from '../shared/components/layout/main-layout/main-layout.component';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
 import { BrowserModule } from '@angular/platform-browser';
@@ -10,21 +10,18 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
 import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
-import { EmailHeaderComponent } from './layout/email-header/email-header.component';
-import { EmailFooterComponent } from './layout/email-footer/email-footer.component';
+import { EmailHeaderComponent } from '../shared/components/layout/email-header/email-header.component';
+import { EmailFooterComponent } from '../shared/components/layout/email-footer/email-footer.component';
 
 
 @NgModule({
   declarations: [
-    MainLayoutComponent,
     ComingSoonComponent,
     VerifyEmailComponent,
     ForgotPasswordComponent,
     VerifiedComponent,
     PendingComponent,
-    ExpiredComponent,
-    EmailHeaderComponent,
-    EmailFooterComponent
+    ExpiredComponent
   ],
   imports: [
     BrowserModule,
@@ -33,15 +30,12 @@ import { EmailFooterComponent } from './layout/email-footer/email-footer.compone
     RouterModule
   ],
   exports: [
-    MainLayoutComponent,
     ComingSoonComponent,
     VerifyEmailComponent,
     ForgotPasswordComponent,
     VerifiedComponent,
     PendingComponent,
-    ExpiredComponent,
-    EmailHeaderComponent,
-    EmailFooterComponent
+    ExpiredComponent
   ]
 })
 export class CoreModule { }

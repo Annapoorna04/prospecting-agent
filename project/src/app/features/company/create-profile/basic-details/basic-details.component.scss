@@ -1,0 +1,193 @@
+body{
+    background-color: var(--light-bg) !important;
+}
+.comp-logo img{
+    width: 100%;
+}
+.upload {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  
+  .upload input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 10;
+  }
+  
+  .upload-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 10px 8px !important;
+    background-color: var(--gray) !important;
+    border-radius: 0 !important;
+    color: white !important;
+    width: 100%;
+  }
+  input,select{
+    border: 1px solid #c1c3c4;
+    width: 100%;
+    padding: 8px;
+  }
+  input[readonly]{
+    background: #ECECEC;
+    border: 1px solid #CACDD1;
+    cursor: default;
+  }
+  input[readonly]:focus{
+   outline: none;
+  }
+  input:focus{
+    border: 1px solid var(--blue);
+    outline: none;
+  }
+  .wrapper {
+    grid-gap: 10px;
+    width: 100%;
+    display: grid;
+    min-height: 210px;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .wrapper .grid{
+    position: relative;
+    min-height: 215px;
+  }
+.grid-head{
+    background-color: var(--blue);
+    color: white;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 0;
+    padding: 13px;
+    font-weight: 600;
+    font-family: 'Inter';
+    font-size: 17px;
+    height: 50px;
+}
+.grid-foot{
+    color:  black;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    bottom: 0;
+    padding: 13px;
+    font-weight: 700;
+    font-family: 'Inter';
+    font-size: 23px;
+    height: 55px;
+    border-top: 1px solid #e5dbdb;
+}
+.premium{
+    background: #ca9905;
+}
+.precolor{
+    color: #ca9905;
+}
+.w2 .foot button{
+    background: #defbdf;
+    border-radius: 28px;
+    text-align: left;
+    color: #000000;
+    font-size: 16px;
+    padding: 4px 14px 7px 14px;
+    font-weight: 600;
+    border: 1px solid #b6e9b6;
+    cursor: default;
+    font-family: 'Inter';
+}
+.w2 .foot button span{
+    color: var(--blue);
+    font-weight:700;
+}
+.w2 .grid{
+    border-right: 1px dashed #627E9A;
+}
+.w2 .foot{
+    position: absolute;
+    left: 0;
+    bottom: 14px;
+}
+.w2{
+    min-height: 276px;
+    grid-gap: 24px;
+}
+.wrapper h5{
+    font-size: 18px;
+    margin-bottom: 2px;
+}
+.wrapper p{
+    font-size: 18px;
+}
+.border-0{
+    border: none;
+}
+.active-grid{
+    position: absolute;
+    top: -15px;
+    right: 9px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: white;
+    padding: 6px;
+}
+
+
+.cc-selector input{
+    margin:0;padding:0;
+    -webkit-appearance:none;
+       -moz-appearance:none;
+            appearance:none;
+            float: left;
+            border: none;
+}
+
+.cc-selector-2 input{
+    position:absolute;
+    z-index:999;
+}
+
+.visa{background-image:url(../../../../../assets/images/visa.png);background-position: center;}
+.mastercard{background-image:url(../../../../../assets/images/Maestro.png);background-position: center;}
+.paypal{
+    background-image:url(../../../../../assets/images/paypal.png);background-position: center;
+}
+
+.cc-selector-2 input:active +.drinkcard-cc, .cc-selector input:active +.drinkcard-cc{opacity: .9;}
+.cc-selector-2 input:checked +.drinkcard-cc, .cc-selector input:checked +.drinkcard-cc{
+    -webkit-filter: none;
+       -moz-filter: none;
+            filter: none;
+}
+.drinkcard-cc{
+    cursor: pointer;
+    background-size: contain;
+    background-repeat: no-repeat;
+    display: inline-block;
+    width: 133px;
+    height: 58px;
+    text-align: center;
+    margin-right: 5px;
+    -webkit-transition: all 100ms ease-in;
+    -moz-transition: all 100ms ease-in;
+    transition: all 100ms ease-in;
+    -webkit-filter: brightness(1.8) grayscale(1) opacity(.7);
+    -moz-filter: brightness(1.8) grayscale(1) opacity(.7);
+    filter: brightness(1.8) grayscale(1) opacity(.7);
+    border: 1px solid #4caf50;
+}
+.drinkcard-cc:hover{
+    -webkit-filter: brightness(1.2) grayscale(.5) opacity(.9);
+       -moz-filter: brightness(1.2) grayscale(.5) opacity(.9);
+            filter: brightness(1.2) grayscale(.5) opacity(.9);
+}

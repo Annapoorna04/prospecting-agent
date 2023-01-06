@@ -11,6 +11,7 @@ const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
   { path: 'coming-soon', component: ComingSoonComponent},
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
+  { path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule) },
   { path: 'verify-email', component: VerifyEmailComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'verified', component: VerifiedComponent },
