@@ -3,13 +3,6 @@
     border: 1px solid var(--gray);
     color: var(--gray);
 }
-
-.signup-btn {
-    background: black;
-    border: 1px solid var(--gray);
-    color: white;
-}
-
 .home-icon-box {
     width: 111px;
     height: 111px;
@@ -24,20 +17,19 @@
 .home-grid p {
     font-size: 18px;
     line-height: 26px;
-    min-height: 116px;
+    min-height: 82px;
 }
 
 .grids {
     background: #FFFFFF;
     box-shadow: 0px 0px 50px #C7E2FE;
-    padding: 78px 20px 20px 20px;
+    padding: 78px 20px 30px 20px;
     position: relative;
 }
 
 .home-box {
-    background: url(../../../assets/images/home-bg.jpg);
-    background-repeat: no-repeat;
-    background-size: cover;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
     height: 600px;
 }
 
@@ -45,7 +37,9 @@
     font-size: 52px;
     line-height: 55px;
 }
-
+.home-slider-content{
+    margin-top: 12%;
+}
 /* responsive style------------------------------------------------------------------------------ */
 @media screen and (max-width: 768px) {
     .grids {
@@ -71,8 +65,8 @@
 
 @media screen and (max-width: 480px) {
     .banner-h2 {
-        font-size: 37px;
-        line-height: 39px;
+        font-size: 37px !important;
+        line-height: 39px !important;
     }
 
     .home-box p {
@@ -85,10 +79,14 @@
     }
 
     .logo{
-        width: 285px;
-        margin-bottom: 0px !important;
+        margin: 15px 0px 16px 0px !important;
     }
     .mtc {
         text-align: center;
+    }
+    .home-slider-content{
+        text-align: center;
+        width: 99%;
+        margin: 12% auto 0px auto;
     }
 }
