@@ -7,6 +7,7 @@ import { VerifiedComponent } from './core/components/verified/verified.component
 import { PendingComponent } from './core/components/pending/pending.component';
 import { ExpiredComponent } from './core/components/expired/expired.component';
 import { AuthenticateComponent } from './shared/components/authenticate/authenticate.component';
+import { ContactUsComponent } from './features/home/contact-us/contact-us.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
@@ -20,6 +21,7 @@ const routes: Routes = [
   { path: 'verified', component: VerifiedComponent },
   { path: 'pending', component: PendingComponent },
   { path: 'expired', component: ExpiredComponent },
+  { path: 'contact-us', component: ContactUsComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: '**', redirectTo: 'home' }
 ];

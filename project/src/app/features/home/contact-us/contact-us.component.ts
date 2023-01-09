@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import {FormControl, Validators, FormGroup, FormBuilder} from '@angular/forms';
+import { Component, OnInit, Input } from '@angular/core';
+import { Validators, FormGroup, FormBuilder } from '@angular/forms';
+import { MessageService } from 'primeng/api';
+
 
 @Component({
   selector: 'hb-contact-us',
@@ -7,10 +9,13 @@ import {FormControl, Validators, FormGroup, FormBuilder} from '@angular/forms';
   styleUrls: ['./contact-us.component.scss']
 })
 export class ContactUsComponent implements OnInit {
-  contactForm: FormGroup = new FormGroup({});
-  
-  constructor(private formBuilder: FormBuilder) {}
 
+  constructor(private formBuilder: FormBuilder,
+    private toastService: MessageService) { }
+
+  contactForm: FormGroup = new FormGroup({});
+  @Input() isChild = false;
+  
   ngOnInit(): void {
     this.contactForm = this.formBuilder.group({
       firstName: ['', [Validators.required]],
@@ -18,7 +23,17 @@ export class ContactUsComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       message: ['', [Validators.required]]
     });
-    
-    
+  }
+
+  onSubmit(event: any) {
+    if (this.contactForm.valid) {
+      const firstName = this.contactForm.get('firstName')?.value;
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Contact form submitted',
+        detail: `Thanks for contacting us ${firstName}. Our team will respond to you shortly.`
+      });
+      this.contactForm.reset();
+    }
   }
 }

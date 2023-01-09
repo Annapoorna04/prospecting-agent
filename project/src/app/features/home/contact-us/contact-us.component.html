@@ -1,7 +1,7 @@
-
+<hb-email-header *ngIf="!isChild"></hb-email-header>
 <div class="contact-box">
     <h3 class="sub-title text-center">Contact Us</h3>
-    <form [formGroup]="contactForm" novalidate class="contact-form">
+    <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit($event)">
         <div class="row">
             <div class="col-md-6">
                 <div class="field">
@@ -41,8 +41,10 @@
                 </div>
             </div>
             <div class="col-md-12 text-center">
-                <button pButton type="button" label="Send" class="p-button-primary" icon="pi pi-send" iconPos="right"></button>
+                <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send" iconPos="right"></button>
             </div>
         </div>
     </form>
 </div>
+<p-toast></p-toast>
+<hb-email-footer *ngIf="!isChild"></hb-email-footer>

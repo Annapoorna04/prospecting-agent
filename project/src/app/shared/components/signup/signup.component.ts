@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
 
 @Component({
@@ -21,8 +22,13 @@ export class SignupComponent {
     terms: new FormControl(false)
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
+  constructor(private router: Router) {}
+
   signUp() {
     console.log('Signup', this.signupForm.value);
+    if (this.signupForm.valid) {
+      this.router.navigate(['verify-email']);
+    }
   }
 
   showResponse(event: any) {}
