@@ -8,6 +8,7 @@ import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { CaptchaModule } from 'primeng/captcha';
+import {CarouselModule} from 'primeng/carousel';
 
 @NgModule({
   declarations: [],
@@ -19,7 +20,8 @@ import { CaptchaModule } from 'primeng/captcha';
     ToastModule,
     CheckboxModule,
     TabViewModule,
-    CaptchaModule
+    CaptchaModule,
+    CarouselModule
   ],
   exports: [
     InputTextModule,
@@ -28,7 +30,8 @@ import { CaptchaModule } from 'primeng/captcha';
     ToastModule,
     CheckboxModule,
     TabViewModule,
-    CaptchaModule
+    CaptchaModule,
+    CarouselModule
   ],
   providers: [MessageService]
 })
