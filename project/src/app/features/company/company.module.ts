@@ -4,14 +4,15 @@ import { CompanyRoutingModule } from './company-routing.module';
 import { CompanyComponent } from './company.component';
 import { CompanyBasicDetailsComponent } from './create-profile/basic-details/basic-details.component';
 import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.component';
-
+import { CompanyProfileComponent } from './create-profile/create-profile.component';
 
 
 @NgModule({
   declarations: [
     CompanyComponent,
     CompanyBasicDetailsComponent,
-    ChoosePlanComponent
+    ChoosePlanComponent,
+    CompanyProfileComponent
   ],
   imports: [
     SharedModule,

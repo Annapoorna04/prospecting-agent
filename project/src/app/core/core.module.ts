@@ -10,8 +10,6 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
 import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
-import { EmailHeaderComponent } from '../shared/components/layout/email-header/email-header.component';
-import { EmailFooterComponent } from '../shared/components/layout/email-footer/email-footer.component';
 
 
 @NgModule({
