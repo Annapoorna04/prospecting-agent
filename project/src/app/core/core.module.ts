@@ -35,7 +35,8 @@ import { EmailFooterComponent } from '../shared/components/layout/email-footer/e
     ForgotPasswordComponent,
     VerifiedComponent,
     PendingComponent,
-    ExpiredComponent
+    ExpiredComponent,
+    SharedModule
   ]
 })
 export class CoreModule { }

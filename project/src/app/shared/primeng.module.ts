@@ -3,8 +3,11 @@ import { CommonModule } from '@angular/common';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { StepsModule } from 'primeng/steps';
-import {ToastModule} from 'primeng/toast';
+import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TabViewModule } from 'primeng/tabview';
+import { CaptchaModule } from 'primeng/captcha';
 
 @NgModule({
   declarations: [],
@@ -13,13 +16,19 @@ import { MessageService } from 'primeng/api';
     InputTextModule,
     ButtonModule,
     StepsModule,
-    ToastModule
+    ToastModule,
+    CheckboxModule,
+    TabViewModule,
+    CaptchaModule
   ],
   exports: [
     InputTextModule,
     ButtonModule,
     StepsModule,
-    ToastModule
+    ToastModule,
+    CheckboxModule,
+    TabViewModule,
+    CaptchaModule
   ],
   providers: [MessageService]
 })

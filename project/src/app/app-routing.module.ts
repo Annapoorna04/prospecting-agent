@@ -6,12 +6,15 @@ import { ForgotPasswordComponent } from './core/components/forgot-password/forgo
 import { VerifiedComponent } from './core/components/verified/verified.component';
 import { PendingComponent } from './core/components/pending/pending.component';
 import { ExpiredComponent } from './core/components/expired/expired.component';
+import { AuthenticateComponent } from './shared/components/authenticate/authenticate.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
   { path: 'coming-soon', component: ComingSoonComponent},
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
   { path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule) },
+  { path: ':type/signup', component: AuthenticateComponent },
+  { path: ':type/login', component: AuthenticateComponent },
   { path: 'verify-email', component: VerifyEmailComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'verified', component: VerifiedComponent },

@@ -7,12 +7,20 @@ import { PrimeNgModule } from './primeng.module';
 import { MainLayoutComponent } from './components/layout/main-layout/main-layout.component';
 import { EmailHeaderComponent } from './components/layout/email-header/email-header.component';
 import { EmailFooterComponent } from './components/layout/email-footer/email-footer.component';
+import { TextComponent } from './components/primitives/input/input.component';
+import { LoginComponent } from './components/login/login.component';
+import { SignupComponent } from './components/signup/signup.component';
+import { AuthenticateComponent } from './components/authenticate/authenticate.component';
 
 @NgModule({
   declarations: [
     MainLayoutComponent,
     EmailHeaderComponent,
-    EmailFooterComponent
+    EmailFooterComponent,
+    TextComponent,
+    LoginComponent,
+    SignupComponent,
+    AuthenticateComponent
   ],
   imports: [
     CommonModule,
@@ -29,7 +37,11 @@ import { EmailFooterComponent } from './components/layout/email-footer/email-foo
     RouterModule,
     PrimeNgModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    TextComponent,
+    LoginComponent,
+    SignupComponent,
+    AuthenticateComponent
   ]
 })
 export class SharedModule { }

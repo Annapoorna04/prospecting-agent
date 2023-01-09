@@ -6,11 +6,12 @@ import { CompanyBasicDetailsComponent } from './create-profile/basic-details/bas
 import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.component';
 
 
+
 @NgModule({
   declarations: [
     CompanyComponent,
     CompanyBasicDetailsComponent,
-    ChoosePlanComponent,
+    ChoosePlanComponent
   ],
   imports: [
     SharedModule,

@@ -1,0 +1,32 @@
+<hb-email-header></hb-email-header>
+
+<section class="login-signup-box">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-6 col-md-12">
+        <h3 class="main-title">For Company</h3>
+        <p>
+          The leading technical evaluation and remote interviewing solution for
+          all of your hiring needs. Build high-performing teams from start to
+          finish from any location.
+        </p>
+        <img
+          src="../../../assets/images/compnay-log-bg.png"
+          style="width: 100%"
+        />
+      </div>
+      <div class="col-lg-6 col-md-12">
+        <p-tabView [(activeIndex)]="tabIndex">
+          <p-tabPanel header="Login">
+            <hb-login></hb-login>
+          </p-tabPanel>
+          <p-tabPanel header="Sign Up">
+            <hb-signup></hb-signup>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hb-email-footer></hb-email-footer>

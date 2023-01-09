@@ -150,6 +150,37 @@ background-color: #3e8e41;
     border: 0;
   }
 
+.hb-btn {
+    padding: 0.8rem 2rem;
+    font-size: 1.3rem;
+}
+
+.field {
+    margin-bottom: 20px;
+    label {
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--gray);
+        .label-required {
+            font-weight: 500;
+            color: red;
+        }
+    }
+    .p-inputtext {
+        border-radius: 0;
+    }
+}
+
+.field-checkbox, .forgot-password-link {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--gray);
+}
+
+.forgot-password-link:hover {
+    color: var(--blue);
+}
+
 @media screen and (max-width: 480px) {
     .logo{
         margin: 15px 0px 16px 0px !important;
@@ -159,6 +190,15 @@ background-color: #3e8e41;
     }
 
     .text-right {
+        text-align: center;
+    }
+}
+
+@media screen and (max-width: 768px){
+    .tab-box, .p-tabview-panels {
+     margin-top: 30px;
+    }
+    .login-signup-box{
         text-align: center;
     }
 }

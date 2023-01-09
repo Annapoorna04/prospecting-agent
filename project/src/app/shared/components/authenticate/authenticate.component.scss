@@ -1,0 +1,38 @@
+.tab-box, .p-tabview-panels {
+    background: white;
+    box-shadow: 0px 0px 50px #c7e2fe;
+    padding: 33px!important;
+    border: 1px solid rgba(0, 0, 0, 0.15)!important;
+    border-radius: 0 25px 25px 25px!important;
+}
+.tab-box h4, .p-tabview-panels h4 {
+    font-weight: 600;
+}
+.tab-box p, .p-tabview-panels p {
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.p-tabview .p-tabview-nav {
+    background: transparent;
+    border: none;
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    background: transparent;
+    color: var(--gray);
+    padding: 1rem 1.85rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    top: 0;
+    height: 4px;
+    background-color: var(--blue);
+}
+
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    // color: #3F51B5;
+    color: var(--blue);
+}
