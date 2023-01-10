@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { RegisterValidators } from '../../validators/register-validators';
 
 @Component({
   selector: 'hb-test',
@@ -7,9 +8,13 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
   styleUrls: ['./test.component.scss']
 })
 export class TestComponent {
+  showPassword: boolean = true;
   testForm = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email])
-  });
+    name: new FormControl('', [ Validators.required ]),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]),
+    confirmPassword: new FormControl('', [Validators.required])
+  }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   onEmailChange(event: any) {
     console.log('Test');
@@ -18,5 +23,9 @@ export class TestComponent {
 
   onEmailBlur(event: any) {
     console.log('Email blur:', event);
+  }
+
+  togglePassword() {
+    this.showPassword = !this.showPassword;
   }
 }

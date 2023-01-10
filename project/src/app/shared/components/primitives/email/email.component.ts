@@ -3,8 +3,7 @@ import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'hb-email',
-  templateUrl: './email.component.html',
-  styleUrls: ['./email.component.scss']
+  templateUrl: './email.component.html'
 })
 export class EmailComponent {
   @Input() control: FormControl = new FormControl();

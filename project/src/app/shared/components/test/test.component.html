@@ -1,25 +1,142 @@
 <div class="container">
-    <div class="row">
-        <div class="col-md-12">
-            <form [formGroup]="testForm">
-            <hb-email
-                label="Email Test"
-                placeholder="enter test email"
-                [control]="testForm.controls.email"
-                [inputGroup]="true"
-                (onChange)="onEmailChange($event)"
-                (onBlur)="onEmailBlur($event)"
-                [required]="true"
+  <div class="row">
+    <div class="col-md-12">
+      <form [formGroup]="testForm">
+        <hb-email
+          label="Email Test"
+          placeholder="enter test email"
+          [control]="testForm.controls.email"
+          [inputGroup]="true"
+          (onChange)="onEmailChange($event)"
+          (onBlur)="onEmailBlur($event)"
+          [required]="true"
+        >
+          <span class="p-inputgroup-addon" leftIcon
+            ><i class="pi pi-envelope"></i
+          ></span>
+          <span class="p-inputgroup-addon" leftIcon
+            ><i class="pi pi-envelope"></i
+          ></span>
+          <span class="p-inputgroup-addon" rightIcon
+            ><i class="pi pi-envelope"></i
+          ></span>
+          <ng-container errorMessages>
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('email')?.errors?.['required']"
+              >Please enter your email ID.</small
             >
-                <span class="p-inputgroup-addon" leftIcon><i class='pi pi-envelope'></i></span>
-                <span class="p-inputgroup-addon" leftIcon><i class='pi pi-envelope'></i></span>
-                <span class="p-inputgroup-addon" rightIcon><i class='pi pi-envelope'></i></span>
-                <ng-container errorMessages>
-                    <small class="block text-danger" *ngIf="testForm.get('email')?.errors?.['required']">Please enter your email ID.</small>
-                    <small class="block text-danger" *ngIf="testForm.get('email')?.errors?.['email']">Please enter valid email ID.</small>
-                </ng-container>
-            </hb-email>
-            </form>
-        </div>
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('email')?.errors?.['email']"
+              >Please enter valid email ID.</small
+            >
+          </ng-container>
+        </hb-email>
+
+        <hb-textinput
+          label="Password Test"
+          placeholder="enter test password"
+          [control]="testForm.controls.password"
+          [inputGroup]="true"
+          (onChange)="onEmailChange($event)"
+          (onBlur)="onEmailBlur($event)"
+          [required]="true"
+          [isPassword]="showPassword"
+        >
+          <span class="p-inputgroup-addon" leftIcon
+            ><i class="pi pi-lock"></i
+          ></span>
+          <span
+            class="p-inputgroup-addon"
+            style="cursor: pointer"
+            rightIcon
+            (click)="togglePassword()"
+            ><i
+              class="pi"
+              [ngClass]="{
+                'pi-eye-slash': showPassword,
+                'pi-eye': !showPassword
+              }"
+            ></i
+          ></span>
+          <ng-container errorMessages>
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('password')?.errors?.['required']"
+              >Please enter your password.</small
+            >
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('password')?.errors?.['pattern']"
+              >Password must be at least 8 characters long, have 1 uppercase
+              letter, 1 lowercase letter, and 1 number</small
+            >
+          </ng-container>
+        </hb-textinput>
+
+        <hb-textinput
+          label="Confirm Password Test"
+          placeholder="enter test confirm password"
+          [control]="testForm.controls.confirmPassword"
+          [inputGroup]="true"
+          (onChange)="onEmailChange($event)"
+          (onBlur)="onEmailBlur($event)"
+          [required]="true"
+          [isPassword]="showPassword"
+        >
+          <span class="p-inputgroup-addon" leftIcon
+            ><i class="pi pi-lock"></i
+          ></span>
+          <span
+            class="p-inputgroup-addon"
+            style="cursor: pointer"
+            rightIcon
+            (click)="togglePassword()"
+            ><i
+              class="pi"
+              [ngClass]="{
+                'pi-eye-slash': showPassword,
+                'pi-eye': !showPassword
+              }"
+            ></i
+          ></span>
+          <ng-container errorMessages>
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('confirmPassword')?.errors?.['required']"
+              >Please enter your password again.</small
+            >
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('confirmPassword')?.errors?.['noMatch']"
+              >Password do not match!</small
+            >
+          </ng-container>
+        </hb-textinput>
+
+        <hb-textinput
+          label="Test First Name"
+          placeholder="enter your first name"
+          [control]="testForm.controls.name"
+          [inputGroup]="true"
+          (onChange)="onEmailChange($event)"
+          (onBlur)="onEmailBlur($event)"
+          [required]="true"
+          [isPassword]="false"
+        >
+          <span class="p-inputgroup-addon" leftIcon
+            ><i class="pi pi-user"></i
+          ></span>
+          <ng-container errorMessages>
+            <small
+              class="block text-danger"
+              *ngIf="testForm.get('name')?.errors?.['required']"
+              >Please enter your full name.</small
+            >
+          </ng-container>
+        </hb-textinput>
+      </form>
     </div>
+  </div>
 </div>

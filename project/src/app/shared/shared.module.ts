@@ -14,6 +14,7 @@ import { AuthenticateComponent } from './components/authenticate/authenticate.co
 import { EmailComponent } from './components/primitives/email/email.component';
 import { TestComponent } from './components/test/test.component';
 import { UserService } from './services/user.service';
+import { TextinputComponent } from './components/primitives/textinput/textinput.component';
 
 @NgModule({
   declarations: [
@@ -25,7 +26,8 @@ import { UserService } from './services/user.service';
     SignupComponent,
     AuthenticateComponent,
     EmailComponent,
-    TestComponent
+    TestComponent,
+    TextinputComponent
   ],
   imports: [
     CommonModule,
@@ -47,7 +49,8 @@ import { UserService } from './services/user.service';
     LoginComponent,
     SignupComponent,
     AuthenticateComponent,
-    EmailComponent
+    EmailComponent,
+    TextinputComponent
   ],
   providers: [UserService]
 })
