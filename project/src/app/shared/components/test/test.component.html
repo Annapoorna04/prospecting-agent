@@ -1,0 +1,25 @@
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <form [formGroup]="testForm">
+            <hb-email
+                label="Email Test"
+                placeholder="enter test email"
+                [control]="testForm.controls.email"
+                [inputGroup]="true"
+                (onChange)="onEmailChange($event)"
+                (onBlur)="onEmailBlur($event)"
+                [required]="true"
+            >
+                <span class="p-inputgroup-addon" leftIcon><i class='pi pi-envelope'></i></span>
+                <span class="p-inputgroup-addon" leftIcon><i class='pi pi-envelope'></i></span>
+                <span class="p-inputgroup-addon" rightIcon><i class='pi pi-envelope'></i></span>
+                <ng-container errorMessages>
+                    <small class="block text-danger" *ngIf="testForm.get('email')?.errors?.['required']">Please enter your email ID.</small>
+                    <small class="block text-danger" *ngIf="testForm.get('email')?.errors?.['email']">Please enter valid email ID.</small>
+                </ng-container>
+            </hb-email>
+            </form>
+        </div>
+    </div>
+</div>
