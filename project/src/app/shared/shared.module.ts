@@ -11,6 +11,7 @@ import { TextComponent } from './components/primitives/input/input.component';
 import { LoginComponent } from './components/login/login.component';
 import { SignupComponent } from './components/signup/signup.component';
 import { AuthenticateComponent } from './components/authenticate/authenticate.component';
+import { UserService } from './services/user.service';
 
 @NgModule({
   declarations: [
@@ -42,6 +43,7 @@ import { AuthenticateComponent } from './components/authenticate/authenticate.co
     LoginComponent,
     SignupComponent,
     AuthenticateComponent
-  ]
+  ],
+  providers: [UserService]
 })
 export class SharedModule { }

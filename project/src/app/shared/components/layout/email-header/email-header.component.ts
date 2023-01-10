@@ -1,9 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { UserService } from 'src/app/shared/services/user.service';
 
 @Component({
   selector: 'hb-email-header',
   templateUrl: './email-header.component.html'
 })
-export class EmailHeaderComponent {
+export class EmailHeaderComponent implements OnInit{
+constructor(private userService: UserService, private router: Router) {}
 
+showLogout$: Observable<boolean> = of(true);
+
+ngOnInit() {  
+  this.showLogout$ = of(this.userService.getLoginUser() !== '');
+}
+
+logOut() {
+  this.userService.clearLoginUser();
+  this.router.navigate(['/home']);
+}
 }

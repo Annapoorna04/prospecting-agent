@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'hb-login',
@@ -8,7 +9,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private userService: UserService) {}
 
   loginForm = new FormGroup({
     email: new FormControl('', [ Validators.required, Validators.email ]),
@@ -18,7 +19,14 @@ export class LoginComponent {
 
   login() {
     console.log("Login:", this.loginForm.value);
-    if (this.loginForm.valid)
+    if (this.loginForm.valid) {
+    const userEmail: string = this.loginForm.get('email')?.value ?? '';
+       this.userService.setLoginUser(userEmail);
       this.router.navigate(['/company/create-profile']);
+    }
+  }
+
+  logout() {
+    this.userService.clearLoginUser();
   }
 }
