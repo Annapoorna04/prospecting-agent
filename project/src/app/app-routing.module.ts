@@ -9,6 +9,7 @@ import { ExpiredComponent } from './core/components/expired/expired.component';
 import { AuthenticateComponent } from './shared/components/authenticate/authenticate.component';
 import { ContactUsComponent } from './features/home/contact-us/contact-us.component';
 import { TestComponent } from './shared/components/test/test.component';
+import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'expired', component: ExpiredComponent },
   { path: 'contact-us', component: ContactUsComponent },
   { path: 'test', component: TestComponent },
+  { path: 'page-not-found', component: PageNotFoundComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: '**', redirectTo: 'home' }
 ];

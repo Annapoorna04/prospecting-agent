@@ -14,6 +14,7 @@ import { AuthenticateComponent } from './components/authenticate/authenticate.co
 import { EmailComponent } from './components/primitives/email/email.component';
 import { TestComponent } from './components/test/test.component';
 import { UserService } from './services/user.service';
+import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component';
 import { TextinputComponent } from './components/primitives/textinput/textinput.component';
 
 @NgModule({
@@ -27,6 +28,7 @@ import { TextinputComponent } from './components/primitives/textinput/textinput.
     AuthenticateComponent,
     EmailComponent,
     TestComponent,
+    PageNotFoundComponent,
     TextinputComponent
   ],
   imports: [
