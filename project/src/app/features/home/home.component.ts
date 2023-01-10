@@ -9,14 +9,14 @@ const IMAGEDATA = [
   },
   {
     "id": "1001",
-    "title": "For the Interviewer",
-    "description": "Looking for ways to save money and time on hiring? HiperBrains is among the most popular skill assessment tools for hiring job-fit candidates.",
+    "title": "Monetize Your Expertise & Schedule remote interviews",
+    "description": "Use your interviewing expertise on the HiperBrains Freelance Interviewers Platform and get paid for each interview.",
     "image": "banner3.jpg",
   },
   {
     "id": "1002",
-    "title": "For Job Seeker",
-    "description": "Practice coding, prepare for interviews, and get hired.",
+    "title": "Find matching vacancies, Practice interviews",
+    "description": "Create your profile and get ahead of the competition. Practice Interview- In-person, online, or with a bot.",
     "image": "banner2.jpg",
   }
 ];
