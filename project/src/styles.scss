@@ -22,7 +22,7 @@ a{
     text-decoration: none;
 }
 .logo{
-    width: 285px;
+    width: 260px;
     margin-bottom: 0px !important;
 }
 .text-right{
@@ -85,10 +85,12 @@ background-color: #3e8e41;
 .breadcrump {
     color: var(--blue);
     text-decoration: none;
+    display: block;
+    margin-top:20px;
 }
 
 .topbar-1 {
-    padding: 20px 0px 20px 0px;
+    padding: 8px 0px 8px 0px;
     border-bottom: 1px solid #dedede;
     background: white;
     margin: 0;
@@ -110,7 +112,7 @@ background-color: #3e8e41;
     font-size: 28px;
     font-weight: 700;
     line-height: 49px;
-    margin-bottom: 25px !important;
+    margin-bottom: 25px;
   }
   label{
     color: var(--gray);
@@ -201,7 +203,34 @@ background-color: #3e8e41;
 .p-button-tertiary:focus{
     background: none !important;
 }
-
+.p-inputtext:enabled:hover {
+    border-color: var(--blue);
+}
+.p-inputtext,textarea{
+    border: 1px solid rgb(189 189 189) !important;
+    font-family: 'Inter', sans-serif;
+    padding: 10px;
+    height: 44px;
+    width: 100%;
+}
+.p-inputtext:enabled:focus, textarea:focus,.p-dropdown:focus{
+    box-shadow: 0 0 4px rgb(167 246 170) !important;
+    border: 1px solid var(--blue) !important;
+    outline: 0;
+}
+.p-dropdown:not(.p-disabled).p-focus{
+    box-shadow: 0 0 4px rgb(167 246 170) !important;
+}
+.p-dropdown,.p-inputnumber-input{
+    width: 100%;
+    border: 1px solid rgb(189 189 189) !important;
+    font-family: 'Inter', sans-serif;
+    height: 44px;
+}
+ .p-component:disabled {
+    opacity: 0.7;
+    background: #e8e8e8;
+}
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
     .logo{

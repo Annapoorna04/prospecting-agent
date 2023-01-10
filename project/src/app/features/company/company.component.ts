@@ -9,7 +9,6 @@ import { MenuItem, MessageService } from 'primeng/api';
 export class CompanyComponent implements OnInit {
 selectedStep = 1;
 steps: MenuItem[] = [];
-
 constructor(private messageService: MessageService) {
 
 }

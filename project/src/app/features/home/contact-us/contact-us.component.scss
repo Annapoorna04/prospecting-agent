@@ -20,20 +20,6 @@ mat-form-field {
     width: 100%;
 }
 
-.btns{
-    padding: 8px 10px 8px 10px;
-    min-width: 128px;
-    font-weight: 600;
-    font-size: 18px;
-    &.main-btn{
-        background: var(--gradient);
-        border: 1px solid var(--blue);
-        color: white; 
-    }
-}
-
-
-
 .contact-box {
     background: white;
     box-shadow: 0px 0px 50px #c7e2fe;
