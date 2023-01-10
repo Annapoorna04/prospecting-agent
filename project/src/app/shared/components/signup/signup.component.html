@@ -1,7 +1,7 @@
 <h4>Create an account</h4>
 <p>Please fill in the form to create an account</p>
 
-<form class="mt-5" [formGroup]="signupForm" novalidate (ngSubmit)="signUp()">
+<form class="mt-4" [formGroup]="signupForm" novalidate (ngSubmit)="signUp()">
   <hb-text
     [control]="signupForm.controls.companyName"
     placeholder=""
@@ -71,11 +71,10 @@
       <p-checkbox
         [binary]="true"
         inputId="terms"
-        class="align-text-top me-1"
+        class="align-text-top me-2"
         formControlName="terms"
       ></p-checkbox>
-      <label for="terms"
-        >Please confirm that you agree our <a href="#">Terms & Conditions</a></label
+      <label for="terms" class="tC">Please confirm that you agree our <a href="#" class="primary-clr-text">Terms & Conditions</a></label
       >
     </div>
   </div>
@@ -87,7 +86,7 @@
   <button
     pButton
     type="submit"
-    class="hb-btn"
+    class="hb-btn p-button-primary"
     label="Create Account"
     [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"
   ></button>
