@@ -8,14 +8,14 @@ import { MenuItem } from 'primeng/api';
 })
 export class CompanyProfileComponent implements OnInit {
   selectedStep = 1;
-  steps: MenuItem[] = [];
+  steps: MenuItem[] = [
+    {label: 'Basic Details' },
+    {label: 'Payment'}
+  ];
   
   constructor() {}
 
   ngOnInit() {
-    this.steps = [
-      {label: 'Basic Details' },
-      {label: 'Payment'}
-    ];
+    
   }
 }

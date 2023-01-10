@@ -8,7 +8,7 @@ const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'signup', component: AuthenticateComponent },
   { path: 'login', component: AuthenticateComponent },
-  { path: 'create-profile', component: CompanyProfileComponent }
+  { path: 'profile', component: CompanyProfileComponent }
 ];
 
 @NgModule({
