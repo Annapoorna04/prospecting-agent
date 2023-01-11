@@ -12,6 +12,7 @@ import {CarouselModule} from 'primeng/carousel';
 import {DropdownModule} from 'primeng/dropdown';
 import {InputNumberModule} from 'primeng/inputnumber';
 import {RadioButtonModule} from 'primeng/radiobutton';
+import {InputTextareaModule} from 'primeng/inputtextarea';
 
 @NgModule({
   declarations: [],
@@ -27,7 +28,8 @@ import {RadioButtonModule} from 'primeng/radiobutton';
     CarouselModule,
     DropdownModule,
     InputNumberModule,
-    RadioButtonModule
+    RadioButtonModule,
+    InputTextareaModule
   ],
   exports: [
     InputTextModule,
@@ -40,7 +42,8 @@ import {RadioButtonModule} from 'primeng/radiobutton';
     CarouselModule,
     DropdownModule,
     InputNumberModule,
-    RadioButtonModule
+    RadioButtonModule,
+    InputTextareaModule
   ],
   providers: [MessageService]
 })

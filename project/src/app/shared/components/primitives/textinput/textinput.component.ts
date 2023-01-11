@@ -3,7 +3,12 @@ import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'hb-textinput',
-  templateUrl: './textinput.component.html'
+  templateUrl: './textinput.component.html',
+  styles: [`
+    .p-inputtext.ng-dirty.ng-invalid {
+      border-color: #B00020!important;
+    }
+  `]
 })
 export class TextinputComponent {
   @Input() control: FormControl = new FormControl();

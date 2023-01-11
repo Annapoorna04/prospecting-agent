@@ -163,6 +163,28 @@
           </div>
         </div>
 
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <hb-textarea
+              label="Message"
+              placeholder="enter your first name"
+              [control]="testForm.controls.message"
+              [required]="true"
+              rows="5"
+              cols="30"
+              [autoResize]="false"
+            >
+              <ng-container errorMessages>
+                <small
+                  class="block text-danger"
+                  *ngIf="testForm.get('message')?.errors?.['required']"
+                  >Please enter your message.</small
+                >
+              </ng-container>
+            </hb-textarea>
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
     </div>

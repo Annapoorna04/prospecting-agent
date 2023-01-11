@@ -18,6 +18,7 @@ import { PageNotFoundComponent } from './components/page-not-found/page-not-foun
 import { TextinputComponent } from './components/primitives/textinput/textinput.component';
 import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
 import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
+import { TextareaComponent } from './components/primitives/textarea/textarea.component';
 
 @NgModule({
   declarations: [
@@ -33,7 +34,8 @@ import { CheckboxComponent } from './components/primitives/checkbox/checkbox.com
     PageNotFoundComponent,
     TextinputComponent,
     RadiobuttonComponent,
-    CheckboxComponent
+    CheckboxComponent,
+    TextareaComponent
   ],
   imports: [
     CommonModule,
@@ -58,7 +60,8 @@ import { CheckboxComponent } from './components/primitives/checkbox/checkbox.com
     EmailComponent,
     TextinputComponent,
     RadiobuttonComponent,
-    CheckboxComponent
+    CheckboxComponent,
+    TextareaComponent
   ],
   providers: [UserService]
 })

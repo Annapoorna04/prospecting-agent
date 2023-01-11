@@ -17,7 +17,8 @@ export class TestComponent {
     gender: new FormControl(''),
     course: new FormControl(''),
     courses: new FormControl(['php', 'javascript']),
-    testcourses: new FormControl(['angular', 'vue'])
+    testcourses: new FormControl(['angular', 'vue']),
+    message: new FormControl('', [ Validators.required ])
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   courses = [
