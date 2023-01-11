@@ -11,6 +11,8 @@ import { CaptchaModule } from 'primeng/captcha';
 import {CarouselModule} from 'primeng/carousel';
 import {DropdownModule} from 'primeng/dropdown';
 import {InputNumberModule} from 'primeng/inputnumber';
+import {RadioButtonModule} from 'primeng/radiobutton';
+
 @NgModule({
   declarations: [],
   imports: [
@@ -24,7 +26,8 @@ import {InputNumberModule} from 'primeng/inputnumber';
     CaptchaModule,
     CarouselModule,
     DropdownModule,
-    InputNumberModule
+    InputNumberModule,
+    RadioButtonModule
   ],
   exports: [
     InputTextModule,
@@ -36,7 +39,8 @@ import {InputNumberModule} from 'primeng/inputnumber';
     CaptchaModule,
     CarouselModule,
     DropdownModule,
-    InputNumberModule
+    InputNumberModule,
+    RadioButtonModule
   ],
   providers: [MessageService]
 })

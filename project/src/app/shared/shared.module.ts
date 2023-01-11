@@ -16,6 +16,7 @@ import { TestComponent } from './components/test/test.component';
 import { UserService } from './services/user.service';
 import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component';
 import { TextinputComponent } from './components/primitives/textinput/textinput.component';
+import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
 
 @NgModule({
   declarations: [
@@ -29,7 +30,8 @@ import { TextinputComponent } from './components/primitives/textinput/textinput.
     EmailComponent,
     TestComponent,
     PageNotFoundComponent,
-    TextinputComponent
+    TextinputComponent,
+    RadiobuttonComponent
   ],
   imports: [
     CommonModule,
@@ -52,7 +54,8 @@ import { TextinputComponent } from './components/primitives/textinput/textinput.
     SignupComponent,
     AuthenticateComponent,
     EmailComponent,
-    TextinputComponent
+    TextinputComponent,
+    RadiobuttonComponent
   ],
   providers: [UserService]
 })

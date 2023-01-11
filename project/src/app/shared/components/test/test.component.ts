@@ -13,8 +13,17 @@ export class TestComponent {
     name: new FormControl('', [ Validators.required ]),
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]),
-    confirmPassword: new FormControl('', [Validators.required])
+    confirmPassword: new FormControl('', [Validators.required]),
+    gender: new FormControl(''),
+    course: new FormControl('')
   }, [RegisterValidators.match('password', 'confirmPassword')]);
+
+  courses = [
+    { label: 'PHP', value: 'php' },
+    { label: 'Python', value: 'python' },
+    { label: 'Java', value: 'java' },
+    { label: 'JavaScript', value: 'javascript' }
+  ]
 
   onEmailChange(event: any) {
     console.log('Test');
@@ -27,5 +36,9 @@ export class TestComponent {
 
   togglePassword() {
     this.showPassword = !this.showPassword;
+  }
+
+  handleSubmit() {
+    console.log('Form Data: ', this.testForm.value);
   }
 }

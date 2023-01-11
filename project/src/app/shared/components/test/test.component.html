@@ -1,7 +1,7 @@
 <div class="container">
   <div class="row">
     <div class="col-md-12">
-      <form [formGroup]="testForm">
+      <form [formGroup]="testForm" (ngSubmit)="handleSubmit()">
         <hb-email
           label="Email Test"
           placeholder="enter test email"
@@ -136,6 +136,20 @@
             >
           </ng-container>
         </hb-textinput>
+
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <hb-radiobutton name="gender" value="male" label="Male" [control]="testForm.controls.gender"></hb-radiobutton>
+            <hb-radiobutton name="gender" value="female" label="Female" [control]="testForm.controls.gender"></hb-radiobutton>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <hb-radiobutton name="course" [radioData]="courses" direction="horizontal" containerClass="mb-3" [control]="testForm.controls.course"></hb-radiobutton>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
     </div>
   </div>
