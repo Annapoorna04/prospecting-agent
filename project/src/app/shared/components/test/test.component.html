@@ -185,6 +185,24 @@
           </div>
         </div>
 
+        <div class="row">
+          <div class="col-md-12">
+            <hb-dropdown label="City" [options]="cities" [control]="testForm.controls.city" optionLabel="name" optionValue="code" placeholder="Select City" [showClear]="true" (onChange)="handleDropdownChange($event)"></hb-dropdown>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            <hb-dropdown label="City" [options]="groupedCities" [control]="testForm.controls.groupedCity" placeholder="Select City" [showClear]="true" [group]="true" (onChange)="handleDropdownChange($event)">
+              <ng-template let-group pTemplate="group">
+                <div class="flex align-items-center">
+                  <span>{{group.label}}</span>
+                </div>
+              </ng-template>
+            </hb-dropdown>
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
     </div>

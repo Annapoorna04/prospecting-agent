@@ -18,7 +18,9 @@ export class TestComponent {
     course: new FormControl(''),
     courses: new FormControl(['php', 'javascript']),
     testcourses: new FormControl(['angular', 'vue']),
-    message: new FormControl('', [ Validators.required ])
+    message: new FormControl('', [ Validators.required ]),
+    city: new FormControl({ disabled: true, value: '' }),
+    groupedCity: new FormControl('')
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   courses = [
@@ -27,6 +29,43 @@ export class TestComponent {
     { label: 'Java', value: 'java', active: false },
     { label: 'JavaScript', value: 'javascript', active: true }
   ]
+
+  cities = [
+    { name: 'Pune', code: 'pn' },
+    { name: 'Mumbai', code: 'mm' },
+    { name: 'Banglore', code: 'bg' },
+    { name: 'Nashik', code: 'nh' }
+  ];
+
+  groupedCities = [
+    {
+      label: 'Germany', value: 'de',
+      items: [
+        {label: 'Berlin', value: 'Berlin', code: 'BR'},
+        {label: 'Frankfurt', value: 'Frankfurt', code: 'FR'},
+        {label: 'Hamburg', value: 'Hamburg', code: 'HM'},
+        {label: 'Munich', value: 'Munich', code: 'MU'}
+      ]
+    },
+    {
+      label: 'USA', value: 'us',
+      items: [
+        {label: 'Chicago', value: 'Chicago'},
+        {label: 'Los Angeles', value: 'Los Angeles'},
+        {label: 'New York', value: 'New York'},
+        {label: 'San Francisco', value: 'San Francisco'}
+      ]
+    },
+    {
+      label: 'Japan', value: 'jp',
+      items: [
+        {label: 'Kyoto', value: 'Kyoto'},
+        {label: 'Osaka', value: 'Osaka'},
+        {label: 'Tokyo', value: 'Tokyo'},
+        {label: 'Yokohama', value: 'Yokohama'}
+      ]
+    }
+  ];
 
   onEmailChange(event: any) {
     console.log('Test');
@@ -43,5 +82,9 @@ export class TestComponent {
 
   handleSubmit() {
     console.log('Form Data: ', this.testForm.value);
+  }
+
+  handleDropdownChange(event: any) {
+    console.log('Handle event:', event);
   }
 }

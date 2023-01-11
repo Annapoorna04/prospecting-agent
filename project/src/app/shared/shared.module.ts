@@ -19,6 +19,7 @@ import { TextinputComponent } from './components/primitives/textinput/textinput.
 import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
 import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
 import { TextareaComponent } from './components/primitives/textarea/textarea.component';
+import { DropdownComponent } from './components/primitives/dropdown/dropdown.component';
 
 @NgModule({
   declarations: [
@@ -35,7 +36,8 @@ import { TextareaComponent } from './components/primitives/textarea/textarea.com
     TextinputComponent,
     RadiobuttonComponent,
     CheckboxComponent,
-    TextareaComponent
+    TextareaComponent,
+    DropdownComponent
   ],
   imports: [
     CommonModule,
@@ -61,7 +63,8 @@ import { TextareaComponent } from './components/primitives/textarea/textarea.com
     TextinputComponent,
     RadiobuttonComponent,
     CheckboxComponent,
-    TextareaComponent
+    TextareaComponent,
+    DropdownComponent
   ],
   providers: [UserService]
 })
