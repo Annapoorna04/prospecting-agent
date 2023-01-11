@@ -11,6 +11,8 @@ import { CaptchaModule } from 'primeng/captcha';
 import {CarouselModule} from 'primeng/carousel';
 import {DropdownModule} from 'primeng/dropdown';
 import {InputNumberModule} from 'primeng/inputnumber';
+import {TableModule} from 'primeng/table';
+import {SplitButtonModule} from 'primeng/splitbutton';
 import {RadioButtonModule} from 'primeng/radiobutton';
 import {InputTextareaModule} from 'primeng/inputtextarea';
 
@@ -28,6 +30,8 @@ import {InputTextareaModule} from 'primeng/inputtextarea';
     CarouselModule,
     DropdownModule,
     InputNumberModule,
+    TableModule,
+    SplitButtonModule,
     RadioButtonModule,
     InputTextareaModule
   ],
@@ -42,6 +46,8 @@ import {InputTextareaModule} from 'primeng/inputtextarea';
     CarouselModule,
     DropdownModule,
     InputNumberModule,
+    TableModule,
+    SplitButtonModule,
     RadioButtonModule,
     InputTextareaModule
   ],

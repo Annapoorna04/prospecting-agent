@@ -124,7 +124,7 @@ background-color: #3e8e41;
     margin-left: 3px;
   }
   .inner-subtitle{
-    font-size: 21px;
+    font-size: 20px;
     line-height: 16px;
     font-weight: 600 !important;
     color: var(--gray);
@@ -248,6 +248,19 @@ background-color: #3e8e41;
 .p-inputgroup-addon{
     color: var(--blue);
     background: #effff0;
+}
+.color-bg{
+    background-color: var(--light-bg) !important;
+}
+.p-datatable .p-datatable-thead > tr > th {
+    background: #e5f7e4;
+}
+.p-datatable .p-sortable-column:not(.p-highlight):hover,.p-datatable .p-sortable-column:focus,.p-datatable .p-sortable-column.p-highlight,.p-datatable .p-sortable-column.p-highlight:hover {
+    background: rgb(202 234 199);
+    color: rgb(13 126 3);
+}
+.p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon ,.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon{
+    color: rgb(13 126 3);
 }
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
