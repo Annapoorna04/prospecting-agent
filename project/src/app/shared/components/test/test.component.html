@@ -143,9 +143,23 @@
             <hb-radiobutton name="gender" value="female" label="Female" [control]="testForm.controls.gender"></hb-radiobutton>
           </div>
         </div>
-        <div class="row">
+        <div class="row mb-3">
           <div class="col-md-12">
             <hb-radiobutton name="course" [radioData]="courses" direction="horizontal" containerClass="mb-3" [control]="testForm.controls.course"></hb-radiobutton>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <hb-checkbox name="courses" [data]="courses" direction="horizontal" [control]="testForm.controls.courses"></hb-checkbox>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <hb-checkbox name="testcourses" value="angular" label="Angular" [control]="testForm.controls.testcourses"></hb-checkbox>
+            <hb-checkbox name="testcourses" value="react" label="React" [control]="testForm.controls.testcourses"></hb-checkbox>
+            <hb-checkbox name="testcourses" value="vue" label="Vue" [control]="testForm.controls.testcourses"></hb-checkbox>
           </div>
         </div>
 

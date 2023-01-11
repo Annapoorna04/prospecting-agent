@@ -15,14 +15,16 @@ export class TestComponent {
     password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]),
     confirmPassword: new FormControl('', [Validators.required]),
     gender: new FormControl(''),
-    course: new FormControl('')
+    course: new FormControl(''),
+    courses: new FormControl(['php', 'javascript']),
+    testcourses: new FormControl(['angular', 'vue'])
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   courses = [
-    { label: 'PHP', value: 'php' },
-    { label: 'Python', value: 'python' },
-    { label: 'Java', value: 'java' },
-    { label: 'JavaScript', value: 'javascript' }
+    { label: 'PHP', value: 'php', active: true },
+    { label: 'Python', value: 'python', active: false },
+    { label: 'Java', value: 'java', active: false },
+    { label: 'JavaScript', value: 'javascript', active: true }
   ]
 
   onEmailChange(event: any) {

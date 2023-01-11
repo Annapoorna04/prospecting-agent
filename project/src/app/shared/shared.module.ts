@@ -17,6 +17,7 @@ import { UserService } from './services/user.service';
 import { PageNotFoundComponent } from './components/page-not-found/page-not-found.component';
 import { TextinputComponent } from './components/primitives/textinput/textinput.component';
 import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
+import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
 
 @NgModule({
   declarations: [
@@ -31,7 +32,8 @@ import { RadiobuttonComponent } from './components/primitives/radiobutton/radiob
     TestComponent,
     PageNotFoundComponent,
     TextinputComponent,
-    RadiobuttonComponent
+    RadiobuttonComponent,
+    CheckboxComponent
   ],
   imports: [
     CommonModule,
@@ -55,7 +57,8 @@ import { RadiobuttonComponent } from './components/primitives/radiobutton/radiob
     AuthenticateComponent,
     EmailComponent,
     TextinputComponent,
-    RadiobuttonComponent
+    RadiobuttonComponent,
+    CheckboxComponent
   ],
   providers: [UserService]
 })
