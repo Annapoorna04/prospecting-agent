@@ -19,7 +19,7 @@ export class TestComponent {
     courses: new FormControl(['php', 'javascript']),
     testcourses: new FormControl(['angular', 'vue']),
     message: new FormControl('', [ Validators.required ]),
-    city: new FormControl({ disabled: true, value: '' }),
+    city: new FormControl(''),
     groupedCity: new FormControl('')
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 

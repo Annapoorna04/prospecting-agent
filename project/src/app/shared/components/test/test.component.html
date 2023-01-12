@@ -203,6 +203,12 @@
           </div>
         </div>
 
+        <div class="row">
+          <div class="col-md-12">
+            <hb-multi-select [options]="cities" [control]="testForm.controls.city" optionLabel="name" optionValue="code" placeholder="Select City" (onChange)="handleDropdownChange($event)"></hb-multi-select>
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
     </div>

@@ -262,6 +262,11 @@ background-color: #3e8e41;
 .p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon ,.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon{
     color: rgb(13 126 3);
 }
+
+.p-multiselect {
+    width: 100%;
+}
+
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
     .logo{

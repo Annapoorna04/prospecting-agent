@@ -8,13 +8,14 @@ import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { CaptchaModule } from 'primeng/captcha';
-import {CarouselModule} from 'primeng/carousel';
-import {DropdownModule} from 'primeng/dropdown';
-import {InputNumberModule} from 'primeng/inputnumber';
-import {TableModule} from 'primeng/table';
-import {SplitButtonModule} from 'primeng/splitbutton';
-import {RadioButtonModule} from 'primeng/radiobutton';
-import {InputTextareaModule} from 'primeng/inputtextarea';
+import { CarouselModule } from 'primeng/carousel';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { TableModule } from 'primeng/table';
+import { SplitButtonModule } from 'primeng/splitbutton';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @NgModule({
   declarations: [],
@@ -33,7 +34,8 @@ import {InputTextareaModule} from 'primeng/inputtextarea';
     TableModule,
     SplitButtonModule,
     RadioButtonModule,
-    InputTextareaModule
+    InputTextareaModule,
+    MultiSelectModule
   ],
   exports: [
     InputTextModule,
@@ -49,7 +51,8 @@ import {InputTextareaModule} from 'primeng/inputtextarea';
     TableModule,
     SplitButtonModule,
     RadioButtonModule,
-    InputTextareaModule
+    InputTextareaModule,
+    MultiSelectModule
   ],
   providers: [MessageService]
 })
