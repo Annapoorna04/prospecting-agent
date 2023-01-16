@@ -20,6 +20,8 @@ import { RadiobuttonComponent } from './components/primitives/radiobutton/radiob
 import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
 import { TextareaComponent } from './components/primitives/textarea/textarea.component';
 import { DropdownComponent } from './components/primitives/dropdown/dropdown.component';
+import { HeaderNavbarComponent } from './components/layout/header-navbar/header-navbar.component';
+import { SidebarComponent } from './components/layout/sidebar/sidebar.component';
 import { MultiSelectComponent } from './components/primitives/multi-select/multi-select.component';
 
 @NgModule({
@@ -39,6 +41,8 @@ import { MultiSelectComponent } from './components/primitives/multi-select/multi
     CheckboxComponent,
     TextareaComponent,
     DropdownComponent,
+    HeaderNavbarComponent,
+    SidebarComponent,
     MultiSelectComponent
   ],
   imports: [
@@ -67,6 +71,8 @@ import { MultiSelectComponent } from './components/primitives/multi-select/multi
     CheckboxComponent,
     TextareaComponent,
     DropdownComponent,
+    HeaderNavbarComponent,
+    SidebarComponent,
     MultiSelectComponent
   ],
   providers: [UserService]

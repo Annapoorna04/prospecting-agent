@@ -1,0 +1,61 @@
+<nav class="navbar sticky-top navbar-expand-lg bg-body-tertiary topnavbar">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="pe-2">
+            <div class="d-flex">
+                <div class="collapse-icon" (click)="_commonService.handleSidebarCollpase()">
+                    <i class="pi pi-align-right"></i>
+                </div>
+            </div>
+        </div>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        
+            <li class="nav-item">
+                <a class="nav-link" aria-current="page" href="#">Post a Job</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Tests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Interview</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Library</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Pricing</a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="#"></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#"><i class="pi pi-bell"></i></a>
+            </li>
+            <li class="nav-item me-2">
+                <a class="nav-link" href="#"><i class="pi pi-envelope"></i></a>
+            </li>
+            <li class="nav-item">
+                <div class="navdropdown">
+                    <img src="../../../assets/images/dummy-user.png" class="user-img">
+                    <div class="navdropdown-content topbar-dropdown">
+                        <a routerLink=""><i class="pi pi-user"></i>Users</a>
+                        <a routerLink=""><i class="pi pi-user-edit"></i>Edit Profile</a>
+                        <a href="#"><i class="pi pi-key"></i>Change Password</a>
+                        <a href="#"><i class="pi pi-envelope"></i>Contact Us</a>
+                        <a href="#"><i class="pi pi-power-off"></i>Logout</a>
+                    </div>
+                </div>
+                <a class="nav-link p-0" href="#"> </a>
+            </li>
+        </ul>
+        </div>
+    </div>
+</nav>

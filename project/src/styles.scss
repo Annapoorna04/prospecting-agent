@@ -2,6 +2,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
 
+html, body {
+    height: 100%;
+}
+
 :root{
     --blue:#1ba80f;
     --gray:#627E9A;
@@ -62,6 +66,7 @@ min-width: 161px;
 box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
 z-index: 1;
 padding: 12px 0px 5px 0px;
+right: 0;
 }
 
 .navdropdown-content a {
@@ -262,6 +267,20 @@ background-color: #3e8e41;
 .p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon ,.p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon{
     color: rgb(13 126 3);
 }
+::-webkit-scrollbar {
+    width: 8px;
+  }
+::-webkit-scrollbar-track {
+    border-radius: 10px;
+  }
+::-webkit-scrollbar-thumb {
+    background: var(--gray); 
+    border-radius: 10px;
+}
+
+
+
+
 
 .p-multiselect {
     width: 100%;
