@@ -16,6 +16,7 @@ import { SplitButtonModule } from 'primeng/splitbutton';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { CalendarModule } from 'primeng/calendar';
 
 @NgModule({
   declarations: [],
@@ -35,7 +36,8 @@ import { MultiSelectModule } from 'primeng/multiselect';
     SplitButtonModule,
     RadioButtonModule,
     InputTextareaModule,
-    MultiSelectModule
+    MultiSelectModule,
+    CalendarModule
   ],
   exports: [
     InputTextModule,
@@ -52,7 +54,8 @@ import { MultiSelectModule } from 'primeng/multiselect';
     SplitButtonModule,
     RadioButtonModule,
     InputTextareaModule,
-    MultiSelectModule
+    MultiSelectModule,
+    CalendarModule
   ],
   providers: [MessageService]
 })

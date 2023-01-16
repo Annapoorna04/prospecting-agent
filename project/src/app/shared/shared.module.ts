@@ -23,6 +23,7 @@ import { DropdownComponent } from './components/primitives/dropdown/dropdown.com
 import { HeaderNavbarComponent } from './components/layout/header-navbar/header-navbar.component';
 import { SidebarComponent } from './components/layout/sidebar/sidebar.component';
 import { MultiSelectComponent } from './components/primitives/multi-select/multi-select.component';
+import { CalendarInputComponent } from './components/primitives/calendar-input/calendar-input.component';
 
 @NgModule({
   declarations: [
@@ -43,7 +44,8 @@ import { MultiSelectComponent } from './components/primitives/multi-select/multi
     DropdownComponent,
     HeaderNavbarComponent,
     SidebarComponent,
-    MultiSelectComponent
+    MultiSelectComponent,
+    CalendarInputComponent
   ],
   imports: [
     CommonModule,
@@ -73,7 +75,8 @@ import { MultiSelectComponent } from './components/primitives/multi-select/multi
     DropdownComponent,
     HeaderNavbarComponent,
     SidebarComponent,
-    MultiSelectComponent
+    MultiSelectComponent,
+    CalendarInputComponent
   ],
   providers: [UserService]
 })

@@ -8,6 +8,7 @@ import { RegisterValidators } from '../../validators/register-validators';
   styleUrls: ['./test.component.scss']
 })
 export class TestComponent {
+  today = new Date();
   showPassword: boolean = true;
   testForm = new FormGroup({
     name: new FormControl('', [ Validators.required ]),
@@ -20,7 +21,8 @@ export class TestComponent {
     testcourses: new FormControl(['angular', 'vue']),
     message: new FormControl('', [ Validators.required ]),
     city: new FormControl(''),
-    groupedCity: new FormControl('')
+    groupedCity: new FormControl(''),
+    date: new FormControl('', [ Validators.required ])
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   courses = [
@@ -86,5 +88,9 @@ export class TestComponent {
 
   handleDropdownChange(event: any) {
     console.log('Handle event:', event);
+  }
+
+  handleCalendarChange(event: any) {
+    console.log('Handle calendar event:', event);
   }
 }

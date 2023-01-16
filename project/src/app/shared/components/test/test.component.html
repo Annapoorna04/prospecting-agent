@@ -139,27 +139,63 @@
 
         <div class="row mb-3">
           <div class="col-md-12">
-            <hb-radiobutton name="gender" value="male" label="Male" [control]="testForm.controls.gender"></hb-radiobutton>
-            <hb-radiobutton name="gender" value="female" label="Female" [control]="testForm.controls.gender"></hb-radiobutton>
+            <hb-radiobutton
+              name="gender"
+              value="male"
+              label="Male"
+              [control]="testForm.controls.gender"
+            ></hb-radiobutton>
+            <hb-radiobutton
+              name="gender"
+              value="female"
+              label="Female"
+              [control]="testForm.controls.gender"
+            ></hb-radiobutton>
           </div>
         </div>
         <div class="row mb-3">
           <div class="col-md-12">
-            <hb-radiobutton name="course" [radioData]="courses" direction="horizontal" containerClass="mb-3" [control]="testForm.controls.course"></hb-radiobutton>
+            <hb-radiobutton
+              name="course"
+              [radioData]="courses"
+              direction="horizontal"
+              containerClass="mb-3"
+              [control]="testForm.controls.course"
+            ></hb-radiobutton>
           </div>
         </div>
 
         <div class="row mb-3">
           <div class="col-md-12">
-            <hb-checkbox name="courses" [data]="courses" direction="horizontal" [control]="testForm.controls.courses"></hb-checkbox>
+            <hb-checkbox
+              name="courses"
+              [data]="courses"
+              direction="horizontal"
+              [control]="testForm.controls.courses"
+            ></hb-checkbox>
           </div>
         </div>
 
         <div class="row mb-3">
           <div class="col-md-12">
-            <hb-checkbox name="testcourses" value="angular" label="Angular" [control]="testForm.controls.testcourses"></hb-checkbox>
-            <hb-checkbox name="testcourses" value="react" label="React" [control]="testForm.controls.testcourses"></hb-checkbox>
-            <hb-checkbox name="testcourses" value="vue" label="Vue" [control]="testForm.controls.testcourses"></hb-checkbox>
+            <hb-checkbox
+              name="testcourses"
+              value="angular"
+              label="Angular"
+              [control]="testForm.controls.testcourses"
+            ></hb-checkbox>
+            <hb-checkbox
+              name="testcourses"
+              value="react"
+              label="React"
+              [control]="testForm.controls.testcourses"
+            ></hb-checkbox>
+            <hb-checkbox
+              name="testcourses"
+              value="vue"
+              label="Vue"
+              [control]="testForm.controls.testcourses"
+            ></hb-checkbox>
           </div>
         </div>
 
@@ -187,16 +223,33 @@
 
         <div class="row">
           <div class="col-md-12">
-            <hb-dropdown label="City" [options]="cities" [control]="testForm.controls.city" optionLabel="name" optionValue="code" placeholder="Select City" [showClear]="true" (onChange)="handleDropdownChange($event)"></hb-dropdown>
+            <hb-dropdown
+              label="City"
+              [options]="cities"
+              [control]="testForm.controls.city"
+              optionLabel="name"
+              optionValue="code"
+              placeholder="Select City"
+              [showClear]="true"
+              (onChange)="handleDropdownChange($event)"
+            ></hb-dropdown>
           </div>
         </div>
 
         <div class="row">
           <div class="col-md-12">
-            <hb-dropdown label="City" [options]="groupedCities" [control]="testForm.controls.groupedCity" placeholder="Select City" [showClear]="true" [group]="true" (onChange)="handleDropdownChange($event)">
+            <hb-dropdown
+              label="City"
+              [options]="groupedCities"
+              [control]="testForm.controls.groupedCity"
+              placeholder="Select City"
+              [showClear]="true"
+              [group]="true"
+              (onChange)="handleDropdownChange($event)"
+            >
               <ng-template let-group pTemplate="group">
                 <div class="flex align-items-center">
-                  <span>{{group.label}}</span>
+                  <span>{{ group.label }}</span>
                 </div>
               </ng-template>
             </hb-dropdown>
@@ -205,7 +258,48 @@
 
         <div class="row">
           <div class="col-md-12">
-            <hb-multi-select [options]="cities" [control]="testForm.controls.city" optionLabel="name" optionValue="code" placeholder="Select City" (onChange)="handleDropdownChange($event)"></hb-multi-select>
+            <hb-multi-select
+              [options]="cities"
+              [control]="testForm.controls.city"
+              optionLabel="name"
+              optionValue="code"
+              placeholder="Select City"
+              (onChange)="handleDropdownChange($event)"
+            ></hb-multi-select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            <hb-calendar-input
+              label="Date"
+              [required]="true"
+              [control]="testForm.controls.date"
+              [showTime]="true"
+              hourFormat="12"
+              [disabledDates]="[today]"
+              [numberOfMonths]="1"
+              [disabledDays]="[0, 6]"
+              showTransitionOptions="100ms"
+              hideTransitionOptions="100ms"
+              selectionMode="multiple"
+              [showIcon]="true"
+              (onChange)="handleCalendarChange($event)"
+            >
+              <ng-container errorMessages>
+                <small
+                  class="block text-danger"
+                  *ngIf="testForm.get('date')?.errors?.['required']"
+                  >Please select date.</small
+                >
+              </ng-container>
+            </hb-calendar-input>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            {{ testForm.get('date')?.value | date : 'dd-MM-yyyy hh:mm a' }}
           </div>
         </div>
 
