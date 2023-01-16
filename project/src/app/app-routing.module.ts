@@ -17,6 +17,7 @@ const routes: Routes = [
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
   { path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule) },
   { path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule) },
+  { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule) },
   { path: ':type/signup', component: AuthenticateComponent },
   { path: ':type/login', component: AuthenticateComponent },
   { path: 'verify-email', component: VerifyEmailComponent },
