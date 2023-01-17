@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { UserService } from 'src/app/shared/services/user.service';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -7,5 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
   styleUrls: ['./header-navbar.component.scss']
 })
 export class HeaderNavbarComponent {
-  constructor(public _commonService: CommonService) { }
+  constructor(public commonService: CommonService, private userService: UserService, private router: Router) { }
+
+  logOut() {
+    this.userService.clearLoginUser();
+    this.router.navigate(['/home']);
+  }
 }
