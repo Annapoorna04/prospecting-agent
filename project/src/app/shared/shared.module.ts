@@ -24,6 +24,10 @@ import { HeaderNavbarComponent } from './components/layout/header-navbar/header-
 import { SidebarComponent } from './components/layout/sidebar/sidebar.component';
 import { MultiSelectComponent } from './components/primitives/multi-select/multi-select.component';
 import { CalendarInputComponent } from './components/primitives/calendar-input/calendar-input.component';
+import { DocumentVerificationComponent } from './components/verify-document/verify-document.component';
+import { IdentityVerificationComponent } from './components/verify-identity/verify-identity.component';
+import { ReferenceVerificationComponent } from './components/verify-reference/verify-reference.component';
+import { ProfileVerifiedComponent } from './components/profile-verified/profile-verified.component';
 
 @NgModule({
   declarations: [
@@ -45,7 +49,11 @@ import { CalendarInputComponent } from './components/primitives/calendar-input/c
     HeaderNavbarComponent,
     SidebarComponent,
     MultiSelectComponent,
-    CalendarInputComponent
+    CalendarInputComponent,
+    DocumentVerificationComponent,
+    IdentityVerificationComponent,
+    ReferenceVerificationComponent,
+    ProfileVerifiedComponent
   ],
   imports: [
     CommonModule,
@@ -76,7 +84,11 @@ import { CalendarInputComponent } from './components/primitives/calendar-input/c
     HeaderNavbarComponent,
     SidebarComponent,
     MultiSelectComponent,
-    CalendarInputComponent
+    CalendarInputComponent,
+    DocumentVerificationComponent,
+    IdentityVerificationComponent,
+    ReferenceVerificationComponent,
+    ProfileVerifiedComponent
   ],
   providers: [UserService]
 })

@@ -3,18 +3,18 @@ import { CandidateComponent } from './candidate.component';
 import { CandidateRoutingModule } from './candidate-routing.module';
 import { SharedModule } from "../../shared/shared.module";
 import { CandidateProfileComponent } from './candidate-profile/candidate-profile.component';
-import { CreateCandidateProfileComponent } from './candidate-profile/create-candidate-profile/create-candidate-profile.component';
 import { CandidateAccountVerificationComponent } from './candidate-profile/candidate-account-verification/candidate-account-verification.component';
 import { CandidateVerifiedComponent } from './candidate-profile/candidate-verified/candidate-verified.component';
-import { CandidateBasicDetailsComponent } from './candidate-profile/create-candidate-profile/basic-details/basic-details.component';
-import { CandidateKeySkillsComponent } from './candidate-profile/create-candidate-profile/key-skills/key-skills.component';
-import { CandidateEmploymentDetailsComponent } from './candidate-profile/create-candidate-profile/employment-details/employment-details.component';
-import { CandidateInterviewPreferenceComponent } from './candidate-profile/create-candidate-profile/interview-preference/interview-preference.component';
-import { CandidateBankDetailsComponent } from './candidate-profile/create-candidate-profile/bank-details/bank-details.component';
-import { VerifyCandidateDocumentComponent } from './candidate-profile/candidate-account-verification/verify-document/verify-document.component';
-import { VerifyCandidateIdentityComponent } from './candidate-profile/candidate-account-verification/verify-identity/verify-identity.component';
-import { VerifyCandidateReferenceComponent } from './candidate-profile/candidate-account-verification/verify-reference/verify-reference.component';
 import { CandidateDashboardComponent } from './candidate-dashboard/candidate-dashboard.component';
+import { CandidateProfileCreateComponent } from './candidate-profile/candidate-profile-create/candidate-profile-create.component';
+import { CandidateProjectDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-project-details/candidate-project-details.component';
+import { CandidateJobPreferencesComponent } from './candidate-profile/candidate-profile-create/candidate-job-preferences/candidate-job-preferences.component';
+import { CandidateEducationDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-education-details/candidate-education-details.component';
+import { CandidatePersonalDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-personal-details/candidate-personal-details.component';
+import { CandidateWorkPermitsComponent } from './candidate-profile/candidate-profile-create/candidate-work-permits/candidate-work-permits.component';
+import { CandidateBasicDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-basic-details/candidate-basic-details.component';
+import { CandidateKeySkillsComponent } from './candidate-profile/candidate-profile-create/candidate-key-skills/candidate-key-skills.component';
+import { CandidateEmploymentDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-employment-details/candidate-employment-details.component';
 
 
 
@@ -22,18 +22,19 @@ import { CandidateDashboardComponent } from './candidate-dashboard/candidate-das
     declarations: [
         CandidateComponent,
         CandidateProfileComponent,
-        CreateCandidateProfileComponent,
         CandidateAccountVerificationComponent,
         CandidateVerifiedComponent,
         CandidateBasicDetailsComponent,
         CandidateKeySkillsComponent,
         CandidateEmploymentDetailsComponent,
-        CandidateInterviewPreferenceComponent,
-        CandidateBankDetailsComponent,
-        VerifyCandidateDocumentComponent,
-        VerifyCandidateIdentityComponent,
-        VerifyCandidateReferenceComponent,
-        CandidateDashboardComponent
+        CandidateProjectDetailsComponent,
+        CandidateDashboardComponent,
+        CandidateProfileCreateComponent,
+        CandidateProjectDetailsComponent,
+        CandidateJobPreferencesComponent,
+        CandidateEducationDetailsComponent,
+        CandidatePersonalDetailsComponent,
+        CandidateWorkPermitsComponent
     ],
     imports: [
         SharedModule,

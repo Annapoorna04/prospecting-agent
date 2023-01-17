@@ -14,7 +14,7 @@
                     <p-steps [model]="steps" [(activeIndex)]="selectedStep"></p-steps>
                 </div>
                 <br>
-                <hb-create-candidate-profile *ngIf="selectedStep === 1" (selectStep)="selectedStep=$event"></hb-create-candidate-profile>
+                <hb-candidate-profile-create *ngIf="selectedStep === 1" (selectStep)="selectedStep=$event"></hb-candidate-profile-create>
 
                 <hb-candidate-account-verification *ngIf="selectedStep === 2" (selectStep)="selectedStep=$event"></hb-candidate-account-verification>
             </div>

@@ -1,22 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { MenuItem, MessageService } from 'primeng/api';
+import { Component, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'hb-company',
   templateUrl: './company.component.html',
-  styleUrls: ['./company.component.scss']
+  styleUrls: ['./company.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
-export class CompanyComponent implements OnInit {
-selectedStep = 1;
-steps: MenuItem[] = [];
-constructor(private messageService: MessageService) {
+export class CompanyComponent {
+
+constructor() {
 
 }
 
-ngOnInit() {
-  this.steps = [
-    {label: 'Basic Details' },
-    {label: 'Payment'}
-  ];
-}
 }
