@@ -1,5 +1,6 @@
 <hb-email-header *ngIf="!isChild"></hb-email-header>
-<div class="contact-box">
+<div class="container">
+<div class="contact-box mt-4 mb-4">
     <h3 class="sub-title text-center">Contact Us</h3>
     <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit($event)">
         <div class="row">
@@ -45,6 +46,7 @@
             </div>
         </div>
     </form>
+</div>
 </div>
 <p-toast></p-toast>
 <hb-email-footer *ngIf="!isChild"></hb-email-footer>

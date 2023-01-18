@@ -26,13 +26,13 @@
                                             <img src="../../../../assets/images/oi-2.png">
                                         </div>
                                         <div class="col-lg-6">
-                                            <h2 class="bold-nmr">02</h2>
+                                            <h2 class="bold-nmr">01</h2>
                                         </div>
                                     </div>
                                     <div class="row mt-2">
                                         <div class="col-md-12">
                                         <h2 class="inner-subtitle mb-3">Virtual Interview</h2>
-                                        <p>Conduct great online interviews from anywhere at anytime</p>
+                                        <p>Leverage our online interview tool to empower your hiring team & enjoy hassle-free hiring.</p>
                                         <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
                                         </div>
                                     </div>
@@ -46,7 +46,7 @@
                                                 <img src="../../../../assets/images/pi.png">
                                             </div>
                                             <div class="col-lg-6">
-                                                <h2 class="bold-nmr">03</h2>
+                                                <h2 class="bold-nmr">02</h2>
                                             </div>
                                         </div>
                                         <div class="row mt-2">
@@ -66,7 +66,7 @@
                                                 <img src="../../../../assets/images/invite-colleague.png">
                                             </div>
                                             <div class="col-lg-6">
-                                                <h2 class="bold-nmr">04</h2>
+                                                <h2 class="bold-nmr">03</h2>
                                             </div>
                                         </div>
                                         <div class="row mt-2">
@@ -132,31 +132,31 @@
                                 <div class="col-lg-6 p-0">
                                     <div class="mertics">
                                         <h6 class="inner-subtitle blue-clr mb-3">0</h6>
-                                        <p>Applications in interview</p>
+                                        <p>Interview <br>Applications</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-6 p-0">
                                     <div class="mertics border-end-0">
                                         <h6 class="inner-subtitle orange-clr mb-3">0</h6>
-                                        <p>Interviews Scheduled</p>
+                                        <p>Interviews <br>Scheduled</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-6 p-0">
                                     <div class="mertics">
                                         <h6 class="inner-subtitle primary-clr-text mb-3">0</h6>
-                                        <p>Interviews Completed</p>
+                                        <p>Interviews <br>Completed</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-6 p-0">
                                     <div class="mertics border-end-0">
                                         <h6 class="inner-subtitle red-clr mb-3">0</h6>
-                                        <p>Interviews Cancelled</p>
+                                        <p>Interviews <br>Cancelled</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-6 p-0">
                                     <div class="mertics border-bottom-0">
                                         <h6 class="inner-subtitle pink-clr mb-3">0</h6>
-                                        <p>Yet to be Scheduled</p>
+                                        <p>Yet to be <br>Scheduled</p>
                                     </div>
                                 </div>
                             </div>
@@ -171,24 +171,19 @@
                                 <div class="col-lg-5">
                                     <h2 class="inner-subtitle mt-2">Past Interviews</h2>
                                 </div>
-                                <div class="col-lg-7">
-                                    <div class="row">
-                                        <div class="col-lg-3 pe-2 ps-1">
-                                            <p-dropdown  optionLabel="name"></p-dropdown>
+                                <div class="col-lg-7 text-right">
+                                    <div class="grid-container">
+                                        <div> <p-dropdown  optionLabel="name"></p-dropdown></div>
+                                        <div class="p-inputgroup">
+                                            <input type="text" pInputText placeholder="Keyword">   
+                                            <button type="button" pButton pRipple icon="pi pi-search" class="p-button-primary"></button>      
                                         </div>
-                                        <div class="col-lg-6 pe-2 ps-1">
-                                            <div class="p-inputgroup">
-                                                <input type="text" pInputText placeholder="Keyword">   
-                                                <button type="button" pButton pRipple icon="pi pi-search" class="p-button-primary"></button>      
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-3 pe-2 ps-1">
+                                        <div>
                                             <p-splitButton label="Filter" icon="pi pi-filter" styleclass="p-button-secondary"></p-splitButton>
+
                                         </div>
-                                    </div>
-                                    
-                                    
-                                </div>
+                                     </div>
+                                 </div>
                             </div>
                             <p-table  [tableStyle]="{'min-width': '60rem'}">
                                 <ng-template pTemplate="header">
@@ -230,23 +225,18 @@
                                 <div class="col-lg-5">
                                     <h2 class="inner-subtitle mt-2">List of Awaiting Interviews</h2>
                                 </div>
-                                <div class="col-lg-7">
-                                    <div class="row">
-                                        <div class="col-lg-3 pe-2 ps-1">
-                                            <p-dropdown  optionLabel="name"></p-dropdown>
+                                <div class="col-lg-7 text-right">
+                                    <div class="grid-container">
+                                        <div> <p-dropdown  optionLabel="name"></p-dropdown></div>
+                                        <div class="p-inputgroup">
+                                            <input type="text" pInputText placeholder="Keyword">   
+                                            <button type="button" pButton pRipple icon="pi pi-search" class="p-button-primary"></button>      
                                         </div>
-                                        <div class="col-lg-6 pe-2 ps-1">
-                                            <div class="p-inputgroup">
-                                                <input type="text" pInputText placeholder="Keyword">   
-                                                <button type="button" pButton pRipple icon="pi pi-search" class="p-button-primary"></button>      
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-3 pe-2 ps-1">
+                                        <div>
                                             <p-splitButton label="Filter" icon="pi pi-filter" styleclass="p-button-secondary"></p-splitButton>
+
                                         </div>
-                                    </div>
-                                    
-                                    
+                                     </div>     
                                 </div>
                             </div>
                             <p-table  [tableStyle]="{'min-width': '60rem'}">
