@@ -1,4 +1,4 @@
-<div class="sidebar" [class.sidebar-collapse]="sidebarCollapse">
+<div class="sidebar" [class.sidebar-collapse]="toggleSidebar$ | async">
     <div class="row pb-3">
         <div class="col-lg-12 col-12">
             <a class="navbar-brand company-logo" href="#">

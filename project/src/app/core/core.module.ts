@@ -11,6 +11,8 @@ import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
 import { HttpClientModule } from '@angular/common/http';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
+import { StoreModule } from '@ngrx/store';
+import { coreReducer } from './store/core.reducer';
 
 
 @NgModule({
@@ -28,7 +30,8 @@ import { ChangePasswordComponent } from './components/change-password/change-pas
     BrowserAnimationsModule,
     SharedModule,
     RouterModule,
-    HttpClientModule
+    HttpClientModule,
+    StoreModule.forRoot({core: coreReducer})
   ],
   exports: [
     ComingSoonComponent,
@@ -37,7 +40,8 @@ import { ChangePasswordComponent } from './components/change-password/change-pas
     VerifiedComponent,
     PendingComponent,
     ExpiredComponent,
-    SharedModule
+    SharedModule,
+    StoreModule
   ]
 })
 export class CoreModule { }

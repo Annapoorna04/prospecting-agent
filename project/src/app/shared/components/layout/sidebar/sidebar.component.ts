@@ -1,5 +1,10 @@
 import { Component } from '@angular/core';
+import { Store } from '@ngrx/store';
+
+import { IAppState } from 'src/app/core/store/core.reducer';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { selectShowSidebar } from 'src/app/core/store/core.selectors';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'hb-sidebar',
@@ -7,10 +12,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
   styleUrls: ['./sidebar.component.scss']
 })
 export class SidebarComponent {
-  sidebarCollapse: boolean = false;
-  constructor(private _commonService: CommonService) { }
-
-  ngOnInit() {
-    this._commonService.sidebarCollapsed$.subscribe(state => this.sidebarCollapse = state);
-  }
+  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
+  
+  constructor(private store: Store<IAppState>) { }
 }
