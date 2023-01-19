@@ -1,20 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
+import { CountriesService } from '../../services/countries.service';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.scss']
 })
-export class SignupComponent {
+export class SignupComponent implements OnInit {
   terms: boolean = false;
+  showPassword: boolean = true;
+  showConfirmPassword: boolean = true;
+  countries: any[] = [];
+  pageType?: string = '';
 
   signupForm = new FormGroup({
     companyName: new FormControl('', [ Validators.required ]),
     country: new FormControl('', [ Validators.required ]),
-    businessEmail: new FormControl('', [ Validators.required, Validators.email ]),
+    email: new FormControl('', [ Validators.required, Validators.email ]),
     password: new FormControl('', [ Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm) ]),
     confirmPassword: new FormControl('', [ Validators.required ]),
     firstName: new FormControl('', [ Validators.required ]),
@@ -22,14 +28,44 @@ export class SignupComponent {
     terms: new FormControl(false)
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
-  constructor(private router: Router) {}
+  constructor(private router: Router,
+    private route: ActivatedRoute, 
+    private countryService: CountriesService,
+    private userService: UserService) {}
+
+  ngOnInit() {
+    this.pageType = this.route.snapshot.parent?.routeConfig?.path;
+    this.countryService.getAllCountries().subscribe(countries => 
+      this.countries = countries.sort((a, b) => a.name.common.localeCompare(b.name.common))
+      );
+  }
 
   signUp() {
     console.log('Signup', this.signupForm.value);
     if (this.signupForm.valid) {
-      this.router.navigate(['verify-email']);
+      const pass = this.signupForm.get('password')?.value ?? '';
+      const passHash = this.userService.encryptText(pass);
+      this.userService.signUp({
+        email: this.signupForm.get('email')?.value,
+        userType: 'COMPANY_ADMIN',
+        phoneNumber: '123456789',
+        password: passHash
+      }).subscribe(response => {
+        if (response) {
+          this.router.navigate(['verify-email']);          
+        } else {
+          this.router.navigate(['/page-not-found']);
+        }
+      })
     }
   }
 
-  showResponse(event: any) {}
+  togglePassword() {
+    this.showPassword = !this.showPassword;
+  }
+
+  toggleConfirmPassword() {
+    this.showConfirmPassword = !this.showConfirmPassword;
+  }
+  // showResponse(event: any) {}
 }

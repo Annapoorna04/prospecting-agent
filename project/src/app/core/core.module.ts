@@ -10,6 +10,7 @@ import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
 import { HttpClientModule } from '@angular/common/http';
+import { ChangePasswordComponent } from './components/change-password/change-password.component';
 
 
 @NgModule({
@@ -19,7 +20,8 @@ import { HttpClientModule } from '@angular/common/http';
     ForgotPasswordComponent,
     VerifiedComponent,
     PendingComponent,
-    ExpiredComponent
+    ExpiredComponent,
+    ChangePasswordComponent
   ],
   imports: [
     BrowserModule,

@@ -12,7 +12,7 @@ export class DropdownComponent {
   @Input() placeholder: string = '';
   @Input() required?: boolean = false;
   @Input() options: any[] = [];
-  @Input() showClear: boolean = false;
+  @Input() showClear: boolean = true;
   @Input() optionLabel: string = '';
   @Input() optionValue: string = '';
   @Input() optionDisabled: string = '';

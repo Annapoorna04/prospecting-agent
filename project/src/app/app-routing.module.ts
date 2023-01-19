@@ -11,6 +11,7 @@ import { ContactUsComponent } from './features/home/contact-us/contact-us.compon
 import { TestComponent } from './shared/components/test/test.component';
 import { PageNotFoundComponent } from './shared/components/page-not-found/page-not-found.component';
 import { CountriesComponent } from './shared/components/countries/countries.component';
+import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
@@ -30,6 +31,7 @@ const routes: Routes = [
   { path: 'test', component: TestComponent },
   { path: 'page-not-found', component: PageNotFoundComponent },
   { path: 'countries', component: CountriesComponent },
+  { path: 'change-password', component: ChangePasswordComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: '**', redirectTo: 'home' }
 ];

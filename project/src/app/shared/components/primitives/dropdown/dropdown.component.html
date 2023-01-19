@@ -11,8 +11,12 @@
 <ng-template #withoutGroup>
     <div class="field" [class.hide]="hidden">
         <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
-        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel"
-            [optionValue]="optionValue" [showClear]="showClear" [disabled]="disabled" [filter]="filter"
+        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" 
+        [optionLabel]="optionLabel"
+            [optionValue]="optionValue" 
+            [showClear]="showClear"  
+            [disabled]="disabled" 
+            [filter]="filter"
             (onChange)="onChangeEvent($event)">
             <ng-content></ng-content>
             <ng-template let-option pTemplate="item" *ngIf="showItemIcon">
