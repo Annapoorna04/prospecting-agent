@@ -19,6 +19,9 @@ export class DropdownComponent {
   @Input() group: boolean = false;
   @Input() disabled: boolean = false;
   @Input() hidden: boolean = false;
+  @Input() filter: boolean = false;
+  @Input() showItemIcon: boolean = false;
+  @Input() iconSrc: string = '';
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
 

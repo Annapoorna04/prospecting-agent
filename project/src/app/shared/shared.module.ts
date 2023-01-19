@@ -28,6 +28,7 @@ import { DocumentVerificationComponent } from './components/verify-document/veri
 import { IdentityVerificationComponent } from './components/verify-identity/verify-identity.component';
 import { ReferenceVerificationComponent } from './components/verify-reference/verify-reference.component';
 import { ProfileVerifiedComponent } from './components/profile-verified/profile-verified.component';
+import { CountriesComponent } from './components/countries/countries.component';
 
 @NgModule({
   declarations: [
@@ -53,7 +54,8 @@ import { ProfileVerifiedComponent } from './components/profile-verified/profile-
     DocumentVerificationComponent,
     IdentityVerificationComponent,
     ReferenceVerificationComponent,
-    ProfileVerifiedComponent
+    ProfileVerifiedComponent,
+    CountriesComponent
   ],
   imports: [
     CommonModule,
