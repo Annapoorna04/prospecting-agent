@@ -19,6 +19,7 @@ export class HeaderNavbarComponent {
     this.store.dispatch(coreActions.showSidebar());
   }
 
+
   logOut() {
     this.userService.clearLoginUser();
     this.router.navigate(['/home']);

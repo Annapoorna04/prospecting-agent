@@ -37,20 +37,54 @@
                 <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-bell"></i></a>
+                <div class="navdropdown">
+                    <a class="nav-link">
+                        <i pbadge="" value="2" class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span  class="p-badge p-component p-badge-no-gutter p-badge-danger">2</span></i>
+                    </a>
+                    <div class="navdropdown-content notification-dropdown">
+                        <div class="nfn-header">
+                            <p>2 New<span style="font-weight: 300;">&nbsp;Notifications</span><button pButton  class="nfn-btn" label="View All"></button></p>
+                        </div>
+                        <div class="nfn-body">
+                            <div class="nfn-item">
+                                <div class="row">
+                                    <div class="col-lg-2 text-center"><i class="pi pi-verified"></i></div>
+                                    <div class="col-lg-10">
+                                        <h6>Email Verified<span>9:08 AM</span></h6>
+                                        <p>Your email has been verified</p>
+                                    </div>
+                                   </div>
+                            </div>
+                            <div class="nfn-item">
+                                <div class="row">
+                                    <div class="col-lg-2 text-center"><i class="pi pi-money-bill"></i></div>
+                                    <div class="col-lg-10">
+                                        <h6>Plan Activated<span>9:08 AM</span></h6>
+                                        <p>Your basic plan has been activated</p>
+                                    </div>
+                                   </div>
+                            </div>
+                           
+                      </div>
+                      
+                    </div>
+                </div>
             </li>
             <li class="nav-item me-2">
                 <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
             </li>
             <li class="nav-item">
                 <div class="navdropdown">
-                    <img src="../../../assets/images/dummy-user.png" class="user-img">
+                    <a class="usernav"><img src="../../../assets/images/dummy-user.png" class="user-img"><span>Syamini</span></a>
                     <div class="navdropdown-content topbar-dropdown">
-                        <a routerLink="/coming-soon"><i class="pi pi-user"></i>Users</a>
-                        <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>Edit Profile</a>
-                        <a routerLink="/change-password"><i class="pi pi-key"></i>Change Password</a>
-                        <a routerLink="/contact-us"><i class="pi pi-envelope"></i>Contact Us</a>
-                        <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
+                        <div class="tbr-body">
+                            <a routerLink="/coming-soon"><i class="pi pi-user"></i>Users</a>
+                            <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>Edit Profile</a>
+                            <a routerLink="/change-password"><i class="pi pi-key"></i>Change Password</a>
+                            <a routerLink="/contact-us"><i class="pi pi-envelope"></i>Contact Us</a>
+                            <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
+                        </div>
+                       
                     </div>
                 </div>
                 <a class="nav-link p-0" href="#"> </a>

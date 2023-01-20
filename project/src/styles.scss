@@ -329,6 +329,14 @@ background-color: #3e8e41;
 .p-dialog .p-dialog-header .p-dialog-header-icon:enabled:hover {
     color: rgb(255 164 164);
 }
+.p-badge {
+    min-width: 20px;
+    height: 20px;
+    line-height: 19px;
+}
+.p-badge.p-badge-danger {
+    background-color: #ff8181;
+}
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
     .logo{
