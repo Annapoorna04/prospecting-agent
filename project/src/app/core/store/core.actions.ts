@@ -1,4 +1,5 @@
-import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import { state } from '@angular/animations';
+import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ICurrentUser } from '../interfaces/current-user';
 
 export const coreActions = createActionGroup({
@@ -9,3 +10,6 @@ export const coreActions = createActionGroup({
         'Logged In User': props<ICurrentUser>()
     }
 });
+
+
+export const setLoginUserAction = createAction( '[Login Page] Login', props<ICurrentUser>());

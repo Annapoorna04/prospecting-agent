@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import { ICurrentUser } from '../interfaces/current-user';
-import { coreActions } from './core.actions';
+import { coreActions, setLoginUserAction } from './core.actions';
 
 export interface IAppState {
     isLoading: boolean;
@@ -23,6 +23,10 @@ export const coreReducer = createReducer(
         return { ...state, showSidebar: !state.showSidebar }
     }),
     on(coreActions.loggedInUser, (state, props) => {
+        const currentUser = props;
+        return { ...state, user: currentUser };
+    }),
+    on(setLoginUserAction, (state, props) => {
         const currentUser = props;
         return { ...state, user: currentUser };
     })

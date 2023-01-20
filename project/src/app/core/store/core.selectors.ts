@@ -16,3 +16,17 @@ export const selectShowSidebar = createSelector(
         return state.showSidebar
     }
 )
+
+export const selectLoggedInUser = createSelector(
+    selectCoreState,
+    (state: IAppState) => {
+        return state.user
+    }
+)
+
+export const selectLoggedInUserEmail = createSelector(
+    selectCoreState,
+    (state: IAppState) => {
+        return state.user?.email
+    }
+)
