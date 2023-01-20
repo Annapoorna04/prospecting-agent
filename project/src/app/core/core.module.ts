@@ -13,6 +13,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
 import { StoreModule } from '@ngrx/store';
 import { coreReducer } from './store/core.reducer';
+import { authInterceptorProviders } from './helpers/auth.interceptor';
 
 
 @NgModule({
@@ -32,6 +33,9 @@ import { coreReducer } from './store/core.reducer';
     RouterModule,
     HttpClientModule,
     StoreModule.forRoot({core: coreReducer})
+  ],
+  providers: [
+    authInterceptorProviders
   ],
   exports: [
     ComingSoonComponent,

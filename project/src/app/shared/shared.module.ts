@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -59,6 +60,7 @@ import { CountriesComponent } from './components/countries/countries.component';
   ],
   imports: [
     CommonModule,
+    HttpClientModule,
     RouterModule,
     PrimeNgModule,
     FormsModule,
@@ -69,6 +71,7 @@ import { CountriesComponent } from './components/countries/countries.component';
     EmailHeaderComponent,
     EmailFooterComponent,
     CommonModule,
+    HttpClientModule,
     RouterModule,
     PrimeNgModule,
     FormsModule,
