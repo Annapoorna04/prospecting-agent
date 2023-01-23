@@ -2,6 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import * as CryptoJS from 'crypto-js'; 
+import { IAppState } from 'src/app/core/store/core.reducer';
+import { Store } from '@ngrx/store';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 
 /**
  * Key variables can be moved to environment files
@@ -15,8 +19,19 @@ const USER_KEY = 'auth-user';
 export class UserService {
   readonly baseUrl = environment.apiUrl;
   readonly secKey = environment.secKey;
+  loggedInUser: ICurrentUser | null = null;
+  testUser = {
+    firstName: 'Test',
+    lastName: 'User',
+    roles: ['COMPANY_ADMIN', 'CANDIDATE'],
+    email: 'test@test.com',
+    userId: 1,
+    companyId: 1
+  };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private store: Store<IAppState>) {
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user ?? this.testUser);
+  }
 
   setLoginUser(userEmail: string): void {
     sessionStorage.setItem('userEmail', userEmail);
@@ -51,5 +66,14 @@ export class UserService {
 
   public getToken(): string | null {
     return sessionStorage.getItem(TOKEN_KEY);
+  }
+
+  public isAuthenticated() {
+    return true;
+    // return this.loggedInUser ? true : false;
+  }
+
+  public isEntitled(roles: any) {
+    return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
   }
 }
