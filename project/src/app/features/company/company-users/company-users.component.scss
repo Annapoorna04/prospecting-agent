@@ -32,3 +32,21 @@
     background: #e5f7e5 !important;
     color: var(--blue) !important;
 }
+.edit-btn{
+    color: var(--blue);
+}
+.delete-btn{
+    color: red;
+}
+.view-btn{
+    color: #fd9702;
+}
+::ng-deep .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background: rgb(229 247 228);
+    border-color: rgba(63, 81, 181, 0.12);
+    color: #000000;
+}
+::ng-deep .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+    color: #079d58;
+    background: rgb(229 247 228);
+}

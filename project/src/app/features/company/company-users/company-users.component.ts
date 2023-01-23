@@ -8,6 +8,6 @@ import { Component } from '@angular/core';
 export class CompanyUsersComponent {
   users: any[] = [
     { user: 'syamini@scadea.com', department: 'Web Development', designation: 'UI Designer', role: 'Super Admin', status: 'Active', access: 'Full Access' },
-    { user: 'syamini@scadea.com', department: 'Web Development', designation: 'UI Developer', role: 'Staff', status: 'Pending for Approval', access: '' }
+    { user: 'test@scadea.com', department: 'Web Development', designation: 'UI Developer', role: 'Staff', status: 'Pending for Approval', access: '' }
   ];
 }
