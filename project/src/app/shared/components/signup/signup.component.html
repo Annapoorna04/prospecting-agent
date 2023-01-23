@@ -191,8 +191,10 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-12">
-      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"></p-captcha>
+    <div class="col-md-12 mb-3">
+      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" 
+      (onclick)="showResponse($event)"
+      (onExpire)="captchaChecked = false"></p-captcha>
     </div>
   </div>
   <div class="row">
@@ -202,9 +204,9 @@
       type="submit"
       class="hb-btn p-button-primary"
       label="Create Account"
-      [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"
+      [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"
     ></button>
     </div>  
 </div>
 </form>
-
+<p-toast></p-toast>

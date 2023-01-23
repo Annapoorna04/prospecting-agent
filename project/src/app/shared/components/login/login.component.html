@@ -2,27 +2,64 @@
 <p>Please fill in the form to login to your account</p>
 <form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()">
     <div class="field">
-        <div class="p-inputgroup">
+        <!-- <div class="p-inputgroup">
             <span class="p-inputgroup-addon"><i class="pi pi-envelope"></i></span>
-            <input type="email" class="w-100" [ngClass]="{'ng-dirty ng-invalid': loginForm.controls.email.invalid && loginForm.controls.email.touched}" pInputText formControlName="email" placeholder="Email *" />
+            <input type="email" class="w-100"
+                [ngClass]="{'ng-dirty ng-invalid': loginForm.controls.email.invalid && loginForm.controls.email.touched}"
+                pInputText formControlName="email" placeholder="Email *" />
+                
         </div>
         <ng-container *ngIf="loginForm.controls.email.touched">
-            <small class="block text-danger" *ngIf="loginForm.controls.email.errors?.['required']">Please enter your email</small>
-            <small class="block text-danger" *ngIf="loginForm.controls.email.errors?.['email']">Please enter valid email</small>
-        </ng-container>
+            <small class="block text-danger" *ngIf="loginForm.controls.email.errors?.['required']">Please enter your
+                email</small>
+            <small class="block text-danger" *ngIf="loginForm.controls.email.errors?.['email']">Please enter valid
+                email</small>
+        </ng-container> -->
+        <hb-email [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+            [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
+            <span class="p-inputgroup-addon" leftIcon>
+                <i class="pi pi-envelope"></i>
+            </span>
+            <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['required']">Please enter your
+                    email ID.</small>
+                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['email']">Please enter valid
+                    email ID.</small>
+            </ng-container>
+        </hb-email>
     </div>
     <div class="field">
-        <div class="p-inputgroup">
-            <span class="p-inputgroup-addon"><i class="pi pi-lock"></i></span>   
-            <input type="password" class="w-100" [ngClass]="{'ng-dirty ng-invalid': loginForm.controls.password.invalid && loginForm.controls.password.touched}" pInputText formControlName="password" placeholder="Your Password *" />
-            <span class="p-inputgroup-addon"><i class="pi pi-eye-slash"></i></span>  
+        <!-- <div class="p-inputgroup">
+            <span class="p-inputgroup-addon"><i class="pi pi-lock"></i></span>
+            <input type="password" class="w-100"
+                [ngClass]="{'ng-dirty ng-invalid': loginForm.controls.password.invalid && loginForm.controls.password.touched}"
+                pInputText formControlName="password" placeholder="Your Password *" />
+            <span class="p-inputgroup-addon"><i class="pi pi-eye-slash"></i></span>
         </div>
         <ng-container *ngIf="loginForm.controls.password.touched">
-            <small class="block text-danger" *ngIf="loginForm.controls.password.errors?.['required']">Please enter your password</small>
-        </ng-container>
+            <small class="block text-danger" *ngIf="loginForm.controls.password.errors?.['required']">Please enter your
+                password</small>
+        </ng-container> -->
+        <hb-textinput [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+            placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
+            <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
+            <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
+                    [ngClass]="{
+          'pi-eye-slash': showPassword,
+          'pi-eye': !showPassword
+        }"></i></span>
+            <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['required']">Please enter
+                    your password.</small>
+                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['pattern']">Password must be
+                    at least 8 characters long, have 1 uppercase
+                    letter, 1 lowercase letter, and 1 number</small>
+            </ng-container>
+        </hb-textinput>
         <div class="d-flex justify-content-between mt-3">
             <div class="field-checkbox">
-                <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe" class="align-text-top me-2"></p-checkbox>
+                <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe"
+                    class="align-text-top me-2"></p-checkbox>
                 <label for="binary" class="tC">Remember Me</label>
             </div>
             <a routerLink="/forgot-password" class="forgot-password-link">Forgot Password?</a>
@@ -30,3 +67,4 @@
     </div>
     <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="loginForm.invalid"></button>
 </form>
+<p-toast></p-toast>

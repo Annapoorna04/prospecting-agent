@@ -10,8 +10,8 @@ import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 /**
  * Key variables can be moved to environment files
  */
-const TOKEN_KEY = 'auth-token';
-const USER_KEY = 'auth-user';
+const tokenKey = 'auth-token';
+const userKey = 'auth-user';
 
 @Injectable({
   providedIn: 'root'
@@ -43,11 +43,7 @@ export class UserService {
 
   clearLoginUser(): void {
     sessionStorage.removeItem('userEmail');
-  }
-
-  encryptText(input: string): string {
-    const encryptedString = CryptoJS.AES.encrypt(input, this.secKey);
-    return encryptedString.toString();
+    sessionStorage.removeItem(tokenKey);
   }
 
   signUp(payload: any) {
@@ -56,16 +52,50 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 
+  login(payload: any) {
+    const url = `${this.baseUrl}/Account/login`;
+
+    return this.http.post<any>(url, payload);
+  }
+
   /**
    * Token Storage
    */
   public saveToken(token: string): void {
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.setItem(TOKEN_KEY, token);
+    sessionStorage.removeItem(tokenKey);
+    sessionStorage.setItem(tokenKey, token);
   }
 
   public getToken(): string | null {
-    return sessionStorage.getItem(TOKEN_KEY);
+    return sessionStorage.getItem(tokenKey);
+  }
+
+  encrypt(input: string) {
+    const key = CryptoJS.enc.Utf8.parse(this.secKey);
+    const iv = CryptoJS.enc.Utf8.parse(this.secKey);
+    const encrypted = CryptoJS.AES.encrypt(
+      JSON.stringify(input), key, {
+        keySize: 16,
+        iv: iv,
+        mode: CryptoJS.mode.ECB,
+        padding: CryptoJS.pad.Pkcs7
+      });
+    return encrypted.toString();
+  }
+
+  decrypt(input: string) {
+    const key = CryptoJS.enc.Utf8.parse(this.secKey);
+    const iv = CryptoJS.enc.Utf8.parse(this.secKey);
+
+    const decrypted = CryptoJS.AES.decrypt(
+      input, key, {
+        keySize: 16,
+        iv: iv,
+        mode: CryptoJS.mode.ECB,
+        padding: CryptoJS.pad.Pkcs7
+      }).toString(CryptoJS.enc.Utf8);
+    
+    return decrypted;
   }
 
   public isAuthenticated() {
@@ -75,5 +105,15 @@ export class UserService {
 
   public isEntitled(roles: any) {
     return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
+  }
+
+  validateCaptcha(userResponse: string) {
+    const url = 'https://www.google.com/recaptcha/api/siteverify';
+    const captchaPayload = {
+      secret: this.secKey,
+      response: userResponse
+    };
+
+    return this.http.post<any>(url, captchaPayload);
   }
 }

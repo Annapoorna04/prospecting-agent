@@ -16,11 +16,21 @@ import { AuthGuard } from './core/guards/auth.guard';
 import { PermissionDeniedComponent } from './core/components/permission-denied/permission-denied.component';
 
 const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'home'},
-  { path: 'coming-soon', component: ComingSoonComponent},
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: 'coming-soon', component: ComingSoonComponent },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
-  { path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule), data: { roles: ['COMPANY_ADMIN', 'COMPANY_USER'] }, canLoad: [AuthGuard], canActivate: [AuthGuard] },
-  { path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule), data: { roles: ['CANDIDATE'] }, canLoad: [AuthGuard], canActivate: [AuthGuard] },
+  {
+    path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
+    data: { roles: ['COMPANY_ADMIN', 'COMPANY_USER'] },
+    canLoad: [AuthGuard],
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
+    data: { roles: ['CANDIDATE'] },
+    canLoad: [AuthGuard],
+    canActivate: [AuthGuard]
+  },
   { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule) },
   { path: ':type/signup', component: AuthenticateComponent },
   { path: ':type/login', component: AuthenticateComponent },
