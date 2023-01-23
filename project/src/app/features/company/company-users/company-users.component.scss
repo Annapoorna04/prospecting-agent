@@ -1,0 +1,34 @@
+.username{
+    font-weight: 300;
+}
+.csv-btn{
+    color: var(--blue);
+    text-decoration: underline;
+}
+::ng-deep .p-column-filter-menu-button{
+    color: #07bb03 !important;
+}
+::ng-deep .p-column-filter-buttonbar .p-button{
+    background: var(--blue);
+}
+::ng-deep .p-column-filter-buttonbar .p-button:hover{
+    background: var(--blue);
+}
+::ng-deep .p-column-filter-buttonbar .p-button-outlined{
+    background: white;
+    color: var(--blue);
+}
+::ng-deep .p-column-filter-buttonbar .p-button-outlined:hover{
+    background: white;
+    color: var(--blue) !important;
+}
+::ng-deep .p-column-filter-matchmode-dropdown .p-dropdown-label{
+    border: none !important;
+}
+::ng-deep .p-column-filter-operator-dropdown .p-dropdown-label{
+    border: none !important;
+}
+::ng-deep .p-column-filter-add-rule button{
+    background: #e5f7e5 !important;
+    color: var(--blue) !important;
+}

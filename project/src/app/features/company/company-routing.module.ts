@@ -5,14 +5,15 @@ import { AuthenticateComponent } from '../../shared/components/authenticate/auth
 import { CompanyProfileComponent } from './create-profile/create-profile.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
-
+import {CompanyUsersComponent} from './company-users/company-users.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'signup', component: AuthenticateComponent },
   { path: 'login', component: AuthenticateComponent },
   { path: 'profile', component: CompanyProfileComponent },
   { path: 'profile/view', component: ViewCompanyProfileComponent },
-  { path: 'dashboard', component: CompanyDashboardComponent }
+  { path: 'dashboard', component: CompanyDashboardComponent },
+  { path: 'users', component: CompanyUsersComponent }
 ];
 
 @NgModule({

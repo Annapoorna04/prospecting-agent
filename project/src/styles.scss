@@ -255,6 +255,9 @@ background-color: #3e8e41;
 .p-checkbox .p-checkbox-box:not(.p-disabled):hover {
     border-color: var(--gray);
 }
+.p-checkbox-label {
+    margin-bottom: 0;
+}
 .p-inputgroup-addon{
     color: var(--blue);
     background: #effff0;
@@ -276,6 +279,7 @@ background-color: #3e8e41;
 }
 ::-webkit-scrollbar {
     width: 8px;
+    height: 4px; 
   }
 ::-webkit-scrollbar-track {
     border-radius: 10px;

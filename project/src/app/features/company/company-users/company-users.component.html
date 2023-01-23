@@ -1,0 +1,96 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row pt-3">
+                <div class="col-md-12">
+                    <h3 class="inner-title mb-1">User :&nbsp;<span class="username primary-clr-text">Test</span></h3>
+                    <h6>Admin :&nbsp;<span class="username">syamini@scadea.com</span></h6>
+                </div>
+            </div>
+            <!-- bulk upload----------------------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <label>Bulk Upload</label>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="p-inputgroup">
+                                        <input type="text" pInputText>   
+                                        <button type="button" pButton pRipple icon="pi pi-file-excel" class="p-button-primary"></button>      
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <a class="csv-btn">Download CSV Template</a>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="col-lg-4 text-right">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add User" class="p-button-primary mt-4"></button>
+                        </div>
+                    </div>
+            </div>
+            <!-- table-------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                <div class="row">
+                     <div class="col-lg-12">
+                        <p-table #dt2  dataKey="id" [value]="users"
+                        [rows]="10" [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]" 
+                        [paginator]="true" [scrollable]="true"
+                        >
+                        <ng-template pTemplate="caption">
+                            <div class="flex">
+                                <span class="p-input-icon-left ml-auto">
+                                    <i class="pi pi-search"></i>
+                                    <input pInputText type="text"  placeholder="Search keyword" />
+                                </span>
+                            </div>
+                        </ng-template>
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th pSortableColumn="users" style="min-width:174px">Users<p-sortIcon field="users"></p-sortIcon>    <p-columnFilter type="text" field="name" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Department" style="min-width:174px">Department<p-sortIcon field="Department"></p-sortIcon>    <p-columnFilter type="text" field="department" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Designation" style="min-width:174px">Designation<p-sortIcon field="Designation"></p-sortIcon>    <p-columnFilter type="text" field="Designation" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Role" style="min-width:174px">Role<p-sortIcon field="Role"></p-sortIcon>    <p-columnFilter type="text" field="role" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Status" style="min-width:174px">Status<p-sortIcon field="Status"></p-sortIcon>    <p-columnFilter type="text" field="status" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Access" style="min-width:174px">Access<p-sortIcon field="Access"></p-sortIcon>    <p-columnFilter type="text" field="access" display="menu"></p-columnFilter></th>
+                                <th>Actions</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-user>
+                            <tr>
+                                <td>{{ user.user }}</td>
+                                <td>{{ user.department }}</td>
+                                <td>{{ user.designation }}</td>
+                                <td>{{ user.role }}</td>
+                                <td>{{ user.status }}</td>
+                                <td>{{ user.access }}</td>
+                                <td></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="7" class="text-center">No item found.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+
+                    </div>
+
+                </div>
+            </div>
+            </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div> 
+</div>
+
+
+
