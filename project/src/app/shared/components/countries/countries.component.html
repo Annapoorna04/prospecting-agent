@@ -1,31 +1,32 @@
 <hb-email-header></hb-email-header>
 
 
-From RestCountries API
+From CountryStateCity API
 <div class="row">
-    <div class="col-md-6 mt-3 pl-3">
-        <hb-dropdown label="Select Country:" [options]="countries" [control]="countryControl" optionLabel="name.common"
-            optionValue="ccca3" placeholder="Select country" [showClear]="true" [filter]="true" [showItemIcon]="true" iconSrc="flags.png">            
-        </hb-dropdown>
+    <div class="col-md-12">
+        <div class="col-md-4 mt-3 pl-3">
+            <hb-dropdown label="Select Country:" [options]="countries" [control]="countryControl" 
+            optionLabel="name" optionValue="iso2" placeholder="Select" 
+            [showClear]="false" [filter]="true" [showItemIcon]="false" 
+            (onChange)="onCountrySelection($event)">            
+            </hb-dropdown>
+        </div>
+        <div class="col-md-4 mt-3 pl-3">
+            <hb-dropdown label="Select State:" [options]="states" [control]="stateControl" 
+            optionLabel="name" optionValue="iso2" placeholder="Select" 
+            [showClear]="false" [filter]="true" [showItemIcon]="false"
+            (onChange)="onStateSelection($event)">            
+            </hb-dropdown>
+        </div>
+        <div class="col-md-4 mt-3 pl-3">
+            <hb-dropdown label="Select City:" [options]="cities" [control]="cityControl" 
+            optionLabel="name" optionValue="iso2" placeholder="Select" 
+            [showClear]="false" [filter]="true" [showItemIcon]="false">            
+            </hb-dropdown>
+        </div>
     </div>
+    
 </div>
 
 
-<!-- From Country State City Rest API - waiting of API KEY
-<div class="row">
-    <div class="col-md-4 mt-3 pl-3">
-        <hb-dropdown label="Select Country:" [options]="countries" [control]="countryControl" optionLabel="name.common"
-            optionValue="ccca3" placeholder="Select country" [showClear]="true" [filter]="true"></hb-dropdown>
-    </div>
-    <div class="col-md-4 mt-3 pl-3">
-        <hb-dropdown label="Select Country:" [options]="countries" [control]="countryControl" optionLabel="name.common"
-            optionValue="ccca3" placeholder="Select country" [showClear]="true" [filter]="true"></hb-dropdown>
-    </div>
-    <div class="col-md-4 mt-3 pl-3">
-        <hb-dropdown label="Select Country:" [options]="countries" [control]="countryControl" optionLabel="name.common"
-            optionValue="ccca3" placeholder="Select country" [showClear]="true" [filter]="true"></hb-dropdown>
-    </div>
-</div> -->
-
 <hb-email-footer></hb-email-footer>
-<!-- (onChange)="handleDropdownChange($event)" -->

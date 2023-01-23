@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { CountriesService } from '../../services/countries.service';
+import { CountriesService, ICountryStateCity } from '../../services/countries.service';
 
 @Component({
   selector: 'hb-countries',
@@ -10,13 +10,41 @@ import { CountriesService } from '../../services/countries.service';
 export class CountriesComponent implements OnInit {
 
   countryControl: FormControl = new FormControl('');
-  countries: any[] = [];
+  stateControl: FormControl = new FormControl('');
+  cityControl: FormControl = new FormControl('');
+
+  countries: ICountryStateCity[] = [];
+  states: ICountryStateCity[] = [];
+  cities: ICountryStateCity[] = [];
+
+  selectedCountry!: string;
+  selectedState!: string;
+  selectedCity!: string;
 
   constructor(private countryService: CountriesService) { }
 
   ngOnInit() {
-    this.countryService.getAllCountries().subscribe(countries => 
-      this.countries = countries.sort((a, b) => a.name.common.localeCompare(b.name.common))
-      );
+    this.countryService.getCountries()
+        .subscribe(countries =>  this.countries = countries);
   }
+
+  onCountrySelection(event: any) {
+  this.selectedCountry = event.value;
+  console.log('Selected Country: ' + this.selectedCountry);
+
+  this.countryService.getStatesByCountry(this.selectedCountry)
+      .subscribe(states => this.states = states.sort((a,b) => a.name.localeCompare(b.name)));
+
+  this.cityControl.setValue('');
+  this.cities = [];
+  }
+
+  onStateSelection(event: any) {
+    this.selectedState = event.value;
+    console.log('Selected State: ' + this.selectedState);
+  
+    this.countryService.getCitiesByState(this.selectedCountry, this.selectedState)
+        .subscribe(cities => this.cities = cities);
+  }
+
 }

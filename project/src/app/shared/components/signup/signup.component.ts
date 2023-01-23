@@ -35,9 +35,7 @@ export class SignupComponent implements OnInit {
 
   ngOnInit() {
     this.pageType = this.route.snapshot.parent?.routeConfig?.path;
-    this.countryService.getAllCountries().subscribe(countries => 
-      this.countries = countries.sort((a, b) => a.name.common.localeCompare(b.name.common))
-      );
+    this.countryService.getCountries().subscribe(countries => this.countries = countries);
   }
 
   signUp() {
