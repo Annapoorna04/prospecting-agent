@@ -13,6 +13,7 @@ import { PageNotFoundComponent } from './shared/components/page-not-found/page-n
 import { CountriesComponent } from './shared/components/countries/countries.component';
 import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
 import { AuthGuard } from './core/guards/auth.guard';
+import { PermissionDeniedComponent } from './core/components/permission-denied/permission-denied.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home'},
@@ -33,8 +34,10 @@ const routes: Routes = [
   { path: 'page-not-found', component: PageNotFoundComponent },
   { path: 'countries', component: CountriesComponent },
   { path: 'change-password', component: ChangePasswordComponent },
+  { path: 'permission-denied', component: PermissionDeniedComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
-  { path: '**', redirectTo: 'home' }
+  { path: '**', redirectTo: 'home' },
+  
 ];
 
 @NgModule({

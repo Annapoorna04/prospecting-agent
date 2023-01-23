@@ -14,6 +14,7 @@ import { ChangePasswordComponent } from './components/change-password/change-pas
 import { StoreModule } from '@ngrx/store';
 import { coreReducer } from './store/core.reducer';
 import { authInterceptorProviders } from './helpers/auth.interceptor';
+import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 
 
 @NgModule({
@@ -24,7 +25,8 @@ import { authInterceptorProviders } from './helpers/auth.interceptor';
     VerifiedComponent,
     PendingComponent,
     ExpiredComponent,
-    ChangePasswordComponent
+    ChangePasswordComponent,
+    PermissionDeniedComponent
   ],
   imports: [
     BrowserModule,
