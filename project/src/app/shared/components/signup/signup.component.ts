@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
+import { environment } from 'src/environments/environment';
 import { CountriesService } from '../../services/countries.service';
 import { UserService } from '../../services/user.service';
 
@@ -16,6 +17,7 @@ export class SignupComponent implements OnInit {
   showConfirmPassword: boolean = true;
   countries: any[] = [];
   pageType?: string = '';
+  siteKey = environment.catpchaSiteKey;
 
   signupForm = new FormGroup({
     companyName: new FormControl('', [ Validators.required ]),
@@ -65,5 +67,7 @@ export class SignupComponent implements OnInit {
   toggleConfirmPassword() {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
-  // showResponse(event: any) {}
+  showResponse(event: any) {
+    console.log('event');
+  }
 }

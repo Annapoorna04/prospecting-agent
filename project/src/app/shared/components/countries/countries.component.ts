@@ -35,6 +35,7 @@ export class CountriesComponent implements OnInit {
   this.countryService.getStatesByCountry(this.selectedCountry)
       .subscribe(states => this.states = states.sort((a,b) => a.name.localeCompare(b.name)));
 
+  this.stateControl.setValue('');
   this.cityControl.setValue('');
   this.cities = [];
   }

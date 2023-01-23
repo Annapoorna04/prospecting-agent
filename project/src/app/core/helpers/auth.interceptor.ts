@@ -14,7 +14,7 @@ import { environment } from 'src/environments/environment';
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  constructor(private injector: Injector, private userService: UserService, private router: Router) {}
+  constructor(private injector: Injector, private userService: UserService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<any>> {
     console.log('Test Interceptor!');
@@ -25,7 +25,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const token = this.userService.getToken();
 
     if (token != null) {
-      authReq = request.clone({ headers: request.headers.append(environment.TOKEN_HEADER_KEY, `Bearer ${token}`) });
+      authReq = request.clone({ headers: request.headers.append(environment.tokenHeaderKey, `Bearer ${token}`) });
     }
 
     return next.handle(authReq)

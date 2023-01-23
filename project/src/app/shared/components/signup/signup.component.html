@@ -190,16 +190,21 @@
       >
     </div>
   </div>
-  <!-- <div class="row">
+  <div class="row">
     <div class="col-md-12">
-      <p-captcha siteKey="YOUR_SITE_KEY" (onResponse)="showResponse($event)"></p-captcha>
+      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"></p-captcha>
     </div>
-  </div> -->
-  <button
-    pButton
-    type="submit"
-    class="hb-btn p-button-primary"
-    label="Create Account"
-    [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"
-  ></button>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <button
+      pButton
+      type="submit"
+      class="hb-btn p-button-primary"
+      label="Create Account"
+      [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"
+    ></button>
+    </div>  
+</div>
 </form>
+
