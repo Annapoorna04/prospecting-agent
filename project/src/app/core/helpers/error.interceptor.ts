@@ -1,0 +1,65 @@
+import { Injectable } from '@angular/core';
+import {
+  HttpRequest,
+  HttpHandler,
+  HttpEvent,
+  HttpInterceptor,
+  HttpErrorResponse,
+  HTTP_INTERCEPTORS
+} from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError, retry } from 'rxjs/operators';
+import { MessageService } from 'primeng/api';
+import { IErrorState, IError } from '../store/errors/error.reducer';
+import { Store } from '@ngrx/store';
+import { errorAction } from '../store/errors/error.actions';
+
+@Injectable()
+export class ErrorInterceptor implements HttpInterceptor {
+
+  constructor(private store: Store<IErrorState>) {}
+
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    return next.handle(request)
+      .pipe(
+        retry(1),
+        catchError((error: HttpErrorResponse) => {
+          let errorMessage = '';
+          if ( error.error instanceof ErrorEvent ) {
+            // client-side error
+            const newError: IError = {
+              name: error.name,
+              message: error.message,
+              url: error.url,
+              ok: error.ok,
+              status: error.status,
+              statusText: error.statusText,
+              when: new Date()
+            }
+            this.store.dispatch(errorAction(newError));
+            errorMessage = `Error: ${error.error.message}`;
+          } else {
+            console.log('Error Obj:', error);
+            // server-side error
+            const newError: IError = {
+              name: error.name,
+              message: error.message,
+              url: error.url,
+              ok: error.ok,
+              status: error.status,
+              statusText: error.statusText,
+              when: new Date()
+            }
+            this.store.dispatch(errorAction(newError));
+            errorMessage = `Error Status: ${error.status}\nMessage: ${error.message}`;
+          }
+          console.log(errorMessage);
+          return throwError(errorMessage);
+        })
+      );
+  }
+}
+
+export const errorInterceptorProviders = [
+  { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
+];

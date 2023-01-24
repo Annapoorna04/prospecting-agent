@@ -15,6 +15,8 @@ import { StoreModule } from '@ngrx/store';
 import { coreReducer } from './store/core.reducer';
 import { authInterceptorProviders } from './helpers/auth.interceptor';
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
+import { errorInterceptorProviders } from './helpers/error.interceptor';
+import { errorReducer } from './store/errors/error.reducer';
 
 
 @NgModule({
@@ -34,10 +36,14 @@ import { PermissionDeniedComponent } from './components/permission-denied/permis
     SharedModule,
     RouterModule,
     HttpClientModule,
-    StoreModule.forRoot({core: coreReducer})
+    StoreModule.forRoot({
+      core: coreReducer,
+      error: errorReducer
+    })
   ],
   providers: [
-    authInterceptorProviders
+    authInterceptorProviders,
+    errorInterceptorProviders
   ],
   exports: [
     ComingSoonComponent,
