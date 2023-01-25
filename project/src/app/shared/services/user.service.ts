@@ -6,6 +6,8 @@ import { IAppState } from 'src/app/core/store/core.reducer';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
+import { ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
+import { userRoleConstants } from '../constants/shared.constants';
 
 /**
  * Key variables can be moved to environment files
@@ -19,6 +21,9 @@ const userKey = 'auth-user';
 export class UserService {
   readonly baseUrl = environment.apiUrl;
   readonly secKey = environment.secKey;
+  readonly  captchaVerifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+  readonly aggBaseUrl = 'https://hiberbrains-aggregator-dev.azurewebsites.net/api';
+
   loggedInUser: ICurrentUser | null = null;
   testUser = {
     firstName: 'Test',
@@ -46,14 +51,23 @@ export class UserService {
     sessionStorage.removeItem(tokenKey);
   }
 
-  signUp(payload: any) {
-    const url = `${this.baseUrl}/Account/register`;
+  signUp(payload: ISignUpRequestPayload) {
+    const url = `${this.aggBaseUrl}/Account/registration`;
 
     return this.http.post<any>(url, payload);
   }
 
-  login(payload: any) {
-    const url = `${this.baseUrl}/Account/login`;
+  login(payload: ILoginRequestPayload, loginType?: string) {
+    let url = `${this.aggBaseUrl}/Account/`;
+
+    switch (loginType) {
+      case 'company':
+        url += 'companylogin';
+        break;
+      case 'candidate':
+        url += 'jobseekerlogin';
+        break;
+    }
 
     return this.http.post<any>(url, payload);
   }
@@ -108,12 +122,30 @@ export class UserService {
   }
 
   validateCaptcha(userResponse: string) {
-    const url = 'https://www.google.com/recaptcha/api/siteverify';
     const captchaPayload = {
       secret: this.secKey,
       response: userResponse
     };
 
-    return this.http.post<any>(url, captchaPayload);
+    return this.http.post<any>(this.captchaVerifyUrl, captchaPayload);
+  }
+
+  getUserType(loginType: string): string {
+    switch (loginType) {
+      case 'company':
+        return userRoleConstants.companyAdmin;
+        break;
+      case 'candidate':
+        return userRoleConstants.candidate;
+        break;
+      case 'interviewer':
+        return userRoleConstants.interviewerInternal;
+        break;
+      case 'admin':
+        return userRoleConstants.superAdmin;
+        break;
+      default:
+        return '';
+    }
   }
 }

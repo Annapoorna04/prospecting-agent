@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-
+import { pageTypeConstants } from '../../constants/shared.constants';
 @Component({
   selector: 'hb-authenticate',
   templateUrl: './authenticate.component.html',
@@ -11,6 +11,7 @@ export class AuthenticateComponent {
   tabIndex: number = 0;
   page?: string;
   pageType?: string;
+  pageTypes = pageTypeConstants;
 
   constructor(private route: ActivatedRoute) { }
 

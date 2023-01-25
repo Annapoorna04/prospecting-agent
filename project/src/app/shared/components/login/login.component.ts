@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 
 @Component({
@@ -26,28 +27,36 @@ export class LoginComponent {
 
   login() {
     console.log("Login:", this.loginForm.value);
-    const pageType = this.route.snapshot.parent?.routeConfig?.path;
+    const pageType = this.route.snapshot.parent?.routeConfig?.path ?? '';
+    
     if (this.loginForm.valid) {
-      const username: string = this.loginForm.get('email')?.value ?? '';
+      const email: string = this.loginForm.get('email')?.value ?? '';
       const pass = this.loginForm.get('password')?.value ?? '';
       const password = this.userService.encrypt(pass);
+      const userType = this.userService.getUserType(pageType);
 
-      const loginPayload = { username, password };
+      const loginPayload: ILoginRequestPayload = { email, password, userType };
 
-      this.userService.login(loginPayload).subscribe({
+      this.userService.login(loginPayload, pageType).subscribe({
         next: (response) => {
-          if (response) {
+          if (response?.success) {
             console.log(response);
             this.userService.saveToken(response?.token);
-            this.userService.setLoginUser(username);
+            this.userService.setLoginUser(email);
             this.router.navigate([`/${pageType}/profile`]);
+          } else {
+            this.toastService.add({
+              summary: 'Login Failed',
+              severity: 'Error',
+              detail: 'Login Failed for the given username and/or password. Please try again.'
+            });
           }
         },
         error: (error) => {
           this.toastService.add({
             summary: 'Login Failed',
             severity: 'Error',
-            detail: 'Login Failed for the given username and/or password. Please try again.'
+            detail: `Login Failed for the given username and/or password. Please try again. ${error?.message}`
           });
         }
       });
@@ -61,4 +70,6 @@ export class LoginComponent {
   logout() {
     this.userService.clearLoginUser();
   }
+
+
 }

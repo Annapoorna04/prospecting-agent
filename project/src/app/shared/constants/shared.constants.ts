@@ -20,3 +20,10 @@ export const MessageConstants = {
     success: 'Success',
     error: 'Error'
 }
+
+export const pageTypeConstants = {
+    company: 'company',
+    candidate: 'candidate',
+    interviewer: 'interviewer',
+    admin: 'admin'
+}

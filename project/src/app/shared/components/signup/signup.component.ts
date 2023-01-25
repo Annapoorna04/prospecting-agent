@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
 import { environment } from 'src/environments/environment';
-import { MessageConstants, userRoleConstants } from '../../constants/shared.constants';
+import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ISignUpRequestPayload } from '../../models/signup-model';
 import { CountriesService } from '../../services/countries.service';
 import { UserService } from '../../services/user.service';
@@ -22,9 +22,10 @@ export class SignupComponent implements OnInit {
   pageType?: string = '';
   siteKey = environment.catpchaSiteKey;
   captchaChecked = false;
+  pageTypes = pageTypeConstants;
 
   signupForm = new FormGroup({
-    companyName: new FormControl('', [Validators.required]),
+    company: new FormControl(''),
     country: new FormControl('', [Validators.required]),
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]),
@@ -43,18 +44,28 @@ export class SignupComponent implements OnInit {
   ngOnInit() {
     this.pageType = this.route.snapshot.parent?.routeConfig?.path;
     this.countryService.getCountries().subscribe(countries => this.countries = countries);
+
+    if (this.pageType === pageTypeConstants.company) {
+      this.signupForm.get('company')?.setValidators(Validators.required);
+    }
   }
 
-  signUp() {
+  signUp(): void {
     console.log('Signup', this.signupForm.value);
     if (this.signupForm.valid) {
       const pass = this.signupForm.get('password')?.value ?? '';
       const passHash = this.userService.encrypt(pass);
+      const countryId = this.signupForm.get('country')?.value?.toString() ?? '';
+      const userType = this.userService.getUserType(this.pageType ?? '');
 
       const signUpPayload: ISignUpRequestPayload = {
         email: this.signupForm.get('email')?.value ?? '',
-        userType: userRoleConstants.companyAdmin,
-        password: passHash
+        userType,
+        password: passHash,
+        countryId: parseInt(countryId) ?? 0,
+        companyName: this.signupForm.get('company')?.value ?? '',
+        firstName: this.signupForm.get('firstName')?.value ?? '',
+        lastName: this.signupForm.get('lastName')?.value ?? '',
       };
 
       this.userService.signUp(signUpPayload).subscribe({
@@ -63,9 +74,16 @@ export class SignupComponent implements OnInit {
             this.toastService.add({
               severity: 'success',
               summary: 'User Registration',
-              detail: response?.message
+              detail: response?.message,
+              life: 3000
             });
             this.router.navigate(['verify-email']);
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'User Registration Error',
+              detail: 'User Registration failed.'
+            });
           }
         },
         error: (error) => {

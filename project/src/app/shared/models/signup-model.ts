@@ -2,11 +2,16 @@ export interface ISignUpRequestPayload {
     email: string;
     password: string;
     userType: string;
+    countryId: number;
+    companyName: string;
+    firstName: string;
+    lastName: string;
 }
 
 export interface ILoginRequestPayload {
-    username: string;
+    email: string;
     password: string;
+    userType: string;
 }
 
 export interface ILoginResponsePayload {

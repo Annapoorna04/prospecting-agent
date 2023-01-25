@@ -2,10 +2,10 @@
 <p>Please fill in the form to create an account</p>
 
 <form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
-  <hb-textinput
-    [control]="signupForm.controls.companyName"
+  <hb-textinput *ngIf="pageType === pageTypes.company"
+    [control]="signupForm.controls.company"
     placeholder="" [inputGroup]="true"
-    label="Company Name" [required]="true"
+    label="Company Name" [required]="pageType === pageTypes.company"
     requiredErrorMessage="Please enter Company Name"
   >
   <span class="p-inputgroup-addon" leftIcon>
@@ -89,7 +89,7 @@
     <div class="col-md-6">
       <hb-dropdown label="Country" [options]="countries" 
         [control]="signupForm.controls.country" optionLabel="name"
-        optionValue="iso2" placeholder="Select" 
+        optionValue="id" placeholder="Select" 
         [showClear]="true" [filter]="true"  [required]="true"
         [showItemIcon]="false"> 
         <span class="p-inputgroup-addon" leftIcon>
