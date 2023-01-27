@@ -347,6 +347,64 @@ background-color: #3e8e41;
 .p-radiobutton .p-radiobutton-box .p-radiobutton-icon{
     background-color: var(--blue);
 }
+.grid-title{
+    color:#899fb5;
+    font-weight: 600;
+    font-family: 'inter',sans-serif;
+    margin-bottom: 6px;
+}
+.grid-item{
+    font-weight: 500;
+    font-family: 'inter',sans-serif;
+}
+.p-column-filter-menu-button{
+    color: #07bb03 !important;
+}
+.p-column-filter-buttonbar .p-button{
+    background: var(--blue) !important;
+}
+.p-column-filter-buttonbar .p-button:hover{
+    background: var(--blue) !important;
+}
+.p-column-filter-buttonbar .p-button-outlined{
+    background: white !important;
+    color: var(--blue) !important;
+}
+.p-column-filter-buttonbar .p-button-outlined:hover{
+    background: white !important;
+    color: var(--blue) !important;
+}
+.p-column-filter-matchmode-dropdown .p-dropdown-label{
+    border: none !important;
+}
+.p-column-filter-operator-dropdown .p-dropdown-label{
+    border: none !important;
+}
+.p-column-filter-add-rule button{
+    background: #e5f7e5 !important;
+    color: var(--blue) !important;
+}
+.edit-btn{
+    color: var(--blue);
+    cursor: pointer;
+}
+.delete-btn{
+    color: red;
+    cursor: pointer;
+}
+.view-btn{
+    color: #fd9702;
+    cursor: pointer;
+}
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background: rgb(229 247 228) !important;
+    border-color: rgba(63, 81, 181, 0.12) !important;
+    color: #000000 !important;
+}
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+    color: #079d58 !important;
+    background: rgb(229 247 228) !important;
+}
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
     .logo{

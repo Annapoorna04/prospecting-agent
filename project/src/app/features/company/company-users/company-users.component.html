@@ -33,7 +33,7 @@
                             
                         </div>
                         <div class="col-lg-4 text-right">
-                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add User" class="p-button-primary mt-4"></button>
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add User" class="p-button-primary mt-4" routerLink="/company/users/add-user"></button>
                         </div>
                     </div>
             </div>
@@ -73,7 +73,7 @@
                                 <td>{{ user.status }}</td>
                                 <td>{{ user.access }}</td>
                                 <td>
-                                    <i class="pi pi-eye me-2 view-btn"></i>
+                                    <i class="pi pi-eye me-2 view-btn" routerLink="/company/users/view-user"></i>
                                     <i class="pi pi-pencil me-2 edit-btn"></i>
                                     <i class="pi pi-trash delete-btn"></i>
                                 </td>
