@@ -1,0 +1,77 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row pt-3">
+                <div class="col-md-12">
+                    <h3 class="inner-title mb-1">Add User</h3>
+                </div>
+            </div>
+            <div class="tile mt-3">
+                <div class="row">
+                    <div class="col-lg-4">
+                        <label>User email id</label>
+                        <input pInputText>
+                    </div>
+                    <div class="col-lg-4">
+                        <label>Department</label>
+                        <p-dropdown optionLabel=""></p-dropdown>
+                    </div>
+                    <div class="col-lg-4">
+                        <label>Designation</label>
+                        <p-dropdown optionLabel=""></p-dropdown>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <label>Role</label>
+                        <p-dropdown optionLabel=""></p-dropdown>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <label>Access</label>
+                        <p-dropdown optionLabel=""></p-dropdown>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <label>Create Password</label>
+                        <p-password [(ngModel)]="value1">
+                            <ng-template pTemplate="footer">
+                                <p class="mt-2">Suggestions</p>
+                                <ul class="pl-2 ml-2 mt-0" style="line-height: 1.5">
+                                    <li>At least one lowercase</li>
+                                    <li>At least one uppercase</li>
+                                    <li>At least one numeric</li>
+                                    <li>Minimum 8 characters</li>
+                                </ul>
+                            </ng-template>
+                        </p-password>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <label>Status</label><br>
+                        <p-radioButton name="groupname" value="val1" label="Active" class="me-2"></p-radioButton>
+                        <p-radioButton name="groupname" value="val2" label="Inactive"></p-radioButton>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <button pButton class="p-button-primary me-2" label="Save"></button>
+                    <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"></button> 
+                </div>
+                <div class="col-md-6">
+                    <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary" label="Add more"></button>
+                </div>
+            </div>
+            </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div> 
+</div>
+
+
+
+

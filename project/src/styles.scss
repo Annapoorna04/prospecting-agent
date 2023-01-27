@@ -255,7 +255,7 @@ background-color: #3e8e41;
 .p-checkbox .p-checkbox-box:not(.p-disabled):hover {
     border-color: var(--gray);
 }
-.p-checkbox-label {
+.p-checkbox-label,.p-radiobutton-label {
     margin-bottom: 0;
 }
 .p-inputgroup-addon{
@@ -288,7 +288,7 @@ background-color: #3e8e41;
     background: var(--gray); 
     border-radius: 10px;
 }
-.p-multiselect {
+.p-multiselect,.p-password {
     width: 100%;
 }
 
@@ -340,6 +340,12 @@ background-color: #3e8e41;
 }
 .p-badge.p-badge-danger {
     background-color: #ff8181;
+}
+.p-radiobutton .p-radiobutton-box.p-highlight{
+    border-color:var(--blue);
+}
+.p-radiobutton .p-radiobutton-box .p-radiobutton-icon{
+    background-color: var(--blue);
 }
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {

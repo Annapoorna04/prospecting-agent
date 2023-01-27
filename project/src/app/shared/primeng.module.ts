@@ -19,6 +19,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { CalendarModule } from 'primeng/calendar';
 import {DialogModule} from 'primeng/dialog';
 import {BadgeModule} from 'primeng/badge';
+import {PasswordModule} from 'primeng/password';
 
 @NgModule({
   declarations: [],
@@ -41,7 +42,8 @@ import {BadgeModule} from 'primeng/badge';
     MultiSelectModule,
     CalendarModule,
     DialogModule,
-    BadgeModule
+    BadgeModule,
+    PasswordModule
   ],
   exports: [
     InputTextModule,
@@ -61,7 +63,8 @@ import {BadgeModule} from 'primeng/badge';
     MultiSelectModule,
     CalendarModule,
     DialogModule,
-    BadgeModule
+    BadgeModule,
+    PasswordModule
   ],
   providers: [MessageService]
 })

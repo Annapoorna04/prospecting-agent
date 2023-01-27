@@ -6,6 +6,7 @@ import { CompanyProfileComponent } from './create-profile/create-profile.compone
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import {CompanyUsersComponent} from './company-users/company-users.component';
+import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'signup', component: AuthenticateComponent },
@@ -13,7 +14,8 @@ const routes: Routes = [
   { path: 'profile', component: CompanyProfileComponent },
   { path: 'profile/view', component: ViewCompanyProfileComponent },
   { path: 'dashboard', component: CompanyDashboardComponent },
-  { path: 'users', component: CompanyUsersComponent }
+  { path: 'users', component: CompanyUsersComponent },
+  { path: 'users/add-user', component: CompanyUserComponent }
 ];
 
 @NgModule({

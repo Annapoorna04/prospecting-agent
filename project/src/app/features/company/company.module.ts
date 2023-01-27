@@ -8,6 +8,7 @@ import { CompanyProfileComponent } from './create-profile/create-profile.compone
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
+import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import { CompanyUsersComponent } from './company-users/company-users.component';
     CompanyProfileComponent,
     CompanyDashboardComponent,
     ViewCompanyProfileComponent,
-    CompanyUsersComponent
+    CompanyUsersComponent,
+    CompanyUserComponent,
   ],
   imports: [
     SharedModule,
