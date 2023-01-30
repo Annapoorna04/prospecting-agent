@@ -41,9 +41,9 @@
             <div class="tile mt-3">
                 <div class="row">
                      <div class="col-lg-12">
-                        <p-table #dt2  dataKey="id" [value]="users"
+                        <p-table #dt2  dataKey="id" editMode="row" [value]="users"
                         [rows]="10" [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]" 
-                        [paginator]="true" [scrollable]="true"
+                        [paginator]="true" [scrollable]="true" 
                         >
                         <ng-template pTemplate="caption">
                             <div class="flex">
@@ -64,18 +64,75 @@
                                 <th>Actions</th>
                             </tr>
                         </ng-template>
-                        <ng-template pTemplate="body" let-user>
-                            <tr>
-                                <td>{{ user.user }}</td>
-                                <td>{{ user.department }}</td>
-                                <td>{{ user.designation }}</td>
-                                <td>{{ user.role }}</td>
-                                <td>{{ user.status }}</td>
-                                <td>{{ user.access }}</td>
+                        <ng-template pTemplate="body" let-user let-editing="editing" let-ri="rowIndex">
+                            <tr [pEditableRow]="user">
+                                <td pEditableColumn>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.user">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.user }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                </td>
+                                <!-- <td>{{ user.user }}</td> -->
+                                <td pEditableColumn>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.department">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.department }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                </td>
                                 <td>
-                                    <i class="pi pi-eye me-2 view-btn" routerLink="/company/users/view-user"></i>
-                                    <i class="pi pi-pencil me-2 edit-btn"></i>
-                                    <i class="pi pi-trash delete-btn"></i>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.designation">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.designation }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                 </td>
+                                <td>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.role">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.role }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                </td>
+                                <td>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.status">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.status }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                </td>
+                                <td>
+                                    <p-cellEditor>
+                                        <ng-template pTemplate="input">
+                                            <input pInputText type="text" [(ngModel)]="user.access">
+                                        </ng-template>
+                                        <ng-template pTemplate="output">
+                                            {{ user.access }}
+                                        </ng-template>
+                                    </p-cellEditor>
+                                </td>
+                                <td>
+                                    <i class="pi pi-eye me-2 view-btn" *ngIf="!editing" routerLink="/company/users/view-user"></i>
+                                    <i class="pi pi-pencil me-2 edit-btn" *ngIf="!editing" pInitEditableRow (click)="onRowEditInit(user)"></i>
+                                    <i class="pi pi-check me-2 edit-btn" *ngIf="editing" pSaveEditableRow (click)="onRowEditSave(user)"></i>
+                                    <i class="pi pi-times me-2 delete-btn" *ngIf="editing" pCancelEditableRow (click)="onRowEditCancel(user, ri)"></i>
+                                    <i class="pi pi-trash delete-btn" *ngIf="!editing"></i>
                                 </td>
                             </tr>
                         </ng-template>
