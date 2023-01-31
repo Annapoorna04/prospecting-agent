@@ -1,4 +1,3 @@
-import { state } from '@angular/animations';
 import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ICurrentUser } from '../interfaces/current-user';
 

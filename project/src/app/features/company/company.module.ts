@@ -8,6 +8,7 @@ import { CompanyProfileComponent } from './create-profile/create-profile.compone
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
+import { CompanyService } from './services/company.service';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
 
@@ -27,6 +28,7 @@ import { ViewUserComponent } from './company-users/view-user/view-user.component
   imports: [
     SharedModule,
     CompanyRoutingModule
-  ]
+  ],
+  providers: [CompanyService]
 })
 export class CompanyModule { }

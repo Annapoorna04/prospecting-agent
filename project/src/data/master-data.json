@@ -1,0 +1,193 @@
+{
+    "countries": [
+        {
+            "countryID": 1,
+            "countryName": "India",
+            "countryCode": "IND",
+            "countryShortCode": "IN",
+            "isoCode": null,
+            "isdCode": 91
+        },
+        {
+            "countryID": 2,
+            "countryName": "Canada",
+            "countryCode": "CAN",
+            "countryShortCode": "CA",
+            "isoCode": null,
+            "isdCode": 1
+        },
+        {
+            "countryID": 3,
+            "countryName": "United States of America",
+            "countryCode": "USA",
+            "countryShortCode": "US",
+            "isoCode": null,
+            "isdCode": 1
+        },
+        {
+            "countryID": 4,
+            "countryName": "Australia",
+            "countryCode": "AUS",
+            "countryShortCode": "AU",
+            "isoCode": null,
+            "isdCode": 61
+        }
+    ],
+    "cities": [
+        {
+            "cityID": 1,
+            "stateID": 1,
+            "cityName": "Mumbai"
+        },
+        {
+            "cityID": 2,
+            "stateID": 1,
+            "cityName": "Pune"
+        },
+        {
+            "cityID": 3,
+            "stateID": 2,
+            "cityName": "Hyderabad"
+        },
+        {
+            "cityID": 4,
+            "stateID": 2,
+            "cityName": "Vijayawada"
+        }
+
+    ],
+    "states": [
+        {
+            "stateID": 1,
+            "countryID": 1,
+            "stateName": "Maharashtra",
+            "stateCode": "MH",
+            "stateShortCode": "MH"
+        },
+        {
+            "stateID": 2,
+            "countryID": 1,
+            "stateName": "Telangana",
+            "stateCode": "TG",
+            "stateShortCode": "TG"
+        }
+    ],
+    "companyRevenues": [
+        {
+            "companyRevenueID": 1,
+            "companyRevenueName": "500 K"
+        },
+        {
+            "companyRevenueID": 2,
+            "companyRevenueName": "500 K - 1 M"
+        },
+        {
+            "companyRevenueID": 3,
+            "companyRevenueName": "1 M - 5 M"
+        },
+        {
+            "companyRevenueID": 4,
+            "companyRevenueName": "5 M - 10 M"
+        },
+        {
+            "companyRevenueID": 5,
+            "companyRevenueName": "10+ M"
+        }
+    ],
+    "industries": [
+        {
+            "industryID": 1,
+            "industryName": "Information Technology"
+        },
+        {
+            "industryID": 2,
+            "industryName": "Healthcare"
+        },
+        {
+            "industryID": 3,
+            "industryName": "Banking & Financial Services"
+        },
+        {
+            "industryID": 4,
+            "industryName": "Education"
+        },
+        {
+            "industryID": 5,
+            "industryName": "Energy, Utilities & Services"
+        }
+    ],
+    "roles": [
+        {
+            "roleID": 1,
+            "roleName": "Role1"
+        },
+        {
+            "roleID": 2,
+            "roleName": "Role2"
+        },
+        {
+            "roleID": 3,
+            "roleName": "Role3"
+        },
+        {
+            "roleID": 4,
+            "roleName": "Role4"
+        },
+        {
+            "roleID": 5,
+            "roleName": "Role5"
+        }
+    ],
+    "departments": [
+        {
+            "departmentID": 1,
+            "departmentName": "Engineering"
+        },
+        {
+            "departmentID": 2,
+            "departmentName": "Adminstration"
+        },
+        {
+            "departmentID": 3,
+            "departmentName": "Human Resources"
+        },
+        {
+            "departmentID": 4,
+            "departmentName": "IT"
+        },
+        {
+            "departmentID": 5,
+            "departmentName": "Business Enablement Functions"
+        }
+    ],
+    "companySizes": [
+        {
+            "companySizeID": 1,
+            "companySizeName": "1 - 50"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "51 - 100"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "101 - 500"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "501 - 1000"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "1001 - 5000"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "5001 - 10000"
+        },
+        {
+            "companySizeID": 1,
+            "companySizeName": "10000+"
+        }
+    ]
+}

@@ -17,6 +17,8 @@ import { authInterceptorProviders } from './helpers/auth.interceptor';
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 import { errorInterceptorProviders } from './helpers/error.interceptor';
 import { errorReducer } from './store/errors/error.reducer';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { environment } from 'src/environments/environment';
 
 
 @NgModule({
@@ -39,6 +41,10 @@ import { errorReducer } from './store/errors/error.reducer';
     StoreModule.forRoot({
       core: coreReducer,
       error: errorReducer
+    }),
+    StoreDevtoolsModule.instrument({
+      name: 'Hiperbrains App',
+      logOnly: environment.production
     })
   ],
   providers: [

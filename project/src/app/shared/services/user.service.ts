@@ -21,8 +21,8 @@ const userKey = 'auth-user';
 export class UserService {
   readonly baseUrl = environment.apiUrl;
   readonly secKey = environment.secKey;
-  readonly  captchaVerifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
-  readonly aggBaseUrl = 'https://hiberbrains-aggregator-dev.azurewebsites.net/api';
+  readonly captchaVerifyUrl = environment.captchaVerifyUrl;
+  readonly aggBaseUrl = environment.aggBaseUrl;
 
   loggedInUser: ICurrentUser | null = null;
   testUser = {
