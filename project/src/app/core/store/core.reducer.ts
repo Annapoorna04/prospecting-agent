@@ -1,17 +1,18 @@
 import { createReducer, on } from '@ngrx/store';
-import { ICurrentUser } from '../interfaces/current-user';
+import { setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
 import { coreActions, setLoginUserAction } from './core.actions';
+import { IAppState } from './core.state';
 
-export interface IAppState {
-    isLoading: boolean;
-    showSidebar: boolean;
-    user: ICurrentUser | null;
-};
+export const coreFeatureKey = 'core';
 
 export const initialState: IAppState = {
     isLoading: false,
     showSidebar: false,
-    user: null
+    user: null,
+    companies: {
+        currentCompany: null,
+        associatedCompanies: []
+    }
 };
 
 export const coreReducer = createReducer(
@@ -29,5 +30,19 @@ export const coreReducer = createReducer(
     on(setLoginUserAction, (state, props) => {
         const currentUser = props;
         return { ...state, user: currentUser };
-    })
+    }),
+    on(setCurrentCompanyAction, (state, props) => ({
+        ...state,
+        companies: {
+            ...state.companies,
+            currentCompany: props
+        }
+    })),
+    on(setAssociatedCompaniesAction, (state, props) => ({
+        ...state,
+        companies: {
+            ...state.companies,
+            associatedCompanies: props.companies
+        }
+    }))
 );

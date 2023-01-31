@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { coreActions } from 'src/app/core/store/core.actions';
 
-import { IAppState } from 'src/app/core/store/core.reducer';
+import { IAppState } from 'src/app/core/store/core.state';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserService } from 'src/app/shared/services/user.service';
 

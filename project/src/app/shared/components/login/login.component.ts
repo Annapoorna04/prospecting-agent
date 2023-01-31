@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { setLoginUserAction } from 'src/app/core/store/core.actions';
-import { IAppState } from 'src/app/core/store/core.reducer';
+import { IAppState } from 'src/app/core/store/core.state';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 

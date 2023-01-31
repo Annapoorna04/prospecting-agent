@@ -3,6 +3,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
 import { BrowserModule } from '@angular/platform-browser';
+import { StoreModule } from '@ngrx/store';
+
 import { ComingSoonComponent } from './components/coming-soon/coming-soon.component';
 import { VerifyEmailComponent } from './components/verify-email/verify-email.component';
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
@@ -11,8 +13,7 @@ import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
 import { HttpClientModule } from '@angular/common/http';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
-import { StoreModule } from '@ngrx/store';
-import { coreReducer } from './store/core.reducer';
+import { coreFeatureKey, coreReducer } from './store/core.reducer';
 import { authInterceptorProviders } from './helpers/auth.interceptor';
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 import { errorInterceptorProviders } from './helpers/error.interceptor';
@@ -39,7 +40,7 @@ import { environment } from 'src/environments/environment';
     RouterModule,
     HttpClientModule,
     StoreModule.forRoot({
-      core: coreReducer,
+      [coreFeatureKey]: coreReducer,
       error: errorReducer
     }),
     StoreDevtoolsModule.instrument({

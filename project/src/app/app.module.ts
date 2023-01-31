@@ -10,7 +10,8 @@ import { CoreModule } from './core/core.module';
   ],
   imports: [
     AppRoutingModule,
-    CoreModule    
+    CoreModule
+    // StoreModule.forRoot({}),
   ],
   providers: [],
   exports: [],

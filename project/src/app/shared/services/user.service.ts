@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import * as CryptoJS from 'crypto-js'; 
-import { IAppState } from 'src/app/core/store/core.reducer';
+import { IAppState } from 'src/app/core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';

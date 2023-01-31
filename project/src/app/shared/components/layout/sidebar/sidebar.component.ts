@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { IAppState } from 'src/app/core/store/core.reducer';
+import { IAppState } from 'src/app/core/store/core.state';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { selectShowSidebar } from 'src/app/core/store/core.selectors';
 import { Observable } from 'rxjs';
