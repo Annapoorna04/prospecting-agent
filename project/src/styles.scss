@@ -127,6 +127,7 @@ background-color: #3e8e41;
     font-weight: 500;
     margin-bottom: 8px;
     font-family: 'Inter';
+    font-size: 16px;
   }
   .mandatory{
     color: red;
@@ -152,8 +153,8 @@ background-color: #3e8e41;
 .field {
     margin-bottom: 20px;
     label {
-        font-size: 18px;
-        font-weight: 400;
+        font-size: 16px;
+        font-weight: 500;
         color: var(--gray);
         .label-required {
             font-weight: 500;
@@ -288,7 +289,7 @@ background-color: #3e8e41;
     background: var(--gray); 
     border-radius: 10px;
 }
-.p-multiselect,.p-password {
+.p-multiselect,.p-password,.p-calendar,.p-chips {
     width: 100%;
 }
 
@@ -404,6 +405,49 @@ background-color: #3e8e41;
 .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
     color: #079d58 !important;
     background: rgb(229 247 228) !important;
+}
+.p-dropdown .p-inputtext,.p-calendar-w-btn .p-inputtext{
+border: 0 !important;
+}
+.p-calendar-w-btn .p-inputtext:focus{
+    border: 0 !important;
+}
+.p-calendar-w-btn .p-datepicker-trigger.p-button{
+    background-color: var(--blue);
+}
+.p-calendar-w-btn .p-datepicker-trigger.p-button:hover{
+    background-color: var(--blue) !important;
+}
+.p-calendar-w-btn .p-datepicker-trigger.p-button span {
+    color: rgb(255 255 255);
+}
+.p-calendar-w-btn:not(.p-calendar-disabled):hover {
+    border-color: rgb(189 189 189);
+}
+.p-chips .p-chips-multiple-container .p-chips-token {
+    background: rgb(27 168 15 / 15%);
+    color: var(--blue);
+}
+.p-chips .p-chips-multiple-container {
+    padding: 0 10px 0 6px;
+}
+.p-chips .p-chips-multiple-container:not(.p-disabled).p-focus{
+    box-shadow: none;
+}
+.p-steps .p-steps-item .p-menuitem-link {
+    flex-direction: column !important;
+}
+.p-steps .p-steps-item .p-menuitem-link .p-steps-number {
+    background-color:var(--gray);
+}
+.p-steps .p-steps-item.p-highlight .p-steps-number {
+    background-color: var(--blue) !important;
+}
+.p-steps-title{
+    margin-top: 10px !important;
+}
+.p-steps .p-steps-item:before {
+    border-top: 1px solid rgb(182 187 191) !important;
 }
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {

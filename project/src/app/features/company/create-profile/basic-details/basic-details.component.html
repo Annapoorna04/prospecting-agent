@@ -12,12 +12,12 @@
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6 mt-4">
+            <div class="col-lg-3 col-md-6">
                <hb-textinput ngDefaultControl label="Country" [required]="isEditMode"
                   requiredErrorMessage="Please select Country"
                   [control]="basicFormGroup.controls.country"></hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6 mt-4">
+            <div class="col-lg-3 col-md-6">
                <hb-textinput ngDefaultControl label="Email" [required]="isEditMode"
                   requiredErrorMessage="Please enter Business Email" [control]="basicFormGroup.controls.email">
                   <ng-container errorMessages>
@@ -28,7 +28,7 @@
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6 mt-4">
+            <div class="col-lg-3 col-md-6">
                <hb-textinput ngDefaultControl label="First Name" [required]="isEditMode"
                   requiredErrorMessage="Please enter First Name" [control]="basicFormGroup.controls.firstName">
                   <ng-container errorMessages>
@@ -38,7 +38,7 @@
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6 mt-4">
+            <div class="col-lg-3 col-md-6">
                <hb-textinput ngDefaultControl label="Last Name" [required]="isEditMode"
                   requiredErrorMessage="Please enter Last Name" [control]="basicFormGroup.controls.lastName">
                   <ng-container errorMessages>
@@ -137,21 +137,21 @@
                      </hb-dropdown>
                   </div>
 
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>City<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="cityName" optionValue="cityID"
                      [control]="additionalDetailsFormGroup.controls.cityId"
                      [options]="masterData.cities" [showClear]="false">
                   </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Industry<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="industryName" optionValue="industryID"
                         [control]="additionalDetailsFormGroup.controls.industryId"
                         [options]="masterData.industries" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Department</label>
                      <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                         [control]="additionalDetailsFormGroup.controls.departmentId"
@@ -159,14 +159,14 @@
                      </hb-dropdown>
                   </div>
 
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Role</label>
                      <hb-dropdown optionLabel="roleName" optionValue="roleID"
                         [control]="additionalDetailsFormGroup.controls.roleId"
                         [options]="masterData.roles" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Zip/Postal Code<span class="mandatory">*</span></label>
                      <hb-textinput ngDefaultControl [required]="true"
                               requiredErrorMessage="Please enter Zip/Postal Code"
@@ -179,7 +179,7 @@
                               </ng-container>
                            </hb-textinput>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Company Size</label>
                      <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
                         [control]="additionalDetailsFormGroup.controls.companySizeId"
@@ -187,7 +187,7 @@
                      </hb-dropdown>
                   </div>
 
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Company website URL<span class="mandatory">*</span></label>
                      <hb-textinput ngDefaultControl [required]="true"
                               requiredErrorMessage="Please enter company Website URL"
@@ -200,27 +200,27 @@
                               </ng-container>
                         </hb-textinput>
                   </div>
-                  <div class="col-lg-8 col-md-6 mt-4">
+                  <div class="col-lg-8 col-md-6">
                      <label>Company Address</label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.address">
                         </hb-textinput>
                   </div>
 
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Annaul Company revenue (in USD)</label>
                      <hb-dropdown optionLabel="companyRevenueName" optionValue="companyRevenueID"
                         [control]="additionalDetailsFormGroup.controls.revenueId"
                         [options]="masterData.companyRevenues" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>VAT</label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.vat">
                      </hb-textinput>
                   </div>
-                  <div class="col-lg-4 col-md-6 mt-4">
+                  <div class="col-lg-4 col-md-6">
                      <label>Set Color theme</label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.colorTheme" 

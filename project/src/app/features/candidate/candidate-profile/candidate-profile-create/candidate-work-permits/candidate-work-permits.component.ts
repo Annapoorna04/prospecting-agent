@@ -6,5 +6,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./candidate-work-permits.component.scss']
 })
 export class CandidateWorkPermitsComponent {
-
+  date1: Date | undefined;
 }

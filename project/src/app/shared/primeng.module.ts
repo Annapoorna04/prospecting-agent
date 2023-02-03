@@ -20,6 +20,7 @@ import { CalendarModule } from 'primeng/calendar';
 import {DialogModule} from 'primeng/dialog';
 import {BadgeModule} from 'primeng/badge';
 import {PasswordModule} from 'primeng/password';
+import {ChipsModule} from 'primeng/chips';
 
 @NgModule({
   declarations: [],
@@ -43,7 +44,8 @@ import {PasswordModule} from 'primeng/password';
     CalendarModule,
     DialogModule,
     BadgeModule,
-    PasswordModule
+    PasswordModule,
+    ChipsModule
   ],
   exports: [
     InputTextModule,
@@ -64,7 +66,8 @@ import {PasswordModule} from 'primeng/password';
     CalendarModule,
     DialogModule,
     BadgeModule,
-    PasswordModule
+    PasswordModule,
+    ChipsModule
   ],
   providers: [MessageService]
 })

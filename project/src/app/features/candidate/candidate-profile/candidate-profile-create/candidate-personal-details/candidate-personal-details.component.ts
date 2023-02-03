@@ -6,5 +6,6 @@ import { Component } from '@angular/core';
   styleUrls: ['./candidate-personal-details.component.scss']
 })
 export class CandidatePersonalDetailsComponent {
-
+  values2: string[] | undefined;
+  date1: Date | undefined;
 }

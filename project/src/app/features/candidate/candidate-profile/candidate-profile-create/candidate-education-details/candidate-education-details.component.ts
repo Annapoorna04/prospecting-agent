@@ -6,5 +6,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./candidate-education-details.component.scss']
 })
 export class CandidateEducationDetailsComponent {
-
+  startdate: Date | undefined;
+  enddate: Date | undefined;
+  values2: string[] | undefined;
 }
