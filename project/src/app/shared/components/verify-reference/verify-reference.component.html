@@ -1,3 +1,39 @@
 <div class="container">
-    <h3 class="inner-subtitle mb-2">Reference Verification</h3>
-</div>
+    <div class="tile mt-3">
+        <div class="row">
+            <div class="col-md-12">
+                <h2 class="inner-subtitle mt-2 primary-clr-text">Reference verification
+                    <span class="step-label">Step 3</span>
+                </h2>
+               
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-lg-4 col-md-6">
+                <hb-textinput ngDefaultControl label="Supervisor/ Reporting Manager">
+                </hb-textinput>
+                </div>
+    
+                <div class="col-lg-4 col-md-6">
+                    <label>Mobile Number<span class="mandatory">*</span></label>
+                    <div class="row">
+                        <div class="col-md-4">
+                        <hb-dropdown optionLabel="isdCode" optionValue="isdCode"></hb-dropdown>
+                        </div>
+                        <div class="col-md-8 ps-0">
+                        <hb-textinput ngDefaultControl [required]="true"
+                            requiredErrorMessage="Please enter Mobile Number">
+                        </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                <hb-textinput ngDefaultControl label="Email ID">
+                </hb-textinput>
+            </div>
+    
+
+            </div>
+       
+    </div>
+ </div>

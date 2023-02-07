@@ -21,6 +21,7 @@ import {DialogModule} from 'primeng/dialog';
 import {BadgeModule} from 'primeng/badge';
 import {PasswordModule} from 'primeng/password';
 import {ChipsModule} from 'primeng/chips';
+import {ProgressBarModule} from 'primeng/progressbar';
 
 @NgModule({
   declarations: [],
@@ -45,7 +46,8 @@ import {ChipsModule} from 'primeng/chips';
     DialogModule,
     BadgeModule,
     PasswordModule,
-    ChipsModule
+    ChipsModule,
+    ProgressBarModule
   ],
   exports: [
     InputTextModule,
@@ -67,7 +69,8 @@ import {ChipsModule} from 'primeng/chips';
     DialogModule,
     BadgeModule,
     PasswordModule,
-    ChipsModule
+    ChipsModule,
+    ProgressBarModule
   ],
   providers: [MessageService]
 })
