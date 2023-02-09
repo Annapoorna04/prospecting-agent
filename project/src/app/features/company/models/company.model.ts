@@ -34,6 +34,34 @@ export interface ICompanyProfileFormGroup {
   additionalDetails: FormGroup<ICompanyDetailsFormGroup>;
 }
 
+export interface IEditCompanyAdditionalDetailsFormGroup extends IcompanyBasicDetailsFormGroup {
+  logo: FormControl<string>;
+  mobileISDCode: FormControl<number>;
+  mobileNumber: FormControl<string>;
+  webSiteUrl: FormControl<string>;
+  stateId: FormControl<number>;
+  cityId: FormControl<number>;
+} 
+
+export interface IEditCompanyBasicDetailsFormGroup {
+  phoneISDCode: FormControl<number>;
+  phoneNumber: FormControl<string>;
+  industryId: FormControl<number>;
+  departmentId: FormControl<number>;
+  roleId: FormControl<number>;
+  postalCode: FormControl<string>;
+  companySizeId: FormControl<number>;
+  address: FormControl<string>;
+  revenueId: FormControl<number>;
+  vat: FormControl<string>;
+  themeColour: FormControl<string>;
+}
+
+export interface IEditCompanyFormGroup {
+  additionalDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup>;
+  basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup>;
+}
+
 export interface ICompanyProfileRequestPayload {
   companyID: number;
   companyName: string;
