@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { filter, map, switchMap, takeWhile } from 'rxjs';
@@ -33,7 +34,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    private router: Router) {
   }
 
 
@@ -125,6 +127,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             phoneCode: addDetails.value.phoneISDCode ?? 1
           }}));
           this.onStepSelection.emit(2);
+          this.router.navigate(['company/dashboard']);
         }
       }
     });

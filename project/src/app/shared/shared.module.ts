@@ -30,6 +30,7 @@ import { IdentityVerificationComponent } from './components/verify-identity/veri
 import { ReferenceVerificationComponent } from './components/verify-reference/verify-reference.component';
 import { ProfileVerifiedComponent } from './components/profile-verified/profile-verified.component';
 import { CountriesComponent } from './components/countries/countries.component';
+import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
 
 @NgModule({
   declarations: [
@@ -56,7 +57,8 @@ import { CountriesComponent } from './components/countries/countries.component';
     IdentityVerificationComponent,
     ReferenceVerificationComponent,
     ProfileVerifiedComponent,
-    CountriesComponent
+    CountriesComponent,
+    IDtoNameConverterPipe
   ],
   imports: [
     CommonModule,
@@ -93,8 +95,9 @@ import { CountriesComponent } from './components/countries/countries.component';
     DocumentVerificationComponent,
     IdentityVerificationComponent,
     ReferenceVerificationComponent,
-    ProfileVerifiedComponent
-  ],
-  providers: [UserService]
+    ProfileVerifiedComponent,
+    IDtoNameConverterPipe
+  ],    
+  providers: [UserService, IDtoNameConverterPipe]
 })
 export class SharedModule { }
