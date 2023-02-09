@@ -1,12 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
+import { IAppState } from 'src/app/core/store/core.state';
+import { selectCountries } from 'src/app/core/store/master-data/master-data.selectors';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
 import { environment } from 'src/environments/environment';
-import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
+import { MessageConstants, pageTypeConstants } from '../../constants/shared.constants';
+import { ICountry } from '../../models/master-data.model';
 import { ISignUpRequestPayload } from '../../models/signup-model';
-import { CountriesService } from '../../services/countries.service';
 import { UserService } from '../../services/user.service';
 
 @Component({
@@ -18,7 +21,7 @@ export class SignupComponent implements OnInit {
   terms: boolean = false;
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
-  countries: any[] = [];
+  countries: ICountry[] = [];
   pageType?: string = '';
   siteKey = environment.catpchaSiteKey;
   captchaChecked = false;
@@ -37,14 +40,13 @@ export class SignupComponent implements OnInit {
 
   constructor(private router: Router,
     private route: ActivatedRoute,
-    private countryService: CountriesService,
     private userService: UserService,
+    private store: Store<IAppState>,
     private toastService: MessageService) { }
 
   ngOnInit() {
     this.pageType = this.route.snapshot.parent?.routeConfig?.path;
-    this.countryService.getCountries().subscribe(countries => this.countries = countries);
-
+    this.store.pipe(select(selectCountries)).subscribe(countries => this.countries = countries ?? []);
     if (this.pageType === pageTypeConstants.company) {
       this.signupForm.get('company')?.setValidators(Validators.required);
     }

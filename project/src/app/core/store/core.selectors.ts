@@ -1,5 +1,4 @@
 import { createSelector, createFeatureSelector } from '@ngrx/store';
-import { ICompany } from '../interfaces/company';
 import { coreFeatureKey } from './core.reducer';
 import { IAppState } from './core.state';
 

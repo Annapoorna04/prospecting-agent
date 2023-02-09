@@ -1,36 +1,54 @@
 {
     "countries": [
         {
-            "countryID": 1,
-            "countryName": "India",
-            "countryCode": "IND",
-            "countryShortCode": "IN",
-            "isoCode": null,
-            "isdCode": 91
-        },
-        {
-            "countryID": 2,
+            "countryID": 39,
             "countryName": "Canada",
             "countryCode": "CAN",
             "countryShortCode": "CA",
             "isoCode": null,
-            "isdCode": 1
+            "isdCode": 1,
+            "isActive": true
         },
         {
-            "countryID": 3,
+            "countryID": 101,
+            "countryName": "India",
+            "countryCode": "IND",
+            "countryShortCode": "IN",
+            "isoCode": null,
+            "isdCode": 91,
+            "isActive": true
+        },
+        {
+            "countryID": 232,
+            "countryName": "United Kingdom",
+            "countryCode": "GBR",
+            "countryShortCode": "GB",
+            "isoCode": null,
+            "isdCode": 44,
+            "isActive": true
+        },
+        {
+            "countryID": 233,
             "countryName": "United States of America",
             "countryCode": "USA",
             "countryShortCode": "US",
             "isoCode": null,
-            "isdCode": 1
+            "isdCode": 1,
+            "isActive": true
+        }
+    ],
+    "states": [
+        {
+            "stateID": 1,
+            "countryID": 101,
+            "stateName": "Maharashtra",
+            "stateCode": "MH"
         },
         {
-            "countryID": 4,
-            "countryName": "Australia",
-            "countryCode": "AUS",
-            "countryShortCode": "AU",
-            "isoCode": null,
-            "isdCode": 61
+            "stateID": 2,
+            "countryID": 101,
+            "stateName": "Telangana",
+            "stateCode": "TG"
         }
     ],
     "cities": [
@@ -54,28 +72,11 @@
             "stateID": 2,
             "cityName": "Vijayawada"
         }
-
-    ],
-    "states": [
-        {
-            "stateID": 1,
-            "countryID": 1,
-            "stateName": "Maharashtra",
-            "stateCode": "MH",
-            "stateShortCode": "MH"
-        },
-        {
-            "stateID": 2,
-            "countryID": 1,
-            "stateName": "Telangana",
-            "stateCode": "TG",
-            "stateShortCode": "TG"
-        }
-    ],
-    "companyRevenues": [
+    ],    
+    "revenues": [
         {
             "companyRevenueID": 1,
-            "companyRevenueName": "500 K"
+            "companyRevenueName": "< 500 K"
         },
         {
             "companyRevenueID": 2,
@@ -91,7 +92,7 @@
         },
         {
             "companyRevenueID": 5,
-            "companyRevenueName": "10+ M"
+            "companyRevenueName": "> 10 M"
         }
     ],
     "industries": [
@@ -119,23 +120,23 @@
     "roles": [
         {
             "roleID": 1,
-            "roleName": "Role1"
+            "roleName": "HR"
         },
         {
             "roleID": 2,
-            "roleName": "Role2"
+            "roleName": "Developer"
         },
         {
             "roleID": 3,
-            "roleName": "Role3"
+            "roleName": "Tester"
         },
         {
             "roleID": 4,
-            "roleName": "Role4"
+            "roleName": "Manager"
         },
         {
             "roleID": 5,
-            "roleName": "Role5"
+            "roleName": "Director"
         }
     ],
     "departments": [
@@ -187,7 +188,7 @@
         },
         {
             "companySizeID": 1,
-            "companySizeName": "10000+"
+            "companySizeName": "> 10000"
         }
     ]
 }

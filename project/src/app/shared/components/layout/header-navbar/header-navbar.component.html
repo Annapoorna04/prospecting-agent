@@ -1,6 +1,8 @@
 <nav class="navbar sticky-top navbar-expand-lg bg-body-tertiary topnavbar">
     <div class="container-fluid">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+        aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
         </button>
         <div class="pe-2">
@@ -75,7 +77,8 @@
             </li>
             <li class="nav-item">
                 <div class="navdropdown">
-                    <a class="usernav"><img src="../../../assets/images/dummy-user.png" class="user-img"><span>Syamini</span></a>
+                    <a class="usernav"><img src="../../../assets/images/dummy-user.png" class="user-img">
+                        <span>{{ currentUserName$ | async }}</span></a>
                     <div class="navdropdown-content topbar-dropdown">
                         <div class="tbr-body">
                             <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>

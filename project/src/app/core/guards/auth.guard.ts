@@ -16,6 +16,7 @@ export class AuthGuard implements CanActivate, CanLoad {
       if ( this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']) ) {
         return true;
       }
+      console.log('can Activate failed');
     return false;
   }
   canLoad(
@@ -24,6 +25,7 @@ export class AuthGuard implements CanActivate, CanLoad {
       if ( this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']) ) {
         return true;
       }
+      console.log('can Load failed');
     return false;
   }
 }

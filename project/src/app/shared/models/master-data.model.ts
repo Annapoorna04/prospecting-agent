@@ -5,6 +5,7 @@ export interface ICountry {
     countryShortCode: string;
     isoCode: string | null;
     isdCode: number | null;
+    isActive?: boolean;
 }
 
 export interface IState {
@@ -12,7 +13,6 @@ export interface IState {
     stateName: string;
     countryID: number;
     stateCode: string;
-    stateShortCode: string | null;
 }
 
 export interface ICity {

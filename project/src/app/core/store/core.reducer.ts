@@ -1,7 +1,9 @@
+import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
 import { setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
-import { coreActions, setLoginUserAction } from './core.actions';
+import { coreActions, logOutUserAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
+import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
 
 export const coreFeatureKey = 'core';
 
@@ -12,7 +14,8 @@ export const initialState: IAppState = {
     companies: {
         currentCompany: null,
         associatedCompanies: []
-    }
+    },
+    masterData: null
 };
 
 export const coreReducer = createReducer(
@@ -35,7 +38,7 @@ export const coreReducer = createReducer(
         ...state,
         companies: {
             ...state.companies,
-            currentCompany: props
+            currentCompany: props.company
         }
     })),
     on(setAssociatedCompaniesAction, (state, props) => ({
@@ -44,5 +47,38 @@ export const coreReducer = createReducer(
             ...state.companies,
             associatedCompanies: props.companies
         }
+    })),
+    on(logOutUserAction, (state) => ({
+        ...state,
+        user: null,
+        companies: {
+            currentCompany: null,
+            associatedCompanies: []
+        }
+    })),
+    on(loadCountriesAction, (state, props) => ({
+        ...state,
+        masterData: {
+            ...state.masterData,
+            countries: props.countries
+        }
+    })),
+    on(loadIndustriesAction, (state, props) => ({
+        ...state,
+        masterData: {
+            ...state.masterData,
+            industries: props.industries
+        }
+    })),
+    on(loadDepartmentsAction, (state, props) => ({
+        ...state,
+        masterData: {
+            ...state.masterData,
+            departments: props.departments
+        }
+    })),
+    on(loadMasterDataAction, (state, props) => ({
+        ...state,
+        masterData: props.masterData
     }))
 );

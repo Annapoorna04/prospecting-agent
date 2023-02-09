@@ -18,35 +18,57 @@ import { PermissionDeniedComponent } from './core/components/permission-denied/p
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'coming-soon', component: ComingSoonComponent },
-  { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
+  { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule),
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
   {
     path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
     data: { roles: ['COMPANY_ADMIN', 'COMPANY_USER'] },
-    canLoad: [AuthGuard],
-    canActivate: [AuthGuard]
+    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+    // canLoad: [AuthGuard],
+    // canActivate: [AuthGuard]
   },
   {
     path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
     data: { roles: ['CANDIDATE'] },
-    canLoad: [AuthGuard],
-    canActivate: [AuthGuard]
+    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+    // canLoad: [AuthGuard],
+    // canActivate: [AuthGuard]
   },
-  { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule) },
-  { path: ':type/signup', component: AuthenticateComponent },
-  { path: ':type/login', component: AuthenticateComponent },
-  { path: 'verify-email', component: VerifyEmailComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'verified', component: VerifiedComponent },
-  { path: 'pending', component: PendingComponent },
-  { path: 'expired', component: ExpiredComponent },
+  { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule),
+  // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+},
+  { path: ':type/signup', component: AuthenticateComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
+  { path: ':type/login', component: AuthenticateComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
+  { path: 'verify-email', component: VerifyEmailComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route,
+},
+  { path: 'forgot-password', component: ForgotPasswordComponent,
+// TODO: Implement Guard to check if user is already logged in and ALLOW this route
+},
+  { path: 'verified', component: VerifiedComponent,
+// TODO: Implement Guard to check if user is already logged in and ALLOW this route
+},
+  { path: 'pending', component: PendingComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
+  { path: 'expired', component: ExpiredComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
   { path: 'contact-us', component: ContactUsComponent },
   { path: 'test', component: TestComponent },
   { path: 'page-not-found', component: PageNotFoundComponent },
   { path: 'countries', component: CountriesComponent },
-  { path: 'change-password', component: ChangePasswordComponent },
+  { path: 'change-password', component: ChangePasswordComponent,
+// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+},
   { path: 'permission-denied', component: PermissionDeniedComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
-  { path: '**', redirectTo: 'home' },
+  { path: '**', redirectTo: 'home' }, // TODO: This needs to be different for loggedin users
   
 ];
 

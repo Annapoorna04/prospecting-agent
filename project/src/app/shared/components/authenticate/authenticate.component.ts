@@ -1,6 +1,10 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { IAppState } from 'src/app/core/store/core.state';
+import { loadMasterDataAction } from 'src/app/core/store/master-data/master-data.actions';
 import { pageTypeConstants } from '../../constants/shared.constants';
+import { CommonService } from '../../services/common.service';
 @Component({
   selector: 'hb-authenticate',
   templateUrl: './authenticate.component.html',
@@ -13,9 +17,17 @@ export class AuthenticateComponent {
   pageType?: string;
   pageTypes = pageTypeConstants;
 
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute,
+    private commonService: CommonService,
+    private store: Store<IAppState>
+    ) { }
 
   ngOnInit(): void {
+    // TODO: Move this call to master data effect.
+    this.commonService.getMasterData().subscribe(masterData => {
+      this.store.dispatch(loadMasterDataAction({masterData}));
+    });
+
     console.log('Route:', this.route.snapshot.routeConfig?.path);
     this.page = this.route.snapshot.routeConfig?.path ?? '';
     console.log('Page type rotue: ', this.route.snapshot.parent?.routeConfig?.path);

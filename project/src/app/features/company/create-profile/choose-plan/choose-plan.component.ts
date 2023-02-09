@@ -9,10 +9,10 @@ import { Router } from '@angular/router';
 export class ChoosePlanComponent {
   constructor(private router: Router) {}
 
-  @Output() selectStep: EventEmitter<number> = new EventEmitter<number>();
+  @Output() onStepSelection: EventEmitter<number> = new EventEmitter<number>();
 
   onBackClick() {
-    this.selectStep.emit(1);
+    this.onStepSelection.emit(1);
   }
 
   onSave() {

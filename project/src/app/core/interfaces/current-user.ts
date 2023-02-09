@@ -3,6 +3,6 @@ export interface ICurrentUser {
     lastName: string;
     roles: string[];
     email: string;
-    userId: number;
-    companyId: number | null;
+    userType: string;
+    companyID: number | null;
 }

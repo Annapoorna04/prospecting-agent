@@ -6,14 +6,16 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
-import { ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
+import { ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
 import { userRoleConstants } from '../constants/shared.constants';
+import { ICompany } from 'src/app/core/interfaces/company';
+import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
+import { logOutUserAction, setLoginUserAction } from 'src/app/core/store/core.actions';
 
 /**
  * Key variables can be moved to environment files
  */
 const tokenKey = 'auth-token';
-const userKey = 'auth-user';
 
 @Injectable({
   providedIn: 'root'
@@ -25,17 +27,9 @@ export class UserService {
   readonly aggBaseUrl = environment.aggBaseUrl;
 
   loggedInUser: ICurrentUser | null = null;
-  testUser = {
-    firstName: 'Test',
-    lastName: 'User',
-    roles: ['COMPANY_ADMIN', 'CANDIDATE'],
-    email: 'test@test.com',
-    userId: 1,
-    companyId: 1
-  };
 
   constructor(private http: HttpClient, private store: Store<IAppState>) {
-    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user ?? this.testUser);
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
   }
 
   setLoginUser(userEmail: string): void {
@@ -49,6 +43,7 @@ export class UserService {
   clearLoginUser(): void {
     sessionStorage.removeItem('userEmail');
     sessionStorage.removeItem(tokenKey);
+    this.store.dispatch(logOutUserAction());
   }
 
   signUp(payload: ISignUpRequestPayload) {
@@ -65,7 +60,7 @@ export class UserService {
         url += 'companylogin';
         break;
       case 'candidate':
-        url += 'jobseekerlogin';
+        url += 'candidatelogin';
         break;
     }
 
@@ -134,18 +129,45 @@ export class UserService {
     switch (loginType) {
       case 'company':
         return userRoleConstants.companyAdmin;
-        break;
       case 'candidate':
         return userRoleConstants.candidate;
-        break;
       case 'interviewer':
         return userRoleConstants.interviewerInternal;
-        break;
       case 'admin':
         return userRoleConstants.superAdmin;
-        break;
       default:
         return '';
     }
+  }
+
+  storeCompanyProfile(company: ICompanyLoginResponsePayload): void {
+    const mobileIsdCode = company.mobileNumber?.split('-')?.[0];
+    const mobileNumber = company.mobileNumber?.split('-')?.[1];
+
+    const phoneIsdCode = company.phoneNumber?.split('-')?.[0];
+    const phoneNumber = company.phoneNumber?.split('-')?.[1];
+
+    const currentCompany: ICompany = 
+    {
+      ...company,
+      mobileCode: mobileIsdCode ? parseInt(mobileIsdCode) : 0,
+      mobileNumber,
+      phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
+      phoneNumber
+    };
+
+    this.store.dispatch(setCurrentCompanyAction({company: currentCompany}));
+  }
+
+  storeCompanyUserProfile(company: ICompanyLoginResponsePayload): void {
+    const loggedInUser: ICurrentUser = {
+      firstName: company.firstName,
+      lastName: company.lastName,
+      email: company.email,
+      userType: company?.userType?.[0],
+      roles: company?.userType,
+      companyID: company.companyID
+    };
+    this.store.dispatch(setLoginUserAction(loggedInUser));
   }
 }
