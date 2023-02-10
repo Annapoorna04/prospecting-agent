@@ -9,6 +9,7 @@ import {CompanyUsersComponent} from './company-users/company-users.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
 import { ManageCandidatesComponent } from './manage-candidates/manage-candidates.component';
+import { ViewCandidateComponent } from './manage-candidates/view-candidate/view-candidate.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'signup', component: AuthenticateComponent },
@@ -20,6 +21,7 @@ const routes: Routes = [
   { path: 'users/add-user', component: CompanyUserComponent },
   { path: 'users/view-user', component: ViewUserComponent},
   { path: 'manage-candidate', component: ManageCandidatesComponent},
+  { path: 'manage-candidate/view-candidate', component: ViewCandidateComponent},
 ];
 
 @NgModule({

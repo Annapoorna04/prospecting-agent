@@ -12,6 +12,7 @@ import { CompanyService } from './services/company.service';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
 import { ManageCandidatesComponent } from './manage-candidates/manage-candidates.component';
+import { ViewCandidateComponent } from './manage-candidates/view-candidate/view-candidate.component';
 
 
 @NgModule({
@@ -26,6 +27,7 @@ import { ManageCandidatesComponent } from './manage-candidates/manage-candidates
     CompanyUserComponent,
     ViewUserComponent,
     ManageCandidatesComponent,
+    ViewCandidateComponent,
   ],
   imports: [
     SharedModule,
