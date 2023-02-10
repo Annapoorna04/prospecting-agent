@@ -3,6 +3,9 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
+import { combineLatest, take } from 'rxjs';
+import { ICompany } from 'src/app/core/interfaces/company';
+import { selectCompanies } from 'src/app/core/store/company/company.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectCountries } from 'src/app/core/store/master-data/master-data.selectors';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
@@ -22,6 +25,7 @@ export class SignupComponent implements OnInit {
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
   countries: ICountry[] = [];
+  companies: ICompany[] = [];
   pageType?: string = '';
   siteKey = environment.catpchaSiteKey;
   captchaChecked = false;
@@ -45,11 +49,23 @@ export class SignupComponent implements OnInit {
     private toastService: MessageService) { }
 
   ngOnInit() {
+    combineLatest([
+      this.store.pipe(select(selectCountries), take(1)),
+      this.store.pipe(select(selectCompanies), take(1))
+    ]).subscribe((([countries, companies]) => {
+      this.countries = countries ?? [];
+      this.companies = companies.allCompanies;
+    }));
+
     this.pageType = this.route.snapshot.parent?.routeConfig?.path;
-    this.store.pipe(select(selectCountries)).subscribe(countries => this.countries = countries ?? []);
     if (this.pageType === pageTypeConstants.company) {
       this.signupForm.get('company')?.setValidators(Validators.required);
     }
+  }
+
+  handleAutoCompleteChange(event: any) {
+    console.log(event);
+    this.signupForm.get('company')?.setValue(event.companyID);
   }
 
   signUp(): void {

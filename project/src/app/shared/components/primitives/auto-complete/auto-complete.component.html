@@ -5,7 +5,8 @@
     <p-autoComplete [suggestions]="filteredValues" label="label" [formControl]="control" [required]="required"
         [field]="field" [placeholder]="placeholder" (completeMethod)="search($event)"
         [showEmptyMessage]="showEmptyMessage" [emptyMessage]="emptyMessage" (onSelect)="onChangeEvent($event)">
-    </p-autoComplete>
+        <ng-content></ng-content>
+</p-autoComplete>
     <small class="block text-danger"
         *ngIf="control.touched && required && control?.errors?.['required']">{{requiredValidationError}}</small>
 </div>

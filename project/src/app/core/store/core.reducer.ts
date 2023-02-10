@@ -1,6 +1,6 @@
 import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
-import { setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
+import { setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
 import { coreActions, logOutUserAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
@@ -13,7 +13,8 @@ export const initialState: IAppState = {
     user: null,
     companies: {
         currentCompany: null,
-        associatedCompanies: []
+        associatedCompanies: [],
+        allCompanies: []
     },
     masterData: null
 };
@@ -48,12 +49,20 @@ export const coreReducer = createReducer(
             associatedCompanies: props.companies
         }
     })),
+    on(setAllCompaniesAction, (state, props) => ({
+        ...state,
+        companies: {
+            ...state.companies,
+            allCompanies: props.companies
+        }
+    })),
     on(logOutUserAction, (state) => ({
         ...state,
         user: null,
         companies: {
             currentCompany: null,
-            associatedCompanies: []
+            associatedCompanies: [],
+            allCompanies: []
         }
     })),
     on(loadCountriesAction, (state, props) => ({

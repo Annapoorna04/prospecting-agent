@@ -142,4 +142,10 @@ export class CompanyService {
 
     return this.http.put<any>(url, requestPayload);
   }
+
+  getAllCompanies(): Observable<ICompany[]> {
+    const url = `${environment.aggBaseUrl}/Company/getall`;
+
+    return this.http.get<ICompany[]>(url);
+  }
 }

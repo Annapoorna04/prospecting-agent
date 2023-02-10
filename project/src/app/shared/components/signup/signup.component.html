@@ -2,211 +2,131 @@
 <p>Please fill in the form to create an account</p>
 
 <form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
-  <hb-textinput *ngIf="pageType === pageTypes.company"
-    [control]="signupForm.controls.company"
-    placeholder="" [inputGroup]="true"
-    label="Company Name" [required]="pageType === pageTypes.company"
-    requiredErrorMessage="Please enter Company Name"
-  >
-  <span class="p-inputgroup-addon" leftIcon>
-    <i class="pi pi-sitemap"></i>
-  </span>
-  <ng-container errorMessages>
-    <small
-      class="block text-danger"
-      *ngIf="signupForm.get('companyName')?.errors?.['required']"
-      >Please enter your company name.
-    </small>
-  </ng-container>
-</hb-textinput>
+  <div class="row">
+    <div class="col-md-12">
+      <hb-auto-complete *ngIf="pageType === pageTypes.company"
+      [options]="companies" field="companyName" label="Company Name" [required]="true"
+        [control]="signupForm.controls.company" placeholder="Start typing for suggestion.."
+        (onChange)="handleAutoCompleteChange($event)" requiredValidationError="Please enter/select Company."
+        [showEmptyMessage]="true" emptyMessage="No matches">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-sitemap"></i>
+        </span>
+      </hb-auto-complete>
+    </div>
+  </div>
+
   <div class="row">
     <div class="col-md-6">
-      <hb-textinput
-        [control]="signupForm.controls.firstName"
-        placeholder="" [inputGroup]="true"
-        label="First Name" [required]="true"
-        requiredErrorMessage="Please enter First Name">
-          <span class="p-inputgroup-addon" leftIcon>
-            <i class="pi pi-user"></i>
-          </span>
-          <ng-container errorMessages>
-            <small
-              class="block text-danger"
-              *ngIf="signupForm.get('firstName')?.errors?.['required']"
-              >Please enter your first name.
-            </small>
-          </ng-container>
+      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [inputGroup]="true" label="First Name"
+        [required]="true" requiredErrorMessage="Please enter First Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-user"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your
+            first name.
+          </small>
+        </ng-container>
       </hb-textinput>
     </div>
     <div class="col-md-6">
-      <hb-textinput
-        [control]="signupForm.controls.lastName"
-        placeholder="" [inputGroup]="true"
-        label="Last Name" [required]="true"
-        requiredErrorMessage="Please enter Last Name"
-      >
-      <span class="p-inputgroup-addon" leftIcon>
-        <i class="pi pi-user"></i>
-      </span>
-      <ng-container errorMessages>
-        <small
-          class="block text-danger"
-          *ngIf="signupForm.get('lastName')?.errors?.['required']"
-          >Please enter your last name.
-        </small>
-      </ng-container>
-    </hb-textinput>
+      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [inputGroup]="true" label="Last Name"
+        [required]="true" requiredErrorMessage="Please enter Last Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-user"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your
+            last name.
+          </small>
+        </ng-container>
+      </hb-textinput>
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-      <hb-email
-        [control]="signupForm.controls.email"
-        type="email"
-        placeholder="" [required]="true"
-        label="Email"
-        [inputGroup]="true"
-        requiredErrorMessage="Please enter Email"
-        emailErrorMessage="Please enter valid Email"
-      >
-      <span class="p-inputgroup-addon" leftIcon>
-        <i class="pi pi-envelope"></i>
-      </span>
-      <ng-container errorMessages>
-        <small
-          class="block text-danger"
-          *ngIf="signupForm.get('email')?.errors?.['required']"
-          >Please enter your email ID.</small
-        >
-        <small
-          class="block text-danger"
-          *ngIf="signupForm.get('email')?.errors?.['email']"
-          >Please enter valid email ID.</small
-        >
-      </ng-container>
-    </hb-email>
+      <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+        [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-envelope"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
+            ID.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email']">Please enter valid email
+            ID.</small>
+        </ng-container>
+      </hb-email>
     </div>
     <div class="col-md-6">
-      <hb-dropdown label="Country" [options]="countries" 
-        [control]="signupForm.controls.country" optionLabel="countryName"
-        optionValue="countryID" placeholder="Select" 
-        [showClear]="true" [filter]="true"  [required]="true"
-        [showItemIcon]="false"> 
+      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.country"
+        optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+        [required]="true" [showItemIcon]="false">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-envelope"></i>
         </span>
       </hb-dropdown>
-    </div>    
+    </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-      <hb-textinput
-        [control]="signupForm.controls.password"
-        [isPassword]="showPassword" [inputGroup]="true"
-        placeholder=""
-        label="Password" [required]="true"
-        requiredErrorMessage="Please enter Password"
-      >
-      <span class="p-inputgroup-addon" leftIcon
-      ><i class="pi pi-lock"></i
-    ></span>
-    <span
-      class="p-inputgroup-addon"
-      style="cursor: pointer"
-      rightIcon
-      (click)="togglePassword()"
-      ><i
-        class="pi"
-        [ngClass]="{
+      <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+        placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
+        <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
+        <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
+            [ngClass]="{
           'pi-eye-slash': showPassword,
           'pi-eye': !showPassword
-        }"
-      ></i
-    ></span>
-    <ng-container errorMessages>
-      <small
-        class="block text-danger"
-        *ngIf="signupForm.get('password')?.errors?.['required']"
-        >Please enter your password.</small
-      >
-      <small
-        class="block text-danger"
-        *ngIf="signupForm.get('password')?.errors?.['pattern']"
-        >Password must be at least 8 characters long, have 1 uppercase
-        letter, 1 lowercase letter, and 1 number</small
-      >
-    </ng-container>
-    </hb-textinput>
+        }"></i></span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['required']">Please enter your
+            password.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be at
+            least 8 characters long, have 1 uppercase
+            letter, 1 lowercase letter, and 1 number</small>
+        </ng-container>
+      </hb-textinput>
     </div>
     <div class="col-md-6">
-      <hb-textinput
-        [control]="signupForm.controls.confirmPassword"
-        [isPassword]="showConfirmPassword" [inputGroup]="true"
-        placeholder="" [required]="true"
-        label="Confirm Password"
-        requiredErrorMessage="Please enter Confirm Password"
-      >
-      <span class="p-inputgroup-addon" leftIcon
-      ><i class="pi pi-lock"></i
-    ></span>
-    <span
-      class="p-inputgroup-addon"
-      style="cursor: pointer"
-      rightIcon
-      (click)="toggleConfirmPassword()"
-      ><i
-        class="pi"
-        [ngClass]="{
+      <hb-textinput [control]="signupForm.controls.confirmPassword" [isPassword]="showConfirmPassword"
+        [inputGroup]="true" placeholder="" [required]="true" label="Confirm Password"
+        requiredErrorMessage="Please enter Confirm Password">
+        <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
+        <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="toggleConfirmPassword()"><i
+            class="pi" [ngClass]="{
           'pi-eye-slash': showConfirmPassword,
           'pi-eye': !showConfirmPassword
-        }"
-      ></i
-    ></span>
-    <ng-container errorMessages>
-      <small
-        class="block text-danger"
-        *ngIf="signupForm.get('confirmPassword')?.errors?.['required']"
-        >Please enter your password again.</small
-      >
-      <small
-        class="block text-danger"
-        *ngIf="signupForm.get('confirmPassword')?.errors?.['noMatch']"
-        >Password do not match!</small
-      >
-    </ng-container>
-    </hb-textinput>
+        }"></i></span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('confirmPassword')?.errors?.['required']">Please enter
+            your password again.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('confirmPassword')?.errors?.['noMatch']">Password do
+            not match!</small>
+        </ng-container>
+      </hb-textinput>
     </div>
   </div>
-  
+
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox
-        [binary]="true"
-        inputId="terms" [required]="true"
-        class="align-text-top me-2"
-        formControlName="terms"
-      ></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree our <a href="#" class="primary-clr-text">Terms & Conditions</a></label
-      >
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
+        formControlName="terms"></p-checkbox>
+      <label for="terms" class="tC">Please confirm that you agree our <a href="#" class="primary-clr-text">Terms &
+          Conditions</a></label>
     </div>
   </div>
   <div class="row">
     <div class="col-md-12 mb-3">
-      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" 
-      (onclick)="showResponse($event)"
-      (onExpire)="captchaChecked = false"></p-captcha>
+      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
+        (onExpire)="captchaChecked = false"></p-captcha>
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-      <button
-      pButton
-      type="submit"
-      class="hb-btn p-button-primary"
-      label="Create Account"
-      [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"
-    ></button>
-    </div>  
-</div>
+      <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
+        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button>
+    </div>
+  </div>
 </form>
 <p-toast></p-toast>
