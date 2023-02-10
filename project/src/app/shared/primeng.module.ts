@@ -22,6 +22,7 @@ import {BadgeModule} from 'primeng/badge';
 import {PasswordModule} from 'primeng/password';
 import {ChipsModule} from 'primeng/chips';
 import {ProgressBarModule} from 'primeng/progressbar';
+import {AutoCompleteModule} from 'primeng/autocomplete';
 import {FieldsetModule} from 'primeng/fieldset';
 
 @NgModule({
@@ -49,6 +50,7 @@ import {FieldsetModule} from 'primeng/fieldset';
     PasswordModule,
     ChipsModule,
     ProgressBarModule,
+    AutoCompleteModule,
     FieldsetModule
   ],
   exports: [
@@ -73,6 +75,7 @@ import {FieldsetModule} from 'primeng/fieldset';
     PasswordModule,
     ChipsModule,
     ProgressBarModule,
+    AutoCompleteModule,
     FieldsetModule
   ],
   providers: [MessageService]

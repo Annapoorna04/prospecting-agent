@@ -301,6 +301,17 @@
         </div>
 
         <div class="row">
+          <div class="col-md-6">
+            <hb-auto-complete [options]="cities" field="name" label="Auto Suggest - Select City" [required]="true"
+            [formControl]="testForm.controls.autocomplete" placeholder="Start typing for suggestion.."
+            (onChange)="handleAutoCompleteChange($event)" 
+            requiredValidationError="Please select City."
+            [showEmptyMessage]="true" emptyMessage="No matches"
+             ></hb-auto-complete>
+          </div>
+        </div>
+
+        <div class="row">
           <div class="col-md-12">
             {{ testForm.get('date')?.value | date : 'dd-MM-yyyy hh:mm a' }}
           </div>

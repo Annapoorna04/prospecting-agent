@@ -22,7 +22,8 @@ export class TestComponent {
     message: new FormControl('', [ Validators.required ]),
     city: new FormControl(''),
     groupedCity: new FormControl(''),
-    date: new FormControl('', [ Validators.required ])
+    date: new FormControl('', [ Validators.required ]),
+    autocomplete: new FormControl('', [Validators.required])
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   courses = [
@@ -92,5 +93,9 @@ export class TestComponent {
 
   handleCalendarChange(event: any) {
     console.log('Handle calendar event:', event);
+  }
+
+  handleAutoCompleteChange(event: any) {
+    console.log(event);
   }
 }

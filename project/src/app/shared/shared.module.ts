@@ -31,6 +31,7 @@ import { ReferenceVerificationComponent } from './components/verify-reference/ve
 import { ProfileVerifiedComponent } from './components/profile-verified/profile-verified.component';
 import { CountriesComponent } from './components/countries/countries.component';
 import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
+import { AutoCompleteComponent } from './components/primitives/auto-complete/auto-complete.component';
 
 @NgModule({
   declarations: [
@@ -58,7 +59,8 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     ReferenceVerificationComponent,
     ProfileVerifiedComponent,
     CountriesComponent,
-    IDtoNameConverterPipe
+    IDtoNameConverterPipe,
+    AutoCompleteComponent
   ],
   imports: [
     CommonModule,
@@ -96,7 +98,8 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     IdentityVerificationComponent,
     ReferenceVerificationComponent,
     ProfileVerifiedComponent,
-    IDtoNameConverterPipe
+    IDtoNameConverterPipe,
+    AutoCompleteComponent
   ],    
   providers: [UserService, IDtoNameConverterPipe]
 })
