@@ -10,44 +10,25 @@
         <div class="container-fluid">
             <div class="row pt-3">
                 <div class="col-md-12">
-                    <h3 class="inner-title mb-1">Manage Candidates
-                        <a class="float-right invite-candidate">Invite Candidates</a>
-                    </h3>
+                    <h3 class="inner-title mb-1">Manage Candidates </h3>
                 </div>
-            </div>
-            <!-- bulk upload----------------------------------------------------------------------------- -->
-            <div class="tile mt-3">
-                    <div class="row">
-                        <div class="col-lg-8">
-                            <label>Bulk Upload</label>
-                            <div class="row">
-                                <div class="col-lg-6">
-                                    <div class="p-inputgroup">
-                                        <input type="text" pInputText>   
-                                        <button type="button" pButton pRipple icon="pi pi-file-excel" class="p-button-primary"></button>      
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <a class="csv-btn">Download CSV Template</a>
-                                </div>
-                            </div>
-                            
-                        </div>
-                        <div class="col-lg-4 text-right">
-                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Candidate" class="p-button-primary mt-4" routerLink="/company/users/add-user"></button>
-                        </div>
-                    </div>
             </div>
             <!-- table-------------------------------------------------------------- -->
             <div class="tile mt-3">
                 <div class="row">
+                    <div class="col-lg-12">
+                        <p-radioButton name="groupname" value="val1" label="Registered candidate" class="me-4"></p-radioButton>
+                        <p-radioButton name="groupname" value="val1" label="Non-Registered candidate"></p-radioButton>
+                    </div>
+                </div>
+                <div class="row">
                      <div class="col-lg-12">
-                        <p-table #dt2  dataKey="id"  [value]="candidates"
+                        <p-table #dt2  dataKey="id"  [value]="candidates" 
                         [rows]="10" [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]" 
                         [paginator]="true" [scrollable]="true" 
                         >
                         <ng-template pTemplate="caption">
-                            <div class="flex">
+                            <div class="flex text-right">
                                 <span class="p-input-icon-left ml-auto">
                                     <i class="pi pi-search"></i>
                                     <input pInputText type="text"  placeholder="Search keyword" />
@@ -56,7 +37,8 @@
                         </ng-template>
                         <ng-template pTemplate="header">
                             <tr>
-                                <th pSortableColumn="CandidateName" style="min-width:174px">Candidate Name<p-sortIcon field="CandidateName"></p-sortIcon>    <p-columnFilter type="text" field="CandidateName" display="menu"></p-columnFilter></th>
+                                <th></th>
+                                <th pSortableColumn="CandidateName" style="min-width:174px">Name<p-sortIcon field="CandidateName"></p-sortIcon>    <p-columnFilter type="text" field="CandidateName" display="menu"></p-columnFilter></th>
                                 <th pSortableColumn="EmailId" style="min-width:174px">Email Id<p-sortIcon field="EmailId"></p-sortIcon>    <p-columnFilter type="text" field="EmailId" display="menu"></p-columnFilter></th>
                                 <th pSortableColumn="mbno" style="min-width:174px">Mob No.<p-sortIcon field="mbno"></p-sortIcon>    <p-columnFilter type="text" field="mbno" display="menu"></p-columnFilter></th>
                                 <th pSortableColumn="InterviewRound" style="min-width:174px">Interview Round<p-sortIcon field="InterviewRound"></p-sortIcon>    <p-columnFilter type="text" field="InterviewRound" display="menu"></p-columnFilter></th>
@@ -67,6 +49,9 @@
                         </ng-template>
                         <ng-template pTemplate="body" let-user>
                             <tr>
+                                <td>
+                                    <p-tableCheckbox [value]="candidates"></p-tableCheckbox>
+                                </td>
                                 <td>{{ user.CandidateName }}</td>
                                 <!-- <td>{{ user.user }}</td> -->
                                 <td> {{ user.EmailId }} </td>
@@ -75,6 +60,7 @@
                                 <td>{{ user.CurrentStatus }} </td>
                                 <td>{{ user.Skillset }}</td>
                                 <td>
+                                    <i class="pi pi-file-pdf resume-btn me-2"></i>
                                     <i class="pi pi-eye me-2 view-btn" routerLink="/company/users/view-user"></i>
                                     <i class="pi pi-trash delete-btn"></i>
                                 </td>
@@ -91,6 +77,12 @@
 
                 </div>
             </div>
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <button pButton class="p-button-primary me-2" label="Schedule"></button>
+                    <button type="button" pButton label="Invite Candidate" class="p-button-outlined p-button-tertiary" (click)=" showinviteModal()"></button> 
+                </div>
+            </div>
             </div>
 
         <hb-email-footer></hb-email-footer>
@@ -98,5 +90,30 @@
 </div>
 
 
+    <!-- invite candidate modal======================================================= -->
+    <p-dialog header="Title" header="Header" [(visible)]="inviteModalDisplay" [modal]="true" [style]="{width: '50vw'}" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
 
+            <ng-template pTemplate="header">
+                <h2>Invite Candidates</h2>
+            </ng-template>
+            <ng-template pTemplate="body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <hb-textinput ngDefaultControl label="Job Title">
+                        </hb-textinput> 
+                      </div>
+
+                        <div class="col-lg-12">
+                            <label>Job Description</label>
+                            <textarea rows="4" cols="30" pInputTextarea required></textarea>
+                        </div>
+                </div>
+            </ng-template>
+            
+            <ng-template pTemplate="footer">
+                <button pButton class="p-button-primary" type="button" label="Send"></button>
+                <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"></button>
+            </ng-template>
+    </p-dialog>
 
