@@ -16,43 +16,42 @@
             <div class="tile mt-3">
                 <div class="row">
                     <div class="col-lg-4">
-                        <label>User email id</label>
-                        <input pInputText>
+                        <label>Email</label>
+                        <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
                     </div>
                     <div class="col-lg-4">
-                        <label>Department</label>
-                        <p-dropdown optionLabel=""></p-dropdown>
+                        <label>First Name</label>
+                       <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
                     </div>
                     <div class="col-lg-4">
-                        <label>Designation</label>
-                        <p-dropdown optionLabel=""></p-dropdown>
+                        <label>Last Name</label>
+                       <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
                     </div>
-                    <div class="col-lg-4 mt-3">
+                    <div class="col-lg-4 col-md-6">
+                        <label>Phone Number</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <hb-dropdown optionLabel="isdCode"></hb-dropdown>
+                            </div>
+                            <div class="col-md-8 ps-0">
+                                <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <label>Mobile Number</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <hb-dropdown optionLabel="isdCode"></hb-dropdown>
+                            </div>
+                            <div class="col-md-8 ps-0">
+                                <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
                         <label>Role</label>
-                        <p-dropdown optionLabel=""></p-dropdown>
-                    </div>
-                    <div class="col-lg-4 mt-3">
-                        <label>Access</label>
-                        <p-dropdown optionLabel=""></p-dropdown>
-                    </div>
-                    <div class="col-lg-4 mt-3">
-                        <label>Create Password</label>
-                        <p-password [(ngModel)]="value1">
-                            <ng-template pTemplate="footer">
-                                <p class="mt-2">Suggestions</p>
-                                <ul class="pl-2 ml-2 mt-0" style="line-height: 1.5">
-                                    <li>At least one lowercase</li>
-                                    <li>At least one uppercase</li>
-                                    <li>At least one numeric</li>
-                                    <li>Minimum 8 characters</li>
-                                </ul>
-                            </ng-template>
-                        </p-password>
-                    </div>
-                    <div class="col-lg-4 mt-3">
-                        <label>Status</label><br>
-                        <p-radioButton name="groupname" value="val1" label="Active" class="me-2"></p-radioButton>
-                        <p-radioButton name="groupname" value="val2" label="Inactive"></p-radioButton>
+                        <hb-dropdown optionLabel="isdCode"></hb-dropdown>
                     </div>
                 </div>
             </div>
