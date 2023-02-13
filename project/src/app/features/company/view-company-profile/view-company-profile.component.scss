@@ -1,11 +1,7 @@
-.user-img img{
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    position: absolute;
-    bottom: -46px;
-    left: 23px;
-    border: 5px solid white;
+.cand-img img{
+  width: 100%;
+  border: 3px solid white;
+  border-radius: 8px;
 }
 .user-img{
     background:url(../../../../assets/images/profile-bg.jpg);
@@ -15,18 +11,21 @@
     margin-bottom: 68px;
 }
 .profile-detail{
-    padding:0px 18px 15px 18px;
+    padding:13px 18px 15px 0px;
     list-style: none;
 }
 .profile-detail li{
-    margin-bottom: 12px;
-    font-family: 'inter',sans-serif;
-    text-align: left;
-    padding-bottom: 8px;
+  display: block;
+  width: 50%;
+  float: left;
+  margin-bottom: 8px;
+  color: white;
+  font-family: 'inter',sans-serif;
+  font-weight: 300;
 }
 .profile-detail li i{
-    margin-right: 10px;
-    color: var(--blue);
+  color:#eed515;
+  margin-right: 5px;
 }
   .grid-title{
     color:#899fb5;
@@ -157,4 +156,52 @@
   border-radius: 0 !important;
   color: white !important;
   width: 100%;
+}
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: #18b50a;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: none !important;
+}
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  background-color: #1ba80f;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  background-color: rgb(233 252 231);
+}
+::ng-deep .p-tabview-panels{
+  box-shadow: none !important;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  font-size: 16px !important;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  box-shadow: none !important;
+}
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  bottom: 0 !important;
+  height: 2px !important;
+  background-color: var(--blue);
+  top: unset !important;
+}
+.candidate-view-tile{
+  background-image: url(../../../../assets/images/view-candidate-bg.jpg);
+}
+.can-name{
+  color: white;
+  font-size: 22px;
+  margin-top: 12px;
+  border-bottom: 1px solid #27cd1a;
+  padding-bottom: 22px;
+}
+.can-name button{
+  margin-top: -13px;
+}
+.tab-tile{
+  position: relative;
+}
+.tab-tile h2 button{
+  position: absolute;
+  right: 20px;
+  top: 15px;
 }

@@ -21,6 +21,12 @@ export class IDtoNameConverterPipe implements PipeTransform {
                         case masterIDFields.countryID:
                             transformedValue = masterData?.countries?.find(c => c.countryID === value)?.countryName ?? '';
                             break;
+                        case masterIDFields.stateID:
+                            transformedValue = masterData?.states?.find(c => c.stateID === value)?.stateName ?? '';
+                            break;
+                        case masterIDFields.cityID:
+                            transformedValue = masterData?.cities?.find(c => c.cityID === value)?.cityName ?? '';
+                            break;
                         case masterIDFields.industryID:
                             transformedValue = masterData?.industries?.find(c => c.industryID === value)?.industryName ?? '';
                             break;

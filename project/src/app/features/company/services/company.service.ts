@@ -134,6 +134,8 @@ export class CompanyService {
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
+      mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
+      mobileNumber: new FormControl(this.currentCompany?.mobileNumber.split('-')[1] ?? this.currentCompany?.mobileNumber.split('-')[0] ?? '', { nonNullable: true }),
     });
   }
 

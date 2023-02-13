@@ -36,6 +36,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   isAlive = true;
+  activeTab = 0;
 
   constructor(
     private store: Store<IAppState>,
@@ -145,6 +146,14 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         }
       }
     });
+  }
+
+  openModal() {
+    if (this.activeTab === 0) {
+      this.toggleBasicDetailsModal();
+    } else {
+      this.toggleAccountDetailsModal();
+    }
   }
 
   ngOnDestroy(): void {

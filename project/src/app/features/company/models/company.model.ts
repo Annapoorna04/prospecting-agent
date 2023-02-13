@@ -55,6 +55,8 @@ export interface IEditCompanyBasicDetailsFormGroup {
   revenueId: FormControl<number>;
   vat: FormControl<string>;
   themeColour: FormControl<string>;
+  mobileISDCode: FormControl<number>;
+  mobileNumber: FormControl<string>;
 }
 
 export interface IEditCompanyFormGroup {
