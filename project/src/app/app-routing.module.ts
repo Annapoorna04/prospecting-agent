@@ -14,6 +14,7 @@ import { CountriesComponent } from './shared/components/countries/countries.comp
 import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
 import { AuthGuard } from './core/guards/auth.guard';
 import { PermissionDeniedComponent } from './core/components/permission-denied/permission-denied.component';
+import { TestGridComponent } from './shared/components/test-grid/test-grid.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -68,6 +69,7 @@ const routes: Routes = [
 },
   { path: 'permission-denied', component: PermissionDeniedComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
+  { path: 'test-grid', component: TestGridComponent },
   { path: '**', redirectTo: 'home' }, // TODO: This needs to be different for loggedin users
   
 ];

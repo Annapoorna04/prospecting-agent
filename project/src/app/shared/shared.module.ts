@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -32,6 +32,9 @@ import { ProfileVerifiedComponent } from './components/profile-verified/profile-
 import { CountriesComponent } from './components/countries/countries.component';
 import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
 import { AutoCompleteComponent } from './components/primitives/auto-complete/auto-complete.component';
+import { TestGridComponent } from './components/test-grid/test-grid.component';
+import { GridComponent } from './components/primitives/grid/grid.component';
+import { DynamicPipePipe } from './pipes/dynamic-pipe.pipe';
 
 @NgModule({
   declarations: [
@@ -60,7 +63,10 @@ import { AutoCompleteComponent } from './components/primitives/auto-complete/aut
     ProfileVerifiedComponent,
     CountriesComponent,
     IDtoNameConverterPipe,
-    AutoCompleteComponent
+    AutoCompleteComponent,
+    TestGridComponent,
+    GridComponent,
+    DynamicPipePipe
   ],
   imports: [
     CommonModule,
@@ -99,8 +105,10 @@ import { AutoCompleteComponent } from './components/primitives/auto-complete/aut
     ReferenceVerificationComponent,
     ProfileVerifiedComponent,
     IDtoNameConverterPipe,
-    AutoCompleteComponent
-  ],    
-  providers: [UserService, IDtoNameConverterPipe]
+    AutoCompleteComponent,
+    GridComponent,
+    DynamicPipePipe
+  ],
+  providers: [UserService, DatePipe, CurrencyPipe, IDtoNameConverterPipe]
 })
 export class SharedModule { }
