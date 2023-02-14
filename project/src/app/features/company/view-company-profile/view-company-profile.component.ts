@@ -6,7 +6,7 @@ import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, Validators } from '@angular/forms';
 import { ICompanyProfileRequestPayload, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, overWriteCompanyProfileRequest } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
@@ -60,11 +60,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
 
         this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
-
-        const additionalDetailsFormGroup = this.editCompanyProfileForm.controls.additionalDetails;
+        this.setStates(this.countryId);
+        this.setValidators();
+        const basicDetailsFormGroup = this.editCompanyProfileForm.controls.basicDetails;
         const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
         this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
-        additionalDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
+        basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
       })
     ).subscribe();
   }
@@ -78,6 +79,43 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
   toggleAdditionalDetailsModal() {
     this.additionalDetailsModalDisplay = !this.additionalDetailsModalDisplay;
+  }
+
+  setStates(countryId: number): void {
+    this.states = this.masterData?.states
+      ?.filter(s => s.countryID === countryId)
+      .sort((a, b) => a.stateName.localeCompare(b.stateName));
+    if (this.states ) this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+  }
+
+  setCities(stateId: number): void {
+    this.cities = this.masterData?.cities
+      ?.filter(s => s.stateID === stateId)
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  }
+
+  setValidators(): void {
+    const requiredFields = [
+      'phoneNumber',
+      'mobileNumber',
+      'stateId',
+      'cityId',
+      'industryId',
+      'postalCode',
+      'webSiteUrl'
+    ];
+    const basicDetailsFormGroup = this.editCompanyProfileForm.controls.basicDetails;
+    requiredFields.forEach(field => {
+      basicDetailsFormGroup.get(field)?.setValidators(Validators.required);
+    });
+
+    const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
+    basicDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
+    basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
+
+    // basicDetailsFormGroup.get('phoneISDCode')?.disable(); TODO: Discuss and disable changing ISD codes.
+    // basicDetailsFormGroup.get('mobileISDCode')?.disable();
+    basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
   onSave(modal: string): void {

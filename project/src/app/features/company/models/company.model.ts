@@ -49,6 +49,8 @@ export interface IEditCompanyBasicDetailsFormGroup {
   industryId: FormControl<number>;
   departmentId: FormControl<number>;
   roleId: FormControl<number>;
+  stateId: FormControl<number>;
+  cityId: FormControl<number>;
   postalCode: FormControl<string>;
   companySizeId: FormControl<number>;
   address: FormControl<string>;

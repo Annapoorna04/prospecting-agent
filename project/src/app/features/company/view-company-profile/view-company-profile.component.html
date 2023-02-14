@@ -329,16 +329,19 @@
                             </div>
                             <div class="col-lg-4 col-md-6">
                                 <label>State</label>
-                                <hb-dropdown optionLabel="stateName" 
-                                   >
+                                <hb-dropdown optionLabel="stateName" optionValue="stateID"
+                                    [control]="fgBasicDetails.controls.stateId"
+                                    [options]="states ?? []" [showClear]="false"
+                                    (onChange)="setCities($event.value)">
                                 </hb-dropdown>
                              </div>
            
                              <div class="col-lg-4 col-md-6">
                                 <label>City</label>
-                                <hb-dropdown optionLabel="cityName" 
-                               >
-                             </hb-dropdown>
+                                <hb-dropdown optionLabel="cityName" optionValue="cityID"
+                                    [control]="fgBasicDetails.controls.cityId"
+                                    [options]="cities ?? []" [showClear]="false">
+                                </hb-dropdown>
                              </div>
                             <div class="col-lg-4 col-md-6">
                                 <label>Industry</label>

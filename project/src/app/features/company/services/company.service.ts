@@ -128,6 +128,8 @@ export class CompanyService {
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
       departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
       roleId: new FormControl(this.currentCompany?.roleID ?? 1, { nonNullable: true }),
+      stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
+      cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
       postalCode: new FormControl(this.currentCompany?.zipCode ?? '', { nonNullable: true }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 1, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 1, { nonNullable: true }),
