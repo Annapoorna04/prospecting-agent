@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
-import { combineLatest, take } from 'rxjs';
+import { combineLatest, takeWhile } from 'rxjs';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { selectCompanies } from 'src/app/core/store/company/company.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -20,7 +20,7 @@ import { UserService } from '../../services/user.service';
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.scss']
 })
-export class SignupComponent implements OnInit {
+export class SignupComponent implements OnInit, OnDestroy {
   terms: boolean = false;
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
@@ -30,6 +30,7 @@ export class SignupComponent implements OnInit {
   siteKey = environment.catpchaSiteKey;
   captchaChecked = false;
   pageTypes = pageTypeConstants;
+  isAlive = true;
 
   signupForm = new FormGroup({
     company: new FormControl(''),
@@ -50,8 +51,8 @@ export class SignupComponent implements OnInit {
 
   ngOnInit() {
     combineLatest([
-      this.store.pipe(select(selectCountries), take(1)),
-      this.store.pipe(select(selectCompanies), take(1))
+      this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
+      this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
     ]).subscribe((([countries, companies]) => {
       this.countries = countries ?? [];
       this.companies = companies.allCompanies;
@@ -65,23 +66,24 @@ export class SignupComponent implements OnInit {
 
   handleAutoCompleteChange(event: any) {
     console.log(event);
-    this.signupForm.get('company')?.setValue(event.companyID);
   }
 
   signUp(): void {
     console.log('Signup', this.signupForm.value);
+    
     if (this.signupForm.valid) {
       const pass = this.signupForm.get('password')?.value ?? '';
       const passHash = this.userService.encrypt(pass);
       const countryId = this.signupForm.get('country')?.value?.toString() ?? '';
       const userType = this.userService.getUserType(this.pageType ?? '');
+      const company = this.signupForm.value.company as any;
 
       const signUpPayload: ISignUpRequestPayload = {
         email: this.signupForm.get('email')?.value ?? '',
         userType,
         password: passHash,
         countryId: parseInt(countryId) ?? 0,
-        companyName: this.signupForm.get('company')?.value ?? '',
+        companyName: company?.companyName ?? '',
         firstName: this.signupForm.get('firstName')?.value ?? '',
         lastName: this.signupForm.get('lastName')?.value ?? '',
       };
@@ -133,5 +135,9 @@ export class SignupComponent implements OnInit {
     //     this.captchaChecked = verificationResult.success;
     //   }
     // });
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
   }
 }

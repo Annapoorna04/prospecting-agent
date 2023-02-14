@@ -11,8 +11,8 @@
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
             <div class="row pt-3">
-                <div class="col-md-12">
-                    <h3 class="inner-title mb-0">Welcome, Name!</h3>
+                <div class="col-md-12" *ngIf="currentUser$ | async as user">
+                    <h3 class="inner-title mb-0">Welcome, {{ user.firstName }}</h3>
                     <p>Explore seamless screening & hiring process</p>
                 </div>
             </div>

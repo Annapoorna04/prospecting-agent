@@ -2,16 +2,13 @@
 <p>Please fill in the form to create an account</p>
 
 <form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
-  <div class="row">
+  <div class="row" *ngIf="pageType === pageTypes.company">
     <div class="col-md-12">
-      <hb-auto-complete *ngIf="pageType === pageTypes.company"
+      <hb-auto-complete 
       [options]="companies" field="companyName" label="Company Name" [required]="true"
-        [control]="signupForm.controls.company" placeholder="Start typing for suggestion.."
+        [control]="signupForm.controls.company" ngDefaultControl placeholder="stat typing for suggestions.."
         (onChange)="handleAutoCompleteChange($event)" requiredValidationError="Please enter/select Company."
         [showEmptyMessage]="true" emptyMessage="No matches">
-        <span class="p-inputgroup-addon" leftIcon>
-          <i class="pi pi-sitemap"></i>
-        </span>
       </hb-auto-complete>
     </div>
   </div>
