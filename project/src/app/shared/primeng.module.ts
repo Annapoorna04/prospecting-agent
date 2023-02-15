@@ -24,7 +24,8 @@ import {ChipsModule} from 'primeng/chips';
 import {ProgressBarModule} from 'primeng/progressbar';
 import {AutoCompleteModule} from 'primeng/autocomplete';
 import {FieldsetModule} from 'primeng/fieldset';
-
+import {OverlayPanelModule} from 'primeng/overlaypanel';
+import {SelectButtonModule} from 'primeng/selectbutton';
 @NgModule({
   declarations: [],
   imports: [
@@ -51,7 +52,9 @@ import {FieldsetModule} from 'primeng/fieldset';
     ChipsModule,
     ProgressBarModule,
     AutoCompleteModule,
-    FieldsetModule
+    FieldsetModule,
+    OverlayPanelModule,
+    SelectButtonModule
   ],
   exports: [
     InputTextModule,
@@ -76,7 +79,9 @@ import {FieldsetModule} from 'primeng/fieldset';
     ChipsModule,
     ProgressBarModule,
     AutoCompleteModule,
-    FieldsetModule
+    FieldsetModule,
+    OverlayPanelModule,
+    SelectButtonModule
   ],
   providers: [MessageService]
 })

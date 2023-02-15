@@ -13,6 +13,7 @@ import { CompanyUserComponent } from './company-users/company-user/company-user.
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
 import { ManageCandidatesComponent } from './manage-candidates/manage-candidates.component';
 import { ViewCandidateComponent } from './manage-candidates/view-candidate/view-candidate.component';
+import { ManageInterviewersComponent } from './manage-interviewers/manage-interviewers.component';
 
 
 @NgModule({
@@ -28,6 +29,7 @@ import { ViewCandidateComponent } from './manage-candidates/view-candidate/view-
     ViewUserComponent,
     ManageCandidatesComponent,
     ViewCandidateComponent,
+    ManageInterviewersComponent,
   ],
   imports: [
     SharedModule,

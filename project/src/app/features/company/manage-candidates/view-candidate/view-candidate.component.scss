@@ -101,10 +101,12 @@
     color: white;
     font-family: 'inter',sans-serif;
     font-weight: 300;
+    font-size: 18px;
 }
 .can-brief li i{
     color:#eed515;
-    margin-right: 5px;
+    margin-right: 10px;
+    font-size: 18px;
 }
 .verified{
     font-size: 14px;
@@ -116,7 +118,7 @@
 }
 .can-name{
     color: white;
-    font-size: 22px;
+    font-size: 27px;
     margin-top: 12px;
     border-bottom: 1px solid #27cd1a;
     padding-bottom: 22px;
@@ -141,4 +143,6 @@
 }
 .candidate-view-tile{
     background-image: url(../../../../../assets/images/view-candidate-bg.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
 }
