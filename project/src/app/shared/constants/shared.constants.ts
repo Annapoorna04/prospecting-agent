@@ -27,3 +27,9 @@ export const pageTypeConstants = {
     interviewer: 'interviewer',
     admin: 'admin'
 }
+
+export const roles = {
+    company: ['SUPER_ADMIN', 'COMPANY_ADMIN', 'COMPANY_USER'],
+    candidate: ['SUPER_ADMIN', 'CANDIDATE'],
+    interviewer: ['SUPER_ADMIN', 'INTERVIEWER_INTERNAL', 'INTERVIEWER_EXTERNAL']
+};

@@ -13,19 +13,33 @@ export class AuthGuard implements CanActivate, CanLoad {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      if ( this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']) ) {
-        return true;
+      if (!this.userService.isAuthenticated()) {
+        this.router.navigate(['/home']);
+        return false;
       }
-      console.log('can Activate failed');
-    return false;
+
+      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
   }
+
+  canActivateChild(
+    route: ActivatedRouteSnapshot,
+    state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
+      if (!this.userService.isAuthenticated()) {
+        this.router.navigate(['/home']);
+        return false;
+      }
+
+      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
+  }
+
   canLoad(
     route: Route,
     segments: UrlSegment[]): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      if ( this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']) ) {
-        return true;
+      if (!this.userService.isAuthenticated()) {
+        this.router.navigate(['/home']);
+        return false;
       }
-      console.log('can Load failed');
-    return false;
+
+      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
   }
 }

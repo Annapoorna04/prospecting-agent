@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from 'src/app/core/guards/auth.guard';
+import { roles } from 'src/app/shared/constants/shared.constants';
 import { AuthenticateComponent } from '../../shared/components/authenticate/authenticate.component';
 import { InterviewerDashboardComponent } from './interviewer-dashboard/interviewer-dashboard.component';
 import { CreateInterviewerProfileComponent } from './interviewer-profile/create-profile/create-interviewer-profile.component';
@@ -9,15 +11,13 @@ import { InterviewerComponent } from './interviewer.component';
 
 const routes: Routes = [
   { path: '', component: InterviewerComponent },
-  { path: 'signup', component: AuthenticateComponent },
-  { path: 'login', component: AuthenticateComponent },
-  { path: 'profile', component: InterviewerProfileComponent, 
+  { path: 'profile', component: InterviewerProfileComponent, canActivate: [AuthGuard], canActivateChild: [AuthGuard], data: { roles: roles.interviewer},
     children: [
       { path: 'create', component: CreateInterviewerProfileComponent},
       { path: 'view', component: ViewInterviewerProfileComponent}
     ] 
   },
-  { path: 'dashboard', component: InterviewerDashboardComponent }
+  { path: 'dashboard', component: InterviewerDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} }
 ];
 
 @NgModule({

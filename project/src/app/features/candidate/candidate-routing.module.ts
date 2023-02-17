@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from 'src/app/core/guards/auth.guard';
+import { roles } from 'src/app/shared/constants/shared.constants';
 import { AuthenticateComponent } from '../../shared/components/authenticate/authenticate.component';
 import { CandidateProfileCreateComponent } from './candidate-profile/candidate-profile-create/candidate-profile-create.component';
 import { CandidateProfileComponent } from './candidate-profile/candidate-profile.component';
@@ -7,9 +9,7 @@ import { CandidateComponent } from './candidate.component';
 
 const routes: Routes = [
   { path: '', component: CandidateComponent },
-  { path: 'signup', component: AuthenticateComponent },
-  { path: 'login', component: AuthenticateComponent },
-  { path: 'profile', component: CandidateProfileComponent }
+  { path: 'profile', component: CandidateProfileComponent, canActivate: [AuthGuard], data: { roles: roles.candidate } }
 ];
 
 @NgModule({

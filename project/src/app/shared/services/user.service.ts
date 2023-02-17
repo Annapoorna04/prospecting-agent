@@ -108,8 +108,7 @@ export class UserService {
   }
 
   public isAuthenticated() {
-    return true;
-    // return this.loggedInUser ? true : false;
+    return !!this.loggedInUser;
   }
 
   public isEntitled(roles: any) {

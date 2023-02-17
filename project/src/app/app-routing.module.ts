@@ -15,6 +15,7 @@ import { ChangePasswordComponent } from './core/components/change-password/chang
 import { AuthGuard } from './core/guards/auth.guard';
 import { PermissionDeniedComponent } from './core/components/permission-denied/permission-denied.component';
 import { TestGridComponent } from './shared/components/test-grid/test-grid.component';
+import { roles } from './shared/constants/shared.constants';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -23,43 +24,37 @@ const routes: Routes = [
   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
 },
   {
-    path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
-    data: { roles: ['COMPANY_ADMIN', 'COMPANY_USER'] },
-    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
-    // canLoad: [AuthGuard],
-    // canActivate: [AuthGuard]
+    path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule), canLoad: [AuthGuard], canActivate: [AuthGuard],
+    data: { roles: roles.company },
   },
   {
-    path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
-    data: { roles: ['CANDIDATE'] },
-    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
-    // canLoad: [AuthGuard],
-    // canActivate: [AuthGuard]
+    path: 'candidate', loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule), canLoad: [AuthGuard], canActivate: [AuthGuard],
+    data: { roles: roles.candidate },
   },
-  { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule),
-  // TODO: Implement Guard to check if user is already logged in and ALLOW this route
-},
-  { path: ':type/signup', component: AuthenticateComponent,
-// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-},
-  { path: ':type/login', component: AuthenticateComponent,
-// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-},
+  { path: 'interviewer', loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule), canLoad: [AuthGuard], canActivate: [AuthGuard],
+    data: { roles: roles.interviewer },
+  },
+  { path: 'signup/:type', component: AuthenticateComponent,
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  { path: 'login/:type', component: AuthenticateComponent,
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
   { path: 'verify-email', component: VerifyEmailComponent,
-// TODO: Implement Guard to check if user is already logged in and RESTRICT this route,
-},
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route,
+  },
   { path: 'forgot-password', component: ForgotPasswordComponent,
-// TODO: Implement Guard to check if user is already logged in and ALLOW this route
-},
+  // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+  },
   { path: 'verified', component: VerifiedComponent,
-// TODO: Implement Guard to check if user is already logged in and ALLOW this route
-},
+  // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+  },
   { path: 'pending', component: PendingComponent,
-// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-},
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
   { path: 'expired', component: ExpiredComponent,
-// TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-},
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
   { path: 'contact-us', component: ContactUsComponent },
   { path: 'test', component: TestComponent },
   { path: 'page-not-found', component: PageNotFoundComponent },

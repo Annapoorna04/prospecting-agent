@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Params, UrlSegment } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { setAllCompaniesAction } from 'src/app/core/store/company/company.actions';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -35,11 +35,16 @@ export class AuthenticateComponent {
       this.store.dispatch(setAllCompaniesAction({companies}));
     });
 
-    console.log('Route:', this.route.snapshot.routeConfig?.path);
-    this.page = this.route.snapshot.routeConfig?.path ?? '';
-    console.log('Page type rotue: ', this.route.snapshot.parent?.routeConfig?.path);
-    this.pageType = this.route.snapshot.parent?.routeConfig?.path ?? '';
-    console.log('Page type: ', this.pageType);
+    this.route.params.subscribe((params: Params) => {
+      this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
+      this.pageType = params['type'];
+    })
+
+    // console.log('Route:', this.route.snapshot.routeConfig?.path);
+    // this.page = this.route.snapshot.routeConfig?.path ?? '';
+    // console.log('Page type rotue: ', this.route.snapshot.parent?.routeConfig?.path);
+    // this.pageType = this.route.snapshot.parent?.routeConfig?.path ?? '';
+    // console.log('Page type: ', this.pageType);
     this.switchTab();
   }
 
