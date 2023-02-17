@@ -1,0 +1,92 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row pt-3">
+                <div class="col-md-12">
+                    <h3 class="inner-title mb-1">Invoice
+                        <span class="float-right"><p-breadcrumb [model]="items"></p-breadcrumb></span>
+                    </h3>
+                </div>
+            </div>
+         <div class="tile mt-3">
+            <div class="row">
+                <div class="col-lg-4 col-md-6">
+                    <label>All Transaction</label>
+                    <hb-dropdown optionLabel=""> </hb-dropdown>
+                </div>
+                <div class="col-lg-4">
+                    <label for="monthpicker">Duration</label>
+                <p-calendar [(ngModel)]="startdate" view="month" dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></p-calendar>
+                </div>
+            </div>
+         </div>
+            <!-- table-------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                <div class="row">
+                     <div class="col-lg-12">
+                        <p-table #dt2  dataKey="id" editMode="row" [value]="invoice"
+                        [rows]="10" [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]" 
+                        [paginator]="true" [scrollable]="true" 
+                        >
+                        <ng-template pTemplate="caption">
+                         <div class="row">
+                            <div class="col-lg-4">
+                                <h6>Nov 1-30, 2022
+                                    <i class="pi pi-download me-2 ms-4 view-btn"></i>
+                                    <i class="pi pi-print me-2 view-btn"></i>
+                                </h6>
+                            </div>
+                            <div class="col-lg-8 text-right">
+                                <h6>Starting Balance :&nbsp;<span class="s-balance">$380</span></h6>
+                            </div>
+                         </div>
+                        </ng-template>
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th pSortableColumn="date" style="min-width:174px">Date<p-sortIcon field="date"></p-sortIcon>    <p-columnFilter type="text" field="date" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Description" style="min-width:174px">Description<p-sortIcon field="Description"></p-sortIcon>    <p-columnFilter type="text" field="Description" display="menu"></p-columnFilter></th>
+                                <th pSortableColumn="Amount" style="min-width:174px">Amount<p-sortIcon field="Amount"></p-sortIcon>    <p-columnFilter type="text" field="Amount" display="menu"></p-columnFilter></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-invoice>
+                            <tr>
+                                <td>{{ invoice.Date }} </td>
+                                <td>{{ invoice.Description }}</td>
+                                <td>{{ invoice.Amount }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="summary">
+                           <div class="row">
+                                    <div class="col-lg-12 text-right">
+                                        <h6>Ending Balance :&nbsp;<span class="e-balance">$100</span></h6>
+                                    </div>
+                                 </div>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="7" class="text-center">No item found.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+
+                    </div>
+
+                </div>
+            </div>
+            </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div> 
+</div>
+
+
+
+
+

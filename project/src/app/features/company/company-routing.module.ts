@@ -10,6 +10,9 @@ import { ViewUserComponent } from './company-users/view-user/view-user.component
 import { ManageCandidatesComponent } from './manage-candidates/manage-candidates.component';
 import { ViewCandidateComponent } from './manage-candidates/view-candidate/view-candidate.component';
 import { ManageInterviewersComponent } from './manage-interviewers/manage-interviewers.component';
+import { PaymentsComponent } from './payments/payments.component';
+import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
+import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { AuthGuard } from 'src/app/core/guards/auth.guard';
 import { roles } from 'src/app/shared/constants/shared.constants';
 import { ManageInterviewsComponent } from './manage-interviews/manage-interviews.component';
@@ -26,6 +29,9 @@ const routes: Routes = [
   { path: 'manage-candidate/view-candidate', component: ViewCandidateComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'manage-interviewer', component: ManageInterviewersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'manage-interviews', component: ManageInterviewsComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
+  { path: 'payments', component: PaymentsComponent},
+  { path: 'payments/upgrade-subscription', component: UpgradeSubscriptionComponent},
+  { path: 'payments/invoice', component: InvoiceComponent},
 ];
 
 @NgModule({

@@ -26,6 +26,9 @@ import {AutoCompleteModule} from 'primeng/autocomplete';
 import {FieldsetModule} from 'primeng/fieldset';
 import {OverlayPanelModule} from 'primeng/overlaypanel';
 import {SelectButtonModule} from 'primeng/selectbutton';
+import {TooltipModule} from 'primeng/tooltip';
+import {BreadcrumbModule} from 'primeng/breadcrumb';
+
 @NgModule({
   declarations: [],
   imports: [
@@ -54,7 +57,9 @@ import {SelectButtonModule} from 'primeng/selectbutton';
     AutoCompleteModule,
     FieldsetModule,
     OverlayPanelModule,
-    SelectButtonModule
+    SelectButtonModule,
+    TooltipModule,
+    BreadcrumbModule,
   ],
   exports: [
     InputTextModule,
@@ -81,7 +86,9 @@ import {SelectButtonModule} from 'primeng/selectbutton';
     AutoCompleteModule,
     FieldsetModule,
     OverlayPanelModule,
-    SelectButtonModule
+    SelectButtonModule,
+    TooltipModule,
+    BreadcrumbModule,
   ],
   providers: [MessageService]
 })
