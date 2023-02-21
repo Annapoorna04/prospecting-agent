@@ -319,6 +319,21 @@
 
         <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="my-5">
+            <hb-file-upload mode="basic" [multiple]="true" label="File Upload" [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)" (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="my-5">
+            <hb-file-upload mode="advanced" [multiple]="true" label="File Upload" [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)" (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

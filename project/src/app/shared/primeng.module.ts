@@ -28,6 +28,7 @@ import {OverlayPanelModule} from 'primeng/overlaypanel';
 import {SelectButtonModule} from 'primeng/selectbutton';
 import {TooltipModule} from 'primeng/tooltip';
 import {BreadcrumbModule} from 'primeng/breadcrumb';
+import { FileUploadModule } from 'primeng/fileupload';
 
 @NgModule({
   declarations: [],
@@ -60,6 +61,7 @@ import {BreadcrumbModule} from 'primeng/breadcrumb';
     SelectButtonModule,
     TooltipModule,
     BreadcrumbModule,
+    FileUploadModule
   ],
   exports: [
     InputTextModule,
@@ -89,6 +91,7 @@ import {BreadcrumbModule} from 'primeng/breadcrumb';
     SelectButtonModule,
     TooltipModule,
     BreadcrumbModule,
+    FileUploadModule
   ],
   providers: [MessageService]
 })

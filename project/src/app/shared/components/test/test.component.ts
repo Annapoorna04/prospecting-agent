@@ -1,5 +1,7 @@
+import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { environment } from 'src/environments/environment';
 import { RegisterValidators } from '../../validators/register-validators';
 
 @Component({
@@ -8,6 +10,9 @@ import { RegisterValidators } from '../../validators/register-validators';
   styleUrls: ['./test.component.scss']
 })
 export class TestComponent {
+
+  constructor(private http: HttpClient) {}
+
   today = new Date();
   showPassword: boolean = true;
   testForm = new FormGroup({
@@ -97,5 +102,25 @@ export class TestComponent {
 
   handleAutoCompleteChange(event: any) {
     console.log(event);
+  }
+
+  handleFileUpload(event: any) {
+    console.log('Test File Upload Event:', event);
+    if ( !event.errors ) {
+      this.uploadTest(event.files);
+    }
+  }
+
+  handleFileSelect(event: any) {
+    console.log('Test File Select Event:', event);
+  }
+
+  uploadTest(files: any) {
+    let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo`;
+    const formData = new FormData();
+    formData.append('file', files[0]);
+    this.http.put(url, formData,).subscribe(response => {
+      console.log('File upload to backend response:', response);
+    });
   }
 }
