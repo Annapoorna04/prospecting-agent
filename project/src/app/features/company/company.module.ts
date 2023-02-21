@@ -18,6 +18,7 @@ import { PaymentsComponent } from './payments/payments.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { ManageInterviewsComponent } from './manage-interviews/manage-interviews.component';
+import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues.component';
 
 
 @NgModule({
@@ -38,6 +39,7 @@ import { ManageInterviewsComponent } from './manage-interviews/manage-interviews
     UpgradeSubscriptionComponent,
     InvoiceComponent,
     ManageInterviewsComponent,
+    InviteColleaguesComponent,
   ],
   imports: [
     SharedModule,
