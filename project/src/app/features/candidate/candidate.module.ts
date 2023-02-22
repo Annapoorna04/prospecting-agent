@@ -15,6 +15,7 @@ import { CandidateWorkPermitsComponent } from './candidate-profile/candidate-pro
 import { CandidateBasicDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-basic-details/candidate-basic-details.component';
 import { CandidateKeySkillsComponent } from './candidate-profile/candidate-profile-create/candidate-key-skills/candidate-key-skills.component';
 import { CandidateEmploymentDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-employment-details/candidate-employment-details.component';
+import { ViewProfileComponent } from './candidate-profile/view-profile/view-profile.component';
 
 
 
@@ -34,7 +35,8 @@ import { CandidateEmploymentDetailsComponent } from './candidate-profile/candida
         CandidateJobPreferencesComponent,
         CandidateEducationDetailsComponent,
         CandidatePersonalDetailsComponent,
-        CandidateWorkPermitsComponent
+        CandidateWorkPermitsComponent,
+        ViewProfileComponent
     ],
     imports: [
         SharedModule,
