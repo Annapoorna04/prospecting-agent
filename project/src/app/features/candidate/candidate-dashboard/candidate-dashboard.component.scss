@@ -1,0 +1,64 @@
+.grid .tile{
+    min-height: 329px;
+}
+.tile p{
+    font-size: 16px;
+    line-height: 22px;
+}
+.tile h2{
+    color: black;
+}
+.bold-nmr{
+    color: #c9ecc6 !important;
+    font-size: 56px;
+    font-weight: 800;
+    text-align: right;
+}
+h5{
+    font-weight: 600;
+}
+.selected-btn{
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+    background: #7fc281;
+    color: #ffffff;
+}
+.rejected-btn{
+    color: white;
+    background: #ff8181;
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+}
+.onhold{
+    color: white;
+    background: #f8bd5c;
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+}
+.addfbk{
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+    border: 2px solid #7fc281;
+    color: #1da922;
+    cursor: pointer;
+}
+.viewfbk{
+    border: 2px solid #bf7fc2;
+    color: #bf7fc2;
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.updatefbk{
+    border: 2px solid #f8bd5c;
+    color: #e19518;
+    padding: 4px 8px 4px 8px;
+    border-radius: 3px;
+    font-size: 14px;
+    cursor: pointer;
+}

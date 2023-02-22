@@ -6,11 +6,13 @@ import { AuthenticateComponent } from '../../shared/components/authenticate/auth
 import { CandidateProfileCreateComponent } from './candidate-profile/candidate-profile-create/candidate-profile-create.component';
 import { CandidateProfileComponent } from './candidate-profile/candidate-profile.component';
 import { CandidateComponent } from './candidate.component';
+import { CandidateDashboardComponent } from './candidate-dashboard/candidate-dashboard.component';
 import { ViewProfileComponent } from './candidate-profile/view-profile/view-profile.component';
 const routes: Routes = [
   { path: '', component: CandidateComponent },
   { path: 'profile', component: CandidateProfileComponent, canActivate: [AuthGuard], data: { roles: roles.candidate } },
-  { path: 'view-profile', component: ViewProfileComponent}
+  { path: 'view-profile', component: ViewProfileComponent},
+  { path: 'dashboard', component: CandidateDashboardComponent }
 ];
 
 @NgModule({
