@@ -123,4 +123,28 @@ export class TestComponent {
       console.log('File upload to backend response:', response);
     });
   }
+
+  handleSkillEvents(event: any, type: string) {
+    switch(type) {
+      case 'onAdd':
+        console.log('onAdd Event:', event);
+        break;
+      case 'onRemove':
+        console.log('onRemove Event:', event);
+        break;
+      case 'onChipClick':
+        console.log('onChipClick Event:', event);
+        break;
+      case 'onFocus':
+        console.log('onFocus Event:', event);
+        break;
+      case 'onBlur':
+        console.log('onBlur Event:', event);
+        break;
+    }
+  }
+
+  handleSkillsClearEvent() {
+    console.log('On Skills Clear!');
+  }
 }

@@ -218,7 +218,7 @@
                 >
               </ng-container>
             </hb-textarea>
-            <br>
+            <br />
             <a routerLink="/countries">Test Countries</a>
           </div>
         </div>
@@ -302,12 +302,18 @@
 
         <div class="row">
           <div class="col-md-6">
-            <hb-auto-complete [options]="cities" field="name" label="Auto Suggest - Select City" [required]="true"
-            [control]="testForm.controls.autocomplete" placeholder="Start typing for suggestion.."
-            (onChange)="handleAutoCompleteChange($event)" 
-            requiredValidationError="Please select City."
-            [showEmptyMessage]="true" emptyMessage="No matches"
-             ></hb-auto-complete>
+            <hb-auto-complete
+              [options]="cities"
+              field="name"
+              label="Auto Suggest - Select City"
+              [required]="true"
+              [control]="testForm.controls.autocomplete"
+              placeholder="Start typing for suggestion.."
+              (onChange)="handleAutoCompleteChange($event)"
+              requiredValidationError="Please select City."
+              [showEmptyMessage]="true"
+              emptyMessage="No matches"
+            ></hb-auto-complete>
           </div>
         </div>
 
@@ -317,12 +323,38 @@
           </div>
         </div>
 
+        <div class="row">
+          <div class="col-md-12">
+            <div class="my-5">
+              <hb-skills
+                label="Add Skils"
+                [addOnTab]="true"
+                [showClear]="true"
+                (onAddEvent)="handleSkillEvents($event, 'onAdd')"
+                (onRemoveEvent)="handleSkillEvents($event, 'onRemove')"
+                (onChipClickEvent)="handleSkillEvents($event, 'onChipClick')"
+                (onFocusEvent)="handleSkillEvents($event, 'onFocus')"
+                (onBlurEvent)="handleSkillEvents($event, 'onBlur')"
+                (onClearEvent)="handleSkillsClearEvent()"
+              ></hb-skills>
+            </div>
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Test Submit</button>
       </form>
+
       <div class="row">
         <div class="col-md-12">
           <div class="my-5">
-            <hb-file-upload mode="basic" [multiple]="true" label="File Upload" [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)" (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+            <hb-file-upload
+              mode="basic"
+              [multiple]="true"
+              label="File Upload"
+              [maxFileSize]="10000000"
+              (onUploadEvent)="handleFileUpload($event)"
+              (onSelectEvent)="handleFileSelect($event)"
+            ></hb-file-upload>
           </div>
         </div>
       </div>
@@ -330,7 +362,14 @@
       <div class="row">
         <div class="col-md-12">
           <div class="my-5">
-            <hb-file-upload mode="advanced" [multiple]="true" label="File Upload" [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)" (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+            <hb-file-upload
+              mode="advanced"
+              [multiple]="true"
+              label="File Upload"
+              [maxFileSize]="10000000"
+              (onUploadEvent)="handleFileUpload($event)"
+              (onSelectEvent)="handleFileSelect($event)"
+            ></hb-file-upload>
           </div>
         </div>
       </div>

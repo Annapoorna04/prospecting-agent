@@ -36,6 +36,7 @@ import { TestGridComponent } from './components/test-grid/test-grid.component';
 import { GridComponent } from './components/primitives/grid/grid.component';
 import { DynamicPipePipe } from './pipes/dynamic-pipe.pipe';
 import { FileUploadComponent } from './components/primitives/file-upload/file-upload.component';
+import { SkillsComponent } from './components/primitives/skills/skills.component';
 
 @NgModule({
   declarations: [
@@ -68,7 +69,8 @@ import { FileUploadComponent } from './components/primitives/file-upload/file-up
     TestGridComponent,
     GridComponent,
     DynamicPipePipe,
-    FileUploadComponent
+    FileUploadComponent,
+    SkillsComponent
   ],
   imports: [
     CommonModule,
@@ -110,7 +112,8 @@ import { FileUploadComponent } from './components/primitives/file-upload/file-up
     AutoCompleteComponent,
     GridComponent,
     DynamicPipePipe,
-    FileUploadComponent
+    FileUploadComponent,
+    SkillsComponent
   ],
   providers: [UserService, DatePipe, CurrencyPipe, IDtoNameConverterPipe]
 })
