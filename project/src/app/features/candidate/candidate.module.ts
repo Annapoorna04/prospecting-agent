@@ -16,8 +16,8 @@ import { CandidateBasicDetailsComponent } from './candidate-profile/candidate-pr
 import { CandidateKeySkillsComponent } from './candidate-profile/candidate-profile-create/candidate-key-skills/candidate-key-skills.component';
 import { CandidateEmploymentDetailsComponent } from './candidate-profile/candidate-profile-create/candidate-employment-details/candidate-employment-details.component';
 import { ViewProfileComponent } from './candidate-profile/view-profile/view-profile.component';
-
-
+import { ScheduledInterviewsComponent } from './scheduled-interviews/scheduled-interviews.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
     declarations: [
@@ -36,11 +36,13 @@ import { ViewProfileComponent } from './candidate-profile/view-profile/view-prof
         CandidateEducationDetailsComponent,
         CandidatePersonalDetailsComponent,
         CandidateWorkPermitsComponent,
-        ViewProfileComponent
+        ViewProfileComponent,
+        ScheduledInterviewsComponent
     ],
     imports: [
         SharedModule,
-        CandidateRoutingModule
+        CandidateRoutingModule,
+        FullCalendarModule
     ]
 })
 export class CandidateModule { }

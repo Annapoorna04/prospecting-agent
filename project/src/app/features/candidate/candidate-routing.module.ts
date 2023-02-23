@@ -8,11 +8,14 @@ import { CandidateProfileComponent } from './candidate-profile/candidate-profile
 import { CandidateComponent } from './candidate.component';
 import { CandidateDashboardComponent } from './candidate-dashboard/candidate-dashboard.component';
 import { ViewProfileComponent } from './candidate-profile/view-profile/view-profile.component';
+import { ScheduledInterviewsComponent } from './scheduled-interviews/scheduled-interviews.component';
+
 const routes: Routes = [
   { path: '', component: CandidateComponent },
   { path: 'profile', component: CandidateProfileComponent, canActivate: [AuthGuard], data: { roles: roles.candidate } },
   { path: 'view-profile', component: ViewProfileComponent},
-  { path: 'dashboard', component: CandidateDashboardComponent }
+  { path: 'dashboard', component: CandidateDashboardComponent },
+  { path: 'scheduled-interviews', component: ScheduledInterviewsComponent }
 ];
 
 @NgModule({
