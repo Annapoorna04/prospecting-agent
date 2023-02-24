@@ -19,7 +19,7 @@ import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/up
 import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { ManageInterviewsComponent } from './manage-interviews/manage-interviews.component';
 import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues.component';
-
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
   declarations: [
@@ -43,7 +43,8 @@ import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues
   ],
   imports: [
     SharedModule,
-    CompanyRoutingModule
+    CompanyRoutingModule,
+    FullCalendarModule
   ],
   providers: [CompanyService]
 })

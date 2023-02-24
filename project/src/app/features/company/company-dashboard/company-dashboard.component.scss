@@ -26,31 +26,25 @@
     text-align: right;
 }
 .mertics p{
-    font-size: 15px;
-    line-height: 18px;
-    font-weight: 400;
-    color: black;
-}
-.red-clr{
-    color: #FF0909;
-}
-.orange-clr{
-    color: #EF8011;
-}
-.blue-clr{
-    color: #0465CB;
-}
-.pink-clr{
-    color: #EE15BE;
+    font-weight: 500;
+    margin-bottom: 0;
+    color: white;
+    width: 50%;
+    font-size: 18px;
+    line-height: 24px;
+    margin-top: 16px;
 }
 .mertics h6{
-    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    font-size: 32px;
 }
 .mertics{
-    border-bottom: 1px solid #cecbcb;
-    border-right: 1px solid #cecbcb;
-    padding: 14px 10px 14px 10px;
-    text-align: center;
+    margin-bottom: 20px;
+    padding: 30px 20px 30px 20px;
+    min-height: 146px;
+    border-radius: 11px;
+    position: relative;
 }
 ::ng-deep .p-splitbutton .p-button{
     background: black !important;
@@ -70,3 +64,45 @@
     grid-template-columns: 2fr 3fr 1fr;
     gap: 10px;
 }
+::ng-deep .fc-button-primary {
+    background: var(--blue) !important;
+}
+::ng-deep .fc-col-header-cell{
+    background: #e0f9de !important;
+}
+::ng-deep .fc-day-today {
+    background-color: rgb(224 249 222) !important;
+}
+::ng-deep .fc-toolbar-title {
+    font-size: 16px !important;
+    color: #19ab0d;
+}
+.gradient-orange{
+    background: linear-gradient(to right, #ff822f, #f09819);
+}
+.gradient-red{
+    background: linear-gradient(to right, #ff512f, #ff5151);
+}
+.gradient-green{
+    background: linear-gradient(to right, #56ab2f, #75c611);
+}
+.gradient-total{
+    background: linear-gradient(to right, #2d2d3c, #4d4b69);
+}
+.gradient-blue{
+    background: linear-gradient(to right, #6970e1, #6978c7);
+}
+.mertics img{
+    position: absolute;
+    right: 19px;
+    bottom: 23px;
+}
+.red-clr{
+    color: #FF0909;
+    }
+    .orange-clr{
+    color: #EF8011;
+    }
+    .blue-clr{
+    color: #0465CB;
+    }

@@ -82,10 +82,11 @@
         
             <div class="row mt-4">
                     <!-- Schedule interview=================================================================== -->
-                <div class="col-lg-3">
+                <div class="col-lg-6">
                     <div class="tile">
                         <h2 class="inner-subtitle mb-3">Schedule Interview</h2>
-                        <div class="row">
+                        <full-calendar [options]="calendarOptions"></full-calendar>
+                        <div class="row mt-3">
                             <div class="col-lg-6">
                                 <p class="clr-meaning orange-clr"><i class="pi pi-circle-fill"></i>Upcoming</p>
                             </div>
@@ -101,62 +102,45 @@
                         </div>
                     </div>
                 </div>
-                <!-- Interviews over time=================================================================== -->
-                <div class="col-lg-6">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mb-3">Interviews over time</h2>
-                            </div>
-                            <div class="col-lg-7">
-                                <div class="row">
-                                    <div class="col-lg-6 pe-2 ps-1 text-right">
-                                        <i class="pi pi-refresh me-3 mt-2" style="font-size: 21px;color:var(--gray);"></i>
-                                        <i class="pi pi-download mt-2" style="font-size: 21px;color:var(--gray);"></i>
-                                    </div>
-                                    <div class="col-lg-6 pe-2 ps-1">
-                                        <p-dropdown  optionLabel="name"></p-dropdown>
-                                    </div>
-                                </div>
-                                
-                                
-                            </div>
-                        </div>
-                    </div>
-                </div>
+              
                 <!-- All of your metrics at a glance========================================================= -->
-                <div class="col-lg-3">
+                <div class="col-lg-6">
                         <div class="tile">
                             <h2 class="inner-subtitle mb-4">Your metrics at a glance </h2>
                             <div class="row">
-                                <div class="col-lg-6 p-0">
-                                    <div class="mertics">
-                                        <h6 class="inner-subtitle blue-clr mb-3">0</h6>
-                                        <p>Interview <br>Applications</p>
+                                <div class="col-lg-6">
+                                    <div class="mertics gradient-orange">
+                                        <h6 class="inner-subtitle  mb-3">0</h6>
+                                        <p>Interview Applications</p>
+                                        <img src="../../../../../assets/images/interview-application.png">
                                     </div>
                                 </div>
-                                <div class="col-lg-6 p-0">
-                                    <div class="mertics border-end-0">
-                                        <h6 class="inner-subtitle orange-clr mb-3">0</h6>
-                                        <p>Interviews <br>Scheduled</p>
+                                <div class="col-lg-6">
+                                    <div class="mertics gradient-total">
+                                        <h6 class="inner-subtitle mb-3">0</h6>
+                                        <p>Interviews Scheduled</p>
+                                        <img src="../../../../../assets/images/interview-schedule.png">
                                     </div>
                                 </div>
-                                <div class="col-lg-6 p-0">
-                                    <div class="mertics">
-                                        <h6 class="inner-subtitle primary-clr-text mb-3">0</h6>
-                                        <p>Interviews <br>Completed</p>
+                                <div class="col-lg-6">
+                                    <div class="mertics gradient-green">
+                                        <h6 class="inner-subtitle  mb-3">0</h6>
+                                        <p>Interviews Completed</p>
+                                        <img src="../../../../../assets/images/interview-completed.png">
                                     </div>
                                 </div>
-                                <div class="col-lg-6 p-0">
-                                    <div class="mertics border-end-0">
-                                        <h6 class="inner-subtitle red-clr mb-3">0</h6>
-                                        <p>Interviews <br>Cancelled</p>
+                                <div class="col-lg-6">
+                                    <div class="mertics gradient-red">
+                                        <h6 class="inner-subtitle  mb-3">0</h6>
+                                        <p>Interviews Cancelled</p>
+                                        <img src="../../../../../assets/images/interview-cancel.png">
                                     </div>
                                 </div>
-                                <div class="col-lg-6 p-0">
-                                    <div class="mertics border-bottom-0">
-                                        <h6 class="inner-subtitle pink-clr mb-3">0</h6>
-                                        <p>Yet to be <br>Scheduled</p>
+                                <div class="col-lg-6">
+                                    <div class="mertics gradient-blue">
+                                        <h6 class="inner-subtitle  mb-3">0</h6>
+                                        <p>Yet to be scheduled</p>
+                                        <img src="../../../../../assets/images/yts.png">
                                     </div>
                                 </div>
                             </div>
@@ -218,7 +202,7 @@
                 </div>
     
                 <!-- awaiting interviews================================================================================ -->
-                <div class="row mt-4 pb-5">
+                <div class="row mt-4">
                     <div class="col-md-12">
                         <div class="tile">
                             <div class="row mb-4">
@@ -269,6 +253,32 @@
                             </p-table>
                         </div>
                     </div>
+                </div>
+
+                <div class="row mt-4 pb-5">
+                      <!-- Interviews over time=================================================================== -->
+                <div class="col-lg-12">
+                    <div class="tile">
+                        <div class="row mb-4">
+                            <div class="col-lg-5">
+                                <h2 class="inner-subtitle mb-3">Interviews over time</h2>
+                            </div>
+                            <div class="col-lg-7">
+                                <div class="row">
+                                    <div class="col-lg-6 pe-2 ps-1 text-right">
+                                        <i class="pi pi-refresh me-3 mt-2" style="font-size: 21px;color:var(--gray);"></i>
+                                        <i class="pi pi-download mt-2" style="font-size: 21px;color:var(--gray);"></i>
+                                    </div>
+                                    <div class="col-lg-6 pe-2 ps-1">
+                                        <p-dropdown  optionLabel="name"></p-dropdown>
+                                    </div>
+                                </div>
+                                
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 </div>
         </div>
     </div>

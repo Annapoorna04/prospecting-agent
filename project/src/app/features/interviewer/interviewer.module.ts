@@ -13,6 +13,7 @@ import { InterviewerEmploymentDetailsComponent } from './interviewer-profile/cre
 import { InterviewerInterviewPreferenceComponent } from './interviewer-profile/create-profile/interviewer-interview-preference/interviewer-interview-preference.component';
 import { InterviewerBankDetailsComponent } from './interviewer-profile/create-profile/interviewer-bank-details/interviewer-bank-details.component';
 import { ViewInterviewerProfileComponent } from './interviewer-profile/interviewer-profile-view/interviewer-profile-view.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 
 
@@ -32,7 +33,8 @@ import { ViewInterviewerProfileComponent } from './interviewer-profile/interview
   ],
   imports: [
     SharedModule,
-    InterviewerRoutingModule
+    InterviewerRoutingModule,
+    FullCalendarModule
   ]
 })
 export class InterviewerModule { }
