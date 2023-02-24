@@ -6,5 +6,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./interviewer-interview-preference.component.scss']
 })
 export class InterviewerInterviewPreferenceComponent {
-
+  interview: string | undefined;
 }
