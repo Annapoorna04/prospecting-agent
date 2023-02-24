@@ -58,7 +58,8 @@ export class SignupComponent implements OnInit, OnDestroy {
       this.companies = companies.allCompanies;
     }));
 
-    this.pageType = this.route.snapshot.parent?.routeConfig?.path;
+    this.pageType = this.route.snapshot.params['type'];
+    //this.route.snapshot.parent?.routeConfig?.path;
     if (this.pageType === pageTypeConstants.company) {
       this.signupForm.get('company')?.setValidators(Validators.required);
     }
@@ -72,20 +73,20 @@ export class SignupComponent implements OnInit, OnDestroy {
     console.log('Signup', this.signupForm.value);
     
     if (this.signupForm.valid) {
-      const pass = this.signupForm.get('password')?.value ?? '';
+      const pass = this.signupForm.value.password ?? '';
       const passHash = this.userService.encrypt(pass);
-      const countryId = this.signupForm.get('country')?.value?.toString() ?? '';
+      const countryId = this.signupForm.value.country?.toString() ?? '';
       const userType = this.userService.getUserType(this.pageType ?? '');
       const company = this.signupForm.value.company as any;
 
       const signUpPayload: ISignUpRequestPayload = {
-        email: this.signupForm.get('email')?.value ?? '',
+        email: this.signupForm.value.email ?? '',
         userType,
         password: passHash,
-        countryId: parseInt(countryId) ?? 0,
-        companyName: company?.companyName ?? '',
-        firstName: this.signupForm.get('firstName')?.value ?? '',
-        lastName: this.signupForm.get('lastName')?.value ?? '',
+        countryID: parseInt(countryId) ?? 0,
+        companyName: this.signupForm.value.company ?? '',
+        firstName: this.signupForm.value.firstName ?? '',
+        lastName: this.signupForm.value.lastName ?? '',
       };
 
       this.userService.signUp(signUpPayload).subscribe({

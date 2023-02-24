@@ -4,12 +4,18 @@
 <form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
   <div class="row" *ngIf="pageType === pageTypes.company">
     <div class="col-md-12">
-      <hb-auto-complete 
-      [options]="companies" field="companyName" label="Company Name" [required]="true"
-        [control]="signupForm.controls.company" ngDefaultControl placeholder="stat typing for suggestions.."
-        (onChange)="handleAutoCompleteChange($event)" requiredValidationError="Please enter/select Company."
-        [showEmptyMessage]="true" emptyMessage="No matches">
-      </hb-auto-complete>
+      <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.company" placeholder=""
+        [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
+        requiredErrorMessage="Please enter Company Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-sitemap"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['required']">Please enter your
+            company name.
+          </small>
+        </ng-container>
+      </hb-textinput>
     </div>
   </div>
 

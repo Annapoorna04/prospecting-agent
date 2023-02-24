@@ -4,7 +4,7 @@ export interface ISignUpRequestPayload {
     email: string;
     password: string;
     userType: string;
-    countryId: number;
+    countryID: number;
     companyName: string;
     firstName: string;
     lastName: string;
