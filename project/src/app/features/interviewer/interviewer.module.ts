@@ -14,6 +14,7 @@ import { InterviewerInterviewPreferenceComponent } from './interviewer-profile/c
 import { InterviewerBankDetailsComponent } from './interviewer-profile/create-profile/interviewer-bank-details/interviewer-bank-details.component';
 import { ViewInterviewerProfileComponent } from './interviewer-profile/interviewer-profile-view/interviewer-profile-view.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { SetAvailabilityComponent } from './set-availability/set-availability.component';
 
 
 
@@ -29,7 +30,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     InterviewerAccountVerificationComponent,
     CreateInterviewerProfileComponent,
     InterviewerProfileComponent,
-    ViewInterviewerProfileComponent
+    ViewInterviewerProfileComponent,
+    SetAvailabilityComponent
   ],
   imports: [
     SharedModule,

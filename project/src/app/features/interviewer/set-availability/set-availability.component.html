@@ -1,0 +1,527 @@
+<hb-email-header></hb-email-header>
+<div class="color-bg">
+    <div class="container">
+        <div class="row mt-3">
+            <div class="col-lg-12">
+                <h3 class="inner-title mb-1">Set avilable date and time for interview</h3>
+            </div>
+        </div>
+        <div class="row  mt-3 mb-3">
+            <div class="col-lg-12">
+                <div class="tile">
+                    <p-tabView>
+                        <p-tabPanel header="List View">
+                            <div class="row mt-3">
+                                <div class="col-lg-4">
+                                    <label>Select Time Zone</label>
+                                    <p-dropdown optionLabel=""></p-dropdown>
+                                </div>
+                                  <div class="col-lg-12 mt-3">
+                                    <label>Set your weekly hourss</label>
+                                  </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-lg-8" style="border-right: 1px solid #d4d1d1;">
+                                            <!-- sunday=================== -->
+                                            <div class="settime-box weekend">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Sunday" [(ngModel)]="selectedDays" inputId="sun"></p-checkbox>
+                                                            <label for="sun">Sunday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-9">
+                                                        <div class="row">
+                                                        <div class="col-lg-12">
+                                                            <p>unavailable</p>
+                                                        </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- monday=================== -->
+                                            <div class="settime-box">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Monday" [(ngModel)]="selectedDays" inputId="mun"></p-checkbox>
+                                                            <label for="mun">Monday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-7">
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                    <div class="col-lg-2 mt-3">
+                                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                                        <i class="pi pi-copy edit-btn" (click)="op.toggle($event)" style="cursor: pointer;"></i>
+                                                            <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '170px'}">
+                                                                <h6>Copy times to..</h6>
+                                                                <div class="field-checkbox mt-3">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Sunday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Monday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Tuesday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Wednesday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Thursday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Friday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Saturday</label>
+                                                                </div>
+                                                            </p-overlayPanel>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- tuesday=================== -->
+                                            <div class="settime-box">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Tuesday" [(ngModel)]="selectedDays" inputId="tue"></p-checkbox>
+                                                            <label for="tue">Tuesday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-7">
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                    <div class="col-lg-2 mt-3">
+                                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                                        <i class="pi pi-copy edit-btn" (click)="op.toggle($event)" style="cursor: pointer;"></i>
+                                                        <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '170px'}">
+                                                            <h6>Copy times to..</h6>
+                                                            <div class="field-checkbox mt-3">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Sunday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Monday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Tuesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Wednesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Thursday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Friday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Saturday</label>
+                                                            </div>
+                                                        </p-overlayPanel>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- wednesday=================== -->
+                                            <div class="settime-box">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Wednesday" [(ngModel)]="selectedDays" inputId="wed"></p-checkbox>
+                                                            <label for="wed">Wednesday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-7">
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                    <div class="col-lg-2 mt-3">
+                                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                                        <i class="pi pi-copy edit-btn" (click)="op.toggle($event)" style="cursor: pointer;"></i>
+                                                        <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '170px'}">
+                                                            <h6>Copy times to..</h6>
+                                                            <div class="field-checkbox mt-3">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Sunday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Monday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Tuesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Wednesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Thursday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Friday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Saturday</label>
+                                                            </div>
+                                                        </p-overlayPanel>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- thursday=================== -->
+                                            <div class="settime-box">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Thursday" [(ngModel)]="selectedDays" inputId="thu"></p-checkbox>
+                                                            <label for="thu">Thursday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-7">
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                    <div class="col-lg-2 mt-3">
+                                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                                        <i class="pi pi-copy edit-btn" (click)="op.toggle($event)" style="cursor: pointer;"></i>
+                                                        <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '170px'}">
+                                                            <h6>Copy times to..</h6>
+                                                            <div class="field-checkbox mt-3">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Sunday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Monday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Tuesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Wednesday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Thursday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Friday</label>
+                                                            </div>
+                                                            <div class="field-checkbox mt-2">
+                                                                <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                <label for="binary">Saturday</label>
+                                                            </div>
+                                                        </p-overlayPanel>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- friday=================== -->
+                                            <div class="settime-box">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Friday" [(ngModel)]="selectedDays" inputId="fri"></p-checkbox>
+                                                            <label for="fri">Friday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-7">
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-5">
+                                                                <div class="field col-12 md:col-4">
+                                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-2 mt-3">
+                                                                <i class="pi pi-trash delete-btn"></i>
+                                                            </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                    <div class="col-lg-2 mt-3">
+                                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                                        <i class="pi pi-copy edit-btn" (click)="op.toggle($event)" style="cursor: pointer;"></i>
+                                                            <p-overlayPanel #op [showCloseIcon]="true" [style]="{width: '170px'}">
+                                                                <h6>Copy times to..</h6>
+                                                                <div class="field-checkbox mt-3">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Sunday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Monday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Tuesday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Wednesday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Thursday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Friday</label>
+                                                                </div>
+                                                                <div class="field-checkbox mt-2">
+                                                                    <p-checkbox  [binary]="true" inputId="sun"></p-checkbox>
+                                                                    <label for="binary">Saturday</label>
+                                                                </div>
+                                                            </p-overlayPanel>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- saturday=================== -->
+                                            <div class="settime-box weekend">
+                                                <div class="row mt-3">
+                                                    <div class="col-lg-3">
+                                                        <div class="field-checkbox">
+                                                            <p-checkbox name="days" value="Saturday" [(ngModel)]="selectedDays" inputId="sat"></p-checkbox>
+                                                            <label for="sat">Saturday</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-9">
+                                                        <div class="row">
+                                                        <div class="col-lg-12">
+                                                            <p>unavailable</p>
+                                                        </div>
+                                                        </div>
+                                                    
+                                                    </div>
+                                                </div>
+                                            </div>
+                                </div>
+                                <div class="col-lg-4 text-center">
+                                        <h5>Add date overrides</h5>
+                                        <p>Add dates when your availability changes from your weekly hours</p>
+                                        <button type="button" pButton label="Add a date override" class="p-button-secondary" (click)="showdateModal()"></button>  
+                                       
+                                </div>
+                            </div>
+                             <!-- Add date modal================================================= -->
+                             <p-dialog header="Add date overrides" [(visible)]="dateModalDisplay" [style]="{width: '35vw'}" [modal]="true"  [draggable]="false">
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <label>Select the dates(s) you want to assign specific hours</label>
+                                        <p-calendar [(ngModel)]="date14" [inline]="true" [showWeek]="true"></p-calendar>
+                                        <h6 class="mt-3">What hours are you available?</h6>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-lg-10">
+                                        <div class="row">
+                                            <div class="col-lg-5">
+                                                <div class="field col-12 md:col-4">
+                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-5">
+                                                <div class="field col-12 md:col-4">
+                                                    <p-calendar  [timeOnly]="true"  inputId="timeonly"></p-calendar>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-2 mt-3">
+                                                <i class="pi pi-trash delete-btn"></i>
+                                            </div>
+                                        </div>
+                                    
+                                    </div>
+                                    <div class="col-lg-2 mt-3">
+                                        <i class="pi pi-plus edit-btn me-3"></i>
+                                        <i class="pi pi-copy edit-btn"></i>
+                                    </div>
+                                </div>
+                                <ng-template pTemplate="footer">
+                                    <div class="row text-center">
+                                        <div class="col-lg-12">
+                                            <button pButton class="p-button-primary me-2" label="Apply"></button>
+                                            <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"></button> 
+    
+                                        </div>
+                                    </div>
+                                </ng-template>
+                          
+                            </p-dialog>
+                        </p-tabPanel>
+
+
+                        <p-tabPanel header="Calendar View">
+                            <full-calendar [options]="calendarOptions"></full-calendar>
+                        </p-tabPanel>
+                    </p-tabView>
+                </div>
+             </div>
+        </div>
+    </div>
+</div>
+<hb-email-footer></hb-email-footer>

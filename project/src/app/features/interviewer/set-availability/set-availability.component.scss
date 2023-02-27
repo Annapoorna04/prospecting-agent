@@ -1,0 +1,108 @@
+::ng-deep .fc-button-primary {
+    background: var(--blue) !important;
+}
+::ng-deep .fc-col-header-cell{
+    background: #e0f9de !important;
+}
+::ng-deep .fc-day-today {
+    background-color: rgb(224 249 222) !important;
+}
+::ng-deep .fc-toolbar-title {
+    font-size: 16px !important;
+    color: #19ab0d;
+}
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: #18b50a;
+    font-weight: 600;
+}
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    background-color: #1ba80f;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+    background-color: rgb(233 252 231);
+}
+.overlay-menu{
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+.overlay-menu li{
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+.overlay-menu li i{
+    margin-right: 10px;
+}
+::ng-deep  .p-overlaypanel .p-overlaypanel-close {
+ display: none;
+}
+::ng-deep .p-overlaypanel:after {
+   display:none !important;
+}
+::ng-deep .p-overlaypanel:before {
+    display:none !important;
+ }
+ ::ng-deep .p-overlaypanel .p-overlaypanel-content {
+    padding: 10px 10px 10px 14px;
+    border-top: 3px solid #ff8181;
+}
+.field-checkbox label{
+    margin: -4px 0px 0px 7px;
+    font-weight: 600;
+    color: black;
+}
+.settime-box{
+    border-bottom: 1px solid #ddd9d9;
+    background: white;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+p-checkbox{
+    vertical-align: top !important;
+}
+.weekend{
+    background: #faf4f4;
+}
+.weekend p{
+    color: red;
+}
+::ng-deep .p-datepicker .p-datepicker-header {
+    color: rgb(255 255 255 / 87%);
+    background: #1ba80f;
+}
+::ng-deep  .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year{
+    color:white
+}
+::ng-deep  .p-datepicker .p-datepicker-header .p-datepicker-prev {
+    color: rgb(255 255 255);
+}
+::ng-deep  .p-datepicker .p-datepicker-header .p-datepicker-next{
+    color: rgb(255 255 255);
+}
+::ng-deep  .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
+    color:white
+}
+::ng-deep  .p-datepicker table td.p-datepicker-today > span {
+    background: #1ba80f;
+    color: rgb(255 255 255 / 87%);
+    border-color: #1ba80f;
+    box-shadow: none;
+}
+::ng-deep .p-datepicker table th {
+    color: rgb(27 168 15);
+    font-weight: 500;
+}
+::ng-deep .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year:enabled:hover{
+    color: #ffdb00;
+}
+::ng-deep .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month:enabled:hover {
+    color: #ffdb00;
+}
+::ng-deep .p-datepicker .p-datepicker-header .p-datepicker-prev:enabled:hover, ::ng-deep .p-datepicker .p-datepicker-header .p-datepicker-next:enabled:hover {
+    color: #ffdb00;
+}
+::ng-deep .p-datepicker:not(.p-disabled) table td span:not(.p-highlight):not(.p-disabled):hover {
+    background: #1ba80f;
+}
