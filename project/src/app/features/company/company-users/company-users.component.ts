@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { CompanyUser } from 'src/app/core/interfaces/company-user';
+import { UserService } from 'src/app/shared/services/user.service';
 
 @Component({
   selector: 'hb-company-users',
@@ -6,29 +8,27 @@ import { Component } from '@angular/core';
   styleUrls: ['./company-users.component.scss']
 })
 export class CompanyUsersComponent {
-  users: any[] = [
-    { user: 'syamini@scadea.com', department: 'Web Development', designation: 'UI Designer', role: 'Super Admin', status: 'Active', access: 'Full Access' },
-    { user: 'test@scadea.com', department: 'Web Development', designation: 'UI Developer', role: 'Staff', status: 'Pending for Approval', access: '' }
-  ];
-  clonedUsers: { [s: string]: any; } = {};
   
-  onRowEditInit(user:any) {
-    console.log('Clicked');
-    this.clonedUsers[user.id] = {...user};
-}
+  constructor(private userService: UserService) {}
 
-onRowEditSave(user:any) {
-    if (user.price > 0) {
-        delete this.clonedUsers[user.id];
-        // this.messageService.add({severity:'success', summary: 'Success', detail:'user is updated'});
-    }  
-    else {
-        // this.messageService.add({severity:'error', summary: 'Error', detail:'Invalid Price'});
-    }
-}
+  users: CompanyUser[] = [];
+  gridColumns: any = [];
+  clonedUsers: { [s: string]: any; } = {};
 
-onRowEditCancel(user: any, index: number) {
-    this.users[index] = this.clonedUsers[user.id];
-    delete this.users[user.id];
-}
+  ngOnInit() {
+    this.users = this.userService.getCompanyUsers();
+    console.log('Users:', this.users);
+    this.gridColumns = [
+      { title: 'User', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Department', field: 'department', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Designation', field: 'designation', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Role', field: 'role', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Candidate', value: 'Candidate'}, {name: 'Staff', value: 'Staff'}] } },
+      { title: 'Status', field: 'status', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Active', value: 'Active'}, {name: 'Pending', value: 'Pending'}, {name: 'InActive', value: 'InActive'}] } },
+      { title: 'Access', field: 'access' }
+    ];
+  }
+
+  handleActionEvents(event: any) {
+    console.log('Action Event from grid:', event);
+  }
 }

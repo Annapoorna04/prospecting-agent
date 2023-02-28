@@ -11,6 +11,8 @@ import { userRoleConstants } from '../constants/shared.constants';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { logOutUserAction, setLoginUserAction } from 'src/app/core/store/core.actions';
+import * as userData from 'src/data/company-user.json';
+import { CompanyUser } from 'src/app/core/interfaces/company-user';
 
 /**
  * Key variables can be moved to environment files
@@ -170,5 +172,10 @@ export class UserService {
       companyID: company.companyID
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
+  }
+
+  getCompanyUsers(): CompanyUser[] {
+    const users: CompanyUser[] = (userData as any).default;
+    return users;
   }
 }

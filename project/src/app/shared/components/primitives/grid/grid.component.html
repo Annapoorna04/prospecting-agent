@@ -77,7 +77,7 @@
                 <ng-container *ngFor="let cell of headerColumns">
                     <td>{{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}</td>
                 </ng-container>
-                <td *ngIf="actions">
+                <td *ngIf="actions" class="action-column">
                     <button  pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action" (click)="onActionClick('VIEW', item)"></button>
                     <button  pButton pRipple icon="pi pi-file-edit" class="hb-action-icon" (click)="onActionClick('EDIT', item)"></button>
                     <button  pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action" (click)="onActionClick('DELETE', item)"></button>
