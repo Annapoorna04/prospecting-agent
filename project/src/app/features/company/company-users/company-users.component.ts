@@ -19,12 +19,11 @@ export class CompanyUsersComponent {
     this.users = this.userService.getCompanyUsers();
     console.log('Users:', this.users);
     this.gridColumns = [
-      { title: 'User', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Department', field: 'department', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Designation', field: 'designation', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Role', field: 'role', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Candidate', value: 'Candidate'}, {name: 'Staff', value: 'Staff'}] } },
-      { title: 'Status', field: 'status', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Active', value: 'Active'}, {name: 'Pending', value: 'Pending'}, {name: 'InActive', value: 'InActive'}] } },
-      { title: 'Access', field: 'access' }
+      { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Name', field: 'name', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Mob No', field: 'mobno', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Access', field: 'access' },
+      { title: 'Active', field: 'active', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Candidate', value: 'Candidate'}, {name: 'Staff', value: 'Staff'}] } },
     ];
   }
 

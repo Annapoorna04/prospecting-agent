@@ -41,16 +41,42 @@
             <div class="tile mt-3">
                 <div class="row">
                      <div class="col-lg-12">
-                        <hb-grid
-                            [data]="users"
-                            [headerColumns]="gridColumns"
-                            [paginator]="true"
-                            [rows]="5"
-                            [filtersRow]="true"
-                            [globalFilterOptions]="['email', 'department', 'designation', 'role', 'status']"
-                            [actions]="true"
-                            (actionEvents)="handleActionEvents($event)"
-                        ></hb-grid>
+                        <p-tabView>
+
+                            <p-tabPanel>
+                                <ng-template pTemplate = "header">
+                                    <span>Users</span>
+                                </ng-template>
+                                <hb-grid
+                                [data]="users"
+                                [headerColumns]="gridColumns"
+                                [paginator]="true"
+                                [rows]="5"
+                                [filtersRow]="true"
+                                [globalFilterOptions]="['email', 'department', 'designation', 'role', 'status']"
+                                [actions]="true"
+                                (actionEvents)="handleActionEvents($event)"
+                            ></hb-grid>
+                            </p-tabPanel>
+
+                            <p-tabPanel>
+                                <ng-template pTemplate = "header">
+                                    <span>Pending Approvals</span>
+                                    <p-badge value="05" class="past"></p-badge>
+                                </ng-template>
+                                <hb-grid
+                                [data]="users"
+                                [headerColumns]="gridColumns"
+                                [paginator]="true"
+                                [rows]="5"
+                                [filtersRow]="true"
+                                [globalFilterOptions]="['email', 'department', 'designation', 'role', 'status']"
+                                [actions]="true"
+                                (actionEvents)="handleActionEvents($event)"
+                            ></hb-grid>
+                            </p-tabPanel>
+                        </p-tabView>  
+                      
                     </div>
 
                 </div>

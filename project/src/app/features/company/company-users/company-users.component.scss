@@ -5,3 +5,22 @@
     color: var(--blue);
     text-decoration: underline;
 }
+::ng-deep  p-badge {
+    margin: -26px 0px 0px 0px;
+}
+::ng-deep  .p-badge {
+    background: #3d424a;
+}
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: black;
+    font-weight: 600;
+}
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    background-color: #1ba80f;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+    background-color: transparent;
+}
+::ng-deep .past .p-badge {
+    background: #fd9702;
+}

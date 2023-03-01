@@ -65,7 +65,7 @@
             </ng-container>
             <td *ngIf="actions" style="width: 10rem">
                 <button  pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action" (click)="onActionClick('VIEW', item)"></button>
-                <button  pButton pRipple icon="pi pi-file-edit" class="hb-action-icon" (click)="onActionClick('EDIT', item)"></button>
+                <button  pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action" (click)="onActionClick('EDIT', item)"></button>
                 <button  pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action" (click)="onActionClick('DELETE', item)"></button>
             </td>
         </tr>
@@ -79,8 +79,10 @@
                 </ng-container>
                 <td *ngIf="actions" class="action-column">
                     <button  pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action" (click)="onActionClick('VIEW', item)"></button>
-                    <button  pButton pRipple icon="pi pi-file-edit" class="hb-action-icon" (click)="onActionClick('EDIT', item)"></button>
+                    <button  pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action" (click)="onActionClick('EDIT', item)"></button>
                     <button  pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action" (click)="onActionClick('DELETE', item)"></button>
+                    <button  pButton pRipple icon="pi pi-check-circle" class="hb-action-icon hb-edit-action" (click)="onActionClick('EDIT', item)"></button>
+                    <button  pButton pRipple icon="pi pi-times-circle" class="hb-action-icon hb-danger-action" (click)="onActionClick('DELETE', item)"></button>
                 </td>
             </tr>
         </ng-template>
