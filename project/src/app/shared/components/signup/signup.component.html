@@ -2,6 +2,32 @@
 <p>Please fill in the form to create an account</p>
 
 <form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
+  <div class="row">
+    <div class="col-md-6">
+      <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+        [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)" emailErrorMessage="Please enter valid Email">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-envelope"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
+            ID.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email']">Please enter valid email
+            ID.</small>
+            <small class="block text-danger" *ngIf="invalidEmailError">This email can't be used. Please use your organization email to sign up.</small>
+        </ng-container>
+      </hb-email>
+    </div>
+    <div class="col-md-6">
+      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.country"
+        optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+        [required]="true" [showItemIcon]="false">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-envelope"></i>
+        </span>
+      </hb-dropdown>
+    </div>
+  </div>
   <div class="row" *ngIf="pageType === pageTypes.company">
     <div class="col-md-12">
       <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.company" placeholder=""
@@ -47,31 +73,7 @@
       </hb-textinput>
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-6">
-      <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
-        [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
-        <span class="p-inputgroup-addon" leftIcon>
-          <i class="pi pi-envelope"></i>
-        </span>
-        <ng-container errorMessages>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
-            ID.</small>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email']">Please enter valid email
-            ID.</small>
-        </ng-container>
-      </hb-email>
-    </div>
-    <div class="col-md-6">
-      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.country"
-        optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
-        [required]="true" [showItemIcon]="false">
-        <span class="p-inputgroup-addon" leftIcon>
-          <i class="pi pi-envelope"></i>
-        </span>
-      </hb-dropdown>
-    </div>
-  </div>
+  
   <div class="row">
     <div class="col-md-6">
       <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"

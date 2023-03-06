@@ -1,6 +1,6 @@
 export interface ICurrentUser {
     firstName: string;
-    lastName: string;
+    lastname: string;
     roles: string[];
     email: string;
     userType: string;

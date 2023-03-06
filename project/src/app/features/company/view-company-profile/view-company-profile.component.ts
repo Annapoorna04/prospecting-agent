@@ -126,7 +126,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       companyID: this.currentCompany?.companyID ?? 0,
       email: addDetails.controls.email.value,
       firstName: addDetails.controls.firstName.value,
-      lastName: addDetails.controls.lastName.value,
+      lastname: addDetails.controls.lastName.value,
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? ''
     }

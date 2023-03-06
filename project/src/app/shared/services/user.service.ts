@@ -6,7 +6,7 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
-import { ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
+import { ICompanyLoginResponse, ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
 import { userRoleConstants } from '../constants/shared.constants';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
@@ -143,16 +143,21 @@ export class UserService {
     }
   }
 
-  storeCompanyProfile(company: ICompanyLoginResponsePayload): void {
-    const mobileIsdCode = company.mobileNumber?.split('-')?.[0];
-    const mobileNumber = company.mobileNumber?.split('-')?.[1];
+  storeCompanyProfile(company: ICompanyLoginResponse): void {
+    const mobileIsdCode = company.users.mobile?.toString().split('-')?.[0];
+    const mobileNumber = company.users.mobile?.toString().split('-')?.[1];
 
-    const phoneIsdCode = company.phoneNumber?.split('-')?.[0];
-    const phoneNumber = company.phoneNumber?.split('-')?.[1];
+    const phoneIsdCode = company.users.phone?.toString().split('-')?.[0];
+    const phoneNumber = company.users.phone?.toString()?.split('-')?.[1];
 
     const currentCompany: ICompany = 
     {
-      ...company,
+      ...company.companyProfile,
+      ...company.users,
+      countryID: company.users.countryID,
+      stateID: 0,
+      cityID: 0,
+      zipCode: '',
       mobileCode: mobileIsdCode ? parseInt(mobileIsdCode) : 0,
       mobileNumber,
       phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
@@ -162,14 +167,14 @@ export class UserService {
     this.store.dispatch(setCurrentCompanyAction({company: currentCompany}));
   }
 
-  storeCompanyUserProfile(company: ICompanyLoginResponsePayload): void {
+  storeCompanyUserProfile(company: ICompanyLoginResponse): void {
     const loggedInUser: ICurrentUser = {
-      firstName: company.firstName,
-      lastName: company.lastName,
+      firstName: company.users.firstName,
+      lastname: company.users.lastname,
       email: company.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyID
+      companyID: company.companyProfile.companyID
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

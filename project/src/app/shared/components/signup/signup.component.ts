@@ -9,6 +9,7 @@ import { selectCompanies } from 'src/app/core/store/company/company.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectCountries } from 'src/app/core/store/master-data/master-data.selectors';
 import { RegisterValidators } from 'src/app/shared/validators/register-validators';
+import { isFreeEmailDomain } from 'src/data/free-email-domains.constants';
 import { environment } from 'src/environments/environment';
 import { MessageConstants, pageTypeConstants } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
@@ -31,6 +32,7 @@ export class SignupComponent implements OnInit, OnDestroy {
   captchaChecked = false;
   pageTypes = pageTypeConstants;
   isAlive = true;
+  invalidEmailError = false;
 
   signupForm = new FormGroup({
     company: new FormControl(''),
@@ -125,6 +127,11 @@ export class SignupComponent implements OnInit, OnDestroy {
   toggleConfirmPassword() {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
+
+  validate(event: any) {
+    this.invalidEmailError = isFreeEmailDomain(event?.target.value);
+  }
+
   showResponse(event: any) {
     console.log(event);
     this.captchaChecked = true;

@@ -36,7 +36,7 @@ export const selectLoggedInUserName = createSelector(
     selectCoreState,
     (state: IAppState) => {
             return state.user 
-                ? `${state.user?.firstName} ${state.user?.lastName}` 
+                ? `${state.user?.firstName} ${state.user?.lastname}` 
                 : '';
     } 
 )

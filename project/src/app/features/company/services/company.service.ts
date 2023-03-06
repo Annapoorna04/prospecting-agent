@@ -68,7 +68,7 @@ export class CompanyService {
       countryId: new FormControl({ value: this.currentCompany?.countryID ?? 1, disabled: !isEditMode }, { nonNullable: true }),
       email: new FormControl({ value: this.currentUser?.email ?? '', disabled: true }, { nonNullable: true }),
       firstName: new FormControl({ value: this.currentUser?.firstName ?? '', disabled: !isEditMode }, { nonNullable: true }),
-      lastName: new FormControl({ value: this.currentUser?.lastName ?? '', disabled: !isEditMode }, { nonNullable: true }),
+      lastName: new FormControl({ value: this.currentUser?.lastname ?? '', disabled: !isEditMode }, { nonNullable: true }),
     });
   }
 
@@ -111,7 +111,7 @@ export class CompanyService {
       countryId: new FormControl(this.currentCompany?.countryID ?? 1, { nonNullable: true }),
       email: new FormControl(this.currentUser?.email ?? '', { nonNullable: true }),
       firstName: new FormControl(this.currentUser?.firstName ?? '', { nonNullable: true }),
-      lastName: new FormControl(this.currentUser?.lastName ?? '', { nonNullable: true }),
+      lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
       logo: new FormControl(this.currentCompany?.companyLogo ?? '../../../../../assets/images/dummy-user.png', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
       mobileNumber: new FormControl(this.currentCompany?.mobileNumber.split('-')[1] ?? this.currentCompany?.mobileNumber.split('-')[0] ?? '', { nonNullable: true }),
