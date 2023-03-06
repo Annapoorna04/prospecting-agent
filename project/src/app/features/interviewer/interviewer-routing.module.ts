@@ -18,7 +18,8 @@ const routes: Routes = [
     ] 
   },
   { path: 'dashboard', component: InterviewerDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} },
-  { path: 'set-availability', component: SetAvailabilityComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} }
+  { path: 'set-availability', component: SetAvailabilityComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} },
+  { path: 'view-profile', component: ViewInterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} }
 ];
 
 @NgModule({
