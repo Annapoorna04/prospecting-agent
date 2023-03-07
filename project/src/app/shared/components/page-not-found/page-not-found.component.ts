@@ -7,7 +7,9 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./page-not-found.component.scss']
 })
 export class PageNotFoundComponent {
-  images = {
-    error: `${environment.imageSrc}/error.gif`,
-  }
+images = {
+  grass: `${environment.imageSrc}/grass.png`,
+  error: `${environment.imageSrc}/error.gif`
+};
+
 }
