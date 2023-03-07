@@ -92,6 +92,22 @@ export interface ICompanyProfileRequestPayload {
   isDeleted: boolean;
 }
 
+export interface ICompanyUser {
+  id?: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  mobile: string;
+  designation?: string;
+  department?: string;
+  roleName: string;
+  status?: string;
+  isActive: boolean;
+  isApproved: boolean;
+  access?: Array<string>;
+}
+
+
 export function getDefaultCompanyProfileRequest(): ICompanyProfileRequestPayload {
   return {
     companyID: 0,

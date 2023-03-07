@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileRequestPayload, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup } from '../models/company.model';
+import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileRequestPayload, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser } from '../models/company.model';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
@@ -151,5 +151,9 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getall`;
 
     return this.http.get<ICompany[]>(url);
+  }
+
+  getCompanyUsers(): Observable<ICompanyUser[]> {
+    return this.http.get<ICompanyUser[]>(`${environment.aggBaseUrl}/Company/getUsers?companyId=1`);
   }
 }

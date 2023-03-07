@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { CompanyUser } from 'src/app/core/interfaces/company-user';
-import { UserService } from 'src/app/shared/services/user.service';
+import { roles } from 'src/app/shared/constants/shared.constants';
+import { ICompanyUser } from '../models/company.model';
+import { CompanyService } from '../services/company.service';
 
 @Component({
   selector: 'hb-company-users',
@@ -9,21 +10,29 @@ import { UserService } from 'src/app/shared/services/user.service';
 })
 export class CompanyUsersComponent {
   
-  constructor(private userService: UserService) {}
+  constructor(private companyService: CompanyService) {}
 
-  users: CompanyUser[] = [];
+  approvedUsers: ICompanyUser[] = [];
+  pendingUsers: ICompanyUser[] = [];
+  companyRoles = roles.company.filter(d => d !== 'SUPER_ADMIN');
+
   gridColumns: any = [];
   clonedUsers: { [s: string]: any; } = {};
 
   ngOnInit() {
-    this.users = this.userService.getCompanyUsers();
-    console.log('Users:', this.users);
+    this.companyService.getCompanyUsers().subscribe(response => {
+      console.log('Company Users Response:', response);
+      this.approvedUsers = response.filter(d => d.isApproved);
+      this.pendingUsers = response.filter(d => !d.isApproved);
+    });
+
     this.gridColumns = [
+      { title: 'First Name', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Last Name', field: 'lastName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Name', field: 'name', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Mob No', field: 'mobno', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Access', field: 'access' },
-      { title: 'Active', field: 'active', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Candidate', value: 'Candidate'}, {name: 'Staff', value: 'Staff'}] } },
+      { title: 'Mob No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Role', field: 'roleName', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return {name: d, value: d} }) } },
+      { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Active', value: 1}, {name: 'Pending', value: 0}] } },
     ];
   }
 

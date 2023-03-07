@@ -48,12 +48,12 @@
                                     <span>Users</span>
                                 </ng-template>
                                 <hb-grid
-                                [data]="users"
+                                [data]="approvedUsers"
                                 [headerColumns]="gridColumns"
                                 [paginator]="true"
                                 [rows]="5"
                                 [filtersRow]="true"
-                                [globalFilterOptions]="['email', 'department', 'designation', 'role', 'status']"
+                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
                             ></hb-grid>
@@ -65,12 +65,12 @@
                                     <p-badge value="05" class="past"></p-badge>
                                 </ng-template>
                                 <hb-grid
-                                [data]="users"
+                                [data]="pendingUsers"
                                 [headerColumns]="gridColumns"
                                 [paginator]="true"
                                 [rows]="5"
                                 [filtersRow]="true"
-                                [globalFilterOptions]="['email', 'department', 'designation', 'role', 'status']"
+                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
                             ></hb-grid>
