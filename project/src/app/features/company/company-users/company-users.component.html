@@ -73,6 +73,7 @@
                                 [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
+                                [showApproveRejectActions]="true"
                             ></hb-grid>
                             </p-tabPanel>
                         </p-tabView>  
@@ -84,7 +85,16 @@
             </div>
 
         <hb-email-footer></hb-email-footer>
-    </div> 
+    </div>
+
+    <!-- ACTION MODAL -->
+    <p-dialog  [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
+        <h5>Are you sure?</h5>
+        <p>Please give a valid reason</p>
+        <hb-textarea></hb-textarea>
+        <button pButton class="p-button-danger me-2 mb-3" label="Reject"></button>
+        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary mb-3"></button>
+    </p-dialog>
 </div>
 
 

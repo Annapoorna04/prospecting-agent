@@ -22,6 +22,7 @@ export class GridComponent {
   @Input() actions: boolean = false;
   @Input() editAction: boolean = false;
   @Input() editActionIcon: any = '';
+  @Input() showApproveRejectActions: boolean = false;
 
   @Output('checkboxSelectionEvent') itemSelection = new EventEmitter<any>();
   @Output('rowSelectEvent') onRowClickEvent = new EventEmitter<any>();

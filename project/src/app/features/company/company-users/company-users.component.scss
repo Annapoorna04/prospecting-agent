@@ -24,3 +24,6 @@
 ::ng-deep .past .p-badge {
     background: #fd9702;
 }
+::ng-deep .reject-modal .p-dialog-header{
+    display: none !important;
+}
