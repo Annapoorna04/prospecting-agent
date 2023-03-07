@@ -9,21 +9,21 @@
                 <div class="col-lg-2">
                     <div class="category-box">
                         <p-radioButton name="interviewer" value="internal" [(ngModel)]="interview" inputId="interviewer1"></p-radioButton>
-                        <img src="../../../../assets/images/pi.png">
+                        <img [src]="images.pi">
                         <p>Face-to-face</p>
                     </div>
                    </div>
                    <div class="col-lg-2">
                     <div class="category-box">
                         <p-radioButton name="interviewer" value="External" [(ngModel)]="interview" inputId="interviewer2"></p-radioButton>
-                        <img src="../../../../assets/images/oi-2.png">
+                        <img [src]="images.oi">
                         <p>Virtual</p>
                     </div>
                    </div>
                    <div class="col-lg-2">
                     <div class="category-box">
                         <p-radioButton name="interviewer" value="bot" [(ngModel)]="interview" inputId="interviewer3"></p-radioButton>
-                        <img src="../../../../assets/images/bi.png">
+                        <img [src]="images.bi">
                         <p>Bot</p>
                     </div>
                    </div>

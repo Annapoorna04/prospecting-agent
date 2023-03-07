@@ -12,10 +12,10 @@
     z-index:999;
 }
 
-.visa{background-image:url(../../../../../assets/images/visa.png);background-position: center;}
-.mastercard{background-image:url(../../../../../assets/images/Maestro.png);background-position: center;}
+.visa{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/visa.png);background-position: center;}
+.mastercard{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/Maestro.png);background-position: center;}
 .paypal{
-    background-image:url(../../../../../assets/images/paypal.png);background-position: center;
+    background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/paypal.png);background-position: center;
 }
 
 .cc-selector-2 input:active +.drinkcard-cc, .cc-selector input:active +.drinkcard-cc{opacity: .9;}

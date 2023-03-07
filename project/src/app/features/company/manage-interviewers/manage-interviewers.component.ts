@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-manage-interviewers',
@@ -23,4 +24,8 @@ dateModalDisplay: boolean = false;
     this.dateModalDisplay = true;
   }
   date14: Date | undefined;
+  images = {
+    internal: `${environment.imageSrc}/internal-interviewer.png`,
+    external: `${environment.imageSrc}/pi-2.png`,
+  }
 }

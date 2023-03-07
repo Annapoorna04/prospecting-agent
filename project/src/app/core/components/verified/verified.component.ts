@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-verified',
@@ -6,5 +7,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./verified.component.scss']
 })
 export class VerifiedComponent {
-
+  images = {
+    verified: `${environment.imageSrc}/verified-icon.png`,
+  }
 }

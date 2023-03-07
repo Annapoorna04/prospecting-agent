@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-forgot-password',
   templateUrl: './forgot-password.component.html',
@@ -14,5 +14,8 @@ export class ForgotPasswordComponent {
 
   onSubmit(): void {
     this.router.navigateByUrl('/verify-email?email=' + encodeURIComponent(this.email));
+  }
+  images = {
+    fp: `${environment.imageSrc}/forgot-password.png`,
   }
 }

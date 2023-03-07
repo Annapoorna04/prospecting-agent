@@ -16,6 +16,7 @@ import { selectMasterData } from 'src/app/core/store/master-data/master-data.sel
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { setLoginUserAction } from 'src/app/core/store/core.actions';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -196,5 +197,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
   }
 }

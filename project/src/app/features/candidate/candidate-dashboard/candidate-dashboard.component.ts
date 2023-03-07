@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-candidate-dashboard',
   templateUrl: './candidate-dashboard.component.html',
@@ -12,4 +12,10 @@ export class CandidateDashboardComponent {
     { date: '12-09-2022', company: 'Infosys.', role: 'Ui Designer', itype: 'Bot interview', status: 'OnHold', location: 'Hyderabad',action:'Update Feedback' }
 
   ];
+  images = {
+    cs: `${environment.imageSrc}/current-schedule.png`,
+    ts: `${environment.imageSrc}/test-skill.png`,   
+    ps: `${environment.imageSrc}/past-schedule.png`, 
+    dt: `${environment.imageSrc}/date-time.png`, 
+  }
 }

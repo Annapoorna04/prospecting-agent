@@ -7,6 +7,8 @@ import { loadMasterDataAction } from 'src/app/core/store/master-data/master-data
 import { CompanyService } from 'src/app/features/company/services/company.service';
 import { pageTypeConstants } from '../../constants/shared.constants';
 import { CommonService } from '../../services/common.service';
+import { environment } from 'src/environments/environment';
+
 @Component({
   selector: 'hb-authenticate',
   templateUrl: './authenticate.component.html',
@@ -50,5 +52,10 @@ export class AuthenticateComponent {
 
   switchTab() {
     this.page === 'signup' ? this.tabIndex = 1 : this.tabIndex = 0;
+  }
+  images = {
+    compbg: `${environment.imageSrc}/compnay-log-bg.png`,
+    jobseeker: `${environment.imageSrc}/jobseeker.png`,
+    interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
   }
 }

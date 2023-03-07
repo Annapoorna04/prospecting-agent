@@ -4,7 +4,7 @@
   border-radius: 8px;
 }
 .user-img{
-    background:url(../../../../assets/images/profile-bg.jpg);
+    background:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/profile-bg.jpg);
     background-size: cover;
     position: relative;
     height: 111px;
@@ -56,10 +56,10 @@
     z-index:999;
 }
 
-.visa{background-image:url(../../../../assets/images/visa.png);background-position: center;}
-.mastercard{background-image:url(../../../../assets/images/Maestro.png);background-position: center;}
+.visa{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/visa.png);background-position: center;}
+.mastercard{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/Maestro.png);background-position: center;}
 .paypal{
-    background-image:url(../../../../assets/images/paypal.png);background-position: center;
+    background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/paypal.png);background-position: center;
 }
 
 .cc-selector-2 input:active +.drinkcard-cc, .cc-selector input:active +.drinkcard-cc{opacity: .9;}
@@ -187,7 +187,7 @@
   top: unset !important;
 }
 .candidate-view-tile{
-  background-image: url(../../../../assets/images/view-candidate-bg.jpg);
+  background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/view-candidate-bg.jpg);
   background-size: cover;
   background-repeat: no-repeat;
 }

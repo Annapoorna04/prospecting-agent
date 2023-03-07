@@ -9,6 +9,7 @@ import { selectLoggedInUser, selectLoggedInUserName } from 'src/app/core/store/c
 import { IAppState } from 'src/app/core/store/core.state';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserService } from 'src/app/shared/services/user.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -37,5 +38,8 @@ export class HeaderNavbarComponent implements OnInit {
   logOut() {
     this.userService.clearLoginUser();
     this.router.navigate(['/home']);
+  }
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
   }
 }

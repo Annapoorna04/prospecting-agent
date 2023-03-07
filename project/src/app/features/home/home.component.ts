@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 const IMAGEDATA = [
   {
@@ -28,4 +29,11 @@ const IMAGEDATA = [
 })
 export class HomeComponent {
   imagesData = IMAGEDATA;
+  imagePath = environment.imageSrc;
+  images = {
+    banner2: `${environment.imageSrc}/logo.png`,
+    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
+    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
+    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
+  }
 }

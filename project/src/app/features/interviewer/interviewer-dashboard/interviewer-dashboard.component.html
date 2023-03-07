@@ -14,7 +14,7 @@
                         <div class="tile">
                             <div class="row">
                                 <div class="col-lg-6">
-                                    <img src="../../../../assets/images/current-schedule.png">
+                                    <img [src]="images.cs">
                                 </div>
                                 <div class="col-lg-6">
                                     <h2 class="bold-nmr">01</h2>
@@ -34,7 +34,7 @@
                             <div class="tile">
                                 <div class="row">
                                     <div class="col-lg-6">
-                                        <img src="../../../../assets/images/past-schedule.png">
+                                        <img [src]="images.ps">
                                     </div>
                                     <div class="col-lg-6">
                                         <h2 class="bold-nmr">02</h2>
@@ -54,7 +54,7 @@
                         <div class="tile" routerLink="/interviewer/set-availability">
                             <div class="row">
                                 <div class="col-lg-6">
-                                    <img src="../../../../assets/images/date-time.png">
+                                    <img [src]="images.dt">
                                 </div>
                                 <div class="col-lg-6">
                                     <h2 class="bold-nmr">04</h2>
@@ -312,28 +312,28 @@
                                     <div class="pay-box gradient-green">
                                         <h6>$50,000</h6>
                                         <p>Total Payment Receieved</p>
-                                        <img src="../../../../../assets/images/total-payment.png">
+                                        <img [src]="images.tpayment">
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="pay-box gradient-orange">
                                         <h6>07</h6>
                                         <p>Expecting Payments</p>
-                                        <img src="../../../../../assets/images/expectingmoney.png">
+                                        <img [src]="images.emoney">
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="pay-box gradient-red">
                                         <h6>03</h6>
                                         <p>Due Payments</p>
-                                        <img src="../../../../../assets/images/duepayment.png">
+                                        <img [src]="images.dpayment">
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="pay-box gradient-total">
                                         <h6>100</h6>
                                         <p>Total Transaction</p>
-                                        <img src="../../../../../assets/images/paytransaction.png">
+                                        <img [src]="images.ptranscation">
                                     </div>
                                 </div>
                             </div>

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-expired',
@@ -6,5 +7,7 @@ import { Component } from '@angular/core';
   styleUrls: ['./expired.component.scss']
 })
 export class ExpiredComponent {
-
+  images = {
+    expired: `${environment.imageSrc}/expired.png`,
+  }
 }

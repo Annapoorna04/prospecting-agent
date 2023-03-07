@@ -23,14 +23,14 @@
                    <div class="col-lg-2">
                     <div class="category-box">
                         <p-radioButton name="interviewer" value="internal" [(ngModel)]="interviewer" inputId="interviewer1"></p-radioButton>
-                        <img src="../../../../assets/images/internal-interviewer.png">
+                        <img [src]="images.internal">
                         <p>Internal</p>
                     </div>
                    </div>
                    <div class="col-lg-2">
                     <div class="category-box">
                         <p-radioButton name="interviewer" value="External" [(ngModel)]="interviewer" inputId="interviewer2"></p-radioButton>
-                        <img src="../../../../assets/images/pi-2.png">
+                        <img [src]="images.external">
                         <p>External</p>
                     </div>
                    </div>

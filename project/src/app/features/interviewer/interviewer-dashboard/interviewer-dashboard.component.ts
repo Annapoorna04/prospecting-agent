@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
 import dayGridPlugin from '@fullcalendar/daygrid';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-interviewer-dashboard',
   templateUrl: './interviewer-dashboard.component.html',
@@ -18,4 +18,13 @@ export class InterviewerDashboardComponent {
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin]
   };
+  images = {
+    cs: `${environment.imageSrc}/current-schedule.png`,
+    ps: `${environment.imageSrc}/past-schedule.png`,   
+    dt: `${environment.imageSrc}/date-time.png`, 
+    tpayment: `${environment.imageSrc}/total-payment.png`, 
+    emoney: `${environment.imageSrc}/expectingmoney.png`, 
+    dpayment: `${environment.imageSrc}/duepayment.png`, 
+    ptranscation: `${environment.imageSrc}/paytransaction.png`, 
+  }
 }

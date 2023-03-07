@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-choose-plan',
   templateUrl: './choose-plan.component.html',
@@ -17,5 +17,14 @@ export class ChoosePlanComponent {
 
   onSave() {
     this.router.navigate(['company', 'dashboard']);
+  }
+  images = {
+    credit: `${environment.imageSrc}/credit.png`,
+    chat: `${environment.imageSrc}/chat.png`,   
+    bi: `${environment.imageSrc}/bi.png`, 
+    oi: `${environment.imageSrc}/oi.png`, 
+    oi2: `${environment.imageSrc}/oi-2.png`, 
+    pi: `${environment.imageSrc}/pi.png`, 
+    pi2: `${environment.imageSrc}/pi-2.png`, 
   }
 }

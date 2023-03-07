@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { map, Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-verify-email',
@@ -24,5 +25,8 @@ export class VerifyEmailComponent implements OnInit {
       summary: 'Resend Email',
       detail: `Email has been resent successfully.`
     });
+  }
+  images = {
+    verify: `${environment.imageSrc}/verify-mail.png`,
   }
 }

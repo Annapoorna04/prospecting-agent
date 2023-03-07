@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-verify-identity',
@@ -15,5 +16,8 @@ export class IdentityVerificationComponent {
             clearInterval(interval);
         }
     }, 2000);
+}
+images = {
+  kyc: `${environment.imageSrc}/kyc.webp`,
 }
 }
