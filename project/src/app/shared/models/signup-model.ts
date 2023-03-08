@@ -1,3 +1,4 @@
+import { FormControl } from "@angular/forms";
 import { ICompany } from "src/app/core/interfaces/company";
 
 export interface ISignUpRequestPayload {
@@ -8,6 +9,18 @@ export interface ISignUpRequestPayload {
     companyName: string;
     firstName: string;
     lastName: string;
+}
+
+export interface ISignUpFormGroup {
+    email: FormControl<string | null>,
+    password: FormControl<string | null>,
+    userType: FormControl<string | null>,
+    countryID: FormControl<number | null>,
+    companyName: FormControl<string | null>,
+    firstName: FormControl<string | null>,
+    lastName: FormControl<string | null>,
+    confirmPassword: FormControl<string | null>,
+    terms?: FormControl<boolean | null>,
 }
 
 export interface ILoginRequestPayload {

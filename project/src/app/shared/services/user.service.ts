@@ -1,16 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import * as CryptoJS from 'crypto-js'; 
+import * as CryptoJS from 'crypto-js';
 import { IAppState } from 'src/app/core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
-import { ICompanyLoginResponse, ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpRequestPayload } from '../models/signup-model';
+import { ICompanyLoginResponse, ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpFormGroup, ISignUpRequestPayload } from '../models/signup-model';
 import { userRoleConstants } from '../constants/shared.constants';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { logOutUserAction, setLoginUserAction } from 'src/app/core/store/core.actions';
+import { FormGroup } from '@angular/forms';
 
 /**
  * Key variables can be moved to environment files
@@ -46,11 +47,31 @@ export class UserService {
     this.store.dispatch(logOutUserAction());
   }
 
-  signUp(payload: ISignUpRequestPayload) {
+  signUp(formGroup: FormGroup<ISignUpFormGroup>) {
+    const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
     const url = `${this.aggBaseUrl}/Account/registration`;
 
     return this.http.post<any>(url, payload);
   }
+
+  createSignUpPayload(formGroup: FormGroup<ISignUpFormGroup>): ISignUpRequestPayload {
+    const pass = formGroup.value.password ?? '';
+    const passHash = this.encrypt(pass);
+    const countryId = formGroup.value.countryID?.toString() ?? '';
+
+    const signUpPayload: ISignUpRequestPayload = {
+      email: formGroup.value.email ?? '',
+      userType: formGroup.value.userType ?? '',
+      password: passHash,
+      countryID: parseInt(countryId) ?? 0,
+      companyName: formGroup.value.companyName ?? '',
+      firstName: formGroup.value.firstName ?? '',
+      lastName: formGroup.value.lastName ?? '',
+    };
+
+    return signUpPayload;
+  }
+
 
   login(payload: ILoginRequestPayload, loginType?: string) {
     let url = `${this.aggBaseUrl}/Account/`;
@@ -84,11 +105,11 @@ export class UserService {
     const iv = CryptoJS.enc.Utf8.parse(this.secKey);
     const encrypted = CryptoJS.AES.encrypt(
       JSON.stringify(input), key, {
-        keySize: 16,
-        iv: iv,
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.Pkcs7
-      });
+      keySize: 16,
+      iv: iv,
+      mode: CryptoJS.mode.ECB,
+      padding: CryptoJS.pad.Pkcs7
+    });
     return encrypted.toString();
   }
 
@@ -98,12 +119,12 @@ export class UserService {
 
     const decrypted = CryptoJS.AES.decrypt(
       input, key, {
-        keySize: 16,
-        iv: iv,
-        mode: CryptoJS.mode.ECB,
-        padding: CryptoJS.pad.Pkcs7
-      }).toString(CryptoJS.enc.Utf8);
-    
+      keySize: 16,
+      iv: iv,
+      mode: CryptoJS.mode.ECB,
+      padding: CryptoJS.pad.Pkcs7
+    }).toString(CryptoJS.enc.Utf8);
+
     return decrypted;
   }
 
@@ -148,7 +169,7 @@ export class UserService {
     const phoneIsdCode = company.users.phone?.toString().split('-')?.[0];
     const phoneNumber = company.users.phone?.toString()?.split('-')?.[1];
 
-    const currentCompany: ICompany = 
+    const currentCompany: ICompany =
     {
       ...company.companyProfile,
       ...company.users,
@@ -162,7 +183,7 @@ export class UserService {
       phoneNumber
     };
 
-    this.store.dispatch(setCurrentCompanyAction({company: currentCompany}));
+    this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
   }
 
   storeCompanyUserProfile(company: ICompanyLoginResponse): void {
@@ -172,7 +193,7 @@ export class UserService {
       email: company.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile?.companyID ?? null
+      companyID: company.companyProfile?.companyID
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

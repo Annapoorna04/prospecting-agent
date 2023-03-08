@@ -1,8 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { IMasterData } from '../models/master-data.model';
+import { ISignUpFormGroup } from '../models/signup-model';
+import { RegisterValidators } from '../validators/register-validators';
 
 @Injectable({
   providedIn: 'root'
@@ -22,5 +25,19 @@ export class CommonService {
     const url = `${this.aggBaseUrl}/Common/getmasterdata`;
 
     return this.http.get<IMasterData>(url);
+  }
+
+  createSignUpForm(): FormGroup<ISignUpFormGroup> {
+    return new FormGroup<ISignUpFormGroup>({
+      companyName: new FormControl(''),
+      countryID: new FormControl(0, [Validators.required]),
+      email: new FormControl('', [Validators.required, Validators.email]),
+      password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]),
+      confirmPassword: new FormControl('', [Validators.required]),
+      firstName: new FormControl('', [Validators.required]),
+      lastName: new FormControl('', [Validators.required]),
+      userType: new FormControl(''),
+      terms: new FormControl(false)
+    }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
 }

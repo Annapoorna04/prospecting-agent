@@ -9,6 +9,7 @@ import { setCurrentCompanyAction } from 'src/app/core/store/company/company.acti
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/master-data/master-data.state';
+import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
 import { getDefaultCompanyProfileRequest, IcompanyBasicDetailsFormGroup, ICompanyDetailsFormGroup, ICompanyProfileFormGroup, ICompanyProfileRequestPayload } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
@@ -116,7 +117,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
-        if (response?.success) {
+        if (response?.status === MessageConstants.success) {
           this.toastService.add({
             summary: 'Profile Update',
             severity: 'success',

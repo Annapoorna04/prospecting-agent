@@ -19,7 +19,7 @@
       </hb-email>
     </div>
     <div class="col-md-6">
-      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.country"
+      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.countryID"
         optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
         [required]="true" [showItemIcon]="false">
         <span class="p-inputgroup-addon" leftIcon>
@@ -30,7 +30,7 @@
   </div>
   <div class="row" *ngIf="pageType === pageTypes.company">
     <div class="col-md-12">
-      <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.company" placeholder=""
+      <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
         [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
         requiredErrorMessage="Please enter Company Name">
         <span class="p-inputgroup-addon" leftIcon>

@@ -8,69 +8,58 @@
         <hb-header-navbar></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
-            <div class="row pt-3">
-                <div class="col-md-12">
-                    <h3 class="inner-title mb-1">Add User</h3>
+            <form [formGroup]="addUserFormGroup" (ngSubmit)="addUser()">
+                <div class="row pt-3">
+                    <div class="col-md-12">
+                        <h3 class="inner-title mb-1">Add User</h3>
+                    </div>
                 </div>
-            </div>
-            <div class="tile mt-3">
-                <div class="row">
-                    <div class="col-lg-4">
-                        <label>Email</label>
-                        <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
-                    </div>
-                    <div class="col-lg-4">
-                        <label>First Name</label>
-                       <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
-                    </div>
-                    <div class="col-lg-4">
-                        <label>Last Name</label>
-                       <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <label>Phone Number</label>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <hb-dropdown optionLabel="isdCode"></hb-dropdown>
-                            </div>
-                            <div class="col-md-8 ps-0">
-                                <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
-                            </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>Email</label>
+                            <hb-email [control]="addUserFormGroup.controls.email" ngDefaultControl 
+                            [required]="true" requiredErrorMessage="Please enter Email">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="addUserFormGroup.get('email')?.errors?.['required']">Please enter your email
+                                      ID.</small>
+                                    <small class="block text-danger" *ngIf="addUserFormGroup.get('email')?.errors?.['email']">Please enter valid email
+                                      ID.</small>
+                                </ng-container>
+                            </hb-email>
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Access Level</label>
+                            <hb-dropdown optionLabel="role" [showClear]="false" optionValue="userType" [options]="accessRoles" ></hb-dropdown>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6">
-                        <label>Mobile Number</label>
                         <div class="row">
-                            <div class="col-md-4">
-                                <hb-dropdown optionLabel="isdCode"></hb-dropdown>
+                            <div class="col-lg-6">
+                                <label>First Name</label>
+                                <hb-textinput [control]="addUserFormGroup.controls.firstName" ngDefaultControl [required]="true"></hb-textinput>
                             </div>
-                            <div class="col-md-8 ps-0">
-                                <hb-textinput ngDefaultControl [required]="true"></hb-textinput>
+                            <div class="col-lg-6">
+                                <label>Last Name</label>
+                                <hb-textinput [control]="addUserFormGroup.controls.lastName" ngDefaultControl [required]="true"></hb-textinput>
                             </div>
-                        </div>
+                        </div>                      
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <button pButton class="p-button-primary me-2" label="Save"></button>
+                        <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
+                            routerLink="/company/users"></button>
                     </div>
-                    <div class="col-lg-4">
-                        <label>Access Level</label>
-                        <hb-dropdown optionLabel="isdCode"></hb-dropdown>
+                    <div class="col-md-6">
+                        <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                            class="float-right p-button-secondary" label="Add more"></button>
                     </div>
                 </div>
-            </div>
-           
-            <div class="row mt-4">
-                <div class="col-md-6">
-                    <button pButton class="p-button-primary me-2" label="Save"></button>
-                    <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary" routerLink="/company/users"></button> 
-                </div>
-                <div class="col-md-6">
-                    <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary" label="Add more"></button>
-                </div>
-            </div>
-            </div>
+            </form>
+            <p-toast></p-toast>
+        </div>
 
         <hb-email-footer></hb-email-footer>
-    </div> 
+    </div>
 </div>
-
-
-
-
