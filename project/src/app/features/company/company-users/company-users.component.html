@@ -56,6 +56,7 @@
                                 [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
+                                [customActions]="approvedgridActions"
                             ></hb-grid>
                             </p-tabPanel>
 
@@ -73,7 +74,7 @@
                                 [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
-                                [showApproveRejectActions]="true"
+                                [customActions]="pendinggridActions"
                             ></hb-grid>
                             </p-tabPanel>
                         </p-tabView>  

@@ -8,6 +8,7 @@ import { Component } from '@angular/core';
 export class TestGridComponent {
   gridData: any[] = [];
   gridColumns: any[] = [];
+  gridActions: any[] = [];
 
   ngOnInit() {
     this.gridData = [
@@ -25,6 +26,12 @@ export class TestGridComponent {
       { title: 'Revenue', field: 'revenue', sortable: true, pipe: {name: 'currency', args: 'USD'} },
       { title: 'Status', field: 'status', sortable: false, filter: { type: 'multiselect', display: null, matchMode: 'in', data: [{name: 'Active', value: 'Active'}, {name: 'InActive', value: 'InActive'}] } },
       { title: 'Active', field: 'active', sortable: true, filter: { type: 'boolean', display: null } }
+    ];
+
+    this.gridActions = [
+      { text: 'View', action: 'view', icon: 'pi pi-eye', classList: 'hb-action-icon hb-view-action' },
+      { text: 'View', action: 'view', icon: 'pi pi-file-edit', classList: 'hb-action-icon hb-edit-action' },
+      { text: 'View', action: 'view', icon: 'pi pi-trash', classList: 'hb-action-icon hb-danger-action' }
     ];
   }
 

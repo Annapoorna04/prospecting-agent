@@ -14,6 +14,8 @@ export class CompanyUsersComponent {
 
   approvedUsers: ICompanyUser[] = [];
   pendingUsers: ICompanyUser[] = [];
+  approvedgridActions: any[] = [];
+  pendinggridActions: any[] = [];
   companyRoles = roles.company.filter(d => d !== 'SUPER_ADMIN');
 
   gridColumns: any = [];
@@ -34,6 +36,17 @@ export class CompanyUsersComponent {
       { title: 'Mob No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Access level', field: 'accesslevel', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return {name: d, value: d} }) } },
       { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Active', value: 1}, {name: 'Pending', value: 0}] } },
+    ];
+
+    this.approvedgridActions = [
+      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'hb-action-icon hb-view-action' },
+      { text: 'Edit', action: 'EDIT', icon: 'pi pi-file-edit', classList: 'hb-action-icon hb-edit-action' },
+      { text: 'Delete', action: 'DELETE', icon: 'pi pi-trash', classList: 'hb-action-icon hb-danger-action' }
+    ];
+
+    this.pendinggridActions = [
+      { text: 'Approve', action: 'APPROVE', icon: 'pi pi-check-circle', classList: 'hb-action-icon hb-edit-action' },
+      { text: 'Reject', action: 'REJECT', icon: 'pi pi-times-circle', classList: 'hb-action-icon hb-danger-action' }
     ];
   }
 
