@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
@@ -12,7 +12,7 @@ import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/maste
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
 import { getDefaultCompanyProfileRequest, IcompanyBasicDetailsFormGroup, ICompanyDetailsFormGroup, ICompanyProfileFormGroup, ICompanyProfileRequestPayload } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -31,6 +31,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   isAlive = true;
+  @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
 
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
@@ -172,5 +173,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   addlocationmodal() {
       this.display = true;
+  }
+  images = {
+    nodata: `${environment.imageSrc}/nodata.png`,
+  }
+
+  uploadLogoFile(event: any) {
+    console.log('File Upload:', event.target.files);
+    this.companyProfileForm.controls.additionalDetails.patchValue({
+      logo: event.target.files
+    });
+    console.log('Test file', this.companyProfileForm.controls.additionalDetails.value);
   }
 }

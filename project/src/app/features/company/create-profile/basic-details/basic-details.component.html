@@ -61,8 +61,8 @@
                <div class="comp-logo">
                   <img [src]="additionalDetailsFormGroup.controls.logo.value">
                   <div class="upload">
-                     <input type="file" [(ngModel)]="additionalDetailsFormGroup.controls.logo">
-                     <a href="#" class="btn upload-btn">
+                     <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)"> 
+                     <button type="button" href="#" class="btn upload-btn" (click)="companyLogoArea.click()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
                            <g clip-path="url(#clip0_150_134)">
                               <path
@@ -78,7 +78,7 @@
                               </clipPath>
                            </defs>
                         </svg>&nbsp;Upload File
-                     </a>
+                     </button>
                   </div>
                </div>
             </div>
@@ -242,6 +242,7 @@
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
             </h6>
             <div class="no-location">
+                 <img [src]="images.nodata">
                   <p>No Locations Added</p>
             </div>
             <div class="list-location">
@@ -296,9 +297,6 @@
       </div>
   </p-dialog>
 </div>
-
-
-
 
    <div class="container">
       <div class="row">

@@ -218,6 +218,33 @@
                                             </div>
                                         </div>
                                     </p-tabPanel>
+
+<!-- location tab------------------------------------------------------------------------- -->
+                                    <p-tabPanel header="Locations" >
+                                       
+                                        <div class="row mt-2">
+                                            <div class="col-lg-12">
+                                                <div class="list-location">
+                                                    <ul>
+                                                       <li><i class="pi pi-map-marker red"></i>Hyderabad, Telangana, India - 500091 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
+                                                       <li><i class="pi pi-map-marker red"></i>Bengaluru, Karnataka, India - 560048 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
+                                                       <li><i class="pi pi-map-marker red"></i>Houston, Texas, America - 77077 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
+                                                    </ul>
+                                              </div>
+                                            </div>
+                                            <div class="col-lg-12 mt-3">
+                                                <button pButton type="submit" class="p-button-primary me-2"  label="Add More"></button>
+                                             </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-lg-12">
+                                                <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
+                                                    icon="pi pi-pencil" iconPos="left"
+                                                    class="float-right p-button-primary p-button-rounded"
+                                                    (click)="openModal()"></button></h2>
+                                            </div>
+                                        </div>
+                                    </p-tabPanel>
                                     <p-tabPanel header="Account Details">
                                          <div class="row mt-2">
                                             <div class="col-lg-12">

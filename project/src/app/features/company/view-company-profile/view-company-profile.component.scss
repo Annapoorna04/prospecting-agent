@@ -209,3 +209,31 @@
   right: 20px;
   top: 15px;
 }
+.list-location{
+  background: #F6FFF5;
+  border: 1px solid #D0C5C5;
+  padding: 20px;
+}
+.list-location ul{
+  list-style: none;
+  padding-left: 0;
+}
+.list-location li{
+  padding: 0px 0px 10px 0px;
+  border-bottom: 1px dashed #4B9D44;
+  margin-bottom: 10px;
+}
+.list-location li:last-child{
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.list-location li i{
+  margin-right: 8px;
+}
+.list-location li span i{
+  margin: 0;
+}
+.red{
+  color: red;
+}

@@ -172,7 +172,7 @@ export class UserService {
       email: company.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile.companyID
+      companyID: company.companyProfile?.companyID ?? null
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
