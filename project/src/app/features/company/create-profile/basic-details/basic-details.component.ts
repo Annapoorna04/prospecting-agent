@@ -168,5 +168,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.isAlive = false;
   }
+  display: boolean = false;
 
+  addlocationmodal() {
+      this.display = true;
+  }
 }
