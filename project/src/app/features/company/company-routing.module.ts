@@ -17,6 +17,7 @@ import { AuthGuard } from 'src/app/core/guards/auth.guard';
 import { roles } from 'src/app/shared/constants/shared.constants';
 import { ManageInterviewsComponent } from './manage-interviews/manage-interviews.component';
 import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues.component';
+import { JobPostComponent } from './job-post/job-post.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
@@ -33,6 +34,7 @@ const routes: Routes = [
   { path: 'payments/upgrade-subscription', component: UpgradeSubscriptionComponent},
   { path: 'payments/invoice', component: InvoiceComponent},
   { path: 'invite-colleagues', component: InviteColleaguesComponent},
+  { path: 'jobs', component: JobPostComponent},
 ];
 
 @NgModule({
