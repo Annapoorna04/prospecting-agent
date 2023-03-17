@@ -461,6 +461,18 @@ border: 0 !important;
 .blk-clr{
     color: black;
 }
+.p-inputnumber-buttons-stacked .p-button.p-inputnumber-button-up{
+    background: var(--blue) !important;
+}
+.p-inputnumber-buttons-stacked .p-button.p-inputnumber-button-down{
+    background: var(--blue) !important;
+}
+.p-splitbutton.p-button-success > .p-button{
+    background: var(--blue) !important;
+}
+p-inputnumber, .p-inputnumber{
+    width: 100%;
+}
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
     .logo{

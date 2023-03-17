@@ -21,6 +21,7 @@ import { ManageInterviewsComponent } from './manage-interviews/manage-interviews
 import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { JobPostComponent } from './job-post/job-post.component';
+import { PostJobComponent } from './job-post/post-job/post-job.component';
 
 @NgModule({
   declarations: [
@@ -42,6 +43,7 @@ import { JobPostComponent } from './job-post/job-post.component';
     ManageInterviewsComponent,
     InviteColleaguesComponent,
     JobPostComponent,
+    PostJobComponent,
   ],
   imports: [
     SharedModule,
