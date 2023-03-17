@@ -18,6 +18,7 @@ import { roles } from 'src/app/shared/constants/shared.constants';
 import { ManageInterviewsComponent } from './manage-interviews/manage-interviews.component';
 import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues.component';
 import { JobPostComponent } from './job-post/job-post.component';
+import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
@@ -36,6 +37,7 @@ const routes: Routes = [
   { path: 'payments/invoice', component: InvoiceComponent},
   { path: 'invite-colleagues', component: InviteColleaguesComponent},
   { path: 'jobs', component: JobPostComponent},
+  { path: 'jobs/view-jobs', component: ViewJobsComponent},
   { path: 'jobs/post-job', component: PostJobComponent},
 ];
 
