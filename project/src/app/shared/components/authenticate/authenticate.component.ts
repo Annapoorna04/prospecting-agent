@@ -33,10 +33,6 @@ export class AuthenticateComponent {
       this.store.dispatch(loadMasterDataAction({masterData}));
     });
 
-    this.companyService.getAllCompanies().subscribe(companies => {
-      this.store.dispatch(setAllCompaniesAction({companies}));
-    });
-
     this.route.params.subscribe((params: Params) => {
       this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
       this.pageType = params['type'];

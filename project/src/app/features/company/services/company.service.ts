@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileRequestPayload, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser } from '../models/company.model';
+import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest } from '../models/company.model';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
@@ -15,6 +15,7 @@ import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { selectCountryById } from 'src/app/core/store/master-data/master-data.selectors';
 import { ICountry } from 'src/app/shared/models/master-data.model';
+import { ILocation } from 'src/app/shared/models/shared.models';
 
 @Injectable({
   providedIn: 'root'
@@ -73,9 +74,11 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
+    const logo = this.currentCompany?.companyLogo
+                  ? `${environment.imageSrc}/${this.currentCompany?.companyLogo}`
+                  : `${environment.imageSrc}/dummy-user.png`;
     return new FormGroup<ICompanyDetailsFormGroup>({
-      logo: new FormControl(this.currentCompany?.companyLogo ?? `${environment.imageSrc}/dummy-user.png`, { nonNullable: true }),
-      // logo: new FormControl(this.currentCompany?.companyLogo ?? '../../../../../assets/images/dummy-user.png', { nonNullable: true }),
+      logo: new FormControl(logo, { nonNullable: true }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
@@ -106,6 +109,9 @@ export class CompanyService {
   }
 
   editAdditionalDetailsFormGroup(): FormGroup<IEditCompanyAdditionalDetailsFormGroup> {
+    const logo = this.currentCompany?.companyLogo
+                  ? `${environment.imageSrc}/${this.currentCompany?.companyLogo}`
+                  : `${environment.imageSrc}/dummy-user.png`;
     return new FormGroup<IEditCompanyAdditionalDetailsFormGroup>({
       companyName: new FormControl(this.currentCompany?.companyName ?? '', { nonNullable: true }),
       country: new FormControl(this.currentCountry?.countryName ?? '', { nonNullable: true }),
@@ -113,10 +119,9 @@ export class CompanyService {
       email: new FormControl(this.currentUser?.email ?? '', { nonNullable: true }),
       firstName: new FormControl(this.currentUser?.firstName ?? '', { nonNullable: true }),
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
-      logo: new FormControl(this.currentCompany?.companyLogo ?? `${environment.imageSrc}/dummy-user.png`, { nonNullable: true }),
-      // logo: new FormControl(this.currentCompany?.companyLogo ?? '../../../../../assets/images/dummy-user.png', { nonNullable: true }),
+      logo: new FormControl(logo, { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber.split('-')[1] ?? this.currentCompany?.mobileNumber.split('-')[0] ?? '', { nonNullable: true }),
+      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')[1] ?? this.currentCompany?.mobileNumber?.split('-')[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
       cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
@@ -126,7 +131,7 @@ export class CompanyService {
   editBasicDetailsFormGroup(): FormGroup<IEditCompanyBasicDetailsFormGroup> {
     return new FormGroup<IEditCompanyBasicDetailsFormGroup>({
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
-      phoneNumber: new FormControl(this.currentCompany?.phoneNumber.split('-')[1] ?? this.currentCompany?.phoneNumber.split('-')[0] ?? '', { nonNullable: true }),
+      phoneNumber: new FormControl(this.currentCompany?.phoneNumber?.split('-')[1] ?? this.currentCompany?.phoneNumber?.split('-')[0] ?? '', { nonNullable: true }),
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
       departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
       roleId: new FormControl(this.currentCompany?.roleID ?? 1, { nonNullable: true }),
@@ -139,11 +144,78 @@ export class CompanyService {
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber.split('-')[1] ?? this.currentCompany?.mobileNumber.split('-')[0] ?? '', { nonNullable: true }),
+      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')[1] ?? this.currentCompany?.mobileNumber?.split('-')[0] ?? '', { nonNullable: true }),
     });
   }
 
-  updateCompanyprofile(requestPayload: ICompanyProfileRequestPayload) {
+  createProfilePayload(companyProfileForm: FormGroup<ICompanyProfileFormGroup>,
+                      locations: ILocation[]): ICompanyProfileCreateRequest {
+    const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = companyProfileForm.controls.basicDetails;
+    const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
+
+    return {
+      UserID: this.currentCompany?.userID ?? 0,
+      locations,
+      companyProfile: {
+        companyID: this.currentCompany?.companyID ?? 0,
+        companyName: basicDetails.controls.companyName.value,
+        companyLogo: addDetails.controls.logo.value,
+        industryID: addDetails.controls.industryId.value,
+        departmentID: addDetails.controls.departmentId.value,
+        roleID: addDetails.value.roleId ?? 0,
+        companySizeID: addDetails.controls.companySizeId.value,
+        companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
+        companyAddress: addDetails.controls.address.value,
+        companyRevenueID: addDetails.controls.revenueId.value,
+        vat: addDetails.controls.vat.value,
+        themeColour: addDetails.controls.colorTheme.value,
+        createdBy: 'SYSTEM',
+        modifiedBy: 'SYSTEM',
+        createdDate: new Date(),
+        modifiedDate: new Date(),
+        isActive: true,
+        isDeleted: false
+      }
+    }
+  }
+
+  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[]): ICompanyProfileCreateRequest {
+    const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
+    const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
+
+    return {
+      UserID: this.currentCompany?.userID ?? 0,
+      locations,
+      companyProfile: {
+        companyID: this.currentCompany?.companyID ?? 0,
+        companyName: addDetails.controls.companyName.value,
+        companyLogo: addDetails.controls.logo.value,
+        industryID: basicDetails.controls.industryId.value,
+        departmentID: basicDetails.controls.departmentId.value,
+        roleID: basicDetails.value.roleId ?? 0,
+        companySizeID: basicDetails.controls.companySizeId.value,
+        companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
+        companyAddress: basicDetails.controls.address.value,
+        companyRevenueID: basicDetails.controls.revenueId.value,
+        vat: basicDetails.controls.vat.value,
+        themeColour: basicDetails.controls.themeColour.value,
+        createdBy: 'SYSTEM',
+        modifiedBy: 'SYSTEM',
+        createdDate: new Date(),
+        modifiedDate: new Date(),
+        isActive: true,
+        isDeleted: false
+      }
+    }
+  }
+
+  createCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
+    const url = `${environment.aggBaseUrl}/Company/create`;
+
+    return this.http.post<any>(url, requestPayload);
+  }
+
+  updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
     const url = `${environment.aggBaseUrl}/Company/update`;
 
     return this.http.put<any>(url, requestPayload);

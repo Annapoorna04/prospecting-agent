@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { userRoleConstants } from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 
@@ -32,8 +33,7 @@ export class LoginComponent {
 
   login() {
     console.log("Login:", this.loginForm.value);
-    // const pageType = this.route.snapshot.parent?.routeConfig?.path ?? '';
-    
+   
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const pass = this.loginForm.get('password')?.value ?? '';
@@ -44,18 +44,25 @@ export class LoginComponent {
 
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
+          console.log(response);
           if (response?.success) {
-            console.log(response);
             this.userService.saveToken(response?.token);
             this.userService.setLoginUser(email);
 
-            this.userService.storeCompanyProfile(response);
-            this.userService.storeCompanyUserProfile(response);
+            if (this.pageType.toUpperCase().includes('COMPANY')) {
+              this.userService.storeCompanyProfile(response);
+              this.userService.storeCompanyUserProfile(response);
+              if (response.companyProfile?.companyID > 0) {
+                this.router.navigate([`/${this.pageType}/dashboard`]);
+              } else {
+                if (userType === userRoleConstants.companyAdmin)
+                  this.router.navigate([`/${this.pageType}/profile`]);
+                else
+                  this.router.navigate([`/page-not-found`]);
+              }
 
-            if (response.mobileNumber) {
-              this.router.navigate([`/${this.pageType}/dashboard`]);
-            } else {
-              this.router.navigate([`/${this.pageType}/profile`]);
+            }  else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
+              // TODO: Implement login logic for Candidate
             }
           } else {
             this.toastService.add({
@@ -66,6 +73,7 @@ export class LoginComponent {
           }
         },
         error: (error) => {
+          console.log(error);
           this.toastService.add({
             summary: 'Login Failed',
             severity: 'Error',

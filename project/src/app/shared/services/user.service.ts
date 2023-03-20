@@ -173,6 +173,7 @@ export class UserService {
     {
       ...company.companyProfile,
       ...company.users,
+      locations: company.locations ?? [],
       countryID: company.users.countryID,
       stateID: 0,
       cityID: 0,
@@ -180,7 +181,11 @@ export class UserService {
       mobileCode: mobileIsdCode ? parseInt(mobileIsdCode) : 0,
       mobileNumber,
       phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
-      phoneNumber
+      phoneNumber,
+      createdBy: company.companyProfile.createdBy,
+      createdDate: company.companyProfile.createdDate,
+      modifiedBy: company.companyProfile.modifiedBy,
+      modifiedDate: company.companyProfile.modifiedDate
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
@@ -193,7 +198,8 @@ export class UserService {
       email: company.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile?.companyID
+      companyID: company.companyProfile?.companyID,
+      userID: company.users.userID
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

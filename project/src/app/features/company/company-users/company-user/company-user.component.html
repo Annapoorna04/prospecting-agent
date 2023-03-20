@@ -30,7 +30,8 @@
                         </div>
                         <div class="col-lg-6">
                             <label>Access Level</label>
-                            <hb-dropdown optionLabel="role" [showClear]="false" optionValue="userType" [options]="accessRoles" ></hb-dropdown>
+                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl 
+                            [showClear]="false" optionValue="userType" [options]="userTypes" ></hb-dropdown>
                         </div>
                     </div>
                         <div class="row">

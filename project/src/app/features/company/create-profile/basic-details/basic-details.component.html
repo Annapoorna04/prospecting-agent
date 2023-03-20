@@ -12,11 +12,6 @@
                   </ng-container>
                </hb-textinput>
             </div>
-            <!-- <div class="col-lg-3 col-md-6">
-               <hb-textinput ngDefaultControl label="Country" [required]="isEditMode"
-                  requiredErrorMessage="Please select Country"
-                  [control]="basicFormGroup.controls.country"></hb-textinput>
-            </div> -->
             <div class="col-lg-3 col-md-6">
                <hb-textinput ngDefaultControl label="Email" [required]="isEditMode"
                   requiredErrorMessage="Please enter Business Email" [control]="basicFormGroup.controls.email">
@@ -129,21 +124,6 @@
                         </div>
                      </div>
                   </div>
-                  <!-- <div class="col-lg-4 col-md-6">
-                     <label>State<span class="mandatory">*</span></label>
-                     <hb-dropdown optionLabel="stateName" optionValue="stateID"
-                        [control]="additionalDetailsFormGroup.controls.stateId"
-                        [options]="states ?? []" [showClear]="false" (onChange)="setCities($event.value)">
-                     </hb-dropdown>
-                  </div> -->
-
-                  <!-- <div class="col-lg-4 col-md-6">
-                     <label>City<span class="mandatory">*</span></label>
-                     <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                     [control]="additionalDetailsFormGroup.controls.cityId"
-                     [options]="cities ?? []" [showClear]="false">
-                  </hb-dropdown>
-                  </div> -->
                   <div class="col-lg-4 col-md-6">
                      <label>Industry<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="industryName" optionValue="industryID"
@@ -166,19 +146,6 @@
                         [options]="masterData?.roles ?? []" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <!-- <div class="col-lg-4 col-md-6">
-                     <label>Zip/Postal Code<span class="mandatory">*</span></label>
-                     <hb-textinput ngDefaultControl [required]="true"
-                              requiredErrorMessage="Please enter Zip/Postal Code"
-                              [control]="additionalDetailsFormGroup.controls.postalCode">
-                              <ng-container errorMessages>
-                                 <small class="block text-danger"
-                                    *ngIf="additionalDetailsFormGroup.get('postalCode')?.errors?.['required']">Please
-                                    enter your Zip/Postal Code.
-                                 </small>
-                              </ng-container>
-                           </hb-textinput>
-                  </div> -->
                   <div class="col-lg-4 col-md-6">
                      <label>Company Size</label>
                      <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
@@ -241,61 +208,66 @@
             <h6>Locations<span class="mandatory">*</span>
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
             </h6>
-            <div class="no-location">
+            <div class="no-location" *ngIf="locations.length === 0">
                  <img [src]="images.nodata">
                   <p>No Locations Added</p>
             </div>
-            <div class="list-location">
-               <ul>
-                  <li><i class="pi pi-map-marker"></i>Hyderabad, Telangana, India - 500091 <span class="float-right"><i class="pi pi-trash"></i></span></li>
-                  <li><i class="pi pi-map-marker"></i>Bengaluru, Karnataka, India - 560048 <span class="float-right"><i class="pi pi-trash"></i></span></li>
-                  <li><i class="pi pi-map-marker"></i>Houston, Texas, America - 77077 <span class="float-right"><i class="pi pi-trash"></i></span></li>
+            <div class="list-location" *ngIf="locations.length > 0">
+               <ul *ngFor="let location of locations">
+                  <li><i class="pi pi-map-marker"></i>
+                     {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }} - {{location.zipCode}} 
+                     <span class="float-right" (click)="removeLocation(location)"><i class="pi pi-trash"></i></span>
+                  </li>
                </ul>
          </div>
          </div>
       </div>
    </div>
-   <!-- add location modal--------------------------------------- -->
-   <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw'}">
-      <div class="row">
-         <div class="col-lg-3 col-md-6">
-            <label>Country<span class="mandatory">*</span></label>
-            <hb-dropdown optionLabel="stateName">
-            </hb-dropdown>
-         </div>
-         <div class="col-lg-3 col-md-6">
-            <label>State<span class="mandatory">*</span></label>
-            <hb-dropdown optionLabel="stateName" optionValue="stateID"
-               [options]="states ?? []" [showClear]="false" (onChange)="setCities($event.value)">
-            </hb-dropdown>
-         </div>
-         
-         <div class="col-lg-3 col-md-6">
-            <label>City<span class="mandatory">*</span></label>
-            <hb-dropdown optionLabel="cityName" optionValue="cityID"
-            [options]="cities ?? []" [showClear]="false">
-         </hb-dropdown>
-         </div>
-         
-         <div class="col-lg-3 col-md-6">
-            <label>Zip/Postal Code<span class="mandatory">*</span></label>
-            <hb-textinput ngDefaultControl [required]="true"
-                     requiredErrorMessage="Please enter Zip/Postal Code"
-                     >
-                     <ng-container errorMessages>
-                        <small class="block text-danger"
-                           >Please
-                           enter your Zip/Postal Code.
-                        </small>
-                     </ng-container>
-                  </hb-textinput>
-         </div>
-         <div class="col-lg-12 mb-2">
-            <button pButton type="submit" class="p-button-primary me-2"  label="Save"></button>
-            <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary"></button>
-         </div>
-      </div>
-  </p-dialog>
+         <!-- add location modal--------------------------------------- -->
+         <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw'}">
+            <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
+               <div class="row">
+                  <div class="col-lg-3 col-md-6">
+                     <label>Country<span class="mandatory">*</span></label>
+                     <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
+                        [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
+                        [showClear]="false" (onChange)="setStates($event.value)">
+                     </hb-dropdown>
+                  </div>
+                  <div class="col-lg-3 col-md-6">
+                     <label>State<span class="mandatory">*</span></label>
+                     <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
+                        [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                        (onChange)="setCities($event.value)">
+                     </hb-dropdown>
+                  </div>
+   
+                  <div class="col-lg-3 col-md-6">
+                     <label>City<span class="mandatory">*</span></label>
+                     <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
+                        [options]="cities ?? []" [showClear]="false" placeholder="select city">
+                     </hb-dropdown>
+                  </div>
+   
+                  <div class="col-lg-3 col-md-6">
+                     <label>Zip/Postal Code<span class="mandatory">*</span></label>
+                     <hb-textinput ngDefaultControl [required]="true" [control]="locationFormGroup.controls.zipCode"
+                        requiredErrorMessage="Please enter Zip/Postal Code">
+                        <ng-container errorMessages>
+                           <small class="block text-danger" *ngIf="locationFormGroup.get('zipcode')?.errors?.['required']">Please
+                              enter your Zip/Postal Code.
+                           </small>
+                        </ng-container>
+                     </hb-textinput>
+                  </div>
+                  <div class="col-lg-12 mb-2">
+                     <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
+                     <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
+                     [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+                  </div>
+            </div>
+         </form>
+      </p-dialog>
 </div>
 
    <div class="container">

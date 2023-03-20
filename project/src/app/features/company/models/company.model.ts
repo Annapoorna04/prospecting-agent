@@ -1,4 +1,5 @@
 import { FormControl, FormGroup } from "@angular/forms";
+import { ILocation } from "src/app/shared/models/shared.models";
 
 export interface IcompanyBasicDetailsFormGroup {
   companyName: FormControl<string>;
@@ -66,22 +67,14 @@ export interface IEditCompanyFormGroup {
   basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup>;
 }
 
-export interface ICompanyProfileRequestPayload {
+
+export interface ICompanyProfile {
   companyID: number;
   companyName: string;
-  countryID: number;
-  BusinessEmail: string;
-  firstName: string;
-  lastName: string;
   companyLogo: string;
-  phoneNumber: string;
-  mobileNumber: string;
-  stateID: number;
-  cityID: number;
   industryID: number;
-  departmentID: number;
   roleID: number;
-  zipCode: string;
+  departmentID: number;
   companySizeID: number;
   companyWebsiteUrl: string;
   companyAddress: string;
@@ -90,6 +83,16 @@ export interface ICompanyProfileRequestPayload {
   themeColour: string;
   isActive: boolean;
   isDeleted: boolean;
+  createdBy: string;
+  modifiedBy: string;
+  createdDate: Date;
+  modifiedDate: Date;
+}
+
+export interface ICompanyProfileCreateRequest {
+  UserID: number;
+  companyProfile: ICompanyProfile;
+  locations: ILocation[];
 }
 
 export interface ICompanyUser {
@@ -107,37 +110,3 @@ export interface ICompanyUser {
   access?: Array<string>;
 }
 
-
-export function getDefaultCompanyProfileRequest(): ICompanyProfileRequestPayload {
-  return {
-    companyID: 0,
-    companyName: '',
-    countryID: 0,
-    BusinessEmail: '',
-    firstName: '',
-    lastName: '',
-    companyLogo: '',
-    phoneNumber: '',
-    mobileNumber: '',
-    stateID: 0,
-    cityID: 0,
-    industryID: 0,
-    departmentID: 0,
-    roleID: 0,
-    zipCode: '',
-    companySizeID: 0,
-    companyWebsiteUrl: '',
-    companyAddress: '',
-    companyRevenueID: 0,
-    vat: '',
-    themeColour: '',
-    isActive: true,
-    isDeleted: false
-  } as ICompanyProfileRequestPayload;
-}
-
-export function overWriteCompanyProfileRequest(overrides: Partial<ICompanyProfileRequestPayload>): ICompanyProfileRequestPayload {
-  let request = getDefaultCompanyProfileRequest();
-
-  return Object.assign(request, overrides);
-}

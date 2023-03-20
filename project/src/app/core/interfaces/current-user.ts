@@ -5,4 +5,5 @@ export interface ICurrentUser {
     email: string;
     userType: string;
     companyID: number | null;
+    userID?: number;
 }

@@ -7,16 +7,16 @@ import { selectCurrentCompany } from 'src/app/core/store/company/company.selecto
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { FormGroup, Validators } from '@angular/forms';
-import { ICompanyProfileRequestPayload, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, overWriteCompanyProfileRequest } from '../models/company.model';
+import { IEditCompanyAdditionalDetailsFormGroup, IEditCompanyFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
 import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/master-data/master-data.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
-import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { setLoginUserAction } from 'src/app/core/store/core.actions';
 import { environment } from 'src/environments/environment';
+import { ILocation } from 'src/app/shared/models/shared.models';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -38,7 +38,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   isdCodes?: ICountry[] = [];
   isAlive = true;
   activeTab = 0;
-
+  locations: ILocation[] = [];
+  
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -114,13 +115,14 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     basicDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
     basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
 
-    // basicDetailsFormGroup.get('phoneISDCode')?.disable(); TODO: Discuss and disable changing ISD codes.
+    // TODO: Discuss and disable changing ISD codes.
+    // basicDetailsFormGroup.get('phoneISDCode')?.disable(); 
     // basicDetailsFormGroup.get('mobileISDCode')?.disable();
     basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
   onSave(modal: string): void {
-    const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = this.editCompanyProfileForm.controls.basicDetails;
+    const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations);
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = this.editCompanyProfileForm.controls.additionalDetails;
 
     const updatedUser: ICurrentUser = {
@@ -131,32 +133,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? ''
     }
-    const updatedCompany: ICompanyProfileRequestPayload = {
-      companyID: this.currentCompany?.companyID ?? 0,
-      companyName: addDetails.value.companyName ?? '',
-      countryID: addDetails.value.countryId ?? 1,
-      BusinessEmail: addDetails.controls.email.value,
-      firstName: addDetails.controls.firstName.value,
-      lastName: addDetails.controls.lastName.value,
-      companyLogo: addDetails.controls.logo.value,
-      phoneNumber: basicDetails.value.phoneISDCode + '-' + basicDetails.value.phoneNumber,
-      mobileNumber: addDetails.value.mobileISDCode + '-' + addDetails.value.mobileNumber,
-      stateID: addDetails.value.stateId ?? 1,
-      cityID: addDetails.value.cityId ?? 1,
-      industryID: basicDetails.value.industryId ?? 1,
-      departmentID: basicDetails.value.departmentId ?? 1,
-      roleID: basicDetails.value.roleId ?? 1,
-      zipCode: basicDetails.value.postalCode ?? '',
-      companySizeID: basicDetails.value.companySizeId ?? 1,
-      companyWebsiteUrl: addDetails.value.webSiteUrl ?? '',
-      companyAddress: basicDetails.value.address ?? '',
-      companyRevenueID: basicDetails.value.revenueId ?? 1,
-      vat: basicDetails.value.vat ?? '',
-      themeColour: basicDetails.value.themeColour ?? '',
-      isActive: true,
-      isDeleted: false
-    };
-
+    
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
         if (response?.status === MessageConstants.success) {
@@ -167,15 +144,20 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           });
 
 
-          this.store.dispatch(setCurrentCompanyAction({
-            company: {
-              ...updatedCompany,
-              mobileCode: addDetails.value.mobileISDCode ?? 1,
-              phoneCode: basicDetails.value.phoneISDCode ?? 1,
-              mobileNumber: addDetails.value.mobileNumber?.split('-')[1] ?? addDetails.value.mobileNumber?.split('-')[0] ?? '',
-              phoneNumber: basicDetails.value.phoneNumber?.split('-')[1] ?? basicDetails.value.phoneNumber?.split('-')[0] ?? ''
-            }
-          }));
+          // TODO - UPDATE THIS TO USE LATEST STATE STRUCTURE
+          // this.store.dispatch(setCurrentCompanyAction({
+          //   company: {
+          //     ...updatedCompany,
+          //     mobileCode: addDetails.value.mobileISDCode ?? 1,
+          //     phoneCode: basicDetails.value.phoneISDCode ?? 1,
+          //     mobileNumber: addDetails.value.mobileNumber?.split('-')[1] ?? addDetails.value.mobileNumber?.split('-')[0] ?? '',
+          //     phoneNumber: basicDetails.value.phoneNumber?.split('-')[1] ?? basicDetails.value.phoneNumber?.split('-')[0] ?? '',
+          //     createdBy: this.currentUser?.email ?? '',
+          //     modifiedBy: this.currentUser?.email ?? '',
+          //     createdDate: this.currentCompany?.createdDate ?? new Date(),
+          //     modifiedDate: new Date()
+          //   }
+          // }));
 
           this.store.dispatch(setLoginUserAction(updatedUser));
 

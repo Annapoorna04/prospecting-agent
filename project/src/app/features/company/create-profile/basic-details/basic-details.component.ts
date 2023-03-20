@@ -3,7 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
-import { filter, map, switchMap, takeWhile } from 'rxjs';
+import { filter, map, switchMap, take, takeWhile } from 'rxjs';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -11,9 +11,11 @@ import { selectMasterData } from 'src/app/core/store/master-data/master-data.sel
 import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/master-data/master-data.state';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
-import { getDefaultCompanyProfileRequest, IcompanyBasicDetailsFormGroup, ICompanyDetailsFormGroup, ICompanyProfileFormGroup, ICompanyProfileRequestPayload } from '../../models/company.model';
+import { IcompanyBasicDetailsFormGroup, ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
 import { environment } from 'src/environments/environment';
+import { ILocation } from 'src/app/shared/models/shared.models';
+import { UserService } from 'src/app/shared/services/user.service';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -26,17 +28,26 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   masterData: IMasterData | IMasterDataState | null = getDefaultMasterData();
   isEditMode = false;
   companyId?: number = 0;
+
   currentCompany: ICompany | null = getDefaultCompany();
   countryId: number = 0;
   states?: IState[] = [];
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
+  locations: ILocation[] = [];
   isAlive = true;
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
+  locationFormGroup = new FormGroup({
+    countryID: new FormControl(0, [Validators.required]),
+    stateID: new FormControl(0, [Validators.required]),
+    cityID: new FormControl(0, [Validators.required]),
+    zipCode: new FormControl('', [Validators.required])
+  })
 
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
     private store: Store<IAppState>,
+    private userService: UserService,
     private router: Router) {
   }
 
@@ -44,12 +55,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.store.pipe(select(selectMasterData),
       filter(data => !!data),
-      takeWhile(() => this.isAlive),
+      take(1),
       switchMap((masterData) => {
         this.masterData = masterData;
         return this.companyService.createCompanyForm();
       }),
-      map(({companyFormGroup, currentCompany}) => {
+      map(({ companyFormGroup, currentCompany }) => {
         this.companyProfileForm = companyFormGroup;
         this.currentCompany = currentCompany;
 
@@ -68,7 +79,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states ) this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+    if (this.states) this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
   }
 
   setCities(stateId: number): void {
@@ -91,10 +102,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const requiredFields = [
       'phoneNumber',
       'mobileNumber',
-      'stateId',
-      'cityId',
       'industryId',
-      'postalCode',
       'webSiteUrl'
     ];
     const additionalDetailsFormGroup = this.companyProfileForm.controls.additionalDetails;
@@ -112,68 +120,63 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
-    const updatedCompany = this.createRequestPayload();
-    const addDetails: FormGroup<ICompanyDetailsFormGroup> = this.companyProfileForm.controls.additionalDetails;
+    const updatedCompany =  this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
 
-    this.companyService.updateCompanyprofile(updatedCompany).subscribe({
-      next: (response) => {
-        if (response?.status === MessageConstants.success) {
-          this.toastService.add({
-            summary: 'Profile Update',
-            severity: 'success',
-            detail: 'Profile - Basic Details updated successfully..'
-          });
-          this.store.dispatch(setCurrentCompanyAction({ company: {
-            ...updatedCompany,
-            mobileCode: addDetails.value.mobileISDCode ?? 1,
-            phoneCode: addDetails.value.phoneISDCode ?? 1
-          }}));
-          this.onStepSelection.emit(2);
-          this.router.navigate(['company/dashboard']);
+    if (updatedCompany.companyProfile?.companyID === 0 ) {
+      this.companyService.createCompanyprofile(updatedCompany).subscribe({
+        next: (response) => {
+          if (response?.status === MessageConstants.success) {
+            this.toastService.add({
+              summary: 'Create Profile',
+              severity: 'success',
+              detail: 'Profile - Details updated successfully..'
+            });
+            // TODO: Implement in Update Profile
+            // this.store.dispatch(setCurrentCompanyAction({
+            //   company: {
+            //     ...updatedCompany,
+            //     mobileCode: addDetails.value.mobileISDCode ?? 1,
+            //     phoneCode: addDetails.value.phoneISDCode ?? 1
+            //   }
+            // }));
+            this.onStepSelection.emit(2);
+            this.router.navigate(['company/dashboard']);
+          }
         }
-      }
-    });
+      });
+    } else {
+      this.companyService.updateCompanyprofile(updatedCompany).subscribe({
+        next: (response) => {
+          if (response?.status === MessageConstants.success) {
+            this.toastService.add({
+              summary: 'Update Profile',
+              severity: 'success',
+              detail: 'Profile - Details updated successfully..'
+            });
+            // TODO: Implement in Update Profile
+            // this.store.dispatch(setCurrentCompanyAction({
+            //   company: {
+            //     ...updatedCompany,
+            //     mobileCode: addDetails.value.mobileISDCode ?? 1,
+            //     phoneCode: addDetails.value.phoneISDCode ?? 1
+            //   }
+            // }));
+            // this.onStepSelection.emit(2);
+            // this.router.navigate(['company/dashboard']);
+          }
+        }
+      });
+    }
+    
   }
-
-  createRequestPayload(): ICompanyProfileRequestPayload {
-    const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = this.companyProfileForm.controls.basicDetails;
-    const addDetails: FormGroup<ICompanyDetailsFormGroup> = this.companyProfileForm.controls.additionalDetails;
-
-    let requestPayload: ICompanyProfileRequestPayload = {
-      ...getDefaultCompanyProfileRequest(),
-      companyID: this.currentCompany?.companyID ?? 0,
-      companyName: basicDetails.controls.companyName.value,
-      countryID: basicDetails.controls.countryId?.value ?? 1,
-      BusinessEmail: basicDetails.controls.email.value,
-      firstName: basicDetails.controls.firstName.value,
-      lastName: basicDetails.controls.lastName.value,
-      companyLogo: addDetails.controls.logo.value,
-      phoneNumber: addDetails.controls.phoneISDCode.value + '-' + addDetails.controls.phoneNumber.value,
-      mobileNumber: addDetails.controls.mobileISDCode.value + '-' + addDetails.controls.mobileNumber.value,
-      stateID: addDetails.controls.stateId.value,
-      cityID: addDetails.controls.cityId.value,
-      industryID: addDetails.controls.industryId.value,
-      departmentID: addDetails.controls.departmentId.value,
-      roleID: addDetails.controls.roleId.value,
-      zipCode: addDetails.controls.postalCode.value,
-      companySizeID: addDetails.controls.companySizeId.value,
-      companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
-      companyAddress: addDetails.controls.address.value,
-      companyRevenueID: addDetails.controls.revenueId.value,
-      vat: addDetails.controls.vat.value,
-      themeColour: addDetails.controls.colorTheme.value
-    };
-
-    return requestPayload;
-  }
-
+ 
   ngOnDestroy(): void {
     this.isAlive = false;
   }
   display: boolean = false;
 
   addlocationmodal() {
-      this.display = true;
+    this.display = true;
   }
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
@@ -185,5 +188,36 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       logo: event.target.files
     });
     console.log('Test file', this.companyProfileForm.controls.additionalDetails.value);
+  }
+
+  closeModal() {
+    this.addLocation();
+    this.display = false;
+  }
+
+  addLocation() {
+    this.locations.push(this.locationFormGroup.getRawValue());
+
+    console.log(this.locations);
+    this.locationFormGroup.reset();
+  }
+
+  getCountryName(countryID: number | null): string {
+    return this.masterData?.countries?.find(c => c.countryID === countryID)?.countryName ?? '';
+  }
+
+  getStateName(stateID: number | null): string {
+    return this.masterData?.states?.find(s => s.stateID === stateID)?.stateName ?? '';
+  }
+
+  getCityName(cityID: number | null): string {
+    return this.masterData?.cities?.find(c => c.cityID === cityID)?.cityName ?? '';
+  }
+
+  removeLocation(location: ILocation): void {
+    const index = this.locations.indexOf(location);
+    if (index > -1) {
+      this.locations.splice(index, 1);
+    }
   }
 }

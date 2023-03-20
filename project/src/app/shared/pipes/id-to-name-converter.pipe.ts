@@ -11,7 +11,7 @@ import { selectMasterData } from '../../core/store/master-data/master-data.selec
 })
 export class IDtoNameConverterPipe implements PipeTransform {
 	constructor(public store: Store<IAppState>) {}
-	transform(value: number | undefined, idType: string): Observable<string> {
+	transform(value: number | null | undefined, idType: string): Observable<string> {
         let transformedValue = '';
 		return this.store.pipe(
 			select(selectMasterData),

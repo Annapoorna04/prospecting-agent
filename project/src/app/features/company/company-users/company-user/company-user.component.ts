@@ -2,11 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
-import { take } from 'rxjs';
+import { combineLatest, map, take } from 'rxjs';
+import { ICompany } from 'src/app/core/interfaces/company';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
+import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
-import { selectCountries } from 'src/app/core/store/master-data/master-data.selectors';
 import { MessageConstants, userRoleConstants } from 'src/app/shared/constants/shared.constants';
-import { ICountry } from 'src/app/shared/models/master-data.model';
 import { ISignUpFormGroup } from 'src/app/shared/models/signup-model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UserService } from 'src/app/shared/services/user.service';
@@ -17,38 +19,46 @@ import { UserService } from 'src/app/shared/services/user.service';
   styleUrls: ['./company-user.component.scss']
 })
 export class CompanyUserComponent implements OnInit {
-  value1?: string;
   addUserFormGroup!: FormGroup<ISignUpFormGroup>;
-  countries: ICountry[] = [];
-  accessRoles = [
+  userTypes = [
     { userType: userRoleConstants.companyAdmin, role: 'Admin' },
     { userType: userRoleConstants.companyUser, role: 'User' }
   ];
+  currentCompany!: ICompany | null;
+  currentUser!: ICurrentUser | null;
 
   constructor(private userService: UserService,
     private commonService: CommonService,
     private toastService: MessageService,
-    private store: Store<IAppState>) {
-
-  }
+    private store: Store<IAppState>) {  }
 
   ngOnInit() {
-    this.addUserFormGroup = this.commonService.createSignUpForm();
+    combineLatest([
+      this.store.pipe(select(selectCurrentCompany),take(1)),
+      this.store.pipe(select(selectLoggedInUser),take(1))
+    ]).subscribe(data => {
+      this.currentCompany = data[0];
+      this.currentUser = data[1];
+    });
 
-    this.store.pipe(select(selectCountries), take(1)).subscribe(countries => this.countries = countries ?? []);
+    this.addUserFormGroup = this.commonService.createSignUpForm();
   }
 
   addUser(): void {
     this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
+    this.addUserFormGroup.controls.companyName.setValue(this.currentCompany?.companyName ?? '');
+    this.addUserFormGroup.controls.countryID.setValue(this.currentCompany?.countryID ?? 0);
+
     this.userService.signUp(this.addUserFormGroup).subscribe({
       next: (response) => {
         if (response?.status === MessageConstants.success) {
           this.toastService.add({
-            severity: response.status,
+            severity: 'success',
             summary: 'User Registration',
             detail: response?.message,
             life: 3000
           });
+          this.addUserFormGroup.reset();
         } else {
           this.toastService.add({
             severity: 'error',

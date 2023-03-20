@@ -1,5 +1,6 @@
+import { ILocation } from "src/app/shared/models/shared.models";
+
 export interface ICompany {
-    cityID: number;
     companyAddress: string;
     companyID: number;
     companyLogo: string;
@@ -7,21 +8,27 @@ export interface ICompany {
     companyRevenueID: number;
     companySizeID: number;
     companyWebsiteUrl: string;
-    countryID: number;
     departmentID: number;
     industryID: number;
     isActive: boolean;
     isDeleted: boolean;
-    mobileCode: number;
-    mobileNumber: string;
-    phoneCode: number;
-    phoneNumber: string;
     roleID: number;
-    stateID: number;
     themeColour: string;
     vat: string;
-    zipCode: string;
-
+    createdBy: string;
+    createdDate: Date;
+    modifiedBy: string;
+    modifiedDate: Date;
+    mobileCode?: number;
+    mobileNumber?: string;
+    phoneCode?: number;
+    phoneNumber?: string;
+    countryID?: number;
+    stateID?: number;
+    cityID?: number;
+    zipCode?: string;
+    userID?: number;
+    locations?: ILocation[];
 }
 
 export function getDefaultCompany(): ICompany {
@@ -47,8 +54,13 @@ export function getDefaultCompany(): ICompany {
         vat: '',
         themeColour: '',
         isActive: true,
-        isDeleted: false
-    };
+        isDeleted: false,
+        createdBy: '',
+        createdDate: new Date(),
+        modifiedBy: '',
+        modifiedDate: new Date(),
+        locations: []
+        };
     return defaultCompany;
 }
 
