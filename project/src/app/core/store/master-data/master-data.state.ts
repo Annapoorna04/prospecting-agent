@@ -1,4 +1,4 @@
-import { ICity, ICompanyRevenue, ICompanySize, ICountry, IDepartment, IIndustry, IMasterData, IRole, IState } from "src/app/shared/models/master-data.model";
+import { ICity, ICompanyRevenue, ICompanySize, ICountry, IDepartment, IIndustry, IIndustryRole, IMasterData, IRole, IState } from "src/app/shared/models/master-data.model";
 
 export interface IMasterDataState {
     countries?: ICountry[];
@@ -9,6 +9,7 @@ export interface IMasterDataState {
     roles?: IRole[];
     companySizes?: ICompanySize[];
     companyRevenues?: ICompanyRevenue[];
+    industryRoles?: IIndustryRole[];
 }
 
 export function getDefaultMasterData(): IMasterData {
@@ -20,6 +21,7 @@ export function getDefaultMasterData(): IMasterData {
     departments: [],
     roles: [],
     companySizes: [],
-    companyRevenues: []
+    companyRevenues: [],
+    industryRoles: []
     }
 }

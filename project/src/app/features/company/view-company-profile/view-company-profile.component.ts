@@ -39,7 +39,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   isAlive = true;
   activeTab = 0;
   locations: ILocation[] = [];
-  
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `${environment.imageSrc}/nodata.png`
+  };
+
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -50,12 +54,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     combineLatest([
       this.store.pipe(select(selectCurrentCompany)),
       this.store.pipe(select(selectLoggedInUser)),
-      this.store.pipe(select(selectMasterData), take(1))
-    ]).pipe(
+      this.store.pipe(select(selectMasterData))
+    ]).pipe(take(1),
       map(([company, user, masterData]) => {
         this.currentCompany = company;
         this.currentUser = user;
         this.masterData = masterData;
+        this.locations = company?.locations ?? [];
 
         this.countryId = this.currentCompany?.countryID ?? 0;
         this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
@@ -100,11 +105,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     const requiredFields = [
       'phoneNumber',
       'mobileNumber',
-      'stateId',
-      'cityId',
       'industryId',
-      'postalCode',
-      'webSiteUrl'
+      'webSiteUrl',
+      'aboutCompany'
     ];
     const basicDetailsFormGroup = this.editCompanyProfileForm.controls.basicDetails;
     requiredFields.forEach(field => {
@@ -172,15 +175,20 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   openModal() {
     if (this.activeTab === 0) {
       this.toggleBasicDetailsModal();
-    } else {
+    } else if (this.activeTab === 2) {
       this.toggleAccountDetailsModal();
+    } 
+  }
+
+  removeLocation(location: ILocation): void {
+    const index = this.locations.indexOf(location);
+    if (index > -1) {
+      this.locations.splice(index, 1);
     }
   }
 
   ngOnDestroy(): void {
     this.isAlive = false;
   }
-  images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-  }
+
 }

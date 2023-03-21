@@ -46,6 +46,11 @@ export interface ICompanySize {
     companySizeName: string;
 }
 
+export interface IIndustryRole {
+    industryRoleID: number;
+    industryRoleName: string;
+}
+
 export interface IMasterData {
     countries: ICountry[];
     states: IState[];
@@ -55,4 +60,5 @@ export interface IMasterData {
     industries: IIndustry[];
     companyRevenues: ICompanyRevenue[];
     companySizes: ICompanySize[];
+    industryRoles?: IIndustryRole[];
 }

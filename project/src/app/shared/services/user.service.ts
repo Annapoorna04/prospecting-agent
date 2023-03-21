@@ -173,6 +173,7 @@ export class UserService {
     {
       ...company.companyProfile,
       ...company.users,
+      industryRoleID: company.users.industryRoleID,
       locations: company.locations ?? [],
       countryID: company.users.countryID,
       stateID: 0,

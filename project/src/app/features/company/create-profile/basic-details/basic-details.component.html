@@ -46,11 +46,11 @@
          </div>
       </div>
    </div>
-
+<div class="row" *ngIf="companyProfileForm?.controls?.additionalDetails as additionalDetailsFormGroup">
 
    <div class="container">
       <div class="tile mt-4">
-         <div class="row" *ngIf="companyProfileForm?.controls?.additionalDetails as additionalDetailsFormGroup">
+         <div class="row" >
             <div class="col-lg-2 col-md-4">
                <label>Upload company logo<span class="mandatory">*</span></label>
                <div class="comp-logo">
@@ -142,8 +142,8 @@
                   <div class="col-lg-4 col-md-6">
                      <label>Role</label>
                      <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleID"
-                        [control]="additionalDetailsFormGroup.controls.roleId"
-                        [options]="masterData?.roles ?? []" [showClear]="false">
+                        [control]="additionalDetailsFormGroup.controls.industryRoleId"
+                        [options]="masterData?.industryRoles ?? []" [showClear]="false">
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-4 col-md-6">
@@ -188,7 +188,7 @@
                      </hb-textinput>
                   </div>
                   <div class="col-lg-4 col-md-6">
-                     <label>Set Color theme</label>
+                     <label>Set Color theme </label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.colorTheme" >
                      </hb-textinput>
@@ -200,6 +200,20 @@
       </div>
    </div>
 
+   <div class="container">
+      <div class="tile mt-4">
+         <div class="row">
+            <div class="col-lg-12 col-md-4">
+               <label>About Copmany<span class="mandatory">&nbsp;*</span></label>
+                     <hb-textarea ngDefaultControl
+                              [control]="additionalDetailsFormGroup.controls.aboutCompany" 
+                              [rows]="'4'">
+                     </hb-textarea>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
 <!-- locations======================================================== -->
 <div class="container">
    <div class="tile mt-4">

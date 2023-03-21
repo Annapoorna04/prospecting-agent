@@ -83,18 +83,16 @@ export class CompanyService {
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
       mobileNumber: new FormControl(this.currentCompany?.mobileNumber ?? '', { nonNullable: true }),
-      stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
-      cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
       departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
-      roleId: new FormControl(this.currentCompany?.roleID ?? 1, { nonNullable: true }),
-      postalCode: new FormControl(this.currentCompany?.zipCode ?? '', { nonNullable: true }),
+      industryRoleId: new FormControl(this.currentCompany?.industryRoleID ?? 1, { nonNullable: true }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 1, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 1, { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       colorTheme: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
+      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
     });
   }
 
@@ -121,7 +119,7 @@ export class CompanyService {
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
       logo: new FormControl(logo, { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')[1] ?? this.currentCompany?.mobileNumber?.split('-')[0] ?? '', { nonNullable: true }),
+      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
       cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
@@ -131,20 +129,18 @@ export class CompanyService {
   editBasicDetailsFormGroup(): FormGroup<IEditCompanyBasicDetailsFormGroup> {
     return new FormGroup<IEditCompanyBasicDetailsFormGroup>({
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
-      phoneNumber: new FormControl(this.currentCompany?.phoneNumber?.split('-')[1] ?? this.currentCompany?.phoneNumber?.split('-')[0] ?? '', { nonNullable: true }),
+      phoneNumber: new FormControl(this.currentCompany?.phoneNumber?.split('-')?.[1] ?? this.currentCompany?.phoneNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
       departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
-      roleId: new FormControl(this.currentCompany?.roleID ?? 1, { nonNullable: true }),
-      stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
-      cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
-      postalCode: new FormControl(this.currentCompany?.zipCode ?? '', { nonNullable: true }),
+      industryRoleId: new FormControl(this.currentCompany?.industryRoleID ?? 1, { nonNullable: true }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 1, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 1, { nonNullable: true }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')[1] ?? this.currentCompany?.mobileNumber?.split('-')[0] ?? '', { nonNullable: true }),
+      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
+      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
     });
   }
 
@@ -162,7 +158,7 @@ export class CompanyService {
         companyLogo: addDetails.controls.logo.value,
         industryID: addDetails.controls.industryId.value,
         departmentID: addDetails.controls.departmentId.value,
-        roleID: addDetails.value.roleId ?? 0,
+        roleID: addDetails.value.industryRoleId ?? 0,
         companySizeID: addDetails.controls.companySizeId.value,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
         companyAddress: addDetails.controls.address.value,
@@ -192,7 +188,7 @@ export class CompanyService {
         companyLogo: addDetails.controls.logo.value,
         industryID: basicDetails.controls.industryId.value,
         departmentID: basicDetails.controls.departmentId.value,
-        roleID: basicDetails.value.roleId ?? 0,
+        roleID: basicDetails.value.industryRoleId ?? 0,
         companySizeID: basicDetails.controls.companySizeId.value,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
         companyAddress: basicDetails.controls.address.value,

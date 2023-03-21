@@ -16,18 +16,16 @@ export interface ICompanyDetailsFormGroup {
   phoneNumber: FormControl<string>;
   mobileISDCode: FormControl<number>;
   mobileNumber: FormControl<string>;
-  stateId: FormControl<number>;
-  cityId: FormControl<number>;
   industryId: FormControl<number>;
   departmentId: FormControl<number>;
-  roleId: FormControl<number>;
-  postalCode: FormControl<string>;
+  industryRoleId: FormControl<number>;
   companySizeId: FormControl<number>;
   webSiteUrl: FormControl<string>;
   address: FormControl<string>;
   revenueId: FormControl<number>;
   vat: FormControl<string>;
   colorTheme: FormControl<string>;
+  aboutCompany: FormControl<string>;
 }
 
 export interface ICompanyProfileFormGroup {
@@ -49,10 +47,7 @@ export interface IEditCompanyBasicDetailsFormGroup {
   phoneNumber: FormControl<string>;
   industryId: FormControl<number>;
   departmentId: FormControl<number>;
-  roleId: FormControl<number>;
-  stateId: FormControl<number>;
-  cityId: FormControl<number>;
-  postalCode: FormControl<string>;
+  industryRoleId: FormControl<number>;
   companySizeId: FormControl<number>;
   address: FormControl<string>;
   revenueId: FormControl<number>;
@@ -60,6 +55,7 @@ export interface IEditCompanyBasicDetailsFormGroup {
   themeColour: FormControl<string>;
   mobileISDCode: FormControl<number>;
   mobileNumber: FormControl<string>;
+  aboutCompany: FormControl<string>;
 }
 
 export interface IEditCompanyFormGroup {

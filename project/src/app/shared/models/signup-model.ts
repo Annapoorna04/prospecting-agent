@@ -63,6 +63,7 @@ export interface ICompanyProfile {
     roleID: number;
     themeColour: string;
     vat: string;
+    aboutCompany: string;
 }
 
 export interface ICompanyUser {
@@ -79,7 +80,8 @@ export interface ICompanyUser {
     modifiedBy: string;
     modifiedDate: Date;
     phone: string;
-    userID: number
+    userID: number;
+    industryRoleID: number;
 }
 export interface ICompanyLoginResponse {
     companyProfile: ICompanyProfile,
@@ -91,6 +93,7 @@ export interface ICompanyLoginResponse {
     token: string;
     userType: string[];
     users: ICompanyUser;
+    
 }
 
 export const testLoginResponse: ICompanyLoginResponse = {
@@ -113,6 +116,7 @@ export const testLoginResponse: ICompanyLoginResponse = {
         roleID: 0,
         themeColour: '',
         vat: '',
+        aboutCompany: ''        
     },
     email: "balajiv@scadea.com",
     expiration: new Date(),
@@ -135,6 +139,7 @@ export const testLoginResponse: ICompanyLoginResponse = {
         modifiedBy: '',
         modifiedDate: new Date(),
         phone: 'NA',
-        userID: 9
+        userID: 9,
+        industryRoleID: 2
     }
 }

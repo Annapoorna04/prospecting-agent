@@ -90,8 +90,10 @@
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
                                                         <div class="grid-item">
-                                                           :&nbsp;{{ '+' + currentCompany?.mobileCode + '-' +
-                                                           currentCompany?.mobileNumber }}
+                                                           :&nbsp;{{ currentCompany?.mobileNumber && currentCompany?.mobileNumber !== 'NA' 
+                                                           ? '+' + currentCompany?.mobileCode + '-' + currentCompany?.mobileNumber 
+                                                           : currentCompany?.mobileNumber
+                                                        }}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -103,35 +105,15 @@
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
                                                         <div class="grid-item">
-                                                           :&nbsp;{{ '+' + currentCompany?.phoneCode + '-' +currentCompany?.phoneNumber }}
+                                                           :&nbsp;{{ currentCompany?.phoneNumber && currentCompany?.phoneNumber !== 'NA' 
+                                                           ? '+' + currentCompany?.phoneCode + '-' + currentCompany?.phoneNumber 
+                                                           : currentCompany?.phoneNumber
+                                                        }}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-lg-12 mt-2">
-                                                <div class="row">
-                                                    <div class="col-lg-3 col-md-6">
-                                                        <div class="grid-title">State</div>
-                                                    </div>
-                                                    <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">
-                                                           :&nbsp;{{ currentCompany?.stateID | idToNamePipe:'stateID' | async }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-lg-12 mt-2">
-                                                <div class="row">
-                                                    <div class="col-lg-3 col-md-6">
-                                                        <div class="grid-title">City</div>
-                                                    </div>
-                                                    <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">
-                                                           :&nbsp;{{ currentCompany?.cityID | idToNamePipe:'cityID' | async }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            
                                             <div class="col-lg-12 mt-2">
                                                 <div class="row">
                                                     <div class="col-lg-3 col-md-6">
@@ -171,7 +153,7 @@
                                                         <div class="grid-title">Role</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.roleID |
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.industryRoleID |
                                                             idToNamePipe:'roleID' | async }}</div>
                                                     </div>
                                                 </div>
@@ -208,6 +190,17 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            <div class="col-lg-12 mt-2">
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-md-6">
+                                                        <div class="grid-title">About Company</div>
+                                                    </div>
+                                                    <div class="col-lg-9 col-md-6">
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.aboutCompany || '--- N/A ---' }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-lg-12">
@@ -224,12 +217,17 @@
                                        
                                         <div class="row mt-2">
                                             <div class="col-lg-12">
-                                                <div class="list-location">
-                                                    <ul>
-                                                       <li><i class="pi pi-map-marker red"></i>Hyderabad, Telangana, India - 500091 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
-                                                       <li><i class="pi pi-map-marker red"></i>Bengaluru, Karnataka, India - 560048 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
-                                                       <li><i class="pi pi-map-marker red"></i>Houston, Texas, America - 77077 <span class="float-right"><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red"></i></span></li>
-                                                    </ul>
+                                                <div class="no-location" *ngIf="locations.length === 0">
+                                                    <img [src]="images.nodata">
+                                                     <p>No Locations Added</p>
+                                               </div>
+                                                <div class="list-location" *ngIf="locations.length > 0">
+                                                    <ul *ngFor="let location of locations">
+                                                        <li><i class="pi pi-map-marker"></i>
+                                                           {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }} - {{location.zipCode}} 
+                                                           <span class="float-right" ><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red" (click)="removeLocation(location)"></i></span>
+                                                        </li>
+                                                     </ul>
                                               </div>
                                             </div>
                                             <div class="col-lg-12 mt-3">
@@ -239,12 +237,14 @@
                                         <div class="row">
                                             <div class="col-lg-12">
                                                 <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
-                                                    icon="pi pi-pencil" iconPos="left"
+                                                    icon="pi pi-pencil" iconPos="left" [disabled]="activeTab === 1"
                                                     class="float-right p-button-primary p-button-rounded"
                                                     (click)="openModal()"></button></h2>
                                             </div>
                                         </div>
                                     </p-tabPanel>
+
+                                    <!-- Account Details -->
                                     <p-tabPanel header="Account Details">
                                          <div class="row mt-2">
                                             <div class="col-lg-12">
@@ -355,29 +355,21 @@
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6">
-                                <label>State</label>
-                                <hb-dropdown optionLabel="stateName" optionValue="stateID"
-                                    [control]="fgBasicDetails.controls.stateId"
-                                    [options]="states ?? []" [showClear]="false"
-                                    (onChange)="setCities($event.value)">
+                                <label>Role</label>
+                                <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleId"
+                                    [control]="fgBasicDetails.controls.industryRoleId" 
+                                    [options]="masterData?.industryRoles ?? []"
+                                    [showClear]="false">
                                 </hb-dropdown>
                              </div>
            
                              <div class="col-lg-4 col-md-6">
-                                <label>City</label>
-                                <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                                    [control]="fgBasicDetails.controls.cityId"
-                                    [options]="cities ?? []" [showClear]="false">
-                                </hb-dropdown>
-                             </div>
-                            <div class="col-lg-4 col-md-6">
                                 <label>Industry</label>
                                 <hb-dropdown optionLabel="industryName" optionValue="industryID"
                                     [control]="fgBasicDetails.controls.industryId"
                                     [options]="masterData?.industries ?? []" [showClear]="false">
                                 </hb-dropdown>
-                            </div>
-
+                             </div>
                             <div class="col-lg-4 col-md-6">
                                 <label>Department</label>
                                 <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
@@ -386,19 +378,11 @@
                                 </hb-dropdown>
                             </div>
 
-                            <div class="col-lg-4 col-md-6 mt-4">
+                            <div class="col-lg-4 col-md-6">
                                 <label>Company Size</label>
                                 <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
                                     [control]="fgBasicDetails.controls.companySizeId"
                                     [options]="masterData?.companySizes ?? []" [showClear]="false">
-                                </hb-dropdown>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mt-4">
-                                <label>Role</label>
-                                <hb-dropdown optionLabel="roleName" optionValue="roleID"
-                                    [control]="fgBasicDetails.controls.roleId" [options]="masterData?.roles ?? []"
-                                    [showClear]="false">
                                 </hb-dropdown>
                             </div>
 
@@ -416,10 +400,16 @@
                                 </hb-textinput>
                             </div>
 
-                            <div class="col-lg-8 col-md-6 mt-4">
+                            <div class="col-lg-4 col-md-6 mt-4">
                                 <label>Company Address</label>
                                 <hb-textinput ngDefaultControl [control]="fgBasicDetails.controls.address">
                                 </hb-textinput>
+                            </div>
+
+                            <div class="col-lg-12 col-md-6 mt-4">
+                                <label>About Company</label>
+                                <hb-textarea ngDefaultControl [control]="fgBasicDetails.controls.aboutCompany">
+                                </hb-textarea>
                             </div>
                         </div>
                     </ng-template>
@@ -660,6 +650,9 @@
                 </p-dialog>
             </div>
         </form>
+
+        <!-- Edit Location Modal -->
+
         <hb-email-footer></hb-email-footer>
     </div>
 </div>

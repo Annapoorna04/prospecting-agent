@@ -8,11 +8,12 @@ export interface ICompany {
     companyRevenueID: number;
     companySizeID: number;
     companyWebsiteUrl: string;
+    aboutCompany: string;
     departmentID: number;
     industryID: number;
     isActive: boolean;
     isDeleted: boolean;
-    roleID: number;
+    industryRoleID: number;
     themeColour: string;
     vat: string;
     createdBy: string;
@@ -37,6 +38,7 @@ export function getDefaultCompany(): ICompany {
         companyID: 0,
         countryID: 0,
         companyLogo: '',
+        aboutCompany: '',
         phoneCode: 0,
         phoneNumber: '',
         mobileCode: 0,
@@ -45,7 +47,7 @@ export function getDefaultCompany(): ICompany {
         cityID: 0,
         industryID: 0,
         departmentID: 0,
-        roleID: 0,
+        industryRoleID: 0,
         zipCode: '',
         companySizeID: 0,
         companyWebsiteUrl: '',
