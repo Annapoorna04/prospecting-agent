@@ -20,6 +20,7 @@ import { errorInterceptorProviders } from './helpers/error.interceptor';
 import { errorReducer } from './store/errors/error.reducer';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from 'src/environments/environment';
+import { metaReducer } from './store';
 
 
 @NgModule({
@@ -42,7 +43,7 @@ import { environment } from 'src/environments/environment';
     StoreModule.forRoot({
       [coreFeatureKey]: coreReducer,
       error: errorReducer
-    }),
+    }, { metaReducers: metaReducer }),
     StoreDevtoolsModule.instrument({
       name: 'Hiperbrains App',
       logOnly: environment.production
