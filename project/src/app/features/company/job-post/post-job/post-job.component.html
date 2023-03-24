@@ -4,10 +4,11 @@
     <!-- END OF SIDE BAR SECTION -->
 
     <!-- PAGE CONTENT SECTION -->
-    <div class="page-content color-bg">
-        <hb-header-navbar></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
-        <div class="container-fluid">
+    <form [formGroup]="jobPostFormGroup">
+        <div class="page-content color-bg">
+            <hb-header-navbar></hb-header-navbar>
+            <!-- END OF DASHBOARD HEADER -->
+            <div class="container-fluid">
                 <div class="row pt-3">
                     <div class="col-md-12">
                         <h3 class="inner-title mb-1">Post a Job</h3>
@@ -18,178 +19,209 @@
                     <div class="row">
                         <div class="col-lg-4 col-md-6">
                             <label>Job Title<span class="mandatory">*</span></label>
-                            <hb-textinput [required]="true"></hb-textinput>
+                            <hb-textinput [required]="true" [control]="jobPostFormGroup.controls.jobTitle">
+                            </hb-textinput>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Job type<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown  optionValue="jobTypeID"
+                            optionLabel="jobTypeName" [options]="masterData.jobTypes" placeholder="Select Job Type"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Compensation </label>
-                            <hb-dropdown></hb-dropdown>
+                            <p-inputNumber [showButtons]="true" inputId="stacked"
+                            [formControl]="jobPostFormGroup.controls.compensation">
+                        </p-inputNumber>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Interview Round<span class="mandatory">*</span></label>
-                            <p-inputNumber  [showButtons]="true" inputId="stacked">
+                            <p-inputNumber [showButtons]="true" inputId="stacked"
+                                [formControl]="jobPostFormGroup.controls.interviewRound">
                             </p-inputNumber>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Pay Scale Period<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod" optionValue="payscaleCode"
+                                optionLabel="payscaleType" [options]="payScalePeriods" placeholder="Select Pay Scale">
+                            </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Joining Period<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod" optionValue="joiningCode"
+                                optionLabel="joiningType" [options]="joiningPeriods"
+                                placeholder="Select Joining Period"></hb-dropdown>
                         </div>
                         <div class="col-lg-12">
                             <label>Job Description</label>
-                            <hb-textarea></hb-textarea>
+                            <hb-textarea [control]="jobPostFormGroup.controls.jobDescription"></hb-textarea>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Workplace<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.workPlace" optionValue="workplaceCode"
+                                optionLabel="workplaceType" [options]="workPlaceTypes" placeholder="Select Work Place">
+                            </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>Point of Contact</label>
-                            <hb-textinput [required]="true"></hb-textinput>
+                            <hb-textinput [required]="true" [control]="jobPostFormGroup.controls.pointOfContact">
+                            </hb-textinput>
                         </div>
-                    </div>                   
+                    </div>
                 </div>
-<!-- Locations========================================================================= -->
+                <!-- Locations========================================================================= -->
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-6">
                             <h5 class="primary-clr-text">Locations</h5>
                         </div>
                         <div class="col-lg-6">
-                            <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded"></button>
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                                class="float-right p-button-primary p-button-rounded"></button>
                         </div>
                     </div>
                     <div class="row mt-3">
                         <div class="col-lg-4 col-md-6">
                             <label>Country<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.countries" optionValue="countryID"
+                                optionLabel="countryName" [options]="countries" (onChange)="setStates()"
+                                [placeholder]="'Select Country'"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>State<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.states" optionValue="stateID"
+                                optionLabel="stateName" [options]="states" (onChange)="setCities()"
+                                [placeholder]="'Select State'"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <label>City<span class="mandatory">*</span></label>
-                            <hb-dropdown></hb-dropdown>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.cities" optionValue="cityID"
+                                optionLabel="cityName" [options]="cities" [placeholder]="'Select City'"></hb-dropdown>
                         </div>
                     </div>
                 </div>
 
-<!-- Qualification====================================================================== -->
-<div class="tile mt-3">
-    <div class="row">
-        <div class="col-lg-6">
-            <h5 class="primary-clr-text">Qualifications</h5>
-        </div>
-        <div class="col-lg-6">
-            <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded"></button>
-        </div>
-    </div>
-    <div class="row mt-3">
-        <div class="col-lg-4 col-md-6">
-            <label>Qualification<span class="mandatory">*</span></label>
-            <hb-dropdown></hb-dropdown>
-        </div>
-        <div class="col-lg-4 col-md-6">
-            <label>Specialization<span class="mandatory">*</span></label>
-            <hb-dropdown></hb-dropdown>
-        </div>
-    </div>
-</div>
-<!--required skills====================================================================== -->
-<div class="tile mt-3">
-    <div class="row">
-        <div class="col-lg-6">
-            <h5 class="primary-clr-text">Required Skills</h5>
-        </div>
-        <div class="col-lg-6">
-            <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded"></button>
-        </div>
-    </div>
-    <div class="row mt-3">
-        <div class="col-lg-4">
-            <label>Skill<span class="mandatory">*</span></label>
-             <hb-auto-complete></hb-auto-complete>
-        </div>
-        <div class="col-lg-4">
-            <label>Experience(Yrs)<span class="mandatory">*</span></label>
-            <p-inputNumber  [showButtons]="true" inputId="stacked">
-            </p-inputNumber>
-        </div>
-    </div>
-    <div class="row mt-3">
-        <div class="col-md-12">
-                <ul class="skilllist">
-                    <li>HTML<span>(4)</span><i class="pi pi-times-circle"></i></li>
-                    <li>Adobe Photoshop<span>(3)</span><i class="pi pi-times-circle"></i></li>
-                    <li>Java<span>(1)</span><i class="pi pi-times-circle"></i></li>
-                </ul>
-        </div>
-    </div>
-</div>
-<!--Desired Skills====================================================================== -->
-<div class="tile mt-3">
-    <div class="row">
-        <div class="col-lg-6">
-            <h5 class="primary-clr-text">Desired Skills</h5>
-        </div>
-        <div class="col-lg-6">
-            <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded"></button>
-        </div>
-    </div>
-    <div class="row mt-3">
-        <div class="col-lg-4">
-            <label>Skill<span class="mandatory">*</span></label>
-             <hb-auto-complete></hb-auto-complete>
-        </div>
-        <div class="col-lg-4">
-            <label>Experience(Yrs)<span class="mandatory">*</span></label>
-            <p-inputNumber  [showButtons]="true" inputId="stacked">
-            </p-inputNumber>
-        </div>
-    </div>
-    <div class="row mt-3">
-        <div class="col-md-12">
-                <ul class="skilllist">
-                    <li>HTML<span>(4)</span><i class="pi pi-times-circle"></i></li>
-                    <li>Adobe Photoshop<span>(3)</span><i class="pi pi-times-circle"></i></li>
-                    <li>Java<span>(1)</span><i class="pi pi-times-circle"></i></li>
-                </ul>
-        </div>
-    </div>
-</div>
-<!--Job Benefits====================================================================== -->
-<div class="tile mt-3">
-    <div class="row">
-        <div class="col-lg-12">
-            <label>Job Benefits<span class="mandatory">*</span></label>
-            <p-chips [(ngModel)]="values2" separator="," placeholder="Hint: a, b, c"></p-chips>
-        </div>
-    </div>
-</div>
-<!--about company====================================================================== -->
-<div class="tile mt-3">
-    <div class="row">
-        <div class="col-lg-12">
-            <label>About Company</label>
-            <hb-textarea></hb-textarea>
-        </div>
-    </div>
-</div>
-        <div class="row mt-4">
-                    <div class="col-md-12">
-                        <button pButton class="p-button-primary me-2" label="Save"></button>
-                        <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"></button>
+                <!-- Qualification====================================================================== -->
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h5 class="primary-clr-text">Qualifications</h5>
+                        </div>
+                        <div class="col-lg-6">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                                class="float-right p-button-primary p-button-rounded"></button>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-lg-4 col-md-6">
+                            <label>Qualification<span class="mandatory">*</span></label>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.qualifications"
+                                optionValue="qualificationID" optionLabel="qualificationName" [options]="masterData.qualifications"
+                                placeholder="Select Qualification"></hb-dropdown>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                            <label>Specialization<span class="mandatory">*</span></label>
+                            <hb-dropdown [control]="jobPostFormGroup.controls.specialization" 
+                            optionValue="specializationID" optionLabel="specializationName" [options]="masterData.specializations" placeholder="Select Specialization"></hb-dropdown>
+                        </div>
                     </div>
                 </div>
-        </div>
+                <!--required skills====================================================================== -->
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h5 class="primary-clr-text">Required Skills</h5>
+                        </div>
+                        <div class="col-lg-6">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                                class="float-right p-button-primary p-button-rounded"></button>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-lg-4">
+                            <label>Skill<span class="mandatory">*</span></label>
+                            <hb-auto-complete [control]="jobPostFormGroup.controls.requiredSkills"></hb-auto-complete>
+                        </div>
+                        <div class="col-lg-4">
+                            <label>Experience(Yrs)<span class="mandatory">*</span></label>
+                            <p-inputNumber [showButtons]="true" inputId="stacked"
+                                [formControl]="jobPostFormGroup.controls.requiredExperience">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <ul class="skilllist">
+                                <li>HTML<span>(4)</span><i class="pi pi-times-circle"></i></li>
+                                <li>Adobe Photoshop<span>(3)</span><i class="pi pi-times-circle"></i></li>
+                                <li>Java<span>(1)</span><i class="pi pi-times-circle"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!--Desired Skills====================================================================== -->
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h5 class="primary-clr-text">Desired Skills</h5>
+                        </div>
+                        <div class="col-lg-6">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                                class="float-right p-button-primary p-button-rounded"></button>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-lg-4">
+                            <label>Skill<span class="mandatory">*</span></label>
+                            <hb-auto-complete [control]="jobPostFormGroup.controls.desiredSkills"></hb-auto-complete>
+                        </div>
+                        <div class="col-lg-4">
+                            <label>Experience(Yrs)<span class="mandatory">*</span></label>
+                            <p-inputNumber [showButtons]="true" inputId="stacked"
+                                [formControl]="jobPostFormGroup.controls.desiredExperience">
+                            </p-inputNumber>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <ul class="skilllist">
+                                <li>HTML<span>(4)</span><i class="pi pi-times-circle"></i></li>
+                                <li>Adobe Photoshop<span>(3)</span><i class="pi pi-times-circle"></i></li>
+                                <li>Java<span>(1)</span><i class="pi pi-times-circle"></i></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!--Job Benefits====================================================================== -->
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <label>Job Benefits<span class="mandatory">*</span></label>
+                            <p-chips [(ngModel)]="values2" separator="," placeholder="Hint: a, b, c"
+                                [formControl]="jobPostFormGroup.controls.jobBenefits"></p-chips>
+                        </div>
+                    </div>
+                </div>
+                <!--about company====================================================================== -->
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <label>About Company</label>
+                            <hb-textarea [control]="jobPostFormGroup.controls.aboutCompany"
+                                [control]="jobPostFormGroup.controls.aboutCompany">
+                            </hb-textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <button pButton class="p-button-primary me-2" label="Save"></button>
+                        <button type="button" pButton label="Cancel"
+                            class="p-button-outlined p-button-tertiary"></button>
+                    </div>
+                </div>
+            </div>
 
-        <hb-email-footer></hb-email-footer>
-    </div>
+            <hb-email-footer></hb-email-footer>
+        </div>
+    </form>
 </div>

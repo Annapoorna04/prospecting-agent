@@ -51,6 +51,27 @@ export interface IIndustryRole {
     industryRoleName: string;
 }
 
+export interface IJobType {
+    jobTypeID: number;
+    jobTypeName: string;
+    status: string;
+    description: string;
+}
+
+export interface IQualification {
+    qualificationID: number;
+    qualificationName:string;
+    isActive?: boolean; 
+}
+
+export interface ISpecialization {
+    specializationID : number;
+    specializationName: string;
+    qualificationID: number;
+    isActive? : boolean;
+    isDeleted?: boolean;
+}
+
 export interface IMasterData {
     countries: ICountry[];
     states: IState[];
@@ -61,4 +82,7 @@ export interface IMasterData {
     companyRevenues: ICompanyRevenue[];
     companySizes: ICompanySize[];
     industryRoles?: IIndustryRole[];
+    jobTypes: IJobType[];
+    qualifications: IQualification[];
+    specializations: ISpecialization[];
 }
