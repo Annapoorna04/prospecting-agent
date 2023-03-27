@@ -30,6 +30,7 @@ export interface ICompany {
     zipCode?: string;
     userID?: number;
     locations?: ILocation[];
+    identityUserID?: string;
 }
 
 export function getDefaultCompany(): ICompany {

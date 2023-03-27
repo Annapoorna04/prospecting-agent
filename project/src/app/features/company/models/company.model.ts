@@ -106,3 +106,14 @@ export interface ICompanyUser {
   access?: Array<string>;
 }
 
+export interface IEditCompanyUserFormGroup {
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  email: FormControl<string>;
+  phoneISDCode: FormControl<number>;
+  phone: FormControl<string>;
+  mobileISDCode: FormControl<number>;
+  mobile: FormControl<string>;
+  roleName: FormControl<string>;
+  isActive: FormControl<boolean>;
+}

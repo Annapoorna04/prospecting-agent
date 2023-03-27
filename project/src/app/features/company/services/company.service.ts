@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest } from '../models/company.model';
+import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest, IEditCompanyUserFormGroup } from '../models/company.model';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
@@ -215,6 +215,28 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/update`;
 
     return this.http.put<any>(url, requestPayload);
+  }
+
+  editCompanyUserFormGroup(): FormGroup<IEditCompanyUserFormGroup> {
+    return new FormGroup<IEditCompanyUserFormGroup>({
+      firstName: new FormControl('', { nonNullable: true }),
+      lastName: new FormControl('', { nonNullable: true }),
+      email: new FormControl('', { nonNullable: true }),
+      phoneISDCode: new FormControl(1, { nonNullable: true }),
+      phone: new FormControl('', { nonNullable: true }),
+      mobileISDCode: new FormControl(1, { nonNullable: true }),
+      mobile: new FormControl('', { nonNullable: true }),
+      roleName: new FormControl('', { nonNullable: true }),
+      isActive: new FormControl(false, { nonNullable: true }),
+    });
+  }
+
+  updateCompanyUser(user: any): Observable<any> {
+    return this.http.put<any>(`${environment.aggBaseUrl}/Company/updateuser`, user);
+  }
+
+  deleteCompanyUser(userID: number | undefined): Observable<any> {
+    return this.http.post(`${environment.aggBaseUrl}/Company/deleteuser?userId=${userID}`, {});
   }
 
   getAllCompanies(): Observable<ICompany[]> {

@@ -18,7 +18,12 @@ export class AuthGuard implements CanActivate, CanLoad {
         return false;
       }
 
-      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
+      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
+        this.router.navigate(['/home']);
+        return false;
+      }
+
+      return true;
   }
 
   canActivateChild(
@@ -29,7 +34,12 @@ export class AuthGuard implements CanActivate, CanLoad {
         return false;
       }
 
-      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
+      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
+        this.router.navigate(['/home']);
+        return false;
+      }
+
+      return true;
   }
 
   canLoad(
@@ -40,6 +50,13 @@ export class AuthGuard implements CanActivate, CanLoad {
         return false;
       }
 
-      return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
+      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
+        this.router.navigate(['/home']);
+        return false;
+      }
+
+      return true;
+
+      // return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
   }
 }

@@ -98,5 +98,148 @@
     </p-dialog>
 </div>
 
+<!-- DELETE USER MODAL -->
+<p-dialog
+    header="Title"
+    header="Header"
+    [(visible)]="deleteUserModal"
+    [modal]="true"
+    [style]="{width: '50vw'}"
+    [baseZIndex]="10000"
+    [draggable]="false"
+    [resizable]="false"
+>
+    <ng-template pTemplate="body">
+        <h4>Are you sure?</h4>
+        <p>Do you really want to delete this user? This action cannot be undone.</p>
+    </ng-template>
 
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-primary" type="button" label="Delete"
+            (click)="onUserDelete()"></button>
+        <button pButton type="button" label="Cancel" (click)="toggleDeleteUserModal()"
+            class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>
 
+<!-- EDIT USER MODAL -->
+<p-dialog
+    header="Title"
+    header="Header"
+    [(visible)]="editUserModal"
+    [modal]="true"
+    [style]="{width: '50vw'}"
+    [baseZIndex]="10000"
+    [draggable]="false"
+    [resizable]="false"
+>
+    <ng-template pTemplate="header">
+        <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="editUserForm">
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Email" [required]="true"
+                        requiredErrorMessage="Please enter Email address"
+                        [control]="editUserForm.controls.email">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('email')?.errors?.['required']">Please enter Email Address.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="First Name" [required]="true"
+                        requiredErrorMessage="Please enter First Name"
+                        [control]="editUserForm.controls.firstName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('firstName')?.errors?.['required']">Please enter First Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Last Name" [required]="true"
+                        requiredErrorMessage="Please enter Last Name"
+                        [control]="editUserForm.controls.lastName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('lastName')?.errors?.['required']">Please enter Last Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Phone Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.phoneISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Phone Number"
+                                [control]="editUserForm.controls.phone">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('phone')?.errors?.['required']">Please enter Phone Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Mobile Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.mobileISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Mobile Number"
+                                [control]="editUserForm.controls.mobile">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('mobile')?.errors?.['required']">Please enter Mobile Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Access Level</label>
+                    <hb-dropdown optionLabel="role" optionValue="role" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.roleName"
+                                [options]="userRoles"></hb-dropdown>
+                </div>
+            </div>
+            <div class="row">
+                <!-- <hb-checkbox label="Is Active" name="isActive" value="isActive" [control]="editUserForm.controls.isActive"></hb-checkbox> -->
+                <p-checkbox formControlName="isActive" label="Is Active" value="Is Active" [binary]="true"></p-checkbox>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-primary" type="button" label="Update"
+            (click)="onUserUpdate()"></button>
+        <button pButton type="button" label="Cancel" (click)="toggleEditUserModal()"
+            class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>
