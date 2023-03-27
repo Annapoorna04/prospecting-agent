@@ -37,6 +37,7 @@ import { GridComponent } from './components/primitives/grid/grid.component';
 import { DynamicPipePipe } from './pipes/dynamic-pipe.pipe';
 import { FileUploadComponent } from './components/primitives/file-upload/file-upload.component';
 import { SkillsComponent } from './components/primitives/skills/skills.component';
+import { NumericComponent } from './components/primitives/numeric/numeric.component';
 
 @NgModule({
   declarations: [
@@ -70,7 +71,8 @@ import { SkillsComponent } from './components/primitives/skills/skills.component
     GridComponent,
     DynamicPipePipe,
     FileUploadComponent,
-    SkillsComponent
+    SkillsComponent,
+    NumericComponent
   ],
   imports: [
     CommonModule,
@@ -113,7 +115,8 @@ import { SkillsComponent } from './components/primitives/skills/skills.component
     GridComponent,
     DynamicPipePipe,
     FileUploadComponent,
-    SkillsComponent
+    SkillsComponent,
+    NumericComponent
   ],
   providers: [UserService, DatePipe, CurrencyPipe, IDtoNameConverterPipe]
 })

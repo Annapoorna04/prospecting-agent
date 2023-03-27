@@ -1,0 +1,25 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormControl } from '@angular/forms';
+
+@Component({
+  selector: 'hb-numeric',
+  templateUrl: './numeric.component.html',
+  styleUrls: ['./numeric.component.css']
+})
+export class NumericComponent {
+
+  @Input() control: FormControl = new FormControl();
+  @Input() label = '';
+  @Input() requiredErrorMessage = 'This field cannot be empty!';
+  @Input() showIncrementButtons = true;
+  @Input() minValue = 0;
+  @Input() maxValue = 1000000;
+  @Output() onInput = new EventEmitter<number>();
+  
+  constructor() { }
+
+  onInputChange(input: number) {
+    this.onInput.emit(input);
+  }
+
+}

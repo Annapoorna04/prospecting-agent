@@ -20,3 +20,11 @@ export enum workPlace {
     Remote = 2,
     Hybrid = 3
 }
+
+export enum skills {
+    Angular = 0,
+    Java = 1,
+    Dot_Net = 2,
+    Html = 3,
+    Javscript = 4
+}

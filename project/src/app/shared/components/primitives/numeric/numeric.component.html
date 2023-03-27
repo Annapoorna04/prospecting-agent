@@ -1,0 +1,9 @@
+<div class="field">
+  <label class="block">{{ label }} <span class="label-required">*</span></label>
+  <p-inputNumber class="w-100" [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}"
+    [formControl]="control" [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue"
+    (onInput)="onInputChange($event.value)" />
+  <ng-container *ngIf="control.touched">
+    <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+  </ng-container>
+</div>
