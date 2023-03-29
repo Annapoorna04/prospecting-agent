@@ -16,6 +16,7 @@ import { HttpClient } from '@angular/common/http';
 import { selectCountryById } from 'src/app/core/store/master-data/master-data.selectors';
 import { ICountry } from 'src/app/shared/models/master-data.model';
 import { ILocation } from 'src/app/shared/models/shared.models';
+import { IInviteCandidateFormGroup } from '../models/candidate.model';
 
 @Injectable({
   providedIn: 'root'
@@ -247,5 +248,23 @@ export class CompanyService {
 
   getCompanyUsers(): Observable<ICompanyUser[]> {
     return this.http.get<ICompanyUser[]>(`${environment.aggBaseUrl}/Company/getUsers?companyId=1`);
+  }
+
+  getCandidates(): Observable<any> {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Company/getall`);
+  }
+
+  inviteCandidateFormGroup(): FormGroup<IInviteCandidateFormGroup> {
+    return new FormGroup<IInviteCandidateFormGroup>({
+      firstName: new FormControl('', { nonNullable: true }),
+      lastName: new FormControl('', { nonNullable: true }),
+      email: new FormControl('', { nonNullable: true }),
+      userType: new FormControl('', { nonNullable: true }),
+      status: new FormControl('', { nonNullable: true })
+    });
+  }
+
+  inviteCandidate(candidate: any): Observable<any> {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/invitecandidate`, candidate);
   }
 }

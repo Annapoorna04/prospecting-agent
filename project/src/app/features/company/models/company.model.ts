@@ -117,3 +117,11 @@ export interface IEditCompanyUserFormGroup {
   roleName: FormControl<string>;
   isActive: FormControl<boolean>;
 }
+
+export interface ICompanyCandidate {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  email: string;
+  status: string;
+}
