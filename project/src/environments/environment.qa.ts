@@ -8,5 +8,5 @@ export const environment = {
     catpchaSiteKey: '6LfNmRskAAAAAEXFhOWMLR9sKT6dICwM285pJ5oz',
     captchaSecretKey: '6LfNmRskAAAAAF0_GAZsFVr8GlQ9bWFK9FSDzoIY',
     captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
-    imageSrc: 'https://hiperbrains-storage-qa.blob.core.windows.net/app-images/'
+    imageSrc: 'https://hiperbrains-storage-qa.blob.core.windows.net/app-images'
 };
