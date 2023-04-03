@@ -2,25 +2,25 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { filter,take,Observable,map } from 'rxjs';
+import { filter, take, Observable, map } from 'rxjs';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { environment } from 'src/environments/environment';
-import { ICreateJobPostRequest, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls, IJobPostQualification, IJobPostQualificationControls, ISkill } from './models/job-post.model';
+import { ICompanyBenefit, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls, IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, ISkill } from './models/job-post.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class JobPostService {
 
-  constructor(private store: Store<IAppState>,private http:HttpClient) { }
+  constructor(private store: Store<IAppState>, private http: HttpClient) { }
 
   createJobPostFormGroup(): FormGroup<IJobPostFormGroup> {
     return new FormGroup<IJobPostFormGroup>({
-      jobTitle: new FormControl({ value: '', disabled: false }, {nonNullable:true}),
+      jobTitle: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       jobType: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
 
-      compensation: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      compensation: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
       interviewRound: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
       payScalePeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       joiningPeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
@@ -29,51 +29,72 @@ export class JobPostService {
       workPlace: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       pointOfContact: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
 
-      requiredSkills: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      requiredExperience: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      desiredSkills: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      desiredExperience: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      requiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      requiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      desiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      desiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
 
-      jobBenefits: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      jobBenefits: new FormControl({ value: [], disabled: false }, { nonNullable: true }),
       aboutCompany: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
 
     });
   }
 
-  createJobPostPayload(formGroup: FormGroup<IJobPostFormGroup>, locations: IJobPostLocationControls[], qualifications: IJobPostQualificationControls[], reqSkillSelectionList: ISkill[], desSkillSelectionList: ISkill[]): Observable<ICreateJobPostRequest> {
+  createJobPostPayload(formGroup: FormGroup<IJobPostFormGroup>, locations: IJobPostLocationControls[], qualifications: IJobPostQualificationControls[], reqSkillSelectionList: ISkill[], desSkillSelectionList: ISkill[]): Observable<IJobPost> {
 
     return this.store.pipe(
       select(selectLoggedInUser),
       filter((user: any) => !!user),
       take(1),
-      map((user:any)=>{
+      map((user: any) => {
         const createdBy = 'SYSTEM';
         const createdDate = new Date();
         const isActive = true;
         const isDeleted = false;
-  
-        //Todo: Required and Desired skillset db table / parameter required
 
-        const jobPostBenefits: IJobPostBenefit[] = [{
-          companyBenefitID: 0,
-          createdBy,
-          createdDate,
-          isActive,
-          isDeleted,
-          jobPostBenefitID: 0,
-          jobPostID: 0,
-          modifiedBy: createdBy,
-          modifiedDate: createdDate
-        }]; // Todo : In ui , job benefits control is text, but table is expecting benefit id
-  
+        const req_skills: IJobPostSkill[] = reqSkillSelectionList.map(skill => {
+          return {
+            jobSkillID: 0,
+            jobPostID: 0,
+            skillID: skill.skillID,
+            yearsOfExperience: skill.experience,
+            isRequired: true
+          }
+        });
+
+        const des_skills: IJobPostSkill[] = desSkillSelectionList.map(skill => {
+          return {
+            jobSkillID: 0,
+            jobPostID: 0,
+            skillID: skill.skillID,
+            yearsOfExperience: skill.experience,
+            isRequired: false
+          }
+        });
+
+        const jobPostBenefits: IJobPostBenefit[] = formGroup.controls.jobBenefits.value?.map(benefit => {
+          return {
+            companyBenefitID: benefit.benefitID,
+            createdBy,
+            createdDate,
+            isActive,
+            isDeleted,
+            jobPostBenefitID: 0,
+            jobPostID: 0,
+            modifiedBy: createdBy,
+            modifiedDate: createdDate
+          }
+        });
+
         const jobPostLocations: IJobPostLocation[] = locations.map(l => {
           return {
             jobPostID: 0,
-            jobPostLocationID: 0,
-            locationID: l.city.value,
+            countryID: l.country.value,
+            stateID: l.state.value,
+            cityID: l.city.value
           } as IJobPostLocation;
-        }); // Todo : Jobpostlocations table dont have property for country,state and city id
-  
+        }); 
+
         const jobPostQualifications: IJobPostQualification[] = qualifications.map(q => {
           return {
             createdBy,
@@ -89,7 +110,7 @@ export class JobPostService {
             status: 'Active'
           } as IJobPostQualification;
         });
-  
+
         const data = {
           aboutCompany: formGroup.controls.aboutCompany.value,
           companyID: user?.companyID ?? 0,
@@ -104,10 +125,11 @@ export class JobPostService {
           jobPostID: 0,
           jobPostLocations,
           jobPostQualifications,
+          jobPostSkills: req_skills.concat(des_skills),
           jobTypeID: Number(formGroup.controls.jobType.value),
           joiningPeriod: Number(formGroup.controls.joiningPeriod.value),
           maxPay: Number(formGroup.controls.compensation.value),
-          minPay: Number(formGroup.controls.compensation.value),
+          minPay: 0,
           modeOfWork: Number(formGroup.controls.workPlace.value),
           modifiedBy: createdBy,
           modifiedDate: createdDate,
@@ -117,16 +139,25 @@ export class JobPostService {
           status: 'Active',
           title: formGroup.controls.jobTitle.value,
           userID: user?.userID ?? 0
-        } as ICreateJobPostRequest;
-  
+        } as IJobPost;
+
         return data;
       })
     )
   }
 
-  
-  createJobPost(requestPayload: ICreateJobPostRequest) {
+  createJobPost(requestPayload: IJobPost) {
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
     return this.http.post<any>(url, requestPayload);
+  }
+
+  getJobPostByCompanyId(companyId: number): Observable<IJobPost[]> {
+    const url = `${environment.aggBaseUrl}/JobPosting/getbycompanyid`;
+    return this.http.get<IJobPost[]>(url, { params: { companyId } });
+  }
+
+  getCompanyBenefits(): Observable<ICompanyBenefit[]> {
+    const url = `${environment.aggBaseUrl}/Generic/companybenefits/getall`;
+    return this.http.get<ICompanyBenefit[]>(url);
   }
 }

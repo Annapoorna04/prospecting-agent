@@ -1,11 +1,10 @@
 import { FormControl } from "@angular/forms";
-import { ex } from "@fullcalendar/core/internal-common";
 import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/app/shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
     jobTitle: FormControl<string>;
     jobType: FormControl<string>;
-    compensation: FormControl<string>;
+    compensation: FormControl<number>;
     interviewRound: FormControl<number>;
     payScalePeriod: FormControl<string>;
     joiningPeriod: FormControl<string>;
@@ -13,11 +12,11 @@ export interface IJobPostFormGroup {
     workPlace: FormControl<string>;
     pointOfContact: FormControl<string>;
 
-    requiredSkills: FormControl<string>;
-    requiredExperience: FormControl<string>;
-    desiredExperience: FormControl<string>;
-    desiredSkills: FormControl<string>;
-    jobBenefits: FormControl<string>;
+    requiredSkills: FormControl<number>;
+    requiredExperience: FormControl<number>;
+    desiredExperience: FormControl<number>;
+    desiredSkills: FormControl<number>;
+    jobBenefits: FormControl<ICompanyBenefit[]>;
     aboutCompany: FormControl<string>;
 }
 
@@ -54,14 +53,14 @@ export interface IWorkplace {
 }
 
 export interface ISkill {
-    skillID: string,
+    skillID: number,
     skillName: string,
-    experience?: number
+    experience: number
 }
 
-export interface ICreateJobPostRequest {
+export interface IJobPost {
     aboutCompany: string
-    companyID:number
+    companyID: number
     companyJobPosts: ICompanyJobPost[]
     createdBy: string
     createdDate: Date
@@ -73,6 +72,7 @@ export interface ICreateJobPostRequest {
     jobPostID: number
     jobPostLocations: IJobPostLocation[]
     jobPostQualifications: IJobPostQualification[]
+    jobPostSkills: IJobPostSkill[]
     jobTypeID: number
     joiningPeriod: number
     maxPay: number
@@ -108,8 +108,9 @@ export interface IJobPostBenefit {
 
 export interface IJobPostLocation {
     jobPostID: number
-    jobPostLocationID: number
-    locationID: number
+    countryID: number
+    stateID: number
+    cityID: number
 }
 
 export interface IJobPostQualification {
@@ -124,4 +125,25 @@ export interface IJobPostQualification {
     qualificationID: number
     specializationID: number
     status: string
+}
+
+export interface ICompanyBenefit {
+    benefitID: number
+    benefitName: string
+    companyID: number
+    description: string
+    createdBy: string
+    createdDate: Date
+    modifiedBy: string
+    modifiedDate: Date
+    isActive: boolean
+    isDeleted: boolean
+}
+
+export interface IJobPostSkill {
+    jobSkillID: number;
+    jobPostID: number;
+    skillID: number;
+    yearsOfExperience: number;
+    isRequired: boolean;
 }

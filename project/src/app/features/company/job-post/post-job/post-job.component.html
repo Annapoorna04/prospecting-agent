@@ -18,39 +18,48 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-4 col-md-6">
-                            <hb-textinput [label]="'Job Title'" [required]="true" [control]="jobPostFormGroup.controls.jobTitle">
+                            <hb-textinput [label]="'Job Title'" [required]="true"
+                                [control]="jobPostFormGroup.controls.jobTitle">
                             </hb-textinput>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Job type'" [required]="true"  optionValue="jobTypeID" optionLabel="jobTypeName"
+                            <hb-dropdown [label]="'Job type'" [required]="true" optionValue="jobTypeID"
+                                [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName"
                                 [options]="masterData.jobTypes" placeholder="Select Job Type"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-numeric [label]="'Compensation'" [showIncrementButtons]="true"  [control]="jobPostFormGroup.controls.compensation" ></hb-numeric>
+                            <hb-numeric [label]="'Compensation'" [showIncrementButtons]="true"
+                                [control]="jobPostFormGroup.controls.compensation"></hb-numeric>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-numeric [label]="'Interview Round'" [control]="jobPostFormGroup.controls.interviewRound" ></hb-numeric>
+                            <hb-numeric [label]="'Interview Round'" [showIncrementButtons]="true"
+                                [control]="jobPostFormGroup.controls.interviewRound"></hb-numeric>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Pay Scale Period'" [required]="true"  [control]="jobPostFormGroup.controls.payScalePeriod" optionValue="payscaleCode"
+                            <hb-dropdown [label]="'Pay Scale Period'" [required]="true"
+                                [control]="jobPostFormGroup.controls.payScalePeriod" optionValue="payscaleCode"
                                 optionLabel="payscaleType" [options]="payScalePeriods" placeholder="Select Pay Scale">
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Joining Period'" [required]="true"  [control]="jobPostFormGroup.controls.joiningPeriod" optionValue="joiningCode"
+                            <hb-dropdown [label]="'Joining Period'" [required]="true"
+                                [control]="jobPostFormGroup.controls.joiningPeriod" optionValue="joiningCode"
                                 optionLabel="joiningType" [options]="joiningPeriods"
                                 placeholder="Select Joining Period"></hb-dropdown>
                         </div>
                         <div class="col-lg-12">
-                            <hb-textarea [label]="'Job Description'" [required]="true"  [control]="jobPostFormGroup.controls.jobDescription"></hb-textarea>
+                            <hb-textarea [label]="'Job Description'" [required]="true"
+                                [control]="jobPostFormGroup.controls.jobDescription"></hb-textarea>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Workplace'" [required]="true"  [control]="jobPostFormGroup.controls.workPlace" optionValue="workplaceCode"
+                            <hb-dropdown [label]="'Workplace'" [required]="true"
+                                [control]="jobPostFormGroup.controls.workPlace" optionValue="workplaceCode"
                                 optionLabel="workplaceType" [options]="workPlaceTypes" placeholder="Select Work Place">
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-textinput [label]="'Point of Contact'" [required]="true" [control]="jobPostFormGroup.controls.pointOfContact">
+                            <hb-textinput [label]="'Point of Contact'" [required]="true"
+                                [control]="jobPostFormGroup.controls.pointOfContact">
                             </hb-textinput>
                         </div>
                     </div>
@@ -68,19 +77,20 @@
                     </div>
                     <div class="row mt-3" *ngFor="let location of locations; let i = index;">
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Country'" [required]="true"  [control]="location['country']" optionValue="countryID"
-                                optionLabel="countryName" [options]="location.countryOptions" (onChange)="setStates(i)"
-                                [placeholder]="'Select Country'">
+                            <hb-dropdown [label]="'Country'" [required]="true" [control]="location['country']"
+                                optionValue="countryID" optionLabel="countryName" [options]="location.countryOptions"
+                                (onChange)="setStates(i)" [placeholder]="'Select Country'">
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'State'" [required]="true"  [control]="location.state" optionValue="stateID" optionLabel="stateName"
-                                [options]="location.stateOptions" (onChange)="setCities(i)"
-                                [placeholder]="'Select State'"></hb-dropdown>
+                            <hb-dropdown [label]="'State'" [required]="true" [control]="location.state"
+                                optionValue="stateID" optionLabel="stateName" [options]="location.stateOptions"
+                                (onChange)="setCities(i)" [placeholder]="'Select State'"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'City'" [required]="true"  [control]="location.city" optionValue="cityID" optionLabel="cityName"
-                                [options]="location.cityOptions" [placeholder]="'Select City'">
+                            <hb-dropdown [label]="'City'" [required]="true" [control]="location.city"
+                                optionValue="cityID" optionLabel="cityName" [options]="location.cityOptions"
+                                [placeholder]="'Select City'">
                             </hb-dropdown>
                         </div>
                     </div>
@@ -100,12 +110,14 @@
                     </div>
                     <div class="row mt-3" *ngFor="let qual_ctrl of qualifications;let i = index;">
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Qualification'" [required]="true"  [control]="qual_ctrl.qualification" optionValue="qualificationID"
-                                optionLabel="qualificationName" [options]="qual_ctrl.qualificationOptions"
-                                placeholder="Select Qualification" (onChange)="setSpecializations(i)"></hb-dropdown>
+                            <hb-dropdown [label]="'Qualification'" [required]="true" [control]="qual_ctrl.qualification"
+                                optionValue="qualificationID" optionLabel="qualificationName"
+                                [options]="qual_ctrl.qualificationOptions" placeholder="Select Qualification"
+                                (onChange)="setSpecializations(i)"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Specialization'" [required]="true"  [control]="qual_ctrl.specialization" optionValue="specializationID"
+                            <hb-dropdown [label]="'Specialization'" [required]="true"
+                                [control]="qual_ctrl.specialization" optionValue="specializationID"
                                 optionLabel="specializationName" [options]="qual_ctrl.specializationOptions"
                                 placeholder="Select Specialization">
                             </hb-dropdown>
@@ -115,8 +127,11 @@
                 <!--required skills====================================================================== -->
                 <div class="tile mt-3">
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-6 d-flex">
                             <h5 class="primary-clr-text">Required Skills</h5>
+                            <small class="block text-danger mx-3"
+                                *ngIf="jobPostFormGroup.touched && !reqSkillSelectionList.length">This field cannot be
+                                empty</small>
                         </div>
                     </div>
                     <div class="row mt-3" *ngIf="reqSkillSelectionList.length">
@@ -131,15 +146,17 @@
                     </div>
                     <div class="row mt-3">
                         <div class="col-lg-4">
-                            <hb-dropdown [label]="'Skill'" [required]="true"  [control]="jobPostFormGroup.controls.requiredSkills" optionValue="skillID"
+                            <hb-dropdown [label]="'Skill'" [required]="true"
+                                [control]="jobPostFormGroup.controls.requiredSkills" optionValue="skillID"
                                 optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill">
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-2">
-                            <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.requiredExperience"></hb-numeric>
+                            <hb-numeric [label]="'Experience(Yrs)'"
+                                [control]="jobPostFormGroup.controls.requiredExperience"></hb-numeric>
                         </div>
                         <div class="col-lg-2  mt-4">
-                            <button pButton type="button"  icon="pi pi-plus" iconPos="left"
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left"
                                 class="float-left p-button-primary p-button-rounded btn-skill-add"
                                 (click)="addSkill('required')"></button>
                         </div>
@@ -148,8 +165,12 @@
                 <!--Desired Skills====================================================================== -->
                 <div class="tile mt-3">
                     <div class="row">
-                        <div class="col-lg-6">
+                        <div class="col-lg-6 d-flex">
                             <h5 class="primary-clr-text">Desired Skills</h5>
+                            <small class="block text-danger mx-3"
+                                *ngIf="jobPostFormGroup.touched && !desSkillSelectionList.length">This field cannot be
+                                empty</small>
+
                         </div>
                     </div>
                     <div class="row mt-3" *ngIf="desSkillSelectionList.length">
@@ -164,12 +185,14 @@
                     </div>
                     <div class="row mt-3">
                         <div class="col-lg-4">
-                            <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" optionValue="skillID"
-                                optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill">
+                            <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills"
+                                optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
+                                placeholder="Select Skill">
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-2">
-                            <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.desiredExperience"></hb-numeric>
+                            <hb-numeric [label]="'Experience(Yrs)'"
+                                [control]="jobPostFormGroup.controls.desiredExperience"></hb-numeric>
                         </div>
                         <div class="col-lg-2  mt-4">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -183,8 +206,7 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <label>Job Benefits<span class="mandatory">*</span></label>
-                            <p-chips [(ngModel)]="values2" separator="," placeholder="Hint: a, b, c"
-                                [formControl]="jobPostFormGroup.controls.jobBenefits"></p-chips>
+                            <hb-auto-complete [control]="jobPostFormGroup.controls.jobBenefits" [field]="'benefitName'" [options]="benefits"></hb-auto-complete>
                         </div>
                     </div>
                 </div>
@@ -210,4 +232,5 @@
             <hb-email-footer></hb-email-footer>
         </div>
     </form>
+    <p-toast></p-toast>
 </div>

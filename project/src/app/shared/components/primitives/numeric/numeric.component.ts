@@ -10,7 +10,7 @@ export class NumericComponent {
 
   @Input() control: FormControl = new FormControl();
   @Input() label = '';
-  @Input() requiredErrorMessage = 'This field cannot be empty!';
+  @Input() requiredErrorMessage = 'This field cannot be zero or empty!';
   @Input() showIncrementButtons = true;
   @Input() minValue = 0;
   @Input() maxValue = 1000000;

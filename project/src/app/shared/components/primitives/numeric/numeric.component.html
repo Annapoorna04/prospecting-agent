@@ -4,6 +4,6 @@
     [formControl]="control" [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue"
     (onInput)="onInputChange($event.value)"></p-inputNumber>
   <ng-container *ngIf="control.touched">
-    <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+    <small class="block text-danger" *ngIf="control.errors && (control.value === 0 || !control.value)">{{ requiredErrorMessage }}</small>
   </ng-container>
 </div>

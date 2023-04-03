@@ -28,12 +28,12 @@
                                     <span>Active</span>
                                 </ng-template>
                                 <hb-grid
-                                [data]="gridColumns"
+                                [data]="activeJobPosts"
                                 [headerColumns]="gridColumns"
                                 [paginator]="true"
-                                [rows]="2"
+                                [rows]="activeJobPosts.length"
                                 [filtersRow]="true"
-                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
+                                [globalFilterOptions]="['jobPostID', 'title', 'jobTypeID', 'jobPostSkills', 'jobPostLocations']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
                             ></hb-grid>
@@ -42,15 +42,15 @@
                             <p-tabPanel>
                                 <ng-template pTemplate = "header">
                                     <span>Closed</span>
-                                    <p-badge value="05" class="past"></p-badge>
+                                    <p-badge [value]="closedJobPosts.length" class="past"></p-badge>
                                 </ng-template>
                                 <hb-grid
-                                [data]="gridColumns"
+                                [data]="closedJobPosts"
                                 [headerColumns]="gridColumns"
                                 [paginator]="true"
-                                [rows]="2"
+                                [rows]="closedJobPosts.length"
                                 [filtersRow]="true"
-                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
+                                [globalFilterOptions]="['jobPostID', 'title', 'jobTypeID', 'jobPostSkills', 'jobPostLocations']"
                                 [actions]="true"
                                 (actionEvents)="handleActionEvents($event)"
                             ></hb-grid>

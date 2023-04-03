@@ -4,7 +4,7 @@
     </label>
     <p-autoComplete [suggestions]="filteredValues" label="label" [formControl]="control" [required]="required"
         [field]="field" [placeholder]="placeholder" (completeMethod)="search($event)"
-        [showEmptyMessage]="showEmptyMessage" [emptyMessage]="emptyMessage" (onSelect)="onChangeEvent($event)">
+        [showEmptyMessage]="showEmptyMessage" [emptyMessage]="emptyMessage" (onSelect)="onChangeEvent($event)" [multiple]="true" >
         <ng-content></ng-content>
 </p-autoComplete>
     <small class="block text-danger"
