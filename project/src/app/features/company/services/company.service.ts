@@ -75,9 +75,7 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
-    const logo = this.currentCompany?.companyLogo
-                  ? `${environment.imageSrc}/${this.currentCompany?.companyLogo}`
-                  : `${environment.imageSrc}/dummy-user.png`;
+    const logo = this.getLogoPath();
     return new FormGroup<ICompanyDetailsFormGroup>({
       logo: new FormControl(logo, { nonNullable: true }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
@@ -97,6 +95,14 @@ export class CompanyService {
     });
   }
 
+  getLogoPath(): string {
+    const logoPath = `${environment.imageSrc}/`;
+    const logoFileIndex = this.currentCompany?.companyLogo?.lastIndexOf('/') ?? 0;
+    const logoFile = logoFileIndex > 0
+                  ? this.currentCompany?.companyLogo?.substring(logoFileIndex + 1)
+                  : 'dummy-user.png';
+    return logoPath + logoFile;
+  }
   createEditProfileFormGroup(company: ICompany | null, user: ICurrentUser | null): FormGroup<IEditCompanyFormGroup> {
     this.currentCompany = company;
     this.currentUser = user;
@@ -108,9 +114,7 @@ export class CompanyService {
   }
 
   editAdditionalDetailsFormGroup(): FormGroup<IEditCompanyAdditionalDetailsFormGroup> {
-    const logo = this.currentCompany?.companyLogo
-                  ? `${environment.imageSrc}/${this.currentCompany?.companyLogo}`
-                  : `${environment.imageSrc}/dummy-user.png`;
+    const logo = this.getLogoPath();
     return new FormGroup<IEditCompanyAdditionalDetailsFormGroup>({
       companyName: new FormControl(this.currentCompany?.companyName ?? '', { nonNullable: true }),
       country: new FormControl(this.currentCountry?.countryName ?? '', { nonNullable: true }),
@@ -157,6 +161,7 @@ export class CompanyService {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: basicDetails.controls.companyName.value,
         companyLogo: addDetails.controls.logo.value,
+        aboutCompany: addDetails.controls.aboutCompany.value,
         industryID: addDetails.controls.industryId.value,
         departmentID: addDetails.controls.departmentId.value,
         roleID: addDetails.value.industryRoleId ?? 0,
@@ -166,8 +171,8 @@ export class CompanyService {
         companyRevenueID: addDetails.controls.revenueId.value,
         vat: addDetails.controls.vat.value,
         themeColour: addDetails.controls.colorTheme.value,
-        createdBy: 'SYSTEM',
-        modifiedBy: 'SYSTEM',
+        createdBy: this.currentCompany?.createdBy ?? '',
+        modifiedBy: this.currentUser?.userID?.toString() ?? 'NA',
         createdDate: new Date(),
         modifiedDate: new Date(),
         isActive: true,
@@ -187,6 +192,7 @@ export class CompanyService {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: addDetails.controls.companyName.value,
         companyLogo: addDetails.controls.logo.value,
+        aboutCompany: basicDetails.controls.aboutCompany.value,
         industryID: basicDetails.controls.industryId.value,
         departmentID: basicDetails.controls.departmentId.value,
         roleID: basicDetails.value.industryRoleId ?? 0,
@@ -196,8 +202,8 @@ export class CompanyService {
         companyRevenueID: basicDetails.controls.revenueId.value,
         vat: basicDetails.controls.vat.value,
         themeColour: basicDetails.controls.themeColour.value,
-        createdBy: 'SYSTEM',
-        modifiedBy: 'SYSTEM',
+        createdBy: this.currentCompany?.createdBy ?? '',
+        modifiedBy: this.currentUser?.userID?.toString() ?? 'NA',
         createdDate: new Date(),
         modifiedDate: new Date(),
         isActive: true,
@@ -246,8 +252,9 @@ export class CompanyService {
     return this.http.get<ICompany[]>(url);
   }
 
-  getCompanyUsers(): Observable<ICompanyUser[]> {
-    return this.http.get<ICompanyUser[]>(`${environment.aggBaseUrl}/Company/getUsers?companyId=1`);
+  getCompanyUsers(companyId: number | undefined): Observable<ICompanyUser[]> {
+    const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
+    return this.http.get<ICompanyUser[]>(url);
   }
 
   getCandidates(): Observable<any> {

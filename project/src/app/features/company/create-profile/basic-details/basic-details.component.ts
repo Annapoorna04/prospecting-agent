@@ -154,15 +154,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               detail: 'Profile - Details updated successfully..'
             });
             // TODO: Implement in Update Profile
-            // this.store.dispatch(setCurrentCompanyAction({
-            //   company: {
-            //     ...updatedCompany,
-            //     mobileCode: addDetails.value.mobileISDCode ?? 1,
-            //     phoneCode: addDetails.value.phoneISDCode ?? 1
-            //   }
-            // }));
+            this.store.dispatch(setCurrentCompanyAction({
+              company: {
+                ...updatedCompany.companyProfile,
+                locations: updatedCompany.locations,
+                userID: updatedCompany.UserID,
+                industryRoleID: 0
+              }
+            }));
             // this.onStepSelection.emit(2);
-            // this.router.navigate(['company/dashboard']);
+            this.router.navigate(['company/dashboard']);
           }
         }
       });

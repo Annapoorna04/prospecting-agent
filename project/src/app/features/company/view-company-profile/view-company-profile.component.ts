@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { combineLatest, take, map } from 'rxjs';
+import { combineLatest, map, distinctUntilChanged, takeWhile } from 'rxjs';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
@@ -17,6 +17,8 @@ import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { setLoginUserAction } from 'src/app/core/store/core.actions';
 import { environment } from 'src/environments/environment';
 import { ILocation } from 'src/app/shared/models/shared.models';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -47,6 +49,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
+    private commonService: CommonService,
     private toastService: MessageService
   ) { }
 
@@ -55,7 +58,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.store.pipe(select(selectCurrentCompany)),
       this.store.pipe(select(selectLoggedInUser)),
       this.store.pipe(select(selectMasterData))
-    ]).pipe(take(1),
+    ]).pipe(takeWhile(() => this.isAlive),
       map(([company, user, masterData]) => {
         this.currentCompany = company;
         this.currentUser = user;
@@ -139,7 +142,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
-        if (response?.status === MessageConstants.success) {
+        if (response?.userID) {
           this.toastService.add({
             summary: 'Profile Update',
             severity: 'success',
@@ -148,19 +151,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
 
           // TODO - UPDATE THIS TO USE LATEST STATE STRUCTURE
-          // this.store.dispatch(setCurrentCompanyAction({
-          //   company: {
-          //     ...updatedCompany,
-          //     mobileCode: addDetails.value.mobileISDCode ?? 1,
-          //     phoneCode: basicDetails.value.phoneISDCode ?? 1,
-          //     mobileNumber: addDetails.value.mobileNumber?.split('-')[1] ?? addDetails.value.mobileNumber?.split('-')[0] ?? '',
-          //     phoneNumber: basicDetails.value.phoneNumber?.split('-')[1] ?? basicDetails.value.phoneNumber?.split('-')[0] ?? '',
-          //     createdBy: this.currentUser?.email ?? '',
-          //     modifiedBy: this.currentUser?.email ?? '',
-          //     createdDate: this.currentCompany?.createdDate ?? new Date(),
-          //     modifiedDate: new Date()
-          //   }
-          // }));
+          this.store.dispatch(setCurrentCompanyAction({
+            company: {
+              ...updatedCompany.companyProfile,
+              createdBy: this.currentUser?.email ?? '',
+              modifiedBy: this.currentUser?.email ?? '',
+              createdDate: this.currentCompany?.createdDate ?? new Date(),
+              modifiedDate: new Date(),
+              locations: updatedCompany.locations,
+              userID: updatedCompany.UserID,
+              industryRoleID: 1
+            }
+          }));
 
           this.store.dispatch(setLoginUserAction(updatedUser));
 
@@ -185,6 +187,19 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     if (index > -1) {
       this.locations.splice(index, 1);
     }
+  }
+
+  handleFileUpload(event: any) {
+    console.log('Test File Upload Event:', event);
+    if ( !event.errors ) {
+      this.commonService.uploadCompanyLogo(event.files).subscribe(response => {
+        console.log('File upload to backend response:', response);
+      })
+    }
+  }
+
+  handleFileSelect(event: any) {
+    console.log('Test File Select Event:', event);
   }
 
   ngOnDestroy(): void {

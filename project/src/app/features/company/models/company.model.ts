@@ -68,6 +68,7 @@ export interface ICompanyProfile {
   companyID: number;
   companyName: string;
   companyLogo: string;
+  aboutCompany: string;
   industryID: number;
   roleID: number;
   departmentID: number;

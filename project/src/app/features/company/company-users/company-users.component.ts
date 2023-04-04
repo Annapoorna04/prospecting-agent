@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { ICompany } from 'src/app/core/interfaces/company';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
@@ -15,15 +16,15 @@ import { CompanyService } from '../services/company.service';
   styleUrls: ['./company-users.component.scss']
 })
 export class CompanyUsersComponent {
-  
-  constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>,) {}
+
+  constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>,) { }
 
   approvedUsers: ICompanyUser[] = [];
   pendingUsers: ICompanyUser[] = [];
   approvedgridActions: any[] = [];
   pendinggridActions: any[] = [];
   companyRoles = roles.company.filter(d => d !== 'SUPER_ADMIN');
-
+  currentCompany!: ICompany | null;
   gridColumns: any = [];
   clonedUsers: { [s: string]: any; } = {};
 
@@ -40,14 +41,13 @@ export class CompanyUsersComponent {
   deleteUserModal: boolean = false;
 
   ngOnInit() {
-    this.getCompanyUsers();
     this.gridColumns = [
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'FName', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'LName', field: 'lastName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Mob No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Access level', field: 'accesslevel', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return {name: d, value: d} }) } },
-      { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{name: 'Active', value: 1}, {name: 'Pending', value: 0}] } },
+      { title: 'Access level', field: 'accesslevel', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return { name: d, value: d } }) } },
+      { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{ name: 'Active', value: 1 }, { name: 'Pending', value: 0 }] } },
     ];
 
     this.approvedgridActions = [
@@ -62,9 +62,11 @@ export class CompanyUsersComponent {
     ];
 
     this.editUserForm = this.companyService.editCompanyUserFormGroup();
-    this.store.select(selectCurrentCompany).subscribe(response => {
+    this.store.select(selectCurrentCompany).subscribe((response: ICompany | null) => {
       console.log('Current Company:', response);
+      this.currentCompany = response;
       this.identityUserID = response?.identityUserID;
+      this.getCompanyUsers();
     })
     this.store.select(selectMasterData).subscribe(masterData => {
       console.log('Master Data:', masterData);
@@ -75,20 +77,22 @@ export class CompanyUsersComponent {
   }
 
   getCompanyUsers() {
-    this.companyService.getCompanyUsers().subscribe(response => {
-      console.log('Company Users Response:', response);
-      this.approvedUsers = response.filter(d => d.isApproved);
-      this.pendingUsers = response.filter(d => !d.isApproved);
-    });
+    if (this.currentCompany?.companyID) {
+      this.companyService.getCompanyUsers(this.currentCompany?.companyID).subscribe(response => {
+        console.log('Company Users Response:', response);
+        this.approvedUsers = response.filter(d => d.isApproved);
+        this.pendingUsers = response.filter(d => !d.isApproved);
+      });
+    }
   }
 
   handleActionEvents(event: any) {
     console.log('Action Event from grid:', event);
-    if ( event.action === 'REJECT' ) {
+    if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
 
-    if ( event.action === 'EDIT' ) {
+    if (event.action === 'EDIT') {
       this.editUserModal = true;
       this.editUser = event.data;
       this.editUserForm.patchValue({
@@ -102,7 +106,7 @@ export class CompanyUsersComponent {
       });
     }
 
-    if ( event.action === 'DELETE' ) {
+    if (event.action === 'DELETE') {
       this.editUser = event.data;
       this.deleteUserModal = true;
     }
@@ -123,7 +127,7 @@ export class CompanyUsersComponent {
 
     this.companyService.updateCompanyUser(user).subscribe(response => {
       console.log('Update user response:', response);
-      if ( response.status === 'Success' ) {
+      if (response.status === 'Success') {
         this.toggleEditUserModal();
         this.getCompanyUsers();
       }
@@ -133,7 +137,7 @@ export class CompanyUsersComponent {
   onUserDelete() {
     this.companyService.deleteCompanyUser(this.editUser?.userID).subscribe(response => {
       console.log('Delete user response:', response);
-      if ( response.status === 'Success' ) {
+      if (response.status === 'Success') {
         this.toggleDeleteUserModal();
         this.getCompanyUsers();
       }
