@@ -6,6 +6,9 @@
         (onChange)="onChangeEvent($event)">
         <ng-content></ng-content>
     </p-dropdown>
+    <ng-container *ngIf="control.touched">
+        <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+    </ng-container>
 </div>
 
 <ng-template #withoutGroup>
@@ -26,5 +29,8 @@
                 </div>
             </ng-template>
         </p-dropdown>
+        <ng-container *ngIf="control.touched">
+            <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+        </ng-container>
     </div>
 </ng-template>

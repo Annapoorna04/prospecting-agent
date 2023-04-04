@@ -11,6 +11,7 @@ export class DropdownComponent {
   @Input() label?: string = '';
   @Input() placeholder: string = '';
   @Input() required?: boolean = false;
+  @Input() requiredErrorMessage = 'This field cannot be left blank.';
   @Input() options: any[] = [];
   @Input() showClear: boolean = true;
   @Input() optionLabel: string = '';
