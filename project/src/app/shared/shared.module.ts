@@ -38,6 +38,7 @@ import { DynamicPipePipe } from './pipes/dynamic-pipe.pipe';
 import { FileUploadComponent } from './components/primitives/file-upload/file-upload.component';
 import { SkillsComponent } from './components/primitives/skills/skills.component';
 import { NumericComponent } from './components/primitives/numeric/numeric.component';
+import { InvitationVerificationComponent } from './components/verify-invitation/verify-invitation.component';
 
 @NgModule({
   declarations: [
@@ -72,7 +73,8 @@ import { NumericComponent } from './components/primitives/numeric/numeric.compon
     DynamicPipePipe,
     FileUploadComponent,
     SkillsComponent,
-    NumericComponent
+    NumericComponent,
+    InvitationVerificationComponent
   ],
   imports: [
     CommonModule,

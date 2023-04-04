@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ICompanyCandidate } from '../models/company.model';
-import { IInviteCandidateFormGroup } from '../models/candidate.model';
+import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
 import { CompanyService } from '../services/company.service';
 
 @Component({
@@ -17,6 +17,7 @@ export class ManageCandidatesComponent {
   gridColumns: any = [];
   gridActions: any[] = [];
   inviteModalDisplay: boolean = false;
+  inviteSuccessModal: boolean = false;
 
   inviteCandidateForm!: FormGroup<IInviteCandidateFormGroup>;
 
@@ -66,9 +67,20 @@ export class ManageCandidatesComponent {
     };
     this.companyService.inviteCandidate(invitation).subscribe(response => {
       console.log('Invite Response:', response);
+      if ( response.status === 'Success' ) {
+        this.toggleInviteCandidateModal();
+        this.inviteSuccessModal = true;
+      }
     })
   }
 
-  toggleInviteCandidateModal() {}
+  toggleInviteCandidateModal() {
+    this.inviteCandidateForm.reset();
+    this.inviteModalDisplay = false;
+  }
+
+  toggleInviteSuccessModal() {
+    this.inviteSuccessModal = false;
+  }
 
 }

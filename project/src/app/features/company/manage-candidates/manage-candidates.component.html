@@ -54,35 +54,6 @@
     </div> 
 </div>
 
-
-    <!-- invite candidate modal======================================================= -->
-    <!-- <p-dialog header="Title" header="Header" [(visible)]="inviteModalDisplay" [modal]="true" [style]="{width: '50vw'}" [baseZIndex]="10000"
-    [draggable]="false" [resizable]="false">
-
-            <ng-template pTemplate="header">
-                <h2>Invite Candidates</h2>
-            </ng-template>
-            <ng-template pTemplate="body">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <hb-textinput ngDefaultControl label="Job Title">
-                        </hb-textinput> 
-                      </div>
-
-                        <div class="col-lg-12">
-                            <label>Job Description</label>
-                            <textarea rows="4" cols="30" pInputTextarea required></textarea>
-                        </div>
-                </div>
-            </ng-template>
-            
-            <ng-template pTemplate="footer">
-                <button pButton class="p-button-primary" type="button" label="Send"></button>
-                <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"></button>
-            </ng-template>
-    </p-dialog> -->
-
-
 <!-- INVITE CANDIDATE MODAL -->
 <p-dialog
     header="Title"
@@ -147,5 +118,22 @@
             (click)="onInvite()"></button>
         <button pButton type="button" label="Cancel" (click)="toggleInviteCandidateModal()"
             class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Invite Sent Successfully -->
+<p-dialog
+    header="Title"
+    header="Header"
+    [(visible)]="inviteSuccessModal"
+    [modal]="true"
+    [style]="{width: '30vw'}"
+    [baseZIndex]="10000"
+    [draggable]="false"
+    [resizable]="false"
+>
+    <ng-template pTemplate="body">
+        <p>Invite link has been sent to the candidate to fill or update his/her details.</p>
+        <button pButton class="p-button-primary mt-2 mx-auto" label="Okay" (click)="toggleInviteSuccessModal()"></button>
     </ng-template>
 </p-dialog>

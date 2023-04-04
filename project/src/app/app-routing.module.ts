@@ -16,6 +16,7 @@ import { AuthGuard } from './core/guards/auth.guard';
 import { PermissionDeniedComponent } from './core/components/permission-denied/permission-denied.component';
 import { TestGridComponent } from './shared/components/test-grid/test-grid.component';
 import { roles } from './shared/constants/shared.constants';
+import { InvitationVerificationComponent } from './shared/components/verify-invitation/verify-invitation.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -65,8 +66,8 @@ const routes: Routes = [
   { path: 'permission-denied', component: PermissionDeniedComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: 'test-grid', component: TestGridComponent },
+  { path: 'invite', component: InvitationVerificationComponent },
   { path: '**', redirectTo: 'home' }, // TODO: This needs to be different for loggedin users
-  
 ];
 
 @NgModule({

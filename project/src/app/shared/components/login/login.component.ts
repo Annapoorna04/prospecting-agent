@@ -63,6 +63,7 @@ export class LoginComponent {
 
             }  else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
               // TODO: Implement login logic for Candidate
+              this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {
             this.toastService.add({

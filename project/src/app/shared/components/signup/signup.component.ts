@@ -103,7 +103,7 @@ export class SignupComponent implements OnInit, OnDestroy {
   }
 
   validate(event: any) {
-    this.invalidEmailError = isFreeEmailDomain(event?.target.value);
+    this.invalidEmailError = this.pageType === pageTypeConstants.company && isFreeEmailDomain(event?.target.value);
   }
 
   showResponse(event: any) {

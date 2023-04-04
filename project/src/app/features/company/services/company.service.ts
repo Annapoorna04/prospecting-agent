@@ -16,7 +16,7 @@ import { HttpClient } from '@angular/common/http';
 import { selectCountryById } from 'src/app/core/store/master-data/master-data.selectors';
 import { ICountry } from 'src/app/shared/models/master-data.model';
 import { ILocation } from 'src/app/shared/models/shared.models';
-import { IInviteCandidateFormGroup } from '../models/candidate.model';
+import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
 
 @Injectable({
   providedIn: 'root'

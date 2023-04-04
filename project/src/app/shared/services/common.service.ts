@@ -47,4 +47,14 @@ export class CommonService {
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
+
+  validateInvitation(data: any): Observable<any> {
+    // return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite?cIID=${data.cIID}&iID=${data.iID}&cID=${data.cID}`, {});
+    return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite`, data);
+  }
+
+  reinviteCandidate(data: any): Observable<any> {
+    // return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite?cIID=${data.cIID}&iID=${data.iID}&cID=${data.cID}`, {});
+    return this.http.put(`${environment.aggBaseUrl}/Company/reinvitecandidate`, data);
+  }
 }
