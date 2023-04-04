@@ -74,7 +74,7 @@ export class SignupComponent implements OnInit, OnDestroy {
               detail: response?.message,
               life: 3000
             });
-            this.router.navigate(['verify-email']);
+            this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
           } else {
             this.toastService.add({
               severity: 'error',
