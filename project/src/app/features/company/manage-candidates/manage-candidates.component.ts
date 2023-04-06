@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ICompanyCandidate } from '../models/company.model';
 import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
 import { CompanyService } from '../services/company.service';
-
+import { environment } from 'src/environments/environment';
 @Component({
   selector: 'hb-manage-candidates',
   templateUrl: './manage-candidates.component.html',
@@ -82,5 +82,7 @@ export class ManageCandidatesComponent {
   toggleInviteSuccessModal() {
     this.inviteSuccessModal = false;
   }
-
+  images = {
+    success: `${environment.imageSrc}/success.png`,
+  }
 }

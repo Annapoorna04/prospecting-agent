@@ -175,7 +175,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
   display: boolean = false;
-
+  benefitsmodal:boolean=false;
+  addbenefitsmodal() {
+    this.benefitsmodal = true;
+  }
   addlocationmodal() {
     this.display = true;
   }

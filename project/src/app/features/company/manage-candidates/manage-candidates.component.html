@@ -66,13 +66,13 @@
     [resizable]="false"
 >
     <ng-template pTemplate="header">
-        <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
+        <h2>Invite Candidate</h2>
     </ng-template>
 
     <ng-template pTemplate="body">
         <form [formGroup]="inviteCandidateForm">
             <div class="row">
-                <div class="col-lg-12 form-group">
+                <div class="col-lg-6 form-group">
                     <hb-textinput ngDefaultControl label="First Name" [required]="true"
                         requiredErrorMessage="Please enter First Name"
                         [control]="inviteCandidateForm.controls.firstName">
@@ -83,9 +83,7 @@
                         </ng-container>
                     </hb-textinput>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-lg-12 form-group">
+                <div class="col-lg-6 form-group">
                     <hb-textinput ngDefaultControl label="Last Name" [required]="true"
                         requiredErrorMessage="Please enter Last Name"
                         [control]="inviteCandidateForm.controls.lastName">
@@ -96,8 +94,6 @@
                         </ng-container>
                     </hb-textinput>
                 </div>
-            </div>
-            <div class="row">
                 <div class="col-lg-12 form-group">
                     <hb-textinput ngDefaultControl label="Email" [required]="true"
                         requiredErrorMessage="Please enter Email address"
@@ -123,8 +119,7 @@
 
 <!-- Invite Sent Successfully -->
 <p-dialog
-    header="Title"
-    header="Header"
+    header="Success"
     [(visible)]="inviteSuccessModal"
     [modal]="true"
     [style]="{width: '30vw'}"
@@ -133,7 +128,10 @@
     [resizable]="false"
 >
     <ng-template pTemplate="body">
-        <p>Invite link has been sent to the candidate to fill or update his/her details.</p>
-        <button pButton class="p-button-primary mt-2 mx-auto" label="Okay" (click)="toggleInviteSuccessModal()"></button>
+        <div class="success">
+            <img [src]="images.success">
+            <p>Invite link has been sent to the candidate to fill or update his/her details.</p>
+            <button pButton class="p-button-primary mt-2 mb-3 mx-auto" label="Okay" (click)="toggleInviteSuccessModal()"></button>
+        </div>
     </ng-template>
 </p-dialog>
