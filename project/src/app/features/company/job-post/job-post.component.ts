@@ -2,11 +2,13 @@ import { Component } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
-import { take, forkJoin } from 'rxjs';
+import { take, forkJoin, map, switchMap } from 'rxjs';
 import { JobPostService } from './job-post.service';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { IJobPost, IJobPostLocation, IJobPostSkill, ISkill } from './models/job-post.model';
 import { skills } from './enum/job-masters-enum';
+import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { ICompany } from 'src/app/core/interfaces/company';
 @Component({
   selector: 'hb-job-post',
   templateUrl: './job-post.component.html',
@@ -41,24 +43,25 @@ export class JobPostComponent {
   }
 
   loadGridData() {
-    forkJoin({
-      jobPosts: this.jobPostService.getJobPostByCompanyId(1), // Todo : Pass proper companyid after discussion
-      masterData: this.store.pipe(select(selectMasterData), take(1))
-    }).subscribe((response: { masterData: IMasterData; jobPosts: IJobPost[]; }) => {
-      const jobPostList = response.jobPosts.map(resp => {
-        return {
-          jobPostID: resp.jobPostID,
-          title: resp.title,
-          jobTypeID: response.masterData.jobTypes.find(f => f.jobTypeID === resp.jobTypeID)?.jobTypeName ?? '',
-          jobPostSkills: this.getSkillString(resp.jobPostSkills),
-          jobPostLocations: this.getCountryString(response.masterData, resp.jobPostLocations),
-          isActive: resp.isActive
-        };
-      });
-      this.activeJobPosts = jobPostList.filter(f=>f.isActive);
-      this.closedJobPosts = jobPostList.filter(f=>!f.isActive);
-    });
-
+    this.store.pipe(select(selectCurrentCompany), take(1), switchMap((companyData: ICompany | null) => {
+      return forkJoin({
+        jobPosts: this.jobPostService.getJobPostByCompanyId(companyData?.companyID ?? 0),
+        masterData: this.store.pipe(select(selectMasterData), take(1))
+      }).pipe(map((response: { masterData: IMasterData; jobPosts: IJobPost[]; }) => {
+        const jobPostList = response.jobPosts?.map(resp => {
+          return {
+            jobPostID: resp.jobPostID,
+            title: resp.title,
+            jobTypeID: response.masterData.jobTypes.find(f => f.jobTypeID === resp.jobTypeID)?.jobTypeName ?? '',
+            jobPostSkills: resp.jobPostSkills ? this.getSkillString(resp.jobPostSkills) : '',
+            jobPostLocations: resp.jobPostLocations ? this.getCountryString(response.masterData, resp.jobPostLocations) : '',
+            isActive: resp.isActive
+          };
+        });
+        this.activeJobPosts = jobPostList.filter(f => f.isActive);
+        this.closedJobPosts = jobPostList.filter(f => !f.isActive);
+      }));
+    })).subscribe();
   }
 
   getCountryString(masterData: IMasterData, locations: IJobPostLocation[]): string {

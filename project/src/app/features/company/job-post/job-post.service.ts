@@ -20,8 +20,8 @@ export class JobPostService {
       jobTitle: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       jobType: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
 
-      compensation: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      interviewRound: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      compensation: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      interviewRound: new FormControl({ value: 1, disabled: false }, { nonNullable: true }),
       payScalePeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       joiningPeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
       jobDescription: new FormControl({ value: '', disabled: false }, { nonNullable: true }),

@@ -28,12 +28,12 @@
                                 [options]="masterData.jobTypes" placeholder="Select Job Type"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-numeric [label]="'Compensation'" [showIncrementButtons]="true"
-                                [control]="jobPostFormGroup.controls.compensation"></hb-numeric>
+                            <hb-numeric [label]="'Compensation (USD)'" [showIncrementButtons]="true" [minValue]="1"
+                                [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"></hb-numeric>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <hb-numeric [label]="'Interview Round'" [showIncrementButtons]="true"
-                                [control]="jobPostFormGroup.controls.interviewRound"></hb-numeric>
+                                [control]="jobPostFormGroup.controls.interviewRound" [minValue]="1"></hb-numeric>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <hb-dropdown [label]="'Pay Scale Period'" [required]="true"
@@ -99,8 +99,8 @@
                 <!-- Qualification====================================================================== -->
                 <div class="tile mt-3">
                     <div class="row">
-                        <div class="col-lg-6">
-                            <h5 class="primary-clr-text">Qualifications</h5>
+                        <div class="col-lg-6 d-flex">
+                            <h5 class="primary-clr-text">Qualifications</h5> <span class="block text-danger mx-1">*</span>
                         </div>
                         <div class="col-lg-6">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -128,7 +128,7 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-6 d-flex">
-                            <h5 class="primary-clr-text">Required Skills</h5>
+                            <h5 class="primary-clr-text">Required Skills</h5> <span class="block text-danger mx-1">*</span>
                             <small class="block text-danger mx-3"
                                 *ngIf="jobPostFormGroup.touched && !reqSkillSelectionList.length">This field cannot be
                                 empty</small>
@@ -204,9 +204,11 @@
                 <!--Job Benefits====================================================================== -->
                 <div class="tile mt-3">
                     <div class="row">
-                        <div class="col-lg-12">
+                        <div class="col-lg-4">
                             <label>Job Benefits<span class="mandatory">*</span></label>
-                            <hb-auto-complete [control]="jobPostFormGroup.controls.jobBenefits" [field]="'benefitName'" [options]="benefits"></hb-auto-complete>
+                            <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits"
+                                optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits">
+                            </hb-multi-select>
                         </div>
                     </div>
                 </div>

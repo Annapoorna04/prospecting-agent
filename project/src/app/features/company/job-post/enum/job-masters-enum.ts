@@ -8,17 +8,19 @@ export enum payScalePeriod {
 }
 
 export enum joiningPeriod {
-    Immediate = 0,
-    Fifteen_days = 1,
-    One_month = 2,
-    Two_month = 3
+    'Immediate' = 0,
+    '15 days' = 1,
+    '1 Month' = 2,
+    '2 Month' = 3,
+    '3 Month' = 4
 }
 
 export enum workPlace {
     Full_time = 0,
     Onsite = 1,
     Remote = 2,
-    Hybrid = 3
+    Hybrid = 3,
+    Others = 4
 }
 
 export enum skills {

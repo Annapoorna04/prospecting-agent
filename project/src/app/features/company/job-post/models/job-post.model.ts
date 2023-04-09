@@ -4,7 +4,7 @@ import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/ap
 export interface IJobPostFormGroup {
     jobTitle: FormControl<string>;
     jobType: FormControl<string>;
-    compensation: FormControl<number>;
+    compensation: FormControl<number | null>;
     interviewRound: FormControl<number>;
     payScalePeriod: FormControl<string>;
     joiningPeriod: FormControl<string>;
@@ -21,17 +21,17 @@ export interface IJobPostFormGroup {
 }
 
 export interface IJobPostLocationControls {
-    country: FormControl<number>;
-    state: FormControl<number>;
-    city: FormControl<number>;
+    country: FormControl<number | null>;
+    state: FormControl<number | null>;
+    city: FormControl<number | null>;
     countryOptions: ICountry[];
     stateOptions: IState[];
     cityOptions: ICity[];
 }
 
 export interface IJobPostQualificationControls {
-    qualification: FormControl<number>;
-    specialization: FormControl<number>;
+    qualification: FormControl<number | null>;
+    specialization: FormControl<number | null>;
     qualificationOptions: IQualification[];
     specializationOptions: ISpecialization[];
 }

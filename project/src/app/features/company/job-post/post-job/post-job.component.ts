@@ -5,12 +5,14 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { JobPostService } from '../job-post.service';
 import { ICompanyBenefit, IJobPost, IJobPostFormGroup, IJobPostLocationControls, IJobPostQualificationControls, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from '../models/job-post.model';
-import { take,switchMap, forkJoin } from 'rxjs';
+import { take, switchMap, forkJoin, map } from 'rxjs';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { joiningPeriod, payScalePeriod, skills, workPlace } from '../enum/job-masters-enum';
 import { MessageService } from 'primeng/api';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { Router } from '@angular/router';
+import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { ICompany } from 'src/app/core/interfaces/company';
 
 @Component({
   selector: 'hb-post-job',
@@ -32,7 +34,7 @@ export class PostJobComponent implements OnInit {
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
 
-    constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService,private router: Router) { }
+  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
 
   ngOnInit() {
     this.jobPostFormGroup = this.jobPostService.createJobPostFormGroup();
@@ -56,15 +58,18 @@ export class PostJobComponent implements OnInit {
   }
 
   bindMasterData(): void {
-    forkJoin({
-      masterData: this.store.pipe(select(selectMasterData), take(1)),
-      companyBenefits: this.jobPostService.getCompanyBenefits()
-    }).subscribe((response: { masterData: IMasterData; companyBenefits: ICompanyBenefit[]; }) => {
-      this.masterData = response.masterData;
-      this.benefits = response.companyBenefits.filter(f => f.companyID === 1); // Todo: Discussion needed to get proper companyID
-      this.addLocation();
-      this.addQualification();
-    });
+    this.store.pipe(select(selectCurrentCompany), take(1), switchMap((companyData: ICompany | null) => {
+      return forkJoin({
+        masterData: this.store.pipe(select(selectMasterData), take(1)),
+        companyBenefits: this.jobPostService.getCompanyBenefits()
+      }).pipe(map(response => {
+        this.masterData = response.masterData;
+        this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
+        this.addLocation();
+        this.addQualification();
+        this.jobPostFormGroup.controls.aboutCompany.setValue(companyData?.aboutCompany ?? '');
+      }));
+    })).subscribe();
 
     this.payScalePeriods = Object.values(payScalePeriod).filter(f => Number(f) || f === '0')
       .map((index: any) => {
@@ -100,28 +105,28 @@ export class PostJobComponent implements OnInit {
 
   addLocation(): void {
     const loc_ctl: IJobPostLocationControls = {
-      country: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      city: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      state: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      country: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       countryOptions: [...this.masterData.countries.filter(c => c.isActive)?.sort() ?? []],
       stateOptions: [],
       cityOptions: []
     }
-    loc_ctl.country.setValidators([Validators.requiredTrue]);
-    loc_ctl.city.setValidators([Validators.requiredTrue]);
-    loc_ctl.state.setValidators([Validators.requiredTrue]);
+    loc_ctl.country.setValidators([Validators.required]);
+    loc_ctl.city.setValidators([Validators.required]);
+    loc_ctl.state.setValidators([Validators.required]);
     this.locations.push(loc_ctl ?? null);
   }
 
   addQualification(): void {
     const quali_ctrl: IJobPostQualificationControls = {
-      qualification: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      specialization: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      qualification: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      specialization: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       qualificationOptions: this.masterData.qualifications,
       specializationOptions: []
     }
-    quali_ctrl.qualification.setValidators([Validators.requiredTrue]);
-    quali_ctrl.specialization.setValidators([Validators.requiredTrue]);
+    quali_ctrl.qualification.setValidators([Validators.required]);
+    quali_ctrl.specialization.setValidators([Validators.required]);
     this.qualifications.push(quali_ctrl);
   }
 
@@ -184,43 +189,31 @@ export class PostJobComponent implements OnInit {
     Object.keys(this.jobPostFormGroup.controls).forEach(key => {
       if (!dynamicControls.some(controlname => controlname === key)) {
         const value = this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].value;
-        const num_validators = [Validators.required, Validators.pattern("^[1-9]*$")];
+        const num_validators = [Validators.required];
         this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators(value === 0 ? num_validators : [Validators.required]);
       }
     });
   }
 
   isValidFormData(): boolean {
-    var isValid = false;
+    var isValid = true;
     this.jobPostFormGroup.markAllAsTouched();
+    this.locations.forEach(locationControl => {
+      locationControl.country.markAsTouched();
+      locationControl.state.markAsTouched();
+      locationControl.city.markAsTouched();
+    });
+
+    this.qualifications.forEach(qualificationControl => {
+      qualificationControl.qualification.markAsTouched();
+      qualificationControl.specialization.markAsTouched();
+    });
 
     if (!this.jobPostFormGroup.valid) return false;
 
     if (!this.reqSkillSelectionList.length || !this.desSkillSelectionList.length) {
       return false;
     }
-
-    this.locations.forEach(locationControl => {
-      locationControl.country.markAsTouched();
-      locationControl.state.markAsTouched();
-      locationControl.city.markAsTouched();
-      if (locationControl.country.value > 0 && locationControl.state.value > 0 && locationControl.city.value > 0) {
-        isValid = true;
-      } else {
-        isValid = false;
-      }
-    });
-    if (!isValid) return isValid;
-
-    this.qualifications.forEach(qualificationControl => {
-      qualificationControl.qualification.markAsTouched();
-      qualificationControl.specialization.markAsTouched();
-      if (qualificationControl.qualification.value > 0 && qualificationControl.specialization.value > 0) {
-        isValid = true;
-      } else {
-        isValid = false
-      }
-    });
 
     return isValid;
   }

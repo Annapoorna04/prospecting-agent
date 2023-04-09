@@ -14,6 +14,7 @@ export class NumericComponent {
   @Input() showIncrementButtons = true;
   @Input() minValue = 0;
   @Input() maxValue = 1000000;
+  @Input() allowDecimals = false;
   @Output() onInput = new EventEmitter<number>();
   
   constructor() { }
