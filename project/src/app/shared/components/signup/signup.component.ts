@@ -10,9 +10,10 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { selectCountries } from 'src/app/core/store/master-data/master-data.selectors';
 import { isFreeEmailDomain } from 'src/data/free-email-domains.constants';
 import { environment } from 'src/environments/environment';
-import { MessageConstants, pageTypeConstants } from '../../constants/shared.constants';
+import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
 import { ISignUpFormGroup } from '../../models/signup-model';
+import { CandidateService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
 import { UserService } from '../../services/user.service';
 
@@ -36,9 +37,14 @@ export class SignupComponent implements OnInit, OnDestroy {
 
   signupForm!: FormGroup<ISignUpFormGroup>; 
 
+  ciID = null;
+  iid = null;
+  cid = null;
+
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
+    private candidateService: CandidateService,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private commonService: CommonService) { }
@@ -56,13 +62,56 @@ export class SignupComponent implements OnInit, OnDestroy {
     this.pageType = this.route.snapshot.params['type'];
     const userType = this.userService.getUserType(this.pageType ?? '');
     this.signupForm.controls.userType.setValue(userType);
-    if (this.pageType === pageTypeConstants.company) {
-      this.signupForm.controls.companyName.setValidators(Validators.required);
+
+    switch( this.pageType ) {
+      case pageTypeConstants.company:
+        this.signupForm.controls.companyName.setValidators(Validators.required);
+        break;
+      case pageTypeConstants.candidate:
+        this.ciID = this.route.snapshot.queryParams['ciID'];
+        this.iid = this.route.snapshot.queryParams['iid'];
+        this.cid = this.route.snapshot.queryParams['cid'];
+        this.signupForm.patchValue({
+          email: this.route.snapshot.queryParams['email'],
+          firstName: this.route.snapshot.queryParams['firstName'],
+          lastName: this.route.snapshot.queryParams['lastName'],
+          userType: this.route.snapshot.queryParams['userType']
+        });
+        break;
     }
   }
 
   signUp(): void {
     console.log('Signup', this.signupForm.value);
+
+    if ( this.pageType === pageTypeConstants.candidate ) {
+      const candidate = {
+        email: this.signupForm.get('email')?.value,
+        password: this.signupForm.get('password')?.value,
+        firstName: this.signupForm.get('firstName')?.value,
+        lastName: this.signupForm.get('lastName')?.value,
+        userType: userRoleConstants.candidate,
+        countryID: this.signupForm.get('countryID')?.value,
+        ciID: this.ciID,
+        iid: this.iid,
+        cid: this.cid
+      };
+
+      console.log('Candidate Form', candidate);
+
+      this.candidateService.registerThroughInvite(candidate).subscribe(response => {
+        console.log('Candidate Register Response', response);
+        if ( response.status === MessageConstants.success ) {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Candidate Registration',
+            detail: response?.message,
+            life: 3000
+          });
+          this.router.navigate(['login', 'candidate']);
+        }
+      });
+    }
     
     if (this.signupForm.valid) {
       this.userService.signUp(this.signupForm).subscribe({

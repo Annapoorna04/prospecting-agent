@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
+import { invitationStatus } from '../../constants/shared.constants';
 import { CommonService } from '../../services/common.service';
 
 @Component({
@@ -12,23 +13,31 @@ export class InvitationVerificationComponent {
   images = {
     pending: `${environment.imageSrc}/pending.png`,
   }
-  ciID = null;
-  iid = null;
-  cid = null;
 
   constructor(private route: ActivatedRoute, private commonService: CommonService, private router: Router) {}
 
   ngOnInit() {
-    this.ciID = this.route.snapshot.queryParams['ciid'];
-    this.iid = this.route.snapshot.queryParams['iid'];
-    this.cid = this.route.snapshot.queryParams['cid'];
-    console.log('Route:', this.route);
-    console.log(`ciid: ${this.ciID}, iiid: ${this.iid}, cid: ${this.cid}`);
-    this.commonService.validateInvitation({ciID: Number(this.ciID), iid: Number(this.iid), cid: Number(this.cid)}).subscribe(response => {
-      console.log('Validate Invitation Response:', response.invitation.status);
-      if ( response.invitation.status === 'Expired' ) this.router.navigate(['expired'], { queryParams: {ciID: this.ciID, iid: this.iid, cid: this.cid} });
+    this.commonService.validateInvitation({
+      ciID: Number(this.route.snapshot.queryParams['ciid']),
+      iid: Number(this.route.snapshot.queryParams['iid']),
+      cid: Number(this.route.snapshot.queryParams['cid'])
+    }).subscribe(response => {
+      console.log('Validate Invitation Response:', response.invitation);
+      if ( response.invitation.status === invitationStatus.expired ) this.router.navigate(['expired'], { queryParams: {
+        ciID: this.route.snapshot.queryParams['ciid'],
+        iid: this.route.snapshot.queryParams['iid'],
+        cid: this.route.snapshot.queryParams['cid']
+      } });
 
-      if ( response.invitation.status === 'Consumed' ) this.router.navigate(['verified']);
+      if ( response.invitation.status === invitationStatus.consumed ) this.router.navigate(['signup', 'candidate'], { queryParams: {
+        ciID: this.route.snapshot.queryParams['ciid'],
+        iid: this.route.snapshot.queryParams['iid'],
+        cid: this.route.snapshot.queryParams['cid'],
+        email: response.invitation.email,
+        firstName: response.invitation.firstName,
+        lastName: response.invitation.lastName,
+        userType: response.invitation.userType
+      } });
     })
   }
 }

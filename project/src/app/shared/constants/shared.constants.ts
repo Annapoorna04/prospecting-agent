@@ -28,6 +28,11 @@ export const pageTypeConstants = {
     admin: 'admin'
 }
 
+export const invitationStatus = {
+    expired: 'Expired',
+    consumed: 'Consumed'
+}
+
 export const roles = {
     company: ['SUPER_ADMIN', 'COMPANY_ADMIN', 'COMPANY_USER'],
     candidate: ['SUPER_ADMIN', 'CANDIDATE'],
