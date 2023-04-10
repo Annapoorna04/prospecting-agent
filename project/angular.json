@@ -135,7 +135,8 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "web.config"
             ],
             "styles": [
               "@angular/material/prebuilt-themes/indigo-pink.css",
