@@ -163,19 +163,19 @@ export class UserService {
   }
 
   storeCompanyProfile(company: ICompanyLoginResponse): void {
-    const mobileIsdCode = company.users.mobile?.toString().split('-')?.[0];
-    const mobileNumber = company.users.mobile?.toString().split('-')?.[1];
+    const mobileIsdCode = company.users?.mobile?.toString().split('-')?.[0];
+    const mobileNumber = company.users?.mobile?.toString().split('-')?.[1];
 
-    const phoneIsdCode = company.users.phone?.toString().split('-')?.[0];
-    const phoneNumber = company.users.phone?.toString()?.split('-')?.[1];
+    const phoneIsdCode = company.users?.phone?.toString().split('-')?.[0];
+    const phoneNumber = company.users?.phone?.toString()?.split('-')?.[1];
 
     const currentCompany: ICompany =
     {
       ...company.companyProfile,
       ...company.users,
-      industryRoleID: company.users.industryRoleID,
+      industryRoleID: company.users?.industryRoleID,
       locations: company.locations ?? [],
-      countryID: company.users.countryID,
+      countryID: company.users?.countryID,
       stateID: 0,
       cityID: 0,
       zipCode: '',
@@ -183,10 +183,10 @@ export class UserService {
       mobileNumber,
       phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
       phoneNumber,
-      createdBy: company.companyProfile.createdBy,
-      createdDate: company.companyProfile.createdDate,
-      modifiedBy: company.companyProfile.modifiedBy,
-      modifiedDate: company.companyProfile.modifiedDate
+      createdBy: company.companyProfile?.createdBy,
+      createdDate: company.companyProfile?.createdDate,
+      modifiedBy: company.companyProfile?.modifiedBy,
+      modifiedDate: company.companyProfile?.modifiedDate
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
