@@ -6,7 +6,7 @@ import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { IEditCompanyAdditionalDetailsFormGroup, IEditCompanyFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
@@ -45,6 +45,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     dummy: `${environment.imageSrc}/dummy-user.png`,
     nodata: `${environment.imageSrc}/nodata.png`
   };
+  showLocations = false;
+  locationFormGroup = new FormGroup({
+    countryID: new FormControl(0, [Validators.required]),
+    stateID: new FormControl(0, [Validators.required]),
+    cityID: new FormControl(0, [Validators.required]),
+    zipCode: new FormControl('', [Validators.required])
+  })
 
   constructor(
     private store: Store<IAppState>,
@@ -95,7 +102,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states ) this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+    if (this.states?.length ) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
   }
 
   setCities(stateId: number): void {
@@ -127,11 +134,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
-  onSave(modal: string): void {
+  onSave(modal?: string): void {
     const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations);
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = this.editCompanyProfileForm.controls.additionalDetails;
 
     const updatedUser: ICurrentUser = {
+      ...this.currentUser,
       companyID: this.currentCompany?.companyID ?? 0,
       email: addDetails.controls.email.value,
       firstName: addDetails.controls.firstName.value,
@@ -150,16 +158,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           });
 
 
-          // TODO - UPDATE THIS TO USE LATEST STATE STRUCTURE
           this.store.dispatch(setCurrentCompanyAction({
             company: {
+              ...this.currentCompany,
               ...updatedCompany.companyProfile,
               createdBy: this.currentUser?.email ?? '',
               modifiedBy: this.currentUser?.email ?? '',
               createdDate: this.currentCompany?.createdDate ?? new Date(),
               modifiedDate: new Date(),
-              locations: updatedCompany.locations,
-              userID: updatedCompany.UserID,
+              locations: response.locations,
+              userID: updatedCompany.userID,
               industryRoleID: 1
             }
           }));
@@ -179,14 +187,41 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.toggleBasicDetailsModal();
     } else if (this.activeTab === 2) {
       this.toggleAccountDetailsModal();
-    } 
+    } else if (this.activeTab === 1) {
+      this.addlocationmodal();
+    }
   }
 
+  addlocationmodal() {
+    this.showLocations = true;
+  }
+
+  closeModal() {
+    this.addLocation();
+    this.showLocations = false;
+  }
+
+  addLocation() {
+    this.locations = [...this.locations, this.locationFormGroup.getRawValue()];
+    this.onSave();
+
+    console.log(this.locations);
+    this.locationFormGroup.reset();
+  }  
+
   removeLocation(location: ILocation): void {
-    const index = this.locations.indexOf(location);
-    if (index > -1) {
-      this.locations.splice(index, 1);
+    let index = -1;
+    let loc = [...this.locations];
+    if (location.locationID){
+      index = this.locations.findIndex(l => l.locationID === location.locationID);
+    } else {
+      index = this.locations.findIndex(l => l.countryID === location.countryID && l.stateID === location.stateID && l.cityID === location.cityID);
     }
+    if (index > -1) {
+      loc.splice(index, 1);
+    }
+    this.locations = [...loc];
+    this.onSave();
   }
 
   handleFileUpload(event: any) {

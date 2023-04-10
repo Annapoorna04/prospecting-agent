@@ -87,7 +87,7 @@ export interface ICompanyProfile {
 }
 
 export interface ICompanyProfileCreateRequest {
-  UserID: number;
+  userID: number;
   companyProfile: ICompanyProfile;
   locations: ILocation[];
 }

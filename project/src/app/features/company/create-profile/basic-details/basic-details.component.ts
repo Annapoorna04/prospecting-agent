@@ -11,11 +11,11 @@ import { selectMasterData } from 'src/app/core/store/master-data/master-data.sel
 import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/master-data/master-data.state';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
-import { IcompanyBasicDetailsFormGroup, ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup } from '../../models/company.model';
+import { ICompanyProfileCreateRequest, ICompanyProfileFormGroup } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
 import { environment } from 'src/environments/environment';
 import { ILocation } from 'src/app/shared/models/shared.models';
-import { UserService } from 'src/app/shared/services/user.service';
+import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -28,7 +28,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   masterData: IMasterData | IMasterDataState | null = getDefaultMasterData();
   isEditMode = false;
   companyId?: number = 0;
-
   currentCompany: ICompany | null = getDefaultCompany();
   countryId: number = 0;
   states?: IState[] = [];
@@ -36,6 +35,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
   isAlive = true;
+  display: boolean = false;
+  benefitsmodal: boolean = false;
+  images = {
+    nodata: `${environment.imageSrc}/nodata.png`,
+  };
+
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
@@ -43,14 +48,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     cityID: new FormControl(0, [Validators.required]),
     zipCode: new FormControl('', [Validators.required])
   })
-
+ 
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
     private store: Store<IAppState>,
-    private userService: UserService,
     private router: Router) {
   }
-
 
   ngOnInit() {
     this.store.pipe(select(selectMasterData),
@@ -120,25 +123,18 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
-    const updatedCompany =  this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
+    const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
 
-    if (updatedCompany.companyProfile?.companyID === 0 ) {
+    if (updatedCompany.companyProfile?.companyID === 0) {
       this.companyService.createCompanyprofile(updatedCompany).subscribe({
         next: (response) => {
           if (response?.status === MessageConstants.success) {
             this.toastService.add({
               summary: 'Create Profile',
               severity: 'success',
-              detail: 'Profile - Details updated successfully..'
+              detail: 'Profile - Details added successfully..'
             });
-            // TODO: Implement in Update Profile
-            // this.store.dispatch(setCurrentCompanyAction({
-            //   company: {
-            //     ...updatedCompany,
-            //     mobileCode: addDetails.value.mobileISDCode ?? 1,
-            //     phoneCode: addDetails.value.phoneISDCode ?? 1
-            //   }
-            // }));
+            this.setCurrentCompany(updatedCompany);
             this.onStepSelection.emit(2);
             this.router.navigate(['company/dashboard']);
           }
@@ -153,37 +149,37 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               severity: 'success',
               detail: 'Profile - Details updated successfully..'
             });
-            // TODO: Implement in Update Profile
-            this.store.dispatch(setCurrentCompanyAction({
-              company: {
-                ...updatedCompany.companyProfile,
-                locations: updatedCompany.locations,
-                userID: updatedCompany.UserID,
-                industryRoleID: 0
-              }
-            }));
-            // this.onStepSelection.emit(2);
+            this.setCurrentCompany(updatedCompany);
+            this.onStepSelection.emit(2);
             this.router.navigate(['company/dashboard']);
           }
         }
       });
     }
-    
+
   }
- 
+
+  setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
+    this.store.pipe(select(selectCurrentCompany), take(1), map(cc => {
+      const currentCompany = cc;
+      this.store.dispatch(setCurrentCompanyAction({
+        company: {
+          ...currentCompany,
+          ...updatedCompany.companyProfile,
+          locations: updatedCompany.locations,
+          userID: updatedCompany.userID,
+          industryRoleID: 1
+        }
+      }));
+    }));
+
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
-  display: boolean = false;
-  benefitsmodal:boolean=false;
-  addbenefitsmodal() {
-    this.benefitsmodal = true;
-  }
   addlocationmodal() {
     this.display = true;
-  }
-  images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
   }
 
   uploadLogoFile(event: any) {
@@ -206,22 +202,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationFormGroup.reset();
   }
 
-  getCountryName(countryID: number | null): string {
-    return this.masterData?.countries?.find(c => c.countryID === countryID)?.countryName ?? '';
-  }
-
-  getStateName(stateID: number | null): string {
-    return this.masterData?.states?.find(s => s.stateID === stateID)?.stateName ?? '';
-  }
-
-  getCityName(cityID: number | null): string {
-    return this.masterData?.cities?.find(c => c.cityID === cityID)?.cityName ?? '';
-  }
-
   removeLocation(location: ILocation): void {
     const index = this.locations.indexOf(location);
     if (index > -1) {
       this.locations.splice(index, 1);
     }
+  }
+
+  addbenefitsmodal() {
+    this.benefitsmodal = true;
   }
 }

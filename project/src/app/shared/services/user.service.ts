@@ -194,13 +194,11 @@ export class UserService {
 
   storeCompanyUserProfile(company: ICompanyLoginResponse): void {
     const loggedInUser: ICurrentUser = {
-      firstName: company.users.firstName,
-      lastname: company.users.lastname,
+      ...company.users,
       email: company.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile?.companyID,
-      userID: company.users.userID
+      companyID: company.companyProfile?.companyID      
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

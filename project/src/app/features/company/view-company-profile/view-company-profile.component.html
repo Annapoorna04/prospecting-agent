@@ -42,7 +42,7 @@
                                             <li><i class="pi pi-user"></i>{{ currentUser?.firstName + ' ' + currentUser?.lastname }}
                                             </li>
                                             <li><i class="pi pi-envelope"></i>{{ currentUser?.email }}</li>
-                                            <li><i class="pi pi-map-marker"></i>{{ currentCompany?.countryID | idToNamePipe:'countryID'
+                                            <li><i class="pi pi-map-marker"></i>{{ currentUser?.countryID | idToNamePipe:'countryID'
                                                 | async }}</li>
                                             <li><i class="pi pi-link"></i>{{ currentCompany?.companyWebsiteUrl }}</li>
                                         </ul>
@@ -226,13 +226,14 @@
                                                     <ul *ngFor="let location of locations">
                                                         <li><i class="pi pi-map-marker"></i>
                                                            {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }} - {{location.zipCode}} 
-                                                           <span class="float-right" ><i class="pi pi-pencil me-3 primary-clr-text"></i><i class="pi pi-trash red" (click)="removeLocation(location)"></i></span>
+                                                           <span class="float-right">
+                                                            <i  class="pi pi-trash red" (click)="removeLocation(location)"></i></span>
                                                         </li>
                                                      </ul>
                                               </div>
                                             </div>
                                             <div class="col-lg-12 mt-3">
-                                                <button pButton type="submit" class="p-button-primary me-2"  label="Add More"></button>
+                                                <button pButton type="submit" class="p-button-primary me-2"  label="Add More" (click)="openModal()"></button>
                                              </div>
                                         </div>
                                         <div class="row">
@@ -659,7 +660,51 @@
         </form>
 
         <!-- Edit Location Modal -->
+<!-- add location modal--------------------------------------- -->
+<p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true" [style]="{width: '60vw'}">
+    <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
+       <div class="row">
+          <div class="col-lg-3 col-md-6">
+             <label>Country<span class="mandatory">*</span></label>
+             <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
+                [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
+                [showClear]="false" (onChange)="setStates($event.value)">
+             </hb-dropdown>
+          </div>
+          <div class="col-lg-3 col-md-6">
+             <label>State<span class="mandatory">*</span></label>
+             <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
+                [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                (onChange)="setCities($event.value)">
+             </hb-dropdown>
+          </div>
 
+          <div class="col-lg-3 col-md-6">
+             <label>City<span class="mandatory">*</span></label>
+             <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
+                [options]="cities ?? []" [showClear]="false" placeholder="select city">
+             </hb-dropdown>
+          </div>
+
+          <div class="col-lg-3 col-md-6">
+             <label>Zip/Postal Code<span class="mandatory">*</span></label>
+             <hb-textinput ngDefaultControl [required]="true" [control]="locationFormGroup.controls.zipCode"
+                requiredErrorMessage="Please enter Zip/Postal Code">
+                <ng-container errorMessages>
+                   <small class="block text-danger" *ngIf="locationFormGroup.get('zipcode')?.errors?.['required']">Please
+                      enter your Zip/Postal Code.
+                   </small>
+                </ng-container>
+             </hb-textinput>
+          </div>
+          <div class="col-lg-12 mb-2">
+             <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
+             <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
+             [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+          </div>
+    </div>
+ </form>
+</p-dialog>
         <hb-email-footer></hb-email-footer>
     </div>
 </div>

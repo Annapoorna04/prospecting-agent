@@ -155,7 +155,7 @@ export class CompanyService {
     const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
 
     return {
-      UserID: this.currentCompany?.userID ?? 0,
+      userID: this.currentCompany?.userID ?? 0,
       locations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,
@@ -186,7 +186,7 @@ export class CompanyService {
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
 
     return {
-      UserID: this.currentCompany?.userID ?? 0,
+      userID: this.currentCompany?.userID ?? 0,
       locations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,

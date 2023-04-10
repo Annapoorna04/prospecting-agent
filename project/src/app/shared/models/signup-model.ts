@@ -60,7 +60,6 @@ export interface ICompanyProfile {
     isDeleted: boolean;
     modifiedBy: string;
     modifiedDate: Date;
-    roleID: number;
     themeColour: string;
     vat: string;
     aboutCompany: string;
@@ -76,12 +75,13 @@ export interface ICompanyUser {
     isDeleted: boolean;
     isVerified: boolean;
     lastname: string;
-    mobile: number;
+    mobile: string;
     modifiedBy: string;
     modifiedDate: Date;
     phone: string;
     userID: number;
     industryRoleID: number;
+    identityUserID: string;
 }
 export interface ICompanyLoginResponse {
     companyProfile: ICompanyProfile,
@@ -92,54 +92,5 @@ export interface ICompanyLoginResponse {
     success: boolean;
     token: string;
     userType: string[];
-    users: ICompanyUser;
-    
-}
-
-export const testLoginResponse: ICompanyLoginResponse = {
-    companyProfile: {
-        companyAddress: '',
-        companyID: 0,
-        companyLogo: '',
-        companyName: '',
-        companyRevenueID: 0,
-        companySizeID: 0,
-        companyWebsiteUrl: '',
-        createdBy: '',
-        createdDate: new Date(),
-        departmentID: 0,
-        industryID: 0,
-        isActive: true,
-        isDeleted: false,
-        modifiedBy: '',
-        modifiedDate: new Date(),
-        roleID: 0,
-        themeColour: '',
-        vat: '',
-        aboutCompany: ''        
-    },
-    email: "balajiv@scadea.com",
-    expiration: new Date(),
-    locations: [],
-    message: '',
-    success: true,
-    token: '',
-    userType: [],
-    users: {
-        countryID: 101,
-        createdBy: "balajiv@scadea.com",
-        createdDate: new Date(),
-        email: 'balajiv@scadea.com',
-        firstName: 'Balaji',
-        isActive: true,
-        isDeleted: false,
-        isVerified: false,
-        lastname: 'V',
-        mobile: 0,
-        modifiedBy: '',
-        modifiedDate: new Date(),
-        phone: 'NA',
-        userID: 9,
-        industryRoleID: 2
-    }
+    users: ICompanyUser;    
 }
