@@ -1,11 +1,14 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 import { ICompany } from 'src/app/core/interfaces/company';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { selectLoggedInUser, selectLoggedInUserEmail } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
-import { roles, userRoles } from 'src/app/shared/constants/shared.constants';
+import { roles, userRoleConstants, userRoles } from 'src/app/shared/constants/shared.constants';
 import { ICountry } from 'src/app/shared/models/master-data.model';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
@@ -19,8 +22,11 @@ export class CompanyUsersComponent {
 
   constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>,) { }
 
+  currentUser!: ICurrentUser | null;
   approvedUsers: ICompanyUser[] = [];
   pendingUsers: ICompanyUser[] = [];
+  pendingUsersCount: number = 0;
+  pendingUsersCountDisplay: string = '0';
   approvedgridActions: any[] = [];
   pendinggridActions: any[] = [];
   companyRoles = roles.company.filter(d => d !== 'SUPER_ADMIN');
@@ -37,16 +43,22 @@ export class CompanyUsersComponent {
   editUserForm!: FormGroup<IEditCompanyUserFormGroup>;
   isdCodes?: ICountry[] = [];
   userRoles = userRoles;
+  userTypes = [
+    { userType: userRoleConstants.companyAdmin, role: 'Admin' },
+    { userType: userRoleConstants.companyUser, role: 'User' }
+  ];
 
   deleteUserModal: boolean = false;
 
   ngOnInit() {
+    this.store.select(selectLoggedInUser).subscribe(user => {
+      this.currentUser = user;
+    });
     this.gridColumns = [
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'FName', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'LName', field: 'lastName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Mob No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Access level', field: 'accesslevel', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return { name: d, value: d } }) } },
+      { title: 'Name', field: 'fullName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Mobile', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Access level', field: 'roleName', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: this.companyRoles.map(d => { return { name: d, value: d } }) } },
       { title: 'Active', field: 'isActive', sortable: true, filter: { type: 'dropdown', display: null, matchMode: 'equals', data: [{ name: 'Active', value: 1 }, { name: 'Pending', value: 0 }] } },
     ];
 
@@ -82,12 +94,20 @@ export class CompanyUsersComponent {
         console.log('Company Users Response:', response);
         this.approvedUsers = response.filter(d => d.isApproved);
         this.pendingUsers = response.filter(d => !d.isApproved);
+        console.log('Pending Users List:', this.pendingUsers.length);
+        this.updatePendingUsersCount();
       });
     }
   }
 
+  updatePendingUsersCount() {
+    this.pendingUsersCount = this.pendingUsers.length;
+    this.pendingUsersCountDisplay = String(this.pendingUsersCount);
+  }
+
   handleActionEvents(event: any) {
     console.log('Action Event from grid:', event);
+    console.log('Current User:', this.currentUser);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
@@ -104,11 +124,14 @@ export class CompanyUsersComponent {
         roleName: event.data.roleName ?? '',
         isActive: event.data.isActive ?? false
       });
+      this.editUserForm.get('email')?.disable();
     }
 
     if (event.action === 'DELETE') {
-      this.editUser = event.data;
-      this.deleteUserModal = true;
+      if ( this.currentUser?.email !== event.data.email ) {
+        this.editUser = event.data;
+        this.deleteUserModal = true;
+      }
     }
   }
 

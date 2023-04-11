@@ -105,6 +105,7 @@ export interface ICompanyUser {
   isActive: boolean;
   isApproved: boolean;
   access?: Array<string>;
+  fullName?: string;
 }
 
 export interface IEditCompanyUserFormGroup {

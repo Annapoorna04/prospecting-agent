@@ -95,4 +95,11 @@
             </tr>
         </ng-template>
     </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="headerColumns.length">
+            <div class="grid-no-data text-center">{{ noRecordsMessage }}</div>
+          </td>
+        </tr>
+      </ng-template>
 </p-table>

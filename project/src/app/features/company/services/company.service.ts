@@ -254,7 +254,12 @@ export class CompanyService {
 
   getCompanyUsers(companyId: number | undefined): Observable<ICompanyUser[]> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
-    return this.http.get<ICompanyUser[]>(url);
+    return this.http.get<ICompanyUser[]>(url).pipe(
+      map(data => {
+        data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
+        return data;
+      })
+    );
   }
 
   getCandidates(): Observable<any> {
