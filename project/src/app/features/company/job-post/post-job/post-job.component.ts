@@ -7,7 +7,6 @@ import { JobPostService } from '../job-post.service';
 import { ICompanyBenefit, IJobPost, IJobPostFormGroup, IJobPostLocationControls, IJobPostQualificationControls, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from '../models/job-post.model';
 import { take, switchMap, forkJoin, map } from 'rxjs';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
-import { joiningPeriod, payScalePeriod, skills, workPlace } from '../enum/job-masters-enum';
 import { MessageService } from 'primeng/api';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { Router } from '@angular/router';
@@ -71,36 +70,10 @@ export class PostJobComponent implements OnInit {
       }));
     })).subscribe();
 
-    this.payScalePeriods = Object.values(payScalePeriod).filter(f => Number(f) || f === '0')
-      .map((index: any) => {
-        return {
-          payscaleType: payScalePeriod[index],
-          payscaleCode: index
-        } as IPayscalePeriod;
-      });
-    this.joiningPeriods = Object.values(joiningPeriod).filter(f => Number(f) || f === '0')
-      .map((index: any) => {
-        return {
-          joiningType: joiningPeriod[index],
-          joiningCode: index
-        } as IJoiningPeriod;
-      });
-
-    this.workPlaceTypes = Object.values(workPlace).filter(f => Number(f) || f === '0')
-      .map((index: any) => {
-        return {
-          workplaceType: workPlace[index],
-          workplaceCode: index
-        } as IWorkplace;
-      });
-
-    this.skillOptions = Object.keys(skills).filter(f => Number(f) || f === '0')
-      .map((index: any) => {
-        return {
-          skillName: skills[index],
-          skillID: index
-        } as ISkill
-      });
+    this.payScalePeriods = this.jobPostService.getPayScalePeriodMasterData();
+    this.joiningPeriods = this.jobPostService.getJoiningPeriodMasterData();
+    this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
+    this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
   }
 
   addLocation(): void {

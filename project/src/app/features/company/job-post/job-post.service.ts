@@ -6,7 +6,8 @@ import { filter, take, Observable, map } from 'rxjs';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { environment } from 'src/environments/environment';
-import { ICompanyBenefit, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls, IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, ISkill } from './models/job-post.model';
+import { joiningPeriod, payScalePeriod, skills, workPlace } from './enum/job-masters-enum';
+import { ICompanyBenefit, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls, IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from './models/job-post.model';
 
 @Injectable({
   providedIn: 'root'
@@ -72,9 +73,9 @@ export class JobPostService {
           }
         });
 
-        const jobPostBenefits: IJobPostBenefit[] = formGroup.controls.jobBenefits.value?.map(benefit => {
+        const jobPostBenefits: IJobPostBenefit[] = formGroup.controls.jobBenefits.value?.map(benefitID => {
           return {
-            companyBenefitID: benefit.benefitID,
+            companyBenefitID: Number(benefitID),
             createdBy,
             createdDate,
             isActive,
@@ -93,7 +94,7 @@ export class JobPostService {
             stateID: l.state.value,
             cityID: l.city.value
           } as IJobPostLocation;
-        }); 
+        });
 
         const jobPostQualifications: IJobPostQualification[] = qualifications.map(q => {
           return {
@@ -146,6 +147,46 @@ export class JobPostService {
     )
   }
 
+  getPayScalePeriodMasterData(): IPayscalePeriod[] {
+    return Object.values(payScalePeriod).filter(f => Number(f) || f === '0')
+      .map((index: any) => {
+        return {
+          payscaleType: payScalePeriod[index],
+          payscaleCode: index
+        } as IPayscalePeriod;
+      });
+  }
+
+  getJoiningPeriodMasterData(): IJoiningPeriod[] {
+    return Object.values(joiningPeriod).filter(f => Number(f) || f === '0')
+      .map((index: any) => {
+        return {
+          joiningType: joiningPeriod[index],
+          joiningCode: index
+        } as IJoiningPeriod;
+      });
+  }
+
+  getWorkPlaceMasterData(): IWorkplace[] {
+    return Object.values(workPlace).filter(f => Number(f) || f === '0')
+      .map((index: any) => {
+        return {
+          workplaceType: workPlace[index],
+          workplaceCode: index
+        } as IWorkplace;
+      });
+  }
+
+  getSkillOptionsMasterData(): ISkill[] {
+    return Object.keys(skills).filter(f => Number(f) || f === '0')
+      .map((index: any) => {
+        return {
+          skillName: skills[index],
+          skillID: index
+        } as ISkill
+      });
+  }
+
   createJobPost(requestPayload: IJobPost) {
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
     return this.http.post<any>(url, requestPayload);
@@ -154,6 +195,11 @@ export class JobPostService {
   getJobPostByCompanyId(companyId: number): Observable<IJobPost[]> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbycompanyid`;
     return this.http.get<IJobPost[]>(url, { params: { companyId } });
+  }
+
+  getJobPostByJobPostId(jobPostID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
+    return this.http.get<IJobPost>(url, { params: { jobPostID } });
   }
 
   getCompanyBenefits(): Observable<ICompanyBenefit[]> {

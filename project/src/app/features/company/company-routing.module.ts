@@ -37,7 +37,7 @@ const routes: Routes = [
   { path: 'payments/invoice', component: InvoiceComponent},
   { path: 'invite-colleagues', component: InviteColleaguesComponent},
   { path: 'jobs', component: JobPostComponent},
-  { path: 'jobs/view-jobs', component: ViewJobsComponent},
+  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
   { path: 'jobs/post-job', component: PostJobComponent},
 ];
 

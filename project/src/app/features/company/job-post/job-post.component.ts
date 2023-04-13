@@ -9,6 +9,8 @@ import { IJobPost, IJobPostLocation, IJobPostSkill, ISkill } from './models/job-
 import { skills } from './enum/job-masters-enum';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompany } from 'src/app/core/interfaces/company';
+import { Router } from '@angular/router';
+
 @Component({
   selector: 'hb-job-post',
   templateUrl: './job-post.component.html',
@@ -16,7 +18,7 @@ import { ICompany } from 'src/app/core/interfaces/company';
 })
 export class JobPostComponent {
 
-  constructor(private jobPostService: JobPostService, private store: Store<IAppState>) { }
+  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private router: Router) { }
 
   items: any = [];
   gridColumns: any = [];
@@ -96,6 +98,8 @@ export class JobPostComponent {
     console.log('Action Event from grid:', event);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
+    } else if (event.action.toLowerCase() === 'view') {
+      this.router.navigate(['company', 'jobs', 'view-jobs', event.data.jobPostID]);
     }
   }
 
