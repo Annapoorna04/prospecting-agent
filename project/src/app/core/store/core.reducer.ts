@@ -63,7 +63,8 @@ export const coreReducer = createReducer(
             currentCompany: null,
             associatedCompanies: [],
             allCompanies: []
-        }
+        },
+        masterData: null
     })),
     on(loadCountriesAction, (state, props) => ({
         ...state,
