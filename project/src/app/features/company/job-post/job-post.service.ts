@@ -41,7 +41,7 @@ export class JobPostService {
     });
   }
 
-  createJobPostPayload(formGroup: FormGroup<IJobPostFormGroup>, locations: IJobPostLocationControls[], qualifications: IJobPostQualificationControls[], reqSkillSelectionList: ISkill[], desSkillSelectionList: ISkill[]): Observable<IJobPost> {
+  createJobPostPayload(formGroup: FormGroup<IJobPostFormGroup>, locations: IJobPostLocationControls[], qualifications: IJobPostQualificationControls[], reqSkillSelectionList: ISkill[], desSkillSelectionList: ISkill[], industryID: number | undefined): Observable<IJobPost> {
 
     return this.store.pipe(
       select(selectLoggedInUser),
@@ -119,7 +119,7 @@ export class JobPostService {
           createdBy,
           createdDate,
           description: formGroup.controls.jobDescription.value,
-          industryID: 0,
+          industryID: industryID ?? 0,
           isActive,
           isDeleted,
           jobPostBenefits,

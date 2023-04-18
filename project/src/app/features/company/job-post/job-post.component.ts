@@ -54,7 +54,7 @@ export class JobPostComponent {
           return {
             jobPostID: resp.jobPostID,
             title: resp.title,
-            jobTypeID: response.masterData.jobTypes.find(f => f.jobTypeID === resp.jobTypeID)?.jobTypeName ?? '',
+            jobTypeID: response.masterData.jobTypes ? response.masterData.jobTypes.find(f => f.jobTypeID === resp.jobTypeID)?.jobTypeName : '',
             jobPostSkills: resp.jobPostSkills ? this.getSkillString(resp.jobPostSkills) : '',
             jobPostLocations: resp.jobPostLocations ? this.getCountryString(response.masterData, resp.jobPostLocations) : '',
             isActive: resp.isActive

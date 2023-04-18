@@ -32,6 +32,7 @@ export class PostJobComponent implements OnInit {
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
+  industryID: number | undefined = 0;
 
   constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
 
@@ -62,6 +63,7 @@ export class PostJobComponent implements OnInit {
         masterData: this.store.pipe(select(selectMasterData), take(1)),
         companyBenefits: this.jobPostService.getCompanyBenefits()
       }).pipe(map(response => {
+        this.industryID = companyData?.industryID;
         this.masterData = response.masterData;
         this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
         this.addLocation();
@@ -193,7 +195,7 @@ export class PostJobComponent implements OnInit {
 
   save(): void {
     if (this.isValidFormData()) {
-      this.jobPostService.createJobPostPayload(this.jobPostFormGroup, this.locations, this.qualifications, this.reqSkillSelectionList, this.desSkillSelectionList)
+      this.jobPostService.createJobPostPayload(this.jobPostFormGroup, this.locations, this.qualifications, this.reqSkillSelectionList, this.desSkillSelectionList, this.industryID)
         .pipe(switchMap((payload: IJobPost) => {
           return this.jobPostService.createJobPost(payload);
         }

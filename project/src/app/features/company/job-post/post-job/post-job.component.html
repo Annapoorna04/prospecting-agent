@@ -4,7 +4,7 @@
     <!-- END OF SIDE BAR SECTION -->
 
     <!-- PAGE CONTENT SECTION -->
-    <form [formGroup]="jobPostFormGroup">
+    <form [formGroup]="jobPostFormGroup" *ngIf="jobPostFormGroup">
         <div class="page-content color-bg">
             <hb-header-navbar></hb-header-navbar>
             <!-- END OF DASHBOARD HEADER -->
