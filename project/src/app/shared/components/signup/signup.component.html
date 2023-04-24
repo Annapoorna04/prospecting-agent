@@ -126,14 +126,16 @@
   </div>
   <div class="row">
     <div class="col-md-12 mb-3">
-      <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
-        (onExpire)="captchaChecked = false"></p-captcha>
+      <!-- <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
+        (onExpire)="captchaChecked = false"></p-captcha> -->
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
+      <!-- <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
+        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button> -->
       <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
-        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button>
+        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"></button>
     </div>
   </div>
 </form>

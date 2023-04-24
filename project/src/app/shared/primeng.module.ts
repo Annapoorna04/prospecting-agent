@@ -7,7 +7,7 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
-import { CaptchaModule } from 'primeng/captcha';
+// import { CaptchaModule } from 'primeng/captcha';
 import { CarouselModule } from 'primeng/carousel';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -40,7 +40,7 @@ import { FileUploadModule } from 'primeng/fileupload';
     ToastModule,
     CheckboxModule,
     TabViewModule,
-    CaptchaModule,
+    // CaptchaModule,
     CarouselModule,
     DropdownModule,
     InputNumberModule,
@@ -70,7 +70,7 @@ import { FileUploadModule } from 'primeng/fileupload';
     ToastModule,
     CheckboxModule,
     TabViewModule,
-    CaptchaModule,
+    // CaptchaModule,
     CarouselModule,
     DropdownModule,
     InputNumberModule,
