@@ -128,7 +128,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (updatedCompany.companyProfile?.companyID === 0) {
       this.companyService.createCompanyprofile(updatedCompany).subscribe({
         next: (response) => {
-          if (response?.status === MessageConstants.success) {
+          if (response?.companyProfile) {
             this.toastService.add({
               summary: 'Create Profile',
               severity: 'success',

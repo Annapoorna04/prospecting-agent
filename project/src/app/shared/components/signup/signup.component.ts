@@ -34,6 +34,7 @@ export class SignupComponent implements OnInit, OnDestroy {
   pageTypes = pageTypeConstants;
   isAlive = true;
   invalidEmailError = false;
+  signupType: string | null = null;
 
   signupForm!: FormGroup<ISignUpFormGroup>; 
 
@@ -68,79 +69,85 @@ export class SignupComponent implements OnInit, OnDestroy {
         this.signupForm.controls.companyName.setValidators(Validators.required);
         break;
       case pageTypeConstants.candidate:
-        this.ciID = this.route.snapshot.queryParams['ciID'];
-        this.iid = this.route.snapshot.queryParams['iid'];
-        this.cid = this.route.snapshot.queryParams['cid'];
-        this.signupForm.patchValue({
-          email: this.route.snapshot.queryParams['email'],
-          firstName: this.route.snapshot.queryParams['firstName'],
-          lastName: this.route.snapshot.queryParams['lastName'],
-          userType: this.route.snapshot.queryParams['userType']
-        });
+        this.ciID = this.route.snapshot.queryParams['ciID'] ?? null;
+        this.iid = this.route.snapshot.queryParams['iid'] ?? null;
+        this.cid = this.route.snapshot.queryParams['cid'] ?? null;
+        if ( this.ciID && this.iid && this.cid ) {
+          this.signupType = 'SIGNUP_THROUGH_INVITE';
+          this.signupForm.patchValue({
+            email: this.route.snapshot.queryParams['email'],
+            firstName: this.route.snapshot.queryParams['firstName'],
+            lastName: this.route.snapshot.queryParams['lastName'],
+            userType: this.route.snapshot.queryParams['userType']
+          });
+        }
         break;
     }
   }
 
   signUp(): void {
     console.log('Signup', this.signupForm.value);
-
-    if ( this.pageType === pageTypeConstants.candidate ) {
-      const candidate = {
-        email: this.signupForm.get('email')?.value,
-        password: this.signupForm.get('password')?.value,
-        firstName: this.signupForm.get('firstName')?.value,
-        lastName: this.signupForm.get('lastName')?.value,
-        userType: userRoleConstants.candidate,
-        countryID: this.signupForm.get('countryID')?.value,
-        ciID: this.ciID,
-        iid: this.iid,
-        cid: this.cid
-      };
-
-      console.log('Candidate Form', candidate);
-
-      this.candidateService.registerThroughInvite(candidate).subscribe(response => {
-        console.log('Candidate Register Response', response);
-        if ( response.status === MessageConstants.success ) {
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Candidate Registration',
-            detail: response?.message,
-            life: 3000
-          });
-          this.router.navigate(['login', 'candidate']);
-        }
-      });
-    }
     
     if (this.signupForm.valid) {
-      this.userService.signUp(this.signupForm).subscribe({
-        next: (response) => {
-          if (response?.status === MessageConstants.success) {
-            this.toastService.add({
-              severity: 'success',
-              summary: 'User Registration',
-              detail: response?.message,
-              life: 3000
-            });
-            this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
-          } else {
+      if ( this.signupType === 'SIGNUP_THROUGH_INVITE' ) {
+        this.signupThroughInvite();
+      } else {
+        this.userService.signUp(this.signupForm).subscribe({
+          next: (response) => {
+            console.log('Sign Up Response:', response);
+            if (response?.statusCode === 200) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'User Registration',
+                detail: response?.message,
+                life: 3000
+              });
+              this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'User Registration Error',
+                detail: 'User Registration failed.'
+              });
+            }
+          },
+          error: (error) => {
             this.toastService.add({
               severity: 'error',
               summary: 'User Registration Error',
               detail: 'User Registration failed.'
             });
           }
-        },
-        error: (error) => {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'User Registration Error',
-            detail: 'User Registration failed.'
-          });
-        }
-      });
+        });
+      }
     }
+  }
+
+  signupThroughInvite() {
+    const candidate = {
+      email: this.signupForm.get('email')?.value,
+      password: this.signupForm.get('password')?.value,
+      firstName: this.signupForm.get('firstName')?.value,
+      lastName: this.signupForm.get('lastName')?.value,
+      userType: userRoleConstants.candidate,
+      countryID: this.signupForm.get('countryID')?.value,
+      ciID: this.ciID,
+      iid: this.iid,
+      cid: this.cid
+    };
+
+    this.candidateService.registerThroughInvite(candidate).subscribe(response => {
+      console.log('Candidate Register Response', response);
+      if ( response.statusCode === 200 ) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Candidate Registration',
+          detail: response?.message,
+          life: 3000
+        });
+        this.router.navigate(['login', 'candidate']);
+      }
+    });
   }
 
   togglePassword() {

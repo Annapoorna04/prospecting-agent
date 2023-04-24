@@ -67,7 +67,7 @@ export class ManageCandidatesComponent {
     };
     this.companyService.inviteCandidate(invitation).subscribe(response => {
       console.log('Invite Response:', response);
-      if ( response.status === 'Success' ) {
+      if ( response.statusCode === 200 ) {
         this.toggleInviteCandidateModal();
         this.inviteSuccessModal = true;
       }

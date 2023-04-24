@@ -45,14 +45,14 @@ export class LoginComponent {
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
           console.log(response);
-          if (response?.success) {
-            this.userService.saveToken(response?.token);
+          if (response?.success && response.statusCode === 200) {
+            this.userService.saveToken(response?.result?.token);
             this.userService.setLoginUser(email);
 
             if (this.pageType.toUpperCase().includes('COMPANY')) {
-              this.userService.storeCompanyProfile(response);
-              this.userService.storeCompanyUserProfile(response);
-              if (response.companyProfile?.companyID > 0) {
+              this.userService.storeCompanyProfile(response.result);
+              this.userService.storeCompanyUserProfile(response.result);
+              if (response.result.companyProfile?.companyID > 0) {
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
                 if (userType === userRoleConstants.companyAdmin)

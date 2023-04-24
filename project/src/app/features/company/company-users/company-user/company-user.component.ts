@@ -51,7 +51,7 @@ export class CompanyUserComponent implements OnInit {
 
     this.userService.signUp(this.addUserFormGroup).subscribe({
       next: (response) => {
-        if (response?.status === MessageConstants.success) {
+        if (response?.statusCode === 200) {
           this.toastService.add({
             severity: 'success',
             summary: 'User Registration',
