@@ -60,8 +60,8 @@ export class JobPostComponent {
             isActive: resp.isActive
           };
         });
-        this.activeJobPosts = jobPostList.filter(f => f.isActive);
-        this.closedJobPosts = jobPostList.filter(f => !f.isActive);
+        this.activeJobPosts = jobPostList.filter(f => f.isActive).sort((a,b)=> a.jobPostID > b.jobPostID ? 1 : -1);
+        this.closedJobPosts = jobPostList.filter(f => !f.isActive).sort((a,b)=> a.jobPostID > b.jobPostID ? 1 : -1);
       }));
     })).subscribe();
   }

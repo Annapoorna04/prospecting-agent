@@ -5,7 +5,7 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { JobPostService } from '../job-post.service';
 import { ICompanyBenefit, IJobPost, IJobPostFormGroup, IJobPostLocationControls, IJobPostQualificationControls, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from '../models/job-post.model';
-import { take, switchMap, forkJoin, map } from 'rxjs';
+import { take, switchMap, forkJoin, map, delay } from 'rxjs';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
@@ -159,10 +159,10 @@ export class PostJobComponent implements OnInit {
   }
 
   setValidators(): void {
-    const dynamicControls = ['requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience'];
+    const dynamicAndOptionalControls = ['requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience', 'jobBenefits'];
 
     Object.keys(this.jobPostFormGroup.controls).forEach(key => {
-      if (!dynamicControls.some(controlname => controlname === key)) {
+      if (!dynamicAndOptionalControls.some(controlname => controlname === key)) {
         const value = this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].value;
         const num_validators = [Validators.required];
         this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators(value === 0 ? num_validators : [Validators.required]);
@@ -198,16 +198,14 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.createJobPostPayload(this.jobPostFormGroup, this.locations, this.qualifications, this.reqSkillSelectionList, this.desSkillSelectionList, this.industryID)
         .pipe(switchMap((payload: IJobPost) => {
           return this.jobPostService.createJobPost(payload);
-        }
-        )).subscribe({
-          next: (response: { status: any; }) => {
-            if (response?.status === MessageConstants.success) {
+        }),
+          map(response => {
+            if (response.statusCode === 200) {
               this.toastService.add({
                 summary: 'Create JobPost',
                 severity: 'success',
                 detail: 'Jobpost created successfully..'
               });
-              this.router.navigate(['/company/jobs']);
             } else {
               this.toastService.add({
                 summary: 'Create JobPost',
@@ -215,6 +213,12 @@ export class PostJobComponent implements OnInit {
                 detail: 'Jobpost creation failed..'
               });
             }
+            return response.statusCode === 200;
+          }),
+          delay(3000)
+        ).subscribe({
+          next: (response: boolean) => {
+            if (response) this.router.navigate(['/company/jobs']);
           }
         });
     }
