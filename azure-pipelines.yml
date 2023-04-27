@@ -19,7 +19,7 @@ stages:
             inputs:
               versionSpec: '10.x'
           - script: npm install
-          - script: npm run build
+          - script: npm run build -- --dev
           - publish: dist
             artifact: dist
 
@@ -32,6 +32,6 @@ stages:
             inputs:
               versionSpec: '10.x'
           - script: npm install
-          - script: npm run build-qa
+          - script: npm run build-qa -- --qa
           - publish: dist
             artifact: dist
