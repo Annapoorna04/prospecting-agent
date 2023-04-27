@@ -10,7 +10,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 stages:
-  - stage: deploy_dev
+  - stage: build
     displayName: Deploy to DEV
     jobs:
       - job:
@@ -23,7 +23,7 @@ stages:
           - publish: dist
             artifact: dist
 
-  - stage: deploy_qa
+  - stage: build-qa
     displayName: Deploy to QA
     jobs:
       - job:
