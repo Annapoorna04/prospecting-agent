@@ -17,7 +17,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '15.x'
+              versionSpec: '10.x'
           - script: npm install
           - script: npm run build
           - publish: dist
@@ -30,7 +30,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '15.x'
+              versionSpec: '10.x'
           - script: npm install
           - script: npm run build-qa
           - publish: dist
