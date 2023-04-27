@@ -23,7 +23,7 @@ stages:
           - publish: dist
             artifact: dist
 
-  - stage: build-qa
+  - stage: build_qa
     displayName: Deploy to QA
     jobs:
       - job:
