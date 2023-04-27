@@ -4,34 +4,34 @@
 # https://aka.ms/yaml
 
 trigger:
-  - develop
+- develop
 
 pool:
   vmImage: 'ubuntu-latest'
 
 stages:
   - stage: build
+    displayName: Deploy to DEV
     jobs:
       - job:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '10.x'
+              versionSpec: '18.x'
           - script: npm install
-          - script: npm run build -- --prod
+          - script: npm run build
           - publish: dist
             artifact: dist
 
-  - stage: deploy_dev
-    displayName: Deploy to development
+  - stage: build_qa
+    displayName: Deploy to QA
     jobs:
       - job:
         steps:
-          - script: echo Hello, world!
-
-  - stage: deploy_prod
-    displayName: Deploy to production
-    jobs:
-      - job:
-        steps:
-          - script: echo Hello, world!
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '18.x'
+          - script: npm install
+          - script: npm run build-qa
+          - publish: dist
+            artifact: dist
