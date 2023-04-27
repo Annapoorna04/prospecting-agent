@@ -17,14 +17,14 @@ stages:
           - script: echo Hello, world!
 
   - stage: deploy_dev
-    displayName: Deploy to development
+    displayName: Deploy to DEV
     jobs:
       - job:
         steps:
           - script: echo Hello, world!
 
-  - stage: deploy_prod
-    displayName: Deploy to production
+  - stage: deploy_qa
+    displayName: Deploy to QA
     jobs:
       - job:
         steps:
