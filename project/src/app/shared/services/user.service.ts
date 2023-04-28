@@ -202,4 +202,14 @@ export class UserService {
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
+
+  storeCandidateUserProfile(candidate: any): void {
+    const loggedInUser: ICurrentUser = {
+      ...candidate.user,
+      userType: candidate?.userType?.[0],
+      roles: candidate?.roles,
+      companyID: null      
+    };
+    this.store.dispatch(setLoginUserAction(loggedInUser));
+  }
 }

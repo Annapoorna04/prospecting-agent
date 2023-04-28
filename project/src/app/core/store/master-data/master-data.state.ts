@@ -28,6 +28,7 @@ export function getDefaultMasterData(): IMasterData {
         industryRoles: [],
         jobTypes: [],
         qualifications: [],
-        specializations: []
+        specializations: [],
+        skills: []
     }
 }

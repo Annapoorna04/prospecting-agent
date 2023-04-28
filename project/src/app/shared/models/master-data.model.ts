@@ -72,6 +72,17 @@ export interface ISpecialization {
     isDeleted?: boolean;
 }
 
+export interface ISkill {
+    skillID: number;
+    skillName: string;
+    createdBy: string;
+    createdDate: string;
+    modifiedBy: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean
+}
+
 export interface IMasterData {
     countries: ICountry[];
     states: IState[];
@@ -85,4 +96,5 @@ export interface IMasterData {
     jobTypes: IJobType[];
     qualifications: IQualification[];
     specializations: ISpecialization[];
+    skills: ISkill[];
 }

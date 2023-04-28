@@ -5,6 +5,8 @@ import { MessageService } from 'primeng/api';
 import { userRoleConstants } from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
+import { Store } from '@ngrx/store';
+import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 
 @Component({
   selector: 'hb-login',
@@ -16,6 +18,7 @@ export class LoginComponent {
     private userService: UserService,
     private route: ActivatedRoute,
     private toastService: MessageService,
+    private store: Store
   ) { }
 
   pageType!: string;
@@ -62,7 +65,17 @@ export class LoginComponent {
               }
 
             }  else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
-              // TODO: Implement login logic for Candidate
+              const currentCandidate = {
+                ...response.result.userDetail,
+                firstName: response.result.user.firstName,
+                lastName: response.result.user.lastname,
+                email: response.result.user.email,
+                phone: response.result.user.phone,
+                mobile: response.result.user.mobile,
+                countryID: response.result.user.countryID
+              }
+              this.userService.storeCandidateUserProfile(response.result);
+              this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
               this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {

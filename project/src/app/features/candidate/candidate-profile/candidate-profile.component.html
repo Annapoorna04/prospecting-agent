@@ -7,19 +7,21 @@
                 <h3 class="inner-title mb-1">Hi, User</h3>
                 <p>Create Your Profile</p>
             </div>
+        </div>
 
+        <div class="row">
             <div class="col-lg-12 mt-4">
                 <div>
                     <p-toast></p-toast>
                     <p-steps [model]="steps" [(activeIndex)]="selectedStep"></p-steps>
                 </div>
-                <br>
-                <hb-candidate-profile-create *ngIf="selectedStep === 1" (selectStep)="selectedStep=$event"></hb-candidate-profile-create>
-
-                <hb-candidate-account-verification *ngIf="selectedStep === 2" (selectStep)="selectedStep=$event"></hb-candidate-account-verification>
             </div>
         </div>
     </div>
+
+    <hb-candidate-profile-create *ngIf="selectedStep === 1" (selectStep)="selectedStep=$event"></hb-candidate-profile-create>
+
+    <hb-candidate-account-verification *ngIf="selectedStep === 2" (selectStep)="selectedStep=$event"></hb-candidate-account-verification>
 </div>
 
 

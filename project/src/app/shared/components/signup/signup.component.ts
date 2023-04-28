@@ -13,7 +13,7 @@ import { environment } from 'src/environments/environment';
 import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
 import { ISignUpFormGroup } from '../../models/signup-model';
-import { CandidateService } from '../../services/candidate.service';
+import { CandidateSharedService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
 import { UserService } from '../../services/user.service';
 
@@ -45,7 +45,7 @@ export class SignupComponent implements OnInit, OnDestroy {
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
-    private candidateService: CandidateService,
+    private candidateService: CandidateSharedService,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private commonService: CommonService) { }

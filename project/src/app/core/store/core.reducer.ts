@@ -4,6 +4,7 @@ import { setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyA
 import { coreActions, logOutUserAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
+import { setCurrentCandidateAction } from './candidate/candidate.actions';
 
 export const coreFeatureKey = 'core';
 
@@ -15,6 +16,9 @@ export const initialState: IAppState = {
         currentCompany: null,
         associatedCompanies: [],
         allCompanies: []
+    },
+    candidates: {
+        currentCandidate: null
     },
     masterData: null
 };
@@ -64,6 +68,9 @@ export const coreReducer = createReducer(
             associatedCompanies: [],
             allCompanies: []
         },
+        candidates: {
+            currentCandidate: null
+        },
         masterData: null
     })),
     on(loadCountriesAction, (state, props) => ({
@@ -90,5 +97,12 @@ export const coreReducer = createReducer(
     on(loadMasterDataAction, (state, props) => ({
         ...state,
         masterData: props.masterData
+    })),
+    on(setCurrentCandidateAction, (state, props) => ({
+        ...state,
+        candidates: {
+            ...state.candidates,
+            currentCandidate: props.candidate
+        }
     }))
 );

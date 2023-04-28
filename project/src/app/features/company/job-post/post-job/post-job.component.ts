@@ -63,9 +63,12 @@ export class PostJobComponent implements OnInit {
         masterData: this.store.pipe(select(selectMasterData), take(1)),
         companyBenefits: this.jobPostService.getCompanyBenefits()
       }).pipe(map(response => {
+        console.log('Fork:', response);
+        console.log('companyData:', companyData);
         this.industryID = companyData?.industryID;
         this.masterData = response.masterData;
         this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
+        console.log('Job Benefits:', this.benefits);
         this.addLocation();
         this.addQualification();
         this.jobPostFormGroup.controls.aboutCompany.setValue(companyData?.aboutCompany ?? '');
@@ -194,6 +197,20 @@ export class PostJobComponent implements OnInit {
   }
 
   save(): void {
+    this.jobPostFormGroup.patchValue({
+      jobBenefits: [{
+        benefitID: 1,
+        benefitName: "Wfh",
+        companyID: 1,
+        description: "description",
+        createdBy: "system",
+        createdDate: new Date(),
+        modifiedBy: "system",
+        modifiedDate: new Date(),
+        isActive: true,
+        isDeleted: false
+      }]
+    });
     if (this.isValidFormData()) {
       this.jobPostService.createJobPostPayload(this.jobPostFormGroup, this.locations, this.qualifications, this.reqSkillSelectionList, this.desSkillSelectionList, this.industryID)
         .pipe(switchMap((payload: IJobPost) => {

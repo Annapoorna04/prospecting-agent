@@ -1,22 +1,47 @@
+<form [formGroup]="skillsFormGroup">
 <div class="container">
     <div class="tile mt-3">
         <div class="row">
             <div class="col-md-12">
                 <h2 class="inner-subtitle mt-2 primary-clr-text">Key Skills                
-                <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary p-button-rounded"></button>
+                <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary p-button-rounded" (click)="addSkill()"></button>
                 </h2>
+            </div>
+        </div>
+        <div class="row mt-3" *ngIf="userSkills.length">
+            <div class="col-md-12">
+                <ul class="skilllist">
+                    <span *ngFor="let skill of userSkills;">
+                        <li>{{skill.skillName}}<span>{{skill.yearsOfExperience}}</span><i
+                                class="pi pi-times-circle" (click)="removeSkill(skill)"></i></li>
+                    </span>
+                </ul>
             </div>
         </div>
             <div class="row mt-3">
                     <div class="col-lg-4 col-md-6">
                         <Label>Skill Set<span class="mandatory">*</span></Label>
-                        <hb-dropdown optionLabel=""> </hb-dropdown>
+                        <hb-dropdown [options]="masterData.skills" [control]="skillsFormGroup.controls.skillID" optionLabel="skillName" optionValue="skillID" placeholder="Select" [showClear]="true" [filter]="true"
+                        [required]="true" requiredErrorMessage="Skill can't be left blank." [showItemIcon]="false">
+                        <ng-container errorMessages>
+                            <small class="block text-danger" *ngIf="skillsFormGroup.get('skillID')?.errors?.['required']">Please select your skill.</small>
+                         </ng-container>
+                    </hb-dropdown>
             </div>
              <div class="col-lg-4 col-md-6">
-                <Label>Years of experience<span class="mandatory">*</span></Label>
-                <hb-dropdown optionLabel=""> </hb-dropdown>
+                <!-- <Label>Years of experience<span class="mandatory">*</span></Label> -->
+                <hb-textinput ngDefaultControl label="Years of experience" [control]="skillsFormGroup.controls.yearsOfExperience" [required]="true">
+                    <ng-container errorMessages>
+                       <small class="block text-danger" *ngIf="skillsFormGroup.controls.yearsOfExperience?.errors?.['required']">Years of Experience is required.</small>
+                    </ng-container>
+                 </hb-textinput>
             </div>
-        </div>    
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-end">
+                <button pButton class="p-button-primary justify-content-center" type="button" (click)="onSave()">Save</button>
+            </div>
+        </div>
     </div>
  </div>
-
+</form>

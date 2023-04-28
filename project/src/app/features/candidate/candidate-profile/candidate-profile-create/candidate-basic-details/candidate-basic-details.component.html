@@ -5,16 +5,16 @@
                 <h2 class="inner-subtitle mt-2 primary-clr-text">Basic Details</h2>
             </div>
         </div>
-        <div class="row mt-3">
+        <div class="row mt-3" [formGroup]="basicDetails">
             <div class="col-lg-2">
                 <div class="row">
                     <div class="col-lg-12 col-md-12">
                         <label>Upload Photo<span class="mandatory">*</span></label>
                         <div class="comp-logo">
-                           <img [src]="images.dummy">
+                           <img [src]="basicDetails.controls.profilePhoto.value ? profilePictureUrl : images.dummy">
                            <div class="upload">
-                              <input type="file">
-                              <a href="#" class="btn upload-btn">
+                              <input type="file" hidden #profilePictureArea (change)="uploadProfilePicture($event)">
+                              <button type="button" class="btn upload-btn" (click)="profilePictureArea.click()">
                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
                                     <g clip-path="url(#clip0_150_134)">
                                        <path
@@ -30,7 +30,7 @@
                                        </clipPath>
                                     </defs>
                                  </svg>&nbsp;Upload 
-                              </a>
+                              </button>
                            </div>
                         </div>
                      </div>
@@ -39,74 +39,141 @@
             <div class="col-lg-10">
                 <div class="row">
                     <div class="col-lg-4 col-md-6">
-                        <hb-textinput ngDefaultControl label="First Name">
+                        <hb-textinput ngDefaultControl label="First Name" [control]="basicDetails.controls.firstName" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.firstName?.errors?.['required']">First Name is required.</small>
+                           </ng-container>
                         </hb-textinput>
                      </div>
             
                      <div class="col-lg-4 col-md-6 mt-1">
-                        <hb-textinput ngDefaultControl label="Last Name">
+                        <hb-textinput ngDefaultControl label="Last Name" [control]="basicDetails.controls.lastName" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.lastName?.errors?.['required']">Last Name is required.</small>
+                           </ng-container>
                         </hb-textinput>
                      </div>
             
                       <div class="col-lg-4 col-md-6 mt-1">
-                         <hb-textinput ngDefaultControl label="Country"></hb-textinput>
+                        <hb-dropdown label="Country" [options]="masterData.countries" [control]="basicDetails.controls.countryID"
+                           optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+                           [required]="true" requiredErrorMessage="Country can't be left blank." [showItemIcon]="false" (onChange)="populateStates()">
+                           <span class="p-inputgroup-addon" leftIcon>
+                              <i class="pi pi-envelope"></i>
+                           </span>
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.get('countryID')?.errors?.['required']">Please select your country.</small>
+                           </ng-container>
+                        </hb-dropdown>
+                         <!-- <hb-textinput ngDefaultControl label="Country" [control]="basicDetails.controls.country" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.country?.errors?.['required']">Country is required.</small>
+                           </ng-container>
+                         </hb-textinput> -->
                       </div>
             
                       <div class="col-lg-4 col-md-6 mt-1">
-                         <hb-textinput ngDefaultControl label="Email">
+                         <hb-textinput ngDefaultControl label="Email" [control]="basicDetails.controls.email" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.email?.errors?.['required']">Email is required.</small>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.email?.errors?.['email']">Please enter valid email address.</small>
+                           </ng-container>
                          </hb-textinput>
                       </div>
             
                       <div class="col-lg-4 mt-1">
                         <label>Mobile Number<span class="mandatory">*</span></label>
-                                        <div class="row">
-                                            <div class="col-md-4">
-                                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode"></hb-dropdown>
-                                            </div>
-                                            <div class="col-md-8 ps-0">
-                                            <hb-textinput ngDefaultControl [required]="true"
-                                                requiredErrorMessage="Please enter Mobile Number">
-                                            </hb-textinput>
-                                            </div>
-                                        </div>
+                        <div class="row">
+                           <div class="col-md-4">
+                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                           [showClear]="false" [control]="basicDetails.controls.mobileISDCode"
+                           [options]="isdCodes"></hb-dropdown>
+                           </div>
+                           <div class="col-md-8 ps-0">
+                           <hb-textinput ngDefaultControl [control]="basicDetails.controls.mobile" [required]="true">
+                              <ng-container errorMessages>
+                                 <small class="block text-danger" *ngIf="basicDetails.controls.mobile?.errors?.['required']">Mobile number is required.</small>
+                              </ng-container>
+                           </hb-textinput>
+                           </div>
+                        </div>
                     </div>
             
                     <div class="col-lg-4 mt-1">
                         <label>Phone Number<span class="mandatory">*</span></label>
-                                        <div class="row">
-                                            <div class="col-md-4">
-                                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode"></hb-dropdown>
-                                            </div>
-                                            <div class="col-md-8 ps-0">
-                                            <hb-textinput ngDefaultControl [required]="true"
-                                                requiredErrorMessage="Please enter Mobile Number">
-                                            </hb-textinput>
-                                            </div>
-                                        </div>
+                        <div class="row">
+                           <div class="col-md-4">
+                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                           [showClear]="false" [control]="basicDetails.controls.phoneISDCode"
+                           [options]="isdCodes"></hb-dropdown>
+                           </div>
+                           <div class="col-md-8 ps-0">
+                           <hb-textinput ngDefaultControl [control]="basicDetails.controls.phone">
+                           </hb-textinput>
+                           </div>
+                        </div>
                     </div>
             
                       <div class="col-lg-12 mt-1">
-                        <label>Address<Span class="mandatory">*</Span></label>
-                        <textarea rows="4" cols="30" pInputTextarea required></textarea>
+                        <!-- <label>Address<Span class="mandatory">*</Span></label> -->
+                        <hb-textarea rows="4" cols="30" label="Address" [control]="basicDetails.controls.address" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.address?.errors?.['required']">Address is required.</small>
+                           </ng-container>
+                        </hb-textarea>
                       </div>
+
+                      <div class="col-lg-4 col-md-6 mt-2">
+                        <hb-dropdown label="State" [options]="states" [control]="basicDetails.controls.stateID"
+                           optionLabel="stateName" optionValue="stateID" placeholder="Select" [showClear]="true" [filter]="true"
+                           [required]="true" requiredErrorMessage="State can't be left blank." [showItemIcon]="false" (onChange)="populateCities()">
+                           <span class="p-inputgroup-addon" leftIcon>
+                              <i class="pi pi-envelope"></i>
+                           </span>
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.get('stateID')?.errors?.['required']">Please select your state.</small>
+                           </ng-container>
+                        </hb-dropdown>
+                     </div>
             
                       <div class="col-lg-4 col-md-6 mt-2">
-                        <hb-textinput ngDefaultControl label="City" [required]="true"></hb-textinput>
+                        <hb-dropdown label="City" [options]="cities" [control]="basicDetails.controls.cityID"
+                           optionLabel="cityName" optionValue="cityID" placeholder="Select" [showClear]="true" [filter]="true"
+                           [required]="true" requiredErrorMessage="City can't be left blank." [showItemIcon]="false">
+                           <span class="p-inputgroup-addon" leftIcon>
+                              <i class="pi pi-envelope"></i>
+                           </span>
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.get('cityID')?.errors?.['required']">Please select your city.</small>
+                           </ng-container>
+                        </hb-dropdown>
                      </div>
             
                      <div class="col-lg-4 col-md-6 mt-2">
-                        <hb-textinput ngDefaultControl label="State" [required]="true"></hb-textinput>
+                        <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true" [control]="basicDetails.controls.postalCode"></hb-textinput>
                      </div>
-            
-                     <div class="col-lg-4 col-md-6 mt-2">
-                        <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true"></hb-textinput>
-                     </div>
+
+                     <div class="col-lg-12 mt-1">
+                        <!-- <label>Address<Span class="mandatory">*</Span></label> -->
+                        <hb-textarea rows="4" cols="30" label="Professional Summary" [control]="basicDetails.controls.professionalSummary" [required]="true">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.professionalSummary?.errors?.['required']">Professional summary is required.</small>
+                           </ng-container>
+                        </hb-textarea>
+                      </div>
+
+                      <div class="col-lg-12 mt-1">
+                        <!-- <label>Address<Span class="mandatory">*</Span></label> -->
+                        <hb-textarea rows="4" cols="30" label="Executive Summary" [control]="basicDetails.controls.executiveSummary" [required]="false">
+                        </hb-textarea>
+                      </div>
             
                     <div class="col-lg-4 col-md-6 mt-2">
                         <label>Upload Resume<Span class="mandatory">*</Span></label>
                         <div class="p-inputgroup">
-                            <input type="text" pInputText>   
-                            <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary"></button>  
+                            <input type="text" pInputText [value]="uploadedResume?.name" disabled>
+                            <input type="file" hidden #uploadResumeArea (change)="uploadResume($event)">
+                            <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary" (click)="uploadResumeArea.click()"></button>  
                         </div>
                        
                      </div>
