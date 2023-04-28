@@ -1,6 +1,6 @@
 export const environment = {
     production: true,
-    apiUrl: 'https://hiperbrains-identity.azurewebsites.net/api',
+    apiUrl: 'https://hiperbrains-identity-qa.azurewebsites.net/api',
     aggBaseUrl: 'https://hiberbrains-aggregator.azurewebsites.net/api',
     secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
     tokenHeaderKey: 'Authorization',
