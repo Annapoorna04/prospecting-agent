@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { userRoleConstants } from '../../constants/shared.constants';
+import { pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 import { Store } from '@ngrx/store';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
+import { setCurrentSessionAction } from 'src/app/core/store/core.actions';
 
 @Component({
   selector: 'hb-login',
@@ -55,6 +56,7 @@ export class LoginComponent {
             if (this.pageType.toUpperCase().includes('COMPANY')) {
               this.userService.storeCompanyProfile(response.result);
               this.userService.storeCompanyUserProfile(response.result);
+              this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
               if (response.result.companyProfile?.companyID > 0) {
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
@@ -76,6 +78,7 @@ export class LoginComponent {
               }
               this.userService.storeCandidateUserProfile(response.result);
               this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
+              this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
               this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {

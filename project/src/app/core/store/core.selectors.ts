@@ -18,6 +18,13 @@ export const selectShowSidebar = createSelector(
     }
 )
 
+export const selectShowCurrentSession = createSelector(
+    selectCoreState,
+    (state: IAppState) => {
+        return state.currentSession
+    }
+)
+
 export const selectLoggedInUser = createSelector(
     selectCoreState,
     (state: IAppState) => {

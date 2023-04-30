@@ -90,8 +90,10 @@ export class SignupComponent implements OnInit, OnDestroy {
     
     if (this.signupForm.valid) {
       if ( this.signupType === 'SIGNUP_THROUGH_INVITE' ) {
+        console.log('Signing-up through invite:', this.signupForm.value);
         this.signupThroughInvite();
       } else {
+        console.log('Self-Signup:', this.signupForm.value);
         this.userService.signUp(this.signupForm).subscribe({
           next: (response) => {
             console.log('Sign Up Response:', response);
@@ -124,9 +126,12 @@ export class SignupComponent implements OnInit, OnDestroy {
   }
 
   signupThroughInvite() {
+    // this.signupForm.controls.password.setValue(this.userService.encrypt('Password-123'));
+    const pass = this.signupForm.get('password')?.value as string;
     const candidate = {
       email: this.signupForm.get('email')?.value,
-      password: this.signupForm.get('password')?.value,
+      // password: this.signupForm.get('password')?.value,
+      password: this.userService.encrypt(pass),
       firstName: this.signupForm.get('firstName')?.value,
       lastName: this.signupForm.get('lastName')?.value,
       userType: userRoleConstants.candidate,

@@ -45,9 +45,11 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
-    this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
+    // this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
     this.addUserFormGroup.controls.companyName.setValue(this.currentCompany?.companyName ?? '');
     this.addUserFormGroup.controls.countryID.setValue(this.currentCompany?.countryID ?? 0);
+
+    console.log('Add User Form check:', this.addUserFormGroup.value);
 
     this.userService.signUp(this.addUserFormGroup).subscribe({
       next: (response) => {

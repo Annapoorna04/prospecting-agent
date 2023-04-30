@@ -34,6 +34,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
+  companyBenefits: { title: string | null, description: string | null }[] = [
+    { title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
+    { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
+  ];
   isAlive = true;
   display: boolean = false;
   benefitsmodal: boolean = false;
@@ -47,6 +51,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
     zipCode: new FormControl('', [Validators.required])
+  })
+
+  companyBenefitFormGroup = new FormGroup({
+    title: new FormControl('', [Validators.required]),
+    description: new FormControl('', [Validators.required])
   })
  
   constructor(private companyService: CompanyService,
@@ -160,18 +169,29 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
-    this.store.pipe(select(selectCurrentCompany), take(1), map(cc => {
-      const currentCompany = cc;
-      this.store.dispatch(setCurrentCompanyAction({
-        company: {
-          ...currentCompany,
-          ...updatedCompany.companyProfile,
-          locations: updatedCompany.locations,
-          userID: updatedCompany.userID,
-          industryRoleID: 1
-        }
-      }));
-    }));
+    const company = {
+      ...updatedCompany.companyProfile,
+      locations: updatedCompany.locations,
+      userID: updatedCompany.userID,
+      industryRoleID: 1
+    }
+    console.log("Set updated company profile info:", updatedCompany);
+    this.store.dispatch(setCurrentCompanyAction({company}));
+    /**
+     * TODO: Below code need to check with Balaji once
+     */
+    // this.store.pipe(select(selectCurrentCompany), take(1), map(cc => {
+    //   const currentCompany = cc;
+    //   this.store.dispatch(setCurrentCompanyAction({
+    //     company: {
+    //       ...currentCompany,
+    //       ...updatedCompany.companyProfile,
+    //       locations: updatedCompany.locations,
+    //       userID: updatedCompany.userID,
+    //       industryRoleID: 1
+    //     }
+    //   }));
+    // }));
 
   }
 
@@ -200,6 +220,21 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
     console.log(this.locations);
     this.locationFormGroup.reset();
+  }
+
+  addCompanyBenefit() {
+    this.companyBenefits.push(this.companyBenefitFormGroup.getRawValue());
+
+    console.log(this.companyBenefits);
+    this.companyBenefitFormGroup.reset();
+    this.benefitsmodal = false;
+  }
+
+  removeCompanyBenefit(benefit: any): void {
+    const index = this.companyBenefits.indexOf(benefit);
+    if (index > -1) {
+      this.companyBenefits.splice(index, 1);
+    }
   }
 
   removeLocation(location: ILocation): void {

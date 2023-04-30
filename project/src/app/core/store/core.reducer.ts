@@ -1,7 +1,7 @@
 import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
 import { setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
-import { coreActions, logOutUserAction, setLoginUserAction } from './core.actions';
+import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
 import { setCurrentCandidateAction } from './candidate/candidate.actions';
@@ -11,6 +11,7 @@ export const coreFeatureKey = 'core';
 export const initialState: IAppState = {
     isLoading: false,
     showSidebar: false,
+    currentSession: null,
     user: null,
     companies: {
         currentCompany: null,
@@ -31,6 +32,10 @@ export const coreReducer = createReducer(
     on(coreActions.showSidebar, (state: IAppState) => {
         return { ...state, showSidebar: !state.showSidebar }
     }),
+    on(setCurrentSessionAction, (state, props) => ({
+        ...state,
+        currentSession: props.session
+    })),
     on(coreActions.loggedInUser, (state, props) => {
         const currentUser = props;
         return { ...state, user: currentUser };

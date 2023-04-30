@@ -228,18 +228,18 @@
             </div>
             <div class="list-location">
                <ul>
-                  <li>
+                  <li *ngFor="let benefit of companyBenefits">
                      <div class="row">
                         <div class="col-lg-10">
-                           <p class="title">Floating holidays</p>
-                           <p class="description">Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum</p>
+                           <p class="title">{{ benefit.title }}</p>
+                           <p class="description">{{ benefit.description }}</p>
                         </div>
                         <div class="col-lg-2">
-                           <span class="float-right"><i class="pi pi-trash"></i></span>
+                           <span class="float-right" (click)="removeCompanyBenefit(benefit)" style="cursor: pointer;"><i class="pi pi-trash"></i></span>
                         </div>
                      </div>
                     </li>
-                    <li>
+                    <!-- <li>
                      <div class="row">
                        
                         <div class="col-lg-10">
@@ -250,20 +250,26 @@
                            <span class="float-right"><i class="pi pi-trash"></i></span>
                         </div>
                      </div>
-                    </li>
+                    </li> -->
                </ul>
             </div>
             <!-- add benefits modal=========================================== -->
             <p-dialog header="Add Benefits" [(visible)]="benefitsmodal" [modal]="true" [style]="{width: '60vw'}">
-               <form [formGroup]="locationFormGroup">
+               <form [formGroup]="companyBenefitFormGroup" (ngSubmit)="addCompanyBenefit()">
                   <div class="row">
                      <div class="col-lg-3 col-md-6">
-                        <label>Title<span class="mandatory">*</span></label>
-                      <hb-textinput></hb-textinput>
+                      <hb-textinput ngDefaultControl label="Title" [required]="true" [control]="companyBenefitFormGroup.controls.title">
+                        <ng-container errorMessages>
+                           <small class="block text-danger" *ngIf="companyBenefitFormGroup.get('title')?.errors?.['required']">Title is required.</small>
+                        </ng-container>
+                     </hb-textinput>
                      </div>
                      <div class="col-lg-9 col-md-6">
-                        <label>Description<span class="mandatory">*</span></label>
-                        <hb-textinput></hb-textinput>
+                        <hb-textinput ngDefaultControl label="Description" [required]="true" [control]="companyBenefitFormGroup.controls.description">
+                           <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="companyBenefitFormGroup.get('description')?.errors?.['required']">Description is required.</small>
+                           </ng-container>
+                        </hb-textinput>
                      </div>
       
                      <div class="col-lg-12 mb-2">
