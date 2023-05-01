@@ -23,7 +23,7 @@
                                 </h5>
                                 <p class="mt-3">
                                     {{jobPostData.description}}</p>
-                                <button pButton type="button" icon="pi pi-pencil" (click)="showmainModal()"
+                                <button pButton type="button" icon="pi pi-pencil" (click)="showHeaderModal = true;"
                                     iconPos="left" class="float-right p-button-primary p-button-rounded edit-button">
                                 </button>
                             </div>
@@ -122,7 +122,7 @@
                                         </div>
                                     </div>
                                     <div class="col-lg-12">
-                                        <button pButton type="button" icon="pi pi-pencil" (click)="showDialog()"
+                                        <button pButton type="button" icon="pi pi-pencil" (click)="showBasicDetailsModal = true;"
                                             iconPos="left"
                                             class="float-right p-button-primary p-button-rounded edit-button">
                                         </button>
@@ -140,15 +140,11 @@
                                             <!-- delete button============================= -->
                                             <button pButton type="button" icon="pi pi-trash" iconPos="left"
                                                 class="float-right p-button-danger p-button-rounded"> </button>
-                                            <!-- edit button============================= -->
-                                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-primary p-button-rounded  me-2"> </button>
                                         </li>
-
                                     </ul>
                                     <div class="col-lg-12 mt-3">
                                         <button pButton type="submit" class="p-button-secondary me-2" icon="pi pi-plus"
-                                            label="Add More"></button>
+                                            label="Add More" (click)="showLocationsModal = true;"></button>
                                     </div>
                                 </div>
                             </p-tabPanel>
@@ -163,15 +159,12 @@
                                             <!-- delete button============================= -->
                                             <button pButton type="button" icon="pi pi-trash" iconPos="left"
                                                 class="float-right p-button-danger p-button-rounded"> </button>
-                                            <!-- edit button============================= -->
-                                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-primary p-button-rounded  me-2"> </button>
                                         </li>
 
                                     </ul>
                                     <div class="col-lg-12 mt-3">
                                         <button pButton type="submit" class="p-button-secondary me-2" icon="pi pi-plus"
-                                            label="Add More"></button>
+                                            label="Add More" (click)="showQualificationModal = true;"></button>
                                     </div>
                                 </div>
                             </p-tabPanel>
@@ -184,7 +177,7 @@
                                     </div>
                                     <div class="col-lg-6 text-right">
                                         <button pButton type="submit" class="p-button-secondary p-button-rounded s-btn"
-                                            icon="pi pi-plus"></button>
+                                            icon="pi pi-plus" (click)="showReqSkillsModal = true;"></button>
                                     </div>
                                     <ul class="skills mt-3">
                                         <div *ngFor="let skill of jobPostData.jobPostSkills">
@@ -210,7 +203,7 @@
                                     </div>
                                     <div class="col-lg-6 text-right">
                                         <button pButton type="submit" class="p-button-secondary p-button-rounded s-btn"
-                                            icon="pi pi-plus"></button>
+                                            icon="pi pi-plus" (click)="showDesSkillsModal = true;"></button>
                                     </div>
                                     <ul class="skills mt-3">
                                         <div *ngFor="let skill of jobPostData.jobPostSkills">
@@ -218,7 +211,7 @@
 
                                                 <span class="texts">
                                                     {{masterMapData['skills'][skill.skillID]}} <span
-                                                        class="exp">(&nbsp;{{masterMapData['skills'][skill.yearsOfExperience]}}&nbsp;yrs&nbsp;)</span>
+                                                        class="exp">(&nbsp;{{skill.yearsOfExperience}}&nbsp;yrs&nbsp;)</span>
                                                 </span>
 
                                                 <span class="action-btns">
@@ -235,20 +228,17 @@
                             <p-tabPanel header="Benefits">
                                 <div class="row mt-3">
                                     <ul class="locations">
-                                        <li *ngFor="let benefit of jobPostData.jobPostBenefits">
+                                        <li *ngFor="let benefit of jobPostData.jobPostBenefits;">
                                             <i class="pi pi-angle-right"></i>
                                             {{masterMapData['benefits'][benefit.companyBenefitID]}}
                                             <!-- delete button============================= -->
                                             <button pButton type="button" icon="pi pi-trash" iconPos="left"
                                                 class="float-right p-button-danger p-button-rounded"> </button>
-                                            <!-- edit button============================= -->
-                                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-primary p-button-rounded  me-2"> </button>
                                         </li>
                                     </ul>
                                     <div class="col-lg-12 mt-3">
                                         <button pButton type="submit" class="p-button-secondary me-2" icon="pi pi-plus"
-                                            label="Add More"></button>
+                                            label="Add More" (click)="showBenefitsModal = true;"></button>
                                     </div>
                                 </div>
                             </p-tabPanel>
@@ -256,71 +246,234 @@
 
 
                         <!-- basic details modal================================================================================ -->
-                        <p-dialog header="Basic Details" [(visible)]="display" [style]="{width: '60vw'}" [modal]="true">
-                            <div class="row">
+                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal" [style]="{width: '60vw'}"
+                            [modal]="true" [contentStyle]="{'overflow':'visible'}">
+                            <div class="row" [formGroup]="jobPostFormGroup">
                                 <div class="col-lg-4 col-md-6">
                                     <label>Industry</label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-dropdown [control]="jobPostFormGroup.controls.industry"
+                                        [options]="masterData.industries" optionLabel="industryName"
+                                        optionValue="industryID"></hb-dropdown>
                                 </div>
                                 <div class="col-lg-4 col-md-6">
                                     <label>Job type</label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-dropdown [options]="masterData.jobTypes"
+                                        [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName"
+                                        optionValue="jobTypeID"></hb-dropdown>
                                 </div>
                                 <div class="col-lg-4 col-md-6">
-                                    <label>Compensation </label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-numeric [control]="jobPostFormGroup.controls.compensation"
+                                        [label]="'Compensation (USD)'" [showIncrementButtons]="true" [minValue]="1"
+                                        [allowDecimals]="true"></hb-numeric>
                                 </div>
                                 <div class="col-lg-4 col-md-6">
-                                    <label>Interview Round</label>
-                                    <p-inputNumber [showButtons]="true" inputId="stacked">
-                                    </p-inputNumber>
+                                    <hb-numeric [control]="jobPostFormGroup.controls.interviewRound"
+                                        [label]="'Interview Round'" [showIncrementButtons]="true" [minValue]="1">
+                                    </hb-numeric>
                                 </div>
                                 <div class="col-lg-4 col-md-6">
                                     <label>Pay Scale Period</label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
+                                        [options]="payScalePeriods" optionLabel="payscaleType"
+                                        optionValue="payscaleCode"></hb-dropdown>
                                 </div>
                                 <div class="col-lg-4 col-md-6">
                                     <label>Joining Period</label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod"
+                                        [options]="joiningPeriods" optionLabel="joiningType" optionValue="joiningCode">
+                                    </hb-dropdown>
                                 </div>
                                 <div class="col-lg-12">
                                     <label>About Company</label>
-                                    <hb-textarea></hb-textarea>
+                                    <hb-textarea [control]="jobPostFormGroup.controls.aboutCompany"></hb-textarea>
                                 </div>
                             </div>
-                        </p-dialog>
 
+                            <ng-template pTemplate="footer">
+                                <button pButton class="p-button-primary" type="submit" label="Update"
+                                    (click)="onSave(editSections.JobPostBasicDetails,true)"></button>
+                                <button pButton type="button" label="Cancel" (click)="showBasicDetailsModal = false;"
+                                    class="p-button-outlined p-button-tertiary"></button>
+                            </ng-template>
+                        </p-dialog>
 
                         <!-- main details modal================================================================================ -->
-                        <p-dialog header="Edit Details" [(visible)]="mainModal" [style]="{width: '60vw'}"
-                            [modal]="true">
+                        <p-dialog header="Edit Details" [(visible)]="showHeaderModal" [style]="{width: '60vw'}"
+                            [modal]="true" [contentStyle]="{'overflow':'visible'}">
                             <div class="row">
                                 <div class="col-lg-6 col-md-6">
-                                    <label>Job Title</label>
-                                    <hb-textinput [required]="true"></hb-textinput>
+                                    <hb-textinput [label]="'Job Title'" [required]="true"
+                                        [control]="jobPostFormGroup.controls.jobTitle">
+                                    </hb-textinput>
                                 </div>
                                 <div class="col-lg-6 col-md-6">
-                                    <label>Status</label>
-                                    <hb-dropdown></hb-dropdown>
+                                    <hb-dropdown [label]="'Staus'" [required]="true"
+                                        [control]="jobPostFormGroup.controls.status" optionValue="code"
+                                        optionLabel="name" [options]="statusList" [placeholder]="'Select Status'">
+                                    </hb-dropdown>
                                 </div>
                                 <div class="col-lg-12">
-                                    <label>Job Description</label>
-                                    <hb-textarea></hb-textarea>
+                                    <hb-textinput [label]="'Job Description'" [required]="true"
+                                        [control]="jobPostFormGroup.controls.jobDescription">
+                                    </hb-textinput>
+                                </div>
+                            </div>
+                            <ng-template pTemplate="footer">
+                                <button pButton class="p-button-primary" type="submit" label="Update"
+                                    (click)="onSave(editSections.JobPostHeader,true)"></button>
+                                <button pButton type="button" label="Cancel" (click)="showHeaderModal = false;"
+                                    class="p-button-outlined p-button-tertiary"></button>
+                            </ng-template>
+                        </p-dialog>
+
+                        <!-- add location modal--------------------------------------- -->
+
+                        <p-dialog header="Add Location" [(visible)]="showLocationsModal" [modal]="true"  style="width: 50%;" [contentStyle]="{'overflow':'visible'}">
+                            <!-- <form [formGroup]="locationControl" (ngSubmit)="closeModal()"> -->
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6">
+                                    <hb-dropdown [label]="'Country'" [required]="true"
+                                        [control]="locationControls.country" optionValue="countryID"
+                                        optionLabel="countryName" [options]="locationControls.countryOptions"
+                                        (onChange)="setStates()" [placeholder]="'Select Country'">
+                                    </hb-dropdown>
+                                </div>
+                                <div class="col-lg-4 col-md-6">
+                                    <hb-dropdown [label]="'State'" [required]="true" [control]="locationControls.state"
+                                        optionValue="stateID" optionLabel="stateName"
+                                        [options]="locationControls.stateOptions" (onChange)="setCities()"
+                                        [placeholder]="'Select State'"></hb-dropdown>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6">
+                                    <hb-dropdown [label]="'City'" [required]="true" [control]="locationControls.city"
+                                        optionValue="cityID" optionLabel="cityName"
+                                        [options]="locationControls.cityOptions" [placeholder]="'Select City'">
+                                    </hb-dropdown>
+                                </div>
+
+                                <div class="col-lg-12 mb-2">
+                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                        (click)="onSave(editSections.JobPostLocation,true)"></button>
+                                    <button pButton type="button" label="Add more"
+                                        class="p-button-outlined p-button-tertiary"
+                                        (click)="onSave(editSections.JobPostLocation,false)"></button>
+                                </div>
+                            </div>
+                            <!-- </form> -->
+                        </p-dialog>
+
+                        <!-- add qualification modal--------------------------------------- -->
+
+                        <p-dialog header="Add Qualification" [(visible)]="showQualificationModal" [modal]="true"
+                            class="w-50" [contentStyle]="{'overflow':'visible'}">
+                            <div class="row">
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-dropdown [label]="'Qualification'" [required]="true"
+                                        [control]="qualificationControls.qualification" optionValue="qualificationID"
+                                        optionLabel="qualificationName"
+                                        [options]="qualificationControls.qualificationOptions"
+                                        placeholder="Select Qualification" (onChange)="setSpecializations()">
+                                    </hb-dropdown>
+                                </div>
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-dropdown [label]="'Specialization'" [required]="true"
+                                        [control]="qualificationControls.specialization" optionValue="specializationID"
+                                        optionLabel="specializationName"
+                                        [options]="qualificationControls.specializationOptions"
+                                        placeholder="Select Specialization"></hb-dropdown>
+                                </div>
+
+                                <div class="col-lg-12 mb-2">
+                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                        (click)="onSave(editSections.JobPostQualification,true)"></button>
+                                    <button pButton type="button" label="Add more"
+                                        class="p-button-outlined p-button-tertiary"
+                                        (click)="onSave(editSections.JobPostQualification,false)"></button>
                                 </div>
                             </div>
                         </p-dialog>
 
+                        <!-- add required skills modal--------------------------------------- -->
 
+                        <p-dialog header="Add Skill" [(visible)]="showReqSkillsModal" [modal]="true" class="w-50" [contentStyle]="{'overflow':'visible'}">
+                            <div class="row" >
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-dropdown [label]="'Skill'" [required]="true"
+                                        [control]="jobPostFormGroup.controls.requiredSkills" optionValue="skillID"
+                                        optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill">
+                                    </hb-dropdown>
+                                </div>
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-numeric [label]="'Experience(Yrs)'"
+                                        [control]="jobPostFormGroup.controls.requiredExperience"></hb-numeric>
+                                </div>
 
+                                <div class="col-lg-12 mb-2">
+                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                        (click)="onSave(editSections.JobPostSkill,true,true)"></button>
+                                    <button pButton type="button" label="Add more"
+                                        class="p-button-outlined p-button-tertiary"
+                                        (click)="onSave(editSections.JobPostSkill,false,true)"></button>
+                                </div>
+                            </div>
+                        </p-dialog>
+
+                        <!-- add desired skills modal--------------------------------------- -->
+
+                        <p-dialog header="Add Desired Skill" [(visible)]="showDesSkillsModal" [modal]="true" class="w-50" [contentStyle]="{'overflow':'visible'}">
+                            <div class="row">
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills"
+                                    optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
+                                    placeholder="Select Skill">
+                                </hb-dropdown>
+                                </div>
+                                <div class="col-lg-6 col-md-6">
+                                    <hb-numeric [label]="'Experience(Yrs)'"
+                                    [control]="jobPostFormGroup.controls.desiredExperience"></hb-numeric>
+                                </div>
+
+                                <div class="col-lg-12 mb-2">
+                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                        (click)="onSave(editSections.JobPostSkill,true,false)"></button>
+                                    <button pButton type="button" label="Add more"
+                                        class="p-button-outlined p-button-tertiary"
+                                        (click)="onSave(editSections.JobPostSkill,false,false)"></button>
+                                </div>
+                            </div>
+                        </p-dialog>
+
+                           <!-- add benefits modal--------------------------------------- -->
+
+                           <p-dialog header="Add Benefits" [(visible)]="showBenefitsModal" [modal]="true" class="w-50" [contentStyle]="{'overflow':'visible'}">
+                            <div class="row">
+                                <div class="col-lg-6 col-md-6">
+                                    <label>Job Benefits</label>
+                                    <hb-multi-select [options]="companyBenefits" [control]="jobPostFormGroup.controls.jobBenefits"
+                                        optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits">
+                                    </hb-multi-select>
+                                </div>
+                              
+                                <div class="col-lg-12 mb-2">
+                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                        (click)="onSave(editSections.JobPostBenefits,true)"></button>
+                                    <button pButton type="button" label="Add more"
+                                        class="p-button-outlined p-button-tertiary"
+                                        (click)="onSave(editSections.JobPostBenefits,false)"></button>
+                                </div>
+                            </div>
+                        </p-dialog>
                     </div>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-lg-12">
-                    <button pButton class="p-button-primary me-2" label="Back"></button>
+                    <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>
                 </div>
             </div>
         </div>
     </div>
+    <p-toast></p-toast>
 </div>

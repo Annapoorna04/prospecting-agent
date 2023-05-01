@@ -1,13 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { filter, take, Observable, map } from 'rxjs';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
+import { ICountry, IQualification } from 'src/app/shared/models/master-data.model';
 import { environment } from 'src/environments/environment';
+import { EditJobModalTypes } from './constants/job-post-constants';
 import { joiningPeriod, payScalePeriod, skills, workPlace } from './enum/job-masters-enum';
-import { ICompanyBenefit, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls, IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from './models/job-post.model';
+import {
+  ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
+  IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
+  IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams
+} from './models/job-post.model';
 
 @Injectable({
   providedIn: 'root'
@@ -16,19 +23,21 @@ export class JobPostService {
 
   constructor(private store: Store<IAppState>, private http: HttpClient) { }
 
-  createJobPostFormGroup(): FormGroup<IJobPostFormGroup> {
+  getJobPostFormGroup(jobPostData: IJobPost | null = null): FormGroup<IJobPostFormGroup> {
     return new FormGroup<IJobPostFormGroup>({
-      jobTitle: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      jobType: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: true }),
 
-      compensation: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      interviewRound: new FormControl({ value: 1, disabled: false }, { nonNullable: true }),
-      payScalePeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      joiningPeriod: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      jobDescription: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true }),
+      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: true }),
 
-      workPlace: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
-      pointOfContact: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : null, disabled: false }, { nonNullable: true }),
+      interviewRound: new FormControl({ value: jobPostData ? jobPostData.rounds : 1, disabled: false }, { nonNullable: true }),
+      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true }),
+      joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : 0, disabled: false }, { nonNullable: true }),
+      jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true }),
+
+      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : 0, disabled: false }, { nonNullable: true }),
+      pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : '', disabled: false }, { nonNullable: true }),
 
       requiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
       requiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
@@ -36,58 +45,33 @@ export class JobPostService {
       desiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
 
       jobBenefits: new FormControl({ value: [], disabled: false }, { nonNullable: true }),
-      aboutCompany: new FormControl({ value: '', disabled: false }, { nonNullable: true }),
+      aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : '', disabled: false }, { nonNullable: true }),
+      status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
+
 
     });
   }
 
-  createJobPostPayload(formGroup: FormGroup<IJobPostFormGroup>, locations: IJobPostLocationControls[], qualifications: IJobPostQualificationControls[], reqSkillSelectionList: ISkill[], desSkillSelectionList: ISkill[], industryID: number | undefined): Observable<IJobPost> {
 
+  getCreateJobPostPayload(params : ICreateJobPostParams): Observable<IJobPost> {
     return this.store.pipe(
       select(selectLoggedInUser),
       filter((user: any) => !!user),
       take(1),
-      map((user: any) => {
+      map((user: ICurrentUser) => {
         const createdBy = 'SYSTEM';
         const createdDate = new Date();
         const isActive = true;
         const isDeleted = false;
 
-        const req_skills: IJobPostSkill[] = reqSkillSelectionList.map(skill => {
-          return {
-            jobSkillID: 0,
-            jobPostID: 0,
-            skillID: skill.skillID,
-            yearsOfExperience: skill.experience,
-            isRequired: true
-          }
-        });
 
-        const des_skills: IJobPostSkill[] = desSkillSelectionList.map(skill => {
-          return {
-            jobSkillID: 0,
-            jobPostID: 0,
-            skillID: skill.skillID,
-            yearsOfExperience: skill.experience,
-            isRequired: false
-          }
-        });
+        const req_skills = this.getSkillsPayload(params.reqSkillSelectionList);
 
-        const jobPostBenefits: IJobPostBenefit[] = formGroup.controls.jobBenefits.value?.map(benefitID => {
-          return {
-            companyBenefitID: Number(benefitID),
-            createdBy,
-            createdDate,
-            isActive,
-            isDeleted,
-            jobPostBenefitID: 0,
-            jobPostID: 0,
-            modifiedBy: createdBy,
-            modifiedDate: createdDate
-          }
-        });
+        const des_skills = this.getSkillsPayload(params.desSkillSelectionList);
 
-        const jobPostLocations: IJobPostLocation[] = locations.map(l => {
+        const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
+
+        const jobPostLocations: IJobPostLocation[] = params.locations.map(l => {
           return {
             jobPostID: 0,
             countryID: l.country.value,
@@ -96,30 +80,16 @@ export class JobPostService {
           } as IJobPostLocation;
         });
 
-        const jobPostQualifications: IJobPostQualification[] = qualifications.map(q => {
-          return {
-            createdBy,
-            createdDate,
-            isActive,
-            isDeleted,
-            jobPostID: 0,
-            jobPostQualificationID: 0,
-            modifiedBy: createdBy,
-            modifiedDate: createdDate,
-            qualificationID: Number(q.qualification.value),
-            specializationID: Number(q.specialization.value),
-            status: 'Active'
-          } as IJobPostQualification;
-        });
+        const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);
 
         const data = {
-          aboutCompany: formGroup.controls.aboutCompany.value,
+          aboutCompany: params.formGroup.controls.aboutCompany.value,
           companyID: user?.companyID ?? 0,
           companyJobPosts: [],
           createdBy,
           createdDate,
-          description: formGroup.controls.jobDescription.value,
-          industryID: industryID ?? 0,
+          description: params.formGroup.controls.jobDescription.value,
+          industryID: params.formGroup.controls.industry.value ?? 0,
           isActive,
           isDeleted,
           jobPostBenefits,
@@ -127,24 +97,234 @@ export class JobPostService {
           jobPostLocations,
           jobPostQualifications,
           jobPostSkills: req_skills.concat(des_skills),
-          jobTypeID: Number(formGroup.controls.jobType.value),
-          joiningPeriod: Number(formGroup.controls.joiningPeriod.value),
-          maxPay: Number(formGroup.controls.compensation.value),
+          jobTypeID: Number(params.formGroup.controls.jobType.value),
+          joiningPeriod: Number(params.formGroup.controls.joiningPeriod.value),
+          maxPay: Number(params.formGroup.controls.compensation.value),
           minPay: 0,
-          modeOfWork: Number(formGroup.controls.workPlace.value),
+          modeOfWork: Number(params.formGroup.controls.workPlace.value),
           modifiedBy: createdBy,
           modifiedDate: createdDate,
-          payScalePeriod: Number(formGroup.controls.payScalePeriod.value),
-          poc: formGroup.controls.pointOfContact.value,
-          rounds: formGroup.controls.interviewRound.value,
-          status: 'Active',
-          title: formGroup.controls.jobTitle.value,
+          payScalePeriod: Number(params.formGroup.controls.payScalePeriod.value),
+          poc: params.formGroup.controls.pointOfContact.value,
+          rounds: params.formGroup.controls.interviewRound.value,
+          status: params.formGroup.controls.status.value,
+          title: params.formGroup.controls.jobTitle.value,
           userID: user?.userID ?? 0
         } as IJobPost;
 
         return data;
       })
     )
+  }
+
+  getUpdateJobPostPayload(params:IUpdateJobPostParams) {
+    return this.store.pipe(
+      select(selectLoggedInUser),
+      filter((user: any) => !!user),
+      take(1),
+      map((user: ICurrentUser) => {
+        const modifiedBy = 'SYSTEM';
+        const modifiedDate = new Date();
+
+        var payload = {
+          jobPostID: params.jobPostData.jobPostID,
+          companyID: params.jobPostData.companyID,
+          userID: user.userID,
+          jobPostHeader: null,
+          jobPostBasicDetails: null,
+          jobPostLocations: [],
+          jobPostQualifications: [],
+          jobPostSkills: [],
+          jobPostBenefits: [],
+          modifiedObjectNames: [params.editedSection]
+        } as IEditJobPost;
+
+        switch (params.editedSection) {
+          case EditJobModalTypes.JobPostBasicDetails:
+            {
+              payload = {
+                ...payload,
+                jobPostBasicDetails: {
+                  jobPostID: params.jobPostData.jobPostID,
+                  industryID: params.formGroup.controls.industry.value,
+                  jobTypeID: params.formGroup.controls.jobType.value,
+                  maxPay: params.formGroup.controls.compensation.value,
+                  minPay: params.jobPostData.minPay,
+                  rounds: params.formGroup.controls.interviewRound.value,
+                  payScalePeriod: params.formGroup.controls.payScalePeriod.value,
+                  joiningPeriod: params.formGroup.controls.joiningPeriod.value,
+                  aboutCompany: params.formGroup.controls.aboutCompany.value,
+                  modeOfWork: params.formGroup.controls.workPlace.value,
+                  poc: params.formGroup.controls.pointOfContact.value,
+                  modifiedBy,
+                  modifiedDate
+                } as IEditJobPostBasicDetails
+              }
+              break;
+            }
+          case EditJobModalTypes.JobPostHeader: {
+            payload = {
+              ...payload,
+              jobPostHeader: {
+                jobPostID: params.jobPostData.jobPostID,
+                title: params.formGroup.controls.jobTitle.value,
+                status: params.formGroup.controls.status.value,
+                description: params.formGroup.controls.jobDescription.value,
+                modifiedBy,
+                modifiedDate
+              } as IEditJobPostHeader
+            }
+            break;
+          }
+          case EditJobModalTypes.JobPostLocation: {
+            const loc = {
+              jobPostID: params.jobPostData.jobPostID,
+              jobPostLocationID: 0,
+              locationID: 0,
+              countryID: params.locationControls.country.value,
+              stateID: params.locationControls.state.value,
+              cityID: params.locationControls.city.value,
+            } as IEditJobPostLocation;
+
+            payload = {
+              ...payload,
+              jobPostLocations: [loc]
+            }
+            break;
+          }
+          case EditJobModalTypes.JobPostQualification: {
+            const qualification = {
+              createdBy: params.jobPostData.createdBy,
+              createdDate: params.jobPostData.createdDate,
+              modifiedBy: 'system',
+              modifiedDate: new Date(),
+              isActive: true,
+              isDeleted: false,
+              jobPostQualificationID: 0,
+              qualificationID: params.qualificationControls.qualification.value,
+              jobPostID: params.jobPostData.jobPostID,
+              specializationID: params.qualificationControls.specialization.value,
+              status: 'Active'
+            } as IEditJobPostQualification;
+            payload = {
+              ...payload,
+              jobPostQualifications: [qualification]
+            }
+            break;
+          }
+          case EditJobModalTypes.JobPostSkill: {
+            const skill = {
+              jobSkillID: 0,
+              jobPostID: params.jobPostData.jobPostID,
+              skillID: params.isRequiredSkill ? params.formGroup.controls.requiredSkills.value : params.formGroup.controls.desiredSkills.value,
+              yearsOfExperience: params.isRequiredSkill ? params.formGroup.controls.requiredExperience.value : params.formGroup.controls.desiredExperience.value,
+              isRequired: params.isRequiredSkill
+            } as IJobPostSkill;
+            payload = {
+              ...payload,
+              jobPostSkills: [skill]
+            }
+            break;
+          }
+          case EditJobModalTypes.JobPostBenefits: {
+            const jobPostBenefits: IJobPostBenefit[] = [];
+            params.formGroup.controls.jobBenefits.value.map(companyBenefitID => {
+              const benefit = {
+                createdBy: 'system',
+                createdDate: new Date(),
+                modifiedDate: new Date(),
+                modifiedBy: 'system',
+                isActive: true,
+                isDeleted: false,
+                jobPostBenefitID: 0,
+                jobPostID: params.jobPostData.jobPostID,
+                companyBenefitID
+              } as unknown as IJobPostBenefit;
+              jobPostBenefits.push(benefit);
+            });
+            payload = {
+              ...payload,
+              jobPostBenefits
+            }
+            break;
+          }
+        }
+        return payload;
+      })
+    )
+  }
+
+  getLocationControls(countries: ICountry[]): IJobPostLocationControls {
+    const loc_ctl: IJobPostLocationControls = {
+      country: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      countryOptions: [...countries.filter(c => c.isActive)?.sort() ?? []],
+      stateOptions: [],
+      cityOptions: []
+    }
+    loc_ctl.country.setValidators([Validators.required]);
+    loc_ctl.city.setValidators([Validators.required]);
+    loc_ctl.state.setValidators([Validators.required]);
+    return loc_ctl;
+  }
+
+  getQualificationControls(qualificationOptions: IQualification[]): IJobPostQualificationControls {
+    const quali_ctrl: IJobPostQualificationControls = {
+      qualification: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      specialization: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      qualificationOptions,
+      specializationOptions: []
+    }
+    quali_ctrl.qualification.setValidators([Validators.required]);
+    quali_ctrl.specialization.setValidators([Validators.required]);
+    return quali_ctrl;
+  }
+
+  getQulaificationsPayload(qualifications: IJobPostQualificationControls[]) {
+    return qualifications.map(q => {
+      return {
+        createdBy: 'SYSTEM',
+        createdDate: new Date(),
+        isActive: true,
+        isDeleted: false,
+        jobPostID: 0,
+        jobPostQualificationID: 0,
+        modifiedBy: 'SYSTEM',
+        modifiedDate: new Date(),
+        qualificationID: Number(q.qualification.value),
+        specializationID: Number(q.specialization.value),
+        status: 'Active'
+      } as IJobPostQualification;
+    });
+  }
+
+  getBenefitsPayload(formGroup: FormGroup<IJobPostFormGroup>): IJobPostBenefit[] {
+    return formGroup.controls.jobBenefits.value?.map(benefit => {
+      return {
+        companyBenefitID: Number(benefit.benefitID),
+        createdBy: 'SYSTEM',
+        createdDate: new Date(),
+        isActive: true,
+        isDeleted: false,
+        jobPostBenefitID: 0,
+        jobPostID: 0,
+        modifiedBy: 'SYSTEM',
+        modifiedDate: new Date()
+      } as IJobPostBenefit
+    });
+  }
+
+  getSkillsPayload(reqSkillSelectionList: ISkill[]):IJobPostSkill[] {
+    return reqSkillSelectionList.map(skill => {
+      return {
+        jobSkillID: 0,
+        jobPostID: 0,
+        skillID: skill.skillID,
+        yearsOfExperience: skill.experience,
+        isRequired: true
+      } as IJobPostSkill
+    });
   }
 
   getPayScalePeriodMasterData(): IPayscalePeriod[] {
@@ -192,12 +372,21 @@ export class JobPostService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  updateJobPost(requestPayload: IEditJobPost, editedSection: string) {
+    const url = `${environment.aggBaseUrl}/JobPosting/update`;
+    const payload = {
+      ...requestPayload,
+      modifiedObjectNames: [editedSection]
+    }
+    return this.http.put<any>(url, payload);
+  }
+
   getJobPostByCompanyId(companyId: number): Observable<IJobPost[]> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbycompanyid`;
     return this.http.get<IJobPost[]>(url, { params: { companyId } });
   }
 
-  getJobPostByJobPostId(jobPostID: number) {
+  getJobPostByJobPostId(jobPostID: number): Observable<IJobPost> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
     return this.http.get<IJobPost>(url, { params: { jobPostID } });
   }

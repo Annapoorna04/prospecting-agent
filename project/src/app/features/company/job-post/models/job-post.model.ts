@@ -1,15 +1,16 @@
-import { FormControl } from "@angular/forms";
+import { FormControl, FormGroup } from "@angular/forms";
 import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/app/shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
+    industry: FormControl<number>;
     jobTitle: FormControl<string>;
-    jobType: FormControl<string>;
+    jobType: FormControl<number>;
     compensation: FormControl<number | null>;
     interviewRound: FormControl<number>;
-    payScalePeriod: FormControl<string>;
-    joiningPeriod: FormControl<string>;
+    payScalePeriod: FormControl<number>;
+    joiningPeriod: FormControl<number>;
     jobDescription: FormControl<string>;
-    workPlace: FormControl<string>;
+    workPlace: FormControl<number>;
     pointOfContact: FormControl<string>;
 
     requiredSkills: FormControl<number>;
@@ -18,6 +19,7 @@ export interface IJobPostFormGroup {
     desiredSkills: FormControl<number>;
     jobBenefits: FormControl<ICompanyBenefit[]>;
     aboutCompany: FormControl<string>;
+    status: FormControl<string>;
 }
 
 export interface IJobPostLocationControls {
@@ -146,4 +148,83 @@ export interface IJobPostSkill {
     skillID: number;
     yearsOfExperience: number;
     isRequired: boolean;
+}
+
+export interface IEditJobPost {
+    jobPostID: number
+    companyID: number
+    userID: number
+    jobPostBasicDetails: IEditJobPostBasicDetails | null
+    jobPostHeader: IEditJobPostHeader | null
+    jobPostLocations: IEditJobPostLocation[]
+    jobPostQualifications: IEditJobPostQualification[]
+    jobPostSkills: IJobPostSkill[]
+    jobPostBenefits: IJobPostBenefit[]
+    modifiedObjectNames: string[]
+}
+
+export interface IEditJobPostBasicDetails {
+    jobPostID: number
+    industryID: number
+    jobTypeID: number
+    maxPay: number
+    minPay: number
+    rounds: number
+    payScalePeriod: number
+    joiningPeriod: number
+    aboutCompany: string
+    modeOfWork: number
+    poc: string
+    modifiedBy: string
+    modifiedDate: Date
+}
+
+export interface IEditJobPostHeader {
+    jobPostID: number
+    title: string
+    status: string
+    description: string
+    modifiedBy: string
+    modifiedDate: Date
+}
+
+export interface IEditJobPostLocation {
+    locationID: number
+    countryID: number
+    stateID: number
+    cityID: number
+    zipCode: string
+    jobPostID: number
+    jobPostLocationID: number
+}
+
+export interface IEditJobPostQualification {
+    createdBy: string
+    createdDate: Date
+    modifiedBy: string
+    modifiedDate: Date
+    isActive: boolean
+    isDeleted: boolean
+    jobPostQualificationID: number
+    qualificationID: number
+    jobPostID: number
+    specializationID: number
+    status: string
+}
+
+export interface ICreateJobPostParams {
+    formGroup: FormGroup<IJobPostFormGroup>;
+    locations: IJobPostLocationControls[];
+    qualifications: IJobPostQualificationControls[];
+    reqSkillSelectionList: ISkill[];
+    desSkillSelectionList: ISkill[];
+}
+
+export interface IUpdateJobPostParams {
+    formGroup: FormGroup<IJobPostFormGroup>;
+    jobPostData: IJobPost;
+    editedSection: string;
+    locationControls: IJobPostLocationControls;
+    qualificationControls: IJobPostQualificationControls;
+    isRequiredSkill: boolean;
 }

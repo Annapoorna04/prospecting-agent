@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { JobPostService } from '../job-post.service';
-import { ICompanyBenefit, IJobPost, IJobPostFormGroup, IJobPostLocationControls, IJobPostQualificationControls, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from '../models/job-post.model';
+import { ICompanyBenefit, ICreateJobPostParams, IJobPost, IJobPostFormGroup, IJobPostLocationControls, IJobPostQualificationControls, IJoiningPeriod, IPayscalePeriod, ISkill, IWorkplace } from '../models/job-post.model';
 import { take, switchMap, forkJoin, map, delay } from 'rxjs';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
@@ -32,12 +32,11 @@ export class PostJobComponent implements OnInit {
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
-  industryID: number | undefined = 0;
 
   constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
 
   ngOnInit() {
-    this.jobPostFormGroup = this.jobPostService.createJobPostFormGroup();
+    this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
     this.bindMasterData();
     this.setValidators();
   }
@@ -65,7 +64,8 @@ export class PostJobComponent implements OnInit {
       }).pipe(map(response => {
         console.log('Fork:', response);
         console.log('companyData:', companyData);
-        this.industryID = companyData?.industryID;
+        this.jobPostFormGroup.controls.industry.setValue(companyData?.industryID ?? 0);
+        this.jobPostFormGroup.controls.status.setValue('Active');
         this.masterData = response.masterData;
         this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
         console.log('Job Benefits:', this.benefits);
@@ -82,30 +82,11 @@ export class PostJobComponent implements OnInit {
   }
 
   addLocation(): void {
-    const loc_ctl: IJobPostLocationControls = {
-      country: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      countryOptions: [...this.masterData.countries.filter(c => c.isActive)?.sort() ?? []],
-      stateOptions: [],
-      cityOptions: []
-    }
-    loc_ctl.country.setValidators([Validators.required]);
-    loc_ctl.city.setValidators([Validators.required]);
-    loc_ctl.state.setValidators([Validators.required]);
-    this.locations.push(loc_ctl ?? null);
+    this.locations.push(this.jobPostService.getLocationControls(this.masterData.countries));
   }
 
   addQualification(): void {
-    const quali_ctrl: IJobPostQualificationControls = {
-      qualification: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      specialization: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      qualificationOptions: this.masterData.qualifications,
-      specializationOptions: []
-    }
-    quali_ctrl.qualification.setValidators([Validators.required]);
-    quali_ctrl.specialization.setValidators([Validators.required]);
-    this.qualifications.push(quali_ctrl);
+    this.qualifications.push(this.jobPostService.getQualificationControls(this.masterData.qualifications));
   }
 
   setSpecializations(index: number): void {
@@ -212,7 +193,14 @@ export class PostJobComponent implements OnInit {
       }]
     });
     if (this.isValidFormData()) {
-      this.jobPostService.createJobPostPayload(this.jobPostFormGroup, this.locations, this.qualifications, this.reqSkillSelectionList, this.desSkillSelectionList, this.industryID)
+      const params = {
+        formGroup: this.jobPostFormGroup,
+        locations: this.locations,
+        qualifications: this.qualifications,
+        reqSkillSelectionList: this.reqSkillSelectionList,
+        desSkillSelectionList: this.desSkillSelectionList
+      } as ICreateJobPostParams;
+      this.jobPostService.getCreateJobPostPayload(params)
         .pipe(switchMap((payload: IJobPost) => {
           return this.jobPostService.createJobPost(payload);
         }),
