@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest, IEditCompanyUserFormGroup } from '../models/company.model';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -82,16 +82,19 @@ export class CompanyService {
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
       mobileNumber: new FormControl(this.currentCompany?.mobileNumber ?? '', { nonNullable: true }),
-      industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
-      departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
+      industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true, validators: [Validators.required] }),
+      departmentId: new FormControl(this.currentCompany?.departmentID ?? 0, { nonNullable: true }),
       industryRoleId: new FormControl(this.currentCompany?.industryRoleID ?? 1, { nonNullable: true }),
-      companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 1, { nonNullable: true }),
-      revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 1, { nonNullable: true }),
-      webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
+      companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 0, { nonNullable: true }),
+      revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 0, { nonNullable: true }),
+      webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.pattern('(https?://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?')]
+      }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       colorTheme: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
+      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true, validators: [Validators.required] })
     });
   }
 

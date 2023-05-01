@@ -11,7 +11,7 @@ import { selectLoggedInUserName } from 'src/app/core/store/core.selectors';
   styleUrls: ['./create-profile.component.scss']
 })
 export class CompanyProfileComponent implements OnInit {
-  selectedStep = 1;
+  selectedStep = 0;
   steps: MenuItem[] = [
     {label: 'Basic Details' },
     {label: 'Payment'}

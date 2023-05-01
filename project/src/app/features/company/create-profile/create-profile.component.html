@@ -14,8 +14,8 @@
                     <p-steps [model]="steps" [(activeIndex)]="selectedStep"></p-steps>
                 </div>
                 <br>
-                <hb-basic-details *ngIf="selectedStep === 1" (onStepSelection)="selectedStep=$event"></hb-basic-details>
-                <hb-choose-plan *ngIf="selectedStep === 2" (onStepSelection)="selectedStep=$event"></hb-choose-plan>
+                <hb-basic-details *ngIf="selectedStep === 0" (onStepSelection)="selectedStep=$event"></hb-basic-details>
+                <hb-choose-plan *ngIf="selectedStep === 1" (onStepSelection)="selectedStep=$event"></hb-choose-plan>
     
             </div>
         </div>

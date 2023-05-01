@@ -76,6 +76,7 @@ export class LoginComponent {
                 mobile: response.result.user.mobile,
                 countryID: response.result.user.countryID
               }
+              console.log('Current Candidate object:', currentCandidate);
               this.userService.storeCandidateUserProfile(response.result);
               this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));

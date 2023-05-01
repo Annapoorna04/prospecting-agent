@@ -80,15 +80,15 @@
             <div class="col-lg-10 col-md-8">
                <div class="row">
                   <div class="col-lg-4 col-md-6">
-                     <label>Phone Number<span class="mandatory">*</span></label>
+                     <label>Phone Number</label>
                      <div class="row">
                         <div class="col-md-4">
-                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
                               [showClear]="false" [control]="additionalDetailsFormGroup.controls.phoneISDCode"
                               [options]="isdCodes ?? []"></hb-dropdown>
                         </div>
                         <div class="col-md-8 ps-0">
-                           <hb-textinput ngDefaultControl [required]="true"
+                           <hb-textinput ngDefaultControl [required]="false"
                               requiredErrorMessage="Please enter Phone Number"
                               [control]="additionalDetailsFormGroup.controls.phoneNumber">
                               <ng-container errorMessages>
@@ -103,7 +103,7 @@
 
                   </div>
                   <div class="col-lg-4 col-md-6">
-                     <label>Mobile Number<span class="mandatory">*</span></label>
+                     <label>Mobile Number</label>
                      <div class="row">
                         <div class="col-md-4">
                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
@@ -111,7 +111,7 @@
                               [options]="isdCodes ?? []" [showClear]="false"></hb-dropdown>
                         </div>
                         <div class="col-md-8 ps-0">
-                           <hb-textinput ngDefaultControl [required]="true"
+                           <hb-textinput ngDefaultControl [required]="false"
                               requiredErrorMessage="Please enter Mobile Number"
                               [control]="additionalDetailsFormGroup.controls.mobileNumber">
                               <ng-container errorMessages>
@@ -128,14 +128,15 @@
                      <label>Industry<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="industryName" optionValue="industryID"
                         [control]="additionalDetailsFormGroup.controls.industryId"
-                        [options]="masterData?.industries ?? []" [showClear]="false">
+                        [options]="masterData?.industries ?? []" placeholder="Select" [showClear]="true" [required]="true" requiredErrorMessage="Please
+                        select Industry.">
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-4 col-md-6">
                      <label>Department</label>
                      <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                         [control]="additionalDetailsFormGroup.controls.departmentId"
-                        [options]="masterData?.departments ?? []" [showClear]="false">
+                        [options]="masterData?.departments ?? []" placeholder="Select" [showClear]="true">
                      </hb-dropdown>
                   </div>
 
@@ -143,26 +144,29 @@
                      <label>Role</label>
                      <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleID"
                         [control]="additionalDetailsFormGroup.controls.industryRoleId"
-                        [options]="masterData?.industryRoles ?? []" [showClear]="false">
+                        [options]="masterData?.industryRoles ?? []"  placeholder="Select" [showClear]="true">
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-4 col-md-6">
                      <label>Company Size</label>
                      <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
                         [control]="additionalDetailsFormGroup.controls.companySizeId"
-                        [options]="masterData?.companySizes ?? []" [showClear]="false">
+                        [options]="masterData?.companySizes ?? []"  placeholder="Select" [showClear]="true">
                      </hb-dropdown>
                   </div>
 
                   <div class="col-lg-4 col-md-6">
                      <label>Company website URL<span class="mandatory">*</span></label>
                      <hb-textinput ngDefaultControl [required]="true"
-                              requiredErrorMessage="Please enter company Website URL"
                               [control]="additionalDetailsFormGroup.controls.webSiteUrl">
                               <ng-container errorMessages>
                                  <small class="block text-danger"
                                     *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['required']">Please
                                     enter your company Website URL.
+                                 </small>
+                                 <small class="block text-danger"
+                                    *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['pattern']">Please
+                                    enter valid Website URL.
                                  </small>
                               </ng-container>
                         </hb-textinput>
@@ -178,7 +182,7 @@
                      <label>Annual Company revenue (in USD)</label>
                      <hb-dropdown optionLabel="companyRevenueName" optionValue="companyRevenueID"
                         [control]="additionalDetailsFormGroup.controls.revenueId"
-                        [options]="masterData?.companyRevenues ?? []" [showClear]="false">
+                        [options]="masterData?.companyRevenues ?? []"  placeholder="Select" [showClear]="true">
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-4 col-md-6">
@@ -204,10 +208,16 @@
       <div class="tile mt-4">
          <div class="row">
             <div class="col-lg-12 col-md-4">
-               <label>About Company<span class="mandatory">&nbsp;*</span></label>
-                     <hb-textarea ngDefaultControl
-                              [control]="additionalDetailsFormGroup.controls.aboutCompany" 
-                              [rows]="'4'">
+               <!-- <label>About Company<span class="mandatory">&nbsp;*</span></label> -->
+                     <hb-textarea ngDefaultControl label="About Company"
+                        [control]="additionalDetailsFormGroup.controls.aboutCompany" 
+                        [rows]="'4'" [required]="true">
+                        <ng-container errorMessages>
+                           <small class="block text-danger"
+                              *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['required']">Please
+                              enter about your company.
+                           </small>
+                        </ng-container>
                      </hb-textarea>
             </div>
          </div>
@@ -309,7 +319,7 @@
          <!-- add location modal--------------------------------------- -->
          <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw'}">
             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
-               <div class="row">
+               <div class="row py-5">
                   <div class="col-lg-3 col-md-6">
                      <label>Country<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
@@ -343,11 +353,13 @@
                         </ng-container>
                      </hb-textinput>
                   </div>
-                  <div class="col-lg-12 mb-2">
-                     <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
-                     <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
-                     [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
-                  </div>
+            </div>
+            <div class="row">
+               <div class="col-lg-12 mb-2">
+                  <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
+                  <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
+                  [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+               </div>
             </div>
          </form>
       </p-dialog>
