@@ -17,6 +17,7 @@ import { PermissionDeniedComponent } from './core/components/permission-denied/p
 import { TestGridComponent } from './shared/components/test-grid/test-grid.component';
 import { roles } from './shared/constants/shared.constants';
 import { InvitationVerificationComponent } from './shared/components/verify-invitation/verify-invitation.component';
+import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
 
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -54,6 +55,9 @@ const routes: Routes = [
   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   { path: 'expired', component: ExpiredComponent,
+  // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  { path: 'confirmemail', component: ConfirmEmailComponent,
   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   { path: 'contact-us', component: ContactUsComponent },

@@ -21,6 +21,7 @@ import { errorReducer } from './store/errors/error.reducer';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from 'src/environments/environment';
 import { metaReducer } from './store';
+import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 
 
 @NgModule({
@@ -32,7 +33,8 @@ import { metaReducer } from './store';
     PendingComponent,
     ExpiredComponent,
     ChangePasswordComponent,
-    PermissionDeniedComponent
+    PermissionDeniedComponent,
+    ConfirmEmailComponent
   ],
   imports: [
     BrowserModule,

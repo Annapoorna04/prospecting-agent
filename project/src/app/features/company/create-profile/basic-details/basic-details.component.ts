@@ -137,41 +137,41 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   onSave() {
     console.log('Company Profile Form isValid:', this.companyProfileForm.valid);
     console.log('Company Profile Form:', this.companyProfileForm);
-    // if ( this.companyProfileForm.valid ) {
-    //   const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
+    if ( this.companyProfileForm.valid ) {
+      const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
 
-    //   if (updatedCompany.companyProfile?.companyID === 0) {
-    //     this.companyService.createCompanyprofile(updatedCompany).subscribe({
-    //       next: (response) => {
-    //         if (response?.companyProfile) {
-    //           this.toastService.add({
-    //             summary: 'Create Profile',
-    //             severity: 'success',
-    //             detail: 'Profile - Details added successfully..'
-    //           });
-    //           this.setCurrentCompany(updatedCompany);
-    //           this.onStepSelection.emit(2);
-    //           this.router.navigate(['company/dashboard']);
-    //         }
-    //       }
-    //     });
-    //   } else {
-    //     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
-    //       next: (response) => {
-    //         if (response?.status === MessageConstants.success) {
-    //           this.toastService.add({
-    //             summary: 'Update Profile',
-    //             severity: 'success',
-    //             detail: 'Profile - Details updated successfully..'
-    //           });
-    //           this.setCurrentCompany(updatedCompany);
-    //           this.onStepSelection.emit(2);
-    //           this.router.navigate(['company/dashboard']);
-    //         }
-    //       }
-    //     });
-    //   }
-    // }
+      if (updatedCompany.companyProfile?.companyID === 0) {
+        this.companyService.createCompanyprofile(updatedCompany).subscribe({
+          next: (response) => {
+            if (response?.companyProfile) {
+              this.toastService.add({
+                summary: 'Create Profile',
+                severity: 'success',
+                detail: 'Profile - Details added successfully..'
+              });
+              this.setCurrentCompany(updatedCompany);
+              this.onStepSelection.emit(2);
+              this.router.navigate(['company/dashboard']);
+            }
+          }
+        });
+      } else {
+        this.companyService.updateCompanyprofile(updatedCompany).subscribe({
+          next: (response) => {
+            if (response?.status === MessageConstants.success) {
+              this.toastService.add({
+                summary: 'Update Profile',
+                severity: 'success',
+                detail: 'Profile - Details updated successfully..'
+              });
+              this.setCurrentCompany(updatedCompany);
+              this.onStepSelection.emit(2);
+              this.router.navigate(['company/dashboard']);
+            }
+          }
+        });
+      }
+    }
   }
 
   setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
