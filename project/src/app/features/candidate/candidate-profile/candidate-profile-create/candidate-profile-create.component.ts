@@ -8,6 +8,7 @@ import { combineLatest } from 'rxjs';
 import { UserService } from 'src/app/shared/services/user.service';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 import { Store } from '@ngrx/store';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-candidate-profile-create',
@@ -25,10 +26,12 @@ export class CandidateProfileCreateComponent {
   userProfileID = null;
   currentUserDetails = null;
 
-  constructor(private candidateService: CandidateService, private toastService: MessageService, private store: Store) {}
+  userProfilePhoto!: any;
+  userResume!: any;
+
+  constructor(private candidateService: CandidateService, private toastService: MessageService, private store: Store, private router: Router) {}
 
   ngOnInit() {
-    // this.candidateProfileForm = this.candidateService.createCandidateProfileForm();
     this.candidateService.createCandidateProfileForm().subscribe(response => {
       console.log('Create form response:', response);
       this.masterData = response.masterData;
@@ -39,6 +42,8 @@ export class CandidateProfileCreateComponent {
 
   onSave() {
     console.log('Candidate Profile Form:', this.candidateProfileForm.value);
+    this.userProfilePhoto = this.candidateProfileForm.controls.basicDetails.controls.profilePhoto.value;
+    this.userResume = this.candidateProfileForm.controls.basicDetails.controls.resume.value;
     if ( this.candidateProfileForm.controls.basicDetails.valid ) {
       this.candidateService.createProfile(this.candidateProfileForm.value).subscribe({
         next: response => {
@@ -49,8 +54,7 @@ export class CandidateProfileCreateComponent {
             this.currentUserDetails = response;
             this.store.dispatch(setCurrentCandidateAction({candidate: response}));
             this.progressLevel = true;
-            // console.log('Progress Level:', this.progressLevel);
-            this.uploadDoc();
+            this.uploadDoc(this.userProfilePhoto, this.userResume);
           } else {
             this.toastService.add({
               severity: 'error',
@@ -75,25 +79,22 @@ export class CandidateProfileCreateComponent {
     // this.selectStep.emit(2);
   }
 
-  uploadDoc() {
-    let profilePhotoData = new FormData();
-    profilePhotoData.append('file', this.candidateProfileForm.controls.basicDetails.controls.profilePhoto.value);
-    let resumeData = new FormData();
-    resumeData.append('file', this.candidateProfileForm.controls.basicDetails.controls.resume.value);
-    // this.candidateService.uploadProfilePhoto(this.detailID ?? 0, profilePhotoData).subscribe(response => {
-    //   console.log('ProfilePhoto Response:', response);
-    // });
-    /**
-     * TODO
-     * Once both file upload api services will be working
-     * then we can use combineLatest
-     */
-    // combineLatest([
-    //   this.candidateService.uploadProfilePhoto(this.detailID ?? 0, profilePhotoData),
-    //   this.candidateService.uploadResume(this.detailID ?? 0, resumeData)
-    // ]).subscribe((([profilePhoto, resume]) => {
-    //   console.log('Profile Photo upload response:', profilePhoto);
-    //   console.log('Resume upload resposne:', resume);
-    // }));
+  uploadDoc(profilePhoto: any, resume: any) {
+    combineLatest([
+      this.candidateService.uploadProfilePhoto(this.detailID ?? 0, profilePhoto),
+      this.candidateService.uploadResume(this.detailID ?? 0, resume)
+    ]).subscribe((([profilePhotoResponse, resumeResposne]) => {
+      /**
+       * TODO: Currently Upload profile photo and resume response are coming null
+       * Once the api response is fixed will implement response condition
+       */
+      console.log('Profile Photo upload response:', profilePhotoResponse);
+      console.log('Resume upload resposne:', resumeResposne);
+      this.userProfilePhoto = null;
+      this.userResume = null;
+      if ( this.currentUserDetails !== null ) {
+        this.router.navigate(['candidate', 'dashboard']);
+      }
+    }));
   }
 }

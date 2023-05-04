@@ -44,10 +44,10 @@ export class CandidateBasicDetailsComponent {
   uploadProfilePicture(event: any) {
     console.log('File Upload:', event.target.files);
     this.basicDetails.patchValue({
-      profilePhoto: event.target.files[0]
+      profilePhoto: event.target.files
     });
     this.createProfileDisplayUrl(event.target.files[0]);
-    console.log('Test file', this.basicDetails.controls.profilePhoto.value);
+    console.log('Profile Photo file', this.basicDetails.controls.profilePhoto.value);
 
     /**
      * TODO
@@ -58,10 +58,10 @@ export class CandidateBasicDetailsComponent {
   uploadResume(event: any) {
     console.log('Resume Upload:', event.target.files);
     this.basicDetails.patchValue({
-      resume: event.target.files[0]
+      resume: event.target.files
     });
     this.uploadedResume = event.target.files[0];
-    console.log('Test file', this.basicDetails.controls.resume.value);
+    console.log('Resume file', this.basicDetails.controls.resume.value);
   }
 
   createProfileDisplayUrl(file: any) {

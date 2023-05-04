@@ -154,12 +154,20 @@ export class CandidateService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/create`, profileData);
   }
 
-  uploadProfilePhoto(profileID: number, profilePhoto: any): Observable<any> {
-    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadProfilePhoto?detailId=${profileID}`, profilePhoto);
+  uploadProfilePhoto(profileID: number, files: any): Observable<any> {
+    let url = `${environment.aggBaseUrl}/Candidate/uploadProfilePhoto?detailId=${profileID}`;
+    const formData = new FormData();
+    formData.append('file', files[0]);
+    return this.http.put(url, formData);
+    // return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadProfilePhoto?detailId=${profileID}`, profilePhoto);
   }
 
-  uploadResume(profileID: number, resume: any): Observable<any> {
-    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?detailId=${profileID}`, resume);
+  uploadResume(profileID: number, files: any): Observable<any> {
+    let url = `${environment.aggBaseUrl}/Candidate/uploadresume?detailId=${profileID}`;
+    const formData = new FormData();
+    formData.append('file', files[0]);
+    return this.http.put(url, formData);
+    // return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?detailId=${profileID}`, resume);
   }
 
   createUserSkills(skills: any): Observable<any> {
