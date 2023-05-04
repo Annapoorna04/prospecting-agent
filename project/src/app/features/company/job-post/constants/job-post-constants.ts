@@ -6,3 +6,5 @@ export const EditJobModalTypes = {
     JobPostSkill : "skills",
     JobPostBenefits : "benefits",
 }
+
+export const RemoteLocationId = 2;

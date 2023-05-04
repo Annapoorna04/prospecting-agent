@@ -20,6 +20,7 @@ export class MultiSelectComponent {
   @Input() disabled: boolean = false;
   @Input() group: boolean = false;
   @Input() hidden: boolean = false;
+  @Input() requiredErrorMessage = 'This field cannot be left blank.';
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
 

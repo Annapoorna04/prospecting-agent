@@ -8,10 +8,10 @@ import { ICompanyBenefit, ICreateJobPostParams, IJobPost, IJobPostFormGroup, IJo
 import { take, switchMap, forkJoin, map, delay } from 'rxjs';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
-import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { Router } from '@angular/router';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompany } from 'src/app/core/interfaces/company';
+import { RemoteLocationId } from '../constants/job-post-constants';
 
 @Component({
   selector: 'hb-post-job',
@@ -32,6 +32,7 @@ export class PostJobComponent implements OnInit {
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
+  remoteLocationId = RemoteLocationId;
 
   constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
 
@@ -143,7 +144,7 @@ export class PostJobComponent implements OnInit {
   }
 
   setValidators(): void {
-    const dynamicAndOptionalControls = ['requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience', 'jobBenefits'];
+    const dynamicAndOptionalControls = ['requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience'];
 
     Object.keys(this.jobPostFormGroup.controls).forEach(key => {
       if (!dynamicAndOptionalControls.some(controlname => controlname === key)) {
@@ -157,11 +158,14 @@ export class PostJobComponent implements OnInit {
   isValidFormData(): boolean {
     var isValid = true;
     this.jobPostFormGroup.markAllAsTouched();
-    this.locations.forEach(locationControl => {
-      locationControl.country.markAsTouched();
-      locationControl.state.markAsTouched();
-      locationControl.city.markAsTouched();
-    });
+
+    if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
+      this.locations.forEach(locationControl => {
+        locationControl.country.markAsTouched();
+        locationControl.state.markAsTouched();
+        locationControl.city.markAsTouched();
+      });
+    }
 
     this.qualifications.forEach(qualificationControl => {
       qualificationControl.qualification.markAsTouched();
@@ -226,6 +230,8 @@ export class PostJobComponent implements OnInit {
             if (response) this.router.navigate(['/company/jobs']);
           }
         });
+    } else {
+      this.jobPostFormGroup.controls.jobBenefits.setValue(null); //This should be removed once proper company job benefits are loded, Added this to show validation if save fails.
     }
   }
 }

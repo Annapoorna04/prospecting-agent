@@ -4,20 +4,20 @@ import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/ap
 export interface IJobPostFormGroup {
     industry: FormControl<number>;
     jobTitle: FormControl<string>;
-    jobType: FormControl<number>;
+    jobType: FormControl<number | null>;
     compensation: FormControl<number | null>;
     interviewRound: FormControl<number>;
-    payScalePeriod: FormControl<number>;
-    joiningPeriod: FormControl<number>;
+    payScalePeriod: FormControl<number | null>;
+    joiningPeriod: FormControl<number | null>;
     jobDescription: FormControl<string>;
-    workPlace: FormControl<number>;
+    workPlace: FormControl<number | null>;
     pointOfContact: FormControl<string>;
 
     requiredSkills: FormControl<number>;
     requiredExperience: FormControl<number>;
     desiredExperience: FormControl<number>;
     desiredSkills: FormControl<number>;
-    jobBenefits: FormControl<ICompanyBenefit[]>;
+    jobBenefits: FormControl<ICompanyBenefit[] | null>;
     aboutCompany: FormControl<string>;
     status: FormControl<string>;
 }

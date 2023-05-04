@@ -8,7 +8,7 @@ import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
 import { ICountry, IQualification } from 'src/app/shared/models/master-data.model';
 import { environment } from 'src/environments/environment';
-import { EditJobModalTypes } from './constants/job-post-constants';
+import { EditJobModalTypes, RemoteLocationId } from './constants/job-post-constants';
 import { joiningPeriod, payScalePeriod, skills, workPlace } from './enum/job-masters-enum';
 import {
   ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
@@ -28,15 +28,15 @@ export class JobPostService {
       industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: true }),
 
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true }),
-      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: true }),
+      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : null, disabled: false }, { nonNullable: true }),
 
       compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : null, disabled: false }, { nonNullable: true }),
       interviewRound: new FormControl({ value: jobPostData ? jobPostData.rounds : 1, disabled: false }, { nonNullable: true }),
-      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true }),
-      joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : 0, disabled: false }, { nonNullable: true }),
+      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : null, disabled: false }, { nonNullable: true }),
+      joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: true }),
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true }),
 
-      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : 0, disabled: false }, { nonNullable: true }),
+      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: true }),
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : '', disabled: false }, { nonNullable: true }),
 
       requiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
@@ -44,7 +44,7 @@ export class JobPostService {
       desiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
       desiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
 
-      jobBenefits: new FormControl({ value: [], disabled: false }, { nonNullable: true }),
+      jobBenefits: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : '', disabled: false }, { nonNullable: true }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
 
@@ -53,7 +53,7 @@ export class JobPostService {
   }
 
 
-  getCreateJobPostPayload(params : ICreateJobPostParams): Observable<IJobPost> {
+  getCreateJobPostPayload(params: ICreateJobPostParams): Observable<IJobPost> {
     return this.store.pipe(
       select(selectLoggedInUser),
       filter((user: any) => !!user),
@@ -71,14 +71,15 @@ export class JobPostService {
 
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
-        const jobPostLocations: IJobPostLocation[] = params.locations.map(l => {
-          return {
-            jobPostID: 0,
-            countryID: l.country.value,
-            stateID: l.state.value,
-            cityID: l.city.value
-          } as IJobPostLocation;
-        });
+        const jobPostLocations: IJobPostLocation[] = params.formGroup.controls.workPlace.value === RemoteLocationId
+          ? [] : params.locations.map(l => {
+            return {
+              jobPostID: 0,
+              countryID: l.country.value,
+              stateID: l.state.value,
+              cityID: l.city.value
+            } as IJobPostLocation;
+          });
 
         const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);
 
@@ -117,7 +118,7 @@ export class JobPostService {
     )
   }
 
-  getUpdateJobPostPayload(params:IUpdateJobPostParams) {
+  getUpdateJobPostPayload(params: IUpdateJobPostParams) {
     return this.store.pipe(
       select(selectLoggedInUser),
       filter((user: any) => !!user),
@@ -228,7 +229,7 @@ export class JobPostService {
           }
           case EditJobModalTypes.JobPostBenefits: {
             const jobPostBenefits: IJobPostBenefit[] = [];
-            params.formGroup.controls.jobBenefits.value.map(companyBenefitID => {
+            params.formGroup.controls.jobBenefits.value ?? [].map(companyBenefitID => {
               const benefit = {
                 createdBy: 'system',
                 createdDate: new Date(),
@@ -312,10 +313,10 @@ export class JobPostService {
         modifiedBy: 'SYSTEM',
         modifiedDate: new Date()
       } as IJobPostBenefit
-    });
+    }) ?? [];
   }
 
-  getSkillsPayload(reqSkillSelectionList: ISkill[]):IJobPostSkill[] {
+  getSkillsPayload(reqSkillSelectionList: ISkill[]): IJobPostSkill[] {
     return reqSkillSelectionList.map(skill => {
       return {
         jobSkillID: 0,

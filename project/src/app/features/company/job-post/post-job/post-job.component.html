@@ -20,6 +20,9 @@
                         <div class="col-lg-4 col-md-6">
                             <hb-textinput [label]="'Job Title'" [required]="true"
                                 [control]="jobPostFormGroup.controls.jobTitle">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobTitle?.errors?.['required']">This field cannot be left blank.</small>
+                                 </ng-container>
                             </hb-textinput>
                         </div>
                         <div class="col-lg-4 col-md-6">
@@ -49,7 +52,11 @@
                         </div>
                         <div class="col-lg-12">
                             <hb-textarea [label]="'Job Description'" [required]="true"
-                                [control]="jobPostFormGroup.controls.jobDescription"></hb-textarea>
+                                [control]="jobPostFormGroup.controls.jobDescription">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobDescription?.errors?.['required']">This field cannot be left blank.</small>
+                                 </ng-container>
+                            </hb-textarea>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <hb-dropdown [label]="'Workplace'" [required]="true"
@@ -60,12 +67,15 @@
                         <div class="col-lg-4 col-md-6">
                             <hb-textinput [label]="'Point of Contact'" [required]="true"
                                 [control]="jobPostFormGroup.controls.pointOfContact">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This field cannot be left blank.</small>
+                                 </ng-container>
                             </hb-textinput>
                         </div>
                     </div>
                 </div>
                 <!-- Locations========================================================================= -->
-                <div class="tile mt-3">
+                <div class="tile mt-3" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
                     <div class="row">
                         <div class="col-lg-6">
                             <h5 class="primary-clr-text">Locations</h5>
@@ -205,9 +215,11 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-4">
-                            <label>Job Benefits</label>
                             <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits"
-                                optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits">
+                                optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits" [label]="'Job Benefits'" [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left blank.</small>
+                                 </ng-container>
                             </hb-multi-select>
                         </div>
                     </div>
@@ -218,6 +230,9 @@
                         <div class="col-lg-12">
                             <hb-textarea [label]="'About Company'" [control]="jobPostFormGroup.controls.aboutCompany"
                                 [control]="jobPostFormGroup.controls.aboutCompany">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.aboutCompany?.errors?.['required']">This field cannot be left blank.</small>
+                                 </ng-container>
                             </hb-textarea>
                         </div>
                     </div>
