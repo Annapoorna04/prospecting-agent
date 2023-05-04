@@ -49,17 +49,15 @@ export class CommonService {
   }
 
   validateInvitation(data: any): Observable<any> {
-    // return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite?cIID=${data.cIID}&iID=${data.iID}&cID=${data.cID}`, {});
     return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite`, data);
   }
 
   reinviteCandidate(data: any): Observable<any> {
-    // return this.http.post(`${environment.aggBaseUrl}/Company/validateinvite?cIID=${data.cIID}&iID=${data.iID}&cID=${data.cID}`, {});
     return this.http.put(`${environment.aggBaseUrl}/Company/reinvitecandidate`, data);
   }
 
   verifyEmail(email: string, token: string): Observable<any> {
-    const decodedToken = decodeURI(token);
-    return this.http.get(`${environment.aggBaseUrl}/Account/confirmemail?token=${decodedToken}&email=${email}`);
+    const data = { token: decodeURI(token), email: email };
+    return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data);
   }
 }
