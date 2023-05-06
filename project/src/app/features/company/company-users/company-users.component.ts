@@ -128,10 +128,17 @@ export class CompanyUsersComponent {
     }
 
     if (event.action === 'DELETE') {
-      if ( this.currentUser?.email !== event.data.email ) {
+      if ( this.currentUser?.email === event.data.email ) {
+        alert('SORRY! YOU CANNOT DELETE YOURSELF 🙃');
+      } else {
         this.editUser = event.data;
         this.deleteUserModal = true;
       }
+
+      // if ( this.currentUser?.email !== event.data.email ) {
+      //   this.editUser = event.data;
+      //   this.deleteUserModal = true;
+      // }
     }
   }
 

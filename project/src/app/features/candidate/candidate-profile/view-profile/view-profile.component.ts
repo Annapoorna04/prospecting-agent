@@ -1,16 +1,133 @@
 import { Component } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { Store, select } from '@ngrx/store';
+import { Observable, combineLatest, map } from 'rxjs';
+import { ICandidate } from 'src/app/core/interfaces/candidate';
+import { selectCurrentCandidate, selectCurrentCandidateInfo } from 'src/app/core/store/candidate/candidate.selectors';
 import { environment } from 'src/environments/environment';
+import { ICandidateBasicDetailsFormGroup } from '../../models/candidate.model';
+import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { CandidateService } from '../../services/candidate.service';
+import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
+import { MessageService } from 'primeng/api';
+import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 @Component({
   selector: 'hb-view-profile',
   templateUrl: './view-profile.component.html',
   styleUrls: ['./view-profile.component.scss']
 })
 export class ViewProfileComponent {
+
+  constructor(private store: Store, private candidateService: CandidateService, private toastService: MessageService) {}
+
   workpermit: any[] = [
     { permittype: 'Lorem ipsum dolor ', Country: 'USA', Expdate: '10/02/2025', Description: 'Lorem ipsum dolor Lorem ipsum dolor '},
     { permittype: 'Lorem ipsum dolor ', Country: 'USA', Expdate: '10/02/2025', Description: 'Lorem ipsum dolor Lorem ipsum dolor '},
   ];
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`,
+  }
+  updateProfileModal = false;
+
+  candidateInfo$: Observable<any> = this.store.pipe(select(selectCurrentCandidateInfo));
+  candidateProfile$: Observable<ICandidate | null> = this.store.pipe(select(selectCurrentCandidate));
+  currentUser: ICurrentUser | null = null;
+  candidate: ICandidate | null = null;
+  masterData: IMasterData | null = null;
+  isdCodes: ICountry[] = [];
+  states: IState[] | undefined = [];
+  cities: ICity[] | undefined = [];
+
+  profileFormGroup!: FormGroup<ICandidateBasicDetailsFormGroup>;
+
+  maritalStatusList = [
+    { name: 'Single', value: 'single' },
+    { name: 'Married', value: 'married' }
+  ];
+
+  genderList = [
+    { name: 'Male', value: 'male' },
+    { name: 'Female', value: 'female' },
+    { name: 'Others', value: 'others' }
+  ];
+
+  ngOnInit() {
+    this.candidateService.updateCandidateProfileForm().subscribe(response => {
+      console.log('UpdateProfile Page', response);
+      this.currentUser = response.currentUser;
+      this.masterData = response.masterData;
+      this.candidate = response.candidate;
+      this.profileFormGroup = response.candidateProfileFormGroup;
+      this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
+
+      if ( this.profileFormGroup.controls.countryID.value !== '' ) {
+        this.populateStates();
+      }
+      if ( this.profileFormGroup.controls.stateID.value !== '' ) {
+        this.populateCities();
+      }
+    });
+  }
+
+  toggleProfileModal() {
+    this.updateProfileModal = !this.updateProfileModal;
+  }
+
+  populateStates() {
+    this.states = this.masterData?.states.filter(d => d.countryID === Number(this.profileFormGroup.controls.countryID.value));
+    console.log('S', Number(this.profileFormGroup.controls.countryID.value));
+    console.log('States:', this.states);
+  }
+
+  populateCities() {
+    this.cities = this.masterData?.cities.filter(d => d.stateID === Number(this.profileFormGroup.controls.stateID.value));
+    console.log('S', Number(this.profileFormGroup.controls.stateID.value));
+    console.log('States:', this.cities);
+  }
+
+  dateSeleted(event: any) {
+    console.log('Date selected:', event);
+    console.log('Date:', this.profileFormGroup.get('dateOfBirth')?.value);
+    this.profileFormGroup.patchValue({
+      dateOfBirth: event.toISOString()
+    });
+  }
+
+  updateProfile() {
+    console.log('Submit Candidate Profile Form', this.profileFormGroup.value);
+    this.candidateService.updateCandidateProfile(this.profileFormGroup.value).subscribe({
+      next: response => {
+        console.log('Candidate Profile Update Response:', response);
+        if ( response.userProfileID > 0 ) {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Change Password',
+            detail: 'Candidate Profile Updated Successfully.',
+            life: 3000
+          });
+          this.store.dispatch(setCurrentCandidateAction({candidate: response}));
+          this.profileFormGroup.reset();
+          this.toggleProfileModal();
+        } else {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Change Password',
+            detail: 'Something went wrong, please try again.',
+            life: 3000
+          });
+        }
+      },
+      error: error => {
+        console.log('Error on Update Candidate Profile:', error);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Change Password',
+          detail: 'Something went wrong, please try again.',
+          life: 3000
+        });
+      }
+    });
   }
 }

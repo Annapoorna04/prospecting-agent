@@ -80,7 +80,9 @@ export class LoginComponent {
               this.userService.storeCandidateUserProfile(response.result);
               this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
-              this.router.navigate([`/${this.pageType}/profile`]);
+              (response.result.userDetail?.userProfileID > 0) ?
+                this.router.navigate([`/${this.pageType}/dashboard`]) :
+                this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {
             this.toastService.add({

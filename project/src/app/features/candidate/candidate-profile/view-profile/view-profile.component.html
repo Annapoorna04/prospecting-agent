@@ -1,9 +1,10 @@
-<hb-email-header></hb-email-header>
+<!-- <hb-email-header></hb-email-header> -->
+<hb-header-navbar feature="candidate"></hb-header-navbar>
 <div class="color-bg">
     <div class="container">
         <div class="row pt-3 mb-3">
             <div class="col-lg-12">
-                 <div class="tile p-button-primary candidate-view-tile">
+                 <div class="tile p-button-primary candidate-view-tile"  *ngIf="candidateInfo$ | async as userInfo">
                      <div class="row">
                          <div class="col-lg-2">
                              <div class="cand-img">
@@ -11,7 +12,7 @@
                              </div>
                          </div>
                          <div class="col-lg-10">
-                             <h5 class="inner-subtitle can-name">Syamini Venugopal
+                             <h5 class="inner-subtitle can-name">{{ userInfo.firstName + ' ' + userInfo.lastName }}
                                  <span class="verified">Verified</span>
                                  <span class="float-right">
                                     <button pButton type="button" icon="pi pi-file-pdf"
@@ -26,9 +27,9 @@
                                  <div class="col-lg-12">
                                      <ul class="can-brief">
                                          <li><i class="pi pi-briefcase"></i>&nbsp;Ui Designer</li>
-                                         <li><i class="pi pi-envelope"></i>&nbsp;syamini@scadea.com</li>
-                                         <li><i class="pi pi-globe"></i>&nbsp;India</li>
-                                         <li><i class="pi pi-map"></i>&nbsp;Bangalore</li>
+                                         <li><i class="pi pi-envelope"></i>&nbsp;{{ userInfo.email }}</li>
+                                         <li><i class="pi pi-globe"></i>&nbsp;{{ userInfo.country.countryName }}</li>
+                                         <li><i class="pi pi-map"></i>&nbsp;{{ userInfo.city.cityName }}</li>
                                      </ul>
                                      <label></label>
                                  </div>
@@ -37,7 +38,7 @@
                      </div>
                  </div>
             </div>
-            <div class="col-lg-12">
+            <div class="col-lg-12" *ngIf="candidateProfile$ | async as candidateProfile">
              <div class="tile mt-3 tab-tile">
 <!-- Basic details============================================================================ -->
                  <p-tabView>
@@ -51,7 +52,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;Kerala
+                                          :&nbsp;{{ candidateProfile.stateID }}
                                          </div>
                                      </div>
                                  </div>
@@ -63,7 +64,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;123456
+                                          :&nbsp;{{ candidateProfile.postalCode }}
                                          </div>
                                      </div>
                                  </div>
@@ -75,7 +76,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;+91 9087654321
+                                          :&nbsp;{{ candidateProfile.mobile }}
                                          </div>
                                      </div>
                                  </div>
@@ -87,7 +88,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;+91 9087654321
+                                          :&nbsp;{{ candidateProfile.phone }}
                                          </div>
                                      </div>
                                  </div>
@@ -99,7 +100,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;3490 US Hwy 1, Suite 11 Princeton, New Jersey, USA 08540
+                                          :&nbsp;{{ candidateProfile.address }}
                                          </div>
                                      </div>
                                  </div>
@@ -440,7 +441,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                             :&nbsp;Lorem ipsum dolor 
+                                             :&nbsp;{{ candidateProfile.gender }}
                                          </div>
                                      </div>
                                  </div>
@@ -452,7 +453,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;Lorem ipsum dolor 
+                                          :&nbsp;{{ candidateProfile.maritalStatus }}
                                          </div>
                                      </div>
                                  </div>
@@ -464,7 +465,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;Lorem ipsum dolor 
+                                          :&nbsp;{{ candidateProfile.dateOfBirth | date: 'dd-MM-YYYY' }}
                                          </div>
                                      </div>
                                  </div>
@@ -476,7 +477,7 @@
                                      </div>
                                      <div class="col-lg-9 col-md-6">
                                          <div class="grid-item">
-                                          :&nbsp;Lorem ipsum dolor
+                                          :&nbsp;{{ candidateProfile.language }}
                                          </div>
                                      </div>
                                  </div>
@@ -511,7 +512,7 @@
                       <div class="row">
                         <div class="col-md-12 mb-3">
                          <button pButton type="button" icon="pi pi-pencil"
-                             iconPos="left" class="float-right p-button-primary p-button-rounded edit-button">
+                             iconPos="left" class="float-right p-button-primary p-button-rounded edit-button" (click)="toggleProfileModal()">
                          </button>
                         </div>
                     </div>
@@ -523,3 +524,175 @@
     </div>
 </div>
 <hb-email-footer></hb-email-footer>
+
+<!-- Update Candidate Profile Modal -->
+<p-dialog header="Update Profile" [(visible)]="updateProfileModal" [modal]="true" [style]="{width: '60vw'}">
+    <form [formGroup]="profileFormGroup" (ngSubmit)="updateProfile()">
+        <div class="row">
+            <div class="col-md-6">
+                <hb-textinput ngDefaultControl label="First Name" [required]="true" [control]="profileFormGroup.controls.firstName"
+                    requiredErrorMessage="Please enter First Name">
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('firstName')?.errors?.['required']">Please
+                            enter your First Name.
+                        </small>
+                    </ng-container>
+                </hb-textinput>
+            </div>
+
+            <div class="col-md-6">
+                <hb-textinput ngDefaultControl label="Last Name" [required]="true" [control]="profileFormGroup.controls.lastName"
+                    requiredErrorMessage="Please enter Last Name">
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('lastName')?.errors?.['required']">Please
+                            enter your Last Name.
+                        </small>
+                    </ng-container>
+                </hb-textinput>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label>Mobile Number<span class="mandatory">*</span></label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                        [showClear]="false" [control]="profileFormGroup.controls.mobileISDCode"
+                        [options]="isdCodes"></hb-dropdown>
+                    </div>
+                    <div class="col-md-8 ps-0">
+                        <hb-textinput ngDefaultControl [control]="profileFormGroup.controls.mobile" [required]="true">
+                            <ng-container errorMessages>
+                                <small class="block text-danger" *ngIf="profileFormGroup.controls.mobile?.errors?.['required']">Mobile number is required.</small>
+                            </ng-container>
+                        </hb-textinput>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label>Phone Number<span class="mandatory">*</span></label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                        [showClear]="false" [control]="profileFormGroup.controls.phoneISDCode"
+                        [options]="isdCodes"></hb-dropdown>
+                    </div>
+                    <div class="col-md-8 ps-0">
+                        <hb-textinput ngDefaultControl [control]="profileFormGroup.controls.phone">
+                        </hb-textinput>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <hb-dropdown label="Country" [options]="masterData?.countries ?? []" [control]="profileFormGroup.controls.countryID"
+                    optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+                    [required]="true" requiredErrorMessage="Country can't be left blank." [showItemIcon]="false" (onChange)="populateStates()">
+                    <span class="p-inputgroup-addon" leftIcon>
+                        <i class="pi pi-envelope"></i>
+                    </span>
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('countryID')?.errors?.['required']">Please select your country.</small>
+                    </ng-container>
+                </hb-dropdown>
+            </div>
+
+            <div class="col-md-6">
+                <hb-dropdown label="State" [options]="states ?? []" [control]="profileFormGroup.controls.stateID"
+                    optionLabel="stateName" optionValue="stateID" placeholder="Select" [showClear]="true" [filter]="true"
+                    [required]="true" requiredErrorMessage="State can't be left blank." [showItemIcon]="false" (onChange)="populateCities()">
+                    <span class="p-inputgroup-addon" leftIcon>
+                        <i class="pi pi-envelope"></i>
+                    </span>
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('stateID')?.errors?.['required']">Please select your state.</small>
+                    </ng-container>
+                </hb-dropdown>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <hb-dropdown label="City" [options]="cities ?? []" [control]="profileFormGroup.controls.cityID"
+                    optionLabel="cityName" optionValue="cityID" placeholder="Select" [showClear]="true" [filter]="true"
+                    [required]="true" requiredErrorMessage="City can't be left blank." [showItemIcon]="false">
+                    <span class="p-inputgroup-addon" leftIcon>
+                        <i class="pi pi-envelope"></i>
+                    </span>
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('cityID')?.errors?.['required']">Please select your city.</small>
+                    </ng-container>
+                </hb-dropdown>
+            </div>
+
+            <div class="col-md-6">
+                <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true" [control]="profileFormGroup.controls.postalCode"></hb-textinput>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <hb-textarea rows="4" cols="30" label="Address" [control]="profileFormGroup.controls.address" [required]="true">
+                    <ng-container errorMessages>
+                       <small class="block text-danger" *ngIf="profileFormGroup.controls.address?.errors?.['required']">Address is required.</small>
+                    </ng-container>
+                 </hb-textarea>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <hb-textarea rows="4" cols="30" label="Professional Summary" [control]="profileFormGroup.controls.professionalSummary" [required]="true">
+                    <ng-container errorMessages>
+                       <small class="block text-danger" *ngIf="profileFormGroup.controls.professionalSummary?.errors?.['required']">Professional summary is required.</small>
+                    </ng-container>
+                </hb-textarea>
+            </div>
+
+            <div class="col-md-6">
+                <hb-textarea rows="4" cols="30" label="Executive Summary" [control]="profileFormGroup.controls.executiveSummary" [required]="false"></hb-textarea>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label for="gender" class="block mb-3">Gender <span class="mandatory">*</span></label>
+                <p-radioButton name="genderGroup" *ngFor="let item of genderList" [value]="item.value" formControlName="gender" [label]="item.name" class="me-2"></p-radioButton><!-- (onClick)="genderSelected($event)"-->
+            </div>
+
+            <div class="col-md-6">
+                <hb-dropdown label="Marital Status" optionValue="value" optionLabel="name" [required]="true"
+                    [showClear]="false" [control]="profileFormGroup.controls.maritalStatus"
+                    [options]="maritalStatusList" [showClear]="true" placeholder="Select" requiredErrorMessage="Please select your Marital Status.">
+                    <ng-container errorMessages>
+                        <small class="block text-danger" *ngIf="profileFormGroup.get('maritalStatus')?.errors?.['required']">Please select your Marital Status.</small>
+                     </ng-container>
+                </hb-dropdown>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <Label>Date of Birth<span class="mandatory">*</span></Label>
+                <p-calendar [showIcon]="true" inputId="icon" formControlName="dateOfBirth" dateFormat="dd-mm-yy"></p-calendar>
+            </div>
+
+            <div class="col-md-6">
+                <Label>Language<span class="mandatory">*</span></Label>
+                <p-chips separator="," formControlName="language" placeholder="Hint: a, b, c" ></p-chips>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-12">
+                <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="profileFormGroup.invalid"></button>
+                <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
+                    [disabled]="profileFormGroup.invalid" (click)="toggleProfileModal()"></button>
+            </div>
+        </div>
+    </form>
+</p-dialog>

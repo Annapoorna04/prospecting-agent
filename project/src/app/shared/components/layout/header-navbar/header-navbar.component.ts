@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { coreActions } from 'src/app/core/store/core.actions';
-import { selectLoggedInUser, selectLoggedInUserName } from 'src/app/core/store/core.selectors';
+import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession } from 'src/app/core/store/core.selectors';
 
 import { IAppState } from 'src/app/core/store/core.state';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -23,10 +23,24 @@ export class HeaderNavbarComponent implements OnInit {
       private store: Store<IAppState>
   ) { }
 
+  images = {
+    logo: `${environment.imageSrc}/logo.png`,
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+  }
+
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
+  dashboardLink: string | null = null;
+
+  @Input() feature: string = '';
+  @Input() showSidebar: boolean = false;
 
   ngOnInit(): void {
+    this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
+      this.dashboardLink = `/${session}/dashboard`;
+      console.log('Current Session:', this.dashboardLink);
+    });
+
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
   }
@@ -38,8 +52,5 @@ export class HeaderNavbarComponent implements OnInit {
   logOut() {
     this.userService.clearLoginUser();
     this.router.navigate(['/home']);
-  }
-  images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
   }
 }

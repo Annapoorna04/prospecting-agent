@@ -2,7 +2,9 @@ import { FormControl, FormGroup } from "@angular/forms";
 
 export interface ICandidateBasicDetailsFormGroup {
     userID: FormControl<number>;
+    userProfileID: FormControl<number>;
     identityUserID: FormControl<string>;
+    detailID: FormControl<number>;
     profilePhoto: FormControl<string>;
     firstName: FormControl<string>;
     lastName: FormControl<string>;
@@ -21,8 +23,8 @@ export interface ICandidateBasicDetailsFormGroup {
     executiveSummary: FormControl<string | null>;
     gender: FormControl<string>;
     maritalStatus: FormControl<string>;
-    dateOfBirth: FormControl<string>;
-    language: FormControl<string>;
+    dateOfBirth: FormControl<Date | undefined>;
+    language: FormControl<Array<string> | string>;
 }
 
 export interface ICandidateSkillsFormGroup {

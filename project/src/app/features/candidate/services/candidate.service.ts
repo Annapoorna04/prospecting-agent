@@ -10,6 +10,8 @@ import { ICandidate } from 'src/app/core/interfaces/candidate';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
 import { environment } from 'src/environments/environment';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 
 @Injectable({
   providedIn: 'root'
@@ -23,13 +25,15 @@ export class CandidateService {
   createCandidateProfileForm(): Observable<{masterData: IMasterData, candidateProfileFormGroup: FormGroup<ICandidateProfileFormGroup>}> {
     return combineLatest([
       this.store.pipe(select(selectMasterData)),
-      this.store.pipe(select(selectCurrentCandidate))
+      this.store.pipe(select(selectCurrentCandidate)),
+      this.store.pipe(select(selectLoggedInUser))
     ]).pipe(
-      map(([masterData, candidate]) => {
+      map(([masterData, candidate, currentUser]) => {
         console.log('MasterData:', masterData);
         console.log('Current Candidate:', candidate);
+        console.log('Current User:', currentUser);
         this.candidateProfileFormGroup = new FormGroup({
-          basicDetails: this.createCandidateBasicDetailsFormGroup(candidate)
+          basicDetails: this.createCandidateBasicDetailsFormGroup(currentUser, candidate)
         });
         return {masterData, candidateProfileFormGroup: this.candidateProfileFormGroup};
       })
@@ -45,10 +49,32 @@ export class CandidateService {
     //   }));
   }
 
-  createCandidateBasicDetailsFormGroup(candidate: ICandidate | null): FormGroup<ICandidateBasicDetailsFormGroup> {
+  updateCandidateProfileForm(): Observable<{masterData: IMasterData, candidate: ICandidate | null, currentUser: ICurrentUser | null, candidateProfileFormGroup: FormGroup<ICandidateBasicDetailsFormGroup>}> {
+    return combineLatest([
+      this.store.pipe(select(selectMasterData)),
+      this.store.pipe(select(selectCurrentCandidate)),
+      this.store.pipe(select(selectLoggedInUser))
+    ]).pipe(
+      map(([masterData, candidate, currentUser]) => {
+        console.log('MasterData:', masterData);
+        console.log('Candidate:', candidate);
+        console.log('Current User:', currentUser);
+        return {
+          masterData,
+          candidate,
+          currentUser,
+          candidateProfileFormGroup: this.createCandidateBasicDetailsFormGroup(currentUser, candidate)
+        }
+      })
+    );
+  }
+
+  createCandidateBasicDetailsFormGroup(user: ICurrentUser | null,candidate: ICandidate | null): FormGroup<ICandidateBasicDetailsFormGroup> {
     const candidateBasicDetailsFormGroup = new FormGroup({
-      identityUserID: new FormControl(candidate?.identityUserID ??'', { nonNullable: true }),
-      userID: new FormControl(candidate?.userID ?? 0, { nonNullable: true }),
+      identityUserID: new FormControl(user?.identityUserID ?? '', { nonNullable: true }),
+      userID: new FormControl(user?.userID ?? 0, { nonNullable: true }),
+      userProfileID: new FormControl(candidate?.userProfileID ?? 0, { nonNullable: true }),
+      detailID: new FormControl(candidate?.detailID ?? 0, { nonNullable: true }),
       profilePhoto: new FormControl('', { nonNullable: true }),
       firstName: new FormControl(candidate?.firstName ?? '', {
         validators: [Validators.required],
@@ -67,41 +93,41 @@ export class CandidateService {
         nonNullable: true
       }),
       mobileISDCode: new FormControl(0, { nonNullable: true }),
-      mobile: new FormControl('', {
+      mobile: new FormControl(candidate?.mobile ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
       phoneISDCode: new FormControl(0, { nonNullable: true }),
-      phone: new FormControl('', { nonNullable: true }),
-      address: new FormControl('', {
+      phone: new FormControl(candidate?.phone ?? '', { nonNullable: true }),
+      address: new FormControl(candidate?.address ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
-      cityID: new FormControl('', {
+      cityID: new FormControl(candidate?.cityID ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
-      stateID: new FormControl('', {
+      stateID: new FormControl(candidate?.stateID ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
-      postalCode: new FormControl('', { nonNullable: true }),
+      postalCode: new FormControl(candidate?.postalCode ?? '', { nonNullable: true }),
       resume: new FormControl('', { nonNullable: true }),
-      professionalSummary: new FormControl('', { nonNullable: true }),
-      executiveSummary: new FormControl('', { nonNullable: false }),
-      gender: new FormControl('', {
+      professionalSummary: new FormControl(candidate?.professionalSummary ?? '', { nonNullable: true }),
+      executiveSummary: new FormControl(candidate?.executiveSummary ?? '', { nonNullable: false }),
+      gender: new FormControl(candidate?.gender ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
-      maritalStatus: new FormControl('', {
+      maritalStatus: new FormControl(candidate?.maritalStatus ?? '', {
         validators: [Validators.required],
         nonNullable: true
       }),
-      dateOfBirth: new FormControl('', {
+      dateOfBirth: new FormControl(candidate?.dateOfBirth ? new Date(candidate.dateOfBirth) : undefined, {
         validators: [Validators.required],
         nonNullable: true
       }),
-      language: new FormControl('', {
+      language: new FormControl(candidate?.language ? candidate.language.split(',') : '', {
         validators: [Validators.required],
         nonNullable: true
       })
@@ -152,6 +178,17 @@ export class CandidateService {
      * Implement Create Candidate Profile API
      */
     return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/create`, profileData);
+  }
+
+  updateCandidateProfile(profile: any): Observable<any> {
+    const profileData = {
+      ...profile,
+      dateOfBirth: profile.dateOfBirth.toISOString(),
+      lastname: profile.lastName,
+      language: profile.language.toString()
+    }
+    console.log('Update Candidate Profile:', profileData);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/update`, profileData);
   }
 
   uploadProfilePhoto(profileID: number, files: any): Observable<any> {

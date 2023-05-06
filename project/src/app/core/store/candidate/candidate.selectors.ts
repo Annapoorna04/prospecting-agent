@@ -9,3 +9,17 @@ export const selectCurrentCandidate = createSelector(
         return state.candidates.currentCandidate
     }
 )
+
+export const selectCurrentCandidateInfo = createSelector(
+    selectCoreState,
+    (state: IAppState) => {
+        const info = {
+            firstName: state.user?.firstName,
+            lastName: state.user?.lastname,
+            email: state.candidates.currentCandidate?.email,
+            country: state.masterData?.countries?.find(el => el.countryID === Number(state.candidates.currentCandidate?.countryID)),
+            city: state.masterData?.cities?.find(el => el.cityID === Number(state.candidates.currentCandidate?.cityID))
+        };
+        return info;
+    }
+)
