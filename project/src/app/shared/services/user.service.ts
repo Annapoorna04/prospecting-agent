@@ -54,6 +54,13 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 
+  interviewerSignUp(formGroup: FormGroup<ISignUpFormGroup>) {
+    const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
+    const url = `${this.aggBaseUrl}/Account/interviewer-registration`;
+
+    return this.http.post<any>(url, payload);
+  }
+
   createSignUpPayload(formGroup: FormGroup<ISignUpFormGroup>): ISignUpRequestPayload {
     const countryId = formGroup.value.countryID?.toString() ?? '';
     /**
@@ -91,6 +98,9 @@ export class UserService {
       case 'candidate':
         url += 'candidatelogin';
         break;
+        case 'interviewer':
+          url += 'interviewerlogin';
+          break;
     }
 
     return this.http.post<any>(url, payload);
@@ -162,7 +172,8 @@ export class UserService {
       case 'candidate':
         return userRoleConstants.candidate;
       case 'interviewer':
-        return userRoleConstants.interviewerInternal;
+        // return userRoleConstants.interviewerInternal;
+        return userRoleConstants.internviewerExternal;
       case 'admin':
         return userRoleConstants.superAdmin;
       default:

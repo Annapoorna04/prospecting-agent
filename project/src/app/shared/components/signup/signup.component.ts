@@ -92,6 +92,35 @@ export class SignupComponent implements OnInit, OnDestroy {
       if ( this.signupType === 'SIGNUP_THROUGH_INVITE' ) {
         console.log('Signing-up through invite:', this.signupForm.value);
         this.signupThroughInvite();
+      } else if (this.pageType === 'interviewer') {
+        console.log('Interviewer Self-Signup:', this.signupForm.value);
+        this.userService.interviewerSignUp(this.signupForm).subscribe({
+          next: (response) => {
+            console.log('Interviewer Sign Up Response:', response);
+            if (response?.statusCode === 200) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'User Registration',
+                detail: response?.message,
+                life: 3000
+              });
+              this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'User Registration Error',
+                detail: 'User Registration failed.'
+              });
+            }
+          },
+          error: (error) => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'User Registration Error',
+              detail: 'User Registration failed.'
+            });
+          }
+        });
       } else {
         console.log('Self-Signup:', this.signupForm.value);
         this.userService.signUp(this.signupForm).subscribe({
