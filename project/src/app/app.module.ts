@@ -22,7 +22,7 @@ export default class CustomUrlSerializer implements UrlSerializer {
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
   ],
   imports: [
     AppRoutingModule,

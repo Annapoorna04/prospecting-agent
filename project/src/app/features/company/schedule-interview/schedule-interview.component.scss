@@ -1,0 +1,42 @@
+.list-interview-title {
+    display: flex;
+    justify-content: space-between;
+}
+a.list-interview-backbtn {
+    color: #1BA80F;
+}
+p-badge.p-element.ng-star-inserted {
+    padding-left: 7px;
+    margin-bottom: 4px;
+}
+.list-interview-backbtn img {
+    width: 16px;
+}
+.schedule-interview-backtohome {
+    text-align: right;
+    margin-top: 20px;
+}
+.schedule-interview-title {
+    display: flex;
+    margin-top: 15px;
+    justify-content: space-between;
+}
+.schedule-interview-title h5 {
+    font-weight: bold;
+    line-height: 44px;
+    font-size: 30px;
+}
+.schedule-interview-title .pi-plus {
+    margin-right: 10px;
+}
+.schedule-interview-type {
+    margin-bottom: 40px;
+}
+.schedule-action-eye i.pi.pi-eye {
+    margin-right: 10px;
+    color: #1ba80f;
+}
+.schedule-action-trash i.pi.pi-trash {
+    color: #FF1925;
+}
+

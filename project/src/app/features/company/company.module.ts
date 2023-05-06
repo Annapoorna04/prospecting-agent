@@ -23,6 +23,10 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job.component';
+import { ScheduleInterviewComponent } from './schedule-interview/schedule-interview.component';
+import { SelectInterviewerComponent } from './schedule-interview/select-interviewer/select-interviewer.component';
+import { SelectCandidateComponent } from './schedule-interview/select-candidate/select-candidate.component';
+import { InpersonInterviewComponent } from './schedule-interview/inperson-interview/inperson-interview.component';
 
 @NgModule({
   declarations: [
@@ -46,6 +50,10 @@ import { PostJobComponent } from './job-post/post-job/post-job.component';
     JobPostComponent,
     ViewJobsComponent,
     PostJobComponent,
+    ScheduleInterviewComponent,
+    SelectInterviewerComponent,
+    SelectCandidateComponent,
+    InpersonInterviewComponent,
   ],
   imports: [
     SharedModule,

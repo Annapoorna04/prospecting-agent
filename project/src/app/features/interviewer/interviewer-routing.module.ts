@@ -9,6 +9,9 @@ import { ViewInterviewerProfileComponent } from './interviewer-profile/interview
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { InterviewerComponent } from './interviewer.component';
 import { SetAvailabilityComponent } from './set-availability/set-availability.component';
+import { ListInterviewerComponent } from './list-interviewer/list-interviewer.component';
+// import { ListInterviewsComponent } from './list-interviews/list-interviews.component';
+
 const routes: Routes = [
   { path: '', component: InterviewerComponent },
   { path: 'profile', component: InterviewerProfileComponent, canActivate: [AuthGuard], canActivateChild: [AuthGuard], data: { roles: roles.interviewer},
@@ -19,7 +22,8 @@ const routes: Routes = [
   },
   { path: 'dashboard', component: InterviewerDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} },
   { path: 'set-availability', component: SetAvailabilityComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} },
-  { path: 'view-profile', component: ViewInterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} }
+  { path: 'view-profile', component: ViewInterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} },
+  { path: 'list-interview', component: ListInterviewerComponent, canActivate: [AuthGuard], data: { roles: roles.interviewer} }
 ];
 
 @NgModule({

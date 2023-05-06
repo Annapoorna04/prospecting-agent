@@ -20,6 +20,10 @@ import { InviteColleaguesComponent } from './invite-colleagues/invite-colleagues
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job.component';
+import { ScheduleInterviewComponent } from './schedule-interview/schedule-interview.component';
+import { SelectInterviewerComponent } from './schedule-interview/select-interviewer/select-interviewer.component';
+import { SelectCandidateComponent } from './schedule-interview/select-candidate/select-candidate.component';
+import { InpersonInterviewComponent } from './schedule-interview/inperson-interview/inperson-interview.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
@@ -39,6 +43,11 @@ const routes: Routes = [
   { path: 'jobs', component: JobPostComponent},
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
   { path: 'jobs/post-job', component: PostJobComponent},
+  { path: 'schedule-interview', component: ScheduleInterviewComponent},
+  { path: 'schedule-interview/select-interviewer', component: SelectInterviewerComponent},
+  { path: 'schedule-interview/select-candidate', component: SelectCandidateComponent},
+  { path: 'schedule-interview/inperson-interview', component: InpersonInterviewComponent},
+
 ];
 
 @NgModule({

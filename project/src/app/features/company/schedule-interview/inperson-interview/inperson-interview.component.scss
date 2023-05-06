@@ -1,0 +1,54 @@
+.company-breadcrum {
+    float: right;
+}
+.company-breadcrum a {
+    color: #1ba80f;
+}
+.available-time h3 {
+    font-size: 20px;
+    color: #627E9A;
+    margin-top: 59px;
+}
+.available li {
+    color: #1ba80f;
+    margin-top: 10px;
+}
+ul.available-time-list {
+    list-style: none;
+    padding: 0;
+    font-size: 14px;
+}
+ul.available-time-list li {
+    margin-top: 10px;
+    color: #000;
+}
+
+ul.available-time-list li span {
+    margin-left: 6px;
+}
+.select-candidate-btn {
+    color: #fff;
+    background-color: #1ba80f;
+    padding: 11px;
+    border-radius: 5px;
+    text-align: center;
+  
+    display: block;
+}
+a.select-interview-cancelbtn {
+    line-height: 45px;
+    color: #1ba80f;
+    border-bottom: 1px solid #1ba80f;
+}
+.company-inperson-title h6{
+    margin-left: 20px;
+    margin-top: 5px;
+}
+.select-candidate-btn {
+    cursor: pointer;
+}
+
+.sucess-popup img {
+    width: 100px;
+    margin-bottom: 10px;
+}

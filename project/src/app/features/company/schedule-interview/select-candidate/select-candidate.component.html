@@ -1,0 +1,251 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar></hb-header-navbar>
+            <div class="container-fluid">
+                <div class="row mt-3">
+                    <div class="col-lg-12">
+                        <div class="company-breadcrum">
+                            <p><a routerLink="/company/dashboard"><i class="pi pi-home"></i> Dashboard</a>  / Online Interview</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="search-interview-title"><h6>Bulk upload the candidate invitation</h6></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="p-inputgroup">
+                                <input type="text" pInputText placeholder="Upload File">   
+                                <button type="button" pButton pRipple icon="pi pi-file-excel" class="p-button-primary"></button>      
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="select-interview-csv">
+                                <h6>Download CSV Template</h6>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="select-candidate-text">
+                                <div class="search-interview-title"><h6>Invite candidates</h6></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="search-interview-searchtitle"><h6>Search candidates to schedule interview</h6></div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-lg-12">
+                                <ul class="select-candidate-tech">
+                                    <li>Java</li>
+                                    <li>React</li>
+                                </ul>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-lg-10 col-md-12 select-candidate-input">
+                            <div class="select-candidate-field">
+                                <hb-textinput ngDefaultControl placeholder="Candidates Name"></hb-textinput>
+                            </div>
+                            <div class="select-candidate-field">
+                                <hb-textinput ngDefaultControl placeholder="Email Id"></hb-textinput>
+                            </div>
+                            <div class="select-candidate-field">
+                                <hb-textinput ngDefaultControl placeholder="Mobile Number"></hb-textinput>
+                            </div>
+                            <div class="select-candidate-field">
+                                <hb-textinput ngDefaultControl placeholder="Job Title"></hb-textinput>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-12">
+                            <button type="button" class="collapsed btn btn-dark select-candidate-filterbtn" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne"><i class="pi pi-filter"></i> Filter</button>
+                        </div> 
+                        
+                        
+                            <div id="flush-collapseOne" class="accordion-collapse collapse filter-open" aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+                                <div class="accordion-body">
+                                  <!-- test  -->
+                                        <div class="row">
+                                            
+                                                <div class="col-lg-3">
+                                                    <ul class="filter-title">
+                                                        <li>Candidates Name</li>
+                                                        <li>Email ID</li>
+                                                        <li>Mobile Number</li>
+                                                        <li>Job title</li>
+                                                        <li>Experience</li>
+                                                        <li>Skill Set</li>
+                                                        <li>Registered user</li>
+                                                        <li>Status</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="col-lg-9">
+                                                    <div class="filter-right-title mt-3">
+                                                        <h6>Skill Set</h6>
+                                                        <p>Choose skill sets</p>
+                                                    </div>
+                                                    <div class="filter-right-search">
+                                                        <div class="p-inputgroup">
+                                                            <input type="text" pInputText placeholder="Search Skill set">   
+                                                            <button type="button" pButton pRipple icon="pi pi-search" class="p-button-primary"></button>      
+                                                        </div>
+                                                    </div>
+                                                    <div class="filter-right-checkbox mt-3">
+                                                        <ul class="filter-tech-checkbox">
+                                                            <li>
+                                                                <input type="checkbox">
+                                                                <label>Wordpress</label> 
+                                                            </li>
+                                                            <li>
+                                                                <input type="checkbox">
+                                                                <label>Php</label> 
+                                                            </li>
+                                                            <li>
+                                                                <input type="checkbox">
+                                                                <label>Shopify</label> 
+                                                            </li>
+                                                            <li>
+                                                                <input type="checkbox">
+                                                                <label>Magento</label> 
+                                                            </li>
+                                                            <li>
+                                                                <input type="checkbox">
+                                                                <label>Java</label> 
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="filter-right-filterbtn">
+                                                        <button type="button" class="btn btn-dark"><i class="pi pi-filter"></i> Apply Filter</button>
+                                                        <p>87,711 results</p>
+
+                                                    </div>
+                                                </div> 
+                                    </div>
+                                                <!-- test -->
+                                </div>
+                              </div>
+                     
+                   
+                        
+                    
+                    <!-- table============================================================================= -->
+        <div class="row">
+                <div class="col-lg-12">
+                    <div class="tile mt-3 mb-3">
+        <!-- selected=============================================================== -->
+                    <p-tabView>
+                        <p-tabPanel>
+                            <div class="row mt-4">
+                                <div class="col-lg-12">
+        
+                                    <p-table #dt2  dataKey="id"  [value]="interviews"
+                                    [rows]="10" [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]" 
+                                    [paginator]="true" [scrollable]="true" 
+                                    >
+                                    
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th pSortableColumn="checkbox" style="min-width:40px"></th>
+                                            <th pSortableColumn="candidatename" style="min-width:200px">Candidates Name<p-sortIcon field="candidatename"></p-sortIcon></th>
+                                            <th pSortableColumn="emailid" style="min-width:174px">Email ID<p-sortIcon field="emailid"></p-sortIcon></th>
+                                            <th pSortableColumn="mobilenumber" style="min-width:174px">Mobile No<p-sortIcon field="mobilenumber"></p-sortIcon></th>
+                                            <th pSortableColumn="jobtitle" style="min-width:174px">Job title<p-sortIcon field="jobtitle"></p-sortIcon></th>
+                                            <th pSortableColumn="exp" style="min-width:174px">Experience<p-sortIcon field="exp"></p-sortIcon></th>
+                                            <th pSortableColumn="skillset" style="min-width:174px">Skill Set<p-sortIcon field="skillset"></p-sortIcon></th>
+                                            <th pSortableColumn="reguser" style="min-width:174px">Registered user<p-sortIcon field="reguser"></p-sortIcon></th>
+                                            <th pSortableColumn="status" style="min-width:174px">Status<p-sortIcon field="status"></p-sortIcon></th>
+                                            
+                                            <th>Actions</th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-interviews>
+                                        <tr>
+                                            <td>
+                                                
+                                                    <input class="form-check-input" type="checkbox">
+                    
+                                             
+                                    </td>
+                                            <td>
+                                                        {{ interviews.candidatename }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.email }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.mobilenumber }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.jobtitle }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.exp }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.skillset }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.reguser }}
+                                            </td>
+                                            <td>
+                                                {{ interviews.status }}
+                                            </td>
+                                            <td>
+                                                <a class="schedule-action-eye" href=""><i class="pi pi-eye"></i></a>
+                                                <a class="schedule-action-trash" href=""><i class="pi pi-trash"></i></a>
+                                                    
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="emptymessage">
+                                        <tr>
+                                            <td colspan="7" class="text-center">No item found.</td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </div>
+                        </p-tabPanel>           
+                    </p-tabView>  
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 mb-4">
+
+            <div class="col-lg-2">
+                <a class="select-candidate-btn" (click)="showDialog()">Next</a>
+            </div>
+            <div class="col-lg-3">
+                <a class="select-interview-cancelbtn" routerLink="/">Cancel</a>
+            </div>
+        </div>
+
+        </div>
+    </div>            
+</div>
+
+
+
+<div class="card flex justify-content-center select-candidate-popup rounded-10">
+    <p-dialog [(visible)]="visible" [style]="{width: '32vw'}">
+        <div class="text-center select-candidate-title mt-3">
+            <h3>No common office location found for face to face interview.</h3>
+            <h6> Process will schedule a virtual Interview</h6>
+        </div>
+        <div class="text-center select-candidate-popup-btn mb-4">
+            <button routerLink="/company/schedule-interview/inperson-interview" pButton type="button" label="Okay" class="p-button-primary mt-2 me-2"></button>
+            <button pButton type="button" label="Cancel" class="p-button-danger mt-2 ms-2"></button>
+        </div>
+    </p-dialog>
+</div>
+
+ 

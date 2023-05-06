@@ -285,7 +285,13 @@ background-color: #3e8e41;
     background-color: var(--light-bg) !important;
     float: left;
     width: 100%;
+    
 }
+// .footer-copyright-outer {
+//     margin-top: 100%;
+//     width: 10%;
+//     float: left;
+// }
 .p-datatable .p-datatable-thead > tr > th {
     background: #e5f7e4;
 }
@@ -523,4 +529,12 @@ p-inputnumber, .p-inputnumber{
     border-width: 1px 0 1px 0;
     padding: 1rem 1rem;
     font-weight: 700;
+}
+.full-height {
+    height: calc(100% - 140px);
+    overflow: auto;
+}
+
+.pop-calendar {
+    max-width: 50%!important;
 }
