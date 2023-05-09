@@ -1,4 +1,4 @@
-import { FormControl, FormGroup } from "@angular/forms";
+import { Form, FormControl, FormGroup } from "@angular/forms";
 import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/app/shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
@@ -13,11 +13,11 @@ export interface IJobPostFormGroup {
     workPlace: FormControl<number | null>;
     pointOfContact: FormControl<string>;
 
-    requiredSkills: FormControl<number>;
+    requiredSkills: FormControl<number | null>;
     requiredExperience: FormControl<number>;
     desiredExperience: FormControl<number>;
-    desiredSkills: FormControl<number>;
-    jobBenefits: FormControl<ICompanyBenefit[] | null>;
+    desiredSkills: FormControl<number | null>;
+    jobBenefits: FormControl<number[] | null>;
     aboutCompany: FormControl<string>;
     status: FormControl<string>;
 }
@@ -110,6 +110,8 @@ export interface IJobPostBenefit {
 
 export interface IJobPostLocation {
     jobPostID: number
+    jobPostLocationID: number;
+    locationID: number;
     countryID: number
     stateID: number
     cityID: number
@@ -227,4 +229,5 @@ export interface IUpdateJobPostParams {
     locationControls: IJobPostLocationControls;
     qualificationControls: IJobPostQualificationControls;
     isRequiredSkill: boolean;
+    currentUpdateData: any
 }

@@ -95,7 +95,7 @@ export class PostJobComponent implements OnInit {
   }
 
   addSkill(skillType: string): void {
-    var skillID = 0;
+    var skillID: number | null = 0;
     var experience = 0;
 
     const isRequiredSkillType = skillType === 'required';
@@ -108,7 +108,7 @@ export class PostJobComponent implements OnInit {
       experience = this.jobPostFormGroup.controls.desiredExperience.value;
     }
 
-    if (skillID === 0 || !experience || experience === 0 || Number(experience) < 0) return;
+    if (skillID === null || !experience || experience === 0 || Number(experience) < 0) return;
 
     const existingData = isRequiredSkillType ? this.reqSkillSelectionList.find(s => s.skillID === skillID)
       : this.desSkillSelectionList.find(f => f.skillID === skillID);
@@ -124,12 +124,12 @@ export class PostJobComponent implements OnInit {
 
       if (isRequiredSkillType) {
         this.reqSkillSelectionList.push(newSkill);
-        this.jobPostFormGroup.controls.requiredSkills.setValue(0);
+        this.jobPostFormGroup.controls.requiredSkills.setValue(null);
         this.jobPostFormGroup.controls.requiredExperience.setValue(0);
 
       } else {
         this.desSkillSelectionList.push(newSkill);
-        this.jobPostFormGroup.controls.desiredSkills.setValue(0);
+        this.jobPostFormGroup.controls.desiredSkills.setValue(null);
         this.jobPostFormGroup.controls.desiredExperience.setValue(0);
       }
     }
@@ -183,18 +183,7 @@ export class PostJobComponent implements OnInit {
 
   save(): void {
     this.jobPostFormGroup.patchValue({
-      jobBenefits: [{
-        benefitID: 1,
-        benefitName: "Wfh",
-        companyID: 1,
-        description: "description",
-        createdBy: "system",
-        createdDate: new Date(),
-        modifiedBy: "system",
-        modifiedDate: new Date(),
-        isActive: true,
-        isDeleted: false
-      }]
+      jobBenefits: [1]
     });
     if (this.isValidFormData()) {
       const params = {

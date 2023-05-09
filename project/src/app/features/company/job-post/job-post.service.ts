@@ -39,16 +39,14 @@ export class JobPostService {
       workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: true }),
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : '', disabled: false }, { nonNullable: true }),
 
-      requiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      requiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      desiredSkills: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
-      desiredExperience: new FormControl({ value: 0, disabled: false }, { nonNullable: true }),
+      requiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      requiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: true }),
+      desiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      desiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: true }),
 
       jobBenefits: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : '', disabled: false }, { nonNullable: true }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
-
-
     });
   }
 
@@ -65,9 +63,9 @@ export class JobPostService {
         const isDeleted = false;
 
 
-        const req_skills = this.getSkillsPayload(params.reqSkillSelectionList);
+        const req_skills = this.getSkillsPayload(params.reqSkillSelectionList, true);
 
-        const des_skills = this.getSkillsPayload(params.desSkillSelectionList);
+        const des_skills = this.getSkillsPayload(params.desSkillSelectionList, false);
 
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
@@ -178,10 +176,24 @@ export class JobPostService {
             break;
           }
           case EditJobModalTypes.JobPostLocation: {
+            const jobPostLocation = params.jobPostData.jobPostLocations.find(f =>
+              f.countryID === params.locationControls.country.value &&
+              f.stateID === params.locationControls.state.value &&
+              f.cityID === params.locationControls.city.value
+            );
+
+            var jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
+            var locationID = jobPostLocation?.locationID ?? 0;
+
+            if ((jobPostLocationID === 0 || locationID == 0) && params.currentUpdateData) {
+              jobPostLocationID = params.currentUpdateData.jobPostLocationID;
+              locationID = params.currentUpdateData.locationID
+            }
+
             const loc = {
               jobPostID: params.jobPostData.jobPostID,
-              jobPostLocationID: 0,
-              locationID: 0,
+              jobPostLocationID,
+              locationID: params.currentUpdateData?.locationID ?? 0,
               countryID: params.locationControls.country.value,
               stateID: params.locationControls.state.value,
               cityID: params.locationControls.city.value,
@@ -194,6 +206,15 @@ export class JobPostService {
             break;
           }
           case EditJobModalTypes.JobPostQualification: {
+            var jobPostQualificationID = params.jobPostData.jobPostQualifications.find(f =>
+              f.qualificationID === params.qualificationControls.qualification.value &&
+              f.specializationID === params.qualificationControls.specialization.value
+            )?.jobPostQualificationID ?? 0;
+
+            if (jobPostQualificationID === 0 && params.currentUpdateData) {
+              jobPostQualificationID = params.currentUpdateData.jobPostQualificationID;
+            }
+
             const qualification = {
               createdBy: params.jobPostData.createdBy,
               createdDate: params.jobPostData.createdDate,
@@ -201,7 +222,7 @@ export class JobPostService {
               modifiedDate: new Date(),
               isActive: true,
               isDeleted: false,
-              jobPostQualificationID: 0,
+              jobPostQualificationID,
               qualificationID: params.qualificationControls.qualification.value,
               jobPostID: params.jobPostData.jobPostID,
               specializationID: params.qualificationControls.specialization.value,
@@ -214,8 +235,13 @@ export class JobPostService {
             break;
           }
           case EditJobModalTypes.JobPostSkill: {
+            const skillvalue = params.isRequiredSkill ? params.formGroup.controls.requiredSkills.value : params.formGroup.controls.desiredSkills.value;
+            var jobSkillID = params.jobPostData.jobPostSkills.find(f => f.skillID === skillvalue && f.isRequired === params.isRequiredSkill)?.jobSkillID ?? 0;
+            if (jobSkillID === 0 && params.currentUpdateData) {
+              jobSkillID = params.currentUpdateData.jobSkillID;
+            }
             const skill = {
-              jobSkillID: 0,
+              jobSkillID,
               jobPostID: params.jobPostData.jobPostID,
               skillID: params.isRequiredSkill ? params.formGroup.controls.requiredSkills.value : params.formGroup.controls.desiredSkills.value,
               yearsOfExperience: params.isRequiredSkill ? params.formGroup.controls.requiredExperience.value : params.formGroup.controls.desiredExperience.value,
@@ -229,7 +255,8 @@ export class JobPostService {
           }
           case EditJobModalTypes.JobPostBenefits: {
             const jobPostBenefits: IJobPostBenefit[] = [];
-            params.formGroup.controls.jobBenefits.value ?? [].map(companyBenefitID => {
+            params.formGroup.controls.jobBenefits.value?.map(companyBenefitID => {
+              const jobPostBenefitID = params.jobPostData.jobPostBenefits.find(f => f.companyBenefitID === companyBenefitID)?.jobPostBenefitID ?? 0;
               const benefit = {
                 createdBy: 'system',
                 createdDate: new Date(),
@@ -237,7 +264,7 @@ export class JobPostService {
                 modifiedBy: 'system',
                 isActive: true,
                 isDeleted: false,
-                jobPostBenefitID: 0,
+                jobPostBenefitID,
                 jobPostID: params.jobPostData.jobPostID,
                 companyBenefitID
               } as unknown as IJobPostBenefit;
@@ -301,9 +328,9 @@ export class JobPostService {
   }
 
   getBenefitsPayload(formGroup: FormGroup<IJobPostFormGroup>): IJobPostBenefit[] {
-    return formGroup.controls.jobBenefits.value?.map(benefit => {
+    return formGroup.controls.jobBenefits.value?.map(benefitID => {
       return {
-        companyBenefitID: Number(benefit.benefitID),
+        companyBenefitID: Number(benefitID),
         createdBy: 'SYSTEM',
         createdDate: new Date(),
         isActive: true,
@@ -316,14 +343,14 @@ export class JobPostService {
     }) ?? [];
   }
 
-  getSkillsPayload(reqSkillSelectionList: ISkill[]): IJobPostSkill[] {
+  getSkillsPayload(reqSkillSelectionList: ISkill[], isRequired: boolean): IJobPostSkill[] {
     return reqSkillSelectionList.map(skill => {
       return {
         jobSkillID: 0,
         jobPostID: 0,
         skillID: skill.skillID,
         yearsOfExperience: skill.experience,
-        isRequired: true
+        isRequired
       } as IJobPostSkill
     });
   }
@@ -363,7 +390,7 @@ export class JobPostService {
       .map((index: any) => {
         return {
           skillName: skills[index],
-          skillID: index
+          skillID: Number(index)
         } as ISkill
       });
   }
@@ -395,5 +422,25 @@ export class JobPostService {
   getCompanyBenefits(): Observable<ICompanyBenefit[]> {
     const url = `${environment.aggBaseUrl}/Generic/companybenefits/getall`;
     return this.http.get<ICompanyBenefit[]>(url);
+  }
+
+  deleteLocation(jobPostLocationID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;
+    return this.http.delete<boolean>(url);
+  }
+
+  deleteQualification(jobPostQualificationID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/deletequalification?jobPostQualificationID=${jobPostQualificationID}`;
+    return this.http.delete<boolean>(url);
+  }
+
+  deleteBenefit(jobPostBenefitID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/deletebenefit?jobPostBenefitID=${jobPostBenefitID}`;
+    return this.http.delete<boolean>(url);
+  }
+
+  deleteSkill(jopPostSkillID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/deleteskill?jopPostSkillID=${jopPostSkillID}`;
+    return this.http.delete<boolean>(url);
   }
 }
