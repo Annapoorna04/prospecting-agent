@@ -52,9 +52,9 @@
       <div class="tile mt-4">
          <div class="row" >
             <div class="col-lg-2 col-md-4">
-               <label>Upload company logo<span class="mandatory">*</span></label>
+               <label>Upload company logo</label>
                <div class="comp-logo">
-                  <img [src]="additionalDetailsFormGroup.controls.logo.value">
+                  <img [src]="additionalDetailsFormGroup.controls.logo.value ? companyLogoUrl : images.dummy">
                   <div class="upload">
                      <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)"> 
                      <button type="button" href="#" class="btn upload-btn" (click)="companyLogoArea.click()">

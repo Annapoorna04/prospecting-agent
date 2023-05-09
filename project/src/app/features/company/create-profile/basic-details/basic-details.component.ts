@@ -43,7 +43,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   benefitsmodal: boolean = false;
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
+    dummy: `${environment.imageSrc}/dummy-user.png`
   };
+
+  companyLogoUrl: string | ArrayBuffer | null | undefined = '';
 
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
   locationFormGroup = new FormGroup({
@@ -213,7 +216,18 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.companyProfileForm.controls.additionalDetails.patchValue({
       logo: event.target.files
     });
+    this.createProfileDisplayUrl(event.target.files[0]);
     console.log('Test file', this.companyProfileForm.controls.additionalDetails.value);
+  }
+
+  createProfileDisplayUrl(file: any) {
+    let reader = new FileReader();
+
+    reader.readAsDataURL(file); // read file as data url
+
+    reader.onload = (event) => { // called once readAsDataURL is completed
+      this.companyLogoUrl = event.target?.result;
+    }
   }
 
   closeModal() {

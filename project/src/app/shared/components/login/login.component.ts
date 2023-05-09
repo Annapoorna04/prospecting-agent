@@ -8,6 +8,7 @@ import { UserService } from '../../services/user.service';
 import { Store } from '@ngrx/store';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 import { setCurrentSessionAction } from 'src/app/core/store/core.actions';
+import { setCurrentInterviewerAction } from 'src/app/core/store/interviewer/interviewer.actions';
 
 @Component({
   selector: 'hb-login',
@@ -80,6 +81,23 @@ export class LoginComponent {
               this.userService.storeCandidateUserProfile(response.result);
               this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
+              (response.result.userDetail?.userProfileID > 0) ?
+                this.router.navigate([`/${this.pageType}/dashboard`]) :
+                this.router.navigate([`/${this.pageType}/profile`]);
+            } else if ( this.pageType.toUpperCase().includes('INTERVIEWER') ) {
+              const currentInterviewer = {
+                ...response.result.userDetail,
+                firstName: response.result.user.firstName,
+                lastname: response.result.user.lastname,
+                email: response.result.user.email,
+                phone: response.result.user.phone,
+                mobile: response.result.user.mobile,
+                countryID: response.result.user.countryID
+              }
+              console.log('Current Interviewer object:', currentInterviewer);
+              this.userService.storeInterviewerUserProfile(response.result);
+              this.store.dispatch(setCurrentInterviewerAction({interviewer: currentInterviewer}));
+              this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.interviewer }));
               (response.result.userDetail?.userProfileID > 0) ?
                 this.router.navigate([`/${this.pageType}/dashboard`]) :
                 this.router.navigate([`/${this.pageType}/profile`]);

@@ -231,4 +231,14 @@ export class UserService {
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
+
+  storeInterviewerUserProfile(interviewer: any): void {
+    const loggedInUser: ICurrentUser = {
+      ...interviewer.user,
+      userType: interviewer?.userType?.[0],
+      roles: interviewer?.roles,
+      companyID: null      
+    };
+    this.store.dispatch(setLoginUserAction(loggedInUser));
+  }
 }

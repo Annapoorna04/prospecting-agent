@@ -75,7 +75,8 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
-    const logo = this.getLogoPath();
+    // const logo = this.getLogoPath();
+    const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
       logo: new FormControl(logo, { nonNullable: true }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),

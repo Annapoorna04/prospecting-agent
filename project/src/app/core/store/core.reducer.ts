@@ -5,6 +5,7 @@ import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAct
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
 import { setCurrentCandidateAction } from './candidate/candidate.actions';
+import { setCurrentInterviewerAction } from './interviewer/interviewer.actions';
 
 export const coreFeatureKey = 'core';
 
@@ -20,6 +21,9 @@ export const initialState: IAppState = {
     },
     candidates: {
         currentCandidate: null
+    },
+    interviewers: {
+        currentInterviewer: null
     },
     masterData: null
 };
@@ -108,6 +112,13 @@ export const coreReducer = createReducer(
         candidates: {
             ...state.candidates,
             currentCandidate: props.candidate
+        }
+    })),
+    on(setCurrentInterviewerAction, (state, props) => ({
+        ...state,
+        interviewers: {
+            ...state.interviewers,
+            currentInterviewer: props.interviewer
         }
     }))
 );

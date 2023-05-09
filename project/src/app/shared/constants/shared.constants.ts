@@ -13,7 +13,8 @@ export const userRoleConstants = {
     companyUser:    'COMPANY_USER',
     candidate:      'CANDIDATE',
     interviewerInternal:    'INTERVIEWER_INTERNAL',
-    internviewerExternal:   'INTERVIEWER_EXTERNAL' 
+    // internviewerExternal:   'INTERVIEWER_EXTERNAL',
+    internviewerExternal:   'EXTERNAL_INTERVIEWER' 
 };
 
 export const MessageConstants = {
