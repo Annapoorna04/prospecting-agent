@@ -7,7 +7,7 @@ import { MenuItem } from 'primeng/api';
   styleUrls: ['./interviewer-profile.component.scss']
 })
 export class InterviewerProfileComponent implements OnInit {
-  selectedStep = 1;
+  selectedStep = 0;
   steps: MenuItem[] = [];
 
   constructor() {}
@@ -15,6 +15,7 @@ export class InterviewerProfileComponent implements OnInit {
   ngOnInit() {
     this.steps = [
       {label: 'Basic Details' },
+      {label: 'Complete Profile'},
       {label: 'Account Verification'}
     ];
   }

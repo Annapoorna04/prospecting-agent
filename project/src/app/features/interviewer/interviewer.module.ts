@@ -16,6 +16,8 @@ import { ViewInterviewerProfileComponent } from './interviewer-profile/interview
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { SetAvailabilityComponent } from './set-availability/set-availability.component';
 import { ListInterviewerComponent } from './list-interviewer/list-interviewer.component';
+import { CompleteProfileComponent } from './interviewer-profile/complete-profile/complete-profile.component';
+import { InterviewerPersonalDetailsComponent } from './interviewer-profile/create-profile/interviewer-personal-details/interviewer-personal-details.component';
 
 
 
@@ -34,6 +36,8 @@ import { ListInterviewerComponent } from './list-interviewer/list-interviewer.co
     ViewInterviewerProfileComponent,
     SetAvailabilityComponent,
     ListInterviewerComponent,
+    CompleteProfileComponent,
+    InterviewerPersonalDetailsComponent,
    
   ],
   imports: [

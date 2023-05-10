@@ -73,12 +73,12 @@
                       </div>
             
                       <div class="col-lg-4 col-md-6 mt-1">
-                         <hb-textinput ngDefaultControl label="Email" [control]="basicDetails.controls.email" [required]="true">
+                        <hb-textinput ngDefaultControl label="Email" [control]="basicDetails.controls.email" [required]="true">
                            <ng-container errorMessages>
                               <small class="block text-danger" *ngIf="basicDetails.controls.email?.errors?.['required']">Email is required.</small>
                               <small class="block text-danger" *ngIf="basicDetails.controls.email?.errors?.['email']">Please enter valid email address.</small>
                            </ng-container>
-                         </hb-textinput>
+                        </hb-textinput>
                       </div>
             
                       <div class="col-lg-4 mt-1">

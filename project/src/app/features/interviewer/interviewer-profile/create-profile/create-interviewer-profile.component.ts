@@ -10,6 +10,6 @@ export class CreateInterviewerProfileComponent {
   @Output() selectStep: EventEmitter<number> = new EventEmitter<number>();
 
   onSave() {
-    this.selectStep.emit(2);
+    this.selectStep.emit(1);
   }
 }

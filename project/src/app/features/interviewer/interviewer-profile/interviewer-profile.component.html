@@ -14,9 +14,9 @@
                     <p-steps [model]="steps" [(activeIndex)]="selectedStep"></p-steps>
                 </div>
                 <br>
-                <hb-create-interviewer-profile *ngIf="selectedStep === 1" (selectStep)="selectedStep=$event"></hb-create-interviewer-profile>
-
-                <hb-interviewer-account-verification *ngIf="selectedStep === 2" ></hb-interviewer-account-verification>
+                <hb-create-interviewer-profile *ngIf="selectedStep === 0" (selectStep)="selectedStep=$event"></hb-create-interviewer-profile>
+                <hb-complete-profile *ngIf="selectedStep === 1"></hb-complete-profile>
+                <hb-interviewer-account-verification *ngIf="selectedStep === 2"></hb-interviewer-account-verification>
             </div>
         </div>
     </div>
