@@ -18,32 +18,51 @@
                     <div class="row">
                         <div class="col-lg-6">
                             <label>Email</label>
-                            <hb-email [control]="addUserFormGroup.controls.email" ngDefaultControl 
-                            [required]="true" requiredErrorMessage="Please enter Email">
+                            <hb-email [control]="addUserFormGroup.controls.email" ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Email">
                                 <ng-container errorMessages>
-                                    <small class="block text-danger" *ngIf="addUserFormGroup.get('email')?.errors?.['required']">Please enter your email
-                                      ID.</small>
-                                    <small class="block text-danger" *ngIf="addUserFormGroup.get('email')?.errors?.['email']">Please enter valid email
-                                      ID.</small>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('email')?.errors?.['required']">Please enter your
+                                        Email
+                                        ID.</small>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('email')?.errors?.['email']">Please enter valid
+                                        Email
+                                        ID.</small>
                                 </ng-container>
                             </hb-email>
                         </div>
                         <div class="col-lg-6">
                             <label>Access Level</label>
-                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl 
-                            [showClear]="false" optionValue="userType" [options]="userTypes" ></hb-dropdown>
+                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType"
+                                ngDefaultControl [showClear]="false" optionValue="userType"
+                                [options]="userTypes"></hb-dropdown>
                         </div>
                     </div>
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <label>First Name</label>
-                                <hb-textinput [control]="addUserFormGroup.controls.firstName" ngDefaultControl [required]="true"></hb-textinput>
-                            </div>
-                            <div class="col-lg-6">
-                                <label>Last Name</label>
-                                <hb-textinput [control]="addUserFormGroup.controls.lastName" ngDefaultControl [required]="true"></hb-textinput>
-                            </div>
-                        </div>                      
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <label>First Name</label>
+                            <hb-textinput [control]="addUserFormGroup.controls.firstName" ngDefaultControl
+                                [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('firstName')?.errors?.['required']">Please enter
+                                        First Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                        <div class="col-lg-6">
+                            <label>Last Name</label>
+                            <hb-textinput [control]="addUserFormGroup.controls.lastName" ngDefaultControl
+                                [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('lastName')?.errors?.['required']">Please enter
+                                        Last Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="row mt-4">

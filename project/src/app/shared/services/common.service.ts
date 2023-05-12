@@ -78,7 +78,7 @@ export class CommonService {
           }),
           oldPassword: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required]
+            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]
           }),
           newPassword: new FormControl('', {
             nonNullable: true,
@@ -86,13 +86,13 @@ export class CommonService {
           }),
           confirmNewPassword: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required]
+            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]
           })
         });
         return {changePasswordForm}
       }));
   }
-
+ 
   changePassword(data: FormGroup<IChangePasswordFormGroup>): Observable<any> {
     const changePasswordData = {
       email: data.controls.email.value,
