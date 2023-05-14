@@ -59,6 +59,12 @@
                             </hb-textarea>
                         </div>
                         <div class="col-lg-4 col-md-6">
+                            <hb-dropdown [label]="'Industry'" [required]="true"
+                                [control]="jobPostFormGroup.controls.industry" optionValue="industryID"
+                                optionLabel="industryName" [options]="masterData.industries" placeholder="Select Industry">
+                            </hb-dropdown>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
                             <hb-dropdown [label]="'Workplace'" [required]="true"
                                 [control]="jobPostFormGroup.controls.workPlace" optionValue="workplaceCode"
                                 optionLabel="workplaceType" [options]="workPlaceTypes" placeholder="Select Work Place">
@@ -86,22 +92,25 @@
                         </div>
                     </div>
                     <div class="row mt-3" *ngFor="let location of locations; let i = index;">
-                        <div class="col-lg-4 col-md-6">
+                        <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'Country'" [required]="true" [control]="location['country']"
                                 optionValue="countryID" optionLabel="countryName" [options]="location.countryOptions"
                                 (onChange)="setStates(i)" [placeholder]="'Select Country'">
                             </hb-dropdown>
                         </div>
-                        <div class="col-lg-4 col-md-6">
+                        <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'State'" [required]="true" [control]="location.state"
                                 optionValue="stateID" optionLabel="stateName" [options]="location.stateOptions"
                                 (onChange)="setCities(i)" [placeholder]="'Select State'"></hb-dropdown>
                         </div>
-                        <div class="col-lg-4 col-md-6">
+                        <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'City'" [required]="true" [control]="location.city"
                                 optionValue="cityID" optionLabel="cityName" [options]="location.cityOptions"
                                 [placeholder]="'Select City'">
                             </hb-dropdown>
+                        </div>
+                        <div class="col-lg-3 col-md-6" *ngIf="i > 0">
+                            <button  pButton pRipple icon="pi pi-trash" class="bg-white text-danger btn-trash" (click)="deleteLocation(i)"></button>
                         </div>
                     </div>
                 </div>
@@ -131,6 +140,9 @@
                                 optionLabel="specializationName" [options]="qual_ctrl.specializationOptions"
                                 placeholder="Select Specialization">
                             </hb-dropdown>
+                        </div>
+                        <div class="col-lg-3 col-md-6" *ngIf="i > 0">
+                            <button  pButton pRipple icon="pi pi-trash" class="bg-white text-danger btn-trash" (click)="deleteQualification(i)"></button>
                         </div>
                     </div>
                 </div>
@@ -241,7 +253,7 @@
                     <div class="col-md-12">
                         <button pButton class="p-button-primary me-2" label="Save" (click)="save()"></button>
                         <button type="button" pButton label="Cancel"
-                            class="p-button-outlined p-button-tertiary"></button>
+                            class="p-button-outlined p-button-tertiary" (click)="onCancel()"></button>
                     </div>
                 </div>
             </div>

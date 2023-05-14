@@ -36,3 +36,13 @@
 .btn-skill-add {
     margin-top: 8px;
 }
+
+.btn-trash {
+    position: relative;
+    top: 30px;
+    margin-left: -15px;
+}
+
+::ng-deep .pi-trash {
+    font-size: 23px;
+}

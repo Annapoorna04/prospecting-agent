@@ -65,7 +65,6 @@ export class PostJobComponent implements OnInit {
       }).pipe(map(response => {
         console.log('Fork:', response);
         console.log('companyData:', companyData);
-        this.jobPostFormGroup.controls.industry.setValue(companyData?.industryID ?? 0);
         this.jobPostFormGroup.controls.status.setValue('Active');
         this.masterData = response.masterData;
         this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
@@ -164,12 +163,14 @@ export class PostJobComponent implements OnInit {
         locationControl.country.markAsTouched();
         locationControl.state.markAsTouched();
         locationControl.city.markAsTouched();
+        isValid = !(locationControl.country.invalid || locationControl.state.invalid || locationControl.city.invalid);
       });
     }
 
     this.qualifications.forEach(qualificationControl => {
       qualificationControl.qualification.markAsTouched();
       qualificationControl.specialization.markAsTouched();
+      isValid = !(qualificationControl.qualification.invalid || qualificationControl.specialization.invalid);
     });
 
     if (!this.jobPostFormGroup.valid) return false;
@@ -222,5 +223,17 @@ export class PostJobComponent implements OnInit {
     } else {
       this.jobPostFormGroup.controls.jobBenefits.setValue(null); //This should be removed once proper company job benefits are loded, Added this to show validation if save fails.
     }
+  }
+
+  onCancel() {
+    this.router.navigate(['company', 'jobs']);
+  }
+
+  deleteLocation(index: number): void {
+    this.locations.splice(index, 1);
+  }
+
+  deleteQualification(index: number): void {
+    this.qualifications.splice(index, 1);
   }
 }

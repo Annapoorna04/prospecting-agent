@@ -10,6 +10,7 @@ import { skills } from './enum/job-masters-enum';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'hb-job-post',
@@ -18,12 +19,15 @@ import { Router } from '@angular/router';
 })
 export class JobPostComponent {
 
-  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private router: Router) { }
+  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private router: Router, private toastService: MessageService) { }
 
   items: any = [];
   gridColumns: any = [];
   activeJobPosts: any = [];
   closedJobPosts: any = [];
+  gridActions: any = [];
+  deleteJobPostModal: boolean = false;
+  currentJobPostID = 0;
 
   displayActionModal: boolean = false;
 
@@ -41,6 +45,12 @@ export class JobPostComponent {
       { title: 'Skills', field: 'jobPostSkills', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Location', field: 'jobPostLocations', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
     ];
+
+    this.gridActions = [
+      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'hb-action-icon hb-view-action' },
+      { text: 'Delete', action: 'DELETE', icon: 'pi pi-trash', classList: 'hb-action-icon hb-danger-action' }
+    ];
+
     this.loadGridData();
   }
 
@@ -60,8 +70,8 @@ export class JobPostComponent {
             isActive: resp.isActive
           };
         });
-        this.activeJobPosts = jobPostList.filter(f => f.isActive).sort((a,b)=> a.jobPostID > b.jobPostID ? 1 : -1);
-        this.closedJobPosts = jobPostList.filter(f => !f.isActive).sort((a,b)=> a.jobPostID > b.jobPostID ? 1 : -1);
+        this.activeJobPosts = jobPostList.filter(f => f.isActive).sort((a, b) => a.jobPostID > b.jobPostID ? 1 : -1);
+        this.closedJobPosts = jobPostList.filter(f => !f.isActive).sort((a, b) => a.jobPostID > b.jobPostID ? 1 : -1);
       }));
     })).subscribe();
   }
@@ -95,12 +105,44 @@ export class JobPostComponent {
   }
 
   handleActionEvents(event: any) {
-    console.log('Action Event from grid:', event);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     } else if (event.action.toLowerCase() === 'view') {
       this.router.navigate(['company', 'jobs', 'view-jobs', event.data.jobPostID]);
+    } else if (event.action.toLowerCase() === 'delete') {
+      this.currentJobPostID = event.data.jobPostID;
+      this.deleteJobPostModal = true;
     }
   }
 
+  onJobPostDelete():void {
+    this.jobPostService.deleteJobPost(this.currentJobPostID)
+      .subscribe({
+        next: (response: any) => {
+          if (response.statusCode === 200) {
+            this.loadGridData();
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'success',
+              detail: 'Jobpost deleted successfully..'
+            });
+          } else {
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'error',
+              detail: 'Jobpost deletion failed..'
+            });
+          }
+          this.deleteJobPostModal = false;
+        },
+        error: (error) => {
+          this.toastService.add({
+            summary: 'Delete JobPost',
+            severity: 'error',
+            detail: 'Jobpost deletion failed..'
+          });
+          this.deleteJobPostModal = false;
+        }
+      });
+  }
 }

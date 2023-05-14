@@ -1,8 +1,8 @@
-import { Form, FormControl, FormGroup } from "@angular/forms";
+import { FormControl, FormGroup } from "@angular/forms";
 import { ICity, ICountry, IQualification, ISpecialization, IState } from "src/app/shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
-    industry: FormControl<number>;
+    industry: FormControl<number | null>;
     jobTitle: FormControl<string>;
     jobType: FormControl<number | null>;
     compensation: FormControl<number | null>;

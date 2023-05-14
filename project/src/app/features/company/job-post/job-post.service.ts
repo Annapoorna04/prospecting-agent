@@ -25,7 +25,7 @@ export class JobPostService {
 
   getJobPostFormGroup(jobPostData: IJobPost | null = null): FormGroup<IJobPostFormGroup> {
     return new FormGroup<IJobPostFormGroup>({
-      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: true }),
+      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : null, disabled: false }, { nonNullable: true }),
 
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : null, disabled: false }, { nonNullable: true }),
@@ -441,6 +441,11 @@ export class JobPostService {
 
   deleteSkill(jopPostSkillID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deleteskill?jopPostSkillID=${jopPostSkillID}`;
+    return this.http.delete<boolean>(url);
+  }
+
+  deleteJobPost(jobPostID: number) {
+    const url = `${environment.aggBaseUrl}/JobPosting/delete?jobPostID=${jobPostID}`;
     return this.http.delete<boolean>(url);
   }
 }
