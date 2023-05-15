@@ -25,11 +25,13 @@
             </div>
             <div class="col-lg-3 col-md-6">
                 <Label>Date of Birth<span class="mandatory">*</span></Label>
-                <p-calendar [showIcon]="true" inputId="icon" [(ngModel)]="date1" (onSelect)="dateSeleted($event)"></p-calendar>
+                <p-calendar [showIcon]="true" inputId="icon" [(ngModel)]="date1" [required]="true" (onSelect)="dateSeleted($event)" (onBlur)="validateDateOfBirth($event)"></p-calendar>
+                <small class="block text-danger" *ngIf="hasDateError">Please select Date of Birth.</small>
             </div>
             <div class="col-lg-6">
                 <Label>Language<span class="mandatory">*</span></Label>
-                <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)"></p-chips>            
+                <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>            
+                <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small>
             </div> 
         </div>
     </div>

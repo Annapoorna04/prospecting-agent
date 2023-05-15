@@ -12,6 +12,8 @@ export class CandidatePersonalDetailsComponent {
   values2: string[] | undefined;
   gender!: string;
   date1: Date | undefined;
+  hasDateError: boolean = false;
+  hasLanguageError: boolean = false;
 
   maritalStatusList = [
     { name: 'Single', value: 'single' },
@@ -24,11 +26,17 @@ export class CandidatePersonalDetailsComponent {
     { name: 'Others', value: 'others' }
   ];
 
+  validateDateOfBirth(event: any) {
+    console.log('Date of Birth blured:', event);
+    this.hasDateError = event.target.value === '';
+  }
+
   dateSeleted(event: any) {
     console.log('Date selected:', event);
     this.basicDetails.patchValue({
       dateOfBirth: event.toISOString()
     });
+    this.hasDateError = false;
   }
 
   genderSelected(event: any) {
@@ -42,6 +50,11 @@ export class CandidatePersonalDetailsComponent {
     this.basicDetails.patchValue({
       language: this.values2?.toString()
     });
+    this.hasLanguageError = false;
+  }
+
+  validateLanguage(event: any) {
+    this.hasLanguageError = event.target.value === '';
   }
 
   removeLanguage(event: any) {

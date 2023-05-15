@@ -118,8 +118,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   setValidators(): void {
     const requiredFields = [
-      'phoneNumber',
-      'mobileNumber',
+      // 'phoneNumber',
+      // 'mobileNumber',
       'industryId',
       'webSiteUrl'
     ];

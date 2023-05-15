@@ -7,7 +7,7 @@ import { MenuItem } from 'primeng/api';
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileComponent implements OnInit {
-  selectedStep = 1;
+  selectedStep = 0;
   steps: MenuItem[] = [];
 
   constructor() {}
