@@ -52,7 +52,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     cityID: new FormControl(0, [Validators.required]),
     zipCode: new FormControl('', [Validators.required])
   })
-
+  editOnly : boolean = false;
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -85,6 +85,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
       })
     ).subscribe();
+    if(this.currentUser?.userType == "COMPANY_ADMIN"){
+      this.editOnly = true;
+    }else{
+      this.editOnly = false;
+    }
   }
 
   toggleBasicDetailsModal() {

@@ -155,9 +155,10 @@
 
                      <div class="col-lg-12 mt-1">
                         <!-- <label>Address<Span class="mandatory">*</Span></label> -->
-                        <hb-textarea rows="4" cols="30" label="Professional Summary" [control]="basicDetails.controls.professionalSummary" [required]="true">
+                        <hb-textarea rows="4" cols="30" label="Professional Summary" [control]="basicDetails.controls.professionalSummary" maxLength="60" name= "professionalSummary" [required]="true"  >
                            <ng-container errorMessages>
-                              <small class="block text-danger" *ngIf="basicDetails.controls.professionalSummary?.errors?.['required']">Professional summary is required.</small>
+                              <small class="block text-danger" *ngIf="basicDetails.controls.professionalSummary?.errors?.['required']">Professional Summary is required.</small>
+                              <small class="block text-danger" *ngIf="basicDetails.get('professionalSummary')?.errors?.['maxlength']">Max Length is 60.</small>
                            </ng-container>
                         </hb-textarea>
                       </div>

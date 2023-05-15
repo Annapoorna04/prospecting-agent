@@ -34,7 +34,8 @@
                         </div>
                         <div class="col-lg-6">
                             <label>Access Level</label>
-                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl optionValue="userType" [options]="userTypes" placeholder="Select" [showClear]="true" [required]="true" requiredErrorMessage="Please select User Type."></hb-dropdown>
+                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl 
+                            [showClear]="false" optionValue="userType" [options]="userTypes" ></hb-dropdown>
                         </div>
                     </div>
                     <div class="row">

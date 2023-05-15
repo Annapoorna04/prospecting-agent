@@ -113,10 +113,7 @@ export class CandidateService {
       }),
       postalCode: new FormControl(candidate?.postalCode ?? '', { nonNullable: true }),
       resume: new FormControl('', { nonNullable: true }),
-      professionalSummary: new FormControl(candidate?.professionalSummary ?? '', {
-        validators: [Validators.required],
-        nonNullable: true
-      }),
+      professionalSummary: new FormControl(candidate?.professionalSummary ?? '', { nonNullable: true }),
       executiveSummary: new FormControl(candidate?.executiveSummary ?? '', { nonNullable: false }),
       gender: new FormControl(candidate?.gender ?? '', {
         validators: [Validators.required],

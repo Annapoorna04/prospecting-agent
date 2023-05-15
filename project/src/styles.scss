@@ -350,10 +350,10 @@ background-color: #3e8e41;
     color: white;
 }
 .p-dialog .p-dialog-footer {
-    padding: 10px 20px 15px 20px;
+    padding: 10px 20px 10px 20px;
 }
 .p-dialog .p-dialog-content {
-    padding: 20px 20px 10px 20px;
+    padding: 10px 20px 10px 20px;
 }
 .p-dialog .p-dialog-header .p-dialog-header-icon:enabled:hover {
     color: rgb(255 164 164);
@@ -538,3 +538,7 @@ p-inputnumber, .p-inputnumber{
 .pop-calendar {
     max-width: 50%!important;
 }
+
+.hidden {
+    display: none;
+  }
