@@ -111,9 +111,9 @@ export class CandidateService {
         validators: [Validators.required],
         nonNullable: true
       }),
-      postalCode: new FormControl(candidate?.postalCode ?? '', { nonNullable: true }),
+      postalCode: new FormControl(candidate?.postalCode ?? '', { validators: [Validators.required], nonNullable: true }),
       resume: new FormControl('', { nonNullable: true }),
-      professionalSummary: new FormControl(candidate?.professionalSummary ?? '', { nonNullable: true }),
+      professionalSummary: new FormControl(candidate?.professionalSummary ?? '', { validators: [Validators.required, Validators.maxLength(60)], nonNullable: true }),
       executiveSummary: new FormControl(candidate?.executiveSummary ?? '', { nonNullable: false }),
       gender: new FormControl(candidate?.gender ?? '', {
         validators: [Validators.required],

@@ -655,8 +655,7 @@
             </div>
 
             <div class="col-md-6">
-                <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true"
-                    [control]="profileFormGroup.controls.postalCode"></hb-textinput>
+                <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true" [control]="profileFormGroup.controls.postalCode"></hb-textinput>
             </div>
         </div>
 
@@ -674,15 +673,9 @@
         <!-- Professional Summary -->
         <div class="row">
             <div class="col-md-6">
-                <hb-textarea rows="4" cols="30" label="Professional Summary"
-                    [control]="profileFormGroup.controls.professionalSummary" maxlength="60" [required]="true">
+                <hb-textarea rows="4" cols="30" label="Professional Summary" [control]="profileFormGroup.controls.professionalSummary" [required]="true">
                     <ng-container errorMessages>
-                        <small class="block text-danger"
-                            *ngIf="profileFormGroup.controls.professionalSummary?.errors?.['required']">Professional
-                            summary is required.</small>
-                        <small class="block text-danger"
-                            *ngIf="profileFormGroup.controls.professionalSummary?.errors?.['maxlength']">Max Length is
-                            60.</small>
+                       <small class="block text-danger" *ngIf="profileFormGroup.controls.professionalSummary?.errors?.['required']">Professional summary is required.</small>
                     </ng-container>
                 </hb-textarea>
             </div>
