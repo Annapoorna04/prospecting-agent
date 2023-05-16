@@ -27,6 +27,10 @@ import { ScheduleInterviewComponent } from './schedule-interview/schedule-interv
 import { SelectInterviewerComponent } from './schedule-interview/select-interviewer/select-interviewer.component';
 import { SelectCandidateComponent } from './schedule-interview/select-candidate/select-candidate.component';
 import { InpersonInterviewComponent } from './schedule-interview/inperson-interview/inperson-interview.component';
+import { ReScheduleInterviewComponent } from './re-schedule-interview/re-schedule-interview.component';
+import { CandidateComponent } from './re-schedule-interview/candidate/candidate.component';
+import { SearchInterviewerComponent } from './re-schedule-interview/search-interviewer/search-interviewer.component';
+import { SearchLocationComponent } from './re-schedule-interview/search-location/search-location.component';
 
 @NgModule({
   declarations: [
@@ -54,6 +58,10 @@ import { InpersonInterviewComponent } from './schedule-interview/inperson-interv
     SelectInterviewerComponent,
     SelectCandidateComponent,
     InpersonInterviewComponent,
+    ReScheduleInterviewComponent,
+    CandidateComponent,
+    SearchInterviewerComponent,
+    SearchLocationComponent,
   ],
   imports: [
     SharedModule,

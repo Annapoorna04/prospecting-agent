@@ -1,0 +1,120 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+    <div class="page-content color-bg">
+        
+            <div class="container-fluid">
+                <hb-header-navbar feature="company"></hb-header-navbar>
+
+                <div class="row pt-3 pb-3">
+                    <div class="col-md-12">
+                        <div class="re-schedule-header">
+                        <h3 class="inner-title mb-1">Reschedule Interview</h3>
+                            <a class="list-interview-backbtn" routerLink="/company/dashboard"><i class="pi pi-home"></i> Go to Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+
+               
+                <div class="tile ">
+                    <div class="reschedule-candidate-list">
+                        <h6 mb-2>Candidate Details</h6>
+                        <p>Candidate Name<span>: Syamini venugopal</span></p>
+                        <p>Job Title<span>: UI Designer</span> </p>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="reschedule-candidate-list reschedule-schedule-list">
+                        <h6>Schedule Interview</h6>
+                        <p>Please choose or block candidates meeting time and avialability</p>
+                    </div>
+                    <div class="reschedule-candidate-list mt-4">
+                        <div class="reschedule-select-title"><h6>Select Interview Type</h6></div>
+                        
+                        <div class="reschedule-select-list">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1" checked>
+                            <label class="form-check-label" for="flexRadioDefault2">
+                                Virtual interview
+                            </label>
+                          </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2">
+                            <label class="form-check-label" for="flexRadioDefault1">
+                                Face-to-Face Interview
+                            </label>
+                          </div>
+                          <div class="form-check">
+                            <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault3">
+                            <label class="form-check-label" for="flexRadioDefault1">
+                                Bot Interview
+                            </label>
+                          </div>
+                        </div>
+                    </div>
+                    <div class="reschedule-interview-title mt-2">
+                        <div class="col-lg-12 col-md-12">
+                            <label>Interview Title</label>
+                            <hb-textinput ngDefaultControl></hb-textinput>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label>Select Location</label>
+                            <hb-textinput ngDefaultControl placeholder="Kerala"></hb-textinput>
+                        </div>
+                    </div>
+
+                    <div class="reschedule-candidate-list">
+                        <h6 mb-2>Date & Time</h6>
+                      
+                    </div>
+                    
+
+                    <div class="row mt-3">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="input-group mb-3 test-input">
+                                <span class="input-group-text" id="basic-addon1"><i class="pi pi-calculator"></i></span>
+                                <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1">
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="input-group mb-3 test-input">
+                                <span class="input-group-text" id="basic-addon1"><i class="pi pi-clock"></i></span>
+                                <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1">
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                           
+                            <div class="input-group mb-3 test-input">
+                                <span class="input-group-text" id="basic-addon1"><i class="pi pi-clock"></i></span>
+                                <input type="text" class="form-control" aria-label="Username" aria-describedby="basic-addon1">
+                            </div>
+                        </div>                     
+                        <div class="col-lg-3 col-md-6">
+                            <button pButton type="button" class="p-button-primary">Check Availability</button>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label>Duration</label>
+                            <hb-dropdown optionLabel=""> </hb-dropdown>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label>Time Zone</label>
+                            <hb-textinput ngDefaultControl></hb-textinput>
+                        </div>                        
+                    
+
+                </div>
+
+                <div class="row mt-2 mb-2">
+
+                    <div class="col-lg-2">
+                        <a class="select-candidate-btn" routerLink="/company/re-schedule-interview/search-interviewer">Reschedule</a>
+                    </div>
+                </div>
+
+                </div>
+                
+            </div>
+        </div>
+    </div>

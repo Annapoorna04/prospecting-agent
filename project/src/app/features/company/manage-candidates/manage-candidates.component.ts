@@ -32,9 +32,9 @@ export class ManageCandidatesComponent {
     });
 
     this.gridColumns = [
-      { title: 'FName', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'LName', field: 'lastName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Mob No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'First Name', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Last Name', field: 'lastName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Mobile No', field: 'mobile', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Status', field: 'status', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
     ];

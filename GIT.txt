@@ -1,0 +1,42 @@
+ng generate component features/company/schedule-interview/inperson-interview
+
+GIT STEPS
+Step 1: click third tab 
+Step 2: Comment for commit -> yes -> Sync chANGE -> OK
+STEP 3: gET LATEST code from develop branch -> THree dots ->pull, push ->pull from -> dropdown choose orgin/develop -> click sync changes -> okay
+Step 4: OPen ADO-> click repos -> pull request -> New pull reuest -> choose my local branch -> then we need to
+cross check develop branch selected
+Step 5: 
+
+
+ng generate component features/company/re-schedule-interview/search-location
+
+
+1) company/profile-> Remove star form company benefits
+2) Verfication link how it will you login to account
+3) Company profile-> For admin edit option / for user only view option
+4) Company/manage-candidate -> Invite candidate button remove from top
+5) Sticky Footer needs to check
+6) Candidate profile-> after login is a pre populated data
+7) Candidate profile-> Gender lable missing 
+8) Candidate profile-> Proffessional Summary Text area 60 charecter
+9) Candidate profile-> Zip Code / Postal Code -> Maintain Camel Case
+10) Interviewer Login-> Image on left side missing
+11) footer dev Test page need to hide
+12) Pipe symbol need to add before careers in footer
+13) Company jobs-> In table no data need to hide grid
+14) Company/jobs/post-job -> Interview Round ->Interview Rounds
+15) Company/jobs -> table record Selection missing
+16) Schedule Interview popup-> Okay button link missing
+17) Company Dashboard menu-> Interview should be Interviews
+18) Home page -> Add to cart -> Get Started
+19) Home page -> Enterprise Figma changes-> Fill the contact us form our executive will contact us 
+19) Home page -> Basic -> top need to add recommedded
+20) Home page -> Need to create support email id support@hiperbrains.com
+21) Home page -> Why hiper brain -> it should be why hiper brains and text align in justfy
+22) Home page -> For interviewer button -> start hiring button need to discuss
+
+
+
+
+

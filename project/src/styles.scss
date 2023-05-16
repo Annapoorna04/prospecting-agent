@@ -23,8 +23,8 @@ a,p,h1,h2,h3,h4,h5,h6{
 }
 p{
     color: var(--gray);
-    font-size: 18px;
-    line-height: 27px;
+    font-size: 16px;
+    line-height: 22px;
     font-weight: 300;
 }
 a{
@@ -286,6 +286,7 @@ background-color: #3e8e41;
     float: left;
     width: 100%;
     
+    
 }
 // .footer-copyright-outer {
 //     margin-top: 100%;
@@ -534,11 +535,11 @@ p-inputnumber, .p-inputnumber{
     height: calc(100% - 140px);
     overflow: auto;
 }
+.candidate-personal-gender h6 {
+    font-size: 18px;
+    color: #627E9A;
+}
 
 .pop-calendar {
     max-width: 50%!important;
 }
-
-.hidden {
-    display: none;
-  }

@@ -442,6 +442,13 @@
                         </div>
                     </div>
             </div>
+                <div class="row mb-3">
+                    <div class="company-currentplan-outer">
+                        <div class="company-currentplan-left">
+                            <label>Current plan: <span class="basic">Basic</span></label>
+                        </div>
+                    </div>
+            </div>
 
                 <div class="row">
                     <label>Upgrade to</label>
@@ -645,7 +652,7 @@
 
         <!-- Edit Location Modal -->
 <!-- add location modal--------------------------------------- -->
-<p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true" [style]="{width: '60vw', height: '24vw'}">
+<p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true" [style]="{width: '60vw', height: '30vw'}">
     <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
        <div class="row">
           <div class="col-lg-3 col-md-6">

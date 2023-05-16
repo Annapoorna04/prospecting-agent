@@ -1,0 +1,40 @@
+import { Component } from '@angular/core';
+import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
+import dayGridPlugin from '@fullcalendar/daygrid';
+import { environment } from 'src/environments/environment';
+
+
+@Component({
+  selector: 'hb-search-interviewer',
+  templateUrl: './search-interviewer.component.html',
+  styleUrls: ['./search-interviewer.component.scss']
+})
+export class SearchInterviewerComponent {
+  visible!: boolean;
+  showDialog() {
+      this.visible = true;
+  }
+  interviews: any[] = [
+    { date: '12-09-2022', candidate: 'Syamini Venugopal', role: 'Ui Designer', Country: 'India', location: 'Bangalore' },
+    { date: '12-09-2022', candidate: 'Kalpak Palekar', role: 'Sr. UI/Angular Developer', Country: 'USA', location: 'Hyderabad'},
+    { date: '12-09-2022', candidate: 'Balaji Vishnubhotla', role: 'Ui Designer', Country: 'Canada', location: 'Hyderabad'}
+
+  ];
+  date: string = '';
+  calendarOptions: CalendarOptions = {
+    initialView: 'dayGridMonth',
+    plugins: [dayGridPlugin]
+  };
+  images = {
+    cs: `${environment.imageSrc}/current-schedule.png`,
+    ps: `${environment.imageSrc}/past-schedule.png`,   
+    dt: `${environment.imageSrc}/date-time.png`, 
+    tpayment: `${environment.imageSrc}/total-payment.png`, 
+    emoney: `${environment.imageSrc}/expectingmoney.png`, 
+    dpayment: `${environment.imageSrc}/duepayment.png`, 
+    ptranscation: `${environment.imageSrc}/paytransaction.png`, 
+  }
+   imagess = {
+    userimg: `${environment.imageSrc}/Ellipse%2017.png`,
+  }
+}

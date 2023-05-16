@@ -1,0 +1,151 @@
+.category-box{
+    border: 1px solid #c9c5c5;
+    padding: 14px;
+    text-align: center;
+    border-radius: 8px;
+}
+.category-box p-radioButton{
+    width: 100%;
+}
+.category-box p{
+    margin: 10px 0px 0px 0px;
+    font-weight: 400;
+}
+.category-box img{
+    margin-top: 10px;
+}
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: #18b50a;
+    font-weight: 600;
+}
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    background-color: #1ba80f;
+}
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+    background-color: rgb(233 252 231);
+}
+.overlay-menu{
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+.overlay-menu li{
+    font-weight: 500;
+    cursor: pointer;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+.overlay-menu li i{
+    margin-right: 10px;
+}
+::ng-deep  .p-overlaypanel .p-overlaypanel-close {
+ display: none;
+}
+::ng-deep .p-overlaypanel:after {
+   display:none !important;
+}
+::ng-deep .p-overlaypanel:before {
+    display:none !important;
+ }
+ ::ng-deep .p-overlaypanel .p-overlaypanel-content {
+    padding: 10px 10px 10px 14px;
+    border-top: 3px solid #ff8181;
+}
+.field-radiobutton{
+    float: left;
+    margin-right: 27px;
+}
+.field-radiobutton label{
+    margin-bottom: 0;
+    margin-left: 5px;
+}
+::ng-deep .interview-tile .p-badge {
+    background: #627e9a;
+    top: -3px;
+}
+::ng-deep .p-selectbutton .p-button.p-highlight {
+    background: #627e9a;
+    color: rgb(255 255 255 / 87%);
+}
+::ng-deep .p-selectbutton .p-button:focus.p-highlight {
+    background: #627e9a;
+    color: rgb(255 255 255 / 87%);
+}
+.field-checkbox label{
+    margin: -4px 0px 0px 7px;
+    font-weight: 600;
+    color: black;
+}
+.settime-box{
+    border-bottom: 1px solid #ddd9d9;
+    background: white;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+p-checkbox{
+    vertical-align: top !important;
+}
+.weekend{
+    background: #faf4f4;
+}
+.weekend p{
+    color: red;
+}
+::ng-deep .interview-tile .p-datepicker .p-datepicker-header {
+    color: rgb(255 255 255 / 87%);
+    background: #1ba80f;
+}
+::ng-deep  .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year{
+    color:white
+}
+::ng-deep  .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-prev {
+    color: rgb(255 255 255);
+}
+::ng-deep  .p-datepicker .p-datepicker-header .p-datepicker-next{
+    color: rgb(255 255 255);
+}
+::ng-deep  .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
+    color:white
+}
+::ng-deep  .interview-tile .p-datepicker table td.p-datepicker-today > span {
+    background: #1ba80f;
+    color: rgb(255 255 255 / 87%);
+    border-color: #1ba80f;
+    box-shadow: none;
+}
+::ng-deep .interview-tile .p-datepicker table th {
+    color: rgb(27 168 15);
+    font-weight: 500;
+}
+::ng-deep .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year:enabled:hover{
+    color: #ffdb00;
+}
+::ng-deep .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month:enabled:hover {
+    color: #ffdb00;
+}
+::ng-deep .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-prev:enabled:hover, ::ng-deep .interview-tile .p-datepicker .p-datepicker-header .p-datepicker-next:enabled:hover {
+    color: #ffdb00;
+}
+::ng-deep .interview-tile .p-datepicker:not(.p-disabled) table td span:not(.p-highlight):not(.p-disabled):hover {
+    background: #1ba80f;
+}
+.re-schedule-header {
+    display: flex;
+    justify-content: space-between;
+}
+input.form-check-input.interviewcheckbox{
+    margin-right: 10px;
+}
+.select-candidate-btn {
+    color: #fff;
+    background-color: #1ba80f;
+    padding: 11px;
+    border-radius: 5px;
+    text-align: center;
+  cursor: pointer;
+    display: block;
+}
+a.list-interview-backbtn {
+    margin-top: 18px;
+    color: #1ba80f;
+}

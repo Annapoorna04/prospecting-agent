@@ -53,5 +53,7 @@ export class AuthenticateComponent {
     compbg: `${environment.imageSrc}/compnay-log-bg.png`,
     jobseeker: `${environment.imageSrc}/jobseeker.png`,
     interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
+    interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
+
   }
 }

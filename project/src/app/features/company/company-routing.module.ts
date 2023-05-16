@@ -24,6 +24,10 @@ import { ScheduleInterviewComponent } from './schedule-interview/schedule-interv
 import { SelectInterviewerComponent } from './schedule-interview/select-interviewer/select-interviewer.component';
 import { SelectCandidateComponent } from './schedule-interview/select-candidate/select-candidate.component';
 import { InpersonInterviewComponent } from './schedule-interview/inperson-interview/inperson-interview.component';
+import { ReScheduleInterviewComponent } from './re-schedule-interview/re-schedule-interview.component';
+import { CandidateComponent } from './re-schedule-interview/candidate/candidate.component';
+import { SearchLocationComponent } from './re-schedule-interview/search-location/search-location.component';
+import { SearchInterviewerComponent } from './re-schedule-interview/search-interviewer/search-interviewer.component';
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
@@ -47,6 +51,11 @@ const routes: Routes = [
   { path: 'schedule-interview/select-interviewer', component: SelectInterviewerComponent},
   { path: 'schedule-interview/select-candidate', component: SelectCandidateComponent},
   { path: 'schedule-interview/inperson-interview', component: InpersonInterviewComponent},
+  { path: 're-schedule-interview', component: ReScheduleInterviewComponent},
+  { path: 're-schedule-interview/candidate', component: CandidateComponent},
+  { path: 're-schedule-interview/search-interviewer', component: SearchInterviewerComponent},
+  { path: 're-schedule-interview/search-location', component: SearchLocationComponent},
+
 
 ];
 
