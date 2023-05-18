@@ -34,10 +34,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
-  companyBenefits: { title: string | null, description: string | null }[] = [
-    { title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
-    { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
-  ];
+  companyBenefits: { title: string | null, description: string | null }[] = [];
+  // = [{ title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
+  //   { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
+  // ];
   isAlive = true;
   display: boolean = false;
   benefitsmodal: boolean = false;
@@ -119,7 +119,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   setValidators(): void {
     const requiredFields = [
       // 'phoneNumber',
-      // 'mobileNumber',
+      'mobileNumber',
       'industryId',
       'webSiteUrl'
     ];
@@ -132,9 +132,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     additionalDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
     additionalDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
 
-    additionalDetailsFormGroup.get('phoneISDCode')?.disable();
-    additionalDetailsFormGroup.get('mobileISDCode')?.disable();
-    additionalDetailsFormGroup.get('colorTheme')?.disable();
+    // additionalDetailsFormGroup.get('phoneISDCode')?.disable();
+    // additionalDetailsFormGroup.get('mobileISDCode')?.disable();
+    // additionalDetailsFormGroup.get('colorTheme')?.disable();
   }
 
   onSave() {
@@ -176,7 +176,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       }
     }
   }
-
+  
   setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
     const company = {
       ...updatedCompany.companyProfile,
