@@ -37,7 +37,7 @@ export class CommonService {
     let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo`;
     const formData = new FormData();
     formData.append('file', files[0]);
-    return this.http.put(url, formData);
+    return this.http.post(url, formData);
   }
 
   createSignUpForm(): FormGroup<ISignUpFormGroup> {

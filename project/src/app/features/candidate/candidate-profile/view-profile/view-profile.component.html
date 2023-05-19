@@ -589,7 +589,9 @@
             </div>
 
             <div class="col-md-6">
-                <label>Phone Number<span class="mandatory">*</span></label>
+                <label>Phone Number
+                    <!-- <span class="mandatory">*</span> -->
+                </label>
                 <div class="row">
                     <div class="col-md-4">
                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true" [showClear]="false"
@@ -655,7 +657,12 @@
             </div>
 
             <div class="col-md-6">
-                <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true" [control]="profileFormGroup.controls.postalCode"></hb-textinput>
+                <hb-textinput ngDefaultControl label="Zip Code / Postal Code" [required]="true" [control]="profileFormGroup.controls.postalCode">
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="profileFormGroup.controls.postalCode?.errors?.['required']">Zip Code / Postal Code is required.</small>
+                    </ng-container>
+                </hb-textinput>
             </div>
         </div>
 
