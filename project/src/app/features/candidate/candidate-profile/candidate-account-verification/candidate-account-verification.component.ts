@@ -12,7 +12,17 @@ export class CandidateAccountVerificationComponent {
     this.selectStep.emit(1);
   }
 
-  onBackClick() {
-    this.selectStep.emit(1);
-  }
+
+
+  date1: Date | undefined;
+  value: number = 0;
+  ngOnInit(): void {
+    let interval = setInterval(() => {
+        this.value = this.value + Math.floor(Math.random() * 10) + 1;
+        if (this.value >= 100) {
+            this.value = 100;
+            clearInterval(interval);
+        }
+    }, 2000);
+}
 }

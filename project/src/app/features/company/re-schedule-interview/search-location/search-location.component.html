@@ -8,8 +8,8 @@
                     <div class="col-lg-12">
                         <div class="company-breadcrum">
                             <h5>Reschedule Interview</h5>
-                            <p><a routerLink="/company/dashboard"><i class="pi pi-home"></i> Dashboard</a>  / Online Interview</p>
-                        </div>
+                            <p><a routerLink="/company/dashboard"><i class="pi pi-home"></i> Dashboard</a>  /<a routerLink="/company/schedule-interview"> Schedule Interview</a> / Reschedule Interview
+                            </div>
                     </div>
                 </div>
                 <div class="row">
@@ -144,10 +144,10 @@
                 <div class="row mt-4 mb-4">
 
                     <div class="col-lg-2">
-                        <a class="select-candidate-btn" (click)="showSucess()">Reschedule</a>
+                        <a class="select-candidate-btn" (click)="showSucess()">Next</a>
                     </div>
                     <div class="col-lg-3">
-                        <a class="select-interview-cancelbtn" routerLink="/company/re-schedule-interview/search-interviewer">Back</a>
+                        <a class="select-interview-cancelbtn" routerLink="/company/re-schedule-interview">Cancel</a>
                     </div>
                 </div>
 
@@ -205,7 +205,7 @@
         <div class="sucess-popups">
             <img [src]="imagess.sucess">
         </div>
-        <h4>Your Interview has been Scheduled</h4>
+        <h4>Your Interview has been Rescheduled</h4>
        
        <button routerLink="/company/manage-interviews" pButton type="button" label="Okay" class="p-button-primary mt-2 me-2 search-location-ok"></button>
 

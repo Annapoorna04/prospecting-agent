@@ -50,3 +50,65 @@ a.list-interview-backbtn {
     font-style: italic;
     font-size: 15px;
 }
+.reschedule-select-list {
+    display: flex;
+}
+.reschedule-select-list .form-check {
+    margin-right: 10px;
+}
+
+.test-input {
+    height: 45px;
+    border: 1px solid rgb(189, 189, 189) !important;
+    border-radius: 0px !important;
+}
+.reschedule-select-title {
+    margin-bottom: 10px;
+}
+.test-input i {
+    color: rgb(189, 189, 189) !important;
+}
+
+.select-candidate-btn {
+    color: #fff;
+    background-color: #1ba80f;
+    padding: 11px;
+    border-radius: 5px;
+    text-align: center;
+  cursor: pointer;
+    display: block;
+}
+a.list-interview-backbtn {
+    margin-top: 18px;
+    color: #1ba80f;
+}
+.reschedule-candidate-list h6 {
+    color: #1ba80f;
+    font-weight: 600;
+    font-size: 19px;
+}
+.reschedule-candidate-list p{
+    margin: 2px
+}
+.reschedule-candidate-list p span {
+    font-weight: 500;
+    color: #000;
+    margin-left: 7px;
+}
+.reschedule-schedule-list p{
+    font-style: italic;
+    font-size: 15px;
+}
+
+a.select-interview-cancelbtn {
+    line-height: 45px;
+    color: #1ba80f;
+    // border-bottom: 1px solid #1ba80f;
+}
+a.select-interview-cancelbtn {
+    color: #1ba80f;
+    line-height: 40px;
+    text-decoration: underline !important;
+    font-size: 15px;
+    text-decoration: none;
+}

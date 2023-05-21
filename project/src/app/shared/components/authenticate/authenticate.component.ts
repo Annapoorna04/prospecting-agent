@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { ActivatedRoute, Params, UrlSegment } from '@angular/router';
+import { ActivatedRoute, Params, Router, UrlSegment } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { setAllCompaniesAction } from 'src/app/core/store/company/company.actions';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -24,7 +24,8 @@ export class AuthenticateComponent {
   constructor(private route: ActivatedRoute,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private companyService: CompanyService
+    private companyService: CompanyService,
+    private router: Router
     ) { }
 
   ngOnInit(): void {
@@ -48,6 +49,10 @@ export class AuthenticateComponent {
 
   switchTab() {
     this.page === 'signup' ? this.tabIndex = 1 : this.tabIndex = 0;
+  }
+
+  changeTab(event: any) {
+    event.index === 0 ? this.router.navigate(['login', this.pageType]) : this.router.navigate(['signup', this.pageType]);
   }
   images = {
     compbg: `${environment.imageSrc}/compnay-log-bg.png`,

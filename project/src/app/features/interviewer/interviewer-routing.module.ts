@@ -10,10 +10,13 @@ import { InterviewerProfileComponent } from './interviewer-profile/interviewer-p
 import { InterviewerComponent } from './interviewer.component';
 import { SetAvailabilityComponent } from './set-availability/set-availability.component';
 import { ListInterviewerComponent } from './list-interviewer/list-interviewer.component';
+import { InterviewerAccountVerificationComponent } from './interviewer-account-verification/interviewer-account-verification.component';
 // import { ListInterviewsComponent } from './list-interviews/list-interviews.component';
 
 const routes: Routes = [
   { path: '', component: InterviewerComponent },
+  {path: 'interviewer-account-verification', component: InterviewerAccountVerificationComponent},
+
   { path: 'profile', component: InterviewerProfileComponent, canActivate: [AuthGuard], canActivateChild: [AuthGuard], data: { roles: roles.interviewer},
     children: [
       { path: 'create', component: CreateInterviewerProfileComponent},

@@ -87,16 +87,10 @@ a.select-interview-cancelbtn {
 a.select-interview-cancelbtn {
     line-height: 45px;
     color: #1ba80f;
-    border-bottom: 1px solid #1ba80f;
-}
-.company-breadcrum {
-    float: right;
-}
-.company-breadcrum a {
-    color: #1ba80f;
+    // border-bottom: 1px solid #1ba80f;
 }
 
-//test
+
 .available-time h3 {
     font-size: 20px;
     color: #627E9A;
@@ -106,8 +100,13 @@ a.select-interview-cancelbtn {
     width: 20%;
 }
 .available li {
-    color: #1ba80f;
+    color: #000;
     margin-top: 10px;
+    list-style: none;
+}
+.available i.pi.pi-circle-fill {
+    color: #1ba80f;
+    font-size: 12px;
 }
 ul.available-time-list {
     list-style: none;
@@ -118,7 +117,14 @@ ul.available-time-list li {
     margin-top: 10px;
     color: #000;
 }
-
+ul.available {
+    padding: 0;
+}
+.check-availibility-dropdown {
+    margin: 10px 20px;
+    width: 90%;
+    /* margin-top: 10px; */
+}
 ul.available-time-list li span {
     margin-left: 6px;
 }
@@ -135,11 +141,7 @@ ul.available-time-list li span {
     width: 50%;
     margin-top: 10px;
 }
-a.select-interview-cancelbtn {
-    line-height: 45px;
-    color: #1ba80f;
-    border-bottom: 1px solid #1ba80f;
-}
+
 .company-inperson-title h6{
     margin-left: 20px;
     margin-top: 5px;

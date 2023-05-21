@@ -3,6 +3,13 @@
 <section class="login-signup-box">
   <div class="container">
     <div class="row">
+      <div class="col-md-12 mt-4 mb-4">
+        <div class="home-breadcrum">
+          <a routerLink="/"><i class="pi pi-home"></i> Go to Home</a> / {{(page === 'signup') ? 'Signup' : 'Login'}} 
+        </div>
+      </div>
+    </div>
+    <div class="row">
       <!-- For Company ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.company">
         <h3 class="main-title">For Company</h3>
@@ -39,7 +46,7 @@
         />
       </div>
       <div class="col-lg-6 col-md-12">
-        <p-tabView [(activeIndex)]="tabIndex">
+        <p-tabView [(activeIndex)]="tabIndex" (onChange)="changeTab($event)">
           <p-tabPanel header="Login">
             <hb-login></hb-login>
           </p-tabPanel>

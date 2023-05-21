@@ -8,11 +8,16 @@
         <hb-header-navbar feature="company"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
-            <div class="row pt-3">
+            <!-- <div class="row pt-3">
                 <div class="col-md-12">
                     <h3 class="inner-title mb-1">Scheduled Interviews</h3>
                 </div>
-            </div>
+            </div> -->
+            <div class="company-breadcrum">
+                <h5>Scheduled Interviews</h5>
+                    <p><a routerLink="/company/dashboard"><i class="pi pi-home"></i> Dashboard</a>  
+
+                </div>
 <!-- tab starts====================================================================== -->
 <div class="tile interview-tile mt-3">
                 <div class="row">
@@ -32,10 +37,10 @@
                                        >
                                        <ng-template pTemplate="header">
                                            <tr>
-                                               <th pSortableColumn="Candidatename" style="min-width:174px">Candidate name<p-sortIcon field="Candidatename"></p-sortIcon>    <p-columnFilter type="text" field="Candidatename" display="menu"></p-columnFilter></th>
+                                               <th pSortableColumn="Candidatename" style="min-width:200px">Candidate name<p-sortIcon field="Candidatename"></p-sortIcon>    <p-columnFilter type="text" field="Candidatename" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="date" style="min-width:174px">Date<p-sortIcon field="date"></p-sortIcon>    <p-columnFilter type="text" field="date" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="time" style="min-width:174px">Time<p-sortIcon field="time"></p-sortIcon>    <p-columnFilter type="text" field="time" display="menu"></p-columnFilter></th>
-                                               <th pSortableColumn="itype" style="min-width:174px">Interviewe Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
+                                               <th pSortableColumn="itype" style="min-width:200px">Interviewe Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="Status" style="min-width:174px">Status<p-sortIcon field="Status"></p-sortIcon>    <p-columnFilter type="text" field="status" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="interviewer" style="min-width:174px">Interviewer<p-sortIcon field="interviewer"></p-sortIcon>    <p-columnFilter type="text" field="interviewer" display="menu"></p-columnFilter></th>
                                                <th>Actions</th>
@@ -86,10 +91,10 @@
                                        >
                                        <ng-template pTemplate="header">
                                            <tr>
-                                            <th pSortableColumn="Candidatename" style="min-width:174px">Candidate name<p-sortIcon field="Candidatename"></p-sortIcon>    <p-columnFilter type="text" field="Candidatename" display="menu"></p-columnFilter></th>
+                                            <th pSortableColumn="Candidatename" style="min-width:200px">Candidate name<p-sortIcon field="Candidatename"></p-sortIcon>    <p-columnFilter type="text" field="Candidatename" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="date" style="min-width:174px">Date<p-sortIcon field="date"></p-sortIcon>    <p-columnFilter type="text" field="date" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="time" style="min-width:174px">Time<p-sortIcon field="time"></p-sortIcon>    <p-columnFilter type="text" field="time" display="menu"></p-columnFilter></th>
-                                               <th pSortableColumn="itype" style="min-width:174px">Interviewe Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
+                                               <th pSortableColumn="itype" style="min-width:200px">Interviewe Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="Status" style="min-width:174px">Status<p-sortIcon field="Status"></p-sortIcon>    <p-columnFilter type="text" field="status" display="menu"></p-columnFilter></th>
                                                <th pSortableColumn="interviewer" style="min-width:174px">Interviewer<p-sortIcon field="interviewer"></p-sortIcon>    <p-columnFilter type="text" field="interviewer" display="menu"></p-columnFilter></th>
                                                <th>Actions</th>

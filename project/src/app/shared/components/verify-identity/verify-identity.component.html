@@ -1,33 +1,29 @@
 <div class="container">
-    <div class="tile mt-3" style="position: relative;">
+    <div class="tile">
         <div class="row">
-            <div class="col-md-12">
-                <h2 class="inner-subtitle mt-2 primary-clr-text">Verify Your Identity
-                    <span class="step-label">Step 2</span>
-                </h2>
-               
+            <div class="col-md-6">
+                <ul class="ver-step-one">
+                    <li><span class="step-label">Step 2</span></li>
+                    <li><h2 class="inner-subtitle primary-clr-text">Verify Your Identity</h2></li>
+                    <li><p>And help us in verifying the authenticity of the real you</p></li>
+                </ul>
+                <div class="verify-doc mt-5">
+                    <p class="mt-3 text-left fw-bold">Verifying face against ID......</p>
+                    <p-progressBar [value]="value"></p-progressBar>
+                    </div>
             </div>
-        </div>
-        <div class="row mt-1">
             <div class="col-lg-6">
-                <label>Your face should fit the frame. Look straight into the camera and press the capture button. Please make sure your face is fully visible.</label>
-                <img [src]="images.kyc"  class="identity-img">
-            </div>
-            <div class="col-lg-6">
-                
-                <div class="camera-box mt-2">
-                    <p>Frame your face</p>
+           
+                <div class="camera-box mt-3">
+                    <p>Position your ID card in the box</p>
                     <button pButton pRipple type="button"icon="pi pi-camera" iconPos="left" class="p-button-danger  p-button-rounded"></button>
                      <div class="camera-inner-box">
                         <!-- Camere here -->
                     </div>
                 </div>
-                <p class="mt-3 text-center">Capturing ID</p>
-                <p-progressBar [value]="value"></p-progressBar>
-
-                
-            </div>
+            </div> 
         </div>
+        
        
     </div>
  </div>

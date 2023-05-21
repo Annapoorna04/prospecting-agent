@@ -1,4 +1,4 @@
-ng generate component features/company/schedule-interview/inperson-interview
+ng generate component features/candidate/candidate-profile/account-verification
 
 GIT STEPS
 Step 1: click third tab 
@@ -7,6 +7,11 @@ STEP 3: gET LATEST code from develop branch -> THree dots ->pull, push ->pull fr
 Step 4: OPen ADO-> click repos -> pull request -> New pull reuest -> choose my local branch -> then we need to
 cross check develop branch selected
 Step 5: 
+
+
+User: demolabsale_siah
+Database: demolabsale_siah
+P^P]5vdzW79E
 
 
 ng generate component features/company/re-schedule-interview/search-location
@@ -35,6 +40,35 @@ ng generate component features/company/re-schedule-interview/search-location
 20) Home page -> Need to create support email id support@hiperbrains.com
 21) Home page -> Why hiper brain -> it should be why hiper brains and text align in justfy
 22) Home page -> For interviewer button -> start hiring button need to discuss
+
+
+Woodys:
+
+Contact this number to book a table - (214) 872-4943. We open from 3PM to 10PM Monday-Thursday and 11AM to 11PM Friday - Sunday.
+Remove image from test 
+Remove indian name reviews
+
+Contact us - error message comes up as black if you don’t fill in fields, change to white so it is legible
+
+
+http://localhost:4200/company/schedule-interview sidebar
+
+BARTENDER
+Google Reviews
+Woody bar logo
+
+Working hours from google
+
+phone number update
+
+
+Order Pickup & Delivery    
+
+
+
+
+
+
 
 
 

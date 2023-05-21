@@ -284,17 +284,31 @@ background-color: #3e8e41;
 .color-bg{
     background-color: var(--light-bg) !important;
     float: left;
-    width: 100%;
-    
-    
+    width: 100%;}
+.company-breadcrum {
+    display: flex;
+    justify-content: space-between;
 }
-// .footer-copyright-outer {
-//     margin-top: 100%;
-//     width: 10%;
-//     float: left;
-// }
+.company-breadcrum a {
+    color: #1ba80f;
+}
+.company-breadcrum h5 {
+    font-weight: 700;
+    font-size: 22px;
+}
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: #000000 !important;
+    font-weight: 600;
+}
+.p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    background-color: #1ba80f !important;
+}
 .p-datatable .p-datatable-thead > tr > th {
     background: #e5f7e4;
+}
+.form-check-input:checked {
+    background-color: #1ba80f;
+    border-color: #1ba80f;
 }
 .p-datatable .p-sortable-column:not(.p-highlight):hover,.p-datatable .p-sortable-column:focus,.p-datatable .p-sortable-column.p-highlight,.p-datatable .p-sortable-column.p-highlight:hover {
     background: rgb(202 234 199);

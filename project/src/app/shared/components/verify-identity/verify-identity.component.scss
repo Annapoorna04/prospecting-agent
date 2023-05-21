@@ -19,10 +19,9 @@
     color: #c3c1c1;
 }
 .step-label{
-    float: right;
-    background: #dcffde;
+    background: #1ba80f;
     font-size: 14px;
-    color: #1ba80f;
+    color: #fff;
     padding: 6px 18px 6px 18px;
     border-radius: 21px;
     border: 2px dashed #1ba80f;
@@ -39,4 +38,25 @@
     .identity-img{
         display: none;
     }
+}
+
+
+.ver-step-one {
+    list-style: none;
+    padding: 0;
+}
+.ver-step-one li{
+  margin-bottom: 15px;  
+}
+.ver-step-one li h2{
+margin-bottom: 0px;
+}
+.ver-step-one li:first-child{
+    margin-bottom: 25px;  
+  }
+.verify-doc p{
+    color: #000;
+} 
+.ver-step-one h2 {
+    color: #000;
 }

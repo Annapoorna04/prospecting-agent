@@ -52,3 +52,21 @@ a.select-interview-cancelbtn {
     width: 100px;
     margin-bottom: 10px;
 }
+
+ul.available {
+    list-style: none;
+    padding: 0;
+    font-size: 14px;
+}
+ul.available li {
+    margin-top: 10px;
+    color: #000;
+}
+i.pi.pi-circle-fill {
+    font-size: 12px;
+    color: #1ba80f;
+}
+.popup-para {
+    color: #1ba80f;
+    font-weight: 500;
+}

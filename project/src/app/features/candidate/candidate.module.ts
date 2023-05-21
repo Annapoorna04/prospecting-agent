@@ -37,7 +37,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
         CandidatePersonalDetailsComponent,
         CandidateWorkPermitsComponent,
         ViewProfileComponent,
-        ScheduledInterviewsComponent
+        ScheduledInterviewsComponent,
+        
     ],
     imports: [
         SharedModule,
