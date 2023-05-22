@@ -18,7 +18,7 @@ export interface ICompanyDetailsFormGroup {
   mobileNumber: FormControl<string>;
   industryId: FormControl<number>;
   departmentId: FormControl<number>;
-  industryRoleId: FormControl<number>;
+  industryRoleID: FormControl<number>;
   companySizeId: FormControl<number>;
   webSiteUrl: FormControl<string>;
   address: FormControl<string>;
@@ -47,7 +47,7 @@ export interface IEditCompanyBasicDetailsFormGroup {
   phoneNumber: FormControl<string>;
   industryId: FormControl<number>;
   departmentId: FormControl<number>;
-  industryRoleId: FormControl<number>;
+  industryRoleID: FormControl<number>;
   companySizeId: FormControl<number>;
   address: FormControl<string>;
   revenueId: FormControl<number>;
@@ -70,7 +70,7 @@ export interface ICompanyProfile {
   companyLogo: string;
   aboutCompany: string;
   industryID: number;
-  roleID: number;
+  industryRoleID: number;
   departmentID: number;
   companySizeID: number;
   companyWebsiteUrl: string;
@@ -88,7 +88,7 @@ export interface ICompanyProfile {
 
 export interface ICompanyProfileCreateRequest {
   userID: number;
-  companyProfile: ICompanyProfile;
+   companyProfile: ICompanyProfile;
   locations: ILocation[];
 }
 

@@ -90,12 +90,12 @@ export class InterviewerBasicDetailsComponent {
     }
   }
 
-  resumeUpload(event: any) {
-    console.log('Resume upload:', event);
+  uploadResume(event: any) {
+    console.log('Resume Upload:', event.target.files);
     this.basicDetailsForm.patchValue({
-      resume: event.files
+      resume: event.target.files
     });
-    this.uploadedResume = event.files[0];
+    this.uploadedResume = event.target.files[0];
     console.log('Resume file', this.basicDetailsForm.controls.resume.value);
   }
 

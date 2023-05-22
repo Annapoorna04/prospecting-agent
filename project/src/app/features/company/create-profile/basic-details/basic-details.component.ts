@@ -182,7 +182,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ...updatedCompany.companyProfile,
       locations: updatedCompany.locations,
       userID: updatedCompany.userID,
-      industryRoleID: 1
+      industryRoleID: updatedCompany.companyProfile.industryRoleID
     }
     console.log("Set updated company profile info:", updatedCompany);
     this.store.dispatch(setCurrentCompanyAction({company}));

@@ -173,7 +173,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
               modifiedDate: new Date(),
               locations: response.locations,
               userID: updatedCompany.userID,
-              industryRoleID: 1
+              industryRoleID: updatedCompany.companyProfile.industryRoleID
             }
           }));
 

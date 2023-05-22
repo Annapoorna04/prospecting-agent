@@ -146,9 +146,9 @@
                </div>
          
                <div class="col-lg-4 col-md-6 mt-2">
-                  <hb-textinput ngDefaultControl label="Zip code / Postal Code" [required]="true" [control]="basicDetailsForm.controls.postalCode">
+                  <hb-textinput ngDefaultControl label="Zip Code / Postal Code" [required]="true" [control]="basicDetailsForm.controls.postalCode">
                      <ng-container errorMessages>
-                        <small class="block text-danger" *ngIf="basicDetailsForm.controls.postalCode?.errors?.['required']">Zip code/ Postal code is required.</small>
+                        <small class="block text-danger" *ngIf="basicDetailsForm.controls.postalCode?.errors?.['required']">Zip Code/ Postal Code is required.</small>
                     </ng-container>
                   </hb-textinput>
                </div>
@@ -166,8 +166,13 @@
                   </hb-textarea>
                </div>
          
-               <div class="col-lg-12 col-md-12 mt-2">
-                  <hb-file-upload label="Upload Resume" [multiple]="false" (onUploadEvent)="resumeUpload($event)"></hb-file-upload>
+               <div class="col-lg-4 col-md-6 mt-2">
+                  <label>Upload Resume<Span class="mandatory">*</Span></label>
+                  <div class="p-inputgroup">
+                      <input type="text" pInputText [value]="uploadedResume?.name" disabled>
+                      <input type="file" hidden #uploadResumeArea (change)="uploadResume($event)">
+                      <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary" (click)="uploadResumeArea.click()"></button>  
+                  </div>                
                </div>
             </div>
          </div>

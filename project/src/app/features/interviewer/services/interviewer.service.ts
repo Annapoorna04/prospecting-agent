@@ -69,7 +69,7 @@ export class InterviewerService {
             validators: [Validators.required],
             nonNullable: true
           }),
-          postalCode: new FormControl(interviewer?.postalCode ?? '', { nonNullable: true }),
+          postalCode: new FormControl(interviewer?.postalCode ?? '', { validators: [Validators.required], nonNullable: true }),
           resume: new FormControl('', { nonNullable: true }),
           professionalSummary: new FormControl(interviewer?.professionalSummary ?? '', {
             validators: [Validators.required],
@@ -77,19 +77,19 @@ export class InterviewerService {
           }),
           executiveSummary: new FormControl(interviewer?.executiveSummary ?? '', { nonNullable: false }),
           gender: new FormControl(interviewer?.gender ?? '', {
-            // validators: [Validators.required],
+            validators: [Validators.required],
             nonNullable: true
           }),
           maritalStatus: new FormControl(interviewer?.maritalStatus ?? '', {
-            // validators: [Validators.required],
+            validators: [Validators.required],
             nonNullable: true
           }),
           dateOfBirth: new FormControl(interviewer?.dateOfBirth ? new Date(interviewer.dateOfBirth) : undefined, {
-            // validators: [Validators.required],
+            validators: [Validators.required],
             nonNullable: true
           }),
           language: new FormControl(interviewer?.language ? interviewer.language.split(',') : '', {
-            // validators: [Validators.required],
+            validators: [Validators.required],
             nonNullable: true
           })
         });
