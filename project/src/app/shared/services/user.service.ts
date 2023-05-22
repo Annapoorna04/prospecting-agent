@@ -205,7 +205,8 @@ export class UserService {
       createdBy: company.companyProfile?.createdBy,
       createdDate: company.companyProfile?.createdDate,
       modifiedBy: company.companyProfile?.modifiedBy,
-      modifiedDate: company.companyProfile?.modifiedDate
+      modifiedDate: company.companyProfile?.modifiedDate,
+      benefits : company.companyBenefits
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));

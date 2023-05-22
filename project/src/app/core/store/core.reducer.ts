@@ -1,11 +1,12 @@
 import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
-import { setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction } from './company/company.actions';
+import { removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
 import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
 import { setCurrentCandidateAction } from './candidate/candidate.actions';
 import { setCurrentInterviewerAction } from './interviewer/interviewer.actions';
+import { getDefaultCompany } from '../interfaces/company';
 
 export const coreFeatureKey = 'core';
 
@@ -120,5 +121,33 @@ export const coreReducer = createReducer(
             ...state.interviewers,
             currentInterviewer: props.interviewer
         }
-    }))
+    })),
+    on(updateCompanyBenefit, (state, props) => {
+        var benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefit.benefitID) ?? [];
+        benefits.push(props.benefit);
+        benefits = benefits.sort((a, b) => a.benefitID > b.benefitID ? 1 : -1)
+        return {
+            ...state,
+            companies: {
+                ...state.companies,
+                currentCompany: {
+                    ...state.companies.currentCompany ?? getDefaultCompany(),
+                    benefits
+                }
+            }
+        }
+    }),
+    on(removeCompanyBenefit, (state, props) => {
+        var benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefitId) ?? [];
+        return {
+            ...state,
+            companies: {
+                ...state.companies,
+                currentCompany: {
+                    ...state.companies.currentCompany ?? getDefaultCompany(),
+                    benefits
+                }
+            }
+        }
+    }),
 );

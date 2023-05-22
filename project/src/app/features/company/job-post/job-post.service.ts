@@ -419,11 +419,6 @@ export class JobPostService {
     return this.http.get<IJobPost>(url, { params: { jobPostID } });
   }
 
-  getCompanyBenefits(): Observable<ICompanyBenefit[]> {
-    const url = `${environment.aggBaseUrl}/Generic/companybenefits/getall`;
-    return this.http.get<ICompanyBenefit[]>(url);
-  }
-
   deleteLocation(jobPostLocationID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;
     return this.http.delete<boolean>(url);

@@ -17,6 +17,7 @@ import { selectCountryById } from 'src/app/core/store/master-data/master-data.se
 import { ICountry } from 'src/app/shared/models/master-data.model';
 import { ILocation } from 'src/app/shared/models/shared.models';
 import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
+import { ICompanyBenefit } from '../job-post/models/job-post.model';
 
 @Injectable({
   providedIn: 'root'
@@ -154,7 +155,7 @@ export class CompanyService {
   }
 
   createProfilePayload(companyProfileForm: FormGroup<ICompanyProfileFormGroup>,
-                      locations: ILocation[]): ICompanyProfileCreateRequest {
+                      locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = companyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
 
@@ -181,11 +182,12 @@ export class CompanyService {
         modifiedDate: new Date(),
         isActive: true,
         isDeleted: false
-      }
+      },
+      companyBenefits
     }
   }
 
-  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[]): ICompanyProfileCreateRequest {
+  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
 
@@ -212,7 +214,8 @@ export class CompanyService {
         modifiedDate: new Date(),
         isActive: true,
         isDeleted: false
-      }
+      },
+      companyBenefits
     }
   }
 
@@ -282,5 +285,10 @@ export class CompanyService {
 
   inviteCandidate(candidate: any): Observable<any> {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/invitecandidate`, candidate);
+  }
+
+  deleteBenefit(benefitId: number) {
+    const url = `${environment.aggBaseUrl}/Company/deletecompanybenefit?benefitId=${benefitId}`;
+    return this.http.delete<boolean>(url);
   }
 }

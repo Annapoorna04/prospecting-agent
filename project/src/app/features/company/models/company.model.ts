@@ -1,5 +1,6 @@
 import { FormControl, FormGroup } from "@angular/forms";
 import { ILocation } from "src/app/shared/models/shared.models";
+import { ICompanyBenefit } from "../job-post/models/job-post.model";
 
 export interface IcompanyBasicDetailsFormGroup {
   companyName: FormControl<string>;
@@ -90,6 +91,7 @@ export interface ICompanyProfileCreateRequest {
   userID: number;
    companyProfile: ICompanyProfile;
   locations: ILocation[];
+  companyBenefits: ICompanyBenefit[];
 }
 
 export interface ICompanyUser {

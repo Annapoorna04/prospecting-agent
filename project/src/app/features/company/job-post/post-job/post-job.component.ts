@@ -59,20 +59,16 @@ export class PostJobComponent implements OnInit {
 
   bindMasterData(): void {
     this.store.pipe(select(selectCurrentCompany), take(1), switchMap((companyData: ICompany | null) => {
-      return forkJoin({
-        masterData: this.store.pipe(select(selectMasterData), take(1)),
-        companyBenefits: this.jobPostService.getCompanyBenefits()
-      }).pipe(map(response => {
-        console.log('Fork:', response);
-        console.log('companyData:', companyData);
-        this.jobPostFormGroup.controls.status.setValue('Active');
-        this.masterData = response.masterData;
-        this.benefits = response.companyBenefits.filter(f => f.companyID === companyData?.companyID ?? 0);
-        console.log('Job Benefits:', this.benefits);
-        this.addLocation();
-        this.addQualification();
-        this.jobPostFormGroup.controls.aboutCompany.setValue(companyData?.aboutCompany ?? '');
-      }));
+      return this.store.pipe(select(selectMasterData), take(1))
+        .pipe(map(masterData => {
+          
+          this.jobPostFormGroup.controls.status.setValue('Active');
+          this.masterData = masterData;
+          this.benefits = companyData?.benefits ?? [];
+          this.addLocation();
+          this.addQualification();
+          this.jobPostFormGroup.controls.aboutCompany.setValue(companyData?.aboutCompany ?? '');
+        }));
     })).subscribe();
 
     this.payScalePeriods = this.jobPostService.getPayScalePeriodMasterData();
@@ -183,9 +179,6 @@ export class PostJobComponent implements OnInit {
   }
 
   save(): void {
-    this.jobPostFormGroup.patchValue({
-      jobBenefits: [1]
-    });
     if (this.isValidFormData()) {
       const params = {
         formGroup: this.jobPostFormGroup,
@@ -220,8 +213,6 @@ export class PostJobComponent implements OnInit {
             if (response) this.router.navigate(['/company/jobs']);
           }
         });
-    } else {
-      this.jobPostFormGroup.controls.jobBenefits.setValue(null); //This should be removed once proper company job benefits are loded, Added this to show validation if save fails.
     }
   }
 

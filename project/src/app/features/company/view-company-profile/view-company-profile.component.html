@@ -33,20 +33,23 @@
                             <div class="col-lg-10">
                                 <div class="row">
                                     <div class="col-lg-12">
-                                        
+
                                         <h5 class="inner-subtitle can-name">{{ currentCompany?.companyName }}
                                             <span class="float-right">
-                                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-secondary p-button-rounded" [ngClass]="{ 'hidden': editOnly }"
-                                                (click)="toggleAdditionalDetailsModal()"  *ngIf="editOnly" >
-                                            </button>
+                                                <button pButton type="button" icon="pi pi-pencil" iconPos="left"
+                                                    class="float-right p-button-secondary p-button-rounded"
+                                                    [ngClass]="{ 'hidden': editOnly }"
+                                                    (click)="toggleAdditionalDetailsModal()" *ngIf="editOnly">
+                                                </button>
                                             </span>
                                         </h5>
                                         <ul class="profile-detail">
-                                            <li><i class="pi pi-user"></i>{{ currentUser?.firstName + ' ' + currentUser?.lastname }}
+                                            <li><i class="pi pi-user"></i>{{ currentUser?.firstName + ' ' +
+                                                currentUser?.lastname }}
                                             </li>
                                             <li><i class="pi pi-envelope"></i>{{ currentUser?.email }}</li>
-                                            <li><i class="pi pi-map-marker"></i>{{ currentUser?.countryID | idToNamePipe:'countryID'
+                                            <li><i class="pi pi-map-marker"></i>{{ currentUser?.countryID |
+                                                idToNamePipe:'countryID'
                                                 | async }}</li>
                                             <li><i class="pi pi-link"></i>{{ currentCompany?.companyWebsiteUrl }}</li>
                                         </ul>
@@ -59,7 +62,7 @@
 
 
 
-<!-- 
+                    <!-- 
                     <div class="tile mt-3 p-0">
                         <div class="user-img">
                             <button pButton type="button" icon="pi pi-pencil" iconPos="left"
@@ -84,9 +87,9 @@
                     <div class="tile mt-3 tab-tile">
                         <div class="row">
                             <div class="col-md-12 mb-3">
-                                <p-tabView [(activeIndex)]="activeTab" >
-                                    <p-tabPanel header="Basic Details" >
-                                       
+                                <p-tabView [(activeIndex)]="activeTab">
+                                    <p-tabPanel header="Basic Details">
+
                                         <div class="row mt-2">
                                             <div class="col-lg-12" *ngIf="currentCompany?.mobileNumber">
                                                 <div class="row">
@@ -95,10 +98,12 @@
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
                                                         <div class="grid-item">
-                                                           :&nbsp;{{ currentCompany?.mobileNumber && currentCompany?.mobileNumber !== 'NA' 
-                                                           ? '+' + currentCompany?.mobileCode + '-' + currentCompany?.mobileNumber 
-                                                           : currentCompany?.mobileNumber
-                                                        }}
+                                                            :&nbsp;{{ currentCompany?.mobileNumber &&
+                                                            currentCompany?.mobileNumber !== 'NA'
+                                                            ? '+' + currentCompany?.mobileCode + '-' +
+                                                            currentCompany?.mobileNumber
+                                                            : currentCompany?.mobileNumber
+                                                            }}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -110,22 +115,25 @@
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
                                                         <div class="grid-item">
-                                                           :&nbsp;{{ currentCompany?.phoneNumber && currentCompany?.phoneNumber !== 'NA' 
-                                                           ? '+' + currentCompany?.phoneCode + '-' + currentCompany?.phoneNumber 
-                                                           : currentCompany?.phoneNumber
-                                                        }}
+                                                            :&nbsp;{{ currentCompany?.phoneNumber &&
+                                                            currentCompany?.phoneNumber !== 'NA'
+                                                            ? '+' + currentCompany?.phoneCode + '-' +
+                                                            currentCompany?.phoneNumber
+                                                            : currentCompany?.phoneNumber
+                                                            }}
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            
+
                                             <div class="col-lg-12 mt-2">
                                                 <div class="row">
                                                     <div class="col-lg-3 col-md-6">
                                                         <div class="grid-title">Industry</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.industryID | idToNamePipe:'industryID'
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.industryID |
+                                                            idToNamePipe:'industryID'
                                                             | async }}</div>
                                                     </div>
                                                 </div>
@@ -158,7 +166,8 @@
                                                         <div class="grid-title">Role</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.industryRoleID |
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.industryRoleID
+                                                            |
                                                             idToNamePipe:'industryRoleID' | async }}</div>
                                                     </div>
                                                 </div>
@@ -169,7 +178,8 @@
                                                         <div class="grid-title">Company revenue</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.companyRevenueID |
+                                                        <div class="grid-item">:&nbsp;{{
+                                                            currentCompany?.companyRevenueID |
                                                             idToNamePipe:'companyRevenueID' | async }}</div>
                                                     </div>
                                                 </div>
@@ -190,7 +200,8 @@
                                                         <div class="grid-title">Address</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.companyAddress || '--- N/A ---' }}
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.companyAddress
+                                                            || '--- N/A ---' }}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -201,7 +212,8 @@
                                                         <div class="grid-title">About Company</div>
                                                     </div>
                                                     <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.aboutCompany || '--- N/A ---' }}
+                                                        <div class="grid-item">:&nbsp;{{ currentCompany?.aboutCompany ||
+                                                            '--- N/A ---' }}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -209,50 +221,95 @@
                                         </div>
                                         <div class="row">
                                             <div class="col-lg-12">
-                                                    <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
-                                                        icon="pi pi-pencil" iconPos="left" [ngClass]="{ 'hidden': editOnly }"
-                                                        class="float-right p-button-primary p-button-rounded" *ngIf="editOnly"
-                                                        (click)="openModal()" ></button></h2>
-                                                </div>
+                                                <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
+                                                        icon="pi pi-pencil" iconPos="left"
+                                                        [ngClass]="{ 'hidden': editOnly }"
+                                                        class="float-right p-button-primary p-button-rounded"
+                                                        *ngIf="editOnly" (click)="openModal()"></button></h2>
+                                            </div>
                                         </div>
                                     </p-tabPanel>
-
-<!-- location tab------------------------------------------------------------------------- -->
-                                    <p-tabPanel header="Locations" >
+                                    <!-- Benefits============================================================================ -->
+                                    <p-tabPanel header="Company Benefits">
+                                        <div class="row mt-3" >
+                                            <div *ngIf="!companyBenefits.length">
+                                                No data found.
+                                            </div>
+                                            <ul class="benefits" *ngIf="companyBenefits.length">
+                                                <li *ngFor="let benefit of companyBenefits">
+                                                    <div class="d-flex">
+                                                        <div class="benefit-content">
+                                                            <button pButton type="button" icon="pi pi-check"
+                                                                iconPos="left"
+                                                                class="float-left p-button-primary p-button-rounded  me-2 benefit-name"
+                                                                > </button>
+                                                            {{benefit.benefitName}}
+                                                            <br>
+                                                             <span class="benefit-desc">{{benefit.description}}</span>
+                                                        </div>
+                                                        <div class="benefit-update">
+                                                            <!-- edit button============================= -->
+                                                            <button pButton type="button" icon="pi pi-pencil"
+                                                                iconPos="left"
+                                                                class="float-right p-button-primary p-button-rounded "
+                                                                (click)="openUpdateBenefitsModal(benefit)"> </button> &nbsp;
+                                                            <!-- delete button============================= -->
+                                                            <button pButton type="button" icon="pi pi-trash"
+                                                                iconPos="left"
+                                                                class="float-right p-button-danger p-button-rounded" (click)="deleteBenefit(benefit)">
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                            <div class="col-lg-12 mt-3">
+                                                <button pButton type="submit" class="p-button-secondary me-2"
+                                                    icon="pi pi-plus" label="Add More" (click)="openUpdateBenefitsModal(null)"></button>
+                                            </div>
+                                        </div>
                                        
+                                    </p-tabPanel>
+                                    <!-- location tab------------------------------------------------------------------------- -->
+                                    <p-tabPanel header="Locations">
+
                                         <div class="row mt-2">
                                             <div class="col-lg-12">
                                                 <div class="no-location" *ngIf="locations.length === 0">
                                                     <img [src]="images.nodata">
-                                                     <p>No Locations Added</p>
-                                               </div>
+                                                    <p>No Locations Added</p>
+                                                </div>
                                                 <div class="list-location" *ngIf="locations.length > 0">
                                                     <ul *ngFor="let location of locations">
                                                         <li><i class="pi pi-map-marker"></i>
-                                                           {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }} - {{location.zipCode}} 
-                                                           <span class="float-right">
-                                                            <i  class="pi pi-trash red" (click)="removeLocation(location)"></i></span>
+                                                            {{location.cityID | idToNamePipe:'cityID' | async }}, {{
+                                                            location.stateID | idToNamePipe:'stateID' | async }}, {{
+                                                            location.countryID | idToNamePipe:'countryID' | async }} -
+                                                            {{location.zipCode}}
+                                                            <span class="float-right">
+                                                                <i class="pi pi-trash red"
+                                                                    (click)="removeLocation(location)"></i></span>
                                                         </li>
-                                                     </ul>
-                                              </div>
+                                                    </ul>
+                                                </div>
                                             </div>
                                             <div class="col-lg-12 mt-3">
-                                                <button pButton type="submit" class="p-button-primary me-2"  label="Add More" (click)="openModal()"></button>
-                                             </div>
+                                                <button pButton type="submit" class="p-button-primary me-2"
+                                                    label="Add More" (click)="openModal()"></button>
+                                            </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-lg-12">
                                                 <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
-                                                    icon="pi pi-pencil" iconPos="left" [disabled]="activeTab === 1"
-                                                    class="float-right p-button-primary p-button-rounded"
-                                                    (click)="openModal()"></button></h2>
+                                                        icon="pi pi-pencil" iconPos="left" [disabled]="activeTab === 1"
+                                                        class="float-right p-button-primary p-button-rounded"
+                                                        (click)="openModal()"></button></h2>
                                             </div>
                                         </div>
                                     </p-tabPanel>
 
                                     <!-- Account Details -->
                                     <p-tabPanel header="Account Details">
-                                         <div class="row mt-2">
+                                        <div class="row mt-2">
                                             <div class="col-lg-12">
                                                 <div class="row">
                                                     <div class="col-lg-3 col-md-6">
@@ -286,8 +343,9 @@
                                         </div>
                                         <div class="row">
                                             <div class="col-md-12 mb-3">
-                                                <h2 class="inner-subtitle blk-clr"><button pButton type="button" icon="pi pi-pencil"
-                                                        iconPos="left" class="float-right p-button-primary p-button-rounded"
+                                                <h2 class="inner-subtitle blk-clr"><button pButton type="button"
+                                                        icon="pi pi-pencil" iconPos="left"
+                                                        class="float-right p-button-primary p-button-rounded"
                                                         (click)="openModal()"></button></h2>
                                             </div>
                                         </div>
@@ -295,7 +353,7 @@
                                 </p-tabView>
                             </div>
                         </div>
-                       
+
                     </div>
 
                 </div>
@@ -343,8 +401,8 @@
                                 <div class="row">
                                     <div class="col-md-4">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
-                                            [control]="fgBasicDetails.controls.mobileISDCode"
-                                            [options]="isdCodes ?? []" [showClear]="false"></hb-dropdown>
+                                            [control]="fgBasicDetails.controls.mobileISDCode" [options]="isdCodes ?? []"
+                                            [showClear]="false"></hb-dropdown>
                                     </div>
                                     <div class="col-md-8 ps-0">
                                         <hb-textinput ngDefaultControl [required]="true"
@@ -367,15 +425,15 @@
                                     [options]="masterData?.industryRoles ?? []"
                                     [showClear]="false">
                                 </hb-dropdown>
-                             </div>
-           
-                             <div class="col-lg-4 col-md-6">
+                            </div>
+
+                            <div class="col-lg-4 col-md-6">
                                 <label>Industry</label>
                                 <hb-dropdown optionLabel="industryName" optionValue="industryID"
                                     [control]="fgBasicDetails.controls.industryId"
                                     [options]="masterData?.industries ?? []" [showClear]="false">
                                 </hb-dropdown>
-                             </div>
+                            </div>
                             <div class="col-lg-4 col-md-6">
                                 <label>Department</label>
                                 <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
@@ -445,14 +503,14 @@
                             <label>Current plan: <span class="basic">Basic</span></label>
                         </div>
                     </div>
-            </div>
+                </div>
                 <div class="row mb-3">
                     <div class="company-currentplan-outer">
                         <div class="company-currentplan-left">
                             <label>Current plan: <span class="basic">Basic</span></label>
                         </div>
                     </div>
-            </div>
+                </div>
 
                 <div class="row">
                     <label>Upgrade to</label>
@@ -514,7 +572,8 @@
         <form [formGroup]="editCompanyProfileForm" *ngIf="editCompanyProfileForm">
             <div *ngIf="editCompanyProfileForm?.controls?.additionalDetails as fgAdditionalDetails">
                 <p-dialog header="Title" header="Header" [(visible)]="additionalDetailsModalDisplay" [modal]="true"
-                    [style]="{width: '55vw', height: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+                    [style]="{width: '55vw', height: '50vw'}" [baseZIndex]="10000" [draggable]="false"
+                    [resizable]="false">
 
                     <ng-template pTemplate="header">
                         <h2><i class="pi pi-pencil"></i>&nbsp;Edit Additional Details</h2>
@@ -527,13 +586,10 @@
                                     <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value">
                                     <div class="upload">
                                         <!-- <input type="file"> -->
-                                        <hb-file-upload mode="basic"
-                                        [multiple]="true"
-                                        label="File Upload"
-                                        [maxFileSize]="10000000"
-                                        (onUploadEvent)="handleFileUpload($event)"
-                                        (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
-                                       
+                                        <hb-file-upload mode="basic" [multiple]="true" label="File Upload"
+                                            [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)"
+                                            (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+
                                     </div>
                                 </div>
                             </div>
@@ -655,51 +711,88 @@
         </form>
 
         <!-- Edit Location Modal -->
-<!-- add location modal--------------------------------------- -->
-<p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true" [style]="{width: '60vw', height: '30vw'}">
-    <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
-       <div class="row">
-          <div class="col-lg-3 col-md-6">
-             <label>Country<span class="mandatory">*</span></label>
-             <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
-                [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
-                [showClear]="false" (onChange)="setStates($event.value)">
-             </hb-dropdown>
-          </div>
-          <div class="col-lg-3 col-md-6">
-             <label>State<span class="mandatory">*</span></label>
-             <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
-                [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
-                (onChange)="setCities($event.value)">
-             </hb-dropdown>
-          </div>
+        <!-- add location modal--------------------------------------- -->
+        <p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true"
+            [style]="{width: '60vw', height: '30vw'}">
+            <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6">
+                        <label>Country<span class="mandatory">*</span></label>
+                        <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
+                            [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
+                            [showClear]="false" (onChange)="setStates($event.value)">
+                        </hb-dropdown>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label>State<span class="mandatory">*</span></label>
+                        <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
+                            [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                            (onChange)="setCities($event.value)">
+                        </hb-dropdown>
+                    </div>
 
-          <div class="col-lg-3 col-md-6">
-             <label>City<span class="mandatory">*</span></label>
-             <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
-                [options]="cities ?? []" [showClear]="false" placeholder="select city">
-             </hb-dropdown>
-          </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label>City<span class="mandatory">*</span></label>
+                        <hb-dropdown optionLabel="cityName" optionValue="cityID"
+                            [control]="locationFormGroup.controls.cityID" [options]="cities ?? []" [showClear]="false"
+                            placeholder="select city">
+                        </hb-dropdown>
+                    </div>
 
-          <div class="col-lg-3 col-md-6">
-             <label>Zip/Postal Code<span class="mandatory">*</span></label>
-             <hb-textinput ngDefaultControl [required]="true" [control]="locationFormGroup.controls.zipCode"
-                requiredErrorMessage="Please enter Zip/Postal Code">
-                <ng-container errorMessages>
-                   <small class="block text-danger" *ngIf="locationFormGroup.get('zipcode')?.errors?.['required']">Please
-                      enter your Zip/Postal Code.
-                   </small>
-                </ng-container>
-             </hb-textinput>
-          </div>
-          <div class="col-lg-12 mb-2">
-             <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
-             <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
-             [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
-          </div>
-    </div>
- </form>
-</p-dialog>
+                    <div class="col-lg-3 col-md-6">
+                        <label>Zip/Postal Code<span class="mandatory">*</span></label>
+                        <hb-textinput ngDefaultControl [required]="true" [control]="locationFormGroup.controls.zipCode"
+                            requiredErrorMessage="Please enter Zip/Postal Code">
+                            <ng-container errorMessages>
+                                <small class="block text-danger"
+                                    *ngIf="locationFormGroup.get('zipcode')?.errors?.['required']">Please
+                                    enter your Zip/Postal Code.
+                                </small>
+                            </ng-container>
+                        </hb-textinput>
+                    </div>
+                    <div class="col-lg-12 mb-2">
+                        <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                            [disabled]="locationFormGroup.invalid"></button>
+                        <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary"
+                            [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+                    </div>
+                </div>
+            </form>
+        </p-dialog>
+        <!-- Edit Company Benefits modal================================================================================ -->
+        <p-dialog header="Company Benefits" [(visible)]="showCompanyBenefitsModal" [style]="{width: '60vw'}"
+            [modal]="true" [contentStyle]="{'overflow':'visible'}">
+            <div class="row" [formGroup]="benefitFormGroup">
+                <div class="col-lg-6 col-md-6">
+                    <label>Benefit Name</label>
+                    <hb-textinput [control]="benefitFormGroup.controls.benefitName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="benefitFormGroup.controls.benefitName?.errors?.['required']">This field cannot be
+                                left blank.</small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <label>Benefit Description</label>
+                    <hb-textinput [control]="benefitFormGroup.controls.benefitDescription">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="benefitFormGroup.controls.benefitDescription?.errors?.['required']">This field
+                                cannot be left blank.</small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+            </div>
+
+            <ng-template pTemplate="footer">
+                <button pButton class="p-button-primary" type="submit" [label]="benefitFormGroup.controls.benefitID.value === 0 ? 'Add' : 'Update'"
+                    (click)="onSave('companyBenefitsModal')"></button>
+                <button pButton type="button" label="Cancel" (click)="showCompanyBenefitsModal = false;"
+                    class="p-button-outlined p-button-tertiary"></button>
+            </ng-template>
+        </p-dialog>
         <hb-email-footer></hb-email-footer>
     </div>
 </div>

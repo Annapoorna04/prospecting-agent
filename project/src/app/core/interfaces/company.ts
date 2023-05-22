@@ -1,3 +1,4 @@
+import { ICompanyBenefit } from "src/app/features/company/job-post/models/job-post.model";
 import { ILocation } from "src/app/shared/models/shared.models";
 
 export interface ICompany {
@@ -31,6 +32,7 @@ export interface ICompany {
     userID?: number;
     locations?: ILocation[];
     identityUserID?: string;
+    benefits?: ICompanyBenefit[];
 }
 
 export function getDefaultCompany(): ICompany {

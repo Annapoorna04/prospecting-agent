@@ -58,7 +58,6 @@ export class ViewJobsComponent implements OnInit {
         {
           'jobPosts': this.jobPostService.getJobPostByJobPostId(this.jobPostID),
           'masterData': this.store.pipe(select(selectMasterData), take(1)),
-          'companyBenefits': this.jobPostService.getCompanyBenefits(),
           'companyData': this.store.pipe(select(selectCurrentCompany), take(1))
         }).pipe(map(data => {
           this.jobPostData = data.jobPosts;
@@ -77,8 +76,8 @@ export class ViewJobsComponent implements OnInit {
           this.bindMasterDataToMap(this.joiningPeriods, 'joiningPeriods', 'joiningCode', 'joiningType');
           this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
           this.bindMasterDataToMap(this.skillOptions, 'skills', 'skillID', 'skillName');
-          this.companyBenefits = data.companyBenefits.filter((f: { companyID: any; }) => f.companyID === data.companyData?.companyID ?? 0);
-          this.bindMasterDataToMap(data.companyBenefits, 'benefits', 'benefitID', 'benefitName');
+          this.companyBenefits = data.companyData?.benefits ?? [].filter((f: { companyID: any; }) => f.companyID === data.companyData?.companyID ?? 0);
+          this.bindMasterDataToMap(data.companyData?.benefits ?? [], 'benefits', 'benefitID', 'benefitName');
           this.locationControls = this.jobPostService.getLocationControls(this.masterData.countries);
           this.qualificationControls = this.jobPostService.getQualificationControls(this.masterData.qualifications);
           this.updateValidators();

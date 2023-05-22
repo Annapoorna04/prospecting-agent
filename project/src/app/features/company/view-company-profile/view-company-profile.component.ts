@@ -18,7 +18,8 @@ import { setLoginUserAction } from 'src/app/core/store/core.actions';
 import { environment } from 'src/environments/environment';
 import { ILocation } from 'src/app/shared/models/shared.models';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
+import { removeCompanyBenefit, setCurrentCompanyAction, updateCompanyBenefit } from 'src/app/core/store/company/company.actions';
+import { ICompanyBenefit } from '../job-post/models/job-post.model';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -52,7 +53,20 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     cityID: new FormControl(0, [Validators.required]),
     zipCode: new FormControl('', [Validators.required])
   })
-  editOnly : boolean = false;
+  editOnly: boolean = false;
+  benefitFormGroup = new FormGroup({
+    benefitID: new FormControl(0, [Validators.required]),
+    benefitName: new FormControl('', [Validators.required]),
+    benefitDescription: new FormControl('', [Validators.required]),
+    status: new FormControl(false, [Validators.required]),
+  });
+  companyBenefits: ICompanyBenefit[] = [];
+  showCompanyBenefitsModal: boolean = false;
+  statusOptions = [
+    { label: 'Active', value: true },
+    { label: 'InActive', value: false }
+  ];
+
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -67,11 +81,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.store.pipe(select(selectMasterData))
     ]).pipe(takeWhile(() => this.isAlive),
       map(([company, user, masterData]) => {
+        console.log('benefits', this.companyBenefits);
         this.currentCompany = company;
         this.currentUser = user;
         this.masterData = masterData;
         this.locations = company?.locations ?? [];
-
+        this.companyBenefits = company?.benefits ?? [];
         this.countryId = this.currentCompany?.countryID ?? 0;
         this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
@@ -85,9 +100,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
       })
     ).subscribe();
-    if(this.currentUser?.userType == "COMPANY_ADMIN"){
+    if (this.currentUser?.userType == "COMPANY_ADMIN") {
       this.editOnly = true;
-    }else{
+    } else {
       this.editOnly = false;
     }
   }
@@ -107,7 +122,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states?.length ) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+    if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
   }
 
   setCities(stateId: number): void {
@@ -140,7 +155,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onSave(modal?: string): void {
-    const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations);
+
+    const companyBenefits = {
+      benefitID: this.benefitFormGroup.controls.benefitID.value,
+      benefitName: this.benefitFormGroup.controls.benefitName.value,
+      companyID: this.companyService.currentUser?.companyID ?? 0,
+      description: this.benefitFormGroup.controls.benefitDescription.value,
+      isActive: true,
+      isDeleted: false
+    } as ICompanyBenefit;
+
+    const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations, [companyBenefits]);
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = this.editCompanyProfileForm.controls.additionalDetails;
 
     const updatedUser: ICurrentUser = {
@@ -152,7 +177,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? ''
     }
-    
+
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
         if (response?.userID) {
@@ -161,7 +186,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             severity: 'success',
             detail: 'Profile details updated successfully..'
           });
-
 
           this.store.dispatch(setCurrentCompanyAction({
             company: {
@@ -177,11 +201,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             }
           }));
 
+
+          if (response.companyBenefits.length) {
+            this.store.dispatch(updateCompanyBenefit({ benefit: response.companyBenefits[0] }));
+          }
+
           this.store.dispatch(setLoginUserAction(updatedUser));
 
           if (modal === 'basicDetailsModalDisplay') this.toggleBasicDetailsModal();
           else if (modal === 'accountDetailsModalDisplay') this.toggleAccountDetailsModal();
           else if (modal === 'additionalDetailsModalDisplay') this.toggleAdditionalDetailsModal();
+          else if (modal === 'companyBenefitsModal') this.toggleCompanyBenefitsModal();
         }
       }
     });
@@ -190,9 +220,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   openModal() {
     if (this.activeTab === 0) {
       this.toggleBasicDetailsModal();
-    } else if (this.activeTab === 2) {
+    } else if (this.activeTab === 3) {
       this.toggleAccountDetailsModal();
-    } else if (this.activeTab === 1) {
+    } else if (this.activeTab === 2) {
       this.addlocationmodal();
     }
   }
@@ -212,12 +242,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
     console.log(this.locations);
     this.locationFormGroup.reset();
-  }  
+  }
 
   removeLocation(location: ILocation): void {
     let index = -1;
     let loc = [...this.locations];
-    if (location.locationID){
+    if (location.locationID) {
       index = this.locations.findIndex(l => l.locationID === location.locationID);
     } else {
       index = this.locations.findIndex(l => l.countryID === location.countryID && l.stateID === location.stateID && l.cityID === location.cityID);
@@ -231,7 +261,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
-    if ( !event.errors ) {
+    if (!event.errors) {
       this.commonService.uploadCompanyLogo(event.files).subscribe(response => {
         console.log('File upload to backend response:', response);
       })
@@ -240,6 +270,43 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   handleFileSelect(event: any) {
     console.log('Test File Select Event:', event);
+  }
+
+  openUpdateBenefitsModal(benefit: ICompanyBenefit | null) {
+    this.benefitFormGroup.controls.benefitID.setValue(benefit?.benefitID ?? 0);
+    this.benefitFormGroup.controls.benefitName.setValue(benefit?.benefitName ?? '');
+    this.benefitFormGroup.controls.benefitDescription.setValue(benefit?.description ?? '');
+    this.benefitFormGroup.controls.status.setValue(benefit?.isActive ?? true);
+    this.showCompanyBenefitsModal = true;
+  }
+
+  toggleCompanyBenefitsModal() {
+    this.benefitFormGroup.controls.benefitID.setValue(0);
+    this.benefitFormGroup.controls.benefitName.setValue(null);
+    this.benefitFormGroup.controls.benefitDescription.setValue(null);
+    this.benefitFormGroup.controls.status.setValue(true);
+    this.showCompanyBenefitsModal = false;
+  }
+
+  deleteBenefit(benefit: ICompanyBenefit) {
+    this.companyService.deleteBenefit(benefit.benefitID).subscribe({
+      next: (response: any) => {
+        if (response?.statusCode === 200) {
+          this.store.dispatch(removeCompanyBenefit({ benefitId: benefit.benefitID }));
+          this.toastService.add({
+            summary: 'Company Benefit Deleted',
+            severity: 'success',
+            detail: 'Benefit deleted successfully..'
+          });
+        } else {
+          this.toastService.add({
+            summary: 'Delete Company Benefit',
+            severity: 'error',
+            detail: 'Benefit deleted successfully..'
+          });
+        }
+      }
+    });;
   }
 
   ngOnDestroy(): void {

@@ -16,6 +16,7 @@ import { CompanyService } from '../../services/company.service';
 import { environment } from 'src/environments/environment';
 import { ILocation } from 'src/app/shared/models/shared.models';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { ICompanyBenefit } from '../../job-post/models/job-post.model';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -34,7 +35,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
-  companyBenefits: { title: string | null, description: string | null }[] = [];
+  companyBenefits: { benefitID: number | null, title: string | null, description: string | null }[] = [];
   // = [{ title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
   //   { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
   // ];
@@ -58,9 +59,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   companyBenefitFormGroup = new FormGroup({
     title: new FormControl('', [Validators.required]),
-    description: new FormControl('', [Validators.required])
+    description: new FormControl('', [Validators.required]),
+    benefitID: new FormControl(0)
   })
- 
+
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
     private store: Store<IAppState>,
@@ -78,7 +80,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       map(({ companyFormGroup, currentCompany }) => {
         this.companyProfileForm = companyFormGroup;
         this.currentCompany = currentCompany;
-
+        this.companyBenefits = currentCompany?.benefits?.map(m => {
+          return {
+            title: m.benefitName,
+            description: m.description,
+            benefitID: m.benefitID
+          }
+        }) ?? [];
         this.countryId = this.currentCompany?.countryID ?? 0;
         this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
@@ -140,8 +148,20 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   onSave() {
     console.log('Company Profile Form isValid:', this.companyProfileForm.valid);
     console.log('Company Profile Form:', this.companyProfileForm);
-    if ( this.companyProfileForm.valid ) {
-      const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations); //this.createProfilePayload();
+    if (this.companyProfileForm.valid) {
+      const benefits = this.companyBenefits.filter(f => f.benefitID === 0 || f.benefitID === null).map(f => {
+        return {
+          benefitID: 0,
+          benefitName: f.title,
+          companyID: this.companyService.currentCompany?.companyID ?? 0,
+          description: f.description,
+          createdBy: this.companyService.currentUser?.userID?.toString() ?? 'NA',
+          createdDate: new Date(),
+          isActive: true,
+          isDeleted: false,
+        } as ICompanyBenefit
+      })
+      const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations, benefits); //this.createProfilePayload();
 
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
@@ -152,7 +172,23 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
                 severity: 'success',
                 detail: 'Profile - Details added successfully..'
               });
-              this.setCurrentCompany(updatedCompany);
+              const compData = {
+                ...updatedCompany,
+                companyBenefits: this.companyBenefits.map(f => {
+                  const benefitID = f.benefitID === 0 || f.benefitID === null ? response.companyBenefits.find((s: any) => s.benefitName === f.title)?.benefitID : f.benefitID;
+                  return {
+                    benefitID,
+                    benefitName: f.title,
+                    companyID: this.companyService.currentCompany?.companyID ?? 0,
+                    description: f.description,
+                    createdBy: this.companyService.currentUser?.userID?.toString() ?? 'NA',
+                    createdDate: new Date(),
+                    isActive: true,
+                    isDeleted: false,
+                  } as ICompanyBenefit
+                })
+              }
+              this.setCurrentCompany(compData);
               this.onStepSelection.emit(2);
               this.router.navigate(['company/dashboard']);
             }
@@ -161,13 +197,29 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       } else {
         this.companyService.updateCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
-            if (response?.status === MessageConstants.success) {
+            if (response?.companyProfile) {
               this.toastService.add({
                 summary: 'Update Profile',
                 severity: 'success',
                 detail: 'Profile - Details updated successfully..'
               });
-              this.setCurrentCompany(updatedCompany);
+              const compData = {
+                ...updatedCompany,
+                companyBenefits: this.companyBenefits.map(f => {
+                  const benefitID = f.benefitID === 0 || f.benefitID === null ? response.companyBenefits.find((s: any) => s.benefitName === f.title)?.benefitID : f.benefitID;
+                  return {
+                    benefitID,
+                    benefitName: f.title,
+                    companyID: this.companyService.currentCompany?.companyID ?? 0,
+                    description: f.description,
+                    createdBy: this.companyService.currentUser?.userID?.toString() ?? 'NA',
+                    createdDate: new Date(),
+                    isActive: true,
+                    isDeleted: false,
+                  } as ICompanyBenefit
+                })
+              }
+              this.setCurrentCompany(compData);
               this.onStepSelection.emit(2);
               this.router.navigate(['company/dashboard']);
             }
@@ -176,16 +228,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       }
     }
   }
-  
+
   setCurrentCompany(updatedCompany: ICompanyProfileCreateRequest): void {
     const company = {
       ...updatedCompany.companyProfile,
       locations: updatedCompany.locations,
       userID: updatedCompany.userID,
+      benefits: updatedCompany.companyBenefits,
       industryRoleID: updatedCompany.companyProfile.industryRoleID
     }
     console.log("Set updated company profile info:", updatedCompany);
-    this.store.dispatch(setCurrentCompanyAction({company}));
+    this.store.dispatch(setCurrentCompanyAction({ company }));
     /**
      * TODO: Below code need to check with Balaji once
      */
@@ -242,19 +295,39 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationFormGroup.reset();
   }
 
-  addCompanyBenefit() {
+  addCompanyBenefit(isFromAddMore = false) {
     this.companyBenefits.push(this.companyBenefitFormGroup.getRawValue());
 
     console.log(this.companyBenefits);
     this.companyBenefitFormGroup.reset();
-    this.benefitsmodal = false;
+    if (!isFromAddMore) {
+      this.benefitsmodal = false;
+    }
   }
 
+
   removeCompanyBenefit(benefit: any): void {
-    const index = this.companyBenefits.indexOf(benefit);
-    if (index > -1) {
-      this.companyBenefits.splice(index, 1);
-    }
+    this.companyService.deleteBenefit(benefit.benefitID).subscribe({
+      next: (response: any) => {
+        if (response?.statusCode === 200) {
+          const index = this.companyBenefits.indexOf(benefit);
+          if (index > -1) {
+            this.companyBenefits.splice(index, 1);
+          }
+          this.toastService.add({
+            summary: 'Delete benefit',
+            severity: 'success',
+            detail: 'Benefit deleted successfully..'
+          });
+        } else {
+          this.toastService.add({
+            summary: 'Delete benefit',
+            severity: 'error',
+            detail: 'Benefit deletion failed..'
+          });
+        }
+      }
+    });
   }
 
   removeLocation(location: ILocation): void {

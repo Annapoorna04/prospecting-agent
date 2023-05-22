@@ -1,4 +1,5 @@
 import { createAction, props } from "@ngrx/store";
+import { ICompanyBenefit } from "src/app/features/company/job-post/models/job-post.model";
 import { ICompany } from "../../interfaces/company";
 
 export const setCurrentCompanyAction = createAction( '[Company] Set Current Company', props<{company: ICompany}>());
@@ -6,3 +7,7 @@ export const setCurrentCompanyAction = createAction( '[Company] Set Current Comp
 export const setAssociatedCompaniesAction = createAction( '[Company] Set AssociatedCompanies', props<{companies: ICompany[]}>());
 
 export const setAllCompaniesAction = createAction( '[Company] Load All Companies', props<{companies: ICompany[]}>());
+
+export const updateCompanyBenefit = createAction('[Company] Update Company Benefit',props<{benefit: ICompanyBenefit}>());
+
+export const removeCompanyBenefit = createAction('[Company] Remove Company Benefit', props<{benefitId: number}>());

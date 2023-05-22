@@ -244,6 +244,28 @@
   padding: 5px 15px 5px 15px; 
   color: black;
 }
+
+.benefits {
+  list-style: none;
+}
+
+.benefit-content {
+  width: 90%;
+}
+
+.benefit-desc {
+  padding-left: 30px; 
+  font-style: italic;
+}
+
+.benefit-update {
+  display: contents;
+}
+
+.benefit-name {
+  height: 20px !important;
+  width: 22px !important;
+}
 .company-breadcrum {
   display: flex;
   justify-content: space-between;
