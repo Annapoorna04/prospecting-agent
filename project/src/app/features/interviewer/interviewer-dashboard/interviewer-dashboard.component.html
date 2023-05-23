@@ -8,10 +8,10 @@
         </div>
     </div>
     <!-- grid==================================================================== -->
-    <div class="row mt-2 grid ">
+    <div class="row mt-2 grid row-flex">
 
                     <div class="col-lg-3 col-md-6">
-                        <div class="tile">
+                        <div class="tile interviewer-grid">
                             <div class="row">
                                 <div class="col-lg-6">
                                     <img [src]="images.cs">
@@ -23,15 +23,17 @@
                             <div class="row mt-2">
                                 <div class="col-md-12">
                                 <h2 class="inner-subtitle mb-3">Current Scheduled <br>Interviews</h2>
-                                <p>Here is a list of all your scheduled interviews</p>
-                                <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                <div class="inner-content">
+                                    <p>Here is a list of all your scheduled interviews</p>
+                                </div>
+                                <button pButton type="button" label="View" class="p-button-primary mt-2"></button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-lg-3 col-md-6">
-                            <div class="tile">
+                            <div class="tile interviewer-grid">
                                 <div class="row">
                                     <div class="col-lg-6">
                                         <img [src]="images.ps">
@@ -43,15 +45,17 @@
                                 <div class="row mt-2">
                                     <div class="col-md-12">
                                     <h2 class="inner-subtitle mb-3">Past Scheduled <br>Interviews</h2>
-                                    <p>Just in case you want to check the status of all your previously scheduled interviews.</p>
-                                    <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                    <div class="inner-content">
+                                        <p>Just in case you want to check the status of all your previously scheduled interviews.</p>
+                                    </div>
+                                    <button pButton type="button" label="View" class="p-button-primary mt-2"></button>
                                     </div>
                                 </div>
                             </div>
                     </div>
 
                     <div class="col-lg-3 col-md-6">
-                        <div class="tile" routerLink="/interviewer/set-availability">
+                        <div class="tile interviewer-grid" routerLink="/interviewer/set-availability">
                             <div class="row">
                                 <div class="col-lg-6">
                                     <img [src]="images.dt">
@@ -63,14 +67,16 @@
                             <div class="row mt-2">
                                 <div class="col-md-12">
                                 <h2 class="inner-subtitle mb-3">Set available date and time for interview</h2>
+                                <div class="inner-content">
                                 <p>Our Scheduling integrates bidirectionally with your recruiters' calendar</p>
-                                <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                </div>
+                                <button pButton type="button" label="Select" class="p-button-primary mt-2"></button>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-3">
-                        <div class="tile">
+                        <div class="tile interviewer-grid">
                             <h2 class="inner-subtitle mb-4">Your metrics at a glance </h2>
                             <div class="row">
                                 <div class="col-lg-6 p-0">
@@ -105,7 +111,7 @@
     <!-- table============================================================================= -->
     <div class="row">
              <div class="col-lg-12">
-                <div class="tile mt-3 mb-3">
+                <div class="tile mt-4 mb-3">
                 <h5 class="mb-5">Recent Interviews</h5>
     <!-- selected=============================================================== -->
                 <p-tabView>
@@ -303,9 +309,9 @@
 
  <!-- payments=============================================================== -->
             
-                <div class="row mb-3">
+                <div class="row mb-3 row-flex">
                     <div class="col-lg-6">
-                        <div class="tile">
+                        <div class="tile payment-grid">
                             <h5 class="mb-4">Payments</h5>
                             <div class="row">
                                 <div class="col-lg-6">
@@ -341,7 +347,7 @@
                     </div>
     <!-- schedule interview=============================================================== -->
                     <div class="col-lg-6">
-                        <div class="tile">
+                        <div class="tile payment-grid">
                             <h2 class="inner-subtitle mb-3">Schedule Interview</h2>
                             <full-calendar [options]="calendarOptions"></full-calendar>
                             <div class="row mt-3">

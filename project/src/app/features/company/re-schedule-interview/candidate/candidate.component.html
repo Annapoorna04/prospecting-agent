@@ -9,9 +9,10 @@
 
                 <div class="row pt-3 pb-3">
                     <div class="col-md-12">
-                        <div class="re-schedule-header">
-                        <h3 class="inner-title mb-1">Reschedule Interview</h3>
-                            <a class="list-interview-backbtn" routerLink="/company/dashboard"><i class="pi pi-home"></i> Go to Dashboard</a>
+                        <div class="company-breadcrum">
+                        <h5>Reschedule Interview</h5>
+                            <p><a routerLink="/company/dashboard"><i class="pi pi-home"></i> Dashboard</a>  /<a routerLink="/company/schedule-interview"> Schedule Interview</a> / Reschedule Interview
+
                         </div>
                     </div>
                 </div>
@@ -106,10 +107,15 @@
 
                 </div>
 
-                <div class="row mt-2 mb-2">
+                
+
+                <div class="row mt-4 mb-4">
 
                     <div class="col-lg-2">
-                        <a class="select-candidate-btn" routerLink="/company/re-schedule-interview/search-interviewer">Reschedule</a>
+                        <a class="select-candidate-btn" routerLink="/company/re-schedule-interview/search-interviewer">Next</a>
+                    </div>
+                    <div class="col-lg-3">
+                        <a class="select-interview-cancelbtn" routerLink="/company/re-schedule-interview">Cancel</a>
                     </div>
                 </div>
 

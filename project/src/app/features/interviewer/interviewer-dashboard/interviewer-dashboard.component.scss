@@ -14,11 +14,22 @@
     font-weight: 800;
     text-align: right;
 }
+.interviewer-grid {
+    height: 100%;
+    padding: 20px 20px 10px;
+}
+.payment-grid {
+    height: 100%;
+    padding: 20px 20px 10px; 
+}
 .mertics p{
     font-size: 15px;
     line-height: 18px;
     font-weight: 400;
     color: black;
+}
+.inner-content {
+    min-height: 100px;
 }
 .red-clr{
 color: #FF0909;

@@ -9,10 +9,10 @@
         </div>
     </div>
     <!-- grid==================================================================== -->
-    <div class="row mt-2 grid ">
+    <div class="row mt-2 grid row-flex">
 
                     <div class="col-lg-3 col-md-6">
-                        <div class="tile">
+                        <div class="tile candidate-grid">
                             <div class="row">
                                 <div class="col-lg-6">
                                     <img [src]="images.cs">
@@ -24,15 +24,18 @@
                             <div class="row mt-2">
                                 <div class="col-md-12">
                                 <h2 class="inner-subtitle mb-3">Current Scheduled <br>Interviews</h2>
-                                <p>Here is a list of all your scheduled interviews</p>
-                                <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                <div class="inner-content">
+                                    <p>Here is a list of all your scheduled interviews</p>
+
+                                </div>
+                                <button pButton type="button" label="View" class="p-button-primary mt-2"></button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-lg-3 col-md-6">
-                            <div class="tile">
+                            <div class="tile candidate-grid">
                                 <div class="row">
                                     <div class="col-lg-6">
                                         <img [src]="images.ps">
@@ -44,8 +47,11 @@
                                 <div class="row mt-2">
                                     <div class="col-md-12">
                                     <h2 class="inner-subtitle mb-3">Past Scheduled <br>Interviews</h2>
-                                    <p>Just in case you want to check the status of all your previously scheduled interviews.</p>
-                                    <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                    <div class="inner-content">
+                                        <p>Just in case you want to check the status of all your previously scheduled interviews.</p>
+
+                                    </div>
+                                    <button pButton type="button" label="View" class="p-button-primary mt-2"></button>
                                     </div>
                                 </div>
                             </div>
@@ -70,9 +76,9 @@
                             </div>
                         </div>
                     </div> -->
-
+                    
                     <div class="col-lg-3 col-md-6">
-                        <div class="tile" routerLink="">
+                        <div class="tile candidate-grid" routerLink="">
                             <div class="row">
                                 <div class="col-lg-6">
                                     <img [src]="images.dt">
@@ -84,16 +90,52 @@
                             <div class="row mt-2">
                                 <div class="col-md-12">
                                 <h2 class="inner-subtitle mb-3">Set available date and time for interview</h2>
-                                <p>Our Scheduling integrates bidirectionally with your recruiters calendar</p>
-                                <button pButton type="button" label="Start" class="p-button-primary mt-2"></button>
+                                <div class="inner-content">
+                                    <p>Our Scheduling integrates bidirectionally with your recruiters calendar</p>
+
+                                </div>
+                                <button pButton type="button" label="Select" class="p-button-primary mt-2"></button>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-lg-3">
+                        <div class="tile candidate-grid">
+                            <h2 class="inner-subtitle mb-4">Your metrics at a glance </h2>
+                            <div class="row">
+                                <div class="col-lg-6 p-0">
+                                    <div class="mertics">
+                                        <h6 class="inner-subtitle blue-clr mb-3">0</h6>
+                                        <p>Interview <br>Applications</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 p-0">
+                                    <div class="mertics border-end-0">
+                                        <h6 class="inner-subtitle orange-clr mb-3">0</h6>
+                                        <p>Interviews <br>Scheduled</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 p-0 ">
+                                    <div class="mertics border-bottom-0">
+                                        <h6 class="inner-subtitle primary-clr-text mb-3">0</h6>
+                                        <p>Interviews <br>Completed</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 p-0 ">
+                                    <div class="mertics border-end-0 border-bottom-0">
+                                        <h6 class="inner-subtitle red-clr mb-3">0</h6>
+                                        <p>Interviews <br>Cancelled</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+
     </div>
     <!-- table============================================================================= -->
    
-    <div class="tile mt-3 mb-3">
+    <div class="tile mt-4 mb-3">
         <div class="row">
              <div class="col-lg-12">
                 <h5 class="mb-3">Interviewer Feedback</h5>
@@ -114,10 +156,10 @@
                         <th pSortableColumn="Date" style="min-width:174px">Date<p-sortIcon field="Date"></p-sortIcon>    <p-columnFilter type="text" field="Date" display="menu"></p-columnFilter></th>
                         <th pSortableColumn="Company" style="min-width:174px">Company<p-sortIcon field="Company"></p-sortIcon>    <p-columnFilter type="text" field="Company" display="menu"></p-columnFilter></th>
                         <th pSortableColumn="role" style="min-width:174px">Role<p-sortIcon field="role"></p-sortIcon>    <p-columnFilter type="text" field="role" display="menu"></p-columnFilter></th>
-                        <th pSortableColumn="itype" style="min-width:174px">Interview Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
+                        <th pSortableColumn="itype" style="min-width:200px">Interview Type<p-sortIcon field="itype"></p-sortIcon>    <p-columnFilter type="text" field="itype" display="menu"></p-columnFilter></th>
                         <th pSortableColumn="Status" style="min-width:174px">Status<p-sortIcon field="Status"></p-sortIcon>    <p-columnFilter type="text" field="status" display="menu"></p-columnFilter></th>
                         <th pSortableColumn="location" style="min-width:174px">Location<p-sortIcon field="location"></p-sortIcon>    <p-columnFilter type="text" field="location" display="menu"></p-columnFilter></th>
-                        <th>Feedback</th>
+                        <th style="min-width:200px">Feedback</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-feedback>

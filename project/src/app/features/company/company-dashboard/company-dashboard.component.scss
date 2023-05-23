@@ -11,7 +11,10 @@
     height:100%;
     overflow: auto;
 }
-
+.tile {
+    height: 100%;
+    padding: 20px 20px 10px;
+}
 .tile p{
     font-size: 16px;
     line-height: 22px;
@@ -99,10 +102,13 @@
 }
 .red-clr{
     color: #FF0909;
-    }
-    .orange-clr{
+}
+.orange-clr{
     color: #EF8011;
-    }
-    .blue-clr{
+}
+.blue-clr{
     color: #0465CB;
-    }
+}
+.inner-content {
+        min-height: 80px;
+}

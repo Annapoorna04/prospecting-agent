@@ -62,3 +62,34 @@ h5{
     font-size: 14px;
     cursor: pointer;
 }
+.mertics h6{
+    font-size: 24px;
+}
+.mertics{
+    border-bottom: 1px solid #cecbcb;
+    border-right: 1px solid #cecbcb;
+    padding: 14px 10px 14px 10px;
+    text-align: center;
+}
+.mertics p{
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 400;
+    color: black;
+}
+.red-clr{
+    color: #FF0909;
+}
+.orange-clr{
+    color: #EF8011;
+}
+.blue-clr{
+    color: #0465CB;
+}
+.candidate-grid{
+    height: 100%;
+    padding: 20px 20px 10px;
+}  
+.inner-content {
+    min-height: 105px;
+}
