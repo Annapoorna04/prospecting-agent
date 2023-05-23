@@ -205,6 +205,7 @@
                                             <td>
                                                 <a class="schedule-action-eye" href=""><i class="pi pi-eye"></i></a>
                                                 <a class="schedule-action-trash" href=""><i class="pi pi-trash"></i></a> 
+                                            
                                             </td>
                                         </tr>
                                     </ng-template>
@@ -238,7 +239,7 @@
 
 
 <div class="card flex justify-content-center select-candidate-popup rounded-10">
-    <p-dialog [(visible)]="visible" [style]="{width: '32vw'}">
+    <p-dialog [(visible)]="visible"  header="No Common location found" [style]="{width: '32vw'}">
         <div class="text-center select-candidate-title mt-3">
             <h3>No common office location found for face to face interview.</h3>
             <h6> Process will schedule a virtual Interview</h6>
