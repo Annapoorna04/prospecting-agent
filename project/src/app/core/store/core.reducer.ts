@@ -4,7 +4,7 @@ import { removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesActi
 import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
-import { setCurrentCandidateAction } from './candidate/candidate.actions';
+import { setCurrentCandidateAction, setCurrentCandidateEmploymentsAction } from './candidate/candidate.actions';
 import { setCurrentInterviewerAction } from './interviewer/interviewer.actions';
 import { getDefaultCompany } from '../interfaces/company';
 
@@ -21,7 +21,8 @@ export const initialState: IAppState = {
         allCompanies: []
     },
     candidates: {
-        currentCandidate: null
+        currentCandidate: null,
+        employments: []
     },
     interviewers: {
         currentInterviewer: null
@@ -79,7 +80,8 @@ export const coreReducer = createReducer(
             allCompanies: []
         },
         candidates: {
-            currentCandidate: null
+            currentCandidate: null,
+            employments: []
         },
         masterData: null
     })),
@@ -113,6 +115,13 @@ export const coreReducer = createReducer(
         candidates: {
             ...state.candidates,
             currentCandidate: props.candidate
+        }
+    })),
+    on(setCurrentCandidateEmploymentsAction, (state, props) => ({
+        ...state,
+        candidates: {
+            ...state.candidates,
+            employments: props.employments
         }
     })),
     on(setCurrentInterviewerAction, (state, props) => ({

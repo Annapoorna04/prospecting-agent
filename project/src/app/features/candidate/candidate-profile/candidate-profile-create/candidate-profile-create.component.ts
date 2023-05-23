@@ -21,7 +21,7 @@ export class CandidateProfileCreateComponent {
   masterData!: IMasterData;
   isdCodes: ICountry[] = [];
 
-  progressLevel = false;
+  progressLevel = true;
   detailID = null;
   userProfileID = null;
   currentUserDetails = null;
@@ -54,6 +54,8 @@ export class CandidateProfileCreateComponent {
             this.currentUserDetails = response;
             this.store.dispatch(setCurrentCandidateAction({candidate: response}));
             this.progressLevel = true;
+            this.createOptionalForms();
+            // console.log('Progress Level:', this.progressLevel);
             this.uploadDoc(this.userProfilePhoto, this.userResume);
           } else {
             this.toastService.add({
@@ -96,5 +98,9 @@ export class CandidateProfileCreateComponent {
         this.router.navigate(['candidate', 'dashboard']);
       }
     }));
+  }
+
+  createOptionalForms() {
+    
   }
 }

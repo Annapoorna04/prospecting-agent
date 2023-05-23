@@ -23,3 +23,10 @@ export const selectCurrentCandidateInfo = createSelector(
         return info;
     }
 )
+
+export const selectCandidateEmployments = createSelector(
+    selectCoreState,
+    (state: IAppState) => {
+        return state.candidates.employments
+    }
+)

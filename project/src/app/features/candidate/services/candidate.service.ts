@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
-import { ICandidateBasicDetailsFormGroup, ICandidateProfileFormGroup, ICandidateSkillsFormGroup } from '../models/candidate.model';
+import { ICandidateBasicDetailsFormGroup, ICandidateProfileFormGroup, ICandidateSkillsFormGroup, ICandidateEmploymentsFormGroup } from '../models/candidate.model';
 import { selectCurrentCandidate } from 'src/app/core/store/candidate/candidate.selectors';
 import { Observable, combineLatest, map, switchMap } from 'rxjs';
 import { ICandidate } from 'src/app/core/interfaces/candidate';
@@ -144,6 +144,27 @@ export class CandidateService {
     return skillsFormGroup;
   }
 
+  createEmploymentFormGrup(): FormGroup<ICandidateEmploymentsFormGroup> {
+    const employmentFormGroup = new FormGroup({
+      userProfileID: new FormControl(0, { nonNullable: true }),
+      userEmploymentID: new FormControl(0, { nonNullable: true }),
+      companyName: new FormControl('', { nonNullable: true }),
+      jobTitle: new FormControl('', { nonNullable: true }),
+      employmentType: new FormControl('', { nonNullable: true }),
+      locationCity: new FormControl('', { nonNullable: true }),
+      isWorkingCurrently: new FormControl(false, { nonNullable: true }),
+      startDate: new FormControl('', { nonNullable: true }),
+      endDate: new FormControl('', { nonNullable: true }),
+      industryID: new FormControl(0, { nonNullable: true }),
+      noticePeriod: new FormControl(0, { nonNullable: true }),
+      isBuyoutAvailable: new FormControl(false, { nonNullable: true }),
+      jobDescription: new FormControl('', { nonNullable: true }),
+      media: new FormControl('', { nonNullable: false }),
+    });
+
+    return employmentFormGroup;
+  }
+
   createProfile(profile: any): Observable<any> {
     console.log('Create Candidate', profile);
     const profileData = {
@@ -209,5 +230,9 @@ export class CandidateService {
 
   createUserSkills(skills: any): Observable<any> {
     return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createskills`, skills);
+  }
+  
+  createUserEmployments(employments: any[]): Observable<any> {
+    return this.http.post(`${environment.aggBaseUrl}/Candidate/createemployments`, employments);
   }
 }

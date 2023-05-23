@@ -1,69 +1,109 @@
-<div class="container">
-    <div class="tile mt-3">
-        <div class="row">
-            <div class="col-md-12">
-                <h2 class="inner-subtitle mt-2 primary-clr-text">Employment
-                    <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary p-button-rounded"></button>
-                </h2>
+<form [formGroup]="employmentForm" (ngSubmit)="submit()">
+    <div class="container">
+        <div class="tile mt-3">
+            <div class="row">
+                <div class="col-md-12">
+                    <h2 class="inner-subtitle mt-2 primary-clr-text">Employment
+                        <button pButton type="button"icon="pi pi-plus" iconPos="left" class="float-right p-button-secondary p-button-rounded"></button>
+                    </h2>
+                </div>
             </div>
-        </div>
-        <div class="row mt-3">
-            <div class="col-lg-12 mb-4">
-                <p-checkbox name="groupname" value="val1" label="I am currently working at this role"></p-checkbox>
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="list-group employment-list" *ngIf="employmentsList.length > 0">
+                        <li class="list-group-item" *ngFor="let employment of employmentsList">
+                            <h2 class="employment-title">{{ employment.jobTitle }}</h2>
+                            <small class="employment-company"><strong>From:</strong> {{ employment.companyName }}</small>
+                            <button class="pi pi-trash text-danger btn-icon" type="button"></button>
+                        </li>
+                    </ul>
+                </div>
             </div>
-            <div class="col-lg-4 col-md-6">
-                <hb-textinput ngDefaultControl label="Company Name" [required]="true">
-                </hb-textinput>
-            </div>
+            <div class="row mt-3">
                 <div class="col-lg-4 col-md-6">
-                <hb-textinput ngDefaultControl label="Role" [required]="true">
-                </hb-textinput>
-            </div>
-            <div class="col-lg-4">
-                <label>Employment type</label>
-                <hb-dropdown optionLabel=""> </hb-dropdown>
-            </div>
-            <div class="col-lg-4">
-                <label>Location</label>
-                <hb-dropdown optionLabel=""> </hb-dropdown>
-            </div>
-            <div class="col-lg-4 col-md-6">
-                <label for="monthpicker">Start Date<span class="mandatory">*</span></label>
-                <p-calendar [(ngModel)]="startdate" view="month" dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></p-calendar>
-            </div>  
-            <div class="col-lg-4 col-md-6">
-                <label for="monthpicker">End Date<span class="mandatory">*</span></label>
-                <p-calendar [(ngModel)]="enddate" view="month" dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></p-calendar>
-            </div> 
-            <div class="col-lg-4 col-md-6">
-                <label>Industry<span class="mandatory">*</span></label>
-                <hb-dropdown optionLabel=""> </hb-dropdown>
-            </div> 
-            <div class="col-lg-4">
-                <label>Notice Period</label>
-                <hb-dropdown optionLabel=""> </hb-dropdown>         
-            </div>
-            <div class="col-lg-4 mt-4">
-                <p-checkbox name="groupname" value="val1" label="Notice buyout option available?"></p-checkbox>
-            </div>
-            <div class="col-lg-12">
-                <label>Job Description</label>
-                <textarea rows="4" cols="30" pInputTextarea required></textarea>
+                    <input type="text" formControlName="userProfileID" [hidden]="true" [value]="userProfileID">
+                </div>
+                <div class="col-lg-12 mb-4">
+                    <p-checkbox name="groupname" [binary]="true" label="I am currently working at this role" formControlName="isWorkingCurrently" (onChange)="workingCurrently($event)"></p-checkbox>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <hb-textinput ngDefaultControl label="Company Name" [required]="true" [control]="employmentForm.controls.companyName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger" *ngIf="employmentForm.controls.companyName?.errors?.['required']">Company Name is required.</small>
+                         </ng-container>
+                    </hb-textinput>
+                </div>
+                    <div class="col-lg-4 col-md-6">
+                    <hb-textinput ngDefaultControl label="Role" [required]="true" [control]="employmentForm.controls.jobTitle">
+                        <ng-container errorMessages>
+                            <small class="block text-danger" *ngIf="employmentForm.controls.jobTitle?.errors?.['required']">Role is required.</small>
+                         </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4">
+                    <!-- <label>Employment type</label>
+                    <hb-dropdown optionLabel=""> </hb-dropdown> -->
+                    <hb-textinput ngDefaultControl label="Employment Type" [control]="employmentForm.controls.employmentType">
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4">
+                    <hb-textinput ngDefaultControl label="Location" [control]="employmentForm.controls.locationCity">
+                    </hb-textinput>
+                    <!-- <label>Location</label> -->
+                    <!-- <hb-dropdown optionLabel=""> </hb-dropdown> -->
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <label for="monthpicker">Start Date<span class="mandatory">*</span></label>
+                    <p-calendar formControlName="startDate" view="month" dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [required]="true"></p-calendar>
+                </div>  
+                <div class="col-lg-4 col-md-6">
+                    <label for="monthpicker">End Date<span class="mandatory">*</span></label>
+                    <p-calendar formControlName="endDate" view="month" dateFormat="mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [required]="true"></p-calendar>
+                </div> 
+                <div class="col-lg-4 col-md-6">
+                    <!-- <label>Industry<span class="mandatory">*</span></label> -->
+                    <hb-dropdown label="Industry" [options]="masterData.industries" [control]="employmentForm.controls.industryID"
+                        optionLabel="industryName" optionValue="industryID" placeholder="Select" [showClear]="true" [filter]="true"
+                        [required]="true" requiredErrorMessage="Industry can't be left blank." [showItemIcon]="false">
+                        <ng-container errorMessages>
+                            <small class="block text-danger" *ngIf="employmentForm.get('industryID')?.errors?.['required']">Please select your industry.</small>
+                        </ng-container>
+                    </hb-dropdown>
+                </div> 
+                <div class="col-lg-4">
+                    <!-- <label>Notice Period</label> -->
+                    <hb-dropdown label="Notice Period" [options]="noticePeriodList" [control]="employmentForm.controls.noticePeriod"
+                        optionLabel="name" optionValue="value" placeholder="Select" [showClear]="true" [filter]="true"
+                        [required]="true" requiredErrorMessage="Notice Period can't be left blank." [showItemIcon]="false">
+                        <ng-container errorMessages>
+                            <small class="block text-danger" *ngIf="employmentForm.get('noticePeriod')?.errors?.['required']">Please select your notice period.</small>
+                        </ng-container>
+                    </hb-dropdown>        
+                </div>
+                <div class="col-lg-4 mt-4">
+                    <p-checkbox name="groupname" [binary]="true" label="Notice buyout option available?" formControlName="isBuyoutAvailable"></p-checkbox>
+                </div>
+                <div class="col-lg-12">
+                    <hb-textarea rows="4" cols="30" label="Job Description" [control]="employmentForm.controls.jobDescription" [required]="true">
+                        <ng-container errorMessages>
+                           <small class="block text-danger" *ngIf="employmentForm.controls.jobDescription?.errors?.['required']">Job description is required.</small>
+                        </ng-container>
+                     </hb-textarea>
                 </div>
                 <div class="col-lg-4 col-md-6 mt-2">
-                <label>Add media</label>
-                <div class="p-inputgroup">
-                    <input type="text" pInputText>   
-                    <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary"></button>  
+                    <label>Add media</label>
+                    <div class="p-inputgroup">
+                        <input type="text" pInputText>   
+                        <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary"></button>  
+                    </div>
+                    <span class="instruction">(Add external documents, photos, sites, videos, and presentations)</span>
                 </div>
-                <span class="instruction">(Add external documents, photos, sites, videos, and presentations)</span>
+            </div>
+            <div class="row">
+                <div class="col-md-12 text-end">
+                    <button pButton class="p-button-primary justify-content-center" type="submit">Save</button><!--(click)="onSave()"-->
                 </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12 text-end">
-                <button pButton class="p-button-primary justify-content-center" type="button">Save</button><!--(click)="onSave()"-->
             </div>
         </div>
     </div>
- </div>
-
+</form>

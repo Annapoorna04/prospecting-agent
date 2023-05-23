@@ -49,7 +49,7 @@ export interface ICandidateEmploymentsFormGroup {
     noticePeriod: FormControl<number>;
     isBuyoutAvailable: FormControl<boolean>;
     jobDescription: FormControl<string>;
-    media: FormControl<string>;
+    media: FormControl<string | null>;
 }
 
 export interface ICandidateEducationsFormGroup {

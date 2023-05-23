@@ -1,4 +1,5 @@
 import { createAction, props } from "@ngrx/store";
-import { ICandidate } from "../../interfaces/candidate";
+import { ICandidate, ICandidateEmployments } from "../../interfaces/candidate";
 
 export const setCurrentCandidateAction = createAction( '[Candidate] Set Current Candidate', props<{candidate: ICandidate}>());
+export const setCurrentCandidateEmploymentsAction = createAction( '[Candidate] Set Current Candidate Employments', props<{employments: ICandidateEmployments[]}>());

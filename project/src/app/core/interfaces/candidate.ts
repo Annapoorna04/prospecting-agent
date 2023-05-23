@@ -1,8 +1,8 @@
 export interface ICandidate {
 	userProfileID: number;
-	userID: number;
+	userID?: number;
 	identityUserID?: string;
-	email: string;
+	email: string | undefined;
     firstName: string;
 	lastName: string;
 	mobile: string;
@@ -23,4 +23,28 @@ export interface ICandidate {
 	executiveSummary?: string;
 	profilePhoto?: string;
 	resume?: string;
+	employments?: ICandidateEmployments[];
+}
+
+export interface ICandidateEmployments {
+	createdBy?: string;
+	createdDate?: string;
+	modifiedBy?: string;
+	modifiedDate?: string;
+	isActive?: boolean;
+	isDeleted?: boolean;
+	userEmploymentID: number;
+	companyName: string;
+	jobTitle: string;
+	employmentType: string;
+	locationCity: string;
+	isWorkingCurrently: boolean;
+	startDate: string;
+	endDate: string;
+	industryID: number;
+	noticePeriod: number;
+	isBuyoutAvailable: boolean;
+	jobDescription: string;
+	media?: string;
+	userProfileID: number;
 }
