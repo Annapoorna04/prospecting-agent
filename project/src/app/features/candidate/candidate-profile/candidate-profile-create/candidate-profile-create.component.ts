@@ -21,7 +21,7 @@ export class CandidateProfileCreateComponent {
   masterData!: IMasterData;
   isdCodes: ICountry[] = [];
 
-  progressLevel = true;
+  progressLevel = false;
   detailID = null;
   userProfileID = null;
   currentUserDetails = null;

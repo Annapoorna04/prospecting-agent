@@ -183,7 +183,7 @@
                         [options]="masterData?.companyRevenues ?? []"  placeholder="Select" [showClear]="true">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6">
+                  <div class="col-lg-4 col-md-6" *ngIf="vatEnabled">
                      <label>VAT</label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.vat">

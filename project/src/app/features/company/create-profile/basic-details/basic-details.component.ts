@@ -63,6 +63,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     benefitID: new FormControl(0)
   })
 
+  vatEnabled: boolean = false;
+
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
     private store: Store<IAppState>,
@@ -90,6 +92,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.countryId = this.currentCompany?.countryID ?? 0;
         this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
+
+        // this.countryId === 101 ? this.vatEnabled = true : this.vatEnabled = false;
+        this.vatEnabled = this.countryId !== 101;
+        console.log('VAT enabled for this country:', this.vatEnabled);
 
         this.disableBasicInfo();
         this.setStates(this.countryId);
@@ -121,6 +127,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       control.setValidators(Validators.required)
     });
     basicDetailsFormGroup.get('email')?.disable();
+    this.companyProfileForm.controls.additionalDetails.get('colorTheme')?.disable();
     console.log(this.companyProfileForm.controls);
   }
 
