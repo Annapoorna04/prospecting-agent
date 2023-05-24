@@ -657,11 +657,7 @@
             </div>
 
             <div class="col-md-6">
-                <hb-textinput ngDefaultControl label="Zip Code / Postal Code" [required]="true" [control]="profileFormGroup.controls.postalCode">
-                    <ng-container errorMessages>
-                        <small class="block text-danger"
-                            *ngIf="profileFormGroup.controls.postalCode?.errors?.['required']">Zip Code / Postal Code is required.</small>
-                    </ng-container>
+                <hb-textinput ngDefaultControl label="Zip Code / Postal Code" [control]="profileFormGroup.controls.postalCode">
                 </hb-textinput>
             </div>
         </div>
@@ -702,15 +698,10 @@
             </div>
 
             <div class="col-md-6">
-                <hb-dropdown label="Marital Status" optionValue="value" optionLabel="name" [required]="true"
+                <hb-dropdown label="Marital Status" optionValue="value" optionLabel="name"
                     [showClear]="false" [control]="profileFormGroup.controls.maritalStatus"
                     [options]="maritalStatusList" [showClear]="true" placeholder="Select"
                     requiredErrorMessage="Please select your Marital Status.">
-                    <ng-container errorMessages>
-                        <small class="block text-danger"
-                            *ngIf="profileFormGroup.get('maritalStatus')?.errors?.['required']">Please select your
-                            Marital Status.</small>
-                    </ng-container>
                 </hb-dropdown>
             </div>
         </div>

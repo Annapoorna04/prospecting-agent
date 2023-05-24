@@ -329,13 +329,10 @@
                   </div>
    
                   <div class="col-lg-3 col-md-6">
-                     <label>Zip/Postal Code<span class="mandatory">*</span></label>
-                     <hb-textinput ngDefaultControl [required]="true" [control]="locationFormGroup.controls.zipCode"
+                     <label>Zip/Postal Code</label>
+                     <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode"
                         requiredErrorMessage="Please enter Zip/Postal Code">
-                        <ng-container errorMessages>
-                              <small class="block text-danger" *ngIf="locationFormGroup.controls.zipCode?.errors?.['required']">
-                                 This field cannot be left blank.</small>
-                        </ng-container>
+                       
                      </hb-textinput>
                   </div>
             </div>

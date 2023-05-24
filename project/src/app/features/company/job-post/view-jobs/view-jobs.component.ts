@@ -118,7 +118,7 @@ export class ViewJobsComponent implements OnInit {
     this.jobPostFormGroup.controls.requiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.desiredSkills.setValidators(Validators.required);
     this.jobPostFormGroup.controls.requiredSkills.setValidators(Validators.required);
-    this.jobPostFormGroup.controls.jobBenefits.setValidators(Validators.required);
+    // this.jobPostFormGroup.controls.jobBenefits.setValidators(Validators.required);
   }
 
   validateControls(editedSection: string, isRequiredSkill: boolean) {

@@ -227,11 +227,11 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-4">
-                            <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits"
-                                optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits" [label]="'Job Benefits'" [required]="true">
-                                <ng-container errorMessages>
+                            <hb-multi-select [options]="benefits"
+                                optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits" [label]="'Job Benefits'">
+                                <!-- <ng-container errorMessages>
                                     <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left blank.</small>
-                                 </ng-container>
+                                 </ng-container> -->
                             </hb-multi-select>
                         </div>
                     </div>

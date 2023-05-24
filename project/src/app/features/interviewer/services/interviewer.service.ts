@@ -69,7 +69,7 @@ export class InterviewerService {
             validators: [Validators.required],
             nonNullable: true
           }),
-          postalCode: new FormControl(interviewer?.postalCode ?? '', { validators: [Validators.required], nonNullable: true }),
+          postalCode: new FormControl(interviewer?.postalCode ?? '', { nonNullable: true }),
           resume: new FormControl('', { nonNullable: true }),
           professionalSummary: new FormControl(interviewer?.professionalSummary ?? '', {
             validators: [Validators.required],
@@ -81,7 +81,6 @@ export class InterviewerService {
             nonNullable: true
           }),
           maritalStatus: new FormControl(interviewer?.maritalStatus ?? '', {
-            validators: [Validators.required],
             nonNullable: true
           }),
           dateOfBirth: new FormControl(interviewer?.dateOfBirth ? new Date(interviewer.dateOfBirth) : undefined, {
