@@ -100,7 +100,7 @@ export class CandidateService {
       phoneISDCode: new FormControl(0, { nonNullable: true }),
       phone: new FormControl(candidate?.phone ?? '', { nonNullable: true }),
       address: new FormControl(candidate?.address ?? '', {
-        validators: [Validators.required],
+        // validators: [Validators.required],
         nonNullable: true
       }),
       cityID: new FormControl(candidate?.cityID ?? '', {

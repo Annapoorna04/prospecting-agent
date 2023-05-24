@@ -262,10 +262,25 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
-    if ( !event.errors ) {
-      this.commonService.uploadCompanyLogo(event.files).subscribe(response => {
-        console.log('File upload to backend response:', response);
-      })
+    if (!event.errors) {
+      const files = event.target.files;   
+      if (files && files.length > 0) {
+        this.editCompanyProfileForm.controls.additionalDetails.controls.logo.patchValue;
+        this.createProfileDisplayUrl(files[0]);
+        console.log('Profile Photo file', this.editCompanyProfileForm.controls.additionalDetails.controls.logo.value);     
+        // Handle company logo upload
+        this.commonService.uploadCompanyLogo(files).subscribe(response => {
+          console.log('File upload to backend response:', response);
+        });
+      }
+    }
+  }
+
+  createProfileDisplayUrl(file: any) {
+    let reader = new FileReader();
+    reader.readAsDataURL(file); // read file as data url
+    reader.onload = (event) => { // called once readAsDataURL is completed
+      this.companyLogoUrl = event.target?.result;
     }
   }
 

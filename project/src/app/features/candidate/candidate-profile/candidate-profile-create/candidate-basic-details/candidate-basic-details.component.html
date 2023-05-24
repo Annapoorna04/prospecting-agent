@@ -118,10 +118,10 @@
             
                       <div class="col-lg-12 mt-1">
                         <!-- <label>Address<Span class="mandatory">*</Span></label> -->
-                        <hb-textarea rows="4" cols="30" label="Address" [control]="basicDetails.controls.address" [required]="true">
-                           <ng-container errorMessages>
+                        <hb-textarea rows="4" cols="30" label="Address" [control]="basicDetails.controls.address">
+                           <!-- <ng-container errorMessages>
                               <small class="block text-danger" *ngIf="basicDetails.controls.address?.errors?.['required']">Address is required.</small>
-                           </ng-container>
+                           </ng-container> -->
                         </hb-textarea>
                       </div>
 
