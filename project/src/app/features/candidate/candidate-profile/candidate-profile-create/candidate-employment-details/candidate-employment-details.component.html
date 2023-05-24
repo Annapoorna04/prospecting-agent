@@ -41,10 +41,9 @@
                     </hb-textinput>
                 </div>
                 <div class="col-lg-4">
-                    <!-- <label>Employment type</label>
-                    <hb-dropdown optionLabel=""> </hb-dropdown> -->
-                    <hb-textinput ngDefaultControl label="Employment Type" [control]="employmentForm.controls.employmentType">
-                    </hb-textinput>
+                    <hb-dropdown [label]="'Employment Type'" [required]="true" optionValue="jobTypeID"
+                        [control]="employmentForm.controls.employmentType" optionLabel="jobTypeName"
+                        [options]="masterData.jobTypes" placeholder="Select Type"></hb-dropdown>
                 </div>
                 <div class="col-lg-4">
                     <hb-textinput ngDefaultControl label="Location" [control]="employmentForm.controls.locationCity">
