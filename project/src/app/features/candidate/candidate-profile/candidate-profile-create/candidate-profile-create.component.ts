@@ -57,6 +57,12 @@ export class CandidateProfileCreateComponent {
             this.createOptionalForms();
             // console.log('Progress Level:', this.progressLevel);
             this.uploadDoc(this.userProfilePhoto, this.userResume);
+            this.toastService.add({
+              summary: 'Create Profile',
+              severity: 'success',
+              detail: 'Profile - Details added successfully..'
+            });
+           this.router.navigate(['candidate/dashboard']);
           } else {
             this.toastService.add({
               severity: 'error',

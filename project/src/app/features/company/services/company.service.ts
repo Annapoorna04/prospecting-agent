@@ -79,7 +79,7 @@ export class CompanyService {
     // const logo = this.getLogoPath();
     const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
-      logo: new FormControl(logo, { nonNullable: true }),
+      logo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
@@ -127,7 +127,7 @@ export class CompanyService {
       email: new FormControl(this.currentUser?.email ?? '', { nonNullable: true }),
       firstName: new FormControl(this.currentUser?.firstName ?? '', { nonNullable: true }),
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
-      logo: new FormControl(logo, { nonNullable: true }),
+      logo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
       mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
       mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),

@@ -35,7 +35,7 @@
             <div class="col-lg-6">
                 <Label>Language<span class="mandatory">*</span></Label>
                 <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>            
-                <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small>
+                <!-- <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small> -->
             </div> 
         </div>
     </div>

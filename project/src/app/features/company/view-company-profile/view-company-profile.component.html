@@ -586,10 +586,13 @@
                                     <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value">
                                     <div class="upload">
                                         <!-- <input type="file"> -->
-                                        <hb-file-upload mode="basic" [multiple]="true" label="File Upload"
-                                            [maxFileSize]="10000000" (onUploadEvent)="handleFileUpload($event)"
-                                            (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
-
+                                        <hb-file-upload mode="basic"
+                                        [multiple]="true"
+                                        label="File Upload"
+                                        [maxFileSize]="10000000"
+                                        (onUploadEvent)="handleFileUpload($event)"
+                                        (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>
+                                       
                                     </div>
                                 </div>
                             </div>

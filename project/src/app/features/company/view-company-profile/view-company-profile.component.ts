@@ -46,6 +46,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     dummy: `${environment.imageSrc}/dummy-user.png`,
     nodata: `${environment.imageSrc}/nodata.png`
   };
+  companyLogoUrl: string | ArrayBuffer | null | undefined = '';
   showLocations = false;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
@@ -261,7 +262,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
-    if (!event.errors) {
+    if ( !event.errors ) {
       this.commonService.uploadCompanyLogo(event.files).subscribe(response => {
         console.log('File upload to backend response:', response);
       })
