@@ -367,6 +367,8 @@ background-color: #3e8e41;
 .p-dialog .p-dialog-footer {
     padding: 10px 20px 10px 20px;
 }
+
+
 .p-dialog .p-dialog-content {
     padding: 10px 20px 10px 20px;
 }
@@ -572,3 +574,11 @@ p-inputnumber, .p-inputnumber{
 span.p-dialog-title {
     margin: 0 auto !important;
 }
+
+.p-toast{
+margin-top: 53px;
+z-index: -1;
+background-color: white;
+}
+
+//

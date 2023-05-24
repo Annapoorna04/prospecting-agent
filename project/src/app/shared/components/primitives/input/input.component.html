@@ -4,7 +4,6 @@
     <ng-container *ngIf="control.touched">
         <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
         <small class="block text-danger" *ngIf="control.errors?.['email']">{{ emailErrorMessage }}</small>
-        <small class="block text-danger" *ngIf="control.errors?.['pattern']">Password must be at least 8 characters long, have 1 uppercase letter, 1 lowercase letter, and 1 number</small>
         <small class="block text-danger" *ngIf="control.errors?.['noMatch']">Password do not match!</small>
     </ng-container>
 </div>
