@@ -111,14 +111,12 @@ export class ViewJobsComponent implements OnInit {
     this.jobPostFormGroup.controls.interviewRound.setValidators(Validators.required);
     this.jobPostFormGroup.controls.payScalePeriod.setValidators(Validators.required);
 
-    this.jobPostFormGroup.controls.joiningPeriod.setValidators(Validators.required);
     this.jobPostFormGroup.controls.aboutCompany.setValidators(Validators.required);
 
     this.jobPostFormGroup.controls.desiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.requiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.desiredSkills.setValidators(Validators.required);
     this.jobPostFormGroup.controls.requiredSkills.setValidators(Validators.required);
-    // this.jobPostFormGroup.controls.jobBenefits.setValidators(Validators.required);
   }
 
   validateControls(editedSection: string, isRequiredSkill: boolean) {

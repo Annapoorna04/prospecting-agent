@@ -97,7 +97,7 @@ export class JobPostService {
           jobPostQualifications,
           jobPostSkills: req_skills.concat(des_skills),
           jobTypeID: Number(params.formGroup.controls.jobType.value),
-          joiningPeriod: Number(params.formGroup.controls.joiningPeriod.value),
+          joiningPeriod: Number(params.formGroup.controls.joiningPeriod.value ?? 0),
           maxPay: Number(params.formGroup.controls.compensation.value),
           minPay: 0,
           modeOfWork: Number(params.formGroup.controls.workPlace.value),
@@ -303,28 +303,27 @@ export class JobPostService {
       specialization: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       qualificationOptions,
       specializationOptions: []
-    }
-    quali_ctrl.qualification.setValidators([Validators.required]);
-    quali_ctrl.specialization.setValidators([Validators.required]);
+    };
     return quali_ctrl;
   }
 
   getQulaificationsPayload(qualifications: IJobPostQualificationControls[]) {
-    return qualifications.map(q => {
-      return {
-        createdBy: 'SYSTEM',
-        createdDate: new Date(),
-        isActive: true,
-        isDeleted: false,
-        jobPostID: 0,
-        jobPostQualificationID: 0,
-        modifiedBy: 'SYSTEM',
-        modifiedDate: new Date(),
-        qualificationID: Number(q.qualification.value),
-        specializationID: Number(q.specialization.value),
-        status: 'Active'
-      } as IJobPostQualification;
-    });
+    return qualifications.filter(f => f.qualification.value && f.qualification.value !== 0 && f.specialization.value && f.specialization.value !== 0)
+      .map(q => {
+        return {
+          createdBy: 'SYSTEM',
+          createdDate: new Date(),
+          isActive: true,
+          isDeleted: false,
+          jobPostID: 0,
+          jobPostQualificationID: 0,
+          modifiedBy: 'SYSTEM',
+          modifiedDate: new Date(),
+          qualificationID: Number(q.qualification.value),
+          specializationID: Number(q.specialization.value),
+          status: 'Active'
+        } as IJobPostQualification;
+      });
   }
 
   getBenefitsPayload(formGroup: FormGroup<IJobPostFormGroup>): IJobPostBenefit[] {

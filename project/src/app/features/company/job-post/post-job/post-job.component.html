@@ -31,7 +31,7 @@
                                 [options]="masterData.jobTypes" placeholder="Select Job Type"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-numeric [label]="'Compensation (USD)'" [showIncrementButtons]="true" [minValue]="1"
+                            <hb-numeric [label]="'Compensation'" [showIncrementButtons]="true" [minValue]="1"
                                 [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"></hb-numeric>
                         </div>
                         <div class="col-lg-4 col-md-6">
@@ -45,7 +45,7 @@
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Joining Period'" [required]="true"
+                            <hb-dropdown [label]="'Joining Period'"
                                 [control]="jobPostFormGroup.controls.joiningPeriod" optionValue="joiningCode"
                                 optionLabel="joiningType" [options]="joiningPeriods"
                                 placeholder="Select Joining Period"></hb-dropdown>
@@ -119,7 +119,7 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-6 d-flex">
-                            <h5 class="primary-clr-text">Qualifications</h5> <span class="block text-danger mx-1">*</span>
+                            <h5 class="primary-clr-text">Qualifications</h5>
                         </div>
                         <div class="col-lg-6">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -129,13 +129,13 @@
                     </div>
                     <div class="row mt-3" *ngFor="let qual_ctrl of qualifications;let i = index;">
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Qualification'" [required]="true" [control]="qual_ctrl.qualification"
+                            <hb-dropdown [label]="'Qualification'" [control]="qual_ctrl.qualification"
                                 optionValue="qualificationID" optionLabel="qualificationName"
                                 [options]="qual_ctrl.qualificationOptions" placeholder="Select Qualification"
                                 (onChange)="setSpecializations(i)"></hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
-                            <hb-dropdown [label]="'Specialization'" [required]="true"
+                            <hb-dropdown [label]="'Specialization'"
                                 [control]="qual_ctrl.specialization" optionValue="specializationID"
                                 optionLabel="specializationName" [options]="qual_ctrl.specializationOptions"
                                 placeholder="Select Specialization">
@@ -188,7 +188,7 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-6 d-flex">
-                            <h5 class="primary-clr-text">Desired Skills</h5>
+                            <h5 class="primary-clr-text">Desired Skills</h5><span class="block text-danger mx-1">*</span>
                             <small class="block text-danger mx-3"
                                 *ngIf="jobPostFormGroup.touched && !desSkillSelectionList.length">This field cannot be
                                 empty</small>
@@ -207,7 +207,7 @@
                     </div>
                     <div class="row mt-3">
                         <div class="col-lg-4">
-                            <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills"
+                            <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" [required]="true"
                                 optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
                                 placeholder="Select Skill">
                             </hb-dropdown>

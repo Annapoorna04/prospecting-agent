@@ -139,7 +139,7 @@ export class PostJobComponent implements OnInit {
   }
 
   setValidators(): void {
-    const dynamicAndOptionalControls = ['requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience'];
+    const dynamicAndOptionalControls = ['jobBenefits','joiningPeriod','requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience'];
 
     Object.keys(this.jobPostFormGroup.controls).forEach(key => {
       if (!dynamicAndOptionalControls.some(controlname => controlname === key)) {
@@ -162,12 +162,6 @@ export class PostJobComponent implements OnInit {
         isValid = !(locationControl.country.invalid || locationControl.state.invalid || locationControl.city.invalid);
       });
     }
-
-    this.qualifications.forEach(qualificationControl => {
-      qualificationControl.qualification.markAsTouched();
-      qualificationControl.specialization.markAsTouched();
-      isValid = !(qualificationControl.qualification.invalid || qualificationControl.specialization.invalid);
-    });
 
     if (!this.jobPostFormGroup.valid) return false;
 
