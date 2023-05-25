@@ -11,12 +11,13 @@ import { selectMasterData } from 'src/app/core/store/master-data/master-data.sel
 import { getDefaultMasterData, IMasterDataState } from 'src/app/core/store/master-data/master-data.state';
 import { MessageConstants } from 'src/app/shared/constants/shared.constants';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
-import { ICompanyProfileCreateRequest, ICompanyProfileFormGroup } from '../../models/company.model';
+import { ICompanyProfileCreateRequest, ICompanyProfileFormGroup, IEditCompanyAdditionalDetailsFormGroup } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
 import { environment } from 'src/environments/environment';
 import { ILocation } from 'src/app/shared/models/shared.models';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompanyBenefit } from '../../job-post/models/job-post.model';
+import { addCompanyBenefits } from '../../../../core/store/company/company.actions';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -59,7 +60,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   companyBenefitFormGroup = new FormGroup({
     title: new FormControl('', [Validators.required]),
-    description: new FormControl('', [Validators.required]),
+    description: new FormControl(''),
     benefitID: new FormControl(0)
   })
 
@@ -202,7 +203,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           }
         });
       } else {
-        this.companyService.updateCompanyprofile(updatedCompany).subscribe({
+        const basicFormGroup = this.companyProfileForm?.controls?.basicDetails;
+        const updateData = {
+          ...updatedCompany,
+          firstName: basicFormGroup.controls.firstName.value,
+          lastName: basicFormGroup.controls.lastName.value,
+          companyID: this.currentCompany?.companyID ?? 0,
+        };
+        this.companyService.updateCompanyprofile(updateData).subscribe({
           next: (response) => {
             if (response?.companyProfile) {
               this.toastService.add({
@@ -245,6 +253,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
     console.log("Set updated company profile info:", updatedCompany);
     this.store.dispatch(setCurrentCompanyAction({ company }));
+    this.store.dispatch(addCompanyBenefits({ benefits: updatedCompany.companyBenefits }));
+
     /**
      * TODO: Below code need to check with Balaji once
      */

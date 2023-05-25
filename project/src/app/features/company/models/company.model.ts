@@ -89,9 +89,12 @@ export interface ICompanyProfile {
 
 export interface ICompanyProfileCreateRequest {
   userID: number;
-   companyProfile: ICompanyProfile;
+  companyProfile: ICompanyProfile;
   locations: ILocation[];
   companyBenefits: ICompanyBenefit[];
+  companyID?: number;
+  firstName?:string;
+  lastName?:string;
 }
 
 export interface ICompanyUser {

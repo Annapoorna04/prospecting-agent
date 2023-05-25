@@ -104,8 +104,8 @@ export class CompanyService {
     const logoPath = `${environment.imageSrc}/`;
     const logoFileIndex = this.currentCompany?.companyLogo?.lastIndexOf('/') ?? 0;
     const logoFile = logoFileIndex > 0
-                  ? this.currentCompany?.companyLogo?.substring(logoFileIndex + 1)
-                  : 'dummy-user.png';
+      ? this.currentCompany?.companyLogo?.substring(logoFileIndex + 1)
+      : 'dummy-user.png';
     return logoPath + logoFile;
   }
   createEditProfileFormGroup(company: ICompany | null, user: ICurrentUser | null): FormGroup<IEditCompanyFormGroup> {
@@ -155,7 +155,7 @@ export class CompanyService {
   }
 
   createProfilePayload(companyProfileForm: FormGroup<ICompanyProfileFormGroup>,
-                      locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
+    locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = companyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
 
@@ -190,9 +190,12 @@ export class CompanyService {
   editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
-
+    
     return {
       userID: this.currentCompany?.userID ?? 0,
+      companyID: this.currentCompany?.companyID ?? 0,
+      firstName: addDetails.controls.firstName.value,
+      lastName: addDetails.controls.lastName.value,
       locations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,

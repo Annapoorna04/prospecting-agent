@@ -1,6 +1,6 @@
 import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
-import { removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
+import { addCompanyBenefits, removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
 import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
@@ -131,6 +131,21 @@ export const coreReducer = createReducer(
             currentInterviewer: props.interviewer
         }
     })),
+    on(addCompanyBenefits, (state, props) => {
+        var benefits = state.companies.currentCompany?.benefits ?? [];
+        benefits = benefits.concat(props.benefits);
+        benefits = benefits.sort((a, b) => a.benefitID > b.benefitID ? 1 : -1)
+        return {
+            ...state,
+            companies: {
+                ...state.companies,
+                currentCompany: {
+                    ...state.companies.currentCompany ?? getDefaultCompany(),
+                    benefits
+                }
+            }
+        }
+    }),
     on(updateCompanyBenefit, (state, props) => {
         var benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefit.benefitID) ?? [];
         benefits.push(props.benefit);

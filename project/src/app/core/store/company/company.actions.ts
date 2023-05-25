@@ -8,6 +8,8 @@ export const setAssociatedCompaniesAction = createAction( '[Company] Set Associa
 
 export const setAllCompaniesAction = createAction( '[Company] Load All Companies', props<{companies: ICompany[]}>());
 
+export const addCompanyBenefits = createAction('[Company] Add Company Benefits',props<{benefits: ICompanyBenefit[]}>());
+
 export const updateCompanyBenefit = createAction('[Company] Update Company Benefit',props<{benefit: ICompanyBenefit}>());
 
 export const removeCompanyBenefit = createAction('[Company] Remove Company Benefit', props<{benefitId: number}>());

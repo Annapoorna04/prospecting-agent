@@ -58,7 +58,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   benefitFormGroup = new FormGroup({
     benefitID: new FormControl(0, [Validators.required]),
     benefitName: new FormControl('', [Validators.required]),
-    benefitDescription: new FormControl('', [Validators.required]),
+    benefitDescription: new FormControl(''),
     status: new FormControl(false, [Validators.required]),
   });
   companyBenefits: ICompanyBenefit[] = [];
@@ -167,6 +167,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     } as ICompanyBenefit;
 
     const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations, [companyBenefits]);
+
+    if (modal === 'companyBenefitsModal' && !this.benefitFormGroup.controls.benefitName.value) {
+      this.benefitFormGroup.controls.benefitName.markAsTouched();
+      return;
+    }
+
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = this.editCompanyProfileForm.controls.additionalDetails;
 
     const updatedUser: ICurrentUser = {
@@ -176,7 +182,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       firstName: addDetails.controls.firstName.value,
       lastname: addDetails.controls.lastName.value,
       roles: this.currentUser?.roles ?? [],
-      userType: this.currentUser?.userType ?? ''
+      userType: this.currentUser?.userType ?? '',
     }
 
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
@@ -263,11 +269,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
     if (!event.errors) {
-      const files = event.target.files;   
+      const files = event.target.files;
       if (files && files.length > 0) {
         this.editCompanyProfileForm.controls.additionalDetails.controls.logo.patchValue;
         this.createProfileDisplayUrl(files[0]);
-        console.log('Profile Photo file', this.editCompanyProfileForm.controls.additionalDetails.controls.logo.value);     
+        console.log('Profile Photo file', this.editCompanyProfileForm.controls.additionalDetails.controls.logo.value);
         // Handle company logo upload
         this.commonService.uploadCompanyLogo(files).subscribe(response => {
           console.log('File upload to backend response:', response);
@@ -293,6 +299,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.benefitFormGroup.controls.benefitName.setValue(benefit?.benefitName ?? '');
     this.benefitFormGroup.controls.benefitDescription.setValue(benefit?.description ?? '');
     this.benefitFormGroup.controls.status.setValue(benefit?.isActive ?? true);
+    this.benefitFormGroup.controls.benefitName.markAsUntouched();
+    this.benefitFormGroup.controls.benefitDescription.markAsUntouched();
     this.showCompanyBenefitsModal = true;
   }
 
