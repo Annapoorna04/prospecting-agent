@@ -31,8 +31,13 @@
                                     </defs>
                                  </svg>&nbsp;Upload 
                               </button>
+                              
                            </div>
                         </div>
+                        <div class="max-file-upload">
+                           <p style="text-align: center;">[ Max : 2 MB ] [ Max : 2 MB ] Accept File Formate PDF, DOCS</p>
+                        </div>
+                        
                      </div>
                 </div>
             </div>
@@ -171,8 +176,9 @@
                         </hb-textarea>
                       </div>
             
-                    <div class="col-lg-4 col-md-6 mt-2">
-                        <label>Upload Resume<Span class="mandatory">*</Span></label>
+                    <div class="col-lg-6 col-md-6 mt-2">
+                        <label>Upload Resume<Span class="mandatory">*</Span> <span class="max-upload-span"> [ Max : 2 MB ] Accept File Formate PDF, DOCS</span></label>
+                        
                         <div class="p-inputgroup">
                             <input type="text" pInputText [value]="uploadedResume?.name" disabled>
                             <input type="file" hidden #uploadResumeArea (change)="uploadResume($event)">

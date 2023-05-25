@@ -19,6 +19,19 @@
     cursor: pointer;
     z-index: 10;
   }
+.max-file-upload p{
+  font-size: 13px;
+  text-align: center;
+  color: #000;
+  font-weight: 400;
+}
+
+span.max-upload-span{
+  font-size: 13px;
+  text-align: center;
+  color: #ff0000;
+  font-weight: 400;
+}
   
   .upload-btn {
     position: absolute;

@@ -214,4 +214,9 @@ export class SignupComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.isAlive = false;
   }
+
+  visible!: boolean;
+  showDialog() {
+      this.visible = true;
+  }
 }

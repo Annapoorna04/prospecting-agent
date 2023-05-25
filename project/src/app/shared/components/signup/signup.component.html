@@ -120,8 +120,9 @@
     <div class="field-checkbox">
       <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
         formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree our <a routerLink="/" class="primary-clr-text">Terms &
+      <label for="terms" class="tC">Please confirm that you agree our <a  class="primary-clr-text" (click)="showDialog()">Terms &
           Conditions</a></label>
+
     </div>
   </div>
   <div class="row">
@@ -139,4 +140,50 @@
     </div>
   </div>
 </form>
+
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }">
+  <div class="signup-tc">
+  <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application HiperBrains provided by Scadea Software Solutions. By using the Application, you agree to be bound by the terms and conditions outlined below:</p>
+
+  <h5>License Grant:</h5>
+  <ul class="tc-popup-list">
+    <li> 1.1. Provider grants you a non-exclusive, non-transferable, revocable license to use the Application for the sole purpose of automating recruitment processes within your organization. </li>
+    <li>  1.2. The license is granted for the duration of your subscription to the Application and is subject to compliance with the terms and conditions set forth in this Agreement.</li>
+  </ul>
+
+  <h5>User Responsibilities:</h5>
+<ul class="tc-popup-list">
+   <li>2.1. You are responsible for maintaining the confidentiality of your account login credentials and for all activities conducted through your account.</li>
+   <li>2.2. You agree not to use the Application for any illegal, unethical, or unauthorized purposes.</li>
+<li>2.3. You will ensure that any data or information provided to the Application is accurate, complete, and does not infringe any third-party rights.</li>
+</ul>
+
+<h5>Data Privacy: 3.1.</h5>
+<ul class="tc-popup-list">
+   <li>3.1. Provider respects your privacy rights and handles personal data in accordance with applicable data protection laws and its Privacy Policy.</li>
+   <li>3.2. You acknowledge and agree that the Application may collect, store, and process personal data as necessary for the provision of services and functionalities. 3.3. Provider will implement reasonable security measures to protect your data; however, no method of transmission or storage is completely secure, and Provider cannot guarantee absolute data security.</li>
+</ul>
+
+<h5>Intellectual Property:</h5>
+<ul class="tc-popup-list">
+   <li>4.1. All intellectual property rights in the Application, including but not limited to software, logos, trademarks, and content, belong to Provider or its licensors.</li>
+   <li>4.2. You may not modify, reproduce, distribute, or create derivative works based on the Application without prior written permission from Provider.</li>
+</ul>
+
+<h5>Limitation of Liability:</h5>
+<ul class="tc-popup-list">
+   <li>5.1. The Application is provided on an "as is" and "as available" basis. Provider does not guarantee uninterrupted, error-free, or secure access to the Application.</li>
+   <li>5.2. Provider shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising out of or in connection with the use or inability to use the Application.</li>
+<li>5.3. Provider's total liability under this Agreement, regardless of the cause of action, shall be limited to the amount paid by you for the use of the Application during the six (6) months preceding the claim.</li>
+</ul>
+<p>If you have any questions or concerns regarding this Agreement, please contact  <a href="mailto:support@hiperbrains.com">support@hiperbrains.com</a></p>
+
+  <div class="signup-tc-btn mb-2">
+    <button pButton type="submit" (click)="visible = false" class="hb-btn p-button-primary" label="I agree"></button>
+  </div>
+
+</div>
+</p-dialog>
+
+
 <p-toast></p-toast>
