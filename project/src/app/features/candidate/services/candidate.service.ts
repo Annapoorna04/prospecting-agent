@@ -208,7 +208,7 @@ export class CandidateService {
       language: profile.language.toString()
     }
     console.log('Update Candidate Profile:', profileData);
-    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/update`, profileData);
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/update`, profileData);
   }
 
   uploadProfilePhoto(profileID: number, files: any): Observable<any> {
