@@ -173,6 +173,7 @@ export class PostJobComponent implements OnInit {
   }
 
   save(): void {
+    console.log('Save Post Job:', this.jobPostFormGroup);
     if (this.isValidFormData()) {
       const params = {
         formGroup: this.jobPostFormGroup,

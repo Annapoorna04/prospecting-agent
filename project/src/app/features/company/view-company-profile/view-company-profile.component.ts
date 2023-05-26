@@ -52,7 +52,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
-    zipCode: new FormControl('', [Validators.required])
+    zipCode: new FormControl('')
   })
   editOnly: boolean = false;
   benefitFormGroup = new FormGroup({

@@ -286,7 +286,7 @@
             <div class="list-location" *ngIf="locations.length > 0">
                <ul *ngFor="let location of locations">
                   <li><i class="pi pi-map-marker"></i>
-                     {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }} - {{location.zipCode}} 
+                     {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }}  {{location.zipCode}} 
                      <span class="float-right" (click)="removeLocation(location)"><i class="pi pi-trash"></i></span>
                   </li>
                </ul>
