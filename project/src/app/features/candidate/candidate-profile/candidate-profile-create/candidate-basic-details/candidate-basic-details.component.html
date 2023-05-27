@@ -35,7 +35,7 @@
                            </div>
                         </div>
                         <div class="max-file-upload">
-                           <p style="text-align: center;">[ Max : 2 MB ] [ Max : 2 MB ] Accept File Formate PDF, DOCS</p>
+                           <p style="text-align: center;"> [ Max : 2 MB ] Accepts File Formate JPG, PNG</p>
                         </div>
                         
                      </div>
@@ -122,12 +122,8 @@
                     </div>
             
                       <div class="col-lg-12 mt-1">
-                        <!-- <label>Address<Span class="mandatory">*</Span></label> -->
-                        <hb-textarea rows="4" cols="30" label="Address" [control]="basicDetails.controls.address">
-                           <!-- <ng-container errorMessages>
-                              <small class="block text-danger" *ngIf="basicDetails.controls.address?.errors?.['required']">Address is required.</small>
-                           </ng-container> -->
-                        </hb-textarea>
+                        <hb-textinput rows="4" cols="30" label="Address" [control]="basicDetails.controls.address">
+                        </hb-textinput>
                       </div>
 
                       <div class="col-lg-4 col-md-6 mt-2">

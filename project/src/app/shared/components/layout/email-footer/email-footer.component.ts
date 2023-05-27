@@ -5,5 +5,8 @@ import { Component } from '@angular/core';
   templateUrl: './email-footer.component.html'
 })
 export class EmailFooterComponent {
-
+  visible!: boolean;
+  showDialog() {
+      this.visible = true;
+  }
 }
