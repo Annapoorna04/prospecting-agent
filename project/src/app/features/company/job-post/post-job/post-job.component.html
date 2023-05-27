@@ -71,13 +71,19 @@
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-4 col-md-6">
+                            <hb-dropdown [label]="'Point of Contact'" [required]="true"
+                                [control]="jobPostFormGroup.controls.pointOfContact" optionValue="pointOfContactCode"
+                                optionLabel="pointOfContactName" [options]="pointOfContacts" placeholder="Select Point Of Contact">
+                            </hb-dropdown>
+                        </div>
+                        <!-- <div class="col-lg-4 col-md-6">
                             <hb-textinput [label]="'Point of Contact'" [required]="true"
                                 [control]="jobPostFormGroup.controls.pointOfContact">
                                 <ng-container errorMessages>
                                     <small class="block text-danger" *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This field cannot be left blank.</small>
                                  </ng-container>
                             </hb-textinput>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <!-- Locations========================================================================= -->

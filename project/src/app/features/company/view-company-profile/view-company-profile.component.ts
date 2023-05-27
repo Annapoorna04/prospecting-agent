@@ -63,6 +63,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   });
   companyBenefits: ICompanyBenefit[] = [];
   showCompanyBenefitsModal: boolean = false;
+  filter:boolean=false;
   statusOptions = [
     { label: 'Active', value: true },
     { label: 'InActive', value: false }
@@ -235,6 +236,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   addlocationmodal() {
+    this.filter = true;
     this.showLocations = true;
   }
 

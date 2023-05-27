@@ -36,6 +36,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
+  filter:boolean=false;
+  editable:boolean=false;
   companyBenefits: { benefitID: number | null, title: string | null, description: string | null }[] = [];
   // = [{ title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
   //   { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
@@ -108,11 +110,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     ).subscribe();
   }
 
-  setStates(countryId: number): void {
-    this.states = this.masterData?.states
-      ?.filter(s => s.countryID === countryId)
-      .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states) this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+  setStates(countryId: any): void {
+    // console.log(this.masterData?.countries,"pkpkpkpkpk");
+    // this.masterData?.countries?.filter(c => console.log(c.countryName))?.sort() ?? [];
+    this.states = this.masterData?.states?.filter(s => s.countryID === countryId).sort((a, b) => a.stateName.localeCompare(b.stateName));
+    if (this.states) 
+    this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
   }
 
   setCities(stateId: number): void {
@@ -278,6 +281,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
   addlocationmodal() {
     this.display = true;
+    this.filter = true;
+    this.editable = true;
   }
 
   uploadLogoFile(event: any) {

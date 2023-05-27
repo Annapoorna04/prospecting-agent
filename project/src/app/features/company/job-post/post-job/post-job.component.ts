@@ -33,6 +33,20 @@ export class PostJobComponent implements OnInit {
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
   remoteLocationId = RemoteLocationId;
+  pointOfContacts:any=[
+    {
+      "pointOfContactName": "Hr",
+      "pointOfContactCode": 1
+    },
+    {
+      "pointOfContactName": "Hr Manager",
+      "pointOfContactCode": 2
+    },
+    {
+      "pointOfContactName": "Hiring Manager",
+      "pointOfContactCode": 3
+    }
+]
 
   constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
 
