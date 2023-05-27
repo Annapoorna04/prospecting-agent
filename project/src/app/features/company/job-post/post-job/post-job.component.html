@@ -100,18 +100,18 @@
                     <div class="row mt-3" *ngFor="let location of locations; let i = index;">
                         <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'Country'" [required]="true" [control]="location['country']"
-                                optionValue="countryID" optionLabel="countryName" [options]="location.countryOptions"
+                                optionValue="countryID" optionLabel="countryName" [options]="location.countryOptions" [filter]="filter"
                                 (onChange)="setStates(i)" [placeholder]="'Select Country'" requiredErrorMessage = 'This field cannot be left blank.'>
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'State'" [required]="true" [control]="location.state"
-                                optionValue="stateID" optionLabel="stateName" [options]="location.stateOptions"
+                                optionValue="stateID" optionLabel="stateName" [options]="location.stateOptions" [filter]="filter"
                                 (onChange)="setCities(i)" [placeholder]="'Select State'" requiredErrorMessage = 'This field cannot be left blank.'></hb-dropdown>
                         </div>
                         <div class="col-lg-3 col-md-6">
                             <hb-dropdown [label]="'City'" [required]="true" [control]="location.city"
-                                optionValue="cityID" optionLabel="cityName" [options]="location.cityOptions"
+                                optionValue="cityID" optionLabel="cityName" [options]="location.cityOptions" [filter]="filter"
                                 [placeholder]="'Select City'" requiredErrorMessage = 'This field cannot be left blank.'>
                             </hb-dropdown>
                         </div>

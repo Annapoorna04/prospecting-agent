@@ -33,6 +33,7 @@ export class PostJobComponent implements OnInit {
   desSkillSelectionList: ISkill[] = [];
   benefits!: ICompanyBenefit[];
   remoteLocationId = RemoteLocationId;
+  filter:boolean=false;
   pointOfContacts:any=[
     {
       "pointOfContactName": "Hr",
@@ -92,6 +93,7 @@ export class PostJobComponent implements OnInit {
   }
 
   addLocation(): void {
+    this.filter = true;
     this.locations.push(this.jobPostService.getLocationControls(this.masterData.countries));
   }
 

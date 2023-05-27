@@ -1,5 +1,10 @@
 import { Component } from '@angular/core';
 import { environment } from 'src/environments/environment';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { select, Store } from '@ngrx/store';
+import { IAppState } from 'src/app/core/store/core.state';
+import { Observable } from 'rxjs';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 
 const IMAGEDATA = [
   {
@@ -28,6 +33,7 @@ const IMAGEDATA = [
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent {
+  currentUser$: Observable<ICurrentUser | null>;
   imagesData = IMAGEDATA;
   imagePath = environment.imageSrc;
   images = {
@@ -36,4 +42,15 @@ export class HomeComponent {
     jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
     interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
   }
+  userData:any;
+  constructor(
+                private store: Store<IAppState>,
+            ) { 
+      this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    }
+    ngOnInit(): void {
+      this.currentUser$.subscribe(userData =>{
+         this.userData = userData;
+       })
+    }
 }

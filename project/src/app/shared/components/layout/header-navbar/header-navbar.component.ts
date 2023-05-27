@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute, UrlSegment } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
@@ -20,7 +20,8 @@ export class HeaderNavbarComponent implements OnInit {
   constructor(public commonService: CommonService,
       private userService: UserService,
       private router: Router,
-      private store: Store<IAppState>
+      private store: Store<IAppState>,
+      private route: ActivatedRoute,
   ) { }
 
   images = {
@@ -31,6 +32,7 @@ export class HeaderNavbarComponent implements OnInit {
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
   dashboardLink: string | null = null;
+  page?: string;
 
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
@@ -40,7 +42,9 @@ export class HeaderNavbarComponent implements OnInit {
       this.dashboardLink = `/${session}/dashboard`;
       console.log('Current Session:', this.dashboardLink);
     });
-
+    // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
+    this.page = this.router.url;
+    console.log(this.router.url,"=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
   }

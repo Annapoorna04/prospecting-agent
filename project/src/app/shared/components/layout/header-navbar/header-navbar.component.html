@@ -1,4 +1,4 @@
-<nav class="navbar sticky-top navbar-expand-lg topnavbar" [ngClass]="{'bg-body-tertiary': feature === 'company' || showSidebar, 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
+<nav class="navbar sticky-top navbar-expand-lg topnavbar" [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar) && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
     <div [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
         data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
@@ -8,7 +8,7 @@
         <div class="pe-2">
             <div class="d-flex">
                 <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar; else nonCompany" (click)="sidebarCollapse()">
-                    <i class="pi pi-align-right"></i>
+                    <i class="pi pi-align-right" *ngIf="page !=='/home'"></i>
                 </div>
                 <ng-template #nonCompany>
                     <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="feature === 'company'">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="feature === 'company' && page !=='/home'">
         
             <li class="nav-item">
                 <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
@@ -86,7 +86,9 @@
                         <span>{{ currentUserName$ | async }}</span></a>
                     <div class="navdropdown-content topbar-dropdown">
                         <div class="tbr-body">
+                            <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
                             <ng-template [ngIf]="feature === 'company'">
+                                <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
                                 <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
                                 <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
                             </ng-template>
