@@ -36,11 +36,11 @@ export class PostJobComponent implements OnInit {
   filter:boolean=false;
   pointOfContacts:any=[
     {
-      "pointOfContactName": "Hr",
+      "pointOfContactName": "HR",
       "pointOfContactCode": 1
     },
     {
-      "pointOfContactName": "Hr Manager",
+      "pointOfContactName": "HR Manager",
       "pointOfContactCode": 2
     },
     {

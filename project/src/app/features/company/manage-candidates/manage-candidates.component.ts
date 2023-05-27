@@ -4,6 +4,10 @@ import { ICompanyCandidate } from '../models/company.model';
 import { IInviteCandidateFormGroup } from '../../../shared/models/candidate.model';
 import { CompanyService } from '../services/company.service';
 import { environment } from 'src/environments/environment';
+import { select, Store } from '@ngrx/store';
+import { IAppState } from 'src/app/core/store/core.state';
+import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { ICompany } from 'src/app/core/interfaces/company';
 @Component({
   selector: 'hb-manage-candidates',
   templateUrl: './manage-candidates.component.html',
@@ -11,14 +15,14 @@ import { environment } from 'src/environments/environment';
 })
 export class ManageCandidatesComponent {
 
-  constructor(private companyService: CompanyService, private fb: FormBuilder) {}
+  constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>) {}
 
   candidates: ICompanyCandidate[] = [];
   gridColumns: any = [];
   gridActions: any[] = [];
   inviteModalDisplay: boolean = false;
   inviteSuccessModal: boolean = false;
-
+  currentCompany!: ICompany | null;
   inviteCandidateForm!: FormGroup<IInviteCandidateFormGroup>;
 
 //  candidates: any[] = [
@@ -27,9 +31,13 @@ export class ManageCandidatesComponent {
 //   ];
 
   ngOnInit() {
-    this.companyService.getCandidates().subscribe(response => {
-      this.candidates = [];
-    });
+    // this.companyService.getCandidates().subscribe(response => {
+    //   this.candidates = [];
+    // });
+
+    this.store.select(selectCurrentCompany).subscribe((response: ICompany | null) => {
+      this.currentCompany = response;
+    })
 
     this.gridColumns = [
       { title: 'First Name', field: 'firstName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -46,6 +54,7 @@ export class ManageCandidatesComponent {
     ];
 
     this.inviteCandidateForm = this.companyService.inviteCandidateFormGroup();
+    this.getAllInviteCandidate();
   }
 
   showinviteModal() {
@@ -59,7 +68,7 @@ export class ManageCandidatesComponent {
   onInvite() {
     console.log('Invite Candidate Form:', this.inviteCandidateForm.value);
     const invitation = {
-      companyId: 1,
+      companyId: this.currentCompany?.companyID,
       invitation: {
         ...this.inviteCandidateForm.value,
 
@@ -81,7 +90,19 @@ export class ManageCandidatesComponent {
 
   toggleInviteSuccessModal() {
     this.inviteSuccessModal = false;
+    this.getAllInviteCandidate();
   }
+
+  getAllInviteCandidate(){
+    this.companyService.getAllInviteCanditate(this.currentCompany?.companyID).subscribe(response => {
+      console.log('Invite Response:', response);
+      if(response.success == true){
+        this.inviteSuccessModal = false;
+        this.candidates = response.result;
+      }
+    })
+  }
+
   images = {
     success: `${environment.imageSrc}/success.png`,
   }

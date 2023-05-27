@@ -69,8 +69,9 @@ export class UserService {
     */
     let passHash = '';
     if ( formGroup.controls.userType.value !== 'COMPANY_USER' ) {
-      const pass = formGroup.value.password ?? '';
-      passHash = this.encrypt(pass);
+      // const pass = formGroup.value.password ?? '';
+      // passHash = this.encrypt(pass);
+         passHash = formGroup.value.password ?? '';
       console.log('Pass Hash', passHash);
     }
 

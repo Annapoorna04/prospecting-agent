@@ -41,8 +41,8 @@ export class LoginComponent {
    
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
-      const pass = this.loginForm.get('password')?.value ?? '';
-      const password = this.userService.encrypt(pass);
+      const password = this.loginForm.get('password')?.value ?? '';
+      // const password = this.userService.encrypt(pass);
       const userType = this.userService.getUserType(this.pageType);
 
       const loginPayload: ILoginRequestPayload = { email, password, userType };

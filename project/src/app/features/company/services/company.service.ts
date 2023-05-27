@@ -290,6 +290,10 @@ export class CompanyService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/invitecandidate`, candidate);
   }
 
+  getAllInviteCanditate(companyID: any): Observable<any> {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Company/getinvitedcandiates?companyId=${companyID}`);
+  }
+
   deleteBenefit(benefitId: number) {
     const url = `${environment.aggBaseUrl}/Company/deletecompanybenefit?benefitId=${benefitId}`;
     return this.http.delete<boolean>(url);
