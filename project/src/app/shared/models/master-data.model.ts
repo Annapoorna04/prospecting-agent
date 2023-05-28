@@ -83,7 +83,12 @@ export interface ISkill {
     isDeleted: boolean
 }
 
+export interface ILanguage {
+    language: any;
+}
+
 export interface IMasterData {
+    [x: string]: any;
     countries: ICountry[];
     states: IState[];
     cities: ICity[];

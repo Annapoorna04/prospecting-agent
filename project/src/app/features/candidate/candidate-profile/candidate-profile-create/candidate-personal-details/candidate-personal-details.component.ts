@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ICandidateBasicDetailsFormGroup } from '../../../models/candidate.model';
 import { FormGroup } from '@angular/forms';
-
+import { CommonService } from 'src/app/shared/services/common.service';
 @Component({
   selector: 'hb-candidate-personal-details',
   templateUrl: './candidate-personal-details.component.html',
@@ -14,6 +14,8 @@ export class CandidatePersonalDetailsComponent {
   date1: Date | undefined;
   hasDateError: boolean = false;
   hasLanguageError: boolean = false;
+  filteredLanguage: any[]=[];
+  languages: any[]=[];
 
   maritalStatusList = [
     { name: 'Single', value: 'single' },
@@ -25,6 +27,35 @@ export class CandidatePersonalDetailsComponent {
     { name: 'Female', value: 'female' },
     { name: 'Others', value: 'others' }
   ];
+  constructor(
+               private commonService: CommonService,
+            ) {}
+
+  ngOnInit(): void {
+    // TODO: Move this call to master data effect.
+    this.commonService.getMasterData().subscribe(masterData => {
+      this.languages = masterData['languages'];
+    });
+  }
+
+  filterCountry(event:any) {
+    debugger;
+    let filtered: any[] = [];
+    let query = event.query;
+
+    for (let i = 0; i < this.languages.length; i++) {
+        let language = this.languages[i];
+        if (language.toLowerCase().indexOf(query.toLowerCase()) == 0) {
+            filtered.push(language);
+        }
+    }
+
+    this.filteredLanguage = filtered;
+    console.log(this.values2,);
+    this.basicDetails.patchValue({
+          language: this.values2?.toString()
+        });
+}
 
   validateDateOfBirth(event: any) {
     console.log('Date of Birth blured:', event);
@@ -45,22 +76,22 @@ export class CandidatePersonalDetailsComponent {
     });
   }
 
-  addLanguage(event: any) {
-    console.log('Add language:', this.values2);
-    this.basicDetails.patchValue({
-      language: this.values2?.toString()
-    });
-    this.hasLanguageError = false;
-  }
+  // addLanguage(event: any) {
+  //   console.log('Add language:', this.values2);
+  //   this.basicDetails.patchValue({
+  //     language: this.values2?.toString()
+  //   });
+  //   this.hasLanguageError = false;
+  // }
 
   validateLanguage(event: any) {
     this.hasLanguageError = event.target.value === '';
   }
 
-  removeLanguage(event: any) {
-    console.log('Remove language:', this.values2);
-    this.basicDetails.patchValue({
-      language: this.values2?.toString()
-    });
-  }
+  // removeLanguage(event: any) {
+  //   console.log('Remove language:', this.values2);
+  //   this.basicDetails.patchValue({
+  //     language: this.values2?.toString()
+  //   });
+  // }
 }

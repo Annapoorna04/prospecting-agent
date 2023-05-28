@@ -12,6 +12,7 @@ import { environment } from 'src/environments/environment';
 export class ConfirmEmailComponent {
   token: string = '';
   email: string = '';
+  userType: string = '';
 
   error: boolean = false;
 
@@ -24,8 +25,11 @@ export class ConfirmEmailComponent {
   ngOnInit() {
     this.token = this.route.snapshot.queryParams['token'];
     this.email = this.route.snapshot.queryParams['email'];
+    this.userType = this.route.snapshot.queryParams['User_Type'];
+    
     console.log('Email token:', decodeURI(this.token));
     console.log('Email:', this.email);
+    console.log('User type:', this.userType);
 
     this.commonService.verifyEmail(this.email, this.token).subscribe({
       next: response => {
@@ -36,7 +40,14 @@ export class ConfirmEmailComponent {
             summary: 'Email Verification',
             detail: `Email has been verified successfully.`
           });
-          this.router.navigateByUrl('/');
+          if(this.userType == 'Company'){
+            this.router.navigateByUrl('/login/company');
+          }else if(this.userType == 'Candidate'){
+            this.router.navigateByUrl('/login/candidate');
+          }else{
+            this.router.navigateByUrl('/login/interviewer');
+          }
+          // this.router.navigateByUrl('/');
         } else {
           this.toastService.add({
             severity: 'failed',

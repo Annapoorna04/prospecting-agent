@@ -97,7 +97,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
 
         // this.countryId === 101 ? this.vatEnabled = true : this.vatEnabled = false;
-        this.vatEnabled = this.countryId !== 101;
+        this.vatEnabled = this.countryId === 101;
         console.log('VAT enabled for this country:', this.vatEnabled);
 
         this.disableBasicInfo();

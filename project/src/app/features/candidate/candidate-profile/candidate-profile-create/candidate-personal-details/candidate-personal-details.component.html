@@ -30,9 +30,11 @@
                 <small class="block text-danger" *ngIf="hasDateError">Please select Date of Birth.</small>
             </div>
             <div class="col-lg-6">
-                <Label>Language<span class="mandatory">*</span></Label>
-                <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>            
+                <!-- <Label>Language<span class="mandatory">*</span></Label>
+                <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>             -->
                 <!-- <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small> -->
+                <Label>Language<span class="mandatory">*</span></Label>
+                    <p-autoComplete [(ngModel)]="values2" placeholder="Hint: a, b, c" [suggestions]="filteredLanguage" (completeMethod)="filterCountry($event)"  [multiple]="true" (onBlur)="validateLanguage($event)"> </p-autoComplete>
             </div> 
         </div>
     </div>

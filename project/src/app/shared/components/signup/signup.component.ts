@@ -93,7 +93,7 @@ export class SignupComponent implements OnInit, OnDestroy {
         console.log('Signing-up through invite:', this.signupForm.value);
         this.signupThroughInvite();
       } else {
-        console.log('Self-Signup:', this.signupForm.value);
+        console.log('Self-Signup:',this.pageType, this.signupForm.value);
         if ( this.pageType === 'interviewer' ) {
           console.log('Interviewer Self-Signup:', this.signupForm.value);
           this.userService.interviewerSignUp(this.signupForm).subscribe({
@@ -123,7 +123,35 @@ export class SignupComponent implements OnInit, OnDestroy {
               });
             }
           });
-        } else {
+        }else if(this.pageType === 'candidate'){
+          this.userService.candidatesignUp(this.signupForm).subscribe({
+            next: (response) => {
+              console.log('Interviewer Sign Up Response:', response);
+              if (response?.statusCode === 200) {
+                this.toastService.add({
+                  severity: 'success',
+                  summary: 'User Registration',
+                  detail: response?.message,
+                  life: 3000
+                });
+                this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
+              } else {
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'User Registration Error',
+                  detail: 'User Registration failed.'
+                });
+              }
+            },
+            error: (error) => {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'User Registration Error',
+                detail: 'User Registration failed.'
+              });
+            }
+          });
+         }else {
           this.userService.signUp(this.signupForm).subscribe({
             next: (response) => {
               console.log('Sign Up Response:', response);
@@ -161,8 +189,8 @@ export class SignupComponent implements OnInit, OnDestroy {
     const pass = this.signupForm.get('password')?.value as string;
     const candidate = {
       email: this.signupForm.get('email')?.value,
-      // password: this.signupForm.get('password')?.value,
-      password: this.userService.encrypt(pass),
+      password: this.signupForm.get('password')?.value,
+      // password: this.userService.encrypt(pass),
       firstName: this.signupForm.get('firstName')?.value,
       lastName: this.signupForm.get('lastName')?.value,
       userType: userRoleConstants.candidate,

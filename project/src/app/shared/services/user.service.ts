@@ -54,6 +54,13 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 
+  candidatesignUp(formGroup: FormGroup<ISignUpFormGroup>) {
+    const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
+    const url = `${this.aggBaseUrl}/Account/candidate-registration`;
+
+    return this.http.post<any>(url, payload);
+  }
+
   interviewerSignUp(formGroup: FormGroup<ISignUpFormGroup>) {
     const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
     const url = `${this.aggBaseUrl}/Account/interviewer-registration`;
