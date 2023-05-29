@@ -33,7 +33,7 @@
             </div>
             <div class="row mt-4">
                 <div class="col-md-12">
-                    <button pButton class="p-button-primary me-2" label="Schedule"></button>
+                    <button pButton class="p-button-primary me-2" label="Schedule"  [disabled]="candidates.length === 0"></button>
                     <button type="button" pButton label="Invite Candidate" class="p-button-primary me-2" (click)="showinviteModal()"></button> 
                 </div>
             </div>

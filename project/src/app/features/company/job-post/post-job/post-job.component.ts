@@ -119,7 +119,7 @@ export class PostJobComponent implements OnInit {
       experience = this.jobPostFormGroup.controls.desiredExperience.value;
     }
 
-    if (skillID === null || !experience || experience === 0 || Number(experience) < 0) return;
+    if (skillID === null || Number.isNaN(experience)) return;
 
     const existingData = isRequiredSkillType ? this.reqSkillSelectionList.find(s => s.skillID === skillID)
       : this.desSkillSelectionList.find(f => f.skillID === skillID);
@@ -131,7 +131,7 @@ export class PostJobComponent implements OnInit {
         skillID,
         skillName: this.skillOptions.find((f: any) => f.skillID === skillID)?.skillName,
         experience
-      } as unknown as ISkill;
+      } as ISkill;
 
       if (isRequiredSkillType) {
         this.reqSkillSelectionList.push(newSkill);
