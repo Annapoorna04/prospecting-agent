@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest, IEditCompanyUserFormGroup } from '../models/company.model';
+import { ICompanyDetailsFormGroup, IcompanyBasicDetailsFormGroup, ICompanyProfileFormGroup, IEditCompanyFormGroup, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, ICompanyUser, ICompanyProfileCreateRequest, IEditCompanyUserFormGroup, ICompanyProfileUpdateRequest } from '../models/company.model';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
@@ -68,7 +68,7 @@ export class CompanyService {
     return new FormGroup<IcompanyBasicDetailsFormGroup>({
       companyName: new FormControl({ value: this.currentCompany?.companyName ?? '', disabled: !isEditMode }, { nonNullable: true }),
       country: new FormControl({ value: countryName, disabled: !isEditMode }, { nonNullable: true }),
-      countryId: new FormControl({ value: this.currentCompany?.countryID ?? 1, disabled: !isEditMode }, { nonNullable: true }),
+      countryID: new FormControl({ value: this.currentCompany?.countryID ?? 1, disabled: !isEditMode }, { nonNullable: true }),
       email: new FormControl({ value: this.currentUser?.email ?? '', disabled: true }, { nonNullable: true }),
       firstName: new FormControl({ value: this.currentUser?.firstName ?? '', disabled: !isEditMode }, { nonNullable: true }),
       lastName: new FormControl({ value: this.currentUser?.lastname ?? '', disabled: !isEditMode }, { nonNullable: true }),
@@ -123,7 +123,7 @@ export class CompanyService {
     return new FormGroup<IEditCompanyAdditionalDetailsFormGroup>({
       companyName: new FormControl(this.currentCompany?.companyName ?? '', { nonNullable: true }),
       country: new FormControl(this.currentCountry?.countryName ?? '', { nonNullable: true }),
-      countryId: new FormControl(this.currentCompany?.countryID ?? 1, { nonNullable: true }),
+      countryID: new FormControl(this.currentUser?.countryID ?? 1, { nonNullable: true }),
       email: new FormControl(this.currentUser?.email ?? '', { nonNullable: true }),
       firstName: new FormControl(this.currentUser?.firstName ?? '', { nonNullable: true }),
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
@@ -187,15 +187,15 @@ export class CompanyService {
     }
   }
 
-  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
+  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileUpdateRequest {
     const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
     
     return {
       userID: this.currentCompany?.userID ?? 0,
-      companyID: this.currentCompany?.companyID ?? 0,
       firstName: addDetails.controls.firstName.value,
       lastName: addDetails.controls.lastName.value,
+      countryID: addDetails.controls.countryID.value,
       locations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,

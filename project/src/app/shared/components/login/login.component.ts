@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 import { setCurrentSessionAction } from 'src/app/core/store/core.actions';
 import { setCurrentInterviewerAction } from 'src/app/core/store/interviewer/interviewer.actions';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-login',
@@ -20,7 +21,8 @@ export class LoginComponent {
     private userService: UserService,
     private route: ActivatedRoute,
     private toastService: MessageService,
-    private store: Store
+    private store: Store,
+    private loadingService: LoadingSpinnerService
   ) { }
 
   pageType!: string;
@@ -38,6 +40,8 @@ export class LoginComponent {
 
   login() {
     console.log("Login:", this.loginForm.value);
+    // Show the loading spinner
+  this.loadingService.showLoading();
    
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
@@ -94,6 +98,7 @@ export class LoginComponent {
                 mobile: response.result.user.mobile,
                 countryID: response.result.user.countryID
               }
+              
               console.log('Current Interviewer object:', currentInterviewer);
               this.userService.storeInterviewerUserProfile(response.result);
               this.store.dispatch(setCurrentInterviewerAction({interviewer: currentInterviewer}));
@@ -109,6 +114,7 @@ export class LoginComponent {
               detail: 'Login Failed for the given username and/or password. Please try again.'
             });
           }
+          this.loadingService.hideLoading();
         },
         error: (error) => {
           console.log(error);
@@ -117,6 +123,7 @@ export class LoginComponent {
             severity: 'Error',
             detail: `Login Failed for the given username and/or password. Please try again. ${error?.message}`
           });
+          this.loadingService.hideLoading();
         }
       });
     }
@@ -129,6 +136,4 @@ export class LoginComponent {
   logout() {
     this.userService.clearLoginUser();
   }
-
-
 }

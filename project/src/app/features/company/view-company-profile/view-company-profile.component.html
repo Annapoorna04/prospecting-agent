@@ -583,7 +583,7 @@
                             <div class="col-lg-3">
                                 <label>Company logo</label>
                                 <div class="comp-logo">
-                                    <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value ? companyLogoUrl : images.dummy">
+                                    <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value ?images.dummy: companyLogoUrl">
                                     <!-- <div class="upload">
                                         <hb-file-upload mode="basic"
                                         [multiple]="true"
@@ -674,7 +674,7 @@
                                     <div class="col-lg-6 col-md-6 mt-2">
                                         <label>Country</label>
                                         <hb-dropdown optionLabel="countryName" optionValue="countryID" [required]="true"
-                                            [showClear]="false" [control]="fgAdditionalDetails.controls.countryId"
+                                            [showClear]="false" [control]="fgAdditionalDetails.controls.countryID"
                                             [options]="masterData?.countries ?? []"></hb-dropdown>
                                     </div>
 
@@ -795,7 +795,7 @@
                     </hb-textinput>
                 </div>
             </div>
-
+            
             <ng-template pTemplate="footer">
                 <button pButton class="p-button-primary" type="submit" [label]="benefitFormGroup.controls.benefitID.value === 0 ? 'Add' : 'Update'"
                     (click)="onSave('companyBenefitsModal')"></button>

@@ -11,6 +11,7 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { MessageConstants, userRoleConstants } from 'src/app/shared/constants/shared.constants';
 import { ISignUpFormGroup } from 'src/app/shared/models/signup-model';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 import { UserService } from 'src/app/shared/services/user.service';
 
 @Component({
@@ -30,6 +31,7 @@ export class CompanyUserComponent implements OnInit {
   constructor(private userService: UserService,
     private commonService: CommonService,
     private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
     private store: Store<IAppState>) {  }
 
   ngOnInit() {
@@ -45,12 +47,13 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
+    this.loadingService.showLoading();
     // this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
     this.addUserFormGroup.controls.companyName.setValue(this.currentCompany?.companyName ?? '');
     this.addUserFormGroup.controls.countryID.setValue(this.currentCompany?.countryID ?? 0);
 
     console.log('Add User Form check:', this.addUserFormGroup.value);
-
+    this.loadingService.showLoading();
     this.userService.signUp(this.addUserFormGroup).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
@@ -68,6 +71,7 @@ export class CompanyUserComponent implements OnInit {
             detail: 'User Registration failed.'
           });
         }
+        this.loadingService.hideLoading();
       },
       error: (error) => {
         this.toastService.add({
@@ -75,10 +79,8 @@ export class CompanyUserComponent implements OnInit {
           summary: 'User Registration Error',
           detail: 'User Registration failed.'
         });
+        this.loadingService.hideLoading();
       }
     });
   }
-
-
-
 }

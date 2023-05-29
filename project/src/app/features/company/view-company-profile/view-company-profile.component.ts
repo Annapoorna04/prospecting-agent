@@ -20,6 +20,7 @@ import { ILocation } from 'src/app/shared/models/shared.models';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { removeCompanyBenefit, setCurrentCompanyAction, updateCompanyBenefit } from 'src/app/core/store/company/company.actions';
 import { ICompanyBenefit } from '../job-post/models/job-post.model';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -73,7 +74,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private store: Store<IAppState>,
     private companyService: CompanyService,
     private commonService: CommonService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService
   ) { }
 
   ngOnInit(): void {
@@ -157,7 +159,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onSave(modal?: string): void {
-
+    this.loadingService.showLoading();
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
@@ -223,6 +225,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         }
       }
     });
+    this.loadingService.hideLoading();
   }
 
   openModal() {

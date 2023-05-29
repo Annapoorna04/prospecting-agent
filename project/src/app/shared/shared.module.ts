@@ -39,6 +39,7 @@ import { FileUploadComponent } from './components/primitives/file-upload/file-up
 import { SkillsComponent } from './components/primitives/skills/skills.component';
 import { NumericComponent } from './components/primitives/numeric/numeric.component';
 import { InvitationVerificationComponent } from './components/verify-invitation/verify-invitation.component';
+import { SpinnerComponent } from './components/primitives/spinner/spinner.component';
 
 @NgModule({
   declarations: [
@@ -74,7 +75,8 @@ import { InvitationVerificationComponent } from './components/verify-invitation/
     FileUploadComponent,
     SkillsComponent,
     NumericComponent,
-    InvitationVerificationComponent
+    InvitationVerificationComponent,
+    SpinnerComponent
   ],
   imports: [
     CommonModule,
@@ -118,7 +120,8 @@ import { InvitationVerificationComponent } from './components/verify-invitation/
     DynamicPipePipe,
     FileUploadComponent,
     SkillsComponent,
-    NumericComponent
+    NumericComponent,
+    SpinnerComponent
   ],
   providers: [UserService, DatePipe, CurrencyPipe, IDtoNameConverterPipe]
 })

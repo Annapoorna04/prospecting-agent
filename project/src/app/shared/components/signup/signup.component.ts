@@ -16,6 +16,7 @@ import { ISignUpFormGroup } from '../../models/signup-model';
 import { CandidateSharedService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
 import { UserService } from '../../services/user.service';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-signup',
@@ -48,7 +49,8 @@ export class SignupComponent implements OnInit, OnDestroy {
     private candidateService: CandidateSharedService,
     private store: Store<IAppState>,
     private toastService: MessageService,
-    private commonService: CommonService) { }
+    private commonService: CommonService,
+    private loadingService: LoadingSpinnerService) { }
 
   ngOnInit() {
     combineLatest([
@@ -87,7 +89,8 @@ export class SignupComponent implements OnInit, OnDestroy {
 
   signUp(): void {
     console.log('Signup', this.signupForm.value);
-    
+    // Show the loading spinner
+  this.loadingService.showLoading();
     if (this.signupForm.valid) {
       if ( this.signupType === 'SIGNUP_THROUGH_INVITE' ) {
         console.log('Signing-up through invite:', this.signupForm.value);
@@ -114,6 +117,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                   detail: 'User Registration failed.'
                 });
               }
+              this.loadingService.hideLoading();
             },
             error: (error) => {
               this.toastService.add({
@@ -121,6 +125,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                 summary: 'User Registration Error',
                 detail: 'User Registration failed.'
               });
+              this.loadingService.hideLoading();
             }
           });
         }else if(this.pageType === 'candidate'){
@@ -169,6 +174,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                   summary: 'User Registration Error',
                   detail: 'User Registration failed.'
                 });
+                this.loadingService.hideLoading();
               }
             },
             error: (error) => {
@@ -177,6 +183,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                 summary: 'User Registration Error',
                 detail: 'User Registration failed.'
               });
+              this.loadingService.hideLoading();
             }
           });
         }

@@ -5,7 +5,7 @@ import { ICompanyBenefit } from "../job-post/models/job-post.model";
 export interface IcompanyBasicDetailsFormGroup {
   companyName: FormControl<string>;
   country: FormControl<string>;
-  countryId: FormControl<number>;
+  countryID: FormControl<number>;
   email: FormControl<string>;
   firstName: FormControl<string>;
   lastName: FormControl<string>;
@@ -92,9 +92,16 @@ export interface ICompanyProfileCreateRequest {
   companyProfile: ICompanyProfile;
   locations: ILocation[];
   companyBenefits: ICompanyBenefit[];
-  companyID?: number;
+}
+
+export interface ICompanyProfileUpdateRequest {
+  userID: number;
+  companyProfile: ICompanyProfile;
+  locations: ILocation[];
+  companyBenefits: ICompanyBenefit[];
   firstName?:string;
   lastName?:string;
+  countryID?: number;
 }
 
 export interface ICompanyUser {

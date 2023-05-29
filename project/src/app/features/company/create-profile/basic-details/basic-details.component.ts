@@ -18,6 +18,7 @@ import { ILocation } from 'src/app/shared/models/shared.models';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompanyBenefit } from '../../job-post/models/job-post.model';
 import { addCompanyBenefits } from '../../../../core/store/company/company.actions';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -39,9 +40,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   filter:boolean=false;
   editable:boolean=false;
   companyBenefits: { benefitID: number | null, title: string | null, description: string | null }[] = [];
-  // = [{ title: 'Floating holidays', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum' },
-  //   { title: 'Unlimited PTO', description: 'Gorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc' }
-  // ];
   isAlive = true;
   display: boolean = false;
   benefitsmodal: boolean = false;
@@ -71,7 +69,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   constructor(private companyService: CompanyService,
     private toastService: MessageService,
     private store: Store<IAppState>,
-    private router: Router) {
+    private router: Router,
+    private loadingService: LoadingSpinnerService) {
   }
 
   ngOnInit() {
@@ -157,6 +156,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
+    // Show the loading spinner
+    this.loadingService.showLoading();
     console.log('Company Profile Form isValid:', this.companyProfileForm.valid);
     console.log('Company Profile Form:', this.companyProfileForm);
     if (this.companyProfileForm.valid) {

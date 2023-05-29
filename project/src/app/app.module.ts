@@ -4,6 +4,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { CoreModule } from './core/core.module';
 import { DefaultUrlSerializer, UrlSerializer, UrlTree } from '@angular/router';
+import { SpinnerComponent } from './shared/components/primitives/spinner/spinner.component';
 
 export default class CustomUrlSerializer implements UrlSerializer {
   private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
@@ -34,6 +35,7 @@ export default class CustomUrlSerializer implements UrlSerializer {
   ],
   exports: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
+  entryComponents: [SpinnerComponent] 
 })
 export class AppModule { }

@@ -11,6 +11,7 @@ import { FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
 import { MessageService } from 'primeng/api';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -49,7 +50,9 @@ export class ViewJobsComponent implements OnInit {
   companyBenefits: ICompanyBenefit[] = [];
   currentUpdateData!: any;
 
-  constructor(private store: Store<IAppState>, private activatedRoute: ActivatedRoute, private jobPostService: JobPostService, private toastService: MessageService, private router: Router) { }
+  constructor(private store: Store<IAppState>, private activatedRoute: ActivatedRoute, private jobPostService: JobPostService, private toastService: MessageService,
+     private router: Router,
+     private loadingService: LoadingSpinnerService) { }
 
   ngOnInit() {
     this.activatedRoute.params.pipe(switchMap(params => {
@@ -284,6 +287,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   onBack(): void {
+    this.loadingService.showLoading();
     this.router.navigate(['/company/jobs']);
   }
 
