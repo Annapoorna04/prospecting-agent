@@ -90,7 +90,7 @@
                             <ng-template [ngIf]="feature === 'company'">
                                 <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
                                 <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                <a *ngIf="temporaryPass !== 'true'" routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
+                                <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
                             </ng-template>
                             <ng-template [ngIf]="feature === 'candidate' || feature === 'interviewer'">
                                 <a routerLink="/candidate/view-profile"><i class="pi pi-user-edit"></i>View/Edit Profile</a>
