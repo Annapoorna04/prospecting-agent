@@ -216,6 +216,11 @@ background-color: #3e8e41;
     font-family: 'Inter';
     font-size: 17px;
 }
+ul.forgot-pwd-header {
+    display: flex;
+    list-style: none;
+    float: right;
+}
 .p-button-primary{
  background-color: var(--blue);
 }
@@ -582,3 +587,17 @@ background-color: white;
 }
 
 //
+
+.signup-tc p {
+text-align: justify;
+}
+
+.schedule-action-eye span.p-button-icon.pi.pi-eye {
+    margin-right: 10px;
+    color: #1ba80f;
+    font-size: 15px;
+}
+.schedule-action-trash span.p-button-icon.pi.pi-trash {
+    color: #FF1925;
+    font-size: 15px !important;
+}

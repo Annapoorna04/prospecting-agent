@@ -334,12 +334,12 @@
                                     </hb-dropdown>
                                 </div>
                                 <div class="col-lg-12">
-                                    <hb-textinput [label]="'Job Description'" [required]="true"
+                                    <hb-textarea [label]="'Job Description'" [required]="true"
                                         [control]="jobPostFormGroup.controls.jobDescription">
                                         <ng-container errorMessages>
                                             <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobDescription?.errors?.['required']">This field cannot be left blank.</small>
                                          </ng-container>
-                                    </hb-textinput>
+                                    </hb-textarea>
                                 </div>
                             </div>
                             <ng-template pTemplate="footer">

@@ -7,6 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'hb-change-password',
@@ -78,4 +79,14 @@ export class ChangePasswordComponent {
       });
     }
   }
+
+  visible!: boolean;
+  showDialog() {
+      this.visible = true;
+  }
+  images = {
+    sucess: `${environment.imageSrc}/sucess-icon.png`,
+  }
+
+
 }

@@ -47,8 +47,8 @@ export class JobPostComponent {
     ];
 
     this.gridActions = [
-      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'hb-action-icon hb-view-action' },
-      { text: 'Delete', action: 'DELETE', icon: 'pi pi-trash', classList: 'hb-action-icon hb-danger-action' }
+      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'schedule-action-eye hb-action-icon hb-view-action' },
+      { text: 'Delete', action: 'DELETE', icon: 'pi pi-trash', classList: 'schedule-action-trash hb-action-icon hb-danger-action' }
     ];
 
     this.loadGridData();
