@@ -166,7 +166,7 @@
                         <div class="col-md-12">
                             <ul class="skilllist">
                                 <span *ngFor="let skill of reqSkillSelectionList;">
-                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Yrs)</span><i
+                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Exp)</span><i
                                             class="pi pi-times-circle" (click)="removeSkill(skill,'required')"></i></li>
                                 </span>
                             </ul>
@@ -205,7 +205,7 @@
                         <div class="col-md-12">
                             <ul class="skilllist">
                                 <span *ngFor="let skill of desSkillSelectionList;">
-                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Yrs)</span><i
+                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Exp)</span><i
                                             class="pi pi-times-circle" (click)="removeSkill(skill,'desired')"></i></li>
                                 </span>
                             </ul>

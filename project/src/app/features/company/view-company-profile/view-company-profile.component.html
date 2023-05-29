@@ -504,13 +504,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="company-currentplan-outer">
-                        <div class="company-currentplan-left">
-                            <label>Current plan: <span class="basic">Basic</span></label>
-                        </div>
-                    </div>
-                </div>
+               
 
                 <div class="row">
                     <label>Upgrade to</label>
@@ -554,17 +548,19 @@
                             <label class="drinkcard-cc paypal" for="paypal"></label>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3">
-                            <button pButton type="button" label="Pay Now" class="p-button-secondary"></button>
-                        </div>
-                    </div>
+                    
                 </div>
             </ng-template>
 
             <ng-template pTemplate="footer">
-                <button pButton class="p-button-primary" type="button" label="Update"></button>
+                <div class="footer-left">
+                    <button pButton type="button" label="Pay Now" class="p-button-secondary"></button>
+                </div>
+                <div class="footer-right">
+                    <button pButton class="p-button-primary" type="button" label="Update"></button>
                 <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"></button>
+                </div>
+                
             </ng-template>
         </p-dialog>
 
@@ -734,7 +730,7 @@
         <!-- Edit Location Modal -->
         <!-- add location modal--------------------------------------- -->
         <p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true"
-            [style]="{width: '60vw', height: '30vw'}">
+            [style]="{width: '60vw', height: '23vw'}">
             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
                 <div class="row">
                     <div class="col-lg-3 col-md-6">
