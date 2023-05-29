@@ -6,3 +6,14 @@
   .breadcrum-right p a {
     color: #1ba80f;
   }
+
+  .candidate-profie-outer {
+    display: flex;
+    justify-content: space-between;
+}
+.candidate-profie-right {
+  margin-top: 20px;
+}
+.candidate-profie-right a{
+  color: #1ba80f;
+}
