@@ -8,6 +8,9 @@ import { selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { IAppState } from 'src/app/core/store/core.state';
 
 @Component({
   selector: 'hb-change-password',
@@ -20,10 +23,25 @@ export class ChangePasswordComponent {
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
   currentSession: string | null = null;
-
-  constructor(private commonService: CommonService, private store: Store, private toastService: MessageService, private rotuer: Router) {}
+  temporaryPass: string | null = null;
+  images = {
+    banner2: `${environment.imageSrc}/logo.png`,
+    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
+    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
+    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
+    sucess: `${environment.imageSrc}/sucess-icon.png`,
+  }
+  currentUser$: Observable<ICurrentUser | null>;
+  constructor(private commonService: CommonService,
+     private store: Store,
+     private _store: Store<IAppState>, 
+     private toastService: MessageService, 
+     private rotuer: Router) {
+      this.currentUser$ = this._store.pipe(select(selectLoggedInUser));
+     }
 
   ngOnInit() {
+    this.temporaryPass = localStorage.getItem("TempPassword");
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })
@@ -47,11 +65,12 @@ export class ChangePasswordComponent {
 
   updatePassword() {
     console.log('Change Password Submit:', this.changePasswordForm.value);
-    if ( this.changePasswordForm.valid ) {
+    // if ( this.changePasswordForm.valid ) {
       this.commonService.changePassword(this.changePasswordForm).subscribe({
         next: response => {
           console.log('Change password response:', response);
           if ( response.success ) {
+            localStorage.setItem("TempPassword",JSON.stringify(false));
             this.toastService.add({
               severity: 'success',
               summary: 'Change Password',
@@ -77,16 +96,14 @@ export class ChangePasswordComponent {
           });
         }
       });
-    }
+    // }
   }
 
   visible!: boolean;
   showDialog() {
       this.visible = true;
   }
-  images = {
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
-  }
+
 
 
 }

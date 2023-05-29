@@ -11,6 +11,7 @@ import { IAppState } from 'src/app/core/store/core.state';
 import { Store, select } from '@ngrx/store';
 import { selectLoggedInUserEmail } from 'src/app/core/store/core.selectors';
 import * as CryptoJS from 'crypto-js';
+import { UserService } from 'src/app/shared/services/user.service';
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +21,12 @@ export class CommonService {
   sidebarCollapsed$: BehaviorSubject<boolean> = new BehaviorSubject(false);
   readonly aggBaseUrl = environment.aggBaseUrl;
   readonly secKey = environment.secKey;
+  tempEmail:any;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>) { }
+  constructor(private http: HttpClient, private store: Store<IAppState>,private userService: UserService,) {
+    this.tempEmail = this.userService.getLoginUser()
+    console.log('email',this.tempEmail)
+   }
 
   handleSidebarCollpase() {
     this.sidebarCollapsed$.next(!this.sidebarCollapsed$.getValue());
@@ -76,21 +81,21 @@ export class CommonService {
       select(selectLoggedInUserEmail)
       ).pipe(map((email) => {
         const changePasswordForm = new FormGroup({
-          email: new FormControl(email ?? '', {
+          email: new FormControl(email ?? this.tempEmail, {
             nonNullable: true,
             validators: [Validators.required, Validators.email]
           }),
           oldPassword: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]
+            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{9,}$/gm)]
           }),
           newPassword: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]
+            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{9,}$/gm)]
           }),
           confirmNewPassword: new FormControl('', {
             nonNullable: true,
-            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm)]
+            validators: [Validators.required, Validators.pattern(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{9,}$/gm)]
           })
         });
         return {changePasswordForm}
@@ -100,9 +105,12 @@ export class CommonService {
   changePassword(data: FormGroup<IChangePasswordFormGroup>): Observable<any> {
     const changePasswordData = {
       email: data.controls.email.value,
-      oldPassword: this.encrypt(data.controls.oldPassword.value),
-      newPassword: this.encrypt(data.controls.newPassword.value),
-      confirmNewPassword: this.encrypt(data.controls.confirmNewPassword.value)
+      // oldPassword: this.encrypt(data.controls.oldPassword.value),
+      // newPassword: this.encrypt(data.controls.newPassword.value),
+      // confirmNewPassword: this.encrypt(data.controls.confirmNewPassword.value)
+      oldPassword: data.controls.oldPassword.value,
+      newPassword: data.controls.newPassword.value,
+      confirmNewPassword: data.controls.confirmNewPassword.value
     }
     return this.http.post<any>(`${environment.aggBaseUrl}/Account/changepassword`, changePasswordData);
   }

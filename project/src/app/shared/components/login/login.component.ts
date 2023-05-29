@@ -61,8 +61,11 @@ export class LoginComponent {
             }
             this.userService.saveToken(response?.result?.token);
             this.userService.setLoginUser(email);
-
-            if (this.pageType.toUpperCase().includes('COMPANY')) {
+              if(response['result']?.isTemporaryPassword == true){
+                  localStorage.setItem("TempPassword",JSON.stringify(true));
+                  this.router.navigate(['change-password']);
+              }
+            if (this.pageType.toUpperCase().includes('COMPANY') && response['result']?.isTemporaryPassword !== true) {
               this.userService.storeCompanyProfile(response.result);
               this.userService.storeCompanyUserProfile(response.result);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
@@ -124,7 +127,7 @@ export class LoginComponent {
           console.log(error);
           this.toastService.add({
             summary: 'Login Failed',
-            severity: 'Error',
+            severity: 'error',
             detail: `Login Failed for the given username and/or password. Please try again. ${error?.message}`
           });
           this.loadingService.hideLoading();

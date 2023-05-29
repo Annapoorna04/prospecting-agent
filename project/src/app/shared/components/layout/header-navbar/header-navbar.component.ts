@@ -33,11 +33,13 @@ export class HeaderNavbarComponent implements OnInit {
   currentUser$!: Observable<ICurrentUser | null>;
   dashboardLink: string | null = null;
   page?: string;
+  temporaryPass: string | null = null;
 
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
 
   ngOnInit(): void {
+    this.temporaryPass = localStorage.getItem("TempPassword");
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
       console.log('Current Session:', this.dashboardLink);
