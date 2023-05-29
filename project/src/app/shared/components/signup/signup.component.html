@@ -119,8 +119,8 @@
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
       <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
-        formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree our <a  class="primary-clr-text" (click)="showDialog()">Terms &
+        formControlName="terms" [(ngModel)]="isTermsChecked"></p-checkbox>
+      <label for="terms" class="tC">Please confirm that you agree to our <a  class="primary-clr-text" (click)="showDialog()">Terms & 
           Conditions</a></label>
 
     </div>
@@ -172,7 +172,7 @@
 </ul>
 
 <h5>Limitation of Liability:</h5>
-<ul class="tc-popup-list">
+<ul class="tc-popup-list"> 
    <li>5.1. The Application is provided on an "as is" and "as available" basis. Provider does not guarantee uninterrupted, error-free, or secure access to the Application.</li>
    <li>5.2. Provider shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising out of or in connection with the use or inability to use the Application.</li>
 <li>5.3. Provider's total liability under this Agreement, regardless of the cause of action, shall be limited to the amount paid by you for the use of the Application during the six (6) months preceding the claim.</li>
@@ -180,7 +180,7 @@
 <p>If you have any questions or concerns regarding this Agreement, please contact  <a href="mailto:support@hiperbrains.com">support@hiperbrains.com</a></p>
 
   <div class="signup-tc-btn mb-2">
-    <button pButton type="submit" (click)="visible = false" class="hb-btn p-button-primary" label="I agree"></button>
+    <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
   </div>
 
 </div>

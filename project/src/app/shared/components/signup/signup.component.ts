@@ -250,8 +250,15 @@ export class SignupComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
 
-  visible!: boolean;
+  visible: boolean = false;
+  isTermsChecked: boolean = false;
+
   showDialog() {
-      this.visible = true;
+    this.visible = true; 
+    this.isTermsChecked = true;  
+  }
+  agreeToTerms() {
+    this.isTermsChecked = true;
+    this.visible = false;
   }
 }

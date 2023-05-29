@@ -159,7 +159,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onSave(modal?: string): void {
-    this.loadingService.showLoading();
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
@@ -187,13 +186,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? '',
     }
-
+    this.loadingService.showLoading();
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
         if (response?.userID) {
           this.toastService.add({
             summary: 'Profile Update',
-            severity: 'success',
+            severity: 'success',          
             detail: 'Profile details updated successfully..'
           });
 
@@ -223,9 +222,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           else if (modal === 'additionalDetailsModalDisplay') this.toggleAdditionalDetailsModal();
           else if (modal === 'companyBenefitsModal') this.toggleCompanyBenefitsModal();
         }
+      }, 
+      error: (error) => this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'An error occurred while updating the profile.'
+      }),
+
+      complete: () => {
+        this.loadingService.hideLoading();
       }
     });
-    this.loadingService.hideLoading();
   }
 
   openModal() {
@@ -335,7 +342,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           });
         }
       }
-    });;
+    });
   }
 
   ngOnDestroy(): void {
