@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { map, delay } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { environment } from 'src/environments/environment';
 
@@ -20,7 +21,7 @@ export class ConfirmEmailComponent {
     verify: `${environment.imageSrc}/verify-mail.png`,
   }
 
-  constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService) {}
+  constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService) { }
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParams['token'];
@@ -68,11 +69,33 @@ export class ConfirmEmailComponent {
     });
   }
 
-  onResend() {
-    this.toastService.add({
-      severity: 'success',
-      summary: 'Resend Email',
-      detail: `Email has been resent successfully.`
+  onResend(): void {
+    this.commonService.resendEmailVerification(this.email).pipe(map(response => {
+      if (response.statusCode === 200) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Resend Email',
+          detail: `Email has been resent successfully.`
+        });
+      } else {
+        this.toastService.add({
+          summary: 'Resend Email',
+          severity: 'error',
+          detail: 'Failed to send email..'
+        });
+      }
+    }), delay(3000)).subscribe({
+      next: (() => {
+        this.router.navigateByUrl('/');
+      }),
+      error: () => {
+        this.toastService.add({
+          summary: 'Resend Email',
+          severity: 'error',
+          detail: 'Failed to send email..'
+        });
+      }
     });
+
   }
 }

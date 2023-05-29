@@ -55,6 +55,10 @@ export class LoginComponent {
         next: (response) => {
           console.log(response);
           if (response?.success && response.statusCode === 200) {
+            if (!response.result.isEmailConfirmed) {
+              this.router.navigate(['/verify-email'],{queryParams:{email}});
+              return;
+            }
             this.userService.saveToken(response?.result?.token);
             this.userService.setLoginUser(email);
 

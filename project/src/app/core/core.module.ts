@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
 import { BrowserModule } from '@angular/platform-browser';
 import { StoreModule } from '@ngrx/store';
+//  import { CaptchaModule } from 'primeng/captcha';
 
 import { ComingSoonComponent } from './components/coming-soon/coming-soon.component';
 import { VerifyEmailComponent } from './components/verify-email/verify-email.component';
@@ -42,6 +43,7 @@ import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.
     SharedModule,
     RouterModule,
     HttpClientModule,
+    // CaptchaModule,
     StoreModule.forRoot({
       [coreFeatureKey]: coreReducer,
       error: errorReducer

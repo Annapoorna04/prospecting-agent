@@ -45,13 +45,17 @@ export class CommonService {
       companyName: new FormControl(''),
       countryID: new FormControl(0, [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email]),
-      password: new FormControl('', [Validators.required, Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]),
+      password: new FormControl('', [Validators.required]),
       confirmPassword: new FormControl('', [Validators.required]),
       firstName: new FormControl('', [Validators.required]),
       lastName: new FormControl('', [Validators.required]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
+  }
+  
+  resendEmailVerification(emailId: string): Observable<any> {
+    return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, {email:emailId,token:''});
   }
 
   validateInvitation(data: any): Observable<any> {
