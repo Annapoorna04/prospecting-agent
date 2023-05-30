@@ -345,6 +345,14 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     });
   }
 
+  replaceUnderScore(value: any)
+  {
+    value = value.replace(/_/g, ' ');
+    return value.toLowerCase().replace(/\b[a-z]/g, function(letter: any) {
+      return letter.toUpperCase();
+    });
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
