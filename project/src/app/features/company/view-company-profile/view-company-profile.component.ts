@@ -195,7 +195,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             severity: 'success',          
             detail: 'Profile details updated successfully..'
           });
-
+          this.loadingService.hideLoading();
           this.store.dispatch(setCurrentCompanyAction({
             company: {
               ...this.currentCompany,
@@ -209,8 +209,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
               industryRoleID: updatedCompany.companyProfile.industryRoleID
             }
           }));
-
-
           if (response.companyBenefits.length) {
             this.store.dispatch(updateCompanyBenefit({ benefit: response.companyBenefits[0] }));
           }
@@ -222,17 +220,21 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           else if (modal === 'additionalDetailsModalDisplay') this.toggleAdditionalDetailsModal();
           else if (modal === 'companyBenefitsModal') this.toggleCompanyBenefitsModal();
         }
-      }, 
-      error: (error) => this.toastService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'An error occurred while updating the profile.'
-      }),
-
+      },
+       
+      error: () => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'An error occurred while updating the profile.'
+        });
+      },
       complete: () => {
         this.loadingService.hideLoading();
       }
     });
+  
   }
 
   openModal() {

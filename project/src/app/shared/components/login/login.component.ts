@@ -40,17 +40,14 @@ export class LoginComponent {
 
   login() {
     console.log("Login:", this.loginForm.value);
-    // Show the loading spinner
-  this.loadingService.showLoading();
-   
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       // const password = this.userService.encrypt(pass);
       const userType = this.userService.getUserType(this.pageType);
-
       const loginPayload: ILoginRequestPayload = { email, password, userType };
-
+    // Show the loading spinner
+    this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
           console.log(response);

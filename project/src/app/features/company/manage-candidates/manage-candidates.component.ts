@@ -8,6 +8,8 @@ import { select, Store } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompany } from 'src/app/core/interfaces/company';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
+import { MessageService } from 'primeng/api';
 @Component({
   selector: 'hb-manage-candidates',
   templateUrl: './manage-candidates.component.html',
@@ -15,7 +17,8 @@ import { ICompany } from 'src/app/core/interfaces/company';
 })
 export class ManageCandidatesComponent {
 
-  constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>) {}
+  constructor(private companyService: CompanyService, private fb: FormBuilder,private loadingService: LoadingSpinnerService,
+    private toastService: MessageService, private store: Store<IAppState>) {}
 
   candidates: ICompanyCandidate[] = [];
   gridColumns: any = [];
@@ -65,22 +68,32 @@ export class ManageCandidatesComponent {
     console.log('Active Event:', event);
   }
 
-  onInvite() {
+  onInvite() {  
     console.log('Invite Candidate Form:', this.inviteCandidateForm.value);
     const invitation = {
       companyId: this.currentCompany?.companyID,
       invitation: {
         ...this.inviteCandidateForm.value,
-
       }
-    };
-    this.companyService.inviteCandidate(invitation).subscribe(response => {
-      console.log('Invite Response:', response);
-      if ( response.statusCode === 200 ) {
-        this.toggleInviteCandidateModal();
-        this.inviteSuccessModal = true;
+    }; 
+    this.loadingService.showLoading(); 
+    this.companyService.inviteCandidate(invitation).subscribe(
+      response => {
+        console.log('Invite Response:', response);
+        if (response.statusCode === 200) {
+          this.toggleInviteCandidateModal();
+          this.inviteSuccessModal = true;
+        }
+      },
+      error => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'An error occurred while inviting the candidate.'
+        });
       }
-    })
+    );
   }
 
   toggleInviteCandidateModal() {

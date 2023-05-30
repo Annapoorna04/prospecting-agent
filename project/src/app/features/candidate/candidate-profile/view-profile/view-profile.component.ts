@@ -13,6 +13,7 @@ import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/mast
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { MessageService } from 'primeng/api';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 @Component({
   selector: 'hb-view-profile',
   templateUrl: './view-profile.component.html',
@@ -20,7 +21,9 @@ import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidat
 })
 export class ViewProfileComponent {
 
-  constructor(private store: Store, private candidateService: CandidateService, private toastService: MessageService) {}
+  constructor(private store: Store, private candidateService: CandidateService, 
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService) {}
 
   workpermit: any[] = [
     { permittype: 'Lorem ipsum dolor ', Country: 'USA', Expdate: '10/02/2025', Description: 'Lorem ipsum dolor Lorem ipsum dolor '},
@@ -97,6 +100,7 @@ export class ViewProfileComponent {
 
   updateProfile() {
     console.log('Submit Candidate Profile Form', this.profileFormGroup.value);
+    this.loadingService.showLoading();
     this.candidateService.updateCandidateProfile(this.profileFormGroup.value).subscribe({
       next: response => {
         console.log('Candidate Profile Update Response:', response);
@@ -107,6 +111,7 @@ export class ViewProfileComponent {
             detail: 'Candidate Profile Updated Successfully.',
             life: 3000
           });
+          this.loadingService.hideLoading();
           this.store.dispatch(setCurrentCandidateAction({candidate: response}));
           this.profileFormGroup.reset();
           this.toggleProfileModal();
@@ -117,6 +122,7 @@ export class ViewProfileComponent {
             detail: 'Something went wrong, please try again.',
             life: 3000
           });
+          this.loadingService.hideLoading();
         }
       },
       error: error => {
@@ -127,6 +133,7 @@ export class ViewProfileComponent {
           detail: 'Something went wrong, please try again.',
           life: 3000
         });
+        this.loadingService.hideLoading();
       }
     });
   }

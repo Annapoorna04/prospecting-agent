@@ -14,7 +14,7 @@
                         <div class="col-lg-10">
                             <h5 class="inner-subtitle can-name">{{ userInfo.firstName + ' ' + userInfo.lastName }}
                                 <span class="verified">Verified</span>
-                                <span class="float-right">
+                                <!-- <span class="float-right">
                                     <button pButton type="button" icon="pi pi-file-pdf" iconPos="left"
                                         class="resume-btn p-button-rounded me-2" pTooltip="View Resume"
                                         tooltipPosition="bottom">
@@ -22,7 +22,7 @@
                                     <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                         class="p-button-secondary p-button-rounded">
                                     </button>
-                                </span>
+                                </span> -->
                             </h5>
                             <div class="row">
                                 <div class="col-lg-12">
@@ -719,10 +719,11 @@
             </div>
         </div>
 
+        <hb-spinner></hb-spinner>
         <div class="row mt-5">
             <div class="col-md-12">
                 <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                    [disabled]="profileFormGroup.invalid"></button>
+                    [disabled]="!profileFormGroup.invalid"></button>
             </div>
         </div>
     </form>

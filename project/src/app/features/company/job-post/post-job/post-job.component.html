@@ -255,9 +255,10 @@
                         </div>
                     </div>
                 </div>
+                <hb-spinner></hb-spinner>
                 <div class="row mt-4">
                     <div class="col-md-12">
-                        <button pButton class="p-button-primary me-2" label="Save" (click)="save()"></button>
+                        <button pButton class="p-button-primary me-2" label="Save" [disabled]="!jobPostFormGroup.valid" (click)="save()"></button>
                         <button type="button" pButton label="Cancel"
                             class="p-button-outlined p-button-tertiary" (click)="onCancel()"></button>
                     </div>

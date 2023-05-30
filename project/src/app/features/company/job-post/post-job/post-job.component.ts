@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { selectCurrentCompany } from 'src/app/core/store/company/company.selectors';
 import { ICompany } from 'src/app/core/interfaces/company';
 import { RemoteLocationId } from '../constants/job-post-constants';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-post-job',
@@ -49,7 +50,9 @@ export class PostJobComponent implements OnInit {
     }
 ]
 
-  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService, private router: Router) { }
+  constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private toastService: MessageService,
+     private router: Router,
+     private loadingService: LoadingSpinnerService) { }
 
   ngOnInit() {
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
@@ -198,6 +201,7 @@ export class PostJobComponent implements OnInit {
         reqSkillSelectionList: this.reqSkillSelectionList,
         desSkillSelectionList: this.desSkillSelectionList
       } as ICreateJobPostParams;
+      this.loadingService.showLoading();
       this.jobPostService.getCreateJobPostPayload(params)
         .pipe(switchMap((payload: IJobPost) => {
           return this.jobPostService.createJobPost(payload);
@@ -209,12 +213,14 @@ export class PostJobComponent implements OnInit {
                 severity: 'success',
                 detail: 'Jobpost created successfully..'
               });
+              this.loadingService.hideLoading();
             } else {
               this.toastService.add({
                 summary: 'Create JobPost',
                 severity: 'error',
                 detail: 'Jobpost creation failed..'
               });
+              this.loadingService.hideLoading();
             }
             return response.statusCode === 200;
           }),

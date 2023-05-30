@@ -47,7 +47,6 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
-    this.loadingService.showLoading();
     // this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
     this.addUserFormGroup.controls.companyName.setValue(this.currentCompany?.companyName ?? '');
     this.addUserFormGroup.controls.countryID.setValue(this.currentCompany?.countryID ?? 0);
@@ -63,6 +62,7 @@ export class CompanyUserComponent implements OnInit {
             detail: response?.message,
             life: 3000
           });
+          this.loadingService.hideLoading();
           this.addUserFormGroup.reset();
         } else {
           this.toastService.add({
@@ -70,8 +70,8 @@ export class CompanyUserComponent implements OnInit {
             summary: 'User Registration Error',
             detail: 'User Registration failed.'
           });
-        }
-        this.loadingService.hideLoading();
+          this.loadingService.hideLoading();
+        }     
       },
       error: (error) => {
         this.toastService.add({

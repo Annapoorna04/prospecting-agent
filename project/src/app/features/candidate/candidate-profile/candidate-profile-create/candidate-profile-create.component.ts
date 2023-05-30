@@ -9,6 +9,7 @@ import { UserService } from 'src/app/shared/services/user.service';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-candidate-profile-create',
@@ -29,7 +30,8 @@ export class CandidateProfileCreateComponent {
   userProfilePhoto!: any;
   userResume!: any;
 
-  constructor(private candidateService: CandidateService, private toastService: MessageService, private store: Store, private router: Router) {}
+  constructor(private candidateService: CandidateService, private toastService: MessageService, private store: Store,
+     private router: Router, private loadingService: LoadingSpinnerService) {}
 
   ngOnInit() {
     this.candidateService.createCandidateProfileForm().subscribe(response => {
@@ -44,6 +46,7 @@ export class CandidateProfileCreateComponent {
     console.log('Candidate Profile Form:', this.candidateProfileForm.value);
     this.userProfilePhoto = this.candidateProfileForm.controls.basicDetails.controls.profilePhoto.value;
     this.userResume = this.candidateProfileForm.controls.basicDetails.controls.resume.value;
+    this.loadingService.showLoading();
     if ( this.candidateProfileForm.controls.basicDetails.valid ) {
       this.candidateService.createProfile(this.candidateProfileForm.value).subscribe({
         next: response => {
@@ -69,6 +72,7 @@ export class CandidateProfileCreateComponent {
               summary: 'Candidate Basic Details Error',
               detail: response.message
             });
+            this.loadingService.hideLoading();
           }
         },
         error: error => {
@@ -77,6 +81,7 @@ export class CandidateProfileCreateComponent {
             summary: error.statusText,
             detail: error.error.Message
           });
+          this.loadingService.hideLoading();
         }
       });
     }
