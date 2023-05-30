@@ -35,7 +35,7 @@ export class JobPostComponent {
 
     this.items = [
       { label: 'Bot interview', icon: 'pi pi-android', url: '' },
-      { label: 'Virtual interview', icon: 'pi pi-desktop', url: '/company/schedule-interview' },
+      { label: 'Virtual interview', icon: 'pi pi-desktop', routerLink: '/company/schedule-interview' },
       { label: 'In-peron interview', icon: 'pi pi-users', url: '' },
     ];
     this.gridColumns = [
