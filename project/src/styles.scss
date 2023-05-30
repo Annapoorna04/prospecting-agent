@@ -349,6 +349,9 @@ ul.forgot-pwd-header {
     width:100%;
     height:100%;
     overflow: auto;
+    min-height: 93vh;
+    display: flex;
+    flex-direction: column;
 }
 .float-right{
     float: right;
@@ -606,3 +609,7 @@ text-align: justify;
     display: flex !important;
     justify-content: space-between !important;
   }
+  
+hb-email-footer {
+    margin-top: auto;
+}
