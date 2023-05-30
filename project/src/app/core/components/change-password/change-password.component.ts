@@ -77,6 +77,7 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
+            localStorage.setItem("TempPassword",JSON.stringify(false));
             this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
           } else {
             this.toastService.add({
