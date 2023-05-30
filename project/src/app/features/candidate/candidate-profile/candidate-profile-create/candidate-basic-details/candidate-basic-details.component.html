@@ -179,11 +179,8 @@
                             <input type="text" pInputText [value]="uploadedResume?.name" disabled>
                             <input type="file" hidden #uploadResumeArea (change)="uploadResume($event)">
                             <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary" (click)="uploadResumeArea.click()"></button>  
-                        </div>
-                        <ng-container errorMessages>
-                           <small class="block text-danger" *ngIf="basicDetails.controls.resume?.errors?.['required']">Professional summary is required.</small>
-                        </ng-container>
-                       
+                            <button type="button" pButton icon="pi pi-times" class="p-button-danger" *ngIf="uploadedResume" (click)="removeResume()"></button>
+                           </div>
                      </div>
 
                    </div>

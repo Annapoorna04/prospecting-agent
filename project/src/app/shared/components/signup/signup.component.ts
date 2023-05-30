@@ -116,8 +116,8 @@ export class SignupComponent implements OnInit, OnDestroy {
                   summary: 'User Registration Error',
                   detail: 'User Registration failed.'
                 });
+                this.loadingService.hideLoading();
               }
-              this.loadingService.hideLoading();
             },
             error: (error) => {
               this.toastService.add({

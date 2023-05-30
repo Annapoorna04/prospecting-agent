@@ -11,7 +11,7 @@ import { MessageService } from 'primeng/api';
 })
 export class CandidateBasicDetailsComponent {
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
+    dummy: `${environment.imageSrc}/dummy-user.png`, 
   }
 
   profilePictureUrl: string | ArrayBuffer | null | undefined = '';
@@ -48,7 +48,10 @@ export class CandidateBasicDetailsComponent {
   uploadProfilePicture(event: any) {
     console.log('File Upload:', event.target.files);
     let files = event.target.files;
-    if (!this.validateFile(files[0].name)) {
+    const file = files[0];
+    const fileSize = file.size / 1024 / 1024; // Size in MB
+  
+    if (!this.validateFile(file.name)) {
       console.log('Selected file format is not supported');
       this.toastService.add({
         severity: 'error',
@@ -56,13 +59,27 @@ export class CandidateBasicDetailsComponent {
         detail: 'Please Upload Photo Only PNG And JPG',
         life: 3000
       });
-  }else{
-    this.basicDetails.patchValue({
-      profilePhoto: event.target.files
-    });
-    this.createProfileDisplayUrl(event.target.files[0]);
-    console.log('Profile Photo file', this.basicDetails.controls.profilePhoto.value);
-  }
+    } else if (fileSize > 2) {
+      console.log('File size exceeds the limit');
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload File',
+        detail: 'Please upload a file up to 2MB in size.',
+        life: 3000
+      });
+    } else {
+      this.basicDetails.patchValue({
+        profilePhoto: event.target.files
+      });
+      this.createProfileDisplayUrl(file);
+      console.log('Profile Photo file', this.basicDetails.controls.profilePhoto.value);
+  
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Upload File',
+        detail: 'Profile photo uploaded successfully.'
+      });
+    } 
     /**
      * TODO
      * Implement Profile Upload API Response
@@ -80,27 +97,46 @@ export class CandidateBasicDetailsComponent {
 
   uploadResume(event: any) {
 
-    // console.log('Resume Upload:', event.target.files);
+      // console.log('Resume Upload:', event.target.files);
     // this.basicDetails.patchValue({
     //   resume: event.target.files
     // });
     // this.uploadedResume = event.target.files[0];
     // console.log('Resume file', this.basicDetails.controls.resume.value);
-    console.log("file type: "+event.target.files[0].type);
-    if ((event.target.files[0].type === 'application/pdf') || (event.target.files[0].type === 'application/doc') || (event.target.files[0].type === 'application/docx') || (event.target.files[0].type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')) {
-      console.log("file type: "+event.target.files[0].type);
-      this.basicDetails.patchValue({resume: event.target.files});
-      this.uploadedResume = event.target.files[0];
-    }else{
+  if (event.target.files && event.target.files.length > 0) {
+    const file = event.target.files[0];
+    const fileSize = file.size / 1024 / 1024; // Size in MB
+
+    if (
+      (file.type === 'application/pdf' || file.type === 'application/doc' || file.type === 'application/docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') &&
+      fileSize <= 2
+    ) {
+      this.basicDetails.patchValue({ resume: file });
+      this.uploadedResume = file;
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Resume Upload',
+        detail: 'Resume uploaded successfully.'
+      });
+    } else {
+      this.basicDetails.controls.resume.setErrors({
+        fileFormat: true, // Set error for file format
+        maxSize: fileSize > 2, // Set error for file size exceeding 2MB
+      });
       this.toastService.add({
         severity: 'error',
-        summary: 'Upload File',
-        detail: 'Please Upload File Only Pdf And Doc',
-        life: 3000
+        summary: 'Resume Upload',
+        detail: 'Please upload a PDF or DOC file within 2MB.',
       });
     }
+  }
     // console.log('Resume Upload:', event.target.files);
     // console.log('Resume file', this.basicDetails.controls.resume.value);
+  }
+  
+  removeResume(): void {
+    this.uploadedResume = null;
+    this.basicDetails.controls.resume.setValue('');
   }
 
   createProfileDisplayUrl(file: any) {
