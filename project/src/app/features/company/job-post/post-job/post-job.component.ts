@@ -157,6 +157,10 @@ export class PostJobComponent implements OnInit {
     }
   }
 
+  applyYrOrYrs(year: number): string {
+     return (year > 1) ? "(Yrs)" : "(Yr)";
+  }
+
   setValidators(): void {
     const dynamicAndOptionalControls = ['jobBenefits','joiningPeriod','requiredSkills', 'requiredExperience', 'desiredSkills', 'desiredExperience'];
 

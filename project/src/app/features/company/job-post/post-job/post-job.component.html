@@ -166,7 +166,7 @@
                         <div class="col-md-12">
                             <ul class="skilllist">
                                 <span *ngFor="let skill of reqSkillSelectionList;">
-                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Exp)</span><i
+                                    <li>{{skill.skillName}}<span>{{skill.experience}} {{applyYrOrYrs(skill.experience)}}</span><i
                                             class="pi pi-times-circle" (click)="removeSkill(skill,'required')"></i></li>
                                 </span>
                             </ul>
@@ -180,8 +180,8 @@
                             </hb-dropdown>
                         </div>
                         <div class="col-lg-2">
-                            <hb-numeric [label]="'Experience(Yrs)'"
-                                [control]="jobPostFormGroup.controls.requiredExperience"></hb-numeric>
+                            <hb-numeric [label]="'Experience(Yrs)'" 
+                                [control]="jobPostFormGroup.controls.requiredExperience" [value]="0"></hb-numeric>
                         </div>
                         <div class="col-lg-2  mt-4">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -205,7 +205,7 @@
                         <div class="col-md-12">
                             <ul class="skilllist">
                                 <span *ngFor="let skill of desSkillSelectionList;">
-                                    <li>{{skill.skillName}}<span>{{skill.experience}} (Exp)</span><i
+                                    <li>{{skill.skillName}}<span>{{skill.experience}} {{applyYrOrYrs(skill.experience)}}</span><i
                                             class="pi pi-times-circle" (click)="removeSkill(skill,'desired')"></i></li>
                                 </span>
                             </ul>
@@ -220,7 +220,7 @@
                         </div>
                         <div class="col-lg-2">
                             <hb-numeric [label]="'Experience(Yrs)'"
-                                [control]="jobPostFormGroup.controls.desiredExperience"></hb-numeric>
+                                [control]="jobPostFormGroup.controls.desiredExperience" [minValue]="0"></hb-numeric>
                         </div>
                         <div class="col-lg-2  mt-4">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left"

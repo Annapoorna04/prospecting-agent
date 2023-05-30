@@ -16,11 +16,10 @@ export enum joiningPeriod {
 }
 
 export enum workPlace {
-    Full_Time = 1,
-    Onsite = 2,
-    Remote = 3,
-    Hybrid = 4,
-    Others = 5
+    Onsite = 1,
+    Remote = 2,
+    Hybrid = 3,
+    Others = 4
 }
 
 export enum skills {
