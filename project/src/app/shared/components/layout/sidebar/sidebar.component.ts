@@ -15,6 +15,7 @@ import { environment } from 'src/environments/environment';
 export class SidebarComponent {
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
   dashboardLink: string | null = null;
+  temporaryPass: string | null = null;
   
   constructor(private store: Store<IAppState>) { }
 
@@ -23,6 +24,7 @@ export class SidebarComponent {
       this.dashboardLink = `/${session}/dashboard`;
       console.log('Current Session:', this.dashboardLink);
     });
+    this.temporaryPass = localStorage.getItem("TempPassword");
   }
 
   images = {

@@ -14,7 +14,7 @@
     </div>
     
    
-    <ul class="nav flex-column sidebar-nav">
+    <ul *ngIf="temporaryPass !== 'true'" class="nav flex-column sidebar-nav">
         <li class="nav-item">
             <a class="nav-link" routerLink="/company/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
                 <span class="nav-link-icon"><i class="pi pi-home"></i></span>
