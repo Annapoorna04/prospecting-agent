@@ -362,7 +362,7 @@
         <form [formGroup]="editCompanyProfileForm" *ngIf="editCompanyProfileForm">
             <div *ngIf="editCompanyProfileForm?.controls?.basicDetails as fgBasicDetails">
                 <p-dialog header="Title" header="Header" [(visible)]="basicDetailsModalDisplay" [modal]="true"
-                    [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+                    [style]="{width: '70vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
 
                     <ng-template pTemplate="header">
                         <h2><i class="pi pi-pencil"></i>&nbsp;Edit Basic Details</h2>
@@ -373,12 +373,12 @@
                             <div class="col-lg-4 col-md-6">
                                 <label>Phone Number</label>
                                 <div class="row">
-                                    <div class="col-md-4">
+                                    <div class="col-md-5">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
                                             [showClear]="false" [control]="fgBasicDetails.controls.phoneISDCode"
                                             [options]="isdCodes ?? []"></hb-dropdown>
                                     </div>
-                                    <div class="col-md-8 ps-0">
+                                    <div class="col-md-7 ps-0">
                                         <hb-textinput ngDefaultControl [required]="true"
                                             requiredErrorMessage="Please enter Phone Number"
                                             [control]="fgBasicDetails.controls.phoneNumber">
@@ -397,12 +397,12 @@
                             <div class="col-lg-4 col-md-6">
                                 <label>Mobile Number</label>
                                 <div class="row">
-                                    <div class="col-md-4">
+                                    <div class="col-md-5">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
                                             [control]="fgBasicDetails.controls.mobileISDCode" [options]="isdCodes ?? []"
                                             [showClear]="false"></hb-dropdown>
                                     </div>
-                                    <div class="col-md-8 ps-0">
+                                    <div class="col-md-7 ps-0">
                                         <hb-textinput ngDefaultControl [required]="true"
                                             requiredErrorMessage="Please enter Mobile Number"
                                             [control]="fgBasicDetails.controls.mobileNumber">
@@ -729,13 +729,13 @@
 
         <!-- Edit Location Modal -->
         <!-- add location modal--------------------------------------- -->
-        <p-dialog header="Add Location" [(visible)]="showLocations" [modal]="true"
-            [style]="{width: '60vw', height: '23vw'}">
+        <p-dialog [contentStyle]="{'overflow':'visible'}" class="dropdown-profile-location" header="Add Location" [(visible)]="showLocations" [modal]="true"
+            [style]="{width: '60vw', height: '25vw'}">
             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
                 <div class="row">
                     <div class="col-lg-3 col-md-6">
                         <label>Country<span class="mandatory">*</span></label>
-                        <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
+                        <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID" placeholder="select country"
                             [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
                             [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)">
                         </hb-dropdown>
@@ -762,7 +762,7 @@
                             requiredErrorMessage="Please enter Zip/Postal Code">                          
                         </hb-textinput>
                     </div>
-                    <div class="col-lg-12 mb-2">
+                    <div class="col-lg-12 mb-2 companyprofile-location-popup">
                         <button pButton type="submit" class="p-button-primary me-2" label="Save"
                             [disabled]="locationFormGroup.invalid"></button>
                         <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary"
