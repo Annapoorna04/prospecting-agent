@@ -715,7 +715,8 @@
 
             <div class="col-md-6">
                 <Label>Language<span class="mandatory">*</span></Label>
-                <p-chips separator="," formControlName="language" placeholder="Hint: a, b, c"></p-chips>
+                <p-autoComplete [(ngModel)]="values2" formControlName="language" placeholder="Hint: a, b, c" [suggestions]="filteredLanguage" (completeMethod)="filterCountry($event)"  [multiple]="true" (onBlur)="validateLanguage($event)"> </p-autoComplete>
+                <!-- <p-chips separator="," formControlName="language" placeholder="Hint: a, b, c"></p-chips> -->
             </div>
         </div>
 

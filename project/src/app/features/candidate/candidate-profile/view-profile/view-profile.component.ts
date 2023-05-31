@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component,Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { Observable, combineLatest, map } from 'rxjs';
@@ -14,16 +14,20 @@ import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { MessageService } from 'primeng/api';
 import { setCurrentCandidateAction } from 'src/app/core/store/candidate/candidate.actions';
 import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 @Component({
   selector: 'hb-view-profile',
   templateUrl: './view-profile.component.html',
   styleUrls: ['./view-profile.component.scss']
 })
 export class ViewProfileComponent {
-
+  @Input("formGroup") basicDetails!: FormGroup<ICandidateBasicDetailsFormGroup>;
+  values2: string[] | undefined;
   constructor(private store: Store, private candidateService: CandidateService, 
     private toastService: MessageService,
-    private loadingService: LoadingSpinnerService) {}
+    private loadingService: LoadingSpinnerService, private commonService: CommonService) {}
+    filteredLanguage: any[]=[];
+    languages: any[]=[];
 
   workpermit: any[] = [
     { permittype: 'Lorem ipsum dolor ', Country: 'USA', Expdate: '10/02/2025', Description: 'Lorem ipsum dolor Lorem ipsum dolor '},
@@ -33,6 +37,7 @@ export class ViewProfileComponent {
     dummy: `${environment.imageSrc}/dummy-user.png`,
   }
   updateProfileModal = false;
+  hasLanguageError: boolean = false;
 
   candidateInfo$: Observable<any> = this.store.pipe(select(selectCurrentCandidateInfo));
   candidateProfile$: Observable<ICandidate | null> = this.store.pipe(select(selectCurrentCandidate));
@@ -72,6 +77,12 @@ export class ViewProfileComponent {
         this.populateCities();
       }
     });
+
+    this.commonService.getMasterData().subscribe(masterData => {
+      this.languages = masterData['languages'];
+    });
+
+    this.values2 = this.candidate?.language.split(',');
   }
 
   toggleProfileModal() {
@@ -89,6 +100,28 @@ export class ViewProfileComponent {
     console.log('S', Number(this.profileFormGroup.controls.stateID.value));
     console.log('States:', this.cities);
   }
+
+  validateLanguage(event: any) {
+    this.hasLanguageError = event.target.value === '';
+  }
+
+  filterCountry(event:any) {
+    let filtered: any[] = [];
+    let query = event.query;
+
+    for (let i = 0; i < this.languages.length; i++) {
+        let language = this.languages[i];
+        if (language.toLowerCase().indexOf(query.toLowerCase()) == 0) {
+            filtered.push(language);
+        }
+    }
+
+    this.filteredLanguage = filtered;
+    console.log(this.values2,);
+    this.basicDetails.patchValue({
+          language: this.values2?.toString()
+        });
+}
 
   dateSeleted(event: any) {
     console.log('Date selected:', event);
