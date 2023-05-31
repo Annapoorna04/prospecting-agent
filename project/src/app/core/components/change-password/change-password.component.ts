@@ -32,12 +32,14 @@ export class ChangePasswordComponent {
     sucess: `${environment.imageSrc}/sucess-icon.png`,
   }
   currentUser$: Observable<ICurrentUser | null>;
+  loggedInUser: ICurrentUser | null =null;
   constructor(private commonService: CommonService,
      private store: Store,
      private _store: Store<IAppState>, 
      private toastService: MessageService, 
      private rotuer: Router) {
       this.currentUser$ = this._store.pipe(select(selectLoggedInUser));
+      this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
      }
 
   ngOnInit() {

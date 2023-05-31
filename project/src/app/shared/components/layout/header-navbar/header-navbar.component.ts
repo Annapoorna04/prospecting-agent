@@ -17,26 +17,31 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./header-navbar.component.scss']
 })
 export class HeaderNavbarComponent implements OnInit {
+  loggedInUser: ICurrentUser | null = null;
+  currentUserName$!: Observable<string>;
+  currentUser$!: Observable<ICurrentUser | null>;
   constructor(public commonService: CommonService,
       private userService: UserService,
       private router: Router,
       private store: Store<IAppState>,
       private route: ActivatedRoute,
-  ) { }
+  ) {
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    console.log(this.loggedInUser?.userType);
+   }
 
   images = {
     logo: `${environment.imageSrc}/logo.png`,
     dummy: `${environment.imageSrc}/dummy-user.png`,
   }
-
-  currentUserName$!: Observable<string>;
-  currentUser$!: Observable<ICurrentUser | null>;
   dashboardLink: string | null = null;
   page?: string;
   temporaryPass: string | null = null;
 
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
+  @Input() userType:any = '';
 
   ngOnInit(): void {
     this.temporaryPass = localStorage.getItem("TempPassword");
