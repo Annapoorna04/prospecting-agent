@@ -87,11 +87,12 @@
                     <div class="navdropdown-content topbar-dropdown">
                         <div class="tbr-body">
                             <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
-                            <ng-template [ngIf]="feature === 'company'">
+                            <ng-template [ngIf]="feature === 'users'">
                                 <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
-                                <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
+                                <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>                
                             </ng-template>
+                            <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
+                            
                             <ng-template  [ngIf]="feature === 'candidate' || feature === 'interviewer'">
                                 <a routerLink="/candidate/view-profile"><i class="pi pi-user-edit"></i>View/Edit Profile</a>
                             </ng-template>
