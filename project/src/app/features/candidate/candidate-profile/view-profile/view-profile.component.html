@@ -2,9 +2,20 @@
 <hb-header-navbar feature="candidate"></hb-header-navbar>
 <div class="color-bg">
     <div class="container">
+        <div class="row pt-3">
+            <div class="col-md-12">
+                <div class="company-breadcrum">
+                    <h3 class="inner-title mb-1">Candidate Profile</h3>
+                        <a class="list-interview-backbtn" routerLink="/candidate/dashboard"><i class="pi pi-home
+                        "></i> Dashboard</a> 
+                    </div>
+            </div>
+        </div>
+
         <div class="row pt-3 mb-3">
             <div class="col-lg-12">
                 <div class="tile p-button-primary candidate-view-tile" *ngIf="candidateInfo$ | async as userInfo">
+                    
                     <div class="row">
                         <div class="col-lg-2">
                             <div class="cand-img">
@@ -729,4 +740,3 @@
         </div>
     </form>
 </p-dialog>
-<hb-email-footer></hb-email-footer>
