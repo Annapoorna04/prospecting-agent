@@ -36,7 +36,6 @@ export class CandidatePersonalDetailsComponent {
             ) {}
 
   ngOnInit(): void {
-    debugger
     console.log('basicdetails',this.basicDetails);
     // TODO: Move this call to master data effect.
     this.gender  = this.basicDetails.controls.gender.value;

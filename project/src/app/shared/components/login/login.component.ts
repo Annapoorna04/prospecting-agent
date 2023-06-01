@@ -57,6 +57,7 @@ export class LoginComponent {
         next: (response) => {
           console.log('pkpkpkp',response);
           if (response?.success && response.statusCode === 200) {
+            this.loadingService.hideLoading();
             if (!response.result.isEmailConfirmed) {
               this.router.navigate(['/verify-email'],{queryParams:{email}});
               return;
@@ -117,13 +118,13 @@ export class LoginComponent {
                 this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {
+            this.loadingService.hideLoading();
             this.toastService.add({
               summary: 'Login Failed',
               severity: 'Error',
               detail: 'Login Failed for the given username and/or password. Please try again.'
             });
-          }
-          this.loadingService.hideLoading();
+          }        
         },
         error: (error) => {
           this.errorMassage = this.userService.getErrorMassage()
