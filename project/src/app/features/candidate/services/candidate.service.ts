@@ -5,7 +5,7 @@ import { Store, select } from '@ngrx/store';
 import { IAppState } from 'src/app/core/store/core.state';
 import { ICandidateBasicDetailsFormGroup, ICandidateProfileFormGroup, ICandidateSkillsFormGroup, ICandidateEmploymentsFormGroup } from '../models/candidate.model';
 import { selectCurrentCandidate } from 'src/app/core/store/candidate/candidate.selectors';
-import { Observable, combineLatest, map, switchMap } from 'rxjs';
+import { Observable, combineLatest, map, switchMap, take } from 'rxjs';
 import { ICandidate } from 'src/app/core/interfaces/candidate';
 import { selectMasterData } from 'src/app/core/store/master-data/master-data.selectors';
 import { IMasterData } from 'src/app/shared/models/master-data.model';
@@ -75,7 +75,7 @@ export class CandidateService {
       userID: new FormControl(user?.userID ?? 0, { nonNullable: true }),
       userProfileID: new FormControl(candidate?.userProfileID ?? 0, { nonNullable: true }),
       detailID: new FormControl(candidate?.detailID ?? 0, { nonNullable: true }),
-      profilePhoto: new FormControl('', { nonNullable: true }),
+      profilePhoto: new FormControl(candidate?.profilePhoto ?? '', { nonNullable: true }),
       firstName: new FormControl(candidate?.firstName ?? '', {
         validators: [Validators.required],
         nonNullable: true
@@ -112,7 +112,7 @@ export class CandidateService {
         nonNullable: true
       }),
       postalCode: new FormControl(candidate?.postalCode ?? '', { nonNullable: true }),
-      resume: new FormControl('', {validators: [Validators.required], nonNullable: true }),
+      resume: new FormControl(candidate?.resume ?? '', {validators: [Validators.required], nonNullable: true }),
       professionalSummary: new FormControl(candidate?.professionalSummary ?? '', { validators: [Validators.required], nonNullable: true }),
       executiveSummary: new FormControl(candidate?.executiveSummary ?? '', { nonNullable: false }),
       gender: new FormControl(candidate?.gender ?? '', {
@@ -164,10 +164,9 @@ export class CandidateService {
     return employmentFormGroup;
   }
 
-  createProfile(profile: any): Observable<any> {
-    console.log('Create Candidate', profile);
+  getProfileData(profile:any){
     const profileData = {
-      userProfileID: 0,
+      userProfileID: profile.basicDetails.userProfileID ?? 0 ,
       userID: profile.basicDetails.userID,
       identityUserID: profile.basicDetails.identityUserID,
       firstName: profile.basicDetails.firstName,
@@ -187,8 +186,18 @@ export class CandidateService {
       gender: profile.basicDetails.gender,
       maritalStatus: profile.basicDetails.maritalStatus,
       dateOfBirth: profile.basicDetails.dateOfBirth,
-      language: profile.basicDetails.language
+      language: '',
+      detailID : profile.basicDetails.detailID ?? 0,
+      profilePhoto: profile.basicDetails.profilePhoto,
+      resume: (typeof profile.basicDetails.resume === 'string' || profile.basicDetails.resume instanceof String) 
+       ? profile.basicDetails.resume : ''
     };
+    return profileData;
+  }
+
+  createProfile(profile: any): Observable<any> {
+    console.log('Create Candidate', profile);
+    const profileData = this.getProfileData(profile);
     // const data = {
     //   ...profile.basicDetails,
     //   userProfileID: 0
@@ -203,9 +212,9 @@ export class CandidateService {
   updateCandidateProfile(profile: any): Observable<any> {
     const profileData = {
       ...profile,
-      dateOfBirth: profile.dateOfBirth.toISOString(),
+      dateOfBirth: profile.dateOfBirth?.toISOString(),
       lastname: profile.lastName,
-      language: profile.language.toString()
+      language: ''
     }
     console.log('Update Candidate Profile:', profileData);
     return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/update`, profileData);
@@ -234,4 +243,11 @@ export class CandidateService {
   createUserEmployments(employments: any[]): Observable<any> {
     return this.http.post(`${environment.aggBaseUrl}/Candidate/createemployments`, employments);
   }
+
+  updateProfile(profile: any): Observable<any> {
+    console.log('Create Candidate', profile);
+    const profileData = this.getProfileData(profile);
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/update`, profileData);
+  }
+
 }

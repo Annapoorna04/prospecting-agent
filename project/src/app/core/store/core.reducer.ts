@@ -1,10 +1,10 @@
 import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
 import { addCompanyBenefits, removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
-import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction } from './core.actions';
+import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction, updateUserData } from './core.actions';
 import { IAppState } from './core.state';
 import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
-import { setCurrentCandidateAction, setCurrentCandidateEmploymentsAction } from './candidate/candidate.actions';
+import { setCurrentCandidateAction, setCurrentCandidateEmploymentsAction, updateCandidateAction } from './candidate/candidate.actions';
 import { setCurrentInterviewerAction } from './interviewer/interviewer.actions';
 import { getDefaultCompany } from '../interfaces/company';
 
@@ -49,6 +49,9 @@ export const coreReducer = createReducer(
     on(setLoginUserAction, (state, props) => {
         const currentUser = props;
         return { ...state, user: currentUser };
+    }),
+    on(updateUserData, (state, props) => {
+        return { ...state, user: props.updateduser };
     }),
     on(setCurrentCompanyAction, (state, props) => ({
         ...state,
@@ -111,6 +114,13 @@ export const coreReducer = createReducer(
         masterData: props.masterData
     })),
     on(setCurrentCandidateAction, (state, props) => ({
+        ...state,
+        candidates: {
+            ...state.candidates,
+            currentCandidate: props.candidate
+        }
+    })),
+    on(updateCandidateAction, (state, props) => ({
         ...state,
         candidates: {
             ...state.candidates,

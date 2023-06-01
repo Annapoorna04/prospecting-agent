@@ -3,7 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
-import { filter, map, switchMap, take, takeWhile } from 'rxjs';
+import { filter, map, switchMap, take, takeWhile, tap } from 'rxjs';
 import { getDefaultCompany, ICompany } from 'src/app/core/interfaces/company';
 import { setCurrentCompanyAction } from 'src/app/core/store/company/company.actions';
 import { IAppState } from 'src/app/core/store/core.state';
@@ -19,6 +19,10 @@ import { selectCurrentCompany } from 'src/app/core/store/company/company.selecto
 import { ICompanyBenefit } from '../../job-post/models/job-post.model';
 import { addCompanyBenefits } from '../../../../core/store/company/company.actions';
 import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
+import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
+import { updateUserData } from 'src/app/core/store/core.actions';
+import { ICurrentUser } from 'src/app/core/interfaces/current-user';
+import { CommonService } from 'src/app/shared/services/common.service';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -48,6 +52,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
 
+  companyImageSrc = environment.companyLogoSrc;
+
   companyLogoUrl: string | ArrayBuffer | null | undefined = '';
 
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
@@ -70,10 +76,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private toastService: MessageService,
     private store: Store<IAppState>,
     private router: Router,
-    private loadingService: LoadingSpinnerService) {
+    private loadingService: LoadingSpinnerService,private commonService:CommonService) {
   }
 
   ngOnInit() {
+
+
     this.store.pipe(select(selectMasterData),
       filter(data => !!data),
       take(1),
@@ -84,6 +92,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       map(({ companyFormGroup, currentCompany }) => {
         this.companyProfileForm = companyFormGroup;
         this.currentCompany = currentCompany;
+        this.companyImageSrc = environment.companyLogoSrc + this.companyProfileForm.controls.additionalDetails.controls.logo.value;
         this.companyBenefits = currentCompany?.benefits?.map(m => {
           return {
             title: m.benefitName,
@@ -106,14 +115,19 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         })
         this.setValidators();
       })
-    ).subscribe();
+    ).pipe(switchMap(() => {
+      return this.store.pipe(select(selectLoggedInUser)).pipe(tap(user => {
+        this.companyProfileForm.controls.additionalDetails.controls.mobileNumber.setValue(user?.mobile ?? '');
+        this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(user?.phone ?? '');
+      }))
+    })).subscribe();
   }
 
   setStates(countryId: any): void {
     // console.log(this.masterData?.countries,"pkpkpkpkpk");
     // this.masterData?.countries?.filter(c => console.log(c.countryName))?.sort() ?? [];
     this.states = this.masterData?.states?.filter(s => s.countryID === countryId).sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states)
+    if (this.states?.length)
       this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
   }
 
@@ -174,7 +188,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         } as ICompanyBenefit
       })
       const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.locations, benefits); //this.createProfilePayload();
-
+      this.updateUserData();
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
@@ -277,6 +291,32 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   }
 
+  updateUserData() {
+    this.store.pipe(select(selectLoggedInUser),take(1)).pipe(switchMap(data => {
+      const user = {
+        ...data,
+        mobile: this.companyProfileForm.controls.additionalDetails.controls.mobileNumber.value,
+        phone: this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.value,
+      } as ICurrentUser;
+      return this.companyService.updateCompanyUser(user).pipe(map(response => {
+        if (response.statusCode === 200) {
+          this.store.dispatch(updateUserData({ updateduser: user }));
+          this.toastService.add({
+            summary: 'Update User',
+            severity: 'success',
+            detail: 'user - Details added successfully..'
+          });
+        } else {
+          this.toastService.add({
+            summary: 'Update User',
+            severity: 'error',
+            detail: 'Failed to update user details'
+          });
+        }
+      }))
+    })).subscribe();
+  }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
@@ -293,6 +333,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     });
     this.createProfileDisplayUrl(event.target.files[0]);
     console.log('Test file', this.companyProfileForm.controls.additionalDetails.value);
+    this.commonService.uploadCompanyLogo(this.companyService.currentUser?.companyID ?? 0, event.target.files).subscribe((response:any) => {
+      this.companyProfileForm.controls.additionalDetails.controls.logo.setValue(response.src.toString());
+      this.companyImageSrc = environment.companyLogoSrc + this.companyProfileForm.controls.additionalDetails.controls.logo.value;
+      console.log('File upload to backend response:', response);
+    });
   }
 
   createProfileDisplayUrl(file: any) {

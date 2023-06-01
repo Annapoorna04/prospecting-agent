@@ -21,6 +21,8 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { removeCompanyBenefit, setCurrentCompanyAction, updateCompanyBenefit } from 'src/app/core/store/company/company.actions';
 import { ICompanyBenefit } from '../job-post/models/job-post.model';
 import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
+import { updateUserData } from 'src/app/core/store/core.actions';
+import { switchMap, take } from 'rxjs';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -94,13 +96,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.countryId = this.currentCompany?.countryID ?? 0;
         this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
         this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
-
         this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
+       this.companyLogoUrl = environment.companyLogoSrc + this.editCompanyProfileForm.controls.additionalDetails.controls.logo.value;
         this.setStates(this.countryId);
         this.setValidators();
         const basicDetailsFormGroup = this.editCompanyProfileForm.controls.basicDetails;
         const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
         this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
+        
+        basicDetailsFormGroup.controls.mobileNumber.setValue(user?.mobile ?? '');
+        basicDetailsFormGroup.controls.phoneNumber.setValue(user?.phone ?? '');
+
         basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
       })
     ).subscribe();
@@ -168,7 +174,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       isActive: true,
       isDeleted: false
     } as ICompanyBenefit;
-
     const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations, [companyBenefits]);
 
     if (modal === 'companyBenefitsModal' && !this.benefitFormGroup.controls.benefitName.value) {
@@ -186,6 +191,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       lastname: addDetails.controls.lastName.value,
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? '',
+      mobile: this.editCompanyProfileForm.controls.basicDetails.controls.mobileNumber.value,
+      phone: this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value,
     }
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
@@ -206,7 +213,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
               modifiedDate: new Date(),
               locations: response.locations,
               userID: updatedCompany.userID,
-              industryRoleID: updatedCompany.companyProfile.industryRoleID
+              industryRoleID: updatedCompany.companyProfile.industryRoleID,
+              companyLogo: addDetails.controls.logo.value
             }
           }));
           if (response.companyBenefits.length) {
@@ -289,7 +297,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.createProfileDisplayUrl(files[0]);
         console.log('Profile Photo file', this.editCompanyProfileForm.controls.additionalDetails.controls.logo.value);
         // Handle company logo upload
-        this.commonService.uploadCompanyLogo(files).subscribe(response => {
+        this.commonService.uploadCompanyLogo(this.companyService.currentUser?.companyID ?? 0, files).subscribe((response:any) => {
+          this.editCompanyProfileForm.controls.additionalDetails.controls.logo.setValue(response.src);
           console.log('File upload to backend response:', response);
         });
       }
@@ -362,4 +371,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.isAlive = false;
   }
 
+  updateUserData() {
+    this.store.pipe(select(selectLoggedInUser),take(1)).pipe(switchMap(data => {
+      const user = {
+        ...data,
+        mobile: this.editCompanyProfileForm.controls.basicDetails.controls.mobileNumber.value,
+        phone: this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value,
+      } as ICurrentUser;
+      return this.companyService.updateCompanyUser(user).pipe(map(response => {
+        if (response.statusCode === 200) {
+          this.store.dispatch(updateUserData({ updateduser: user }));
+        } 
+      }))
+    })).subscribe();
+  }
 }

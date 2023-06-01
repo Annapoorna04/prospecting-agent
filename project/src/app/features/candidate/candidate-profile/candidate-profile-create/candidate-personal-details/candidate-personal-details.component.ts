@@ -2,6 +2,8 @@ import { Component, Input } from '@angular/core';
 import { ICandidateBasicDetailsFormGroup } from '../../../models/candidate.model';
 import { FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/shared/services/common.service';
+import {  IMasterData } from 'src/app/shared/models/master-data.model';
+
 @Component({
   selector: 'hb-candidate-personal-details',
   templateUrl: './candidate-personal-details.component.html',
@@ -9,6 +11,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 })
 export class CandidatePersonalDetailsComponent {
   @Input("formGroup") basicDetails!: FormGroup<ICandidateBasicDetailsFormGroup>;
+  @Input() masterData!: IMasterData;
   values2: string[] | undefined;
   gender!: string;
   date1: Date | undefined;
@@ -16,6 +19,7 @@ export class CandidatePersonalDetailsComponent {
   hasLanguageError: boolean = false;
   filteredLanguage: any[]=[];
   languages: any[]=[];
+  dob:any;
 
   maritalStatusList = [
     { name: 'Single', value: 'single' },
@@ -32,14 +36,20 @@ export class CandidatePersonalDetailsComponent {
             ) {}
 
   ngOnInit(): void {
+    console.log('basicdetails',this.basicDetails);
     // TODO: Move this call to master data effect.
-    this.commonService.getMasterData().subscribe(masterData => {
-      this.languages = masterData['languages'];
-    });
+    this.gender  = this.basicDetails.controls.gender.value;
+    this.dob = new Date(this.basicDetails.controls.dateOfBirth.value ?? '');
+  }
+
+  ngOnChanges(){
+    if (this.masterData){
+    this.languages = this.masterData['languages'];
+    }
+
   }
 
   filterCountry(event:any) {
-    debugger;
     let filtered: any[] = [];
     let query = event.query;
 
@@ -55,11 +65,13 @@ export class CandidatePersonalDetailsComponent {
     this.basicDetails.patchValue({
           language: this.values2?.toString()
         });
+
+        this.basicDetails.controls.language.setValue(this.values2?.join(',') ?? '');
 }
 
   validateDateOfBirth(event: any) {
     console.log('Date of Birth blured:', event);
-    this.hasDateError = event.target.value === '';
+ //   this.hasDateError = event.target.value === '';
   }
 
   dateSeleted(event: any) {
@@ -67,6 +79,7 @@ export class CandidatePersonalDetailsComponent {
     this.basicDetails.patchValue({
       dateOfBirth: event.toISOString()
     });
+    this.dob = event;
     this.hasDateError = false;
   }
 
@@ -86,6 +99,11 @@ export class CandidatePersonalDetailsComponent {
 
   validateLanguage(event: any) {
     this.hasLanguageError = event.target.value === '';
+  }
+
+  updateLanguage(){
+    this.basicDetails.controls.language.setValue(this.values2?.join(',') ?? '');
+
   }
 
   // removeLanguage(event: any) {

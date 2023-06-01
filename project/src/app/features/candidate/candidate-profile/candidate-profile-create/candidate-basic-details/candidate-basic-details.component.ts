@@ -4,6 +4,7 @@ import { environment } from 'src/environments/environment';
 import { ICandidateBasicDetailsFormGroup } from '../../../models/candidate.model';
 import { ICity, ICountry, IMasterData, IState } from 'src/app/shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
+import { CandidateService } from '../../../services/candidate.service';
 @Component({
   selector: 'hb-candidate-basic-details',
   templateUrl: './candidate-basic-details.component.html',
@@ -16,6 +17,7 @@ export class CandidateBasicDetailsComponent {
 
   profilePictureUrl: string | ArrayBuffer | null | undefined = '';
   uploadedResume: File | null = null;
+  resumeName = '';
 
   @Input("formGroup") basicDetails!: FormGroup<ICandidateBasicDetailsFormGroup>;
   @Input() masterData!: IMasterData;
@@ -24,10 +26,13 @@ export class CandidateBasicDetailsComponent {
   states: IState[] = [];
   cities: ICity[] = [];
   constructor(
-             private toastService: MessageService
+             private toastService: MessageService,
+             private candidateService:CandidateService
             ) { }
 
   ngOnInit() {
+    this.profilePictureUrl = `${environment.candidateLogoSrc}${this.basicDetails.controls.profilePhoto.value}`;
+    this.resumeName = this.basicDetails.controls.resume.value;
     if ( this.basicDetails.controls.countryID.value !== '' ) {
       this.populateStates();
     }
@@ -37,6 +42,7 @@ export class CandidateBasicDetailsComponent {
     this.states = this.masterData.states.filter(d => d.countryID === Number(this.basicDetails.controls.countryID.value));
     console.log('S', Number(this.basicDetails.controls.countryID.value));
     console.log('States:', this.states);
+    this.populateCities();
   }
 
   populateCities() {
@@ -73,12 +79,18 @@ export class CandidateBasicDetailsComponent {
       });
       this.createProfileDisplayUrl(file);
       console.log('Profile Photo file', this.basicDetails.controls.profilePhoto.value);
-  
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Upload File',
-        detail: 'Profile photo uploaded successfully.'
+      this.candidateService.uploadProfilePhoto(this.basicDetails.value.detailID ?? 0,  this.basicDetails.controls.profilePhoto.value)
+      .subscribe(data=>{
+        this.basicDetails.controls.profilePhoto.setValue(data.src);
+        this.profilePictureUrl = `${environment.candidateLogoSrc}${this.basicDetails.controls.profilePhoto.value}`;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Upload File',
+          detail: 'Profile photo uploaded successfully.'
+        });
+        console.log(data);
       });
+      
     } 
     /**
      * TODO
@@ -108,16 +120,22 @@ export class CandidateBasicDetailsComponent {
     const fileSize = file.size / 1024 / 1024; // Size in MB
 
     if (
-      (file.type === 'application/pdf' || file.type === 'application/doc' || file.type === 'application/docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') &&
+      (file.type === 'application/msword' || file.type === 'application/pdf' || file.type === 'application/doc' || file.type === 'application/docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') &&
       fileSize <= 2
     ) {
       this.basicDetails.patchValue({ resume: file });
       this.uploadedResume = file;
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Resume Upload',
-        detail: 'Resume uploaded successfully.'
+      this.resumeName = file.name;
+      this.candidateService.uploadResume(this.basicDetails.value.detailID ?? 0, [file]).subscribe(data=>{
+        this.basicDetails.controls.resume.setValue(data.result);
+        console.log(data);
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Resume Upload',
+          detail: 'Resume uploaded successfully.'
+        });
       });
+      
     } else {
       this.basicDetails.controls.resume.setErrors({
         fileFormat: true, // Set error for file format
@@ -136,6 +154,7 @@ export class CandidateBasicDetailsComponent {
   
   removeResume(): void {
     this.uploadedResume = null;
+    this.resumeName = '';
     this.basicDetails.controls.resume.setValue('');
   }
 
@@ -147,5 +166,6 @@ export class CandidateBasicDetailsComponent {
     reader.onload = (event) => { // called once readAsDataURL is completed
       this.profilePictureUrl = event.target?.result;
     }
+
   }
 }

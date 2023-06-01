@@ -49,6 +49,7 @@ export class ViewProfileComponent {
   cities: ICity[] | undefined = [];
 
   profileFormGroup!: FormGroup<ICandidateBasicDetailsFormGroup>;
+  companyImageUrl =`${environment.candidateLogoSrc }`; 
 
   maritalStatusList = [
     { name: 'Single', value: 'single' },
@@ -69,7 +70,7 @@ export class ViewProfileComponent {
       this.candidate = response.candidate;
       this.profileFormGroup = response.candidateProfileFormGroup;
       this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
-
+      this.companyImageUrl = environment.candidateLogoSrc + this.profileFormGroup.controls.profilePhoto.value;
       if ( this.profileFormGroup.controls.countryID.value !== '' ) {
         this.populateStates();
       }
@@ -77,12 +78,14 @@ export class ViewProfileComponent {
         this.populateCities();
       }
     });
+    this.loadingService.hideLoading();
 
     this.commonService.getMasterData().subscribe(masterData => {
       this.languages = masterData['languages'];
     });
 
-    this.values2 = this.candidate?.language.split(',');
+    this.values2 = this.candidate?.language.split(',') ?? [];
+
   }
 
   toggleProfileModal() {
@@ -145,7 +148,7 @@ export class ViewProfileComponent {
             life: 3000
           });
           this.loadingService.hideLoading();
-          this.store.dispatch(setCurrentCandidateAction({candidate: response}));
+          this.store.dispatch(setCurrentCandidateAction({ candidate: { ...response, lastName: response.lastname } }));
           this.profileFormGroup.reset();
           this.toggleProfileModal();
         } else {

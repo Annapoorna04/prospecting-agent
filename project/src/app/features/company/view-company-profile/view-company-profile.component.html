@@ -27,7 +27,7 @@
                             <div class="col-lg-2">
                                 <div class="cand-img">
                                     <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
-                                    <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value">
+                                    <img [src]="companyLogoUrl">
                                 </div>
                             </div>
                             <div class="col-lg-10">
@@ -578,7 +578,7 @@
                             <div class="col-lg-3">
                                 <label>Company logo</label>
                                 <div class="comp-logo">
-                                    <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value ?images.dummy: companyLogoUrl">
+                                    <img [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value ? companyLogoUrl : images.dummy">
                                     <!-- <div class="upload">
                                         <hb-file-upload mode="basic"
                                         [multiple]="true"

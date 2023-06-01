@@ -7,7 +7,7 @@
                 <!-- Basic Details -->
 
                 <!-- Personal Details -->
-                <hb-candidate-personal-details [formGroup]="candidateProfileForm.controls['basicDetails']"></hb-candidate-personal-details>
+                <hb-candidate-personal-details [formGroup]="candidateProfileForm.controls['basicDetails']" [masterData]="masterData"></hb-candidate-personal-details>
                 <!-- Personal Details -->
             </div>
         </div>
@@ -17,7 +17,7 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-12 mt-4 ms-3">
-                <button pButton class="p-button-primary" type="button" [disabled]="candidateProfileForm.controls.basicDetails.invalid" (click)="onSave()">Save & Continue</button>
+                <button pButton class="p-button-primary" type="button" (click)="onSave()">Save & Continue</button>
             </div>
         </div>
     </div>

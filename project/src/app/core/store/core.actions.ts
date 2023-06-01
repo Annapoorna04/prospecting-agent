@@ -12,8 +12,10 @@ export const coreActions = createActionGroup({
 });
 
 
-export const setLoginUserAction = createAction( '[Login Page] Login', props<ICurrentUser>());
+export const setLoginUserAction = createAction('[Login Page] Login', props<ICurrentUser>());
 
-export const setCurrentSessionAction = createAction( '[Login Page] Current Session', props<{session: string}>());
+export const setCurrentSessionAction = createAction('[Login Page] Current Session', props<{ session: string }>());
 
-export const logOutUserAction = createAction( '[Logout Page] LogOut');
+export const logOutUserAction = createAction('[Logout Page] LogOut');
+
+export const updateUserData = createAction('Login', props<{ updateduser: ICurrentUser }>());

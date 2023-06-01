@@ -1,11 +1,11 @@
-<div class="container">
+<div class="container" >
     <div class="tile mt-3">
         <div class="row">
             <div class="col-md-12">
                 <h2 class="inner-subtitle mt-2 primary-clr-text">Personal Details</h2>
             </div>
         </div>
-        <div class="row mt-3">
+        <div class="row mt-3" >
             <!-- <div class="col-lg-12 mb-3">
                 <p-radioButton name="groupname" value="male" label="Male" [(ngModel)]="gender" class="me-2"></p-radioButton>
                 <p-radioButton name="groupname" value="female" label="Female" [(ngModel)]="gender" class="me-2"></p-radioButton>
@@ -15,29 +15,34 @@
                 <div class="candidate-personal-gender">
                     <Label>Gender<span class="mandatory">*</span></Label>
                 </div>
-                
-                <p-radioButton name="genderGroup" *ngFor="let item of genderList" [value]="item.value" [(ngModel)]="gender" [label]="item.name" class="me-2" (onClick)="genderSelected($event)"></p-radioButton>
+
+                <p-radioButton  name="genderGroup" *ngFor="let item of genderList" [value]="item.value"
+                    [(ngModel)]="gender" [label]="item.name" class="me-2"
+                    (onClick)="genderSelected($event)"></p-radioButton>
             </div>
             <div class="col-lg-3 col-md-6">
-                <hb-dropdown label="Marital Status" optionValue="value" optionLabel="name"
-                    [showClear]="false" [control]="basicDetails.controls.maritalStatus"
-                    [options]="maritalStatusList" [showClear]="true" placeholder="Select" requiredErrorMessage="Please select your Marital Status.">
+                <hb-dropdown label="Marital Status" optionValue="value" optionLabel="name" [showClear]="false"
+                    [control]="basicDetails.controls.maritalStatus" [options]="maritalStatusList" [showClear]="true"
+                    placeholder="Select" requiredErrorMessage="Please select your Marital Status.">
                 </hb-dropdown>
             </div>
             <div class="col-lg-3 col-md-6">
                 <Label>Date of Birth<span class="mandatory">*</span></Label>
-                <p-calendar [showIcon]="true"  placeholder="MM/DD/YYYY" inputId="icon" [(ngModel)]="date1" [required]="true" (onSelect)="dateSeleted($event)" (onBlur)="validateDateOfBirth($event)"></p-calendar>
+                <p-calendar  [showIcon]="true" placeholder="MM/DD/YYYY" inputId="icon"
+                    [required]="true" (onSelect)="dateSeleted($event)"
+                    (onBlur)="validateDateOfBirth($event)" [(ngModel)]="dob"></p-calendar>
                 <small class="block text-danger" *ngIf="hasDateError">Please select Date of Birth.</small>
             </div>
             <div class="col-lg-6">
                 <!-- <Label>Language<span class="mandatory">*</span></Label>
                 <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>             -->
                 <!-- <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small> -->
-                <Label>Language<span class="mandatory">*</span><span class="max-upload-span"> [ Min : 2 languages ]</span></Label>
-                    <p-autoComplete [(ngModel)]="values2" placeholder="Hint: a, b, c" [suggestions]="filteredLanguage" (completeMethod)="filterCountry($event)"  [multiple]="true" (onBlur)="validateLanguage($event)"> </p-autoComplete>
-            </div> 
+                <Label>Language<span class="mandatory">*</span><span class="max-upload-span"> [ Min : 2 languages
+                        ]</span></Label>
+                <p-autoComplete [(ngModel)]="values2" placeholder="Hint: a, b, c"
+                    [suggestions]="filteredLanguage" (completeMethod)="filterCountry($event)" [multiple]="true"
+                    (onBlur)="validateLanguage($event)" (onSelect)="updateLanguage()"> </p-autoComplete>
+            </div>
         </div>
     </div>
- </div>
-
-
+</div>

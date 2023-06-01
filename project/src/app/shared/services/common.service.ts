@@ -38,8 +38,8 @@ export class CommonService {
     return this.http.get<IMasterData>(url);
   }
 
-  uploadCompanyLogo(files: any) {
-    let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo`;
+  uploadCompanyLogo(companyId:number,files: any) {
+    let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo?companyId=`+ companyId;
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post(url, formData);

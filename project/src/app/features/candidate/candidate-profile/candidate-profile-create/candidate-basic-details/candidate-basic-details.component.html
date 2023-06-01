@@ -176,7 +176,7 @@
                         <label>Upload Resume<Span class="mandatory">*</Span> <span class="max-upload-span"> [ Max : 2 MB ] Accept File Formate PDF, DOCS</span></label>
                         
                         <div class="p-inputgroup">
-                            <input type="text" pInputText [value]="uploadedResume?.name" disabled>
+                            <input type="text" pInputText [value]="resumeName" disabled>
                             <input type="file" hidden #uploadResumeArea (change)="uploadResume($event)">
                             <button type="button" pButton pRipple icon="pi pi-upload" class="p-button-primary" (click)="uploadResumeArea.click()"></button>  
                             <button type="button" pButton icon="pi pi-times" class="p-button-danger" *ngIf="uploadedResume" (click)="removeResume()"></button>
