@@ -1,7 +1,7 @@
 export const environment = {
     production: false,
-    apiUrl: 'https://localhost:7082/api',
-    aggBaseUrl: 'https://localhost:7193/api',
+    apiUrl: 'https://hiperbrains-identity-dev.azurewebsites.net/api',
+    aggBaseUrl: 'https://hiberbrains-aggregator-dev.azurewebsites.net/api',
     secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
     tokenHeaderKey: 'Authorization',
     tokenHeaderKeyNode: 'x-access-token',
