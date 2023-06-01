@@ -127,7 +127,7 @@ export class CandidateBasicDetailsComponent {
       this.uploadedResume = file;
       this.resumeName = file.name;
       this.candidateService.uploadResume(this.basicDetails.value.detailID ?? 0, [file]).subscribe(data=>{
-        this.basicDetails.controls.resume.setValue(data.result);
+        this.basicDetails.controls.resume.setValue(data.src);
         console.log(data);
         this.toastService.add({
           severity: 'success',

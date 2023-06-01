@@ -48,6 +48,7 @@ export class CandidateProfileCreateComponent {
   }
 
   onSave() {
+    debugger;
     console.log('Candidate Profile Form:', this.candidateProfileForm.value);
     this.userProfilePhoto = this.candidateProfileForm.controls.basicDetails.controls.profilePhoto.value;
     this.userResume = this.candidateProfileForm.controls.basicDetails.controls.resume.value;
