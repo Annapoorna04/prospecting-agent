@@ -37,8 +37,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   locations: ILocation[] = [];
-  filter:boolean=false;
-  editable:boolean=false;
+  filter: boolean = false;
+  editable: boolean = false;
   companyBenefits: { benefitID: number | null, title: string | null, description: string | null }[] = [];
   isAlive = true;
   display: boolean = false;
@@ -113,8 +113,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     // console.log(this.masterData?.countries,"pkpkpkpkpk");
     // this.masterData?.countries?.filter(c => console.log(c.countryName))?.sort() ?? [];
     this.states = this.masterData?.states?.filter(s => s.countryID === countryId).sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states) 
-    this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+    if (this.states)
+      this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
   }
 
   setCities(stateId: number): void {
@@ -329,27 +329,45 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
 
   removeCompanyBenefit(benefit: any): void {
-    this.companyService.deleteBenefit(benefit.benefitID).subscribe({
-      next: (response: any) => {
-        if (response?.statusCode === 200) {
-          const index = this.companyBenefits.indexOf(benefit);
-          if (index > -1) {
-            this.companyBenefits.splice(index, 1);
+    this.loadingService.showLoading();
+    if (benefit.benefitID > 0) {
+      this.companyService.deleteBenefit(benefit.benefitID).subscribe({
+        next: (response: any) => {
+          if (response?.statusCode === 200) {
+            const index = this.companyBenefits.indexOf(benefit);
+            if (index > -1) {
+              this.companyBenefits.splice(index, 1);
+            }
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Delete benefit',
+              severity: 'success',
+              detail: 'Benefit deleted successfully..'
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Delete benefit',
+              severity: 'error',
+              detail: 'Benefit deletion failed..'
+            });
           }
-          this.toastService.add({
-            summary: 'Delete benefit',
-            severity: 'success',
-            detail: 'Benefit deleted successfully..'
-          });
-        } else {
-          this.toastService.add({
-            summary: 'Delete benefit',
-            severity: 'error',
-            detail: 'Benefit deletion failed..'
-          });
         }
+      });
+    }
+    else {
+      const index = this.companyBenefits.indexOf(benefit);
+      if (index > -1) {
+        this.companyBenefits.splice(index, 1);
       }
-    });
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        summary: 'Delete benefit',
+        severity: 'success',
+        detail: 'Benefit deleted successfully..'
+      });
+    }
+
   }
 
   removeLocation(location: ILocation): void {
