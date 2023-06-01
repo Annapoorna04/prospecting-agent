@@ -327,6 +327,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   deleteBenefit(benefit: ICompanyBenefit) {
+    this.loadingService.showLoading();
     this.companyService.deleteBenefit(benefit.benefitID).subscribe({
       next: (response: any) => {
         if (response?.statusCode === 200) {
@@ -336,12 +337,14 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             severity: 'success',
             detail: 'Benefit deleted successfully..'
           });
+          this.loadingService.hideLoading();
         } else {
           this.toastService.add({
             summary: 'Delete Company Benefit',
             severity: 'error',
             detail: 'Benefit deleted successfully..'
           });
+          this.loadingService.hideLoading();
         }
       }
     });
