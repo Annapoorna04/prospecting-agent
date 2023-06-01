@@ -159,6 +159,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onSave(modal?: string): void {
+    this.loadingService.showLoading();
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
@@ -186,7 +187,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       roles: this.currentUser?.roles ?? [],
       userType: this.currentUser?.userType ?? '',
     }
-    this.loadingService.showLoading();
     this.companyService.updateCompanyprofile(updatedCompany).subscribe({
       next: (response) => {
         if (response?.userID) {
