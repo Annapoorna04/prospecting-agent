@@ -37,8 +37,7 @@
                 <!-- <Label>Language<span class="mandatory">*</span></Label>
                 <p-chips separator="," placeholder="Hint: a, b, c" [(ngModel)]="values2" (onAdd)="addLanguage($event)" (onRemove)="removeLanguage($event)" (onBlur)="validateLanguage($event)"></p-chips>             -->
                 <!-- <small class="block text-danger" *ngIf="hasLanguageError">Please enter Language.</small> -->
-                <Label>Language<span class="mandatory">*</span><span class="max-upload-span"> [ Min : 2 languages
-                        ]</span></Label>
+                <Label>Language<span class="mandatory">*</span></Label>
                 <p-autoComplete [(ngModel)]="values2" placeholder="Hint: a, b, c"
                     [suggestions]="filteredLanguage" (completeMethod)="filterCountry($event)" [multiple]="true"
                     (onBlur)="validateLanguage($event)" (onSelect)="updateLanguage()"> </p-autoComplete>
