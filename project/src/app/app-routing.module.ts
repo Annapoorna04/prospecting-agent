@@ -64,9 +64,9 @@ const routes: Routes = [
   { path: 'test', component: TestComponent },
   { path: 'page-not-found', component: PageNotFoundComponent },
   { path: 'countries', component: CountriesComponent },
-  { path: 'change-password', component: ChangePasswordComponent,
+  { path: 'change-password', component: ChangePasswordComponent},
+  { path: 'change-password/temp-password', component: ChangePasswordComponent},
 // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-},
   { path: 'permission-denied', component: PermissionDeniedComponent },
   // { path: 'admin', loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
   { path: 'test-grid', component: TestGridComponent },

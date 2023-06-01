@@ -13,17 +13,19 @@ import { MessageService } from 'primeng/api';
 import { IErrorState, IError } from '../store/errors/error.reducer';
 import { Store } from '@ngrx/store';
 import { errorAction } from '../store/errors/error.actions';
+import { UserService } from 'src/app/shared/services/user.service';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
 
-  constructor(private store: Store<IErrorState>) {}
+  constructor(private store: Store<IErrorState>,private userService: UserService) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request)
       .pipe(
         retry(1),
         catchError((error: HttpErrorResponse) => {
+          console.log("client side error",error);
           let errorMessage = '';
           if ( error.error instanceof ErrorEvent ) {
             // client-side error
@@ -38,6 +40,8 @@ export class ErrorInterceptor implements HttpInterceptor {
             }
             this.store.dispatch(errorAction(newError));
             errorMessage = `Error: ${error.error.message}`;
+            this.userService.setErrorMassage(errorMessage)
+            console.log("pkpkp",errorMessage);
           } else {
             console.log('Error Obj:', error);
             // server-side error
@@ -50,7 +54,9 @@ export class ErrorInterceptor implements HttpInterceptor {
               statusText: error.statusText,
               when: new Date()
             }
+            console.log(newError,"=>>>>>pkpkp");
             this.store.dispatch(errorAction(newError));
+            this.userService.setErrorMassage(error.error.message)
             errorMessage = `Error Status: ${error.status}\nMessage: ${error.message}`;
           }
           console.log(errorMessage);

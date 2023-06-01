@@ -20,6 +20,7 @@ export class HeaderNavbarComponent implements OnInit {
   loggedInUser: ICurrentUser | null = null;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
+  Temppage?: string;
   constructor(public commonService: CommonService,
       private userService: UserService,
       private router: Router,
@@ -44,6 +45,7 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() userType:any = '';
 
   ngOnInit(): void {
+    this.Temppage = this.router.url;
     this.temporaryPass = localStorage.getItem("TempPassword");
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;

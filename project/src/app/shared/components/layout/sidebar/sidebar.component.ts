@@ -7,7 +7,7 @@ import { selectShowCurrentSession, selectShowSidebar, selectLoggedInUser } from 
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'hb-sidebar',
   templateUrl: './sidebar.component.html',
@@ -20,12 +20,14 @@ export class SidebarComponent {
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
   dashboardLink: string | null = null;
   temporaryPass: string | null = null;
+  Temppage?: string;
   
-  constructor(private store: Store<IAppState>) { 
+  constructor(private store: Store<IAppState>,private rotuer: Router) { 
     
   }
 
   ngOnInit() {
+    this.Temppage = this.rotuer.url;
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
     

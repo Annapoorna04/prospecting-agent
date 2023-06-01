@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment';
 import { ICurrentUser } from 'src/app/core/interfaces/current-user';
 import { selectLoggedInUser } from 'src/app/core/store/core.selectors';
 import { IAppState } from 'src/app/core/store/core.state';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-change-password',
@@ -37,7 +38,8 @@ export class ChangePasswordComponent {
      private store: Store,
      private _store: Store<IAppState>, 
      private toastService: MessageService, 
-     private rotuer: Router) {
+     private rotuer: Router,
+     private loadingService: LoadingSpinnerService) {
       this.currentUser$ = this._store.pipe(select(selectLoggedInUser));
       this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
      }
@@ -68,10 +70,16 @@ export class ChangePasswordComponent {
   updatePassword() {
     console.log('Change Password Submit:', this.changePasswordForm.value);
     // if ( this.changePasswordForm.valid ) {
+      this.loadingService.showLoading();
       this.commonService.changePassword(this.changePasswordForm).subscribe({
         next: response => {
           console.log('Change password response:', response);
           if ( response.success ) {
+            setTimeout(() => {
+              this.loadingService.hideLoading();
+              this.visible = true;
+            }, 1000);
+           
             localStorage.setItem("TempPassword",JSON.stringify(false));
             this.toastService.add({
               severity: 'success',
@@ -80,7 +88,7 @@ export class ChangePasswordComponent {
               life: 3000
             });
             localStorage.setItem("TempPassword",JSON.stringify(false));
-            this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
+            // this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
           } else {
             this.toastService.add({
               severity: 'error',
@@ -102,9 +110,10 @@ export class ChangePasswordComponent {
     // }
   }
 
-  visible!: boolean;
+  visible: boolean = false;
   showDialog() {
-      this.visible = true;
+      this.visible = false;
+      this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
   }
 
 

@@ -41,6 +41,14 @@ export class UserService {
     return sessionStorage.getItem('userEmail') ?? '';
   }
 
+  setErrorMassage(errorMassage: string): void {
+    sessionStorage.setItem('errorMassage', errorMassage);
+  }
+
+  getErrorMassage(): string {
+    return sessionStorage.getItem('errorMassage') ?? '';
+  }
+
   clearLoginUser(): void {
     sessionStorage.removeItem('userEmail');
     sessionStorage.removeItem(tokenKey);

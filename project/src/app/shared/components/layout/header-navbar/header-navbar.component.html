@@ -18,97 +18,97 @@
             </div>
         </div>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        
-            <li class="nav-item" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN'">
-                <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
-            </li>
-            <li class="nav-item" *ngIf="loggedInUser?.userType === 'CANDIDATE'">
-                <a class="nav-link" aria-current="page" routerLink="/coming-soon">My Jobs</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/coming-soon">Tests</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/coming-soon">Interview</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/coming-soon">Library</a>
-            </li>
-            <li class="nav-item" *ngIf="loggedInUser?.userType !== 'CANDIDATE'">
-                <a class="nav-link" routerLink="/coming-soon">Pricing</a>
-            </li>
-        </ul>
-        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                <a class="nav-link active" aria-current="page" href="#"></a>
-            </li>
-            <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
-            </li>
-            <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                <div class="navdropdown">
-                    <a class="nav-link">
-                        <i pbadge="" value="2" class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span  class="p-badge p-component p-badge-no-gutter p-badge-danger">2</span></i>
-                    </a>
-                    <div class="navdropdown-content notification-dropdown">
-                        <div class="nfn-header">
-                            <p>2 New<span style="font-weight: 300;">&nbsp;Notifications</span><button pButton  class="nfn-btn" label="View All"></button></p>
-                        </div>
-                        <div class="nfn-body">
-                            <div class="nfn-item">
-                                <div class="row">
-                                    <div class="col-lg-2 text-center"><i class="pi pi-verified"></i></div>
-                                    <div class="col-lg-10">
-                                        <h6>Email Verified<span>9:08 AM</span></h6>
-                                        <p>Your email has been verified</p>
-                                    </div>
-                                   </div>
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'">
+            
+                <li class="nav-item" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
+                    <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
+                </li>
+                <li class="nav-item" *ngIf="loggedInUser?.userType === 'CANDIDATE'">
+                    <a class="nav-link" aria-current="page" routerLink="/coming-soon">My Jobs</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/coming-soon">Tests</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/coming-soon">Interview</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/coming-soon">Library</a>
+                </li>
+                <li class="nav-item" *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
+                    <a class="nav-link" routerLink="/coming-soon">Pricing</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#"></a>
+                </li>
+                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                    <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
+                </li>
+                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                    <div class="navdropdown">
+                        <a class="nav-link">
+                            <i pbadge="" value="2" class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span  class="p-badge p-component p-badge-no-gutter p-badge-danger">2</span></i>
+                        </a>
+                        <div class="navdropdown-content notification-dropdown">
+                            <div class="nfn-header">
+                                <p>2 New<span style="font-weight: 300;">&nbsp;Notifications</span><button pButton  class="nfn-btn" label="View All"></button></p>
                             </div>
-                            <div class="nfn-item">
-                                <div class="row">
-                                    <div class="col-lg-2 text-center"><i class="pi pi-money-bill"></i></div>
-                                    <div class="col-lg-10">
-                                        <h6>Plan Activated<span>9:08 AM</span></h6>
-                                        <p>Your basic plan has been activated</p>
+                            <div class="nfn-body">
+                                <div class="nfn-item">
+                                    <div class="row">
+                                        <div class="col-lg-2 text-center"><i class="pi pi-verified"></i></div>
+                                        <div class="col-lg-10">
+                                            <h6>Email Verified<span>9:08 AM</span></h6>
+                                            <p>Your email has been verified</p>
+                                        </div>
                                     </div>
-                                   </div>
-                            </div>
-                           
-                      </div>
-                      
-                    </div>
-                </div>
-            </li>
-            <li *ngIf="temporaryPass !== 'true'" class="nav-item me-2">
-                <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
-            </li>
-            <li class="nav-item">
-                <div class="navdropdown">
-                    <a class="usernav"><img [src]="images.dummy"  class="user-img">
-                        <span>{{ currentUserName$ | async }}</span></a>
-                    <div class="navdropdown-content topbar-dropdown">
-                        <div class="tbr-body">
-                            <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
-                            <ng-template [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN'">
-                                <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
-                                <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
-                            </ng-template>
-                            <ng-template  [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'INTERVIEWER'">
-                                <a routerLink="/candidate/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
-                                <a routerLink="/candidate/view-profile"><i class="pi pi-user-edit"></i>View/Edit Profile</a>
-                            </ng-template>
-                            <a routerLink="/change-password"><i class="pi pi-key"></i>Change Password</a>
-                            <a routerLink="/contact-us"><i class="pi pi-envelope"></i>Contact Us</a>
-                            <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
+                                </div>
+                                <div class="nfn-item">
+                                    <div class="row">
+                                        <div class="col-lg-2 text-center"><i class="pi pi-money-bill"></i></div>
+                                        <div class="col-lg-10">
+                                            <h6>Plan Activated<span>9:08 AM</span></h6>
+                                            <p>Your basic plan has been activated</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            
                         </div>
-                       
+                        
+                        </div>
                     </div>
-                </div>
-                <a class="nav-link p-0" href="#"> </a>
-            </li>
-        </ul>
+                </li>
+                <li *ngIf="temporaryPass !== 'true'" class="nav-item me-2">
+                    <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
+                </li>
+                <li class="nav-item">
+                    <div class="navdropdown">
+                        <a class="usernav"><img [src]="images.dummy"  class="user-img">
+                            <span>{{ currentUserName$ | async }}</span></a>
+                        <div class="navdropdown-content topbar-dropdown">
+                            <div class="tbr-body">
+                                <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
+                                <ng-template [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
+                                    <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
+                                    <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
+                                    <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company Profile</a>
+                                </ng-template>
+                                <ng-template  [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'INTERVIEWER'">
+                                    <a routerLink="/candidate/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
+                                    <a routerLink="/candidate/view-profile"><i class="pi pi-user-edit"></i>View/Edit Profile</a>
+                                </ng-template>
+                                <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/change-password"><i class="pi pi-key"></i>Change Password</a>
+                                <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/contact-us"><i class="pi pi-envelope"></i>Contact Us</a>
+                                <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
+                            </div>
+                        
+                        </div>
+                    </div>
+                    <a class="nav-link p-0" href="#"> </a>
+                </li>
+            </ul>
         </div>
     </div>
 </nav>
