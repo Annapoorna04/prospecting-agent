@@ -1,0 +1,182 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row pt-3">
+                <div class="col-md-12">
+                    <div class="company-breadcrum">
+                        <h3 class="inner-title mb-1">View & edit your profile</h3>
+                            <a class="list-interview-backbtn" routerLink="/company/dashboard"><i class="pi pi-home
+                            "></i> Dashboard</a> 
+                        </div>
+                </div>
+            </div>
+
+
+            <div class="row mt-3">
+                <div class="col-lg-12">
+
+                    <div class="tile p-button-primary candidate-view-tile">
+                        <div class="row">
+                            <div class="col-lg-2">
+                                <div class="cand-img">
+                                    <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
+                                    <img [src]="images.user">
+                                </div>
+                            </div>
+                            <div class="col-lg-10">
+                                <div class="row">
+                                    <div class="col-lg-12">
+
+                                        <h5 class="inner-subtitle can-name">Ashish Sam
+                                            
+                                        </h5>
+                                        <ul class="profile-detail">
+                                            <li><i class="pi pi-envelope"></i>ashish.sam@scadea.com</li>
+                                          
+                                        </ul>
+                                        <ul class="profile-detail">
+                                            <li><i class="pi pi-phone"></i>99999 99999</li>
+                                            <li><i class="pi pi-map-marker"></i>Bangalore</li>
+                                        </ul>
+                                        <label></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="col-lg-12">
+                    <div class="tile your-basic-detail mt-3 tab-tile">
+                        <h5>Your Basic Details</h5>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                               
+                                    <div class="company-view-edit-outer">
+
+                                        <div class="row mt-2">
+                                           
+                                            <div class="col-lg-12 mt-2">
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-md-6">
+                                                        <div class="grid-title">Role</div>
+                                                    </div>
+                                                    <div class="col-lg-9 col-md-6">
+                                                        <div class="grid-item">
+                                                            : Software Engineer
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-12 mt-2">
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-md-6">
+                                                        <div class="grid-title">Department</div>
+                                                    </div>
+                                                    <div class="col-lg-9 col-md-6">
+                                                        <div class="grid-item">: Delivery</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-12 mt-2">
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-md-6">
+                                                        <div class="grid-title">Gender</div>
+                                                    </div>
+                                                    <div class="col-lg-9 col-md-6">
+                                                        <div class="grid-item">: Male</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-12 mt-2">
+                                                <div class="row">
+                                                    <div class="col-lg-3 col-md-6">
+                                                        <div class="grid-title">DOB</div>
+                                                    </div>
+                                                    <div class="col-lg-9 col-md-6">
+                                                        <div class="grid-item">: 10-5-1993 </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                           
+                                            
+                                            
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-lg-12">
+                                                <h2 class="inner-subtitle blk-clr"> <button (click)="showDialog()" pButton type="button"
+                                                        icon="pi pi-pencil" iconPos="left"
+                                                       
+                                                        class="float-right p-button-primary p-button-rounded"
+                                                        ></button></h2>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Benefits============================================================================ -->
+                                   
+                                    <!-- location tab------------------------------------------------------------------------- -->
+                                  
+
+                                    <!-- Account Details -->
+                                  
+                              
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <p-toast></p-toast>
+
+        <p-dialog header="Edit your Basic Details" [(visible)]="visible" [style]="{width: '50vw'}">
+            <form>
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <label>Role<span class="mandatory">*</span></label>
+                        <hb-textinput>
+                        </hb-textinput>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <label>Department<span class="mandatory">*</span></label>
+                        <hb-textinput>
+                        </hb-textinput>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6">
+                        <label>Gender<span class="mandatory">*</span></label>
+                        <hb-textinput>
+                        </hb-textinput>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6">
+                        <label>DOB</label>
+                        <hb-textinput>
+                        </hb-textinput>
+                    </div>
+                    <div class="col-lg-12 mb-2 companyprofile-location-popup">
+                        <button pButton type="submit" class="p-button-primary me-2" (click)="closeModal()" label="Save"
+                            ></button>
+                    
+                    </div>
+                </div>
+            </form>
+        </p-dialog>
+
+        <hb-spinner></hb-spinner>
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>

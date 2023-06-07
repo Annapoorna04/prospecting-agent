@@ -29,6 +29,7 @@ import { CandidateComponent } from './re-schedule-interview/candidate/candidate.
 import { SearchLocationComponent } from './re-schedule-interview/search-location/search-location.component';
 import { SearchInterviewerComponent } from './re-schedule-interview/search-interviewer/search-interviewer.component';
 import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
+import { ViewMyProfileComponent } from './view-my-profile/view-my-profile.component';
 
 const routes: Routes = [
   { path: '', component: CompanyComponent },
@@ -58,6 +59,7 @@ const routes: Routes = [
   { path: 're-schedule-interview/search-interviewer', component: SearchInterviewerComponent},
   { path: 're-schedule-interview/search-location', component: SearchLocationComponent},
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
+  { path: 'view-my-profile', component: ViewMyProfileComponent},
 
 
 ];

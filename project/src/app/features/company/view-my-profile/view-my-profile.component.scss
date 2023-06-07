@@ -1,0 +1,296 @@
+.cand-img img{
+    width: 80%;
+    border-radius: 8px;
+  }
+  .user-img{
+      background:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/profile-bg.jpg);
+      background-size: cover;
+      position: relative;
+      height: 111px;
+      margin-bottom: 68px;
+  }
+  .profile-detail{
+      padding:13px 18px 15px 0px;
+      list-style: none;
+  }
+  .profile-detail li{
+    display: block;
+    width: 50%;
+    float: left;
+    margin-bottom: 8px;
+    color: white;
+    font-family: 'inter',sans-serif;
+    font-weight: 300;
+    font-size: 18px;
+  }
+  .profile-detail li i{
+    color:#eed515;
+    margin-right: 10px;
+    font-size: 18px;
+  }
+    .grid-title{
+      color:#899fb5;
+      font-weight: 600;
+      font-family: 'inter',sans-serif;
+      margin-bottom: 6px;
+    }
+    .grid-item{
+      font-weight: 500;
+      font-family: 'inter',sans-serif;
+    }
+    .blk-clr{
+      color: #252f3f;
+    }
+    .cc-selector input{
+      margin:0;padding:0;
+      -webkit-appearance:none;
+         -moz-appearance:none;
+              appearance:none;
+              float: left;
+              border: none;
+  }
+  
+  .cc-selector-2 input{
+      position:absolute;
+      z-index:999;
+  }
+  
+  .visa{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/visa.png);background-position: center;}
+  .mastercard{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/Maestro.png);background-position: center;}
+  .paypal{
+      background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/paypal.png);background-position: center;
+  }
+  
+  .cc-selector-2 input:active +.drinkcard-cc, .cc-selector input:active +.drinkcard-cc{opacity: .9;}
+  .cc-selector-2 input:checked +.drinkcard-cc, .cc-selector input:checked +.drinkcard-cc{
+      -webkit-filter: none;
+         -moz-filter: none;
+              filter: none;
+  }
+  .drinkcard-cc{
+      cursor: pointer;
+      background-size: contain;
+      background-repeat: no-repeat;
+      display: inline-block;
+      width: 133px;
+      height: 58px;
+      text-align: center;
+      margin-right: 5px;
+      -webkit-transition: all 100ms ease-in;
+      -moz-transition: all 100ms ease-in;
+      transition: all 100ms ease-in;
+      -webkit-filter: brightness(1.8) grayscale(1) opacity(.7);
+      -moz-filter: brightness(1.8) grayscale(1) opacity(.7);
+      filter: brightness(1.8) grayscale(1) opacity(.7);
+      border: 1px solid #4caf50;
+  }
+  .drinkcard-cc:hover{
+      -webkit-filter: brightness(1.2) grayscale(.5) opacity(.9);
+         -moz-filter: brightness(1.2) grayscale(.5) opacity(.9);
+              filter: brightness(1.2) grayscale(.5) opacity(.9);
+  }
+  .plan-grid{
+    padding: 11px;
+    border-radius: 11px;
+    margin-bottom: 12px;
+    min-height: 120px;
+    background: #fff8de;
+    border: 2px dashed #d9d6ca;
+  }
+  .plan-grid h4{
+    font-size: 16px;
+    border-radius: 19px;
+    padding: 5px 15px 5px 15px;
+    color: black;
+    float: left;
+  }
+  .plan-grid p{
+    font-size: 16px;
+    line-height: 20px;
+    float: left;
+    width: 100%;
+    margin-top: 5px;
+    color: black;
+  }
+  .plan-grid h6{
+    font-size: 18px;
+    float: right;
+    font-weight: 700;
+  }
+  .premium{
+    background: #f2e4ad;
+  }
+  .basic{
+    background: #c7f7c2;
+  }
+  .basic-grid{
+    background: honeydew;
+  }
+  .comp-logo img{
+    width: 100%;
+  }
+  .upload {
+    position: relative;
+    width: 100%;
+    height: 48px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  
+  .upload input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 10;
+  }
+  
+  .upload-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 10px 8px !important;
+    background-color: var(--gray) !important;
+    border-radius: 0 !important;
+    color: white !important;
+    width: 100%;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: #18b50a;
+    font-weight: 600;
+    font-size: 16px;
+    box-shadow: none !important;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    background-color: #1ba80f;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+    background-color: rgb(233 252 231);
+  }
+  ::ng-deep .p-tabview-panels{
+    box-shadow: none !important;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    font-size: 16px !important;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+    box-shadow: none !important;
+  }
+  ::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    bottom: 0 !important;
+    height: 2px !important;
+    background-color: var(--blue);
+    top: unset !important;
+  }
+  .candidate-view-tile{
+    background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/view-candidate-bg.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+  .can-name{
+    color: #eed515;
+    font-size: 27px;
+    margin-top: 12px;
+    border-bottom: 1px solid #27cd1a;
+    padding-bottom: 22px;
+  }
+  .can-name button{
+    margin-top: -13px;
+  }
+  .tab-tile{
+    position: relative;
+  }
+  .tab-tile h2 button{
+    position: absolute;
+    right: 20px;
+    top: 15px;
+  }
+  .list-location{
+    background: #F6FFF5;
+    border: 1px solid #D0C5C5;
+    padding: 20px;
+  }
+  .list-location ul{
+    list-style: none;
+    padding-left: 0;
+  }
+  .list-location li{
+    padding: 0px 0px 10px 0px;
+    border-bottom: 1px dashed #4B9D44;
+    margin-bottom: 10px;
+  }
+  .list-location li:last-child{
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .list-location li i{
+    margin-right: 8px;
+  }
+  .list-location li span i{
+    margin: 0;
+  }
+  .red{
+    color: red;
+  }
+  
+  .company-currentplan-left .basic{
+    font-size: 16px;
+    border-radius: 19px;
+    padding: 5px 15px 5px 15px; 
+    color: black;
+  }
+  .company-breadcrum {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .company-breadcrum a {
+    color: #1ba80f;
+  }
+  
+  .benefits {
+    list-style: none;
+  }
+  
+  .benefit-content {
+    width: 90%;
+  }
+  
+  .benefit-desc {
+    padding-left: 30px; 
+    font-style: italic;
+  }
+  
+  .benefit-update {
+    display: contents;
+  }
+  
+  .benefit-name {
+    height: 20px !important;
+    width: 22px !important;
+  }
+  .company-breadcrum {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .company-breadcrum a {
+    color: #1ba80f;
+    margin-top: 15px;
+  }
+  
+  .companyprofile-location-popup {
+      margin-top: 69px;
+      display: flex;
+      justify-content: right;
+  }
+  
+
+  .tile.your-basic-detail h5{
+    color: #1BA80F;
+    font-weight: 600;
+  }  
