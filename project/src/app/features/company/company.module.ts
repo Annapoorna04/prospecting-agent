@@ -31,6 +31,7 @@ import { ReScheduleInterviewComponent } from './re-schedule-interview/re-schedul
 import { CandidateComponent } from './re-schedule-interview/candidate/candidate.component';
 import { SearchInterviewerComponent } from './re-schedule-interview/search-interviewer/search-interviewer.component';
 import { SearchLocationComponent } from './re-schedule-interview/search-location/search-location.component';
+import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
 
 @NgModule({
   declarations: [
@@ -62,6 +63,7 @@ import { SearchLocationComponent } from './re-schedule-interview/search-location
     CandidateComponent,
     SearchInterviewerComponent,
     SearchLocationComponent,
+    CreateProfileSecondScreenComponent,
   ],
   imports: [
     SharedModule,

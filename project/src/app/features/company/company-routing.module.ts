@@ -28,6 +28,8 @@ import { ReScheduleInterviewComponent } from './re-schedule-interview/re-schedul
 import { CandidateComponent } from './re-schedule-interview/candidate/candidate.component';
 import { SearchLocationComponent } from './re-schedule-interview/search-location/search-location.component';
 import { SearchInterviewerComponent } from './re-schedule-interview/search-interviewer/search-interviewer.component';
+import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
+
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
@@ -55,6 +57,7 @@ const routes: Routes = [
   { path: 're-schedule-interview/candidate', component: CandidateComponent},
   { path: 're-schedule-interview/search-interviewer', component: SearchInterviewerComponent},
   { path: 're-schedule-interview/search-location', component: SearchLocationComponent},
+  { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
 
 
 ];
