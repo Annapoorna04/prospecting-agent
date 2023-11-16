@@ -12,6 +12,8 @@ import { Store, select } from '@ngrx/store';
 import { selectLoggedInUserEmail } from 'src/app/core/store/core.selectors';
 import * as CryptoJS from 'crypto-js';
 import { UserService } from 'src/app/shared/services/user.service';
+import { ContactUsFormGroup } from '../models/contact.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -143,4 +145,11 @@ export class CommonService {
 
     return decrypted;
   }
+
+
+  sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost>{
+    return this.http.post<ContactUsPost>(`${environment.aggBaseUrl}/Common/createenquiry`, data);
+  }
 }
+
+export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

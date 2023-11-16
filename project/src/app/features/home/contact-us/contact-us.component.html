@@ -3,7 +3,7 @@
 <div class="container">
 <div class="contact-box mt-4 mb-4">
     <h3 class="sub-title text-center">Contact Us</h3>
-    <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit($event)">
+    <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit()">
         <div class="row">
             <div class="col-md-6">
                 <div class="field">
@@ -36,9 +36,9 @@
             <div class="col-md-12">
                 <div class="field">
                     <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
-                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('message')?.invalid && contactForm.get('message')?.touched}" placeholder="" formControlName="message" required></textarea>
-                    <span class="p-error block" *ngIf="contactForm.get('message')?.invalid && contactForm.get('message')?.touched">
-                        <small *ngIf="contactForm.get('message')?.errors?.['required']">Please enter the message</small>
+                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}" placeholder="" formControlName="enquiryMessage" required></textarea>
+                    <span class="p-error block" *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
+                        <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the message</small>
                     </span>
                 </div>
             </div>
