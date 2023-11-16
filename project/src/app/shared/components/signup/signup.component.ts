@@ -146,6 +146,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                   summary: 'User Registration Error',
                   detail: 'User Registration failed.'
                 });
+                this.loadingService.hideLoading();
               }
             },
             error: (error) => {
@@ -154,6 +155,7 @@ export class SignupComponent implements OnInit, OnDestroy {
                 summary: 'User Registration Error',
                 detail: 'User Registration failed.'
               });
+              this.loadingService.hideLoading();
             }
           });
          }else {
