@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { Validators, FormGroup, FormBuilder } from '@angular/forms';
+import { Validators, FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
@@ -33,7 +33,7 @@ export class ContactUsComponent implements OnInit {
     if (this.contactForm.valid) {
       this.commonService.sendContactUs(this.contactForm.value).subscribe({next: (response) => {
         if (response?.statusCode === 200) {
-          const firstName = this.contactForm.get('firstName')?.value;
+          const firstName = response?.data?.firstName;
           this.toastService.add({
             severity: 'success',
             summary: 'Contact form submitted',
@@ -59,5 +59,20 @@ export class ContactUsComponent implements OnInit {
     })
       this.contactForm.reset();
     }
+    else{
+      this.validateAllFormFields(this.contactForm)
+    }
   }
+
+  validateAllFormFields(contactForm:FormGroup){
+    Object.keys(contactForm.controls).forEach(field => {
+      const control = contactForm.get(field);
+      if (control instanceof FormControl) {
+         control.markAsTouched({ onlySelf: true });
+      } else if (control instanceof FormGroup) {
+         this.validateAllFormFields(control);
+       }
+    });
+  }
+  
 }

@@ -1,4 +1,3 @@
-type FormControl = import("@angular/forms").FormControl;
 type DataResponseType<T> = {
     data: T;
     message: string;
@@ -6,8 +5,8 @@ type DataResponseType<T> = {
     success: boolean;
 }
 
-type PrettierIgnore = FormControl;
-
 type Prettier<T> = {
-    [Key in keyof T]: T[Key] extends object ? T[Key] extends PrettierIgnore ? T[Key] : Prettier<T[Key]> : T[Key];
+    [Key in keyof T]: T[Key] extends  { [key: string] : {}} ? Prettier<T[Key]> : T[Key];
 } & {}
+   
+   
