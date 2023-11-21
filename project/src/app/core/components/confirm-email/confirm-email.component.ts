@@ -64,6 +64,7 @@ export class ConfirmEmailComponent {
           summary: 'Failed Email Verification',
           detail: `Email verification failed. Please try again.`
         });
+        this.router.navigate(['/expired'], { queryParams: { email: this.email, token: this.token, userType: this.userType } });
         this.error = true;
       }
     });

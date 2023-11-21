@@ -78,6 +78,11 @@ export class CommonService {
     return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data);
   }
 
+  resendverificationemail(email: string, token: string){
+    const data = {token: decodeURI(token), email: email};
+    return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, data)
+  }
+
   createChangePasswordForm(): Observable<{ changePasswordForm: FormGroup<IChangePasswordFormGroup> }> {
     return this.store.pipe(
       select(selectLoggedInUserEmail)

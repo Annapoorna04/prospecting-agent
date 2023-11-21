@@ -119,11 +119,12 @@ export class LoginComponent {
             }
           } else {
             this.loadingService.hideLoading();
-            this.toastService.add({
-              summary: 'Login Failed',
-              severity: 'Error',
-              detail: 'Login Failed for the given username and/or password. Please try again.'
-            });
+            this.router.navigate(['verify-email'], { queryParams: { email: this.loginForm.get('email')?.value } });
+            // this.toastService.add({
+            //   summary: 'Login Failed',
+            //   severity: 'Error',
+            //   detail: 'Login Failed for the given username and/or password. Please try again.'
+            // });
           }        
         },
         error: (error) => {

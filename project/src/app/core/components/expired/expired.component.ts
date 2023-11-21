@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -17,23 +19,39 @@ export class ExpiredComponent {
   iid = null;
   cid = null;
   invitationSent = false;
+  email: string = '';
+  token: string = '';
+  userType: string= '';
 
-  constructor(private route: ActivatedRoute, private commonService: CommonService, private router: Router) {}
+  constructor(private route: ActivatedRoute, private commonService: CommonService, private router: Router, private loadingService: LoadingSpinnerService, private toastService: MessageService,) {}
 
   ngOnInit() {
     this.ciID = this.route.snapshot.queryParams['ciID'];
     this.iid = this.route.snapshot.queryParams['iid'];
     this.cid = this.route.snapshot.queryParams['cid'];
+    this.email = this.route.snapshot.queryParams['email'];
+    this.token = this.route.snapshot.queryParams['token'];
+    this.userType = this.route.snapshot.queryParams['userType'];
     console.log('Route:', this.route);
     console.log(`ciid: ${this.ciID}, iiid: ${this.iid}, cid: ${this.cid}`);
   }
 
   resend() {
-    this.commonService.reinviteCandidate({ciId: this.ciID, iid: this.iid, cid: this.cid}).subscribe(response => {
-      console.log('Resend Invite Response:', response);
-      if ( response.status === 'Success' ) {
-        this.invitationSent = true;
-        this.router.navigate(['verify-email']);
+    this.loadingService.showLoading();
+    this.commonService.resendverificationemail(this.email, this.token).subscribe({
+      next: (response: any) => {
+        console.log('Resend verification link:', response);
+        if (response?.success) {
+          this.loadingService.hideLoading();
+          this.router.navigate(['verify-email'], { queryParams: { email: this.email } });
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Email Verification Resend Failed',
+            severity: 'error',
+            detail: response.errors[0].message
+          });
+        }
       }
     })
   }
