@@ -183,7 +183,7 @@ export class SignupComponent implements OnInit, OnDestroy {
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
-                detail: 'User Registration failed.'
+                detail: this.userService.getErrorMassage()
               });
               this.loadingService.hideLoading();
             }
