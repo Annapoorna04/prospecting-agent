@@ -36,7 +36,7 @@
             <div class="col-md-12">
                 <div class="field">
                     <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
-                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}" placeholder="" formControlName="enquiryMessage" required></textarea>
+                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}" placeholder="" formControlName="enquiryMessage" maxlength="2000"></textarea>
                     <span class="p-error block" *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
                         <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the message</small>
                     </span>

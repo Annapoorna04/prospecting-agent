@@ -3,6 +3,7 @@ import { Validators, FormGroup, FormBuilder, FormControl } from '@angular/forms'
 import { MessageService } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { LoadingSpinnerService } from 'src/app/shared/services/loading-spinner.service';
+import { UserService } from 'src/app/shared/services/user.service';
 
 
 @Component({
@@ -15,7 +16,8 @@ export class ContactUsComponent implements OnInit {
   constructor(private formBuilder: FormBuilder,
     private toastService: MessageService,
     private commonService: CommonService,
-    private loadingService: LoadingSpinnerService) { }
+    private loadingService: LoadingSpinnerService,
+    private userService: UserService) { }
 
   contactForm: FormGroup = new FormGroup({});
   @Input() isChild = false;
@@ -52,7 +54,7 @@ export class ContactUsComponent implements OnInit {
         this.toastService.add({
           severity: 'error',
           summary: 'Contact form submitted Error',
-          detail: 'Contact Us failed.'
+          detail: `${this.userService.getErrorMassage()}`
         });
         this.loadingService.hideLoading();
       }
