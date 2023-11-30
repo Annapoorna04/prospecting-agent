@@ -1,9 +1,0 @@
-<div class="field">
-    <label for="companyName" class="block">{{ label }} <span class="label-required">*</span></label>
-    <input [type]="type" class="w-100" [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" pInputText [formControl]="control" [placeholder]="placeholder" />
-    <ng-container *ngIf="control.touched">
-        <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
-        <small class="block text-danger" *ngIf="control.errors?.['email']">{{ emailErrorMessage }}</small>
-        <small class="block text-danger" *ngIf="control.errors?.['noMatch']">Password do not match!</small>
-    </ng-container>
-</div>
