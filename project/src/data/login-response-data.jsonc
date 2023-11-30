@@ -1,0 +1,101 @@
+{
+    "companyName": "Scedea Software Solution",
+    "country": [
+        {
+            "countryID": 1,
+            "countryName": "India"
+        },
+        {
+            "countryID": 1,
+            "countryName": "America"
+        }
+    ],
+    "countryID": 2,
+    "firstName": "ABC",
+    "lastName": "DEF",
+    "phoneNumber": "011-345678654",
+    "mobileNumber": "91838856997",
+    "state": [
+        {
+            "stateID": 1,
+            "stateName": "UP"
+        },
+        {
+            "stateID": 1,
+            "stateName": "Delhi"
+        }
+    ],
+    "stateID": 2,
+    "city": [
+        {
+            "cityID": 1,
+            "cityName": "Delhi"
+        },
+        {
+            "cityID": 1,
+            "cityName": "New Delhi"
+        }
+    ],
+    "cityID": 2,
+    "industry": [
+        {
+            "industryID": 1,
+            "industryName": "IT"
+        }
+    ],
+    "industryID": 1,
+    "department": [
+        {
+            "departmentID": 1,
+            "departmentName": "Development"
+        },
+        {
+            "departmentID": 2,
+            "departmentName": "Designing"
+        }
+    ],
+    "departmentID": 1,
+    "role": [
+        {
+            "roleID": 1,
+            "roleName": "Admin"
+        }
+    ],
+    "roleID": 1,
+    "postelCode": "201301",
+    "companyUrl": "www.scedea.com",
+    "companyAddress": "Noida, Uttar Pradesh",
+    "companyRevenue": [
+        {
+            "companyRevenueID": 1,
+            "companyRevenueName": "1 Crore - 10 Crore"
+        }
+    ],
+    "companyRevenueID": 1,
+    "vat": "12344566778",
+    "colour": "#456779",
+    "companySize": [
+        {
+            "companySizeID": 1,
+            "companySizeName": "10-50"
+        },
+        {
+            "companySizeID": 2,
+            "companySizeName": "51-100"
+        },
+        {
+            "companySizeID": 2,
+            "companySizeName": "101-500"
+        }
+    ],
+    "companySizeID": 3,
+    "companyLogoPath": "https://scadea.com/wp-content/uploads/2022/01/logo-1.png",
+    "email": "tester2@test.com",
+    "userType": [
+        "COMPANY_USER"
+    ],
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdGVyMkB0ZXN0LmNvbSIsImp0aSI6IjhkOGNjYjVhLThmOGUtNDliZS04M2IyLTAxMDk3ZjE5ODgxMiIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkNPTVBBTllfVVNFUiIsImV4cCI6MTY3NDY1NDM0NiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1MDAwIiwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDo0MjAwIn0.mhCpu5QjfBtc1Yyy_2ehGlm5yV5awOlMoER0I2ppvLQ",
+    "expiration": "2023-01-25T13:45:46Z",
+    "success": true,
+    "message": "Logged in successfully."
+}

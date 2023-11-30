@@ -1,0 +1,44 @@
+import { Component, Input } from '@angular/core';
+import { Store, select } from '@ngrx/store';
+
+import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { ICurrentUser } from '../../../../core/interfaces/current-user';
+import { selectLoggedInUser, selectShowCurrentSession, selectShowSidebar } from '../../../../core/store/core.selectors';
+import { IAppState } from '../../../../core/store/core.state';
+import { environment } from '../../../../../environments/environment';
+@Component({
+  selector: 'hb-sidebar',
+  templateUrl: './sidebar.component.html',
+  styleUrls: ['./sidebar.component.scss']
+})
+export class SidebarComponent {
+  loggedInUser: ICurrentUser | null = null;
+  currentUserName$!: Observable<string>;
+  currentUser$!: Observable<ICurrentUser | null>;
+  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
+  dashboardLink: string | null = null;
+  temporaryPass: string | null = null;
+  Temppage?: string;
+  
+  constructor(private store: Store<IAppState>,private rotuer: Router) { 
+    
+  }
+
+  ngOnInit() {
+    this.Temppage = this.rotuer.url;
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    
+    this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
+      this.dashboardLink = `/${session}/dashboard`;
+      console.log('Current Session:', this.dashboardLink);
+    });
+    this.temporaryPass = localStorage.getItem("TempPassword");
+  }
+
+  images = {
+    logo: `${environment.imageSrc}/logo-icon.png`,
+    logotext: `${environment.imageSrc}/logo-text.png`,
+  }
+}

@@ -1,0 +1,30 @@
+<div class="field">
+  <label *ngIf="label" class="block"
+    >{{ label }} <span class="label-required" *ngIf="required">*</span></label
+  >
+  <p-calendar
+    [formControl]="control"
+    [inline]="inline"
+    [readonlyInput]="readonlyInput"
+    [dateFormat]="dateFormat"
+    [showTime]="showTime"
+    [hourFormat]="hourFormat"
+    [minDate]="minDate"
+    [maxDate]="maxDate"
+    [disabledDates]="disabledDates"
+    [disabledDays]="disabledDays"
+    [showButtonBar]="showButtonBar"
+    [numberOfMonths]="numberOfMonths"
+    [placeholder]="placeholder"
+    [touchUI]="touchUI"
+    [showTransitionOptions]="showTransitionOptions"
+    [hideTransitionOptions]="hideTransitionOptions"
+    [disabled]="disabled"
+    [showIcon]="showIcon"
+    [selectionMode]="selectionMode"
+    (onSelect)="handleSelectEvent($event)"
+  ></p-calendar>
+  <ng-container *ngIf="control.touched">
+    <ng-content select="[errorMessages]"></ng-content>
+  </ng-container>
+</div>

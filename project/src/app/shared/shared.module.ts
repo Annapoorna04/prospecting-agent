@@ -1,0 +1,107 @@
+import { NgModule } from '@angular/core';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { RouterModule, RouterOutlet } from '@angular/router';
+import { ReactiveFormsModule } from '@angular/forms';
+import { PrimeNgModule } from './primeng.module';
+import { EmailFooterComponent } from './components/layout/email-footer/email-footer.component';
+import { EmailHeaderComponent } from './components/layout/email-header/email-header.component';
+import { MainLayoutComponent } from './components/layout/main-layout/main-layout.component';
+import { SidebarComponent } from './components/layout/sidebar/sidebar.component';
+import { InvitationVerificationComponent } from './components/verify-invitation/verify-invitation.component';
+import { HeaderNavbarComponent } from './components/layout/header-navbar/header-navbar.component';
+import { SignupComponent } from './components/signup/signup.component';
+import { LoginComponent } from './components/login/login.component';
+import { NumericComponent } from './components/primitives/numeric/numeric.component';
+import { SkillsComponent } from './components/primitives/skills/skills.component';
+import { FileUploadComponent } from './components/primitives/file-upload/file-upload.component';
+import { GridComponent } from './components/primitives/grid/grid.component';
+import { AutoCompleteComponent } from './components/primitives/auto-complete/auto-complete.component';
+import { CalendarInputComponent } from './components/primitives/calendar-input/calendar-input.component';
+import { MultiSelectComponent } from './components/primitives/multi-select/multi-select.component';
+import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
+import { DropdownComponent } from './components/primitives/dropdown/dropdown.component';
+import { EmailComponent } from './components/primitives/email/email.component';
+import { TextComponent } from './components/primitives/input/input.component';
+import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
+import { TextareaComponent } from './components/primitives/textarea/textarea.component';
+import { TextinputComponent } from './components/primitives/textinput/textinput.component';
+import { DynamicPipePipe } from './pipes/dynamic-pipe.pipe';
+import { SpinnerComponent } from './components/primitives/spinner/spinner.component';
+import { AuthenticateComponent } from './components/authenticate/authenticate.component';
+import { UserService } from './services/user.service';
+import { CandidateSharedService } from './services/candidate.service';
+import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
+
+@NgModule({
+  declarations: [
+    MainLayoutComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent,
+    SidebarComponent,
+    InvitationVerificationComponent,
+    HeaderNavbarComponent,
+    SignupComponent,
+    LoginComponent,
+    MultiSelectComponent,
+    CalendarInputComponent,
+    AutoCompleteComponent,
+    GridComponent,
+    FileUploadComponent,
+    SkillsComponent,
+    NumericComponent,
+    CheckboxComponent,
+    DropdownComponent,
+    EmailComponent,
+    TextComponent,
+    RadiobuttonComponent,
+    TextareaComponent,
+    TextinputComponent,
+    DynamicPipePipe,
+    SpinnerComponent,
+    AuthenticateComponent
+  ],
+  imports: [
+   FormsModule,
+   CommonModule,
+   RouterModule,
+   PrimeNgModule,
+   HttpClientModule,
+   ReactiveFormsModule,
+  ],
+  exports: [
+   FormsModule,
+   CommonModule,
+   RouterModule,
+   PrimeNgModule,
+   HttpClientModule,
+   ReactiveFormsModule,
+   MainLayoutComponent,
+    EmailHeaderComponent,
+    EmailFooterComponent,
+    SidebarComponent,
+    InvitationVerificationComponent,
+    HeaderNavbarComponent,
+    SignupComponent,
+    LoginComponent,
+    MultiSelectComponent,
+    CalendarInputComponent,
+    AutoCompleteComponent,
+    GridComponent,
+    FileUploadComponent,
+    SkillsComponent,
+    NumericComponent,
+    CheckboxComponent,
+    DropdownComponent,
+    EmailComponent,
+    RadiobuttonComponent,
+    TextareaComponent,
+    TextinputComponent,
+    DynamicPipePipe,
+    SpinnerComponent,
+    AuthenticateComponent,
+  ],
+  providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
+})
+export class SharedModule { }

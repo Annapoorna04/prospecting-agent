@@ -1,0 +1,53 @@
+.center-text {
+    text-align: center;
+    align-items: center;
+}
+
+.contact-form {
+    min-width: 150px;
+    max-width: 100%;
+    width: 100%;
+}
+
+.full-width {
+    width: 100%;
+    .reduced-height {
+        height: 50%;
+    }
+} 
+
+mat-form-field {
+    width: 100%;
+}
+
+.contact-box {
+    background: white;
+    box-shadow: 0px 0px 50px #c7e2fe;
+    padding: 33px;
+    border-top: 4px solid var(--blue);
+    float: left;
+    width: 100%;
+}
+
+.field {
+    label {
+        display: block;
+    }
+
+    .p-inputtext, textarea {
+        width: 100%;
+    }
+
+    .p-error {
+        display: block;
+    }
+}
+.p-inputtext,textarea {
+    border: 1px solid rgb(189 189 189) !important;
+    font-family: 'Inter', sans-serif;
+}
+.p-inputtext:enabled:focus, textarea:focus{
+    box-shadow: 0 0 4px rgb(167 246 170) !important;
+    border: 1px solid var(--blue) !important;
+    outline: 0;
+}

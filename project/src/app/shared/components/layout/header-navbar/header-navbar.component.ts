@@ -1,0 +1,68 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { Router, ActivatedRoute, UrlSegment } from '@angular/router';
+import { select, Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { ICurrentUser } from '../../../../core/interfaces/current-user';
+import { CommonService } from '../../../services/common.service';
+import { UserService } from '../../../services/user.service';
+import { IAppState } from '../../../../core/store/core.state';
+import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession } from '../../../../core/store/core.selectors';
+import { environment } from '../../../../../environments/environment';
+import { coreActions } from '../../../../core/store/core.actions';
+
+@Component({
+  selector: 'hb-header-navbar',
+  templateUrl: './header-navbar.component.html',
+  styleUrls: ['./header-navbar.component.scss']
+})
+export class HeaderNavbarComponent implements OnInit {
+  loggedInUser: ICurrentUser | null = null;
+  currentUserName$!: Observable<string>;
+  currentUser$!: Observable<ICurrentUser | null>;
+  Temppage?: string;
+  constructor(public commonService: CommonService,
+      private userService: UserService,
+      private router: Router,
+      private store: Store<IAppState>,
+      private route: ActivatedRoute,
+  ) {
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    console.log(this.loggedInUser?.userType);
+   }
+
+  images = {
+    logo: `${environment.imageSrc}/logo.png`,
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+  }
+  dashboardLink: string | null = null;
+  page?: string;
+  temporaryPass: string | null = null;
+
+  @Input() feature: string = '';
+  @Input() showSidebar: boolean = false;
+  @Input() userType:any = '';
+
+  ngOnInit(): void {
+    this.Temppage = this.router.url;
+    this.temporaryPass = localStorage.getItem("TempPassword");
+    this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
+      this.dashboardLink = `/${session}/dashboard`;
+      console.log('Current Session:', this.dashboardLink);
+    });
+    // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
+    this.page = this.router.url;
+    console.log(this.router.url,"=>>>>>>>");
+    this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+  }
+  sidebarCollapse() {
+    this.store.dispatch(coreActions.showSidebar());
+  }
+
+
+  logOut() {
+    this.userService.clearLoginUser();
+    this.router.navigate(['/home']);
+  }
+}

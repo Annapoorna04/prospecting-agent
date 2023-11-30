@@ -1,0 +1,53 @@
+<!-- <hb-email-header *ngIf="!isChild"></hb-email-header> -->
+<!-- <hb-header-navbar [showSidebar]="true"></hb-header-navbar> -->
+<div class="container">
+<div class="contact-box mt-4 mb-4">
+    <h3 class="sub-title text-center">Contact Us</h3>
+    <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit($event)">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="field">
+                    <label for="firstName" class="block">First Name<Span class="mandatory">*</Span></label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched}" pInputText placeholder="" formControlName="firstName" required />
+                    <span class="p-error block" *ngIf="contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched">
+                        <small *ngIf="contactForm.get('firstName')?.errors?.['required']">Please enter First Name</small>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="field">
+                    <label for="lastName" class="block">Last Name<Span class="mandatory">*</Span></label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}" pInputText placeholder="" formControlName="lastName" required />
+                    <span class="p-error block" *ngIf="contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched">
+                        <small *ngIf="contactForm.get('lastName')?.errors?.['required']">Please enter Last name</small>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="field">
+                    <label for="email" class="block">Enter your email<Span class="mandatory">*</Span></label>
+                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('email')?.invalid && contactForm.get('email')?.touched}" pInputText placeholder="" formControlName="email" required />
+                    <span class="p-error block" *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+                        <small *ngIf="contactForm.get('email')?.errors?.['required']">Please enter Email</small>
+                        <small *ngIf="contactForm.get('email')?.errors?.['email']">Invalid Email</small>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="field">
+                    <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
+                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('message')?.invalid && contactForm.get('message')?.touched}" placeholder="" formControlName="message" required></textarea>
+                    <span class="p-error block" *ngIf="contactForm.get('message')?.invalid && contactForm.get('message')?.touched">
+                        <small *ngIf="contactForm.get('message')?.errors?.['required']">Please enter the message</small>
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-12 text-center">
+                <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send" iconPos="right"></button>
+            </div>
+        </div>
+    </form>
+</div>
+</div>
+<p-toast></p-toast>
+<!-- <hb-email-footer *ngIf="!isChild"></hb-email-footer> -->
