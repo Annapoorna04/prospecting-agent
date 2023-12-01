@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -11,6 +11,7 @@ import { Observable } from 'rxjs';
 import { setCurrentSessionAction } from '../../../core/store/core.actions';
 import { setCurrentCandidateAction } from '../../../core/store/candidate/candidate.actions';
 import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -24,7 +25,8 @@ export class LoginComponent {
     private route: ActivatedRoute,
     private toastService: MessageService,
     private store: Store,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) { 
     // this.currentUser$ = this.store.pipe(select(errorReducer));
   }
@@ -64,7 +66,9 @@ export class LoginComponent {
             this.userService.saveToken(response?.data?.token);
             this.userService.setLoginUser(email);
               if(response['data']?.isTemporaryPassword == true){
+                if(isPlatformBrowser(this.platformId)){
                   localStorage.setItem("TempPassword",JSON.stringify(true));
+                }
                   this.router.navigate(['/change-password/temp-password']);
               }
             if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {

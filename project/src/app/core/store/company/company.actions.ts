@@ -1,6 +1,6 @@
 import { createAction, props } from "@ngrx/store";
 import { ICompany } from "../../interfaces/company";
-import { ICompanyBenefit } from "../../../feature/company/job-post/models/job-post.model";
+import { ICompanyBenefit } from "../../../features/company/job-post/models/job-post.model";
 
 export const setCurrentCompanyAction = createAction( '[Company] Set Current Company', props<{company: ICompany}>());
 

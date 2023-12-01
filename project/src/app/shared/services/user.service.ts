@@ -35,7 +35,9 @@ export class UserService {
   }
 
   setLoginUser(userEmail: string): void {
-    sessionStorage.setItem('userEmail', userEmail);
+    if(isPlatformBrowser(this.platformId)){
+       sessionStorage.setItem('userEmail', userEmail);
+    }
   }
 
   getLoginUser(): string {
@@ -45,17 +47,23 @@ export class UserService {
   }
 
   setErrorMassage(errorMassage: string): void {
+    if(isPlatformBrowser(this.platformId)){
     sessionStorage.setItem('errorMassage', errorMassage);
+    }
   }
 
   getErrorMassage(): string {
-    return sessionStorage.getItem('errorMassage') ?? '';
+    if(isPlatformBrowser(this.platformId)){
+      return sessionStorage.getItem('errorMassage') ?? '';
+    } else return '';
   }
 
   clearLoginUser(): void {
+    if(isPlatformBrowser(this.platformId)){
     sessionStorage.removeItem('userEmail');
     sessionStorage.removeItem(tokenKey);
     this.store.dispatch(logOutUserAction());
+    }
   }
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
@@ -129,12 +137,16 @@ export class UserService {
    * Token Storage
    */
   public saveToken(token: string): void {
-    sessionStorage.removeItem(tokenKey);
-    sessionStorage.setItem(tokenKey, token);
+    if(isPlatformBrowser(this.platformId)){
+      sessionStorage.removeItem(tokenKey);
+      sessionStorage.setItem(tokenKey, token);
+    }
   }
 
   public getToken(): string | null {
-    return sessionStorage.getItem(tokenKey);
+    if(isPlatformBrowser(this.platformId)){
+      return sessionStorage.getItem(tokenKey);
+    } else return null
   }
 
   encrypt(input: string) {

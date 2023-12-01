@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router, ActivatedRoute, UrlSegment } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -9,6 +9,7 @@ import { IAppState } from '../../../../core/store/core.state';
 import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession } from '../../../../core/store/core.selectors';
 import { environment } from '../../../../../environments/environment';
 import { coreActions } from '../../../../core/store/core.actions';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -25,6 +26,7 @@ export class HeaderNavbarComponent implements OnInit {
       private router: Router,
       private store: Store<IAppState>,
       private route: ActivatedRoute,
+      @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
@@ -45,7 +47,9 @@ export class HeaderNavbarComponent implements OnInit {
 
   ngOnInit(): void {
     this.Temppage = this.router.url;
-    this.temporaryPass = localStorage.getItem("TempPassword");
+    if(isPlatformBrowser(this.platformId)){
+      this.temporaryPass = localStorage.getItem("TempPassword");
+    }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
       console.log('Current Session:', this.dashboardLink);

@@ -1,6 +1,6 @@
 import { FormControl } from "@angular/forms";
 import { ICompany } from "../../core/interfaces/company";
-import { ICompanyBenefit } from "../../feature/company/job-post/models/job-post.model";
+import { ICompanyBenefit } from "../../features/company/job-post/models/job-post.model";
 
 export interface ISignUpRequestPayload {
     email: string;

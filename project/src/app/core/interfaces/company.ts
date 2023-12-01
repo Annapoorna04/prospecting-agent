@@ -1,4 +1,4 @@
-import { ICompanyBenefit } from "../../feature/company/job-post/models/job-post.model";
+import { ICompanyBenefit } from "../../features/company/job-post/models/job-post.model";
 import { ILocation } from "../../shared/models/shared.models";
 
 export interface ICompany {

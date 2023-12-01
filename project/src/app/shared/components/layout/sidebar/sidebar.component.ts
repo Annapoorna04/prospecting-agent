@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Inject, Input, PLATFORM_ID } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import { Observable } from 'rxjs';
@@ -7,6 +7,7 @@ import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { selectLoggedInUser, selectShowCurrentSession, selectShowSidebar } from '../../../../core/store/core.selectors';
 import { IAppState } from '../../../../core/store/core.state';
 import { environment } from '../../../../../environments/environment';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
   selector: 'hb-sidebar',
   templateUrl: './sidebar.component.html',
@@ -21,7 +22,7 @@ export class SidebarComponent {
   temporaryPass: string | null = null;
   Temppage?: string;
   
-  constructor(private store: Store<IAppState>,private rotuer: Router) { 
+  constructor(private store: Store<IAppState>,private rotuer: Router, @Inject(PLATFORM_ID) private platformId: Object) { 
     
   }
 
@@ -34,7 +35,9 @@ export class SidebarComponent {
       this.dashboardLink = `/${session}/dashboard`;
       console.log('Current Session:', this.dashboardLink);
     });
-    this.temporaryPass = localStorage.getItem("TempPassword");
+    if(isPlatformBrowser(this.platformId)){
+      this.temporaryPass = localStorage.getItem("TempPassword");
+    }
   }
 
   images = {

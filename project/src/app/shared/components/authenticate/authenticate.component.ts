@@ -9,7 +9,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../../core/store/core.selectors';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { environment } from '../../../../environments/environment';
-import { CompanyService } from '../../../feature/company/services/company.service';
+import { CompanyService } from '../../../features/company/services/company.service';
 
 @Component({
   selector: 'hb-authenticate',

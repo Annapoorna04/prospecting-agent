@@ -60,14 +60,15 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     TextinputComponent,
     DynamicPipePipe,
     SpinnerComponent,
-    AuthenticateComponent
+    AuthenticateComponent,
+    IDtoNameConverterPipe
   ],
   imports: [
    FormsModule,
    CommonModule,
    RouterModule,
    PrimeNgModule,
-   HttpClientModule,
+  //  HttpClientModule,
    ReactiveFormsModule,
   ],
   exports: [
@@ -75,7 +76,7 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
    CommonModule,
    RouterModule,
    PrimeNgModule,
-   HttpClientModule,
+  //  HttpClientModule,
    ReactiveFormsModule,
    MainLayoutComponent,
     EmailHeaderComponent,
@@ -101,6 +102,7 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     DynamicPipePipe,
     SpinnerComponent,
     AuthenticateComponent,
+    IDtoNameConverterPipe
   ],
   providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

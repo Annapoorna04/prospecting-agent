@@ -1,16 +1,43 @@
 import { Routes } from '@angular/router';
 import { AuthenticateComponent } from './shared/components/authenticate/authenticate.component';
+import { AuthGuard } from './core/guards/auth.guard';
+import { roles } from './shared/constants/shared.constants';
+import { VerifyEmailComponent } from './core/components/verify-email/verify-email.component';
+import { ForgotPasswordComponent } from './core/components/forgot-password/forgot-password.component';
+import { VerifiedComponent } from './core/components/verified/verified.component';
+import { PendingComponent } from './core/components/pending/pending.component';
+import { ExpiredComponent } from './core/components/expired/expired.component';
+import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
 
 export const routes: Routes = [
    { path: '', pathMatch: 'full', redirectTo: 'home' },
-   { path: 'home', loadChildren: () => import('./feature/home/home.module').then(m => m.HomeModule)},
-   {
-      path: 'company', loadChildren: () => import('./feature/company/company.module').then(m => m.CompanyModule),
+   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule)},
+    {
+      path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
+      data: { roles: roles.company },
     },
    { path: 'signup/:type', component: AuthenticateComponent,
    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
    },
    { path: 'login/:type', component: AuthenticateComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+   },
+   { path: 'verify-email', component: VerifyEmailComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route,
+   },
+   { path: 'forgot-password', component: ForgotPasswordComponent,
+   // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+   },
+   { path: 'verified', component: VerifiedComponent,
+   // TODO: Implement Guard to check if user is already logged in and ALLOW this route
+   },
+   { path: 'pending', component: PendingComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+   },
+   { path: 'expired', component: ExpiredComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+   },
+   { path: 'confirmemail', component: ConfirmEmailComponent,
    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
    },
 ];
