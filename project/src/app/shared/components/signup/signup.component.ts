@@ -21,7 +21,8 @@ import { CandidateSharedService } from '../../services/candidate.service';
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
-  styleUrls: ['./signup.component.scss']
+  styleUrls: ['./signup.component.scss'],
+  host: {ngSkipHydration: 'true'},
 })
 export class SignupComponent implements OnInit, OnDestroy {
   terms: boolean = false;

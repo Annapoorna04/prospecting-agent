@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import * as CryptoJS from 'crypto-js';
 import { IAppState } from '../../../app/core/store/core.state';
@@ -12,6 +12,7 @@ import { ICompany } from '../../../app/core/interfaces/company';
 import { setCurrentCompanyAction } from '../../../app/core/store/company/company.actions';
 import { logOutUserAction, setLoginUserAction } from '../../../app/core/store/core.actions';
 import { FormGroup } from '@angular/forms';
+import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Key variables can be moved to environment files
@@ -29,7 +30,7 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>) {
+  constructor(private http: HttpClient, private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object) {
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
   }
 
@@ -38,7 +39,9 @@ export class UserService {
   }
 
   getLoginUser(): string {
-    return sessionStorage.getItem('userEmail') ?? '';
+    if(isPlatformBrowser(this.platformId)){
+      return sessionStorage.getItem('userEmail') ?? '';
+    } else return '';
   }
 
   setErrorMassage(errorMassage: string): void {
