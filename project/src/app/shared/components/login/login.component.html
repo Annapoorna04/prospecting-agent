@@ -7,12 +7,12 @@
             <span class="p-inputgroup-addon" leftIcon>
                 <i class="pi pi-envelope"></i>
             </span>
-            <span errorMessages>
+            <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['required']">Please enter your
                     email ID.</small>
-                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern']">Please enter valid
+                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern'] || loginForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid
                     email ID.</small>
-            </span>
+            </ng-container>
         </hb-email>
     </div>
     <div class="field">
@@ -24,13 +24,11 @@
           'pi-eye-slash': showPassword,
           'pi-eye': !showPassword
         }"></i></span>
-            <span errorMessages>
+            <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['required']">Please enter
                     your password.</small>
-                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['pattern']">Password must be
-                    at least 8 characters long, have 1 uppercase
-                    letter, 1 lowercase letter, and 1 numbersss</small>
-            </span>
+                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please enter valid password.</small>
+            </ng-container>
         </hb-textinput>
         <div class="d-flex justify-content-between mt-3">
             <div class="field-checkbox">

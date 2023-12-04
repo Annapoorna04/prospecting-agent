@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -7,11 +7,11 @@ import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 import { select, Store } from '@ngrx/store';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
-import { Observable } from 'rxjs';
+import { validateEmailWithTwoDotsMax } from '../../validators/email-validators';
 import { setCurrentSessionAction } from '../../../core/store/core.actions';
 import { setCurrentCandidateAction } from '../../../core/store/candidate/candidate.actions';
 import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
-import { isPlatformBrowser } from '@angular/common';
+
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -25,8 +25,7 @@ export class LoginComponent {
     private route: ActivatedRoute,
     private toastService: MessageService,
     private store: Store,
-    private loadingService: LoadingSpinnerService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private loadingService: LoadingSpinnerService
   ) { 
     // this.currentUser$ = this.store.pipe(select(errorReducer));
   }
@@ -39,8 +38,8 @@ export class LoginComponent {
   }
 
   loginForm = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}')]),
-    password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]),
+    email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
+    password: new FormControl('', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]),
     rememberMe: new FormControl(false)
   });
 
@@ -66,9 +65,7 @@ export class LoginComponent {
             this.userService.saveToken(response?.data?.token);
             this.userService.setLoginUser(email);
               if(response['data']?.isTemporaryPassword == true){
-                if(isPlatformBrowser(this.platformId)){
                   localStorage.setItem("TempPassword",JSON.stringify(true));
-                }
                   this.router.navigate(['/change-password/temp-password']);
               }
             if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
@@ -122,11 +119,12 @@ export class LoginComponent {
             }
           } else {
             this.loadingService.hideLoading();
-            this.toastService.add({
-              summary: 'Login Failed',
-              severity: 'Error',
-              detail: 'Login Failed for the given username and/or password. Please try again.'
-            });
+            this.router.navigate(['verify-email'], { queryParams: { email: this.loginForm.get('email')?.value } });
+            // this.toastService.add({
+            //   summary: 'Login Failed',
+            //   severity: 'Error',
+            //   detail: 'Login Failed for the given username and/or password. Please try again.'
+            // });
           }        
         },
         error: (error) => {

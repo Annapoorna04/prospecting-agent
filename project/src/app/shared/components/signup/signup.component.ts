@@ -7,22 +7,21 @@ import { combineLatest, takeWhile } from 'rxjs';
 import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
 import { ISignUpFormGroup } from '../../models/signup-model';
+import { CandidateSharedService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
 import { UserService } from '../../services/user.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { ICompany } from '../../../core/interfaces/company';
 import { environment } from '../../../../environments/environment';
 import { IAppState } from '../../../core/store/core.state';
-import { selectCompanies } from '../../../core/store/company/company.selectors';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
+import { selectCompanies } from '../../../core/store/company/company.selectors';
 import { isFreeEmailDomain } from '../../../../data/free-email-domains.constants';
-import { CandidateSharedService } from '../../services/candidate.service';
 
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
-  styleUrls: ['./signup.component.scss'],
-  host: {ngSkipHydration: 'true'},
+  styleUrls: ['./signup.component.scss']
 })
 export class SignupComponent implements OnInit, OnDestroy {
   terms: boolean = false;
@@ -69,7 +68,7 @@ export class SignupComponent implements OnInit, OnDestroy {
 
     switch( this.pageType ) {
       case pageTypeConstants.company:
-        this.signupForm.controls.companyName.setValidators(Validators.required);
+        this.signupForm.controls.companyName.setValidators([Validators.required, Validators.maxLength(100), Validators.minLength(3)]);
         break;
       case pageTypeConstants.candidate:
         this.ciID = this.route.snapshot.queryParams['ciID'] ?? null;
@@ -210,7 +209,7 @@ export class SignupComponent implements OnInit, OnDestroy {
       cid: this.cid
     };
 
-    this.candidateService.registerThroughInvite(candidate).subscribe((response: any) => {
+    this.candidateService.registerThroughInvite(candidate).subscribe(response => {
       console.log('Candidate Register Response', response);
       if ( response.statusCode === 200 ) {
         this.toastService.add({

@@ -12,7 +12,7 @@
         <ng-container errorMessages>
           <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
             ID.</small>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email'] || signupForm.get('email')?.errors?.['pattern']">Please enter valid email
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email'] || signupForm.get('email')?.errors?.['pattern'] || signupForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid email
             ID.</small>
             <small class="block text-danger" *ngIf="invalidEmailError">This email can't be used. Please use your organization email to sign up.</small>
         </ng-container>
@@ -43,6 +43,8 @@
           <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['required']">Please enter your
             company name.
           </small>
+          <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['maxlength'] || signupForm.get('companyName')?.errors?.['minlength']">Company name should be between 3 to 100 characters long.
+          </small>
         </ng-container>
       </hb-textinput>
     </div>
@@ -50,7 +52,7 @@
 
   <div class="row">
     <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [inputGroup]="true" label="First Name"
+      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true" label="First Name"
         [required]="true" requiredErrorMessage="Please enter First Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
@@ -59,11 +61,16 @@
           <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your
             first name.
           </small>
+          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['pattern']">Please enter valid
+            first name.
+          </small>
+          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['minlength'] || signupForm.get('firstName')?.errors?.['maxlength'] ">First name should be between 3 to 50 characters long.
+          </small>
         </ng-container>
       </hb-textinput>
     </div>
     <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [inputGroup]="true" label="Last Name"
+      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true" label="Last Name"
         [required]="true" requiredErrorMessage="Please enter Last Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
@@ -71,6 +78,11 @@
         <ng-container errorMessages>
           <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your
             last name.
+          </small>
+          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['pattern']">Please enter valid
+            last name.
+          </small>
+          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['minlength'] || signupForm.get('lastName')?.errors?.['maxlength']">Last name should be between 3 to 50 characters long.
           </small>
         </ng-container>
       </hb-textinput>
@@ -90,8 +102,7 @@
         <ng-container errorMessages>
           <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['required']">Please enter your
             password.</small>
-          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be at
-            least 8 characters long, have 1 uppercase
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be 8 to 20 characters long, have 1 uppercase
             letter, 1 lowercase letter, 1 Special Character and 1 number</small>
         </ng-container>
       </hb-textinput>

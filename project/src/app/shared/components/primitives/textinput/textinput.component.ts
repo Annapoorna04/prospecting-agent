@@ -17,6 +17,7 @@ export class TextinputComponent {
   @Input() required?: boolean = false;
   @Input() inputGroup?: boolean;
   @Input() isPassword?: boolean = false;
+  @Input() onlyLetters?: boolean = false;
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   @Output() onBlur: EventEmitter<any> = new EventEmitter();

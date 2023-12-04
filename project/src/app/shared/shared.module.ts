@@ -33,6 +33,7 @@ import { AuthenticateComponent } from './components/authenticate/authenticate.co
 import { UserService } from './services/user.service';
 import { CandidateSharedService } from './services/candidate.service';
 import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
+import { OnlyLettersDirective } from './directives/only-letters.directive';
 
 @NgModule({
   declarations: [
@@ -61,7 +62,8 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     DynamicPipePipe,
     SpinnerComponent,
     AuthenticateComponent,
-    IDtoNameConverterPipe
+    IDtoNameConverterPipe,
+    OnlyLettersDirective
   ],
   imports: [
    FormsModule,
@@ -102,7 +104,8 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
     DynamicPipePipe,
     SpinnerComponent,
     AuthenticateComponent,
-    IDtoNameConverterPipe
+    IDtoNameConverterPipe,
+    OnlyLettersDirective
   ],
   providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

@@ -13,6 +13,7 @@ import { selectLoggedInUserEmail } from '../../core/store/core.selectors';
 import * as CryptoJS from 'crypto-js';
 import { UserService } from './user.service';
 import { ContactUsFormGroup } from '../models/contact.model';
+import { validateEmailWithTwoDotsMax } from '../validators/email-validators';
 
 
 @Injectable({
@@ -51,11 +52,11 @@ export class CommonService {
     return new FormGroup<ISignUpFormGroup>({
       companyName: new FormControl(''),
       countryID: new FormControl(0, [Validators.required]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]),
+      email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
+      password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
-      firstName: new FormControl('', [Validators.required]),
-      lastName: new FormControl('', [Validators.required]),
+      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3),  Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
