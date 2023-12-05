@@ -16,7 +16,7 @@ import { selectCurrentCompany } from '../../../core/store/company/company.select
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { selectCountryById } from '../../../core/store/master-data/master-data.selectors';
 import { environment } from '../../../../environments/environment';
-import { ILocation } from '../../../shared/models/shared.models';
+import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
 import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, IcompanyBasicDetailsFormGroup } from '../models/company.model';
 
 @Injectable({
@@ -79,24 +79,23 @@ export class CompanyService {
     // const logo = this.getLogoPath();
     const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
-      logo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
+      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false}),
+      companyLogoFileType:new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
-      phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true }),
-      mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber ?? '', { nonNullable: true }),
+      // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
+      phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true}),
+      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true, validators: [Validators.required] }),
-      departmentId: new FormControl(this.currentCompany?.departmentID ?? 0, { nonNullable: true }),
-      industryRoleID: new FormControl(this.currentCompany?.industryRoleID ?? 1, { nonNullable: true, validators: [Validators.required] }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 0, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 0, { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', {
         nonNullable: true,
-        validators: [Validators.required, Validators.pattern('(https?://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?')]
+        validators: [Validators.required,Validators.minLength(3),Validators.maxLength(50) ,Validators.pattern('(https?://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?')]
       }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       colorTheme: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true, validators: [Validators.required] })
+      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(20)] })
     });
   }
 
@@ -127,9 +126,10 @@ export class CompanyService {
       email: new FormControl(this.currentUser?.email ?? '', { nonNullable: true }),
       firstName: new FormControl(this.currentUser?.firstName ?? '', { nonNullable: true }),
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
-      logo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
-      mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
+      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
+      companyLogoFileType: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
+      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
+      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
       cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
@@ -141,53 +141,65 @@ export class CompanyService {
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber?.split('-')?.[1] ?? this.currentCompany?.phoneNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
       industryId: new FormControl(this.currentCompany?.industryID ?? 1, { nonNullable: true }),
-      departmentId: new FormControl(this.currentCompany?.departmentID ?? 1, { nonNullable: true }),
-      industryRoleID: new FormControl(this.currentCompany?.industryRoleID ?? 1, { nonNullable: true }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 1, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? 1, { nonNullable: true }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
+      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
+      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
       aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
     });
   }
 
   createProfilePayload(companyProfileForm: FormGroup<ICompanyProfileFormGroup>,
-    locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileCreateRequest {
+    companyLocations: ILocation[],companyBenefits:ICompanyBenefit[],companySocialMediaLinks:ISocialMedia[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = companyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
-
     return {
-      userID: this.currentCompany?.userID ?? 0,
-      locations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: basicDetails.controls.companyName.value,
-        companyLogo: addDetails.controls.logo.value,
+        companyLogo: null,
         aboutCompany: addDetails.controls.aboutCompany.value,
-        industryID: addDetails.controls.industryId.value,
-        departmentID: addDetails.controls.departmentId.value,
-        industryRoleID: addDetails.controls.industryRoleID.value,
-        companySizeID: addDetails.controls.companySizeId.value,
+        // industryID: addDetails.controls.industryId.value,
+        industryID: 1,
+        // companySizeID: addDetails.controls.companySizeId.value,
+        companySizeID: 1,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
-        companyAddress: addDetails.controls.address.value,
-        companyRevenueID: addDetails.controls.revenueId.value,
-        vat: addDetails.controls.vat.value,
-        themeColour: addDetails.controls.colorTheme.value,
-        createdBy: this.currentCompany?.createdBy ?? '',
-        modifiedBy: this.currentUser?.userID?.toString() ?? 'NA',
-        createdDate: new Date(),
-        modifiedDate: new Date(),
+        // companyAddress: addDetails.controls.address.value,
+        companyAddress: 'Kathmandu12345678720982',
+        // companyRevenueID: addDetails.controls.revenueId.value,
+        companyRevenueID: 1,
+        // vat: addDetails.controls.vat.value,
+        vat: 'Test@123Test@123Test@123Test@123Test@123Test@123Test@123Test@123Test@123',
+        // themeColour: addDetails.controls.colorTheme.value,
+        themeColour: null,
+        // countryID: null,
+        countryID: basicDetails.controls.countryID.value,
+        // countryID: 101,
+        userID: this.currentCompany?.userID ?? 0,
+        companyCode: null,
+        containerName: null,
+        createdBy: null,
+        // modifiedBy: this.currentUser?.userID?.toString() ?? 'NA',
+        modifiedBy: null,
+        createdDate: null,
+        modifiedDate: null,
         isActive: true,
         isDeleted: false
       },
-      companyBenefits
+      companyLocations,
+      companyBenefits,
+      companySocialMediaLinks,
+      companyLogo: addDetails.controls.companyLogo.value ?? null,
+      companyLogoFileType: addDetails.controls.companyLogoFileType.value ?? null
+      // companyLogo:  null,
+      // companyLogoFileType:  null
     }
   }
 
-  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, locations: ILocation[],companyBenefits:ICompanyBenefit[]): ICompanyProfileUpdateRequest {
+  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, companyLocations: ILocation[],companyBenefits:ICompanyBenefit[],companySocialMediaLinks:ISocialMedia[]): ICompanyProfileUpdateRequest {
     const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
     
@@ -196,21 +208,23 @@ export class CompanyService {
       firstName: addDetails.controls.firstName.value,
       lastName: addDetails.controls.lastName.value,
       countryID: addDetails.controls.countryID.value,
-      locations,
+      companyLocations,
       companyProfile: {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: addDetails.controls.companyName.value,
-        companyLogo: addDetails.controls.logo.value,
+        companyLogo: addDetails.controls.companyLogo.value,
         aboutCompany: basicDetails.controls.aboutCompany.value,
         industryID: basicDetails.controls.industryId.value,
-        departmentID: basicDetails.controls.departmentId.value,
-        industryRoleID: basicDetails.controls.industryRoleID.value,
         companySizeID: basicDetails.controls.companySizeId.value,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
         companyAddress: basicDetails.controls.address.value,
         companyRevenueID: basicDetails.controls.revenueId.value,
         vat: basicDetails.controls.vat.value,
         themeColour: basicDetails.controls.themeColour.value,
+        countryID: null,
+        userID: null,
+        companyCode: null,
+        containerName: null,
         createdBy: this.currentCompany?.createdBy ?? '',
         modifiedBy: this.currentUser?.userID?.toString() ?? 'NA',
         createdDate: new Date(),
@@ -218,7 +232,10 @@ export class CompanyService {
         isActive: true,
         isDeleted: false
       },
-      companyBenefits
+      companyBenefits,
+      companySocialMediaLinks,
+      companyLogo: addDetails.controls.companyLogo.value ?? null,
+      companyLogoFileType: addDetails.controls.companyLogoFileType.value ?? null
     }
   }
 

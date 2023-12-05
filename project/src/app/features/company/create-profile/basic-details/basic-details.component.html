@@ -1,44 +1,44 @@
-<form [formGroup]="companyProfileForm" *ngIf="companyProfileForm" #cForm>
+<form [formGroup]="companyProfileForm">
    <div class="container">
       <div class="tile mt-4">
          <div class="row" *ngIf="companyProfileForm?.controls?.basicDetails as basicFormGroup">
             <div class="col-lg-12">
                <hb-textinput ngDefaultControl label="Company Name" [required]="isEditMode"
                   requiredErrorMessage="Please enter Company Name" [control]="basicFormGroup.controls.companyName">
-                  <ng-container errorMessages>
+                  <ng-container nextErrorMessages>
                      <small class="block text-danger"
-                        *ngIf="basicFormGroup.get('companyName')?.errors?.['required']">Please enter your company name.
+                        *ngIf="requiredErrorCondition(basicFormGroup,'companyName')">Please enter your company name.
                      </small>
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6">
+            <div class="col-lg-4 col-md-6">
                <hb-textinput ngDefaultControl label="Email" [required]="isEditMode"
                   requiredErrorMessage="Please enter Business Email" [control]="basicFormGroup.controls.email">
-                  <ng-container errorMessages>
-                     <small class="block text-danger" *ngIf="basicFormGroup.get('email')?.errors?.['required']">Please
+                  <ng-container nextErrorMessages>
+                     <small class="block text-danger" *ngIf="requiredErrorCondition(basicFormGroup,'email')">Please
                         enter your email ID.</small>
                      <small class="block text-danger" *ngIf="basicFormGroup.get('email')?.errors?.['email']">Please
                         enter valid email ID.</small>
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6">
+            <div class="col-lg-4 col-md-6">
                <hb-textinput ngDefaultControl label="First Name" [required]="isEditMode"
                   requiredErrorMessage="Please enter First Name" [control]="basicFormGroup.controls.firstName">
-                  <ng-container errorMessages>
+                  <ng-container nextErrorMessages>
                      <small class="block text-danger"
-                        *ngIf="basicFormGroup.get('firstName')?.errors?.['required']">Please enter your first name.
+                        *ngIf="requiredErrorCondition(basicFormGroup,'firstName')">Please enter your first name.
                      </small>
                   </ng-container>
                </hb-textinput>
             </div>
-            <div class="col-lg-3 col-md-6">
+            <div class="col-lg-4 col-md-6">
                <hb-textinput ngDefaultControl label="Last Name" [required]="isEditMode"
                   requiredErrorMessage="Please enter Last Name" [control]="basicFormGroup.controls.lastName">
-                  <ng-container errorMessages>
+                  <ng-container nextErrorMessages>
                      <small class="block text-danger"
-                        *ngIf="basicFormGroup.get('lastName')?.errors?.['required']">Please enter your last name.
+                        *ngIf="requiredErrorCondition(basicFormGroup,'lastName')">Please enter your last name.
                      </small>
                   </ng-container>
                </hb-textinput>
@@ -52,11 +52,16 @@
       <div class="tile mt-4">
          <div class="row" >
             <div class="col-lg-2 col-md-4">
-               <label>Upload company logo</label> 
+               <label>Company Logo <span class="mandatory">*</span></label> 
                <div class="comp-logo">
-                  <img [src]="companyImageSrc">
+                  <img [src]="this.companyLogoUrl || images.dummy">
+                  <!-- invalidImageFormat,invalidImageSize -->
+                  <!-- {{images.dummy}} -->
                   <div class="upload">
-                     <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)"> 
+                     <!-- <p-fileUpload  [customUpload]="true" [accept]="'.jpg, .jpeg, .png, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx'" [maxFileSize]="2*1024*1024"   (onSelect)="onSelect($event)">
+                        <button type="button">X</button>
+                    </p-fileUpload> -->
+                     <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)" accept="'.png, .jpg, .jpeg'"> 
                      <button type="button" href="#" class="btn upload-btn" (click)="companyLogoArea.click()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
                            <g clip-path="url(#clip0_150_134)">
@@ -78,7 +83,10 @@
                </div>
 
                <div class="max-file-upload">
-                  <p style="text-align: center;"> [ Max : 2 MB ] Accepts File Formate JPG, PNG</p>
+                  <small class="block text-danger"
+                     *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['maxSizeExceeded']">
+                     <p style="text-align: center;"> [ Max : 2 MB ] Accepts File Formate JPG, PNG</p>
+                  </small>
                </div>
 
                
@@ -86,115 +94,72 @@
             <div class="col-lg-10 col-md-8">
                <div class="row">
                   <div class="col-lg-4 col-md-6">
-                     <label>Mobile Number<span class="mandatory">*</span></label>
+                     <label>Phone number<span class="mandatory">*</span></label>
                      <div class="row">
-                        <div class="col-md-4">
+                        <!-- <div class="col-md-4">
                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
-                              [control]="additionalDetailsFormGroup.controls.mobileISDCode"
+                              [control]="additionalDetailsFormGroup.controls.phoneISDCode"
                               [options]="isdCodes ?? []" [showClear]="false"></hb-dropdown>
                         </div>
                         <div class="col-md-8 ps-0">
                            <hb-textinput ngDefaultControl [required]="true"
-                              [control]="additionalDetailsFormGroup.controls.mobileNumber">
-                              <ng-container errorMessages>
-                                 <small class="block text-danger"
-                                 *ngIf="additionalDetailsFormGroup.get('mobileNumber')?.errors?.['required']">Please
-                                 enter your Mobile Number.
-                              </small>
-                           </ng-container>
-                           </hb-textinput>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-lg-4 col-md-6">
-                     <label>Phone Number</label>
-                     <div class="row">
-                        <div class="col-md-4">
-                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
-                              [showClear]="false" [control]="additionalDetailsFormGroup.controls.mobileISDCode"
-                              [options]="isdCodes ?? []"></hb-dropdown>
-                        </div>
-                        <div class="col-md-8 ps-0">
-                           <hb-textinput ngDefaultControl [required]="true"
-                              requiredErrorMessage="Please enter Phone Number"
-                              [control]="additionalDetailsFormGroup.controls.phoneNumber">
-                              <ng-container errorMessages>
+                              [control]="additionalDetailsFormGroup.controls.phoneNumber" [onlyNumbers]="true">
+                              <ng-container nextErrorMessages>
                                  <small class="block text-danger"
                                  *ngIf="additionalDetailsFormGroup.get('phoneNumber')?.errors?.['required']">Please
                                  enter your Phone Number.
                               </small>
+                              <small class="block text-danger"
+                                 *ngIf="additionalDetailsFormGroup.get('phoneNumber')?.errors?.['minlength'] || additionalDetailsFormGroup.get('phoneNumber')?.errors?.['maxlength']">
+                                Phone number must be 10 characters.
+                              </small>
                            </ng-container>
                            </hb-textinput>
+                        </div> -->
+                        <div class="panel-group" id="accordion">
+                                    <intl-input-phone  (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
                         </div>
                      </div>
-                  </div>     
+                  </div>
                   <div class="col-lg-4 col-md-6">
                      <label>Industry<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="industryName" optionValue="industryID"
                         [control]="additionalDetailsFormGroup.controls.industryId"
-                        [options]="masterData?.industries ?? []" placeholder="Select" [showClear]="true" [required]="true" requiredErrorMessage="Please
-                        select Industry.">
-                     </hb-dropdown>
-                  </div>
-                  <div class="col-lg-4 col-md-6">
-                     <label>Department</label>
-                     <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
-                        [control]="additionalDetailsFormGroup.controls.departmentId"
-                        [options]="masterData?.departments ?? []" placeholder="Select" [showClear]="true">
-                     </hb-dropdown>
-                  </div>
-
-                  <div class="col-lg-4 col-md-6">
-                     <label>Role</label>
-                     <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleID"
-                        [control]="additionalDetailsFormGroup.controls.industryRoleID"
-                        [options]="masterData?.industryRoles ?? []"  placeholder="Select" [showClear]="true">
+                        [options]="masterData?.industries ?? []" placeholder="Select" [showClear]="false" [required]="true" requiredErrorMessage="Please select Industry.">  
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-4 col-md-6">
                      <label>Company Size</label>
                      <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
                         [control]="additionalDetailsFormGroup.controls.companySizeId"
-                        [options]="masterData?.companySizes ?? []"  placeholder="Select" [showClear]="true">
+                        [options]="masterData?.companySizes ?? []"  placeholder="Select" [showClear]="false">
                      </hb-dropdown>
                   </div>
-
                   <div class="col-lg-4 col-md-6">
                      <label>Company website URL<span class="mandatory">*</span></label>
                      <hb-textinput ngDefaultControl [required]="true"
                               [control]="additionalDetailsFormGroup.controls.webSiteUrl">
-                              <ng-container errorMessages>
-                                 <small class="block text-danger"
-                                    *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['required']">Please
-                                    enter your company Website URL.
-                                 </small>
-                                 <small class="block text-danger"
-                                    *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['pattern']">Please
-                                    enter valid Website URL.
-                                 </small>
-                              </ng-container>
-                        </hb-textinput>
+                        <ng-container nextErrorMessages>
+                           <small class="block text-danger"
+                              *ngIf="requiredErrorCondition(additionalDetailsFormGroup,'webSiteUrl')">Please
+                              enter your company Website URL.
+                           </small>
+                        </ng-container>
+                     </hb-textinput>
                   </div>
                   <div class="col-lg-8 col-md-6">
-                     <label>Company Address</label>
-                     <hb-textinput ngDefaultControl
-                              [control]="additionalDetailsFormGroup.controls.address">
-                        </hb-textinput>
-                  </div>
-
-                  <div class="col-lg-4 col-md-6">
-                     <label>Annual Company revenue (in USD)</label>
+                     <label>Company revenue/annum</label>
                      <hb-dropdown optionLabel="companyRevenueName" optionValue="companyRevenueID"
                         [control]="additionalDetailsFormGroup.controls.revenueId"
-                        [options]="masterData?.companyRevenues ?? []"  placeholder="Select" [showClear]="true">
+                        [options]="masterData?.companyRevenues ?? []"  placeholder="Select" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-4 col-md-6" *ngIf="vatEnabled">
+                  <!-- <div class="col-lg-4 col-md-6" *ngIf="vatEnabled">
                      <label>VAT</label>
                      <hb-textinput ngDefaultControl
                               [control]="additionalDetailsFormGroup.controls.vat">
                      </hb-textinput>
-                  </div>
+                  </div> -->
                   
 
                </div>
@@ -206,16 +171,20 @@
    <div class="container">
       <div class="tile mt-4">
          <div class="row">
-            <div class="col-lg-12 col-md-4">
+            <div class="col-lg-12 col-md-12 col-sm-12">
                <!-- <label>About Company<span class="mandatory">&nbsp;*</span></label> -->
                      <hb-textarea ngDefaultControl label="About Company"
                         [control]="additionalDetailsFormGroup.controls.aboutCompany" 
                         [rows]="'4'" [required]="true">
-                        <ng-container errorMessages>
+                        <ng-container nextErrorMessages>
                            <small class="block text-danger"
-                              *ngIf="additionalDetailsFormGroup.get('webSiteUrl')?.errors?.['required']">Please
+                              *ngIf="requiredErrorCondition(additionalDetailsFormGroup,'aboutCompany')">Please
                               enter about your company.
                            </small>
+                           <small class="block text-danger"
+                           *ngIf="additionalDetailsFormGroup.get('aboutCompany')?.errors?.['minlength']">
+                           About Company must have atleast 20 characters.
+                        </small>   
                         </ng-container>
                      </hb-textarea>
             </div>
@@ -223,46 +192,57 @@
       </div>
    </div>
 </div>
+
 <!-- Company benefits============================================================== -->
 <div class="container">
    <div class="tile mt-4">
       <div class="row">
-         <div class="col-lg-12 col-md-4">
-            <h6>Company Benefits
+         <div class="col-lg-12 col-md-12 col-sm-12">
+            <h6>Company Benefits<span class="mandatory">*</span>
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addbenefitsmodal()"></button>
             </h6>
-            <div class="list-location" >
-               <div class="center-content">
-               <img [src]="images.nodata" *ngIf="companyBenefits.length === 0">
-               <p class="para" *ngIf="companyBenefits.length === 0">No Benefits Added</p>
+            <div class="no-location" *ngIf="!companyBenefits.length">
+               <img [src]="images.nodata">
+               <p class="para">No Benefits Added</p>
             </div>
-               <ul *ngIf="companyBenefits.length > 0">
+            <div class="list-location"  *ngIf="!!companyBenefits.length">
+               <ul>
                   <li *ngFor="let benefit of companyBenefits">
                      <div class="row">
-                        <div class="col-lg-10">
+                        <div class="col-lg-10 col-md-10 col-sm-10">
                            <p class="title">{{ benefit.title }}</p>
                            <p class="description">{{ benefit.description }}</p>
                         </div>
-                        <div class="col-lg-2">
+                        <div class="col-lg-2 col-md-2 col-md-2">
                            <span class="float-right" (click)="removeCompanyBenefit(benefit)" style="cursor: pointer;"><i class="pi pi-trash"></i></span>
                         </div>
                      </div>
                     </li>
                </ul>
             </div>
+            
             <!-- add benefits modal=========================================== -->
-            <p-dialog header="Add Benefits" [(visible)]="benefitsmodal" [modal]="true" [style]="{width: '60vw'}">
+            <p-dialog header="Add Benefits" [(visible)]="benefitsmodal" [modal]="true" [style]="{width: '60vw'}" (onHide)="cancel(companyBenefitFormGroup)">
                <form [formGroup]="companyBenefitFormGroup" (ngSubmit)="addCompanyBenefit()">
                   <div class="row">
                      <div class="col-lg-3 col-md-6">
                       <hb-textinput ngDefaultControl label="Title" [required]="true" [control]="companyBenefitFormGroup.controls.title">
-                        <ng-container errorMessages>
-                           <small class="block text-danger" *ngIf="companyBenefitFormGroup.get('title')?.errors?.['required']">Title is required.</small>
+                        <ng-container nextErrorMessages>
+                           <small class="block text-danger" *ngIf="requiredErrorCondition(companyBenefitFormGroup,'title')">Title is required.</small>
                         </ng-container>
                      </hb-textinput>
                      </div>
                      <div class="col-lg-9 col-md-6">
                         <hb-textinput ngDefaultControl label="Description" [required]="true" [control]="companyBenefitFormGroup.controls.description">
+                           <ng-container nextErrorMessages>
+                                 <small class="block text-danger"
+                                 *ngIf="requiredErrorCondition(companyBenefitFormGroup,'description')">Please enter description.
+                              </small>
+                                 <small class="block text-danger"
+                                 *ngIf="companyBenefitFormGroup.get('description')?.errors?.['minlength']">
+                                 Description must have atleast 20 characters.
+                              </small>                          
+                           </ng-container>   
                         </hb-textinput>
                      </div>
       
@@ -276,23 +256,24 @@
          </div>
       </div>
    </div>
-   </div>
-<!-- locations======================================================== -->
+</div>
+
+   <!-- companyLocations======================================================== -->
 <div class="container">
    <div class="tile mt-4">
       <div class="row">
-         <div class="col-lg-12 col-md-4">
+         <div class="col-lg-12 col-md-12 col-sm-12">
             <h6>Locations<span class="mandatory">*</span>
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
             </h6>
-            <div class="no-location" *ngIf="locations.length === 0">
+            <div class="no-location" *ngIf="!companyLocations.length">
                  <img [src]="images.nodata">
                   <p>No Locations Added</p>
             </div>
-            <div class="list-location" *ngIf="locations.length > 0">
-               <ul *ngFor="let location of locations">
+            <div class="list-location" *ngIf="!!companyLocations.length">
+               <ul *ngFor="let location of companyLocations">
                   <li><i class="pi pi-map-marker"></i>
-                     {{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }}  {{location.zipCode}} 
+                     {{location.streetAddress && location.streetAddress + ', '}}{{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }}  {{location.zipCode}} 
                      <span class="float-right" (click)="removeLocation(location)"><i class="pi pi-trash"></i></span>
                   </li>
                </ul>
@@ -301,44 +282,122 @@
       </div>
    </div>
          <!-- add location modal--------------------------------------- -->
-         <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw', height: '25vw'}">
+         <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw', height: '25vw'}" (onHide)="cancel(locationFormGroup)">
             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
                <div class="row py-4">
-                  <div class="col-lg-3 col-md-6">
+                  <div class="col-lg-4 col-md-6">
                      <label>Country<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
                         [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
-                        [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)">
+                        [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)" requiredErrorMessage="Please select country.">
                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-3 col-md-6">
+                  <div class="col-lg-4 col-md-6">
                      <label>State<span class="mandatory">*</span></label>
                      <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                         [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
-                        [filter]="filter" (onChange)="setCities($event.value)">
+                        [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select state.">
                      </hb-dropdown>
                   </div>
-   
-                  <div class="col-lg-3 col-md-6">
-                     <label>City<span class="mandatory">*</span></label>
-                     <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
-                     [filter]="filter" [options]="cities ?? []" [showClear]="false" placeholder="select city">
-                     </hb-dropdown>
-                  </div>
-   
-                  <div class="col-lg-3 col-md-6">
-                     <label>Zip/Postal Code</label>
-                     <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode"
-                        requiredErrorMessage="Please enter Zip/Postal Code">
-                       
+                  <div class="col-lg-4 col-md-6">
+                     <label>Street Address</label>
+                     <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
                      </hb-textinput>
                   </div>
+                  <div class="col-lg-4 col-md-6">
+                     <label>City<span class="mandatory">*</span></label>
+                     <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
+                     [filter]="filter" [options]="cities ?? []" [showClear]="false" placeholder="select a city" requiredErrorMessage="Please select a city.">
+                     </hb-dropdown>
+                  </div>
+   
+                  <div class="col-lg-4 col-md-6">
+                     <label>Zip/Postal Code<span class="mandatory">*</span></label>
+                     <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [onlyNumbers]="true">
+                        <ng-container nextErrorMessages>
+                           <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup,'zipCode')">Please enter Zip/Postal Code
+                           </small>
+                        </ng-container>
+                     </hb-textinput>
+                  </div>
+                  <div class="col-lg-12" style="margin-top: 85px;">
+                     <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
+                     <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
+                     [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+                  </div>
             </div>
-            <div class="row">
-               <div class="col-lg-12" style="margin-top: 85px;">
-                  <button pButton type="submit" class="p-button-primary me-2" label="Save" [disabled]="locationFormGroup.invalid"></button>
-                  <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary" 
-                  [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+         </form>
+      </p-dialog>
+</div>
+
+<!-- social media======================================================== -->
+<div class="container">
+   <div class="tile mt-4">
+      <div class="row social-media">
+         <div class="col-lg-12 col-md-12 col-sm-12">
+            <h6>Social media<span class="mandatory">*</span>
+                  <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></button>
+            </h6>
+            <div class="no-location" *ngIf="!selectedSocialMedias.length">
+               <img [src]="images.nodata">
+               <p class="para">No Social Medias Added</p>
+            </div>
+            <div class="list-location"  *ngIf="!!selectedSocialMedias.length">
+                  <ul>
+                     <li *ngFor="let media of selectedSocialMedias">
+                        <div class="row">
+                           <div class="col-lg-10 col-md-10 col-sm-10">
+                              <div class="row">
+                                 <div class="col-lg-2 col-md-2 col-sm-2">
+                                    <i class="pi {{media.icon}} pi-primary social-media-icon"></i>
+                                 </div>
+                                 <div class="col-lg-10 col-md-10 col-sm-10">
+                                    <p class="title">{{media?.socialMediaLink}}</p>
+                                 </div>
+                              </div>   
+                           </div>
+                           <div class="col-lg-2 col-md-2 col-sm-2">
+                               <span class="float-right" (click)="removeSocialMedia(media)"  style="cursor: pointer;"><i class="pi pi-trash "></i></span>
+                           </div>
+                        </div>       
+                     </li>
+                  </ul>
+            </div>
+      </div>
+   </div>
+</div>   
+   
+      <!-- add social modal--------------------------------------- -->
+         <p-dialog header="Social media" [(visible)]="socialMediaModel" [modal]="true" [style]="{width: '60vw', height: '408px'}" (onHide)="cancel(socialMediaFormGroup)">
+            <form [formGroup]="socialMediaFormGroup" (ngSubmit)="addSocialMedia()">
+               <div class="row py-4">
+                  <div class="col-lg-4 col-md-6">
+                     <label>Select</label>
+                     <hb-dropdown optionLabel="socialMediaName" optionValue="socialMediaID" placeholder="Select a social media"
+                        [control]="socialMediaFormGroup.controls.socialMediaID" [options]="socialMediaData"
+                        [showClear]="false" [filter]="filter" (onChange)="onChange($event)">
+                     </hb-dropdown>
+                  </div>
+                  <div class="col-lg-8 col-md-6">
+                     <label>Url</label>
+                     <hb-textinput ngDefaultControl [control]="socialMediaFormGroup.controls.socialMediaLink">
+                     <ng-container nextErrorMessages>
+                        <small class="block text-danger" *ngIf="requiredErrorCondition(socialMediaFormGroup,'socialMediaLink'); else otherMediaErrorMessage">Please enter url.
+                        </small>
+                        <ng-template #otherMediaErrorMessage>
+                           <ng-container *ngFor="let errorType of ['invalidFacebookUrl', 'invalidGithubUrl', 'invalidLinkedinUrl', 'invalidInstagramUrlValidator', 'invalidTwitterUrlValidator']">
+                              <small class="block text-danger" *ngIf="socialMediaFormGroup.get('socialMediaLink')?.hasError(errorType)">
+                                {{ getSocialMediaErrorMessage(errorType) }}
+                              </small>
+                           </ng-container>
+                        </ng-template>
+                  </ng-container> 
+               </hb-textinput>
+                  </div>
+            </div>
+            <div class="row mt-2 mb-4">
+               <div class="col-lg-12">
+                  <button pButton type="submit" class="p-button-primary me-2 my-5" label="Add" [disabled]="socialMediaFormGroup.invalid"></button>
                </div>
             </div>
          </form>

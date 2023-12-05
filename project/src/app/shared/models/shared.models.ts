@@ -1,11 +1,14 @@
 import { FormControl } from "@angular/forms";
 
 export interface ILocation {
-    locationID?: number | null;
+    companyLocationID?: number | null;
+    companyID: number | null;
     countryID: number | null;
     stateID: number | null;
     cityID: number | null;
+    streetAddress: string | null;
     zipCode: string | null;
+    isPrimary: boolean;
 }
 
 export interface IChangePassword {
@@ -20,4 +23,17 @@ export interface IChangePasswordFormGroup {
     oldPassword: FormControl<string>;
     newPassword: FormControl<string>;
     confirmNewPassword: FormControl<string>;
+}
+
+export interface ISocialMedia {
+    companySocialMediaLinksID: number;
+    companyID: number;
+    socialMediaID: number;
+    socialMediaLink: string;
+    createdBy: string | null;
+    createdDate: Date | null;
+    modifiedBy: string | null;
+    modifiedDate: Date | null;
+    isActive: boolean;
+    isDeleted: boolean;
 }

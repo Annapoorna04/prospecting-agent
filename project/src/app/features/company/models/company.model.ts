@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from "@angular/forms";
 import { ICompanyBenefit } from "../job-post/models/job-post.model";
-import { ILocation } from "../../../shared/models/shared.models";
+import { ILocation, ISocialMedia } from "../../../shared/models/shared.models";
 
 export interface IcompanyBasicDetailsFormGroup {
   companyName: FormControl<string>;
@@ -12,14 +12,12 @@ export interface IcompanyBasicDetailsFormGroup {
 }
 
 export interface ICompanyDetailsFormGroup {
-  logo: FormControl<string>;
+  // logo: FormControl<string>;
   phoneISDCode: FormControl<number>;
   phoneNumber: FormControl<string>;
-  mobileISDCode: FormControl<number>;
-  mobileNumber: FormControl<string>;
+  // mobileISDCode: FormControl<number>;
+  // mobileNumber: FormControl<string>;
   industryId: FormControl<number>;
-  departmentId: FormControl<number>;
-  industryRoleID: FormControl<number>;
   companySizeId: FormControl<number>;
   webSiteUrl: FormControl<string>;
   address: FormControl<string>;
@@ -27,6 +25,8 @@ export interface ICompanyDetailsFormGroup {
   vat: FormControl<string>;
   colorTheme: FormControl<string>;
   aboutCompany: FormControl<string>;
+  companyLogo: FormControl<string | null>;
+  companyLogoFileType: FormControl<string | null>;
 }
 
 export interface ICompanyProfileFormGroup {
@@ -35,9 +35,10 @@ export interface ICompanyProfileFormGroup {
 }
 
 export interface IEditCompanyAdditionalDetailsFormGroup extends IcompanyBasicDetailsFormGroup {
-  logo: FormControl<string>;
-  mobileISDCode: FormControl<number>;
-  mobileNumber: FormControl<string>;
+  companyLogo: FormControl<string>;
+  companyLogoFileType: FormControl<string>;
+  // mobileISDCode: FormControl<number>;
+  // mobileNumber: FormControl<string>;
   webSiteUrl: FormControl<string>;
   stateId: FormControl<number>;
   cityId: FormControl<number>;
@@ -47,15 +48,13 @@ export interface IEditCompanyBasicDetailsFormGroup {
   phoneISDCode: FormControl<number>;
   phoneNumber: FormControl<string>;
   industryId: FormControl<number>;
-  departmentId: FormControl<number>;
-  industryRoleID: FormControl<number>;
   companySizeId: FormControl<number>;
   address: FormControl<string>;
   revenueId: FormControl<number>;
   vat: FormControl<string>;
   themeColour: FormControl<string>;
-  mobileISDCode: FormControl<number>;
-  mobileNumber: FormControl<string>;
+  // mobileISDCode: FormControl<number>;
+  // mobileNumber: FormControl<string>;
   aboutCompany: FormControl<string>;
 }
 
@@ -68,37 +67,46 @@ export interface IEditCompanyFormGroup {
 export interface ICompanyProfile {
   companyID: number;
   companyName: string;
-  companyLogo: string;
+  companyLogo: string | null;
+  companyLogoPath?: string | null;
   aboutCompany: string;
   industryID: number;
-  industryRoleID: number;
-  departmentID: number;
   companySizeID: number;
   companyWebsiteUrl: string;
   companyAddress: string;
   companyRevenueID: number;
   vat: string;
-  themeColour: string;
+  themeColour: string | null;
+  countryID: number | null;
+  userID: number | null;
+  companyCode: string | null;
+  containerName: string | null;
   isActive: boolean;
   isDeleted: boolean;
-  createdBy: string;
-  modifiedBy: string;
-  createdDate: Date;
-  modifiedDate: Date;
+  createdBy: string | null;
+  modifiedBy: string | null;
+  createdDate: Date | null;
+  modifiedDate: Date | null;
 }
 
 export interface ICompanyProfileCreateRequest {
-  userID: number;
+  userID?: number;
   companyProfile: ICompanyProfile;
-  locations: ILocation[];
+  companyLocations: ILocation[];
   companyBenefits: ICompanyBenefit[];
+  companySocialMediaLinks: ISocialMedia[];
+  companyLogo:string | null,
+  companyLogoFileType: string | null;
 }
 
 export interface ICompanyProfileUpdateRequest {
-  userID: number;
+  userID?: number;
   companyProfile: ICompanyProfile;
-  locations: ILocation[];
+  companyLocations: ILocation[];
   companyBenefits: ICompanyBenefit[];
+  companySocialMediaLinks: ISocialMedia[];
+  companyLogo:string | null,
+  companyLogoFileType: string | null;
   firstName?:string;
   lastName?:string;
   countryID?: number;

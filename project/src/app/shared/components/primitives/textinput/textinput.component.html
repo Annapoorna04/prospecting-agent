@@ -12,6 +12,8 @@
             (blur)="handleBlur($event)"
             (change)="handleChange($event)"
             [hbOnlyLetters] = "onlyLetters"
+            hbFilterNumber
+            [onlyNumbers]="onlyNumbers"
         />
         <ng-content select="[rightIcon]"></ng-content>
     </div>
@@ -24,6 +26,8 @@
             [formControl]="control"
             [placeholder]="placeholder"
             (change)="handleChange($event)"
+            hbFilterNumber
+            [onlyNumbers]="onlyNumbers"
         />
     </ng-template>
     <ng-container *ngIf="control.touched">

@@ -4,32 +4,34 @@ import { ILocation } from "../../shared/models/shared.models";
 export interface ICompany {
     companyAddress: string;
     companyID: number;
-    companyLogo: string;
+    companyLogo: string | null;
+    companyLogoFileType?: string | null;
     companyName: string;
     companyRevenueID: number;
     companySizeID: number;
     companyWebsiteUrl: string;
     aboutCompany: string;
-    departmentID: number;
     industryID: number;
     isActive: boolean;
     isDeleted: boolean;
-    industryRoleID: number;
-    themeColour: string;
+    // industryRoleID: number;
+    themeColour: string | null;
     vat: string;
-    createdBy: string;
-    createdDate: Date;
-    modifiedBy: string;
-    modifiedDate: Date;
-    mobileCode?: number;
-    mobileNumber?: string;
+    companyCode: string | null,
+    containerName: string | null,
+    createdBy: string | null;
+    createdDate: Date | null;
+    modifiedBy: string | null;
+    modifiedDate: Date | null;
+    // mobileCode?: number;
+    // mobileNumber?: string;
     phoneCode?: number;
     phoneNumber?: string;
-    countryID?: number;
+    countryID?: number | null;
     stateID?: number;
     cityID?: number;
     zipCode?: string;
-    userID?: number;
+    userID?: number | null;
     locations?: ILocation[];
     identityUserID?: string;
     benefits?: ICompanyBenefit[];
@@ -41,16 +43,16 @@ export function getDefaultCompany(): ICompany {
         companyID: 0,
         countryID: 0,
         companyLogo: '',
+        companyLogoFileType:'',
         aboutCompany: '',
         phoneCode: 0,
         phoneNumber: '',
-        mobileCode: 0,
-        mobileNumber: '',
+        // mobileCode: 0,
+        // mobileNumber: '',
         stateID: 0,
         cityID: 0,
         industryID: 0,
-        departmentID: 0,
-        industryRoleID: 0,
+        // industryRoleID: 0,
         zipCode: '',
         companySizeID: 0,
         companyWebsiteUrl: '',
@@ -58,6 +60,9 @@ export function getDefaultCompany(): ICompany {
         companyRevenueID: 0,
         vat: '',
         themeColour: '',
+        userID: null,
+        companyCode: null,
+        containerName: null,
         isActive: true,
         isDeleted: false,
         createdBy: '',

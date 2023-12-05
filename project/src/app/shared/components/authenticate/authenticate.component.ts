@@ -32,6 +32,10 @@ export class AuthenticateComponent implements AfterViewInit {
     private router: Router
     ) { 
       this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+      this.route.params.subscribe((params: Params) => {
+        this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
+        this.pageType = params['type'];
+      })
     }
 
   ngOnInit(): void {
@@ -40,10 +44,7 @@ export class AuthenticateComponent implements AfterViewInit {
       this.store.dispatch(loadMasterDataAction({masterData}));
     });
 
-    this.route.params.subscribe((params: Params) => {
-      this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
-      this.pageType = params['type'];
-    })
+    
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })

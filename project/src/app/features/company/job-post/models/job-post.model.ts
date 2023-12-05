@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from "@angular/forms";
-import { ICity, ICountry, IQualification, ISpecialization, IState } from "../../../../shared/models/master-data.model";
+import { IState, ICity, ICountry, IQualification, ISpecialization } from "../../../../shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
     industry: FormControl<number | null>;
@@ -136,10 +136,10 @@ export interface ICompanyBenefit {
     benefitName: string
     companyID: number
     description: string
-    createdBy: string
-    createdDate: Date
-    modifiedBy: string
-    modifiedDate: Date
+    createdBy: string | null
+    createdDate: Date | null
+    modifiedBy: string | null
+    modifiedDate: Date | null
     isActive: boolean
     isDeleted: boolean
 }

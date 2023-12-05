@@ -34,6 +34,8 @@ import { UserService } from './services/user.service';
 import { CandidateSharedService } from './services/candidate.service';
 import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
 import { OnlyLettersDirective } from './directives/only-letters.directive';
+import { FilterNumberDirective } from './directives/filter-number.directive';
+import { IntlInputPhoneModule } from 'intl-input-phone';
 
 @NgModule({
   declarations: [
@@ -63,7 +65,8 @@ import { OnlyLettersDirective } from './directives/only-letters.directive';
     SpinnerComponent,
     AuthenticateComponent,
     IDtoNameConverterPipe,
-    OnlyLettersDirective
+    OnlyLettersDirective,
+    FilterNumberDirective
   ],
   imports: [
    FormsModule,
@@ -72,6 +75,7 @@ import { OnlyLettersDirective } from './directives/only-letters.directive';
    PrimeNgModule,
   //  HttpClientModule,
    ReactiveFormsModule,
+   IntlInputPhoneModule
   ],
   exports: [
    FormsModule,
@@ -105,7 +109,9 @@ import { OnlyLettersDirective } from './directives/only-letters.directive';
     SpinnerComponent,
     AuthenticateComponent,
     IDtoNameConverterPipe,
-    OnlyLettersDirective
+    OnlyLettersDirective,
+    FilterNumberDirective,
+    IntlInputPhoneModule
   ],
   providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

@@ -1,3 +1,21 @@
 .color-bg{
     background-color: var(--light-bg) !important;
 }
+
+.link-button {
+    background-color: transparent;
+    border: none;
+    color: #1BA80F; 
+    text-decoration: nones;
+    cursor: pointer;
+  }
+  .home-icon{
+    color: #1BA80F;
+  }
+ 
+  .home-breadcrum {
+    float: right;
+}
+.home-breadcrum a {
+    color: #18b90a;
+}
