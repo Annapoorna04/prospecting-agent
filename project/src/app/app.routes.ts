@@ -13,7 +13,7 @@ export const routes: Routes = [
    { path: '', pathMatch: 'full', redirectTo: 'home' },
    { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule)},
     {
-      path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
+      path: 'company', loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule), canLoad: [AuthGuard], canActivate: [AuthGuard],
       data: { roles: roles.company },
     },
    { path: 'signup/:type', component: AuthenticateComponent,
