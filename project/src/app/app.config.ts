@@ -1,6 +1,5 @@
 import { ApplicationConfig, importProvidersFrom, isDevMode } from '@angular/core';
 import { provideRouter } from '@angular/router';
-
 import { routes } from './app.routes';
 import { BrowserModule, provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { provideStore } from '@ngrx/store';
@@ -10,7 +9,7 @@ import { errorReducer } from './core/store/errors/error.reducer';
 import { metaReducer } from './core/store';
 import { environment } from '../environments/environment';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AuthGuard } from './core/guards/auth.guard';
+import { HttpClientModule } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,6 +20,6 @@ export const appConfig: ApplicationConfig = {
       name: 'Hiperbrains App',
       logOnly: environment.production
     }),
-    importProvidersFrom(BrowserAnimationsModule, BrowserModule),    
+    importProvidersFrom(BrowserAnimationsModule, BrowserModule, HttpClientModule ),    
   ]
 };
