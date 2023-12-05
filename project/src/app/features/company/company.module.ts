@@ -9,7 +9,9 @@ import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.co
 import { CompanyBasicDetailsComponent } from './create-profile/basic-details/basic-details.component';
 import { SharedModule } from '../../shared/shared.module';
 import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
-
+import { InvoiceComponent } from './payments/invoice/invoice.component';
+import { PaymentsComponent } from './payments/payments.component';
+import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 
 @NgModule({
   declarations: [
@@ -17,7 +19,10 @@ import { CreateProfileSecondScreenComponent } from './create-profile/create-prof
     CompanyProfileComponent,
     ChoosePlanComponent,
     CompanyBasicDetailsComponent,
-    CreateProfileSecondScreenComponent
+    CreateProfileSecondScreenComponent,
+    PaymentsComponent,
+    UpgradeSubscriptionComponent,
+    InvoiceComponent
   ],
   imports: [
     CommonModule,

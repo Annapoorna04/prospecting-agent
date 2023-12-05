@@ -5,6 +5,7 @@ import { CompanyProfileComponent } from './create-profile/create-profile.compone
 import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
 import { roles } from '../../shared/constants/shared.constants';
 import { AuthGuard } from '../../core/guards/auth.guard';
+import { PaymentsComponent } from './payments/payments.component';
 
 const routes: Routes = [
   { path: '', component: CompanyComponent },
