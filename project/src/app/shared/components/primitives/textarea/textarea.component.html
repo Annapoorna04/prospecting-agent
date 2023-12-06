@@ -16,4 +16,7 @@
     <ng-container *ngIf="control.touched">
         <ng-content select="[errorMessages]"></ng-content>
     </ng-container>
+    <ng-container>
+        <ng-content select="[nextErrorMessages]"></ng-content>
+    </ng-container>
 </div>

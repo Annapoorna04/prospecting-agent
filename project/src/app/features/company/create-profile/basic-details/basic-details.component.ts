@@ -4,24 +4,26 @@ import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { filter, map, switchMap, take, takeWhile, tap } from 'rxjs';
+import { setCurrentCompanyAction } from '../../../../core/store/company/company.actions';
+import { IAppState } from '../../../../core/store/core.state';
+import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
+import { ICity, ICountry, IMasterData, IState } from '../../../../shared/models/master-data.model';
 import { ICompanyProfileCreateRequest, ICompanyProfileFormGroup, IEditCompanyAdditionalDetailsFormGroup } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
-import { ICompanyBenefit } from '../../job-post/models/job-post.model';
-import { addCompanyBenefits, setCurrentCompanyAction } from '../../../../core/store/company/company.actions';
-import { IMasterDataState, getDefaultMasterData } from '../../../../core/store/master-data/master-data.state';
-import { ICity, ICountry, IMasterData, IState } from '../../../../shared/models/master-data.model';
-import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { ILocation, ISocialMedia } from '../../../../shared/models/shared.models';
-import { environment } from '../../../../../environments/environment';
-import { IAppState } from '../../../../core/store/core.state';
-import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { CommonService } from '../../../../shared/services/common.service';
-import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
-import { selectLoggedInUser } from '../../../../core/store/core.selectors';
-import { ICurrentUser } from '../../../../core/interfaces/current-user';
-import { updateUserData } from '../../../../core/store/core.actions';
+import { ICompanyBenefit } from '../../job-post/models/job-post.model';
+import { addCompanyBenefits } from '../../../../core/store/company/company.actions';
+import {ICurrentUser} from '../../../../core/interfaces/current-user';
+import { getDefaultCompany,ICompany } from '../../../../core/interfaces/company';
 import { SocialMediaValidators } from '../../../../shared/validators/social-media-url.validators';
-
+import { CommonService } from '../../../../shared/services/common.service';
+import { updateUserData } from '../../../../core/store/core.actions';
+import { selectLoggedInUser } from '../../../../core/store/core.selectors';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
+import { environment } from '../../../../../environments/environment';
+import { MessageConstants } from '../../../../shared/constants/shared.constants';
+import { getDefaultMasterData, IMasterDataState } from '../../../../core/store/master-data/master-data.state';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -264,7 +266,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         } as ISocialMedia
           
       })
-      const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.companyLocations, benefits, socialmedias); //this.createProfilePayload();
+      const updatedCompany = this.companyService.createProfilePayload(this.companyProfileForm, this.companyLocations, benefits,socialmedias); //this.createProfilePayload();
       // this.updateUserData();
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({

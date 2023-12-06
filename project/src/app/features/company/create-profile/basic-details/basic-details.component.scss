@@ -80,10 +80,6 @@
   margin-bottom: 0px;
 }
 
-.social-media {
-  min-height: 300px;
-}
-
 .list-social-media {
   background: #f6fff5;
   border: 1px solid #d0c5c5;
@@ -176,4 +172,9 @@ ul.ng-star-inserted li p.title {
 
 .social-media-icon{
   color: #0e4949 !important;
+  width: 2% !important;
+}
+
+.social-media-list{
+    width: 50% !important;
 }
