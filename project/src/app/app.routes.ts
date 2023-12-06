@@ -10,6 +10,10 @@ import { ExpiredComponent } from './core/components/expired/expired.component';
 import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
 
 export const routes: Routes = [
+  {
+    path: '**',
+    redirectTo: 'home'
+  },
    { path: '', pathMatch: 'full', redirectTo: 'home' },
    { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule)},
     {
