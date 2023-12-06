@@ -116,8 +116,9 @@
                            </ng-container>
                            </hb-textinput>
                         </div> -->
+
                         <div class="panel-group" id="accordion">
-                                    <intl-input-phone  (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
+                                    <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel" (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
                         </div>
                      </div>
                   </div>
