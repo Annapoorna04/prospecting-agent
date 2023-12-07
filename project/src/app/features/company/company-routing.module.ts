@@ -6,11 +6,13 @@ import { CreateProfileSecondScreenComponent } from './create-profile/create-prof
 import { roles } from '../../shared/constants/shared.constants';
 import { AuthGuard } from '../../core/guards/auth.guard';
 import { PaymentsComponent } from './payments/payments.component';
+import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 
 const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
+  { path: 'dashboard', component: CompanyDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
 ];
 
 @NgModule({

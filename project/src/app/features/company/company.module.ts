@@ -12,6 +12,8 @@ import { CreateProfileSecondScreenComponent } from './create-profile/create-prof
 import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { PaymentsComponent } from './payments/payments.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
+import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
   declarations: [
@@ -22,12 +24,13 @@ import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/up
     CreateProfileSecondScreenComponent,
     PaymentsComponent,
     UpgradeSubscriptionComponent,
-    InvoiceComponent
+    InvoiceComponent,
+    CompanyDashboardComponent
   ],
   imports: [
-    CommonModule,
     SharedModule,
-    CompanyRoutingModule
+    CompanyRoutingModule,
+    FullCalendarModule
   ],
   providers: [CompanyService]
 })
