@@ -1,5 +1,4 @@
 import { NgModule } from '@angular/core';
-
 import { CompanyRoutingModule } from './company-routing.module';
 import { CompanyComponent } from './company.component';
 import { CommonModule } from '@angular/common';

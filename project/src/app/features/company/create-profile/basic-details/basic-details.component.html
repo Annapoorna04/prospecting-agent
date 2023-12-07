@@ -55,12 +55,7 @@
                <label>Company Logo <span class="mandatory">*</span></label> 
                <div class="comp-logo">
                   <img [src]="this.companyLogoUrl || images.dummy">
-                  <!-- invalidImageFormat,invalidImageSize -->
-                  <!-- {{images.dummy}} -->
                   <div class="upload">
-                     <!-- <p-fileUpload  [customUpload]="true" [accept]="'.jpg, .jpeg, .png, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx'" [maxFileSize]="2*1024*1024"   (onSelect)="onSelect($event)">
-                        <button type="button">X</button>
-                    </p-fileUpload> -->
                      <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)" accept="'.png, .jpg, .jpeg, .webp'"> 
                      <button type="button" href="#" class="btn upload-btn" (click)="companyLogoArea.click()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -96,27 +91,6 @@
                   <div class="col-lg-4 col-md-6">
                      <label>Phone number<span class="mandatory">*</span></label>
                      <div class="row">
-                        <!-- <div class="col-md-4">
-                           <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
-                              [control]="additionalDetailsFormGroup.controls.phoneISDCode"
-                              [options]="isdCodes ?? []" [showClear]="false"></hb-dropdown>
-                        </div>
-                        <div class="col-md-8 ps-0">
-                           <hb-textinput ngDefaultControl [required]="true"
-                              [control]="additionalDetailsFormGroup.controls.phoneNumber" [onlyNumbers]="true">
-                              <ng-container nextErrorMessages>
-                                 <small class="block text-danger"
-                                 *ngIf="additionalDetailsFormGroup.get('phoneNumber')?.errors?.['required']">Please
-                                 enter your Phone Number.
-                              </small>
-                              <small class="block text-danger"
-                                 *ngIf="additionalDetailsFormGroup.get('phoneNumber')?.errors?.['minlength'] || additionalDetailsFormGroup.get('phoneNumber')?.errors?.['maxlength']">
-                                Phone number must be 10 characters.
-                              </small>
-                           </ng-container>
-                           </hb-textinput>
-                        </div> -->
-
                         <div class="panel-group" id="accordion">
                                     <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel" (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
                         </div>
@@ -155,14 +129,6 @@
                         [options]="masterData?.companyRevenues ?? []"  placeholder="Select" [showClear]="false">
                      </hb-dropdown>
                   </div>
-                  <!-- <div class="col-lg-4 col-md-6" *ngIf="vatEnabled">
-                     <label>VAT</label>
-                     <hb-textinput ngDefaultControl
-                              [control]="additionalDetailsFormGroup.controls.vat">
-                     </hb-textinput>
-                  </div> -->
-                  
-
                </div>
             </div>
          </div>
@@ -173,7 +139,6 @@
       <div class="tile mt-4">
          <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12">
-               <!-- <label>About Company<span class="mandatory">&nbsp;*</span></label> -->
                      <hb-textarea ngDefaultControl label="About Company"
                         [control]="additionalDetailsFormGroup.controls.aboutCompany" 
                         [rows]="'4'" [required]="true">
@@ -340,7 +305,7 @@
                            </small>
                            <small class="block text-danger"
                            *ngIf="locationFormGroup.get('zipCode')?.errors?.['minlength']">
-                           ZipCode must have atleast 4 characters.
+                           ZipCode must have atleast 5 characters.
                         </small>  
                         <small class="block text-danger"
                         *ngIf="locationFormGroup.get('zipCode')?.errors?.['maxlength']">
@@ -365,7 +330,7 @@
       <div class="row social-media">
          <div class="col-lg-12 col-md-12 col-sm-12">
             <label>Social media<span class="mandatory">*</span></label>
-                  <p-button pButton type="button" icon="pi pi-plus" iconPos="left" [rounded]="true" class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></p-button>
+                  <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></button>
             <div class="no-location" *ngIf="!selectedSocialMedias.length">
                <img [src]="images.nodata">
                <p class="para">No Social Medias Added</p>
@@ -416,11 +381,13 @@
                         <small class="block text-danger" *ngIf="requiredErrorCondition(socialMediaFormGroup,'socialMediaLink'); else otherMediaErrorMessage">Please enter url.
                         </small>
                         <ng-template #otherMediaErrorMessage>
-                           <ng-container *ngFor="let errorType of ['invalidFacebookUrl', 'invalidGithubUrl', 'invalidLinkedinUrl', 'invalidInstagramUrlValidator', 'invalidTwitterUrlValidator']">
-                              <small class="block text-danger" *ngIf="socialMediaFormGroup.get('socialMediaLink')?.hasError(errorType)">
-                                {{ getSocialMediaErrorMessage(errorType) }}
-                              </small>
-                           </ng-container>
+                           @if (this.socialMediaFormGroup.get('socialMediaID')?.value !== null) {
+                              <ng-container *ngFor="let errorType of ['invalidFacebookUrl', 'invalidGithubUrl', 'invalidLinkedinUrl', 'invalidInstagramUrlValidator', 'invalidTwitterUrlValidator']">
+                                 <small class="block text-danger" *ngIf="socialMediaFormGroup.get('socialMediaLink')?.hasError(errorType)">
+                                   {{ getSocialMediaErrorMessage(errorType) }}
+                                 </small>
+                              </ng-container>
+                           }
                         </ng-template>
                   </ng-container> 
                </hb-textinput>

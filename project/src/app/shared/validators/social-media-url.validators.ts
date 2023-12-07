@@ -8,7 +8,7 @@ export class SocialMediaValidators {
     };
   }
 
-  static mediaValidator(matchingControl: number): ValidatorFn {
+  static mediaValidator(matchingControl: number | null): ValidatorFn {
     const validators: { pattern: RegExp; errorKey: string }[] = [
       { pattern: /^(https?:\/\/)?(www\.)?linkedin\.com\/.*/i, errorKey: 'invalidLinkedinUrl' },
       { pattern: /^(https?:\/\/)?(www\.)?facebook\.com\/.*/i, errorKey: 'invalidFacebookUrl' },
@@ -17,7 +17,7 @@ export class SocialMediaValidators {
       { pattern: /^(https?:\/\/)?(www\.)?github\.com\/.*/i, errorKey: 'invalidGithubUrl' },
     ];
 
-    const selectedValidator = validators[matchingControl - 1];
+    const selectedValidator = matchingControl?validators[matchingControl - 1]:null;
 
     return selectedValidator
       ? SocialMediaValidators.urlValidatorFactory(selectedValidator.pattern, selectedValidator.errorKey)

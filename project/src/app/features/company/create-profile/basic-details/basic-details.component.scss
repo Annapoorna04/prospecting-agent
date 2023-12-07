@@ -46,6 +46,7 @@
   background: #f6fff5;
   padding: 20px;
   margin-top: 34px;
+  overflow-wrap: break-word;
 }
 .list-location ul {
   list-style: none;
@@ -182,3 +183,9 @@ ul.ng-star-inserted li p.title {
 .edit-btn-profile .pi-pencil{
   color: #4b9d44 !important;
 }
+
+.p-button.p-button-icon-only.p-button-rounded{border-radius:25px;}
+.p-button{min-width:auto!important;}
+.social-media-icon{font-size:25px;}
+.social-media-list{margin-top:2px;}
+.p-dropdown-panel .p-dropdown-items-wrapper .p-dropdown-items{padding-left:0px!important}

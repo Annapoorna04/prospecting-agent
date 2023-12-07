@@ -76,6 +76,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     socialMediaLink: string | null;
     icon: string | null;
   }[] = [];
+  mediaIconMappings: { [key: number]: string } = {
+    1: 'pi-linkedin',
+    2: 'pi-facebook',
+    3: 'pi-instagram',
+    4: 'pi-twitter',
+    5: 'pi-github',
+  };
   selectedMediaId: number = 1;
   socialMediaData: Array<{
     socialMediaID: number | null;
@@ -97,7 +104,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     // dummy: `${environment.imageSrc}/dummy-user.png`
     dummy: './../../../../../assets/images/dummy-user.png',
   };
-  public socialMediaErrorMessages: { [key: string]: string } = {
+
+  socialMediaErrorMessages: { [key: string]: string } = {
     invalidFacebookUrl: 'Invalid Facebook URL.',
     invalidGithubUrl: 'Invalid Github URL.',
     invalidLinkedinUrl: 'Invalid LinkedIn URL.',
@@ -114,10 +122,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
-    // streetAddress: new FormControl('',[Validators.maxLength(255)]),
-    // zipCode: new FormControl('', [Validators.required,Validators.minLength(4),Validators.maxLength(10)]),
-    streetAddress: new FormControl(''),
-    zipCode: new FormControl('', [Validators.required]),
+    streetAddress: new FormControl('',[Validators.maxLength(255)]),
+    zipCode: new FormControl('', [Validators.required,Validators.minLength(4),Validators.maxLength(10)])
   });
 
   companyBenefitFormGroup = new FormGroup({
@@ -352,11 +358,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
             this.loadingService.hideLoading();
-            if (response?.data?.companyProfile) {
+            if (response?.data) {
               this.toastService.add({
                 summary: 'Create Profile',
                 severity: 'success',
-                detail: 'Profile - Details added successfully..',
+                detail: response.message,
               });
               const compData = {
                 ...updatedCompany,
@@ -384,7 +390,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               };
               this.onStepSelection.emit(1);
               this.setCurrentCompany(compData);
-              this.router.navigate(['company/dashboard']);
             }
             this.loadingService.hideLoading();
           },
@@ -440,7 +445,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               };
               this.onStepSelection.emit(1);
               this.setCurrentCompany(compData);
-              this.router.navigate(['company/dashboard']);
             }
           },
         });
@@ -449,14 +453,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChange(event: any) {
-    const mediaIconMappings: { [key: number]: string } = {
-      1: 'pi-linkedin',
-      2: 'pi-facebook',
-      3: 'pi-instagram',
-      4: 'pi-twitter',
-      5: 'pi-github',
-    };
-    const mediaIcon = mediaIconMappings[event.value];
+    const mediaIcon = this.mediaIconMappings[event.value];
     this.socialMediaFormGroup.get('socialMediaLink')?.reset();
     this.socialMediaFormGroup.markAsPristine();
     this.socialMediaFormGroup
@@ -645,6 +642,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   addSocialMediaModal() {
     this.isEditing = false;
+    let mapMediaId: number | null = this.socialMediaFormGroup.get('socialMediaID')?.value ?? null; 
+    this.socialMediaFormGroup.get('socialMediaLink')?.markAsPristine();
+    this.socialMediaFormGroup.get('socialMediaLink')?.setValidators([Validators.required,SocialMediaValidators.mediaValidator(mapMediaId)]);
     this.socialMediaModel = true;
   }
 
@@ -660,6 +660,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     switch (selectedDataKey) {
       case 'Media':
         this.socialMediaModel = true;
+        let mapMediaId: number | null = this.socialMediaFormGroup.get('socialMediaID')?.value ?? null; 
+        this.socialMediaFormGroup.get('socialMediaLink')?.setValidators([Validators.required,SocialMediaValidators.mediaValidator(mapMediaId)]);
+      
         break;
 
       case 'Location':
