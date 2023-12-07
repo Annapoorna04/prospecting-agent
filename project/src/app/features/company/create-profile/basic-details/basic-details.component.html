@@ -61,7 +61,7 @@
                      <!-- <p-fileUpload  [customUpload]="true" [accept]="'.jpg, .jpeg, .png, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx'" [maxFileSize]="2*1024*1024"   (onSelect)="onSelect($event)">
                         <button type="button">X</button>
                     </p-fileUpload> -->
-                     <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)" accept="'.png, .jpg, .jpeg'"> 
+                     <input type="file" hidden #companyLogoArea (change)="uploadLogoFile($event)" accept="'.png, .jpg, .jpeg, .webp'"> 
                      <button type="button" href="#" class="btn upload-btn" (click)="companyLogoArea.click()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
                            <g clip-path="url(#clip0_150_134)">
@@ -199,31 +199,37 @@
    <div class="tile mt-4">
       <div class="row">
          <div class="col-lg-12 col-md-12 col-sm-12">
-            <h6>Company Benefits<span class="mandatory">*</span>
+            <label>Company Benefits<span class="mandatory">*</span></label> 
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addbenefitsmodal()"></button>
-            </h6>
             <div class="no-location" *ngIf="!companyBenefits.length">
                <img [src]="images.nodata">
                <p class="para">No Benefits Added</p>
             </div>
             <div class="list-location"  *ngIf="!!companyBenefits.length">
                <ul>
-                  <li *ngFor="let benefit of companyBenefits">
+                  <li *ngFor="let benefit of companyBenefits;let i = index;">
                      <div class="row">
                         <div class="col-lg-10 col-md-10 col-sm-10">
                            <p class="title">{{ benefit.title }}</p>
                            <p class="description">{{ benefit.description }}</p>
                         </div>
                         <div class="col-lg-2 col-md-2 col-md-2">
-                           <span class="float-right" (click)="removeCompanyBenefit(benefit)" style="cursor: pointer;"><i class="pi pi-trash"></i></span>
+                           <span class="float-right">
+                              <span (click)="editParticularData(companyBenefitFormGroup,benefit,'Benefit',i)"  style="cursor: pointer;" class="edit-btn-profile">
+                                 <i class="pi pi-pencil"></i> 
+                              </span>&nbsp;
+                              <span (click)="removeCompanyBenefit(benefit)"  style="cursor: pointer;">
+                                 <i class="pi pi-trash "></i>
+                              </span>
+                           </span>
                         </div>
                      </div>
-                    </li>
+                  </li>
                </ul>
             </div>
             
             <!-- add benefits modal=========================================== -->
-            <p-dialog header="Add Benefits" [(visible)]="benefitsmodal" [modal]="true" [style]="{width: '60vw'}" (onHide)="cancel(companyBenefitFormGroup)">
+            <p-dialog [header]="isEditing ? 'Edit Benefits' : 'Add Benefits'" [(visible)]="benefitsmodal" [modal]="true" [style]="{width: '60vw'}" (onHide)="cancel(companyBenefitFormGroup)">
                <form [formGroup]="companyBenefitFormGroup" (ngSubmit)="addCompanyBenefit()">
                   <div class="row">
                      <div class="col-lg-3 col-md-6">
@@ -264,18 +270,26 @@
    <div class="tile mt-4">
       <div class="row">
          <div class="col-lg-12 col-md-12 col-sm-12">
-            <h6>Locations<span class="mandatory">*</span>
+         
+            <label>Locations<span class="mandatory">*</span></label>
                   <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
-            </h6>
+
             <div class="no-location" *ngIf="!companyLocations.length">
                  <img [src]="images.nodata">
                   <p>No Locations Added</p>
             </div>
             <div class="list-location" *ngIf="!!companyLocations.length">
-               <ul *ngFor="let location of companyLocations">
+               <ul *ngFor="let location of companyLocations;let i = index;">
                   <li><i class="pi pi-map-marker"></i>
                      {{location.streetAddress && location.streetAddress + ', '}}{{location.cityID | idToNamePipe:'cityID' | async }}, {{ location.stateID | idToNamePipe:'stateID' | async }}, {{ location.countryID | idToNamePipe:'countryID' | async }}  {{location.zipCode}} 
-                     <span class="float-right" (click)="removeLocation(location)"><i class="pi pi-trash"></i></span>
+                     <span class="float-right">
+                        <span (click)="editParticularData(locationFormGroup,location,'Location',i)"  style="cursor: pointer;" class="edit-btn-profile">
+                           <i class="pi pi-pencil"></i> 
+                        </span>&nbsp;
+                        <span (click)="removeLocation(location)"  style="cursor: pointer;">
+                           <i class="pi pi-trash "></i>
+                        </span>
+                     </span>
                   </li>
                </ul>
          </div>
@@ -283,7 +297,7 @@
       </div>
    </div>
          <!-- add location modal--------------------------------------- -->
-         <p-dialog header="Add Location" [(visible)]="display" [modal]="true" [style]="{width: '60vw', height: '25vw'}" (onHide)="cancel(locationFormGroup)">
+         <p-dialog [header]="isEditing?'Edit Location':'Add Location'" [(visible)]="locationDisplay" [modal]="true" [style]="{width: '60vw', height: '25vw'}" (onHide)="cancel(locationFormGroup)">
             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
                <div class="row py-4">
                   <div class="col-lg-4 col-md-6">
@@ -303,6 +317,12 @@
                   <div class="col-lg-4 col-md-6">
                      <label>Street Address</label>
                      <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
+                        <ng-container nextErrorMessages>
+                           <small class="block text-danger"
+                           *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
+                           StreetAddress must have atmost 250 characters.
+                        </small>                          
+                     </ng-container>   
                      </hb-textinput>
                   </div>
                   <div class="col-lg-4 col-md-6">
@@ -318,6 +338,14 @@
                         <ng-container nextErrorMessages>
                            <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup,'zipCode')">Please enter Zip/Postal Code
                            </small>
+                           <small class="block text-danger"
+                           *ngIf="locationFormGroup.get('zipCode')?.errors?.['minlength']">
+                           ZipCode must have atleast 4 characters.
+                        </small>  
+                        <small class="block text-danger"
+                        *ngIf="locationFormGroup.get('zipCode')?.errors?.['maxlength']">
+                        ZipCode must have atmost 10 characters.
+                     </small>  
                         </ng-container>
                      </hb-textinput>
                   </div>
@@ -336,16 +364,15 @@
    <div class="tile mt-4">
       <div class="row social-media">
          <div class="col-lg-12 col-md-12 col-sm-12">
-            <h6>Social media<span class="mandatory">*</span>
-                  <button pButton type="button" icon="pi pi-plus" iconPos="left" class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></button>
-            </h6>
+            <label>Social media<span class="mandatory">*</span></label>
+                  <p-button pButton type="button" icon="pi pi-plus" iconPos="left" [rounded]="true" class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></p-button>
             <div class="no-location" *ngIf="!selectedSocialMedias.length">
                <img [src]="images.nodata">
                <p class="para">No Social Medias Added</p>
             </div>
             <div class="list-location"  *ngIf="!!selectedSocialMedias.length">
                   <ul>
-                     <li *ngFor="let media of selectedSocialMedias">
+                     <li *ngFor="let media of selectedSocialMedias;let i = index">
                         <div class="row">
                            <div class="col-lg-10 col-md-10 col-sm-10">
                               <div class="row">
@@ -354,7 +381,14 @@
                               </div>   
                            </div>
                            <div class="col-lg-2 col-md-2 col-sm-2">
-                               <span class="float-right" (click)="removeSocialMedia(media)"  style="cursor: pointer;"><i class="pi pi-trash "></i></span>
+                              <span class="float-right">
+                                 <span (click)="editParticularData(socialMediaFormGroup,media,'Media',i)"  style="cursor: pointer;" class="edit-btn-profile">
+                                    <i class="pi pi-pencil"></i> 
+                                 </span>&nbsp;
+                                 <span (click)="removeSocialMedia(media)"  style="cursor: pointer;">
+                                    <i class="pi pi-trash "></i>
+                                 </span>
+                              </span>
                            </div>
                         </div>       
                      </li>
@@ -365,7 +399,7 @@
 </div>   
    
       <!-- add social modal--------------------------------------- -->
-         <p-dialog header="Social media" [(visible)]="socialMediaModel" [modal]="true" [style]="{width: '60vw', height: '408px'}" (onHide)="cancel(socialMediaFormGroup)">
+         <p-dialog [header]="isEditing?'Edit Social media':'Add Social media'" [(visible)]="socialMediaModel" [modal]="true" [style]="{width: '60vw', height: '408px'}" (onHide)="cancel(socialMediaFormGroup)">
             <form [formGroup]="socialMediaFormGroup" (ngSubmit)="addSocialMedia()">
                <div class="row py-4">
                   <div class="col-lg-4 col-md-6">
