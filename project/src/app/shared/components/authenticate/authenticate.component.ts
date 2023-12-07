@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ViewEncapsulation,  } from '@angular/core';
+import { AfterViewInit, Component, Inject, PLATFORM_ID, ViewEncapsulation,  } from '@angular/core';
 import { ActivatedRoute, Params, Router, UrlSegment } from '@angular/router';
 import { pageTypeConstants } from '../../constants/shared.constants';
 import { CommonService } from '../../services/common.service';
@@ -10,6 +10,7 @@ import { selectLoggedInUser, selectShowCurrentSession } from '../../../core/stor
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { environment } from '../../../../environments/environment';
 import { CompanyService } from '../../../features/company/services/company.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-authenticate',
@@ -29,7 +30,8 @@ export class AuthenticateComponent implements AfterViewInit {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
-    private router: Router
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
     ) { 
       this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
       this.route.params.subscribe((params: Params) => {
@@ -40,9 +42,11 @@ export class AuthenticateComponent implements AfterViewInit {
 
   ngOnInit(): void {
     // TODO: Move this call to master data effect.
+    if(isPlatformBrowser(this.platformId)){
     this.commonService.getMasterData().subscribe(masterData => {
       this.store.dispatch(loadMasterDataAction({masterData}));
     });
+  }
 
     
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
