@@ -665,6 +665,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         severity: 'success',
         detail: 'Social Media is added successfully.',
       });
+      this.socialMediaModel = false;
     }
     } 
     else{
@@ -675,9 +676,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           severity: 'success',
           detail: 'Social Media is edited successfully.',
         });
+        this.socialMediaModel = false;
     }
     this.socialMediaFormGroup.reset();
-    this.socialMediaModel = false;
   }
 
   removeCompanyBenefit(benefit: any): void {
