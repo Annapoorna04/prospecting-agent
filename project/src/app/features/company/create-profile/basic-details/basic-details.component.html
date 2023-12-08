@@ -614,7 +614,7 @@
               label="Add more"
               class="p-button-outlined p-button-tertiary"
               [disabled]="locationFormGroup.invalid"
-              (click)="addLocation()"
+              (click)="addLocation(true)"
             ></button>
             }
           </div>
@@ -766,9 +766,19 @@
               pButton
               type="submit"
               class="p-button-primary me-2 my-5"
-              label="Add"
+              [label]="isEditing?'Save':'Add'"
               [disabled]="socialMediaFormGroup.invalid"
             ></button>
+            @if(!isEditing){
+              <button
+                pButton
+                type="button"
+                label="Add more"
+                class="p-button-outlined p-button-tertiary"
+                [disabled]="socialMediaFormGroup.invalid"
+                (click)="addSocialMedia(true)"
+              ></button>
+              }
           </div>
         </div>
       </form>
@@ -791,4 +801,4 @@
     </div>
   </div>
 </form>
-<p-toast></p-toast>
+<p-toast [life]="10000"></p-toast>

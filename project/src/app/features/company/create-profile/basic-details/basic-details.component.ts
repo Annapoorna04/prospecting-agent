@@ -509,13 +509,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
                 this.toastService.add({
                   summary: 'Update User',
                   severity: 'success',
-                  detail: 'user - Details added successfully..',
+                  detail: response.message
                 });
               } else {
                 this.toastService.add({
                   summary: 'Update User',
                   severity: 'error',
-                  detail: 'Failed to update user details',
+                  detail: response.message,
                 });
               }
             })
@@ -539,6 +539,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
+
       this.toastService.add({
         summary: 'Upload Logo',
         severity: 'error',
@@ -554,11 +555,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       let reader = new FileReader();
       reader.readAsDataURL(event.target.files[0]); // read file as data url
       reader.onload = (e) => {
-        // called once readAsDataURL is completed
-        console.log(e, 'test event');
         this.companyLogoUrl = e.target?.result as string;
         this.companyProfileForm.controls.additionalDetails.patchValue({
-          // companyLogo: btoa(this.companyLogoUrl),
           companyLogo: this.companyLogoUrl.split(',')[1],
           companyLogoFileType: mime.split('/')[1],
         });
@@ -578,7 +576,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationDisplay = false;
   }
 
-  public addLocation() {
+  public addLocation(isFromAddMore = false) {
     const data = {
       ...this.locationFormGroup.getRawValue(),
       ...{
@@ -590,18 +588,29 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (!this.isEditing) 
     {
       this.companyLocations.push(data);
-      this.toastService.add({
-        summary: 'Location',
-        severity: 'success',
-        detail: 'Location has been successfully added.',
-      });
+      if(!isFromAddMore)
+      {
+        this.toastService.add({
+          summary: 'Location',
+          severity: 'success',
+          detail: 'Location has been added successfully.',
+        });
+      }
+      else
+      {
+        this.toastService.add({
+          summary: 'Location',
+          severity: 'success',
+          detail: 'Previous Location has been added successfully.',
+        });
+      }
     }  
     else {
       this.companyLocations[this.selectedDataIndexWhileEditing] = data;
       this.toastService.add({
         summary: 'Location',
         severity: 'success',
-        detail: 'Location has been successfully edited.',
+        detail: 'Location has been edited successfully.',
       });
     }  
     this.locationFormGroup.reset();
@@ -611,27 +620,28 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const data = this.companyBenefitFormGroup.getRawValue();
     if (!this.isEditing){
       this.companyBenefits.push(data);
-      this.toastService.add({
-        summary: 'Benefit',
-        severity: 'success',
-        detail: 'Benefit has been successfully added.',
-      });
-    }  
-    else{
-      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
       if(isFromAddMore){
         this.toastService.add({
           summary: 'Benefit',
           severity:'success',
-          detail: 'Previous Benefit has been successfully added.',
+          detail: 'Previous Benefit has been added successfully.',
         });
-      }else{
+      }
+        else{
+          this.toastService.add({
+            summary: 'Benefit',
+            severity: 'success',
+            detail: 'Benefit has been added successfully.',
+          });
+        }
+    }  
+    else{
+      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
         this.toastService.add({
           summary: 'Benefit',
           severity:'success',
-          detail: 'Benefit has been successfully edited.',
+          detail: 'Benefit has been edited successfully.',
         });
-      }
     }  
     this.companyBenefitFormGroup.reset();
     if (!isFromAddMore) {
@@ -639,15 +649,23 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  public addSocialMedia() {
+  public addSocialMedia(isFromAddMore = false) {
     if (!this.isEditing)
     {
       this.selectedSocialMedias.push(this.socialMediaFormGroup.getRawValue());
+      if(isFromAddMore){
+        this.toastService.add({
+          summary: 'Benefit',
+          severity:'success',
+          detail: 'Previous Social Media has been added successfully.',
+        });
+      }else{
       this.toastService.add({
         summary: 'Social Media',
         severity: 'success',
-        detail: 'Social Media is successfully added.',
+        detail: 'Social Media is added successfully.',
       });
+    }
     } 
     else{
       this.selectedSocialMedias[this.selectedDataIndexWhileEditing] =
@@ -655,7 +673,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.toastService.add({
           summary: 'Social Media',
           severity: 'success',
-          detail: 'Social Media is successfully edited.',
+          detail: 'Social Media is edited successfully.',
         });
     }
     this.socialMediaFormGroup.reset();
@@ -670,7 +688,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.toastService.add({
       summary: 'Company Benefit',
       severity: 'success',
-      detail: 'Company Benefit has been successfully removed.',
+      detail: 'Company Benefit has been removed successfully.',
     });
   }
 
@@ -682,7 +700,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.toastService.add({
       summary: 'Location',
       severity: 'success',
-      detail: 'Location has been successfully removed.',
+      detail: 'Location has been removed successfully.',
     });
   }
 
@@ -694,7 +712,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.toastService.add({
       summary: 'Social Media',
       severity: 'success',
-      detail: 'Social Media has been successfully removed.',
+      detail: 'Social Media has been removed successfully.',
     });
   }
 
@@ -764,5 +782,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     return fieldControl?.errors?.['required'] && fieldControl?.['touched']
       ? true
       : false;
+  }
+  public closePopup()
+  {
+    this.locationDisplay = false;
+    this.benefitsmodal = false;
+    this.socialMediaModel = false;
   }
 }
