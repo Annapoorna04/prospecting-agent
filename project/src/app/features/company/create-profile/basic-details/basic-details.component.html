@@ -425,12 +425,19 @@
                     label="Save"
                     [disabled]="companyBenefitFormGroup.invalid"
                   ></button>
+                  <button
+                    pButton
+                    type="button"
+                    class="p-button-danger me-2 my-5"
+                    label="Cancel"
+                    (click)="closePopup()"
+                  ></button>
                   @if(!isEditing){
                   <button
                     pButton
                     type="button"
                     label="Add more"
-                    class="p-button-outlined p-button-tertiary"
+                    class="p-button-outlined p-button-tertiary add-more-btn"
                     [disabled]="companyBenefitFormGroup.invalid"
                     (click)="addCompanyBenefit(true)"
                   ></button>
@@ -607,12 +614,19 @@
               label="Save"
               [disabled]="locationFormGroup.invalid"
             ></button>
+            <button
+              pButton
+              type="button"
+              class="p-button-danger me-2 my-5"
+              label="Cancel"
+              (click)="closePopup()"
+            ></button>
             @if(!isEditing){
             <button
               pButton
               type="button"
               label="Add more"
-              class="p-button-outlined p-button-tertiary"
+              class="p-button-outlined p-button-tertiary add-more-btn"
               [disabled]="locationFormGroup.invalid"
               (click)="addLocation(true)"
             ></button>
@@ -769,12 +783,19 @@
               [label]="isEditing?'Save':'Add'"
               [disabled]="socialMediaFormGroup.invalid"
             ></button>
+            <button
+              pButton
+              type="button"
+              class="p-button-danger me-2 my-5"
+              label="Cancel"
+              (click)="closePopup()"
+            ></button>
             @if(!isEditing){
               <button
                 pButton
                 type="button"
                 label="Add more"
-                class="p-button-outlined p-button-tertiary"
+                class="p-button-outlined p-button-tertiary add-more-btn"
                 [disabled]="socialMediaFormGroup.invalid"
                 (click)="addSocialMedia(true)"
               ></button>
