@@ -480,14 +480,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChange(event: any) {
-<<<<<<< Updated upstream
-    const mediaIcon = this.mediaIconMappings[event.value];
-    this.socialMediaFormGroup.get('socialMediaLink')?.reset();
-    this.socialMediaFormGroup.markAsPristine();
-    this.socialMediaFormGroup
-      .get('socialMediaLink')
-      ?.setValidators([
-=======
       const mediaIcon = this.mediaIconMappings[event.value];
       this.socialMediaFormGroup.patchValue({ icon: mediaIcon, socialMediaID: event.value });
       
@@ -501,7 +493,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       
       // Apply new validators
       socialMediaLinkControl?.setValidators([
->>>>>>> Stashed changes
         Validators.required,
         SocialMediaValidators.mediaValidator(event?.value),
       ]);
