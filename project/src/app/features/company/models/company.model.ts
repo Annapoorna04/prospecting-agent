@@ -69,6 +69,7 @@ export interface ICompanyProfile {
   companyName: string;
   companyLogo: string | null;
   companyLogoPath?: string | null;
+  phone: string | null;
   aboutCompany: string;
   industryID: number;
   companySizeID: number;

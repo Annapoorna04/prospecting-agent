@@ -48,8 +48,9 @@ import {
   getDefaultMasterData,
   IMasterDataState,
 } from '../../../../core/store/master-data/master-data.state';
-import { ConfigurationOptions } from 'intl-input-phone';
+import { ConfigurationOptions, ContentOptionsEnum, CustomCountryModel } from 'intl-input-phone';
 import { UserService } from '../../../../shared/services/user.service';
+import { NONE_TYPE } from '@angular/compiler';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -74,6 +75,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     socialMediaLink: string | null;
     icon: string | null;
   }[] = [];
+  // customCountryList1 : CustomCountryModel[] = [];
   mediaIconMappings: { [key: number]: string } = {
     1: 'pi-linkedin',
     2: 'pi-facebook',
@@ -158,6 +160,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private commonService: CommonService
   ) {
     this.configOption.SelectorClass = 'InputValidation2';
+    this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
+    // this.configOption.OptionTextTypes.push(ContentOptionsEnum.CountryName);
+    this.configOption.OptionTextTypes.push(ContentOptionsEnum.CountryPhoneCode);
+    this.configOption.IsShowAllOtherCountry = false;
+    // this.customCountryList1.push({ISOCode : "IN"});
+    // this.customCountryList1.push({ISOCode : "US"});
+    // this.customCountryList1.push({ISOCode : "SK"});
   }
 
   ngOnInit() {
@@ -194,7 +203,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           this.isdCodes =
             this.masterData?.countries?.filter((c) => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
-
+          // this.isdCodes.map((country)=>{
+          //   this.customCountryList1.push({ISOCode : country.countryShortCode,CountryPhoneCode:`+${country.isdCode}`});
+          // })
+          // console.log(this.isdCodes,"isd  codes ")
           // this.countryId === 101 ? this.vatEnabled = true : this.vatEnabled = false;
           this.vatEnabled = this.countryId === 101;
           console.log('VAT enabled for this country:', this.vatEnabled);
@@ -223,9 +235,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   public onNumberChange(event: any) {
+    let phoneno = event.Number;
+    if (phoneno.includes(")")){
+      phoneno = phoneno.split(")")[1];
+      phoneno = phoneno.replace(/\D/g, '');
+    }
+    else
+    phoneno=phoneno.replace(/^\+\d+\s*|\s*/g, '')
     this.companyProfileForm.controls.additionalDetails.patchValue({
-      phoneISDCode: event.CountryModel.CountryPhoneCode,
-      phoneNumber: event.Number.replace(/^\+\d+\s*|\s*/g, ''),
+      phoneISDCode: event.CountryModel.CountryPhoneCode.replace(/\s/g, ''),
+      phoneNumber: phoneno
     });
     console.log(this.companyProfileForm.value, 'number change');
   }
@@ -318,11 +337,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (this.companyProfileForm.valid) {
       // Show the loading spinner
       this.loadingService.showLoading();
-      const benefits = this.companyBenefits
-        .filter((f) => f.benefitID === 0 || f.benefitID === null)
-        .map((f) => {
+      console.log("companyBenefits : ", this.companyBenefits  )
+      const benefits = this.companyBenefits.map((f) => {
           return {
-            benefitID: 0,
+            benefitID: f.benefitID??0,
             benefitName: f.title,
             companyID: this.companyService.currentCompany?.companyID ?? 0,
             description: f.description,
@@ -337,7 +355,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       const socialmedias = this.selectedSocialMedias.map((f) => {
         return {
           companySocialMediaLinksID: 0,
-          companyID: 0,
+          companyID: this.companyService.currentCompany?.companyID ?? 0,
           socialMediaID: f.socialMediaID,
           socialMediaLink: f.socialMediaLink,
           createdBy: null,
@@ -354,6 +372,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         benefits,
         socialmedias
       );
+      console.log("Updated company: " ,updatedCompany)
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
@@ -398,7 +417,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             this.toastService.add({
               summary: 'Create Profile',
               severity: 'error',
-              detail: `Error: ${this.userService.getErrorMassage()}`,
+              detail: `Error ${this.userService.getErrorMassage()}`,
             });
           },
         });
@@ -452,7 +471,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             this.toastService.add({
               summary: 'Update Profile',
               severity: 'error',
-              detail: `Error: ${this.userService.getErrorMassage()}`,
+              detail: `Error ${this.userService.getErrorMassage()}`,
             });
           }
         });
@@ -461,17 +480,36 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChange(event: any) {
+<<<<<<< Updated upstream
     const mediaIcon = this.mediaIconMappings[event.value];
     this.socialMediaFormGroup.get('socialMediaLink')?.reset();
     this.socialMediaFormGroup.markAsPristine();
     this.socialMediaFormGroup
       .get('socialMediaLink')
       ?.setValidators([
+=======
+      const mediaIcon = this.mediaIconMappings[event.value];
+      this.socialMediaFormGroup.patchValue({ icon: mediaIcon, socialMediaID: event.value });
+      
+      // Reset and enable the socialMediaLink control
+      const socialMediaLinkControl = this.socialMediaFormGroup.get('socialMediaLink');
+      socialMediaLinkControl?.reset();
+      socialMediaLinkControl?.enable();
+    
+      // Clear existing validators before applying new ones
+      socialMediaLinkControl?.clearValidators();
+      
+      // Apply new validators
+      socialMediaLinkControl?.setValidators([
+>>>>>>> Stashed changes
         Validators.required,
         SocialMediaValidators.mediaValidator(event?.value),
       ]);
-    this.socialMediaFormGroup.patchValue({ icon: mediaIcon });
+    
+      // Update value and validity
+      socialMediaLinkControl?.updateValueAndValidity();
   }
+    
   getSocialMediaErrorMessage(errorType: string) {
     return this.socialMediaErrorMessages[errorType] || '';
   }
@@ -732,6 +770,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         Validators.required,
         SocialMediaValidators.mediaValidator(mapMediaId),
       ]);
+      this.socialMediaFormGroup.updateValueAndValidity();
     this.socialMediaModel = true;
   }
 
@@ -748,14 +787,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       case 'Media':
         this.socialMediaModel = true;
         this.socialMediaFormGroup.get('socialMediaLink')?.markAsPristine();
+        this.socialMediaFormGroup.get('socialMediaLink')?.enable();
         let mapMediaId: number | null =
           this.socialMediaFormGroup.get('socialMediaID')?.value ?? null;
+          this.socialMediaFormGroup.clearValidators();
         this.socialMediaFormGroup
           .get('socialMediaLink')
           ?.setValidators([
             Validators.required,
             SocialMediaValidators.mediaValidator(mapMediaId),
           ]);
+          this.socialMediaFormGroup.updateValueAndValidity();
         break;
 
       case 'Location':
