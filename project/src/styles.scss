@@ -9,8 +9,8 @@ body {
 
 :root {
   --blue: #1ba80f;
-  --gray: #627e9a;
-  --light-bg: #f3f3f9;
+  --gray: #627E9A;
+  --light-bg: #F3F3F9;
   --gradient: linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%);
 }
 
@@ -106,7 +106,7 @@ section {
 
 .navdropdown-content a:hover {
   cursor: pointer;
-  background-color: #f1f1f1;
+  background-color: #f1f1f1
 }
 
 .navdropdown:hover .navdropdown-content {
@@ -448,7 +448,7 @@ textarea:focus,
 }
 
 .p-dialog .p-dialog-header {
-  background: #3a3232;
+  background: #3A3232;
   color: white;
   padding: 10px 20px 10px 20px;
 }
@@ -465,6 +465,7 @@ textarea:focus,
 .p-dialog .p-dialog-footer {
   padding: 10px 20px 10px 20px;
 }
+
 
 .p-dialog .p-dialog-content {
   padding: 10px 20px 10px 20px;
@@ -613,7 +614,7 @@ textarea:focus,
 
 .p-steps .p-steps-item.p-highlight .p-steps-number {
   /*background-color: var(--blue) !important;*/
-  background-image: url('./assets/images/p-steps-icon.png');
+  background-image: url("./assets/images/p-steps-icon.png");
   background-color: transparent;
   width: 56px;
   height: 55px;
@@ -655,6 +656,20 @@ p-inputnumber,
 
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
+  .p-menuitem-link {
+    left: 10% !important;
+  }
+
+  .p-disabled {
+    left: -10% !important;
+  }
+
+  .p-disabled .p-steps-number {
+    top: 10px !important;
+    position: relative;
+    margin-bottom: 25px;
+  }
+
   .logo {
     margin: 15px 0px 16px 0px !important;
   }
@@ -706,7 +721,7 @@ p-inputnumber,
 
 .candidate-personal-gender h6 {
   font-size: 18px;
-  color: #627e9a;
+  color: #627E9A;
 }
 
 .pop-calendar {
@@ -719,7 +734,7 @@ p-inputnumber,
 
 .para {
   font-weight: 500;
-  color: #226d1b;
+  color: #226D1B;
 }
 
 .select-candidate-table .p-tabview-nav-container {
@@ -735,8 +750,6 @@ span.p-dialog-title {
   z-index: -1;
 }
 
-//
-
 .signup-tc p {
   text-align: justify;
 }
@@ -748,7 +761,7 @@ span.p-dialog-title {
 }
 
 .schedule-action-trash span.p-button-icon.pi.pi-trash {
-  color: #ff1925;
+  color: #FF1925;
   font-size: 15px !important;
 }
 
@@ -778,7 +791,7 @@ hb-email-footer {
 }
 
 .p-steps-number {
-  color: transparent;
+  color: transparent
 }
 
 .p-steps .p-steps-item.p-highlight .p-steps-number {
@@ -801,12 +814,12 @@ hb-email-footer {
 }
 
 .p-dialog .p-dialog-header span.p-dialog-title {
-  margin: 0 !important;
+  margin: 0 !important
 }
 
 form.ng-valid .p-button.p-button-outlined,
 form.ng-valid .p-button.p-button-outlined:hover {
-  border: 1px solid #1ba80f;
+  border: 1px solid #1BA80F;
 }
 
 form.ng-valid .p-button-outlined .p-button-label {
@@ -823,12 +836,12 @@ form.ng-valid .p-button-outlined .p-button-label {
 }
 
 .p-dialog-content {
-  overflow-y: visible !important;
+  overflow-y: visible !important
 }
 
 .email-header {
   height: 250px;
-  background: green;
+  background: green
 }
 
 .email-header .breadcrump {
@@ -858,5 +871,13 @@ form.ng-valid .p-button-outlined .p-button-label {
   max-width: 100%;
   min-width: auto !important;
   margin-left: 10px;
-  border: 1px solid rgb(189, 189, 189) !important;
+  border: 1px solid rgb(189, 189, 189) !important
+}
+
+.p-tabview-nav-content ul {
+  margin-bottom: 0px;
+}
+
+.p-tabview-nav-content li.p-highlight {
+  background: #fff;
 }

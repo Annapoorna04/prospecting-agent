@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs"
+    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs",
+    "build-qa": "ng build --configuration=qa --output-hashing=all"
   },
   "private": true,
   "dependencies": {

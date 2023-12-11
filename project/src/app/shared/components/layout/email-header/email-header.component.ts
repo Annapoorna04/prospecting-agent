@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
@@ -9,6 +9,7 @@ import { UserService } from '../../../services/user.service';
   templateUrl: './email-header.component.html'
 })
 export class EmailHeaderComponent implements OnInit{
+  @Input() customStyle?:boolean = false;
 constructor(private userService: UserService, private router: Router) {}
 
 showLogout$: Observable<boolean> = of(true);
