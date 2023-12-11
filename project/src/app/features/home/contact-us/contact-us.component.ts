@@ -27,13 +27,14 @@ export class ContactUsComponent implements OnInit {
     this.contactForm = this.formBuilder.group({
       firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3),  Validators.maxLength(50)]),
-      email: ['', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'),validateEmailWithTwoDotsMax]],
-      enquiryMessage: ['', [Validators.required,Validators.maxLength(2000)]]
+      email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'),validateEmailWithTwoDotsMax]),
+      enquiryMessage: new FormControl('', [Validators.required,Validators.maxLength(2000)])
     });
   }
 
   onSubmit() {
     if (this.contactForm.valid) {
+      this.loadingService.showLoading();
       this.commonService.sendContactUs(this.contactForm.value).subscribe({next: (response) => {
         if (response?.statusCode === 200) {
           const firstName = response?.data?.firstName;
@@ -42,6 +43,8 @@ export class ContactUsComponent implements OnInit {
             summary: 'Contact form submitted',
             detail: `Thanks for contacting us ${firstName}. Our team will respond to you shortly.`
           });
+          this.contactForm.reset();
+          this.loadingService.hideLoading();
         } else {
           this.toastService.add({
             severity: 'error',
@@ -60,7 +63,6 @@ export class ContactUsComponent implements OnInit {
         this.loadingService.hideLoading();
       }
     })
-      this.contactForm.reset();
     }
     else{
       this.validateAllFormFields(this.contactForm)

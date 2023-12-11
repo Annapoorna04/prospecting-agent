@@ -152,7 +152,7 @@ export class CommonService {
     return decrypted;
   }
 
-
+  
   sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost>{
     return this.http.post<ContactUsPost>(`${environment.aggBaseUrl}/Admin/createenquiry`, data);
   }
