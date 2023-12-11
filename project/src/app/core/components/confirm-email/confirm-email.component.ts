@@ -32,6 +32,10 @@ export class ConfirmEmailComponent {
     console.log('Email:', this.email);
     console.log('User type:', this.userType);
 
+    if (this.token) {
+      this.token = this.token.replace(/ /g, '+');
+    }
+
     this.commonService.verifyEmail(this.email, this.token).subscribe({
       next: response => {
         console.log('VerifyEmail response:', response);
