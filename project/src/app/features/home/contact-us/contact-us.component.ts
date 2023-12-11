@@ -34,6 +34,7 @@ export class ContactUsComponent implements OnInit {
 
   onSubmit() {
     if (this.contactForm.valid) {
+      this.loadingService.showLoading();
       this.commonService.sendContactUs(this.contactForm.value).subscribe({next: (response) => {
         if (response?.statusCode === 200) {
           const firstName = response?.data?.firstName;
@@ -43,6 +44,7 @@ export class ContactUsComponent implements OnInit {
             detail: `Thanks for contacting us ${firstName}. Our team will respond to you shortly.`
           });
           this.contactForm.reset();
+          this.loadingService.hideLoading();
         } else {
           this.toastService.add({
             severity: 'error',
@@ -61,7 +63,6 @@ export class ContactUsComponent implements OnInit {
         this.loadingService.hideLoading();
       }
     })
-      
     }
     else{
       this.validateAllFormFields(this.contactForm)
