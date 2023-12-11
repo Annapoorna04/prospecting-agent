@@ -1,4 +1,4 @@
-export const userRoles: Array<{roleId: number; role: string}> = [
+export const userRoles: Array<{ roleId: number; role: string }> = [
     { roleId: 1, role: 'SUPER_ADMIN' },
     { roleId: 2, role: 'COMPANY_ADMIN' },
     { roleId: 3, role: 'COMPANY_USER' },
@@ -8,13 +8,13 @@ export const userRoles: Array<{roleId: number; role: string}> = [
 ];
 
 export const userRoleConstants = {
-    superAdmin:     'SUPER_ADMIN',
-    companyAdmin:   'COMPANY_ADMIN',
-    companyUser:    'COMPANY_USER',
-    candidate:      'CANDIDATE',
-    interviewerInternal:    'INTERVIEWER_INTERNAL',
+    superAdmin: 'SUPER_ADMIN',
+    companyAdmin: 'COMPANY_ADMIN',
+    companyUser: 'COMPANY_USER',
+    candidate: 'CANDIDATE',
+    interviewerInternal: 'INTERVIEWER_INTERNAL',
     // internviewerExternal:   'INTERVIEWER_EXTERNAL',
-    internviewerExternal:   'EXTERNAL_INTERVIEWER' 
+    internviewerExternal: 'EXTERNAL_INTERVIEWER'
 };
 
 export const MessageConstants = {
@@ -39,3 +39,17 @@ export const roles = {
     candidate: ['SUPER_ADMIN', 'CANDIDATE'],
     interviewer: ['SUPER_ADMIN', 'INTERVIEWER_INTERNAL', 'INTERVIEWER_EXTERNAL']
 };
+
+export const SubscriptionPlanConstants = {
+    free: 'FREE',
+    basic: 'BASIC',
+    premium: 'PREMIUM',
+    platinum: 'PLATINUM',
+};
+
+export const SubscriptionPlanDetailsConstants = {
+    free: { name: 'FREE', monthly_price: '0', yearly_price: '0', total_creds: '50', free_creds: '0' },
+    basic: { name: 'BASIC', monthly_price: '19', yearly_price: '38', total_creds: '250', free_creds: '50' },
+    premium: { name: 'PREMIUM', monthly_price: '39', yearly_price: '88', total_creds: '750', free_creds: '50' },
+    platinum: { name: 'PLATINUM', monthly_price: '49', yearly_price: '98', total_creds: '2000', free_creds: '50' }
+}

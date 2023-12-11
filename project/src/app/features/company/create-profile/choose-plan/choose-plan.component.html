@@ -1,188 +1,222 @@
+<div class="container">
 
- <div class="container">
-    <h3 class="inner-subtitle mb-2">Choose a Plan</h3>
+    <div class="w-100 sub-type-tab">
+        <div class="subscriptionButton"
+            [ngClass]=" selectedSubscriptionType == 'monthly' ? 'subscriptionButton-active' : '' "
+            (click)="selectedSubscriptionType = 'monthly' ">
+            Monthly
+        </div>
 
-<div class="wrapper mt-4">
-            <div class="grid tile">
-                <div class="grid-head">Free</div>
+        <div class="subscriptionButton"
+            [ngClass]=" selectedSubscriptionType == 'yearly' ? 'subscriptionButton-active' : '' "
+            (click)="selectedSubscriptionType = 'yearly' ">
+            Yearly
+        </div>
+    </div>
+
+    <div class=" d-flex flex-column" style="margin-bottom: 30px;">
+        <span class="inner-subtitle mb-2 dflex flex-row">Choose a Subscription Plan <span class="text-danger">*</span>
+        </span>
+        <span class="inner-subtitle text-success">(Avail 10% discount on Annual Subscription) </span>
+    </div>
+
+
+    <div class="wrapper mt-4">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.free ? 'new-rendered-div' :'' ">
+            <div #freePackage class="grid tile"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.free ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.free)">
+                <div class="grid-head" style="background: #052cca;">
+                    Free
+                </div>
                 <div class="row mt-5">
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>50</h5>
+                        <h5>{{SubscriptionPlanDetailsConstants.free.total_creds}}</h5>
                         <p>Credits</p>
                     </div>
                 </div>
-                <div class="grid-foot">$0</div>
+                <div class="grid-foot" style="color: #052cca;">${{selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants.free.monthly_price :
+                    SubscriptionPlanDetailsConstants.free.yearly_price}}
+                </div>
             </div>
-            <div class="grid tile">
-                <div class="grid-head">Basic</div>
+        </div>
+
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.basic ? 'new-rendered-div' :'' ">
+            <div #basicPackage class="grid tile"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.basic ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.basic)">
+                <div class="grid-head">
+                    Basic
+                </div>
                 <div class="row mt-5">
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>250 Credits +</h5>
-                        <p>50 free credits</p>
+                        <h5>{{SubscriptionPlanDetailsConstants.basic.total_creds}} Credits +</h5>
+                        <p>{{SubscriptionPlanDetailsConstants.basic.free_creds}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot">$19</div>
+                <div class="grid-foot"> ${{selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants.basic.monthly_price :
+                    SubscriptionPlanDetailsConstants.basic.yearly_price}} </div>
             </div>
-            <div class="grid tile">
-                <div class="grid-head premium">Premium/Popular</div>
+        </div>
+
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.premium ? 'new-rendered-div' :'' ">
+            <div #premiumPackage class="grid tile"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.premium ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.premium)">
+                <div class="grid-head " style="background: #ca9905;">
+                    Premium/Popular</div>
                 <div class="row mt-5">
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>750 Credits + </h5>
-                        <p>50 free credits</p>
+                        <h5>{{SubscriptionPlanDetailsConstants.premium.total_creds}} Credits + </h5>
+                        <p>{{SubscriptionPlanDetailsConstants.premium.total_creds}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot precolor">$39</div>
+                <div class="grid-foot" style="color: #ca9905;">${{selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants.premium.monthly_price :
+                    SubscriptionPlanDetailsConstants.premium.yearly_price}}</div>
                 <div class="active-grid">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
                     </svg>
                 </div>
             </div>
-            <div class="grid tile">
-                <div class="grid-head">Platinum</div>
+        </div>
+
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.platinum ? 'new-rendered-div' :'' ">
+            <div #platinumPackage class="grid tile"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.platinum ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.platinum)">
+                <div class="grid-head" style="background: #A0B5CC;">
+                    Platinum</div>
                 <div class="row mt-5">
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>2000 Credits +</h5>
-                        <p>50 free credits</p>
+                        <h5>{{SubscriptionPlanDetailsConstants.platinum.total_creds}} Credits +</h5>
+                        <p>{{SubscriptionPlanDetailsConstants.platinum.total_creds}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot">$49</div>
+                <div class="grid-foot" style="color: #A0B5CC;">${{selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants.platinum.monthly_price :
+                    SubscriptionPlanDetailsConstants.platinum.yearly_price}}</div>
             </div>
-            <div class="grid tile">
-                <div class="grid-head">Enterprise</div>
-                <div class="row mt-5">
-                    <div class="col-lg-3">
-                        <img [src]="images.chat">
-                    </div>
-                    <div class="col-lg-9">
-                        <h5>Chat/talk with live agent</h5>
-                    </div>
-                </div>
-            </div>
-          </div>
-
- <!-- choose plan------------------------------------------------------------------------------------------------ -->
- 
- <!-- What we offer------------------------------------------------------------------------------------------ -->
-            <div class="row mt-4">
-                <div class="col-lg-12 mt-4">
-                    <h3 class="inner-subtitle mb-1">What we offer</h3>
-                 </div>
-            </div>
-
-
-          <div class="wrapper tile w2 mt-4">
-           
-            <div class="grid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <img [src]="images.bi" class="mb-4">
-                        <h5>Interview with Bot</h5>
-                    </div>
-                </div>
-                <div class="foot">
-                    <button><span>10 </span>Credits</button>
-                </div>
-            </div>
-            <div class="grid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <img [src]="images.oi" class="mb-4">
-                        <h5>Online Interview</h5>
-                    </div>
-                </div>
-                <div class="foot">
-                    <button><span>25 </span>Credits</button>
-                </div>
-            </div>
-            <div class="grid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <img [src]="images.oi2" class="mb-4">
-                        <h5>Online interview with freelance interviewer</h5>
-                    </div>
-                </div>
-                <div class="foot">
-                    <button><span>75 </span>Credits</button>
-                </div>
-            </div>
-            <div class="grid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <img [src]="images.pi" class="mb-4">
-                        <h5>In-person Interview</h5>
-                    </div>
-                </div>
-                <div class="foot">
-                    <button><span>150 </span>Credits</button>
-                </div>
-            </div>
-            <div class="grid border-0">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <img [src]="images.pi2" class="mb-4">
-                        <h5>In-person interview with freelance interviewer</h5>
-                    </div>
-                </div>
-                <div class="foot">
-                    <button><span>75 </span>Credits</button>
-                </div>
-            </div>
-           
-          </div>
- <!-- What we offer------------------------------------------------------------------------------------------ -->
-
-
- <!-- payment--------------------------------------------------------------------------------------------- -->
-
-          <div class="row mt-4">
-            <div class="col-lg-12 mt-4">
-                <h3 class="inner-subtitle mb-1">Select your payment method</h3>
-             </div>
         </div>
 
-        <div class="tile mt-4">
+        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'new-rendered-div' :'' ">
+                <div #enterprisePackage class="grid tile"
+                    [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'active-card' :'' "
+                    (click)="selectDiv(SubscriptionPlanConstants.enterprise)">
+                    <div class="grid-head">
+                        Enterprise</div>
+                    <div class="row mt-5">
+                        <div class="col-lg-3">
+                            <img [src]="images.chat">
+                        </div>
+                        <div class="col-lg-9">
+                            <h5>Chat/talk with live agent</h5>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+    </div>
+
+    <!-- choose plan------------------------------------------------------------------------------------------------ -->
+
+    <!-- What we offer------------------------------------------------------------------------------------------ -->
+    <div class="row mt-4">
+        <div class="col-lg-12 mt-4">
+            <h3 class="inner-subtitle mb-1">What we offer</h3>
+        </div>
+    </div>
+
+
+    <div class="wrapper tile w2 mt-4" style="grid-template-columns: repeat(5, 1fr);">
+
+        <div class="grid">
             <div class="row">
                 <div class="col-lg-12">
-                    <div class="cc-selector">
-                        <input checked="checked" id="visa" type="radio" name="credit-card" value="visa" />
-                        <label class="drinkcard-cc visa" for="visa"></label>
-                        <input id="mastercard" type="radio" name="credit-card" value="mastercard" />
-                        <label class="drinkcard-cc mastercard"for="mastercard"></label>
-                        <input id="paypal" type="radio" name="credit-card" value="paypal" />
-                        <label class="drinkcard-cc paypal"for="paypal"></label>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4 mt-2">
-                        <p-dropdown  optionLabel="name"></p-dropdown>
-                    </div>
-                    <div class="col-md-12 mt-3">
-                        <button pButton type="button" label="Pay Now" class="p-button-secondary"></button>
-                    </div>
+                    <img [src]="images.bi" class="mb-4">
+                    <h5>Interview with Bot</h5>
                 </div>
             </div>
+            <div class="foot">
+                <button><span>10 </span>Credits</button>
+            </div>
         </div>
-<!-- payment--------------------------------------------------------------------------------------------- -->
+        <div class="grid">
+            <div class="row">
+                <div class="col-lg-12">
+                    <img [src]="images.oi" class="mb-4">
+                    <h5>Online Interview</h5>
+                </div>
+            </div>
+            <div class="foot">
+                <button><span>25 </span>Credits</button>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="row">
+                <div class="col-lg-12">
+                    <img [src]="images.oi2" class="mb-4">
+                    <h5>Online interview with freelance interviewer</h5>
+                </div>
+            </div>
+            <div class="foot">
+                <button><span>75 </span>Credits</button>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="row">
+                <div class="col-lg-12">
+                    <img [src]="images.pi" class="mb-4">
+                    <h5>In-person Interview</h5>
+                </div>
+            </div>
+            <div class="foot">
+                <button><span>150 </span>Credits</button>
+            </div>
+        </div>
+        <div class="grid border-0">
+            <div class="row">
+                <div class="col-lg-12">
+                    <img [src]="images.pi2" class="mb-4">
+                    <h5>In-person interview with freelance interviewer</h5>
+                </div>
+            </div>
+            <div class="foot">
+                <button><span>75 </span>Credits</button>
+            </div>
+        </div>
+
+    </div>
+    <!-- What we offer------------------------------------------------------------------------------------------ -->
+
+
+    <!-- payment--------------------------------------------------------------------------------------------- -->
+
+
+    <!-- payment--------------------------------------------------------------------------------------------- -->
 </div>
 
 <div class="container">
-<div class="row">
-    <div class="col-lg-12 mt-4">
-        <button pButton type="button" label="Save" class="p-button-primary  me-2" (click)="onSave()"></button>
-        <button pButton type="button" label="Back" class="p-button-outlined p-button-tertiary" (click)="onBackClick()"></button>
+    <div class="row">
+        <div class="col-lg-12 mt-4">
+            <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onSave()"></button>
+            <button pButton type="button" label="Back" class="p-button-outlined p-button-tertiary"
+                (click)="onBackClick()"></button>
         </div>
-</div>
+    </div>
 </div>
