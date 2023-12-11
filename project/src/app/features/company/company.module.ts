@@ -13,6 +13,7 @@ import { PaymentsComponent } from './payments/payments.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 
 @NgModule({
   declarations: [
@@ -24,7 +25,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     PaymentsComponent,
     UpgradeSubscriptionComponent,
     InvoiceComponent,
-    CompanyDashboardComponent
+    CompanyDashboardComponent,
+    PaymentCheckoutComponent
   ],
   imports: [
     SharedModule,

@@ -19,3 +19,7 @@
 .home-breadcrum a {
     color: #18b90a;
 }
+
+:host ::ng-deep .p-steps .p-steps-item:last-child{
+  left: -200px !important;
+}

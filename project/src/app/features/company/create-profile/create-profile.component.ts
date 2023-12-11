@@ -23,4 +23,8 @@ export class CompanyProfileComponent implements OnInit {
   ngOnInit() {
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
   }
+
+  stepChange(e:any,val:any){
+    this.selectedStep = val == 'plan' ? 0 : 1
+  }
 }

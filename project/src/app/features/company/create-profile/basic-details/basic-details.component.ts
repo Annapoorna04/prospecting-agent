@@ -568,7 +568,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
-
       this.toastService.add({
         summary: 'Upload Logo',
         severity: 'error',
@@ -752,6 +751,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   addSocialMediaModal() {
     this.isEditing = false;
+    this.socialMediaFormGroup.get('socialMediaLink')?.disable();
     let mapMediaId: number | null =
       this.socialMediaFormGroup.get('socialMediaID')?.value ?? null;
     this.socialMediaFormGroup.get('socialMediaLink')?.markAsPristine();
@@ -806,6 +806,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     selectedFormGroup.patchValue(media);
   }
 
+  public closePopup()
+  {
+    this.locationDisplay = false;
+    this.benefitsmodal = false;
+    this.socialMediaModel = false;
+  }
+
   cancel(particularFormGroup: FormGroup) {
     particularFormGroup.reset();
     this.isEditing = false;
@@ -817,10 +824,25 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ? true
       : false;
   }
-  public closePopup()
-  {
-    this.locationDisplay = false;
-    this.benefitsmodal = false;
-    this.socialMediaModel = false;
-  }
+
+
+  // public requiredArrayErrorCondition(formGroup: FormGroup | FormArray, controlName: string, index?: number) {
+  //   const control = index !== undefined
+  //     ? (formGroup as FormArray).at(index)?.get(controlName)
+  //     : formGroup.get(controlName);
+
+  //   if (control) {
+  //     if (control instanceof FormControl) {
+  //       // Check for regular FormControl
+  //       return control?.errors?.['required'] && control.touched
+  //     } else if (control instanceof FormArray) {
+  //       // Check for FormArray
+  //       const controls = control.controls as FormControl[];
+  //       return controls.some((ctrl) => ctrl?.errors?.['required'] && ctrl.touched)
+  //     }
+  //   }
+
+  //   return false;
+  // }
+
 }
