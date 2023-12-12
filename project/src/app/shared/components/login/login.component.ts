@@ -56,36 +56,23 @@ export class LoginComponent {
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
           console.log('pkpkpkp',response);
-          return;
-          if (response.body?.success && response.body.statusCode === 200) {
+          if (response?.success && response.statusCode === 200) {
             this.loadingService.hideLoading();
-            if (!response.body.data.isEmailConfirmed) {
+            if (!response.data.isEmailConfirmed) {
               this.router.navigate(['/verify-email'],{queryParams:{email}});
               return;
             }
-            this.userService.saveToken(response.body?.data?.token);
+            this.userService.saveToken(response?.data?.token);
             this.userService.setLoginUser(email);
-              if(response.body['data']?.isTemporaryPassword == true){
+              if(response['data']?.isTemporaryPassword == true){
                   localStorage.setItem("TempPassword",JSON.stringify(true));
                   this.router.navigate(['/change-password/temp-password']);
               }
-            if (this.pageType.toUpperCase().includes('COMPANY') && response.body['data']?.isTemporaryPassword !== true) {
-              const rawCookies = response.headers.get('Set-Cookie');
-
-                if (rawCookies) {
-                  // Split the raw cookies string into individual cookies
-                  const cookiesArray = rawCookies.split(';');
-
-                  // Iterate through the cookies and do something with each one
-                  cookiesArray.forEach((cookie: any) => {
-                    // You can process each cookie as needed
-                    console.log(cookie.trim());
-                  });
-                }
-              this.userService.storeCompanyProfile(response.body.data);
-              this.userService.storeCompanyUserProfile(response.body.data);
+            if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
+              this.userService.storeCompanyProfile(response.data);
+              this.userService.storeCompanyUserProfile(response.data);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
-              if (response.body.data.companyProfile?.companyID > 0) {
+              if (response.data.companyProfile?.companyID > 0) {
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
                 if (userType === userRoleConstants.companyAdmin)
@@ -96,37 +83,37 @@ export class LoginComponent {
 
             }  else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
               const currentCandidate = {
-                ...response.body.data.userDetail,
-                firstName: response.body.data.user.firstName,
-                lastName: response.body.data.user.lastname,
-                email: response.body.data.user.email,
-                phone: response.body.data.user.phone,
-                mobile: response.body.data.user.mobile,
-                countryID: response.body.data.user.countryID
+                ...response.data.userDetail,
+                firstName: response.data.user.firstName,
+                lastName: response.data.user.lastname,
+                email: response.data.user.email,
+                phone: response.data.user.phone,
+                mobile: response.data.user.mobile,
+                countryID: response.data.user.countryID
               }
               console.log('Current Candidate object:', currentCandidate);
-              this.userService.storeCandidateUserProfile(response.body.data);
+              this.userService.storeCandidateUserProfile(response.data);
               this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
-              (response.body.data.userDetail?.userProfileID > 0) ?
+              (response.data.userDetail?.userProfileID > 0) ?
                 this.router.navigate([`/${this.pageType}/dashboard`]) :
                 this.router.navigate([`/${this.pageType}/profile`]);
             } else if ( this.pageType.toUpperCase().includes('INTERVIEWER') ) {
               const currentInterviewer = {
-                ...response.body.data.userDetail,
-                firstName: response.body.data.user.firstName,
-                lastname: response.body.data.user.lastname,
-                email: response.body.data.user.email,
-                phone: response.body.data.user.phone,
-                mobile: response.body.data.user.mobile,
-                countryID: response.body.data.user.countryID
+                ...response.data.userDetail,
+                firstName: response.data.user.firstName,
+                lastname: response.data.user.lastname,
+                email: response.data.user.email,
+                phone: response.data.user.phone,
+                mobile: response.data.user.mobile,
+                countryID: response.data.user.countryID
               }
               
               console.log('Current Interviewer object:', currentInterviewer);
-              this.userService.storeInterviewerUserProfile(response.body.data);
+              this.userService.storeInterviewerUserProfile(response.data);
               this.store.dispatch(setCurrentInterviewerAction({interviewer: currentInterviewer}));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.interviewer }));
-              (response.body.data.userDetail?.userProfileID > 0) ?
+              (response.data.userDetail?.userProfileID > 0) ?
                 this.router.navigate([`/${this.pageType}/dashboard`]) :
                 this.router.navigate([`/${this.pageType}/profile`]);
             }
