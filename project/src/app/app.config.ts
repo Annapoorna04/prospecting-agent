@@ -1,5 +1,5 @@
 import { ApplicationConfig, importProvidersFrom, isDevMode } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { DefaultUrlSerializer, UrlSerializer, UrlTree, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { BrowserModule, provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { provideStore } from '@ngrx/store';
@@ -11,6 +11,21 @@ import { environment } from '../environments/environment';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
 
+export default class CustomUrlSerializer implements UrlSerializer {
+  private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
+
+  parse(url: string): UrlTree {
+      // Encode "+" to "%2B"
+      url = url.replace(/\+/gi, '%2B');
+      // Use the default serializer.
+      return this._defaultUrlSerializer.parse(url);
+  }
+
+  serialize(tree: UrlTree): string {
+      return this._defaultUrlSerializer.serialize(tree).replace(/\+/gi, '%2B');
+  }
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes), 
@@ -20,6 +35,7 @@ export const appConfig: ApplicationConfig = {
       name: 'Hiperbrains App',
       logOnly: environment.production
     }),
-    importProvidersFrom(BrowserAnimationsModule, BrowserModule, HttpClientModule ),    
+    importProvidersFrom(BrowserAnimationsModule, BrowserModule, HttpClientModule ), 
+    { provide: UrlSerializer, useClass: CustomUrlSerializer }   
   ]
 };

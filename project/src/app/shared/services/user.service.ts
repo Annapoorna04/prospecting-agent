@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import * as CryptoJS from 'crypto-js';
@@ -116,6 +116,10 @@ export class UserService {
 
 
   login(payload: ILoginRequestPayload, loginType?: string) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      // Add other headers if needed
+    });
     let url = `${this.aggBaseUrl}/Account/`;
 
     switch (loginType) {
@@ -130,7 +134,7 @@ export class UserService {
           break;
     }
 
-    return this.http.post<any>(url, payload);
+    return this.http.post<any>(url, payload, { headers, withCredentials: true });
   }
 
   /**
