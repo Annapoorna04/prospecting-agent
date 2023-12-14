@@ -14,6 +14,7 @@ import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/up
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
+import { CountryService } from './services/country.service';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,6 @@ import { PaymentCheckoutComponent } from './create-profile/payment-checkout/paym
     CompanyRoutingModule,
     FullCalendarModule
   ],
-  providers: [CompanyService]
+  providers: [CompanyService,CountryService]
 })
 export class CompanyModule { }

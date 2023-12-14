@@ -4,7 +4,7 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-6 col-md-12">
-                 <img [src]="images.verify" class="verify-email-box-image">
+                <img [src]="images.verify" class="verify-email-box-image">
             </div>
             <div class="col-lg-6 col-md-12">
                 <h3 class="main-title">Please Verify Your email</h3>
@@ -17,7 +17,7 @@
                         (onExpire)="captchaChecked = false"></p-captcha>
                     </div>
                   </div> -->
-                <button pButton type="button" class="p-button-primary mt-3"  (click)="onResend()">Resend Email</button>
+                <button pButton type="button" class="p-button-primary mt-3" (click)="onResend()">Resend Email</button>
                 <!-- <p class="help">Need Help? <a routerLink="/contact-us">Contact Us</a></p> -->
             </div>
         </div>

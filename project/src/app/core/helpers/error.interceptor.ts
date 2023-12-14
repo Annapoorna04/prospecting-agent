@@ -14,19 +14,30 @@ import { IErrorState, IError } from '../store/errors/error.reducer';
 import { Store } from '@ngrx/store';
 import { errorAction } from '../store/errors/error.actions';
 import { UserService } from '../../shared/services/user.service';
+import { Router } from '@angular/router';
+import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
 
-  constructor(private store: Store<IErrorState>,private userService: UserService) {}
+  constructor(private store: Store<IErrorState>,private userService: UserService, private router: Router, private toastService: MessageService, private loadingService:LoadingSpinnerService) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request)
       .pipe(
         catchError((error: HttpErrorResponse) => {
-          console.log("client side error",error);
+          this.loadingService.hideLoading();
           let errorMessage = '';
-          if ( error.error instanceof ErrorEvent ) {
+          if(error.status === 401) {
+            this.toastService.add({
+              summary: 'Unauthorized',
+              severity: 'error',
+              detail: 'Invalid token.'
+            });
+            this.userService.clearLoginUser();
+            this.router.navigate(['/login/company']);
+            errorMessage = `Error: Invalid token`;
+          }else if ( error.error instanceof ErrorEvent ) {
             // client-side error
             const newError: IError = {
               name: error.name,

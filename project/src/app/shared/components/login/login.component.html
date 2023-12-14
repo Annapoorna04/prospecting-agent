@@ -10,7 +10,9 @@
             <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['required']">Please enter your
                     email ID.</small>
-                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern'] || loginForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid
+                <small class="block text-danger"
+                    *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern'] || loginForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please
+                    enter valid
                     email ID.</small>
             </ng-container>
         </hb-email>
@@ -27,7 +29,9 @@
             <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['required']">Please enter
                     your password.</small>
-                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please enter valid password.</small>
+                <small class="block text-danger"
+                    *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please
+                    enter valid password.</small>
             </ng-container>
         </hb-textinput>
         <div class="d-flex justify-content-between mt-3">

@@ -40,4 +40,7 @@ export const routes: Routes = [
    { path: 'confirmemail', component: ConfirmEmailComponent,
    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
    },
+   {
+    path: '**', redirectTo: 'home'
+   }
 ];

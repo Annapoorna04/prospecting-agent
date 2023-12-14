@@ -21,7 +21,7 @@ export interface ICompanyDetailsFormGroup {
   companySizeId: FormControl<number>;
   webSiteUrl: FormControl<string>;
   address: FormControl<string>;
-  revenueId: FormControl<number>;
+  revenueId: FormControl<number | null>;
   vat: FormControl<string>;
   colorTheme: FormControl<string>;
   aboutCompany: FormControl<string>;
@@ -75,7 +75,7 @@ export interface ICompanyProfile {
   companySizeID: number;
   companyWebsiteUrl: string;
   companyAddress: string;
-  companyRevenueID: number;
+  companyRevenueID: number | null;
   vat: string;
   themeColour: string | null;
   countryID: number | null;

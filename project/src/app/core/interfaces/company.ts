@@ -7,7 +7,7 @@ export interface ICompany {
     companyLogo: string | null;
     companyLogoFileType?: string | null;
     companyName: string;
-    companyRevenueID: number;
+    companyRevenueID: number | null;
     companySizeID: number;
     companyWebsiteUrl: string;
     aboutCompany: string;
@@ -26,6 +26,7 @@ export interface ICompany {
     // mobileCode?: number;
     // mobileNumber?: string;
     phoneCode?: number;
+    phone: string | null;
     phoneNumber?: string;
     countryID?: number | null;
     stateID?: number;
@@ -57,12 +58,13 @@ export function getDefaultCompany(): ICompany {
         companySizeID: 0,
         companyWebsiteUrl: '',
         companyAddress: '',
-        companyRevenueID: 0,
+        companyRevenueID: null,
         vat: '',
         themeColour: '',
         userID: null,
         companyCode: null,
         containerName: null,
+        phone: null,
         isActive: true,
         isDeleted: false,
         createdBy: '',

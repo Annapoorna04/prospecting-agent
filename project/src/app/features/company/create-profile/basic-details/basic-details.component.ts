@@ -7,7 +7,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
@@ -51,6 +51,7 @@ import {
 import { ConfigurationOptions, ContentOptionsEnum, CustomCountryModel } from 'intl-input-phone';
 import { UserService } from '../../../../shared/services/user.service';
 import { NONE_TYPE } from '@angular/compiler';
+import { CountryService } from '../../services/country.service';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -75,6 +76,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     socialMediaLink: string | null;
     icon: string | null;
   }[] = [];
+
+  phoneNumber:FormGroup = new FormGroup({})
+
   // customCountryList1 : CustomCountryModel[] = [];
   mediaIconMappings: { [key: number]: string } = {
     1: 'pi-linkedin',
@@ -121,7 +125,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
-    streetAddress: new FormControl('', [Validators.maxLength(255)]),
+    streetAddress: new FormControl('', [Validators.required,Validators.maxLength(255)]),
     zipCode: new FormControl('', [
       Validators.required,
       Validators.minLength(5),
@@ -149,6 +153,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   configOption: ConfigurationOptions = new ConfigurationOptions();
   NumberModel: string = '';
+  IsRequired: boolean = true;
 
   constructor(
     private companyService: CompanyService,
@@ -157,7 +162,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private router: Router,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private coutrysrvc: CountryService,
+    private fb:FormBuilder
   ) {
     this.configOption.SelectorClass = 'InputValidation2';
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
@@ -170,6 +177,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.phoneNumber = this.fb.group({
+      phone : [null]
+    })
+
     this.getSocialMediaDatas();
     this.store
       .pipe(
@@ -183,6 +195,24 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           return this.companyService.createCompanyForm();
         }),
         map(({ companyFormGroup, currentCompany }) => {
+
+          let loginData:any = localStorage.getItem('loginData')
+          loginData = JSON.parse(loginData)
+          console.log(loginData);
+
+          let phoneTemp = loginData?.companyProfile?.phone
+          
+          if(phoneTemp){
+            const[countrycode,restdata] = phoneTemp.split('-')
+            this.NumberModel = countrycode
+            // console.log(countrycode);
+            // console.log(restdata);
+          }
+
+          // this.phoneNumber.get('phone')?.setValue({})
+
+          //mapping phone number and country code function starts
+          let phonenumber = currentCompany?.phone
           this.companyProfileForm = companyFormGroup;
           this.currentCompany = currentCompany;
           this.companyImageSrc =
@@ -199,7 +229,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             }) ?? [];
           this.countryId = this.currentCompany?.countryID ?? 0;
           this.locationFormGroup.patchValue({countryID : this.countryId});
-          this.NumberModel = `+${this.countryId}`;
+          
+
           this.isdCodes =
             this.masterData?.countries?.filter((c) => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
@@ -232,6 +263,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe();
+  }
+
+  requiredFlagChange(isRequired: boolean){
+    this.IsRequired = isRequired;
   }
 
   public onNumberChange(event: any) {
@@ -286,6 +321,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length)
       this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+
+      this.locationFormGroup.get('zipCode')?.setValue(null)
+      this.locationFormGroup.get('streetAddress')?.setValue(null)
+      this.locationFormGroup.get('cityID')?.setValue(null)
+      // this.companyProfileForm.controls.additionalDetails.
   }
 
   setCities(stateId: number): void {
@@ -629,7 +669,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
-          detail: 'Previous Location has been added successfully.',
+          detail: 'Location has been added successfully.',
         });
       }
     }  
@@ -652,7 +692,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.toastService.add({
           summary: 'Benefit',
           severity:'success',
-          detail: 'Previous Benefit has been added successfully.',
+          detail: 'Benefit has been added successfully.',
         });
       }
         else{
@@ -685,7 +725,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.toastService.add({
           summary: 'Benefit',
           severity:'success',
-          detail: 'Previous Social Media has been added successfully.',
+          detail: 'Social Media has been added successfully.',
         });
       }else{
       this.toastService.add({
@@ -776,19 +816,23 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'Media':
+        const socialMediaLinkData =JSON.parse(JSON.stringify(this.socialMediaFormGroup.get('socialMediaLink')?.value));
+        this.socialMediaFormGroup.get('socialMediaLink')?.reset();
         this.socialMediaModel = true;
         this.socialMediaFormGroup.get('socialMediaLink')?.markAsPristine();
         this.socialMediaFormGroup.get('socialMediaLink')?.enable();
         let mapMediaId: number | null =
           this.socialMediaFormGroup.get('socialMediaID')?.value ?? null;
+          console.log(mapMediaId)
           this.socialMediaFormGroup.clearValidators();
         this.socialMediaFormGroup
           .get('socialMediaLink')
           ?.setValidators([
             Validators.required,
-            SocialMediaValidators.mediaValidator(mapMediaId),
+            SocialMediaValidators.mediaValidator(mapMediaId?mapMediaId:null),
           ]);
           this.socialMediaFormGroup.updateValueAndValidity();
+          this.socialMediaFormGroup.get('socialMediaLink')?.setValue(socialMediaLinkData);
         break;
 
       case 'Location':

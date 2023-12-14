@@ -5,16 +5,20 @@
   <div class="row">
     <div class="col-md-6">
       <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
-        [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)" emailErrorMessage="Please enter valid Email">
+        [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)"
+        emailErrorMessage="Please enter valid Email">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-envelope"></i>
         </span>
         <ng-container errorMessages>
           <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
             ID.</small>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['email'] || signupForm.get('email')?.errors?.['pattern'] || signupForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid email
+          <small class="block text-danger"
+            *ngIf="signupForm.get('email')?.errors?.['email'] || signupForm.get('email')?.errors?.['pattern'] || signupForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please
+            enter valid email
             ID.</small>
-            <small class="block text-danger" *ngIf="invalidEmailError">This email can't be used. Please use your organization email to sign up.</small>
+          <small class="block text-danger" *ngIf="invalidEmailError">This email can't be used. Please use your
+            organization email to sign up.</small>
         </ng-container>
       </hb-email>
     </div>
@@ -26,7 +30,8 @@
           <i class="pi pi-envelope"></i>
         </span>
         <ng-container errorMessages>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please select your country.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please select your
+            country.</small>
         </ng-container>
       </hb-dropdown>
     </div>
@@ -43,7 +48,9 @@
           <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['required']">Please enter your
             company name.
           </small>
-          <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['maxlength'] || signupForm.get('companyName')?.errors?.['minlength']">Company name should be between 3 to 100 characters long.
+          <small class="block text-danger"
+            *ngIf="signupForm.get('companyName')?.errors?.['maxlength'] || signupForm.get('companyName')?.errors?.['minlength']">Company
+            name should be between 3 to 100 characters long.
           </small>
         </ng-container>
       </hb-textinput>
@@ -52,8 +59,8 @@
 
   <div class="row">
     <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true" label="First Name"
-        [required]="true" requiredErrorMessage="Please enter First Name">
+      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+        label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
         </span>
@@ -64,14 +71,16 @@
           <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['pattern']">Please enter valid
             first name.
           </small>
-          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['minlength'] || signupForm.get('firstName')?.errors?.['maxlength'] ">First name should be between 3 to 50 characters long.
+          <small class="block text-danger"
+            *ngIf="signupForm.get('firstName')?.errors?.['minlength'] || signupForm.get('firstName')?.errors?.['maxlength'] ">First
+            name should be between 3 to 50 characters long.
           </small>
         </ng-container>
       </hb-textinput>
     </div>
     <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true" label="Last Name"
-        [required]="true" requiredErrorMessage="Please enter Last Name">
+      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+        label="Last Name" [required]="true" requiredErrorMessage="Please enter Last Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
         </span>
@@ -82,13 +91,15 @@
           <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['pattern']">Please enter valid
             last name.
           </small>
-          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['minlength'] || signupForm.get('lastName')?.errors?.['maxlength']">Last name should be between 3 to 50 characters long.
+          <small class="block text-danger"
+            *ngIf="signupForm.get('lastName')?.errors?.['minlength'] || signupForm.get('lastName')?.errors?.['maxlength']">Last
+            name should be between 3 to 50 characters long.
           </small>
         </ng-container>
       </hb-textinput>
     </div>
   </div>
-  
+
   <div class="row">
     <div class="col-md-6">
       <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
@@ -102,7 +113,8 @@
         <ng-container errorMessages>
           <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['required']">Please enter your
             password.</small>
-          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be 8 to 20 characters long, have 1 uppercase
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be 8 to
+            20 characters long, have 1 uppercase
             letter, 1 lowercase letter, 1 Special Character and 1 number</small>
         </ng-container>
       </hb-textinput>
@@ -129,9 +141,10 @@
 
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
-        formControlName="terms" [(ngModel)]="isTermsChecked"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree to our <a  class="primary-clr-text" (click)="showDialog()">Terms & 
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2" formControlName="terms"
+        [(ngModel)]="isTermsChecked"></p-checkbox>
+      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+          (click)="showDialog()">Terms &
           Conditions</a></label>
 
     </div>
@@ -155,47 +168,61 @@
 
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }">
   <div class="signup-tc mt-3">
-  <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application HiperBrains provided by Scadea Software Solutions. By using the Application, you agree to be bound by the terms and conditions outlined below:</p>
+    <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application
+      HiperBrains provided by Scadea Software Solutions. By using the Application, you agree to be bound by the terms
+      and conditions outlined below:</p>
 
-  <h5>License Grant:</h5>
-  <ul class="tc-popup-list">
-    <li> 1.1. Provider grants you a non-exclusive, non-transferable, revocable license to use the Application for the sole purpose of automating recruitment processes within your organization. </li>
-    <li>  1.2. The license is granted for the duration of your subscription to the Application and is subject to compliance with the terms and conditions set forth in this Agreement.</li>
-  </ul>
+    <h5>License Grant:</h5>
+    <ul class="tc-popup-list">
+      <li> 1.1. Provider grants you a non-exclusive, non-transferable, revocable license to use the Application for the
+        sole purpose of automating recruitment processes within your organization. </li>
+      <li> 1.2. The license is granted for the duration of your subscription to the Application and is subject to
+        compliance with the terms and conditions set forth in this Agreement.</li>
+    </ul>
 
-  <h5>User Responsibilities:</h5>
-<ul class="tc-popup-list">
-   <li>2.1. You are responsible for maintaining the confidentiality of your account login credentials and for all activities conducted through your account.</li>
-   <li>2.2. You agree not to use the Application for any illegal, unethical, or unauthorized purposes.</li>
-<li>2.3. You will ensure that any data or information provided to the Application is accurate, complete, and does not infringe any third-party rights.</li>
-</ul>
+    <h5>User Responsibilities:</h5>
+    <ul class="tc-popup-list">
+      <li>2.1. You are responsible for maintaining the confidentiality of your account login credentials and for all
+        activities conducted through your account.</li>
+      <li>2.2. You agree not to use the Application for any illegal, unethical, or unauthorized purposes.</li>
+      <li>2.3. You will ensure that any data or information provided to the Application is accurate, complete, and does
+        not infringe any third-party rights.</li>
+    </ul>
 
-<h5>Data Privacy: 3.1.</h5>
-<ul class="tc-popup-list">
-   <li>3.1. Provider respects your privacy rights and handles personal data in accordance with applicable data protection laws and its Privacy Policy.</li>
-   <li>3.2. You acknowledge and agree that the Application may collect, store, and process personal data as necessary for the provision of services and functionalities. 3.3. Provider will implement reasonable security measures to protect your data; however, no method of transmission or storage is completely secure, and Provider cannot guarantee absolute data security.</li>
-</ul>
+    <h5>Data Privacy: 3.1.</h5>
+    <ul class="tc-popup-list">
+      <li>3.1. Provider respects your privacy rights and handles personal data in accordance with applicable data
+        protection laws and its Privacy Policy.</li>
+      <li>3.2. You acknowledge and agree that the Application may collect, store, and process personal data as necessary
+        for the provision of services and functionalities. 3.3. Provider will implement reasonable security measures to
+        protect your data; however, no method of transmission or storage is completely secure, and Provider cannot
+        guarantee absolute data security.</li>
+    </ul>
 
-<h5>Intellectual Property:</h5>
-<ul class="tc-popup-list">
-   <li>4.1. All intellectual property rights in the Application, including but not limited to software, logos, trademarks, and content, belong to Provider or its licensors.</li>
-   <li>4.2. You may not modify, reproduce, distribute, or create derivative works based on the Application without prior written permission from Provider.</li>
-</ul>
+    <h5>Intellectual Property:</h5>
+    <ul class="tc-popup-list">
+      <li>4.1. All intellectual property rights in the Application, including but not limited to software, logos,
+        trademarks, and content, belong to Provider or its licensors.</li>
+      <li>4.2. You may not modify, reproduce, distribute, or create derivative works based on the Application without
+        prior written permission from Provider.</li>
+    </ul>
 
-<h5>Limitation of Liability:</h5>
-<ul class="tc-popup-list"> 
-   <li>5.1. The Application is provided on an "as is" and "as available" basis. Provider does not guarantee uninterrupted, error-free, or secure access to the Application.</li>
-   <li>5.2. Provider shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising out of or in connection with the use or inability to use the Application.</li>
-<li>5.3. Provider's total liability under this Agreement, regardless of the cause of action, shall be limited to the amount paid by you for the use of the Application during the six (6) months preceding the claim.</li>
-</ul>
-<p>If you have any questions or concerns regarding this Agreement, please contact  <a href="mailto:support@hiperbrains.com">{{'support@hiperbrains.com'}}</a></p>
+    <h5>Limitation of Liability:</h5>
+    <ul class="tc-popup-list">
+      <li>5.1. The Application is provided on an "as is" and "as available" basis. Provider does not guarantee
+        uninterrupted, error-free, or secure access to the Application.</li>
+      <li>5.2. Provider shall not be liable for any direct, indirect, incidental, consequential, or punitive damages
+        arising out of or in connection with the use or inability to use the Application.</li>
+      <li>5.3. Provider's total liability under this Agreement, regardless of the cause of action, shall be limited to
+        the amount paid by you for the use of the Application during the six (6) months preceding the claim.</li>
+    </ul>
+    <p>If you have any questions or concerns regarding this Agreement, please contact <a
+        href="mailto:support@hiperbrains.com">{{'support@hiperbrains.com'}}</a></p>
 
-  <div class="signup-tc-btn mb-2">
-    <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
+    <div class="signup-tc-btn mb-2">
+      <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
+    </div>
+
   </div>
-
-</div>
 </p-dialog>
-
-
 <p-toast></p-toast>

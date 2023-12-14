@@ -1,12 +1,7 @@
 import { AbstractControl, ValidatorFn } from '@angular/forms';
 
 export class SocialMediaValidators {
-  private static urlValidatorFactory(pattern: RegExp, errorKey: string): ValidatorFn {
-    return (control: AbstractControl) => {
-      const url = control.value;
-      return pattern.test(url) ? null : { [errorKey]: true };
-    };
-  }
+ 
 
   static mediaValidator(matchingControl: number | null): ValidatorFn {
     const validators: { pattern: RegExp; errorKey: string }[] = [
@@ -18,9 +13,17 @@ export class SocialMediaValidators {
     ];
 
     const selectedValidator = matchingControl?validators[matchingControl - 1]:null;
-
+    console.log('form custom media validator')
+    console.log(selectedValidator)
     return selectedValidator
       ? SocialMediaValidators.urlValidatorFactory(selectedValidator.pattern, selectedValidator.errorKey)
       : (() => null as any); // Return a dummy validator function that always returns null
+  }
+
+  private static urlValidatorFactory(pattern: RegExp, errorKey: string): ValidatorFn {
+    return (control: AbstractControl) => {
+      const url = control.value;
+      return pattern.test(url) ? null : { [errorKey]: true };
+    };
   }
 }

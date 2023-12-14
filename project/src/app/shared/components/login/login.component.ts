@@ -55,9 +55,8 @@ export class LoginComponent {
     this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
-          console.log('pkpkpkp',response);
+          this.loadingService.hideLoading();
           if (response?.success && response.statusCode === 200) {
-            this.loadingService.hideLoading();
             if (!response.data.isEmailConfirmed) {
               this.router.navigate(['/verify-email'],{queryParams:{email}});
               return;
@@ -69,6 +68,7 @@ export class LoginComponent {
                   this.router.navigate(['/change-password/temp-password']);
               }
             if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
+              localStorage.setItem('loginData',JSON.stringify(response.data))
               this.userService.storeCompanyProfile(response.data);
               this.userService.storeCompanyUserProfile(response.data);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
@@ -118,7 +118,6 @@ export class LoginComponent {
                 this.router.navigate([`/${this.pageType}/profile`]);
             }
           } else {
-            this.loadingService.hideLoading();
             this.router.navigate(['verify-email'], { queryParams: { email: this.loginForm.get('email')?.value } });
             // this.toastService.add({
             //   summary: 'Login Failed',
@@ -128,13 +127,13 @@ export class LoginComponent {
           }        
         },
         error: (error) => {
+          this.loadingService.hideLoading();
           this.errorMassage = this.userService.getErrorMassage()
           this.toastService.add({
             summary: 'Login Failed',
             severity: 'error',
             detail: this.errorMassage
           });
-          this.loadingService.hideLoading();
         }
       });
     }

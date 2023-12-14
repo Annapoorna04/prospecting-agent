@@ -1,70 +1,96 @@
 <hb-email-header *ngIf="!isChild"></hb-email-header>
 <!-- <hb-header-navbar [showSidebar]="true"></hb-header-navbar> -->
 <div class="container">
-<div class="contact-box mt-4 mb-4">
-    <h3 class="sub-title text-center">Contact Us</h3>
-    <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit()">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="field">
-                    <label for="firstName" class="block">First Name<Span class="mandatory">*</Span></label>
-                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched}" pInputText placeholder="" formControlName="firstName" required />
-                    <ng-container errorMessages>
-                        <small class="block text-danger" *ngIf="contactForm.get('firstName')?.errors?.['required']  && contactForm.get('firstName')?.touched">Please enter your
-                          first name.
-                        </small>
-                        <small class="block text-danger" *ngIf="contactForm.get('firstName')?.errors?.['pattern']">Please enter valid
-                          first name.
-                        </small>
-                        <small class="block text-danger" *ngIf="contactForm.get('firstName')?.errors?.['minlength'] || contactForm.get('firstName')?.errors?.['maxlength'] ">First name should be between 3 to 50 characters long.
-                        </small>
-                      </ng-container>
+    <div class="contact-box mt-4 mb-4">
+        <h3 class="sub-title text-center">Contact Us</h3>
+        <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="onSubmit()">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="field">
+                        <label for="firstName" class="block">First Name<Span class="mandatory">*</Span></label>
+                        <input type="text"
+                            [ngClass]="{'ng-invalid ng-dirty': contactForm.get('firstName')?.invalid && contactForm.get('firstName')?.touched}"
+                            pInputText placeholder="" formControlName="firstName" required />
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('firstName')?.errors?.['required']  && contactForm.get('firstName')?.touched">Please
+                                enter your
+                                first name.
+                            </small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('firstName')?.errors?.['pattern']">Please enter valid
+                                first name.
+                            </small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('firstName')?.errors?.['minlength'] || contactForm.get('firstName')?.errors?.['maxlength'] ">First
+                                name should be between 3 to 50 characters long.
+                            </small>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="field">
+                        <label for="lastName" class="block">Last Name<Span class="mandatory">*</Span></label>
+                        <input type="text"
+                            [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}"
+                            pInputText placeholder="" formControlName="lastName" required />
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('lastName')?.errors?.['required'] && contactForm.get('lastName')?.touched">Please
+                                enter your
+                                last name.
+                            </small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('lastName')?.errors?.['pattern']">Please enter valid
+                                last name.
+                            </small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('lastName')?.errors?.['minlength'] || contactForm.get('lastName')?.errors?.['maxlength']">Last
+                                name should be between 3 to 50 characters long.
+                            </small>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="field">
+                        <label for="email" class="block">Enter your email<Span class="mandatory">*</Span></label>
+                        <input type="text"
+                            [ngClass]="{'ng-invalid ng-dirty': contactForm.get('email')?.invalid && contactForm.get('email')?.touched}"
+                            pInputText placeholder="" formControlName="email" required />
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('email')?.errors?.['required'] && contactForm.get('email')?.touched">Please
+                                enter your email ID.</small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('email')?.errors?.['email'] || contactForm.get('email')?.errors?.['pattern'] || contactForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please
+                                enter valid
+                                email ID.</small>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="field">
+                        <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
+                        <textarea rows="4" cols="30" pInputTextarea
+                            [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}"
+                            placeholder="" formControlName="enquiryMessage"></textarea>
+                        <span class="p-error block"
+                            *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
+                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the
+                                message</small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">Enquiry message should
+                                be upto 2000 characters.
+                            </small>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-12 text-center">
+                    <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send"
+                        iconPos="right"></button>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="field">
-                    <label for="lastName" class="block">Last Name<Span class="mandatory">*</Span></label>
-                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}" pInputText placeholder="" formControlName="lastName" required />
-                    <ng-container errorMessages >
-                        <small class="block text-danger" *ngIf="contactForm.get('lastName')?.errors?.['required'] && contactForm.get('lastName')?.touched" >Please enter your
-                          last name.
-                        </small>
-                        <small class="block text-danger" *ngIf="contactForm.get('lastName')?.errors?.['pattern']">Please enter valid
-                          last name.
-                        </small>
-                        <small class="block text-danger" *ngIf="contactForm.get('lastName')?.errors?.['minlength'] || contactForm.get('lastName')?.errors?.['maxlength']">Last name should be between 3 to 50 characters long.
-                        </small>
-                      </ng-container>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="field">
-                    <label for="email" class="block">Enter your email<Span class="mandatory">*</Span></label>
-                    <input type="text" [ngClass]="{'ng-invalid ng-dirty': contactForm.get('email')?.invalid && contactForm.get('email')?.touched}" pInputText placeholder="" formControlName="email" required />
-                    <ng-container errorMessages>
-                        <small class="block text-danger" *ngIf="contactForm.get('email')?.errors?.['required'] && contactForm.get('email')?.touched">Please enter your email ID.</small>
-                        <small class="block text-danger" *ngIf="contactForm.get('email')?.errors?.['email'] || contactForm.get('email')?.errors?.['pattern'] || contactForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid
-                            email ID.</small>
-                    </ng-container>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="field">
-                    <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
-                    <textarea rows="4" cols="30" pInputTextarea [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}" placeholder="" formControlName="enquiryMessage"></textarea>
-                    <span class="p-error block" *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
-                        <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the message</small>
-                        <small class="block text-danger" *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">Enquiry message should be upto 2000 characters.
-                        </small>
-                    </span>
-                </div>
-            </div>
-            <div class="col-md-12 text-center">
-                <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send" iconPos="right"></button>
-            </div>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
-</div>
-<p-toast></p-toast>
 <hb-email-footer *ngIf="!isChild"></hb-email-footer>

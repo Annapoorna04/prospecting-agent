@@ -183,13 +183,13 @@ export class UserService {
   }
 
   public isAuthenticated() {
-    // return !!this.loggedInUser;
-    return true;
+    return !!this.loggedInUser;
+    // return true;
   }
 
   public isEntitled(roles: any) {
-    // return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
-    return true;
+    return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
+    // return true;
   }
 
   validateCaptcha(userResponse: string) {
