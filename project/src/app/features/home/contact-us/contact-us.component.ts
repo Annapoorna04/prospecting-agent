@@ -65,7 +65,7 @@ export class ContactUsComponent implements OnInit {
     })
     }
     else{
-      this.validateAllFormFields(this.contactForm)
+      this.validateAllFormFields(this.contactForm);
     }
   }
 

@@ -10,11 +10,11 @@ export class SocialMediaValidators {
 
   static mediaValidator(matchingControl: number | null): ValidatorFn {
     const validators: { pattern: RegExp; errorKey: string }[] = [
-      { pattern: /^(https?:\/\/)?(www\.)?linkedin\.com\/.*/i, errorKey: 'invalidLinkedinUrl' },
-      { pattern: /^(https?:\/\/)?(www\.)?facebook\.com\/.*/i, errorKey: 'invalidFacebookUrl' },
-      { pattern: /^(https?:\/\/)?(www\.)?instagram\.com\/.*/i, errorKey: 'invalidInstagramUrlValidator' },
-      { pattern: /^(https?:\/\/)?(www\.)?twitter\.com\/.*/i, errorKey: 'invalidTwitterUrlValidator' },
-      { pattern: /^(https?:\/\/)?(www\.)?github\.com\/.*/i, errorKey: 'invalidGithubUrl' },
+      { pattern: /^(https?:\/\/)?(www\.)?linkedin\.com\/.*[^.]$/i, errorKey: 'invalidLinkedinUrl' },
+      { pattern: /^(https?:\/\/)?(www\.)?facebook\.com\/.*[^.]$/i, errorKey: 'invalidFacebookUrl' },
+      { pattern: /^(https?:\/\/)?(www\.)?instagram\.com\/.*[^.]$/i, errorKey: 'invalidInstagramUrlValidator' },
+      { pattern: /^(https?:\/\/)?(www\.)?twitter\.com\/.*[^.]$/i, errorKey: 'invalidTwitterUrlValidator' },
+      { pattern: /^(https?:\/\/)?(www\.)?github\.com\/.*[^.]$/i, errorKey: 'invalidGithubUrl' },
     ];
 
     const selectedValidator = matchingControl?validators[matchingControl - 1]:null;

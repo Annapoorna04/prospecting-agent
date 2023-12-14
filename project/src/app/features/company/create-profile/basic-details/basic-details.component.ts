@@ -130,7 +130,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   });
 
   companyBenefitFormGroup = new FormGroup({
-    title: new FormControl('', [Validators.required, Validators.maxLength(50)]),
+    title: new FormControl('', [Validators.required, Validators.minLength(3),Validators.maxLength(50)]),
     description: new FormControl('', [
       Validators.required,
       Validators.minLength(20),
@@ -573,7 +573,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         severity: 'error',
         detail: 'Image size should be less than 2MB',
       });
-    } else if (!['image/jpeg', 'image/png', 'image/jpg'].includes(mime)) {
+    } else if (!['image/jpeg', 'image/png', 'image/jpg','image/webp'].includes(mime)) {
       this.toastService.add({
         summary: 'ImageUpload',
         severity: 'error',
@@ -610,7 +610,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ...{
         companyLocationID: 0,
         companyID: 0,
-        isPrimary: !!this.companyLocations.length ? true : false,
+        isPrimary: !!this.companyLocations.length ? false : true,
       },
     };
     if (!this.isEditing) 
