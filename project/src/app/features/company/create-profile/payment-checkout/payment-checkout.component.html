@@ -63,20 +63,26 @@
                 <form [formGroup]="paymentForm">
                     <div class="row">
                         <div class="col-lg-12">
-                            <hb-textinput ngDefaultControl [required]="true" label="Card Number" type="number"
+                            <hb-textinput ngDefaultControl [required]="true" label="Card Number" [inputType]="'number'"
                                 requiredErrorMessage="Please enter your card number." [formControlName]="'cardNumber'">
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'cardNumber')">Please enter your card
                                         number.
                                     </small>
-                                </ng-container>
+                                    <small
+                                        class="block text-danger"
+                                        *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cardNumber')?.errors?.['pattern']"
+                                      >
+                                        Invalid Card number.
+                                      </small>    
+                                </ng-container> 
                             </hb-textinput>
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="Expiration Date" type="date"
-                                requiredErrorMessage="Please enter card expiration date."
-                                [formControlName]="'expirationDate'">
+                            <hb-textinput ngDefaultControl [required]="true" label="Expiration Date"
+                                [inputType]="'month'" requiredErrorMessage="Please enter card expiration date."
+                                [formControlName]="'expirationDate'" [placeholder]="'MM/YY'">
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'expirationDate')">Please
@@ -87,13 +93,17 @@
                             </hb-textinput>
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="CVV Code"
+                            <hb-textinput ngDefaultControl [required]="true" label="CVV Code" [inputType]="'number'"
                                 requiredErrorMessage="Please enter CVV Code" [formControlName]="'cvv'">
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'cvv')">Please
                                         enter your CVV Code.
                                     </small>
+                                    <small class="block text-danger"
+                                    *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors?.['pattern']">Invalid CVV Code.
+                                </small>
+                                    
                                 </ng-container>
                             </hb-textinput>
                         </div>
@@ -148,7 +158,7 @@
                             </hb-textinput>
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl label="Pincode" [required]="true"
+                            <hb-textinput ngDefaultControl label="Pincode" [required]="true" [inputType]="'number'"
                                 requiredErrorMessage="Please enter pincode" [formControlName]="'pincode'">
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
@@ -244,8 +254,10 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-12 mt-4">
-                    <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt" class="p-button-primary  me-2"></button>
-                    <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary" style="color: white !important;"></button>
+                    <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
+                        class="p-button-primary  me-2"></button>
+                    <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
+                        style="color: white !important;"></button>
                 </div>
             </div>
         </div>

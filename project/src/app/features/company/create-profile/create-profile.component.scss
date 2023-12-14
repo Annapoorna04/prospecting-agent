@@ -23,3 +23,7 @@
 :host ::ng-deep .p-steps .p-steps-item:last-child{
   left: -200px !important;
 }
+
+:host ::ng-deep .p-steps .p-steps-item .p-menuitem-link:focus{
+  background: transparent !important;
+}

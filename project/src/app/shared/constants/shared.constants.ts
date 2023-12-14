@@ -50,6 +50,6 @@ export const SubscriptionPlanConstants = {
 export const SubscriptionPlanDetailsConstants = {
     free: { name: 'FREE', monthly_price: '0', yearly_price: '0', total_creds: '50', free_creds: '0' },
     basic: { name: 'BASIC', monthly_price: '19', yearly_price: '38', total_creds: '250', free_creds: '50' },
-    premium: { name: 'PREMIUM', monthly_price: '39', yearly_price: '88', total_creds: '750', free_creds: '50' },
-    platinum: { name: 'PLATINUM', monthly_price: '49', yearly_price: '98', total_creds: '2000', free_creds: '50' }
+    premium: { name: 'PREMIUM', monthly_price: '39', yearly_price: '88', total_creds: '750', free_creds: '750' },
+    platinum: { name: 'PLATINUM', monthly_price: '49', yearly_price: '98', total_creds: '2000', free_creds: '2000' }
 }

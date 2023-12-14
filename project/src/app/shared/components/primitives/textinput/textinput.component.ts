@@ -11,7 +11,9 @@ import { FormControl } from '@angular/forms';
   `]
 })
 export class TextinputComponent {
+
   @Input() control: FormControl = new FormControl();
+  @Input() inputType? = 'text';
   @Input() label? = '';
   @Input() placeholder? = '';
   @Input() required?: boolean = false;

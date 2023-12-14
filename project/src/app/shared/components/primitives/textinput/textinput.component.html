@@ -3,7 +3,7 @@
     <div class="p-inputgroup" *ngIf="inputGroup; else normalField">
         <ng-content select="[leftIcon]"></ng-content>
         <input
-            [type]="isPassword ? 'password' : 'text'"
+            [type]="isPassword ? 'password' : inputType ? inputType : 'text'"
             class="w-100"
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
             pInputText
@@ -19,7 +19,7 @@
     </div>
     <ng-template #normalField>
         <input
-            [type]="isPassword ? 'password' : 'text'"
+            [type]="isPassword ? 'password' : inputType ? inputType : 'text'"
             class="w-100"
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
             pInputText

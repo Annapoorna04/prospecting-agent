@@ -12,6 +12,7 @@ import { selectLoggedInUserName } from '../../../core/store/core.selectors';
 })
 export class CompanyProfileComponent implements OnInit {
   selectedStep = 0;
+  prevStepIndex = 0;
   steps: MenuItem[] = [
     {label: 'Basic Details' },
     {label: 'Payment'}
@@ -26,5 +27,11 @@ export class CompanyProfileComponent implements OnInit {
 
   stepChange(e:any,val:any){
     this.selectedStep = val == 'plan' ? 0 : 1
+    this.prevStepIndex = Number(JSON.parse(JSON.stringify(this.selectedStep)))
   }
+
+  triggerClick(e:any,val:any){
+    this.selectedStep = this.prevStepIndex
+  }
+
 }

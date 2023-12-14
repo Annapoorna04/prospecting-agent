@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../../../environments/environment';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -14,13 +14,13 @@ export class PaymentCheckoutComponent implements OnInit {
   visible = false
 
   transactionDetail = {
-    transactionDate:new Date(),
-    transactionNumber:'142hbxgs71n0bdh6',
-    paymentStatus:'paid',
-    amountPaid:'20',
-    paymentMode:'credit card',
-    purchaseDate:new Date(),
-    expiryDate:new Date()
+    transactionDate: new Date(),
+    transactionNumber: '142hbxgs71n0bdh6',
+    paymentStatus: 'paid',
+    amountPaid: '20',
+    paymentMode: 'credit card',
+    purchaseDate: new Date(),
+    expiryDate: new Date()
   }
 
   images = {
@@ -35,11 +35,11 @@ export class PaymentCheckoutComponent implements OnInit {
 
   paymentForm: FormGroup = new FormGroup({})
   routeData: any
-  constructor(private fb: FormBuilder, private route: ActivatedRoute) {
+  constructor(private fb: FormBuilder, private route: ActivatedRoute, private router: Router) {
     this.paymentForm = this.fb.group({
-      cardNumber: [null, Validators.required],
+      cardNumber: [null, [Validators.required,Validators.pattern('^4[0-9]{12}(?:[0-9]{3})?$')]],
       expirationDate: [null, Validators.required],
-      cvv: [null, Validators.required],
+      cvv: [null, [Validators.required, Validators.pattern('^[0-9]{3,4}$')]],
       cardHolderName: [null, Validators.required],
       country: [null, Validators.required],
       state: [null, Validators.required],
@@ -53,18 +53,14 @@ export class PaymentCheckoutComponent implements OnInit {
     this.route.queryParamMap.subscribe((e: any) => {
       this.routeData = e.params
       this.transactionDetail.amountPaid = `${this.routeData.amount}/${this.toTitleCase(this.routeData?.subscription_type)}`
-      this.transactionDetail.expiryDate = this.calculateNewDate( this.transactionDetail.purchaseDate,this.routeData.subscription_type)
-
-      
+      this.transactionDetail.expiryDate = this.calculateNewDate(this.transactionDetail.purchaseDate, this.routeData.subscription_type)
     })
-
-
   }
 
-   toTitleCase(str:string) {
+  toTitleCase(str: string) {
     return str.replace(
       /\w\S*/g,
-      function(txt) {
+      function (txt) {
         return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
       }
     );
@@ -79,6 +75,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   submitPayment() {
+    this.router.navigate(["/company/dashboard"])
     this.paymentForm.markAllAsTouched()
     if (this.paymentForm.invalid) return
     this.visible = true
@@ -100,7 +97,7 @@ export class PaymentCheckoutComponent implements OnInit {
     }
     return newDate;
   }
-  
+
 
 
 }
