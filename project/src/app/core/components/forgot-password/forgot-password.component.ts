@@ -1,29 +1,96 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { CommonService } from '../../../shared/services/common.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { MessageService } from 'primeng/api';
+import { error } from 'console';
+import { NgForm, AbstractControl, ValidatorFn, FormControl, Validators, FormGroup } from '@angular/forms';
+import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
 @Component({
   selector: 'hb-forgot-password',
   templateUrl: './forgot-password.component.html',
-  styleUrls: ['./forgot-password.component.scss']
+  styleUrls: ['./forgot-password.component.scss'],
 })
 export class ForgotPasswordComponent {
+  showPassword: boolean = true;
+  showConfirmPassword: boolean = true;
+  constructor(
+    private router: Router,
+    private commonService: CommonService,
+    private loadingService: LoadingSpinnerService,
+    private toastService: MessageService
+  ) {}
 
-  constructor(private router: Router) {}
-
-  email!: string;
-
-  onSubmit(): void {
-    this.router.navigateByUrl('/verify-email?email=' + encodeURIComponent(this.email));
-  }
   images = {
     fp: `${environment.imageSrc}/forgot-password.png`,
-  }
-  visible!: boolean;
-  showDialog() {
-      this.visible = true;
-  }
+  };
   forgotimg = {
     sucess: `${environment.imageSrc}/sucess-icon.png`,
+  };
+
+  userEmailFormGroup = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]
+    })
+  });
+
+  onSubmit(): void {
+    if (this.userEmailFormGroup.valid)
+     {
+      this.loadingService.showLoading();
+      const payload = this.userEmailFormGroup.get('email')!.value;
+      this.commonService.forgotPassword(payload).subscribe({
+        next: (response) => {
+          console.log('Forgot Password Response:', response);
+          if (response.success) {
+            setTimeout(() => {
+              this.loadingService.hideLoading();
+              this.visible = true;
+            }, 1000);
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Change Password',
+              detail: response?.message,
+              life: 3000,
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Change Password',
+              detail: response?.message,
+              life: 3000,
+            });
+            this.loadingService.hideLoading();
+          }
+        },
+        error: (error) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Change Password',
+            detail: error?.message,
+            life: 3000,
+          });
+          this.loadingService.hideLoading();
+        },
+      });
+    }
+  }
+
+  togglePassword() {
+    debugger;
+    this.showPassword = !this.showPassword;
+  }
+
+  toggleConfirmPassword() {
+    this.showConfirmPassword = !this.showConfirmPassword;
+  }
+
+  visible: boolean = false;
+  showDialog() {
+    this.visible = true;
+    this.router.navigateByUrl(`/home`);
   }
 }

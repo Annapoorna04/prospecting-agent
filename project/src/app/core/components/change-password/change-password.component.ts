@@ -1,5 +1,5 @@
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../store/core.selectors';
@@ -12,6 +12,9 @@ import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
+import { an } from '@fullcalendar/core/internal-common';
+import { UserService } from '../../../shared/services/user.service';
+import { RegisterValidators } from '../../../shared/validators/register-validators';
 
 @Component({
   selector: 'hb-change-password',
@@ -19,7 +22,6 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrls: ['./change-password.component.scss']
 })
 export class ChangePasswordComponent {
-  changePasswordForm!: FormGroup<IChangePasswordFormGroup>;
   showOldPassword: boolean = true;
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
@@ -40,6 +42,7 @@ export class ChangePasswordComponent {
      private toastService: MessageService, 
      private rotuer: Router,
      private loadingService: LoadingSpinnerService,
+     private userService: UserService,
      @Inject(PLATFORM_ID) private platformId: Object) {
       this.currentUser$ = this._store.pipe(select(selectLoggedInUser));
       this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
@@ -52,11 +55,28 @@ export class ChangePasswordComponent {
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })
-    this.commonService.createChangePasswordForm().subscribe(response => {
-      console.log('R', response);
-      this.changePasswordForm = response.changePasswordForm;
-    });
+    const loggedEmail = this.userService.getLoginUser();
+    this.changePasswordForm.get('email')?.setValue(loggedEmail);
   }
+
+  changePasswordForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    }),
+    oldPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
+    }),
+    newPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
+    }),
+    confirmNewPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
+    })
+  }, [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
 
   toggleOldPassword() {
     this.showOldPassword = !this.showOldPassword;
@@ -72,9 +92,10 @@ export class ChangePasswordComponent {
 
   updatePassword() {
     console.log('Change Password Submit:', this.changePasswordForm.value);
-    // if ( this.changePasswordForm.valid ) {
+    if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
-      this.commonService.changePassword(this.changePasswordForm).subscribe({
+      const payload = this.changePasswordForm.getRawValue();
+      this.commonService.changePassword(payload).subscribe({
         next: response => {
           console.log('Change password response:', response);
           if ( response.success ) {
@@ -91,9 +112,7 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
-            if(isPlatformBrowser(this.platformId)){
-              localStorage.setItem("TempPassword",JSON.stringify(false));
-            }
+            this.userService.clearLoginUser();
             // this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
           } else {
             this.toastService.add({
@@ -102,6 +121,7 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
+          this.loadingService.hideLoading();
           }
         },
         error: error => {
@@ -111,17 +131,15 @@ export class ChangePasswordComponent {
             detail: error?.message,
             life: 3000
           });
+          this.loadingService.hideLoading();
         }
       });
-    // }
+    }
   }
 
   visible: boolean = false;
   showDialog() {
       this.visible = false;
-      this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
+      this.rotuer.navigateByUrl(`/home`);
   }
-
-
-
 }

@@ -25,6 +25,13 @@ export interface IChangePasswordFormGroup {
     confirmNewPassword: FormControl<string>;
 }
 
+export interface IChangePasswordForm {
+    email: string;
+    oldPassword: string;
+    newPassword: string;
+    confirmNewPassword: string;
+}
+
 export interface ISocialMedia {
     companySocialMediaLinksID: number;
     companyID: number;
@@ -36,4 +43,22 @@ export interface ISocialMedia {
     modifiedDate: Date | null;
     isActive: boolean;
     isDeleted: boolean;
+}
+
+export interface IResetPasswordForm {
+    password: string;
+    confirmPassword: string;
+    email: string;
+    token: string;
+}
+
+export interface IResetPasswordFormGroup {
+    password: string;
+    confirmPassword: string;
+    email: FormControl<string>;
+    token: FormControl<string>;
+}
+
+export interface IForgotPasswordForm {
+    email: string;
 }

@@ -23,6 +23,8 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../../environments/environment';
 import { metaReducer } from './store';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { FormsModule } from '@angular/forms';
 
 
 @NgModule({
@@ -35,11 +37,13 @@ import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.
     ExpiredComponent,
     ChangePasswordComponent,
     PermissionDeniedComponent,
-    ConfirmEmailComponent
+    ConfirmEmailComponent,
+    ResetPasswordComponent
   ],
   imports: [
     SharedModule,
     RouterModule,
+    FormsModule
     // BrowserModule,
     // BrowserAnimationsModule,
     // HttpClientModule,

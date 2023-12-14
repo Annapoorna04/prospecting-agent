@@ -4,9 +4,8 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IMasterData } from '../models/master-data.model';
-import { ISignUpFormGroup } from '../models/signup-model';
 import { RegisterValidators } from '../validators/register-validators';
-import { IChangePasswordFormGroup } from '../models/shared.models';
+import { IChangePasswordForm, IChangePasswordFormGroup, IForgotPasswordForm, IResetPasswordForm, IResetPasswordFormGroup } from '../models/shared.models';
 import { IAppState } from '../../core/store/core.state';
 import { Store, select } from '@ngrx/store';
 import { selectLoggedInUserEmail } from '../../core/store/core.selectors';
@@ -14,6 +13,7 @@ import * as CryptoJS from 'crypto-js';
 import { UserService } from './user.service';
 import { ContactUsFormGroup } from '../models/contact.model';
 import { validateEmailWithTwoDotsMax } from '../validators/email-validators';
+import { ISignUpFormGroup } from '../models/signup-model';
 
 
 @Injectable({
@@ -84,44 +84,8 @@ export class CommonService {
     return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, data)
   }
 
-  createChangePasswordForm(): Observable<{ changePasswordForm: FormGroup<IChangePasswordFormGroup> }> {
-    return this.store.pipe(
-      select(selectLoggedInUserEmail)
-      ).pipe(map((email) => {
-        const changePasswordForm = new FormGroup({
-          email: new FormControl(email ?? this.tempEmail, {
-            nonNullable: true,
-            validators: [Validators.required, Validators.email]
-          }),
-          oldPassword: new FormControl('', {
-            nonNullable: true,
-            validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
-          }),
-          newPassword: new FormControl('', {
-            nonNullable: true,
-            validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
-          }),
-          confirmNewPassword: new FormControl('', {
-            nonNullable: true,
-            validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
-          })
-        });
-        [RegisterValidators.match('newPassword', 'confirmPassword')]
-        return {changePasswordForm}
-      }));
-  }
- 
-  changePassword(data: FormGroup<IChangePasswordFormGroup>): Observable<any> {
-    const changePasswordData = {
-      email: data.controls.email.value,
-      // oldPassword: this.encrypt(data.controls.oldPassword.value),
-      // newPassword: this.encrypt(data.controls.newPassword.value),
-      // confirmNewPassword: this.encrypt(data.controls.confirmNewPassword.value)
-      oldPassword: data.controls.oldPassword.value,
-      newPassword: data.controls.newPassword.value,
-      confirmNewPassword: data.controls.confirmNewPassword.value
-    }
-    return this.http.post<any>(`${environment.aggBaseUrl}/Account/changepassword`, changePasswordData);
+  changePassword(data: IChangePasswordForm): Observable<changePasswordResponse> {
+    return this.http.post<changePasswordResponse>(`${environment.aggBaseUrl}/Account/changepassword`, data);
   }
 
   encrypt(input: string) {
@@ -156,6 +120,17 @@ export class CommonService {
   sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost>{
     return this.http.post<ContactUsPost>(`${environment.aggBaseUrl}/Admin/createenquiry`, data);
   }
+
+  forgotPassword(Email: string): Observable<forgotPasswordResponse> {
+    return this.http.post<forgotPasswordResponse>(`${environment.aggBaseUrl}/Account/forgotpassword`, {Email});
+  }
+  
+  resetPassword(data:IResetPasswordForm): Observable<resetPasswordResponse> {
+    return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/resetpassword`, data);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>
+export type resetPasswordResponse = Prettier<DataResponseType<IResetPasswordForm>>
+export type changePasswordResponse = Prettier<DataResponseType<IChangePasswordForm>>
+export type forgotPasswordResponse = Prettier<DataResponseType<IForgotPasswordForm>>

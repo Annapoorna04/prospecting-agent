@@ -11,7 +11,7 @@ export class SpinnerComponent {
   loading: boolean = false;
 
   constructor(private loadingService: LoadingSpinnerService) {
-    this.loadingService.loading$.subscribe((value) => {
+    this.loadingService.loading$.subscribe((value: boolean) => {
       this.loading = value;
     });
     

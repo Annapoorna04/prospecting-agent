@@ -8,6 +8,8 @@ import { VerifiedComponent } from './core/components/verified/verified.component
 import { PendingComponent } from './core/components/pending/pending.component';
 import { ExpiredComponent } from './core/components/expired/expired.component';
 import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
+import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
+import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 
 export const routes: Routes = [
    { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -38,6 +40,12 @@ export const routes: Routes = [
    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
    },
    { path: 'confirmemail', component: ConfirmEmailComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+   },
+   { path: 'changepassword', component: ChangePasswordComponent,
+   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+   },
+   { path: 'resetpassword', component: ResetPasswordComponent,
    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
    },
    {
