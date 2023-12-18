@@ -95,4 +95,10 @@ export interface ICompanyLoginResponse {
     userType: string[];
     users: ICompanyUser;    
     companyBenefits: ICompanyBenefit[];
+    countryID: number
+    companyID: number
+    firstName: string
+    lastName: string
+    companyName: string
+    userID: number
 }

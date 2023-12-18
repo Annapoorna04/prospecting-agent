@@ -57,22 +57,22 @@ export class LoginComponent {
         next: (response) => {
           this.loadingService.hideLoading();
           if (response?.success && response.statusCode === 200) {
-            if (!response.data.isEmailConfirmed) {
+            if (!response.data?.usersData?.isEmailConfirmed) {
               this.router.navigate(['/verify-email'],{queryParams:{email}});
               return;
             }
-            this.userService.saveToken(response?.data?.token);
+            this.userService.saveToken(response?.data?.usersData?.token);
             this.userService.setLoginUser(email);
-              if(response['data']?.isTemporaryPassword == true){
+              if(response['data']?.usersData?.isTemporaryPassword == true){
                   localStorage.setItem("TempPassword",JSON.stringify(true));
                   this.router.navigate(['/change-password/temp-password']);
               }
             if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
-              localStorage.setItem('loginData',JSON.stringify(response.data))
-              this.userService.storeCompanyProfile(response.data);
-              this.userService.storeCompanyUserProfile(response.data);
+              localStorage.setItem('loginData',JSON.stringify(response?.data?.usersData))
+              this.userService.storeCompanyProfile(response?.data?.usersData);
+              this.userService.storeCompanyUserProfile(response?.data?.usersData);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
-              if (response.data.companyProfile?.companyID > 0) {
+              if (response?.data?.usersData?.companyID > 0) {
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
                 if (userType === userRoleConstants.companyAdmin)

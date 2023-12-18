@@ -120,7 +120,8 @@ export class UserService {
 
     switch (loginType) {
       case 'company':
-        url += 'companylogin';
+        url += 'companyuserlogin';
+        // url += 'companylogin';
         break;
       case 'candidate':
         url += 'candidatelogin';
@@ -230,21 +231,23 @@ export class UserService {
       ...company.users,
       // industryRoleID: company.users?.industryRoleID,
       locations: company.locations ?? [],
-      countryID: company.users?.countryID,
+      countryID: company?.countryID,
       stateID: 0,
       cityID: 0,
       zipCode: '',
       // mobileCode: mobileIsdCode ? parseInt(mobileIsdCode) : 0,
       // mobileNumber,
+      companyName: company?.companyName,
+      userID: company?.userID,
       companyCode:null,
       containerName:null,
       phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
       phoneNumber,
-      createdBy: company.companyProfile?.createdBy,
-      createdDate: company.companyProfile?.createdDate,
-      modifiedBy: company.companyProfile?.modifiedBy,
-      modifiedDate: company.companyProfile?.modifiedDate,
-      benefits : company.companyBenefits
+      createdBy: company?.companyProfile?.createdBy,
+      createdDate: company?.companyProfile?.createdDate,
+      modifiedBy: company?.companyProfile?.modifiedBy,
+      modifiedDate: company?.companyProfile?.modifiedDate,
+      benefits : company?.companyBenefits
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
@@ -252,11 +255,14 @@ export class UserService {
 
   storeCompanyUserProfile(company: ICompanyLoginResponse): void {
     const loggedInUser: ICurrentUser = {
-      ...company.users,
-      email: company.email,
+      firstName: company?.firstName,
+      lastname: company?.lastName,
+      email: company?.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile?.companyID      
+      companyID: company.companyProfile?.companyID,
+      userID: company?.userID,
+      countryID: company?.countryID
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
