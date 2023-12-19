@@ -1,7 +1,10 @@
 import { Component, ElementRef, EventEmitter, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
-import { SubscriptionPlanConstants, SubscriptionPlanDetailsConstants } from '../../../../shared/constants/shared.constants';
+import { SubscriptionPlanConstants } from '../../../../shared/constants/shared.constants';
+import { PaymentService } from '../../services/payment.service';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 @Component({
   selector: 'hb-choose-plan',
   templateUrl: './choose-plan.component.html',
@@ -18,31 +21,87 @@ export class ChoosePlanComponent implements OnInit {
 
   @Output() onStepSelection: EventEmitter<number> = new EventEmitter<number>();
 
-  constructor(private router: Router, private renderer: Renderer2) { }
-  ngOnInit(): void {
 
+  SubscriptionPlanConstants = SubscriptionPlanConstants
+  SubscriptionPlanDetailsConstants: any = {
+    FREE: [],
+    BASIC: [],
+    PLATINUM: [],
+    PREMIUM: []
+  }
+  selectedTab = this.SubscriptionPlanConstants.PREMIUM
+  selectedSubscriptionType = 'monthly'
+  fromPaymentPlan = false
+
+  constructor(private router: Router, private renderer: Renderer2,
+    private paymentService: PaymentService,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
+
+  ) { }
+
+  ngOnInit(): void {
+    this.fromPaymentPlan = this.router.url.split('/')[2] == 'payment-plan' ? true : false
+    this.loadingService.showLoading();
+    this.paymentService.fetchSubscriptionPlan().subscribe({
+      next: (response: any) => {
+        let formObject = <any>{}
+        for (let i = 0; i < response.data.length; i++) {
+          formObject[response.data[i].subscriptionPlanName] = [...response.data[i].subscriptions]
+        }
+
+        this.SubscriptionPlanDetailsConstants = { ...formObject }
+        Object.keys(formObject).forEach((key: any) => {
+          if (key.length == 0) {
+            this.SubscriptionPlanDetailsConstants[key] = null
+          }
+        })
+        this.loadingService.hideLoading();
+      },
+      error: (err: any) => {
+
+        Object.keys(this.SubscriptionPlanDetailsConstants).forEach((key: any) => {
+          this.SubscriptionPlanDetailsConstants[key] = null
+        })
+
+        this.toastService.add({
+          summary: 'Subscription',
+          severity: 'error',
+          detail: 'Error fetching subscription',
+        });
+        this.loadingService.hideLoading();
+      }
+
+    })
   }
 
   onBackClick() {
-    console.log('number emited')
     this.onStepSelection.emit(1);
   }
 
-  SubscriptionPlanConstants = SubscriptionPlanConstants
-  SubscriptionPlanDetailsConstants: any = SubscriptionPlanDetailsConstants
-  selectedTab = this.SubscriptionPlanConstants.premium
-  selectedSubscriptionType = 'monthly'
-
   onSave() {
-    this.router.navigate(['/company/payment-checkout'], {
-      queryParams: {
-        plan_type: this.selectedTab,
-        amount: this.selectedSubscriptionType == 'monthly' ? this.SubscriptionPlanDetailsConstants[`${this.selectedTab.toLowerCase()}`].monthly_price : this.SubscriptionPlanDetailsConstants[`${this.selectedTab.toLowerCase()}`].yearly_price,
-        subscription_type: this.selectedSubscriptionType,
-        total_creds: this.SubscriptionPlanDetailsConstants[`${this.selectedTab.toLowerCase()}`].total_creds,
-        total_free_creds: this.SubscriptionPlanDetailsConstants[`${this.selectedTab.toLowerCase()}`].free_creds,
-      },
-    })
+
+
+    if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
+      let temp = this.selectedSubscriptionType == 'monthly' ? 0 : 1
+      this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`], {
+        queryParams: {
+          plan_type: this.selectedTab,
+          amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
+          currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
+          subscription_type: this.selectedSubscriptionType,
+          total_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.credit,
+          total_free_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.freeCredit,
+        },
+      })
+    }
+    else {
+      this.toastService.add({
+        summary: 'Payment Checkout',
+        severity: 'error',
+        detail: `Error invalid package`,
+      });
+    }
   }
   images = {
     credit: `${environment.imageSrc}/credit.png`,
@@ -85,19 +144,19 @@ export class ChoosePlanComponent implements OnInit {
     let activeDiv: ElementRef | undefined
 
     switch (val) {
-      case SubscriptionPlanConstants.free:
+      case SubscriptionPlanConstants.FREE:
         activeDiv = this.freePackageRef;
         break;
 
-      case SubscriptionPlanConstants.basic:
+      case SubscriptionPlanConstants.BASIC:
         activeDiv = this.basicPackageRef;
         break;
 
-      case SubscriptionPlanConstants.premium:
+      case SubscriptionPlanConstants.PREMIUM:
         activeDiv = this.premiumPackageRef;
         break;
 
-      case SubscriptionPlanConstants.platinum:
+      case SubscriptionPlanConstants.PLATINUM:
         activeDiv = this.platinumPackageRef;
         break;
 

@@ -41,10 +41,10 @@ export const roles = {
 };
 
 export const SubscriptionPlanConstants = {
-    free: 'FREE',
-    basic: 'BASIC',
-    premium: 'PREMIUM',
-    platinum: 'PLATINUM',
+    FREE: 'FREE',
+    BASIC: 'BASIC',
+    PREMIUM: 'PREMIUM',
+    PLATINUM: 'PLATINUM',
 };
 
 export const SubscriptionPlanDetailsConstants = {

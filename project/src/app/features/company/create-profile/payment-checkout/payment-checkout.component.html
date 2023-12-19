@@ -49,7 +49,53 @@
             </div>
 
             <div class="row">
-                <div class="col-lg-12">
+
+                <div #paymentRef>
+
+                </div>
+
+                <!-- <div >
+                  <div>
+                    <label>Payment Details</label>
+                    <pre #paymentDetailsSection></pre>
+                  </div>
+                  
+                  <div>
+                    <label>Fetched Details</label>
+                    <pre #fetchedDetailsSection></pre>
+                  </div>
+                  
+                  <div>
+                    <label>Captured Details</label>
+                    <pre #capturedDetailsSection></pre>
+                  </div>
+                </div> -->
+                <!--                 
+                <div style="background-color: rgb(208, 211, 210); padding: 20px;">
+                  
+                  <div style="padding: 10px 0px;">
+                    <button (click)="generateToken()" >Generate access token</button>
+                  </div>
+                
+                
+                  <div>
+                    <label>Login Details</label>
+                    <pre #loginDetailSection></pre>
+                  </div>
+                
+                  <div >
+                    <button (click)="getOrderDetails()" >Get Order Detail</button>
+                  </div>
+                
+                  <div>
+                    <label>Order Details</label>
+                    <pre #fetchedOrderSection></pre>
+                  </div>
+                
+                </div> -->
+
+
+                <!-- <div class="col-lg-12">
                     <div class="cc-selector">
                         <input checked="checked" id="visa" type="radio" name="credit-card" value="visa" />
                         <label class="drinkcard-cc visa" for="visa"></label>
@@ -58,37 +104,38 @@
                         <input id="paypal" type="radio" name="credit-card" value="paypal" />
                         <label class="drinkcard-cc paypal" for="paypal"></label>
                     </div>
-                </div>
+                </div> -->
 
-                <form [formGroup]="paymentForm">
+                <!-- <form [formGroup]="paymentForm">
                     <div class="row">
-                        <div class="col-lg-12">
-                            <hb-textinput ngDefaultControl [required]="true" label="Card Number" [inputType]="'number'"
-                                requiredErrorMessage="Please enter your card number." [formControlName]="'cardNumber'">
+                        <div class="col-lg-12" style="position: relative;">
+                            <hb-textinput ngDefaultControl [required]="true" label="Card Number"  
+                                requiredErrorMessage="Please enter your card number." [formControlName]="'cardNumber'"
+                                appCardFormat appBlockCopyPaste (ngModelChange)="validateCard($event)" >
+                             
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'cardNumber')">Please enter your card
                                         number.
                                     </small>
-                                    <small
-                                        class="block text-danger"
-                                        *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cardNumber')?.errors?.['pattern']"
-                                      >
+                                    <small class="block text-danger"
+                                        *ngIf="(paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors?.['invalidCard']) || invalidCard">
                                         Invalid Card number.
-                                      </small>    
-                                </ng-container> 
+                                    </small>
+                                </ng-container>
                             </hb-textinput>
+                             <div style="position: absolute; left: 80%;" [ngStyle]="(paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors?.['invalidCard']) || invalidCard ? {'top': '35%'} : {'top': '45%'} " >
+                                {{cardtype}}
+                            </div>
                         </div>
                         <div class="col-lg-6 col-md-6">
                             <hb-textinput ngDefaultControl [required]="true" label="Expiration Date"
-                                [inputType]="'month'" requiredErrorMessage="Please enter card expiration date."
+                                requiredErrorMessage="Please enter card expiration date." [inputType]="'dateMonth'"
                                 [formControlName]="'expirationDate'" [placeholder]="'MM/YY'">
                                 <ng-container nextErrorMessages>
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'expirationDate')">Please
                                         enter card expiration date.</small>
-                                    <!-- <small class="block text-danger" *ngIf="basicFormGroup.get('email')?.errors?.['email']">Please
-                                    enter valid email ID.</small> -->
                                 </ng-container>
                             </hb-textinput>
                         </div>
@@ -101,9 +148,10 @@
                                         enter your CVV Code.
                                     </small>
                                     <small class="block text-danger"
-                                    *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors?.['pattern']">Invalid CVV Code.
-                                </small>
-                                    
+                                        *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors?.['pattern']">Invalid
+                                        CVV Code.
+                                    </small>
+
                                 </ng-container>
                             </hb-textinput>
                         </div>
@@ -127,8 +175,6 @@
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'country')">Please
                                         enter card country.</small>
-                                    <!-- <small class="block text-danger" *ngIf="basicFormGroup.get('email')?.errors?.['email']">Please
-                                    enter valid email ID.</small> -->
                                 </ng-container>
                             </hb-textinput>
                         </div>
@@ -152,8 +198,6 @@
                                     <small class="block text-danger"
                                         *ngIf="requiredErrorCondition(paymentForm,'streetAddress')">Please
                                         enter card Street address.</small>
-                                    <!-- <small class="block text-danger" *ngIf="basicFormGroup.get('email')?.errors?.['email']">Please
-                                    enter valid email ID.</small> -->
                                 </ng-container>
                             </hb-textinput>
                         </div>
@@ -170,15 +214,15 @@
                         </div>
 
                     </div>
-                </form>
+                </form> -->
 
 
                 <div class="container">
                     <div class="row">
                         <div class="col-lg-12 mt-4">
-                            <button pButton type="button" label="Continue" class="p-button-primary  me-2"
-                                (click)="submitPayment()"></button>
-                            <button pButton type="button" label="Back" class="p-button-outlined p-button-tertiary"
+                            <!-- <button pButton type="button" label="Continue" class="p-button-primary  me-2"
+                                (click)="submitPayment()"></button> -->
+                            <button pButton type="button" label="Back" class="p-button p-button-danger"
                                 (click)="onBackClick()"></button>
                         </div>
                     </div>
@@ -190,81 +234,83 @@
 
 </div>
 
-<p-dialog [(visible)]="visible" [style]="{width: '30vw'}">
-    <div style="padding:20px">
+<p-dialog [(visible)]="visible" [closable]="false" [style]="{width: '30vw'}" [modal]="true"   [baseZIndex]="10000">
+    <ng-template pTemplate="headless">
+        <div style="padding:20px;">
 
-        <div
-            style="display: flex;flex-direction: column; justify-content: center; align-items: center;width: 100%;gap: 10px;">
-            <i class="pi pi-check-circle" style="font-size: 3rem; color:#1BA80F ;"></i>
-            <div class="head-title">
-                Payment Successful
+            <div
+                style="display: flex;flex-direction: column; justify-content: center; align-items: center;width: 100%;gap: 10px;">
+                <i class="pi pi-check-circle" style="font-size: 3rem; color:#1BA80F ;"></i>
+                <div class="head-title">
+                    Payment Successful
+                </div>
+                <div style="color: #627E9A;font-size: 20px;">
+                    {{transactionDetail.transactionDate | date:'dd-MM-YYYY'}}
+                </div>
             </div>
-            <div style="color: #627E9A;font-size: 20px;">
-                {{transactionDetail.transactionDate | date:'dd-MM-YYYY'}}
+    
+            <div>
+                <div style="margin-top: 30px;display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px;">
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Transaction Number :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        {{transactionDetail.transactionNumber}}
+                    </div>
+    
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Payment Status :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        {{transactionDetail.paymentStatus | titlecase}}
+                    </div>
+    
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Amount Paid :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        ${{transactionDetail.amountPaid}}
+                    </div>
+    
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Payment Mode :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        {{transactionDetail.paymentMode | titlecase}}
+                    </div>
+    
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Purchase Date :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        {{transactionDetail.purchaseDate | date:'dd-MM-YYYY'}}
+                    </div>
+    
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                        Expiry Date :
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        {{transactionDetail.expiryDate | date:'dd-MM-YYYY'}}
+                    </div>
+    
+                </div>
+            </div>
+    
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12 mt-4">
+                        <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
+                            class="p-button-primary  me-2"></button>
+                        <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
+                            style="color: white !important;" (click)="goTodashboard()" ></button>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <div>
-            <div style="margin-top: 30px;display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px;">
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Transaction Number :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    {{transactionDetail.transactionNumber}}
-                </div>
-
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Payment Status :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    {{transactionDetail.paymentStatus | titlecase}}
-                </div>
-
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Amount Paid :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    ${{transactionDetail.amountPaid}}
-                </div>
-
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Payment Mode :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    {{transactionDetail.paymentMode | titlecase}}
-                </div>
-
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Purchase Date :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    {{transactionDetail.purchaseDate | date:'dd-MM-YYYY'}}
-                </div>
-
-                <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                    Expiry Date :
-                </div>
-                <div class="col-lg-6 col-md-6">
-                    {{transactionDetail.expiryDate | date:'dd-MM-YYYY'}}
-                </div>
-
-            </div>
-        </div>
-
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12 mt-4">
-                    <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
-                        class="p-button-primary  me-2"></button>
-                    <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
-                        style="color: white !important;"></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    </ng-template>
 
 </p-dialog>
+<hb-spinner></hb-spinner>
 
 
 <hb-email-footer></hb-email-footer>

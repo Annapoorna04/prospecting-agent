@@ -1,8 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, ElementRef, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../../../environments/environment';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import cardvalidator from 'card-validator'
+import { ValidateCard } from '../../../../shared/validators/card.validator';
+import { PaymentService } from '../../services/payment.service';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { throwError } from 'rxjs';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -11,11 +17,28 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class PaymentCheckoutComponent implements OnInit {
 
+  paymentDetails: any
+  capturedDetails: any
+  fetchedDetails: any
+  paymentInitiated: boolean = true
+  loginDetails: any
+  orderId: any
+  loginData: any = localStorage.getItem('loginData')
+
+  @ViewChild('paymentRef', { static: true }) paymentRef!: ElementRef
+  @ViewChild('paymentDetailsSection', { static: true }) paymentDetailsSection!: ElementRef
+  @ViewChild('fetchedDetailsSection', { static: true }) fetchedDetailsSection!: ElementRef
+  @ViewChild('capturedDetailsSection', { static: true }) capturedDetailsSection!: ElementRef
+  @ViewChild('loginDetailSection', { static: true }) loginDetailSection!: ElementRef
+  @ViewChild('fetchedOrderSection', { static: true }) fetchedOrderSection!: ElementRef
+  fetchedOrderDetails: any;
+
+
   visible = false
 
   transactionDetail = {
     transactionDate: new Date(),
-    transactionNumber: '142hbxgs71n0bdh6',
+    transactionNumber: null,
     paymentStatus: 'paid',
     amountPaid: '20',
     paymentMode: 'credit card',
@@ -25,36 +48,145 @@ export class PaymentCheckoutComponent implements OnInit {
 
   images = {
     credit: `${environment.imageSrc}/credit.png`,
-    chat: `${environment.imageSrc}/chat.png`,
-    bi: `${environment.imageSrc}/bi.png`,
-    oi: `${environment.imageSrc}/oi.png`,
-    oi2: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    pi2: `${environment.imageSrc}/pi-2.png`,
   }
 
-  paymentForm: FormGroup = new FormGroup({})
   routeData: any
-  constructor(private fb: FormBuilder, private route: ActivatedRoute, private router: Router) {
-    this.paymentForm = this.fb.group({
-      cardNumber: [null, [Validators.required,Validators.pattern('^4[0-9]{12}(?:[0-9]{3})?$')]],
-      expirationDate: [null, Validators.required],
-      cvv: [null, [Validators.required, Validators.pattern('^[0-9]{3,4}$')]],
-      cardHolderName: [null, Validators.required],
-      country: [null, Validators.required],
-      state: [null, Validators.required],
-      streetAddress: [null, Validators.required],
-      pincode: [null, Validators.required],
-    })
+  invalidCard: boolean = false;
+  cardtype: string = '';
+  subscriptionId: string = ''
+
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    private paypalService: PaymentService,
+    private loadingService: LoadingSpinnerService,
+    private render: Renderer2) {
+    this.loginData = JSON.parse(this.loginData)
   }
 
 
   ngOnInit(): void {
+
+    this.route.params.subscribe((params: any) => {
+      this.subscriptionId = params.id
+    })
+
     this.route.queryParamMap.subscribe((e: any) => {
       this.routeData = e.params
       this.transactionDetail.amountPaid = `${this.routeData.amount}/${this.toTitleCase(this.routeData?.subscription_type)}`
       this.transactionDetail.expiryDate = this.calculateNewDate(this.transactionDetail.purchaseDate, this.routeData.subscription_type)
     })
+
+    this.renderPaypal()
+  }
+
+  renderPaypal() {
+    window.paypal.Buttons({
+
+      createOrder: (data: any, actions: any) => {
+
+        return actions.order.create({
+          purchase_units: [{
+            amount: {
+              currency_code: this.routeData.currency,
+              value: this.routeData.amount
+            }
+          }]
+        });
+      },
+      onApprove: async (data: any, actions: any) => {
+        try {
+          this.loadingService.showLoading();
+          this.paymentDetails = data;
+          this.updateSession()
+
+          this.transactionDetail.transactionNumber = this.paymentDetails.transactionID
+          this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
+
+          const fetchedDetails = await actions.order.get();
+          this.updateSession()
+
+          this.fetchedDetails = fetchedDetails;
+          const captureDetails = await actions.order.capture();
+          this.updateSession()
+
+          this.capturedDetails = captureDetails;
+          this.generateToken();
+        } catch (err) {
+          this.loadingService.hideLoading();
+          console.error('An error occurred:', err);
+        }
+      },
+      onError: (err: any) => {
+        this.visible = true
+        this.loadingService.hideLoading();
+        console.error('An error occurred:', err.error);
+      }
+    }).render(this.paymentRef.nativeElement);
+  }
+
+  generateToken() {
+    this.paypalService.generateAccessToken().subscribe(
+      async (response: any) => {
+        this.loginDetails = response
+        this.updateSession()
+        this.getOrderDetails()
+      },
+      (error: any) => {
+        this.loadingService.hideLoading();
+        console.error('Error:', error);
+      }
+    );
+  }
+
+
+  getOrderDetails() {
+    this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe(
+      (response: any) => {
+        this.fetchedOrderDetails = response
+
+        let formObject = {
+          companyCode: 'codehimalaya4914',
+          currency: this.routeData?.currency,
+          amount: this.routeData?.amount,
+          createdBy:  this.loginData?.email,
+          subscriptionID: this.subscriptionId,
+          userID: this.loginData?.userID,
+          companyID: this.loginData?.companyID.toString(),
+          transactionID: this.paymentDetails?.orderID,
+          paymentStatus: this.capturedDetails?.status,
+          transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
+          subscriptionStatus: 'active',
+          transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
+        }
+        this.updateSession()
+        this.submitPayment(formObject)
+        // let orderTemp: string | null = JSON.stringify(response, null, 2)
+        // this.render.setProperty(this.fetchedOrderSection.nativeElement, 'textContent', orderTemp);
+      },
+      (error: any) => {
+        this.loadingService.hideLoading();
+        console.error('Error:', error);
+      }
+    );
+  }
+
+  updateSession() {
+    sessionStorage.setItem('payment-transaction-detils', JSON.stringify({
+      companyCode: null,
+      currency: this.routeData?.currency ? this.routeData?.currency : null,
+      amount: this.routeData?.amount ? this.routeData?.amount : null,
+      createdBy: null,
+      subscriptionID: this.subscriptionId ? this.subscriptionId : null,
+      userID: this.loginData?.userID ? this.loginData?.userID : null,
+      companyID: this.loginData?.companyID ? this.loginData?.companyID : null,
+      transactionID: this.paymentDetails?.orderID ? this.paymentDetails?.orderID : null,
+      paymentStatus: this.capturedDetails?.status ? this.capturedDetails?.status : null,
+      transactionFee: this.fetchedOrderDetails?.purchase_units[0] ? this.fetchedOrderDetails?.purchase_units[0]?.payments.captures[0]?.seller_receivable_breakdown?.paypal_fee.value : null,
+      subscriptionStatus: null,
+      transactionDate: this.fetchedDetails?.create_time ? new Date(this.fetchedDetails?.create_time).toISOString() : null
+    }))
   }
 
   toTitleCase(str: string) {
@@ -74,13 +206,26 @@ export class PaymentCheckoutComponent implements OnInit {
       : false;
   }
 
-  submitPayment() {
-    this.router.navigate(["/company/dashboard"])
-    this.paymentForm.markAllAsTouched()
-    if (this.paymentForm.invalid) return
-    this.visible = true
+  submitPayment(payload: any) {
+
+    this.paypalService.createPaymentIntent(payload).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading();
+        this.visible = true
+        sessionStorage.removeItem('payment-transaction-detils')
+      },
+      error: (error: any) => {
+        this.visible = true
+        this.loadingService.hideLoading();
+        console.error('Error:', error);
+      }
+    })
+
   }
 
+  goTodashboard() {
+    this.router.navigate(["/company/dashboard"])
+  }
 
   onBackClick() {
     window.history.back()
@@ -99,5 +244,20 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
 
-
+  validateCard(event: any) {
+    let temp = event?.replace(/\s/g, '')
+    if (temp?.length < 13) {
+      this.cardtype = ''
+      this.invalidCard = false
+      return
+    }
+    let object: any = cardvalidator.number(temp)
+    this.cardtype = object.card ? object.card.niceType : ''
+    if (object.isValid || object.isPotentiallyValid) {
+      this.invalidCard = false
+    }
+    else {
+      this.invalidCard = true
+    }
+  }
 }

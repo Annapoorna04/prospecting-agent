@@ -22,10 +22,11 @@
 
 
     <div class="wrapper mt-4">
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.free ? 'new-rendered-div' :'' ">
-            <div #freePackage class="grid tile"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.free ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.free)">
+
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'' ">
+            <div #freePackage class="grid tile" style="border-radius: 10px;"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.FREE)">
                 <div class="grid-head" style="background: #052cca;">
                     Free
                 </div>
@@ -34,21 +35,25 @@
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>{{SubscriptionPlanDetailsConstants.free.total_creds}}</h5>
-                        <p>Credits</p>
+                        <h5>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.FREE[0]?.credit :
+                            SubscriptionPlanDetailsConstants?.FREE[1]?.credit : 'N/A'}} Credits +</h5>
+                        <p>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit :
+                            SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit : 'N/A'}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot" style="color: #052cca;">${{selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants.free.monthly_price :
-                    SubscriptionPlanDetailsConstants.free.yearly_price}}
-                </div>
+                <div class="grid-foot"> ${{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType ==
+                    'monthly' ?
+                    SubscriptionPlanDetailsConstants?.FREE[0]?.amount :
+                    SubscriptionPlanDetailsConstants?.FREE[1]?.amount : 'N/A'}} </div>
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.basic ? 'new-rendered-div' :'' ">
-            <div #basicPackage class="grid tile"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.basic ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.basic)">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'new-rendered-div' :'' ">
+            <div #basicPackage class="grid tile" style="border-radius: 10px;"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.BASIC)">
                 <div class="grid-head">
                     Basic
                 </div>
@@ -57,20 +62,25 @@
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>{{SubscriptionPlanDetailsConstants.basic.total_creds}} Credits +</h5>
-                        <p>{{SubscriptionPlanDetailsConstants.basic.free_creds}} free credits</p>
+                        <h5>{{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.BASIC[0]?.credit :
+                            SubscriptionPlanDetailsConstants?.BASIC[1]?.credit : 'N/A'}} Credits +</h5>
+                        <p>{{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.BASIC[0]?.freeCredit :
+                            SubscriptionPlanDetailsConstants?.BASIC[1]?.freeCredit : 'N/A'}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot"> ${{selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants.basic.monthly_price :
-                    SubscriptionPlanDetailsConstants.basic.yearly_price}} </div>
+                <div class="grid-foot"> ${{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType ==
+                    'monthly' ?
+                    SubscriptionPlanDetailsConstants?.BASIC[0]?.amount :
+                    SubscriptionPlanDetailsConstants?.BASIC[1]?.amount : 'N/A'}} </div>
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.premium ? 'new-rendered-div' :'' ">
-            <div #premiumPackage class="grid tile"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.premium ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.premium)">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'new-rendered-div' :'' ">
+            <div #premiumPackage class="grid tile" style="border-radius: 10px;"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.PREMIUM)">
                 <div class="grid-head " style="background: #ca9905;">
                     Premium/Popular</div>
                 <div class="row mt-5">
@@ -78,13 +88,18 @@
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>{{SubscriptionPlanDetailsConstants.premium.total_creds}} Credits + </h5>
-                        <p>{{SubscriptionPlanDetailsConstants.premium.free_creds}} free credits</p>
+                        <h5>{{ SubscriptionPlanDetailsConstants?.PREMIUM? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.PREMIUM[0]?.credit :
+                            SubscriptionPlanDetailsConstants?.PREMIUM[1]?.credit : 'N/A'}} Credits +</h5>
+                        <p>{{ SubscriptionPlanDetailsConstants?.PREMIUM ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.PREMIUM[0]?.freeCredit :
+                            SubscriptionPlanDetailsConstants?.PREMIUM[1]?.freeCredit : 'N/A'}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot" style="color: #ca9905;">${{selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants.premium.monthly_price :
-                    SubscriptionPlanDetailsConstants.premium.yearly_price}}</div>
+                <div class="grid-foot" style="color: #ca9905;">${{ SubscriptionPlanDetailsConstants?.PREMIUM ?
+                    selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants?.PREMIUM[0]?.amount :
+                    SubscriptionPlanDetailsConstants?.PREMIUM[1]?.amount : 'N/A'}}</div>
                 <div class="active-grid">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round"
@@ -94,10 +109,10 @@
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.platinum ? 'new-rendered-div' :'' ">
-            <div #platinumPackage class="grid tile"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.platinum ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.platinum)">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'new-rendered-div' :'' ">
+            <div #platinumPackage class="grid tile" style="border-radius: 10px;"
+                [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'active-card' :'' "
+                (click)="selectDiv(SubscriptionPlanConstants.PLATINUM)">
                 <div class="grid-head" style="background: #A0B5CC;">
                     Platinum</div>
                 <div class="row mt-5">
@@ -105,13 +120,18 @@
                         <img [src]="images.credit">
                     </div>
                     <div class="col-lg-9">
-                        <h5>{{SubscriptionPlanDetailsConstants.platinum.total_creds}} Credits +</h5>
-                        <p>{{SubscriptionPlanDetailsConstants.platinum.free_creds}} free credits</p>
+                        <h5>{{ SubscriptionPlanDetailsConstants?.PLATINUM ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.PLATINUM[0]?.credit :
+                            SubscriptionPlanDetailsConstants?.PLATINUM[1]?.credit : 'N/A'}} Credits +</h5>
+                        <p>{{ SubscriptionPlanDetailsConstants?.PLATINUM ? selectedSubscriptionType == 'monthly' ?
+                            SubscriptionPlanDetailsConstants?.PLATINUM[0]?.freeCredit :
+                            SubscriptionPlanDetailsConstants?.PLATINUM[1]?.freeCredit : 'N/A'}} free credits</p>
                     </div>
                 </div>
-                <div class="grid-foot" style="color: #A0B5CC;">${{selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants.platinum.monthly_price :
-                    SubscriptionPlanDetailsConstants.platinum.yearly_price}}</div>
+                <div class="grid-foot" style="color: #A0B5CC;">${{ SubscriptionPlanDetailsConstants?.PLATINUM ?
+                    selectedSubscriptionType == 'monthly' ?
+                    SubscriptionPlanDetailsConstants?.PLATINUM[0]?.amount :
+                    SubscriptionPlanDetailsConstants?.PLATINUM[1]?.amount : 'N/A'}}</div>
             </div>
         </div>
 
@@ -215,8 +235,10 @@
     <div class="row">
         <div class="col-lg-12 mt-4">
             <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onSave()"></button>
-            <button pButton type="button" label="Back" class="p-button-outlined p-button-tertiary"
-                (click)="onBackClick()"></button>
+            <button *ngIf="!fromPaymentPlan" pButton type="button" label="Back"
+                class="p-button-outlined p-button-tertiary" (click)="onBackClick()"></button>
         </div>
     </div>
 </div>
+<p-toast></p-toast>
+<hb-spinner></hb-spinner>

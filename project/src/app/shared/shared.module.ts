@@ -36,6 +36,10 @@ import { IDtoNameConverterPipe } from './pipes/id-to-name-converter.pipe';
 import { OnlyLettersDirective } from './directives/only-letters.directive';
 import { FilterNumberDirective } from './directives/filter-number.directive';
 import { IntlInputPhoneModule } from 'intl-input-phone';
+import { DateInputFormatDirective } from './directives/monthyear.directive';
+import { CardFormatDirective } from './directives/card.directive';
+import { BlockCopyPasteDirective } from './directives/disablepaste.directive';
+import { ValidateCard } from './validators/card.validator';
 
 @NgModule({
   declarations: [
@@ -66,7 +70,11 @@ import { IntlInputPhoneModule } from 'intl-input-phone';
     AuthenticateComponent,
     IDtoNameConverterPipe,
     OnlyLettersDirective,
-    FilterNumberDirective
+    FilterNumberDirective,
+    CardFormatDirective,
+    DateInputFormatDirective,
+    BlockCopyPasteDirective,
+
   ],
   imports: [
    FormsModule,
@@ -111,7 +119,10 @@ import { IntlInputPhoneModule } from 'intl-input-phone';
     IDtoNameConverterPipe,
     OnlyLettersDirective,
     FilterNumberDirective,
-    IntlInputPhoneModule
+    IntlInputPhoneModule,
+    CardFormatDirective,
+    DateInputFormatDirective,
+    BlockCopyPasteDirective
   ],
   providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

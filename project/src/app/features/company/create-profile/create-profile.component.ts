@@ -4,6 +4,7 @@ import { MenuItem } from 'primeng/api';
 import { Observable, of } from 'rxjs';
 import { IAppState } from '../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../core/store/core.selectors';
+import {  Router } from '@angular/router';
 
 @Component({
   selector: 'hb-create-profile',
@@ -19,9 +20,11 @@ export class CompanyProfileComponent implements OnInit {
   ];
   loggedInUserName$?: Observable<string>;// = of('');
 
-  constructor(private store: Store<IAppState>) {}
+  constructor(private store: Store<IAppState>,private router: Router) {}
 
   ngOnInit() {
+    this.selectedStep = this.router.url.split('/')[2] == 'payment-plan' ? 1 : 0
+    this.prevStepIndex = Number(JSON.parse(JSON.stringify(this.selectedStep)))
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
   }
 

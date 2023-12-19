@@ -1,4 +1,3 @@
-
 .cc-selector input {
     margin: 0;
     padding: 0;
@@ -65,57 +64,64 @@
     filter: brightness(1.2) grayscale(.5) opacity(.9);
 }
 
-.payment-head{
-    width:100%;
+.payment-head {
+    width: 100%;
     margin-top: 40px;
-    display: flex ;
+    display: flex;
     flex-direction: row;
     justify-content: space-between;
 }
 
-.head-title{
+.head-title {
     color: #000000;
     font-size: 24px;
     font-weight: 600;
 
 }
 
-.h5-override{
-    margin-bottom:0px
+.h5-override {
+    margin-bottom: 0px
 }
 
-.payment-body-content-amount{
+.payment-body-content-amount {
     font-size: 24px;
     font-weight: 600;
     color: #1BA80F;
-    padding-left:10px
+    padding-left: 10px
 }
 
-.payment-body-sub-type{
-    font-size: 16px;color:black
+.payment-body-sub-type {
+    font-size: 16px;
+    color: black
 }
-.payment-body-sub-detail{
+
+.payment-body-sub-detail {
     border-right: 2px solid #D8DFE6;
 }
 
-.payment-body-sub-body{
+.payment-body-sub-body {
     display: flex;
     flex-direction: row;
     gap: 10px;
     align-items: center;
 }
 
-.payment-body-desc{
+.payment-body-desc {
     font-size: 18px;
     font-weight: 600;
     color: #1BA80F;
     border-bottom: 1px solid #D8DFE6;
 }
 
-.p-dialog .p-dialog-header .p-dialog-header-icon{
+.p-dialog .p-dialog-header .p-dialog-header-icon {
     color: black !important;
 }
 
-.p-dialog .p-dialog-header{
+.p-dialog .p-dialog-header {
     background: none !important;
+}
+
+.blur-backdrop {
+    backdrop-filter: blur(5px);
+    /* Adjust the blur strength as needed */
 }

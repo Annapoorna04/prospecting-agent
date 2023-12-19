@@ -18,8 +18,8 @@
         <ng-content select="[rightIcon]"></ng-content>
     </div>
     <ng-template #normalField>
-        <input
-            [type]="isPassword ? 'password' : inputType ? inputType : 'text'"
+        <input *ngIf="inputType != 'dateMonth' "
+            [type]="'text'"
             class="w-100"
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
             pInputText
@@ -29,6 +29,18 @@
             hbFilterNumber
             [onlyNumbers]="onlyNumbers"
         />
+
+        <input *ngIf="inputType == 'dateMonth' "
+        [type]="isPassword ? 'password' : inputType ? inputType : 'text'"
+        class="w-100"
+        [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
+        pInputText
+        [formControl]="control"
+        [placeholder]="placeholder"
+        (change)="handleChange($event)"
+        hbFilterNumber
+        [onlyNumbers]="onlyNumbers" appDateInputFormat appBlockCopyPaste
+    />
     </ng-template>
     <ng-container *ngIf="control.touched">
         <ng-content select="[errorMessages]"></ng-content>
