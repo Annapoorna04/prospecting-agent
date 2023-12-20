@@ -8,7 +8,7 @@ export const selectCoreState = createFeatureSelector<IAppState>(coreFeatureKey);
 export const selectMasterData = createSelector(
     selectCoreState,
     (state: IAppState) => {
-        return state.masterData as IMasterData
+        return state.masterData as IMasterData || [];
     }
 )
 

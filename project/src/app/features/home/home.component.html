@@ -1,215 +1,220 @@
 <div class="container">
-   <div class="row mt-4">
-       <div class="col-lg-4 col-md-6">
-           <h2 class="mtc"><img [src]="images.banner2" class="logo"></h2>
-       </div>
-       <div class="col-lg-8 col-md-6 text-right" *ngIf="userData===null">
-           <div class="navdropdown me-2">
-               <button pButton type="button" label="Login" class="p-button-outlined p-button-tertiary" icon="pi pi-chevron-down" iconPos="right"></button>
-               <div class="navdropdown-content">
-                   <a routerLink="/login/company"><img [src]="images.companyDown">&nbsp;Company</a>
-                   <a routerLink="/login/candidate"><img [src]="images.jobDown">&nbsp;Candidate</a>
-                   <a routerLink="/login/interviewer"><img [src]="images.interviewerDown">&nbsp;Interviewer</a>
-               </div>
-           </div>
-           <div class="navdropdown">
-               <button pButton type="button" label="Sign up" class="p-button-secondary" icon="pi pi-chevron-down" iconPos="right"></button>
-               <div class="navdropdown-content">
-                   <a routerLink="/signup/company"><img [src]="images.companyDown">&nbsp;Company</a>
-                   <a routerLink="/signup/candidate"><img [src]="images.jobDown">&nbsp;Candidate</a>
-                   <a routerLink="/signup/interviewer"><img [src]="images.interviewerDown">&nbsp;Interviewer</a>
-               </div>
-           </div>
-       </div>
-       <div class="col-lg-8 col-md-6 text-right" *ngIf="userData !==null">
-           <hb-header-navbar feature="company"></hb-header-navbar>
-       </div>
-   </div>
+    <div class="row mt-4">
+        <div class="col-lg-4 col-md-6">
+            <h2 class="mtc"><img [src]="images.banner2" class="logo"></h2>
+        </div>
+        <div class="col-lg-8 col-md-6 text-right" *ngIf="!userData.length">
+            <div class="navdropdown me-2">
+                <button pButton type="button" label="Login" class="p-button-outlined p-button-tertiary"
+                    icon="pi pi-chevron-down" iconPos="right"></button>
+                <div class="navdropdown-content">
+                    <a routerLink="/login/company"><img [src]="images.companyDown">&nbsp;Company</a>
+                    <a routerLink="/login/candidate"><img [src]="images.jobDown">&nbsp;Candidate</a>
+                    <a routerLink="/login/interviewer"><img [src]="images.interviewerDown">&nbsp;Interviewer</a>
+                </div>
+            </div>
+            <div class="navdropdown">
+                <button pButton type="button" label="Sign up" class="p-button-secondary" icon="pi pi-chevron-down"
+                    iconPos="right"></button>
+                <div class="navdropdown-content">
+                    <a routerLink="/signup/company"><img [src]="images.companyDown">&nbsp;Company</a>
+                    <a routerLink="/signup/candidate"><img [src]="images.jobDown">&nbsp;Candidate</a>
+                    <a routerLink="/signup/interviewer"><img [src]="images.interviewerDown">&nbsp;Interviewer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 col-md-6 text-right" *ngIf="!!userData.length">
+            <hb-header-navbar feature="company"></hb-header-navbar>
+        </div>
+    </div>
 </div>
 
 <p-carousel [value]="imagesData" class="home-slider">
-   <ng-template let-data pTemplate="item">
-       <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">
-           <div class="container">
-               <div class="row home-slider-content">
-                   <div class="col-lg-5 col-md-5">
-                       <h3 class="main-title banner-h2">{{ data.title }}</h3>
-                       <p>{{ data.description }}</p>
-                   </div>
-                   <div class="col-lg-7 text-center">
-                   </div>
-               </div>
-           </div>
-       </section>
-   </ng-template>
+    <ng-template let-data pTemplate="item">
+        <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">
+            <div class="container">
+                <div class="row home-slider-content">
+                    <div class="col-lg-5 col-md-5">
+                        <h3 class="main-title banner-h2">{{ data.title }}</h3>
+                        <p>{{ data.description }}</p>
+                    </div>
+                    <div class="col-lg-7 text-center">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </ng-template>
 </p-carousel>
 
 <section class="home-grid ">
-   <div class="container">
-       <div class="row">
-           <div class="col-lg-4 col-md-6">
-               <div class="grids">
-                   <div class="home-icon-box">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="0 0 58 58" fill="none">
-                           <path fill-rule="evenodd" clip-rule="evenodd"
-                               d="M53.5159 0.271571C53.7784 0.433951 53.9952 0.660699 54.1455 0.930317C54.2959 1.19994 54.3749 1.50349 54.375 1.8122V56.1872C54.375 56.6679 54.184 57.1289 53.8441 57.4688C53.5042 57.8087 53.0432 57.9997 52.5625 57.9997H41.6875C41.2068 57.9997 40.7458 57.8087 40.4059 57.4688C40.066 57.1289 39.875 56.6679 39.875 56.1872V50.7497H36.25V56.1872C36.25 56.6679 36.059 57.1289 35.7191 57.4688C35.3792 57.8087 34.9182 57.9997 34.4375 57.9997H1.8125C1.3318 57.9997 0.870779 57.8087 0.530869 57.4688C0.190959 57.1289 0 56.6679 0 56.1872V36.2497C0.000288719 35.8694 0.120162 35.4989 0.342653 35.1905C0.565144 34.8822 0.878983 34.6516 1.23975 34.5314L21.75 27.6947V16.3122C21.75 15.9759 21.8436 15.6462 22.0203 15.36C22.197 15.0738 22.4498 14.8425 22.7505 14.6918L51.7505 0.191821C52.0271 0.053367 52.3346 -0.0119905 52.6436 0.00196894C52.9526 0.0159284 53.2529 0.10874 53.5159 0.271571ZM21.75 31.5154L3.625 37.5547V54.3747H21.75V31.5154ZM25.375 54.3747H32.625V48.9372C32.625 48.4565 32.816 47.9955 33.1559 47.6556C33.4958 47.3156 33.9568 47.1247 34.4375 47.1247H41.6875C42.1682 47.1247 42.6292 47.3156 42.9691 47.6556C43.309 47.9955 43.5 48.4565 43.5 48.9372V54.3747H50.75V4.74482L25.375 17.4323V54.3747Z"
-                               fill="black" />
-                           <path
-                               d="M7.25 39.875H10.875V43.5H7.25V39.875ZM14.5 39.875H18.125V43.5H14.5V39.875ZM7.25 47.125H10.875V50.75H7.25V47.125ZM14.5 47.125H18.125V50.75H14.5V47.125ZM29 32.625H32.625V36.25H29V32.625ZM36.25 32.625H39.875V36.25H36.25V32.625ZM29 39.875H32.625V43.5H29V39.875ZM36.25 39.875H39.875V43.5H36.25V39.875ZM43.5 32.625H47.125V36.25H43.5V32.625ZM43.5 39.875H47.125V43.5H43.5V39.875ZM29 25.375H32.625V29H29V25.375ZM36.25 25.375H39.875V29H36.25V25.375ZM43.5 25.375H47.125V29H43.5V25.375ZM29 18.125H32.625V21.75H29V18.125ZM36.25 18.125H39.875V21.75H36.25V18.125ZM43.5 18.125H47.125V21.75H43.5V18.125ZM43.5 10.875H47.125V14.5H43.5V10.875Z"
-                               fill="black" />
-                       </svg>
-                   </div>
-                   <h3 class="sub-title">For Companies</h3>
-                   <p>Identify the best candidates & make hiring decisions. Build excellent teams from beginning to end
-                       & from any location.</p>
-                   <button routerLink="/signup/company" pButton type="button" label="Start" class="p-button-primary"></button>
-               </div>
-           </div>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6">
+                <div class="grids">
+                    <div class="home-icon-box">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="58" height="58" viewBox="0 0 58 58" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M53.5159 0.271571C53.7784 0.433951 53.9952 0.660699 54.1455 0.930317C54.2959 1.19994 54.3749 1.50349 54.375 1.8122V56.1872C54.375 56.6679 54.184 57.1289 53.8441 57.4688C53.5042 57.8087 53.0432 57.9997 52.5625 57.9997H41.6875C41.2068 57.9997 40.7458 57.8087 40.4059 57.4688C40.066 57.1289 39.875 56.6679 39.875 56.1872V50.7497H36.25V56.1872C36.25 56.6679 36.059 57.1289 35.7191 57.4688C35.3792 57.8087 34.9182 57.9997 34.4375 57.9997H1.8125C1.3318 57.9997 0.870779 57.8087 0.530869 57.4688C0.190959 57.1289 0 56.6679 0 56.1872V36.2497C0.000288719 35.8694 0.120162 35.4989 0.342653 35.1905C0.565144 34.8822 0.878983 34.6516 1.23975 34.5314L21.75 27.6947V16.3122C21.75 15.9759 21.8436 15.6462 22.0203 15.36C22.197 15.0738 22.4498 14.8425 22.7505 14.6918L51.7505 0.191821C52.0271 0.053367 52.3346 -0.0119905 52.6436 0.00196894C52.9526 0.0159284 53.2529 0.10874 53.5159 0.271571ZM21.75 31.5154L3.625 37.5547V54.3747H21.75V31.5154ZM25.375 54.3747H32.625V48.9372C32.625 48.4565 32.816 47.9955 33.1559 47.6556C33.4958 47.3156 33.9568 47.1247 34.4375 47.1247H41.6875C42.1682 47.1247 42.6292 47.3156 42.9691 47.6556C43.309 47.9955 43.5 48.4565 43.5 48.9372V54.3747H50.75V4.74482L25.375 17.4323V54.3747Z"
+                                fill="black" />
+                            <path
+                                d="M7.25 39.875H10.875V43.5H7.25V39.875ZM14.5 39.875H18.125V43.5H14.5V39.875ZM7.25 47.125H10.875V50.75H7.25V47.125ZM14.5 47.125H18.125V50.75H14.5V47.125ZM29 32.625H32.625V36.25H29V32.625ZM36.25 32.625H39.875V36.25H36.25V32.625ZM29 39.875H32.625V43.5H29V39.875ZM36.25 39.875H39.875V43.5H36.25V39.875ZM43.5 32.625H47.125V36.25H43.5V32.625ZM43.5 39.875H47.125V43.5H43.5V39.875ZM29 25.375H32.625V29H29V25.375ZM36.25 25.375H39.875V29H36.25V25.375ZM43.5 25.375H47.125V29H43.5V25.375ZM29 18.125H32.625V21.75H29V18.125ZM36.25 18.125H39.875V21.75H36.25V18.125ZM43.5 18.125H47.125V21.75H43.5V18.125ZM43.5 10.875H47.125V14.5H43.5V10.875Z"
+                                fill="black" />
+                        </svg>
+                    </div>
+                    <h3 class="sub-title">For Companies</h3>
+                    <p>Identify the best candidates & make hiring decisions. Build excellent teams from beginning to end
+                        & from any location.</p>
+                    <button routerLink="/signup/company" pButton type="button" label="Start"
+                        class="p-button-primary"></button>
+                </div>
+            </div>
 
-           <div class="col-lg-4 col-md-6">
-               <div class="grids">
-                   <div class="home-icon-box">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76" fill="none">
-                           <path
-                               d="M44.3333 38.7916C41.9847 38.7916 39.6888 38.0952 37.7359 36.7903C35.7831 35.4855 34.2611 33.6309 33.3623 31.461C32.4635 29.2911 32.2283 26.9035 32.6865 24.5999C33.1447 22.2964 34.2757 20.1805 35.9364 18.5197C37.5972 16.859 39.7131 15.728 42.0166 15.2698C44.3202 14.8116 46.7078 15.0468 48.8777 15.9456C51.0476 16.8444 52.9022 18.3664 54.207 20.3192C55.5119 22.2721 56.2083 24.568 56.2083 26.9166C56.2083 30.0661 54.9572 33.0865 52.7302 35.3135C50.5032 37.5405 47.4828 38.7916 44.3333 38.7916ZM44.3333 19.7916C42.9241 19.7916 41.5466 20.2095 40.3749 20.9924C39.2032 21.7753 38.29 22.8881 37.7507 24.19C37.2114 25.4919 37.0703 26.9245 37.3452 28.3067C37.6202 29.6888 38.2987 30.9583 39.2952 31.9548C40.2916 32.9512 41.5612 33.6298 42.9433 33.9047C44.3254 34.1797 45.758 34.0386 47.06 33.4993C48.3619 32.96 49.4747 32.0468 50.2576 30.8751C51.0405 29.7034 51.4583 28.3258 51.4583 26.9166C51.4583 25.027 50.7077 23.2147 49.3715 21.8785C48.0353 20.5423 46.223 19.7916 44.3333 19.7916ZM66.5 60.9583C65.8727 60.9501 65.2733 60.6973 64.8297 60.2536C64.3861 59.81 64.1332 59.2107 64.125 58.5833C64.125 52.4083 60.7683 48.2916 44.3333 48.2916C27.8983 48.2916 24.5417 52.4083 24.5417 58.5833C24.5417 59.2132 24.2914 59.8173 23.846 60.2627C23.4006 60.7081 22.7966 60.9583 22.1667 60.9583C21.5368 60.9583 20.9327 60.7081 20.4873 60.2627C20.0419 59.8173 19.7917 59.2132 19.7917 58.5833C19.7917 43.5416 36.9867 43.5416 44.3333 43.5416C51.68 43.5416 68.875 43.5416 68.875 58.5833C68.8668 59.2107 68.6139 59.81 68.1703 60.2536C67.7267 60.6973 67.1273 60.9501 66.5 60.9583ZM26.3467 41.3566H25.3333C22.8138 41.1131 20.4942 39.8786 18.8848 37.9248C17.2754 35.971 16.5081 33.4579 16.7517 30.9383C16.9952 28.4187 18.2297 26.0991 20.1835 24.4898C22.1373 22.8804 24.6504 22.1131 27.17 22.3566C27.4931 22.3705 27.8099 22.4502 28.1011 22.5909C28.3922 22.7315 28.6516 22.9302 28.8633 23.1746C29.075 23.419 29.2346 23.7041 29.3322 24.0124C29.4298 24.3206 29.4635 24.6456 29.4311 24.9673C29.3987 25.2891 29.3009 25.6008 29.1438 25.8834C28.9867 26.166 28.7735 26.4136 28.5174 26.6109C28.2612 26.8083 27.9674 26.9512 27.6541 27.031C27.3407 27.1108 27.0143 27.1258 26.695 27.075C26.0768 27.0133 25.4526 27.0769 24.8596 27.2619C24.2665 27.4469 23.7168 27.7495 23.2433 28.1516C22.7624 28.5396 22.3635 29.0194 22.0699 29.563C21.7763 30.1067 21.5939 30.7034 21.5333 31.3183C21.4679 31.9409 21.5269 32.5703 21.7071 33.1699C21.8873 33.7695 22.185 34.3272 22.5829 34.8105C22.9808 35.2939 23.4709 35.6932 24.0247 35.9853C24.5784 36.2773 25.1847 36.4562 25.8083 36.5116C26.8392 36.5998 27.8712 36.3557 28.7533 35.815C29.2908 35.4832 29.9381 35.3786 30.5528 35.5241C31.1674 35.6696 31.6991 36.0533 32.0308 36.5908C32.3626 37.1283 32.4672 37.7756 32.3217 38.3902C32.1762 39.0049 31.7925 39.5366 31.255 39.8683C29.7863 40.8051 28.0883 41.3199 26.3467 41.3566ZM9.5 58.5833C8.87266 58.5751 8.27332 58.3223 7.82969 57.8786C7.38606 57.435 7.1332 56.8357 7.125 56.2083C7.125 47.6583 9.405 41.9583 20.5833 41.9583C21.2132 41.9583 21.8173 42.2085 22.2627 42.6539C22.7081 43.0993 22.9583 43.7034 22.9583 44.3333C22.9583 44.9632 22.7081 45.5673 22.2627 46.0127C21.8173 46.4581 21.2132 46.7083 20.5833 46.7083C13.1417 46.7083 11.875 49.0833 11.875 56.2083C11.8668 56.8357 11.6139 57.435 11.1703 57.8786C10.7267 58.3223 10.1273 58.5751 9.5 58.5833Z"
-                               fill="black" />
-                       </svg>
-                   </div>
-                   <h3 class="sub-title">For Job Seekers</h3>
-                   <p>Create your profile and get ahead of the competition. Practice Interview- In-person, online, or
-                       with a bot to find the right job.</p>
-                    <button routerLink="/signup/candidate" pButton type="button" label="Start" class="p-button-primary"></button>
-               </div>
-           </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="grids">
+                    <div class="home-icon-box">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76" fill="none">
+                            <path
+                                d="M44.3333 38.7916C41.9847 38.7916 39.6888 38.0952 37.7359 36.7903C35.7831 35.4855 34.2611 33.6309 33.3623 31.461C32.4635 29.2911 32.2283 26.9035 32.6865 24.5999C33.1447 22.2964 34.2757 20.1805 35.9364 18.5197C37.5972 16.859 39.7131 15.728 42.0166 15.2698C44.3202 14.8116 46.7078 15.0468 48.8777 15.9456C51.0476 16.8444 52.9022 18.3664 54.207 20.3192C55.5119 22.2721 56.2083 24.568 56.2083 26.9166C56.2083 30.0661 54.9572 33.0865 52.7302 35.3135C50.5032 37.5405 47.4828 38.7916 44.3333 38.7916ZM44.3333 19.7916C42.9241 19.7916 41.5466 20.2095 40.3749 20.9924C39.2032 21.7753 38.29 22.8881 37.7507 24.19C37.2114 25.4919 37.0703 26.9245 37.3452 28.3067C37.6202 29.6888 38.2987 30.9583 39.2952 31.9548C40.2916 32.9512 41.5612 33.6298 42.9433 33.9047C44.3254 34.1797 45.758 34.0386 47.06 33.4993C48.3619 32.96 49.4747 32.0468 50.2576 30.8751C51.0405 29.7034 51.4583 28.3258 51.4583 26.9166C51.4583 25.027 50.7077 23.2147 49.3715 21.8785C48.0353 20.5423 46.223 19.7916 44.3333 19.7916ZM66.5 60.9583C65.8727 60.9501 65.2733 60.6973 64.8297 60.2536C64.3861 59.81 64.1332 59.2107 64.125 58.5833C64.125 52.4083 60.7683 48.2916 44.3333 48.2916C27.8983 48.2916 24.5417 52.4083 24.5417 58.5833C24.5417 59.2132 24.2914 59.8173 23.846 60.2627C23.4006 60.7081 22.7966 60.9583 22.1667 60.9583C21.5368 60.9583 20.9327 60.7081 20.4873 60.2627C20.0419 59.8173 19.7917 59.2132 19.7917 58.5833C19.7917 43.5416 36.9867 43.5416 44.3333 43.5416C51.68 43.5416 68.875 43.5416 68.875 58.5833C68.8668 59.2107 68.6139 59.81 68.1703 60.2536C67.7267 60.6973 67.1273 60.9501 66.5 60.9583ZM26.3467 41.3566H25.3333C22.8138 41.1131 20.4942 39.8786 18.8848 37.9248C17.2754 35.971 16.5081 33.4579 16.7517 30.9383C16.9952 28.4187 18.2297 26.0991 20.1835 24.4898C22.1373 22.8804 24.6504 22.1131 27.17 22.3566C27.4931 22.3705 27.8099 22.4502 28.1011 22.5909C28.3922 22.7315 28.6516 22.9302 28.8633 23.1746C29.075 23.419 29.2346 23.7041 29.3322 24.0124C29.4298 24.3206 29.4635 24.6456 29.4311 24.9673C29.3987 25.2891 29.3009 25.6008 29.1438 25.8834C28.9867 26.166 28.7735 26.4136 28.5174 26.6109C28.2612 26.8083 27.9674 26.9512 27.6541 27.031C27.3407 27.1108 27.0143 27.1258 26.695 27.075C26.0768 27.0133 25.4526 27.0769 24.8596 27.2619C24.2665 27.4469 23.7168 27.7495 23.2433 28.1516C22.7624 28.5396 22.3635 29.0194 22.0699 29.563C21.7763 30.1067 21.5939 30.7034 21.5333 31.3183C21.4679 31.9409 21.5269 32.5703 21.7071 33.1699C21.8873 33.7695 22.185 34.3272 22.5829 34.8105C22.9808 35.2939 23.4709 35.6932 24.0247 35.9853C24.5784 36.2773 25.1847 36.4562 25.8083 36.5116C26.8392 36.5998 27.8712 36.3557 28.7533 35.815C29.2908 35.4832 29.9381 35.3786 30.5528 35.5241C31.1674 35.6696 31.6991 36.0533 32.0308 36.5908C32.3626 37.1283 32.4672 37.7756 32.3217 38.3902C32.1762 39.0049 31.7925 39.5366 31.255 39.8683C29.7863 40.8051 28.0883 41.3199 26.3467 41.3566ZM9.5 58.5833C8.87266 58.5751 8.27332 58.3223 7.82969 57.8786C7.38606 57.435 7.1332 56.8357 7.125 56.2083C7.125 47.6583 9.405 41.9583 20.5833 41.9583C21.2132 41.9583 21.8173 42.2085 22.2627 42.6539C22.7081 43.0993 22.9583 43.7034 22.9583 44.3333C22.9583 44.9632 22.7081 45.5673 22.2627 46.0127C21.8173 46.4581 21.2132 46.7083 20.5833 46.7083C13.1417 46.7083 11.875 49.0833 11.875 56.2083C11.8668 56.8357 11.6139 57.435 11.1703 57.8786C10.7267 58.3223 10.1273 58.5751 9.5 58.5833Z"
+                                fill="black" />
+                        </svg>
+                    </div>
+                    <h3 class="sub-title">For Job Seekers</h3>
+                    <p>Create your profile and get ahead of the competition. Practice Interview- In-person, online, or
+                        with a bot to find the right job.</p>
+                    <button routerLink="/signup/candidate" pButton type="button" label="Start"
+                        class="p-button-primary"></button>
+                </div>
+            </div>
 
-           <div class="col-lg-4 col-md-6">
-               <div class="grids">
-                   <div class="home-icon-box">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none">
-                           <path
-                               d="M27.9974 23.3333C33.1521 23.3333 37.3307 19.1546 37.3307 14C37.3307 8.8453 33.1521 4.66663 27.9974 4.66663C22.8427 4.66663 18.6641 8.8453 18.6641 14C18.6641 19.1546 22.8427 23.3333 27.9974 23.3333Z"
-                               stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                           <path
-                               d="M49 51.3333C49 39.7354 39.5978 30.3333 28 30.3333C16.4022 30.3333 7 39.7354 7 51.3333"
-                               stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                           <path d="M28.0026 51.3333L32.6693 45.4999L28.0026 30.3333L23.3359 45.4999L28.0026 51.3333Z"
-                               stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                       </svg>
-                   </div>
-                   <h3 class="sub-title">For Interviewers</h3>
-                   <p>Use your interviewing expertise on the HiperBrains Freelance Interviewers Platform and get paid
-                       for each interview.</p>
-                    <button routerLink="/signup/interviewer" pButton type="button" label="Start" class="p-button-primary"></button>
-               </div>
-           </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="grids">
+                    <div class="home-icon-box">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none">
+                            <path
+                                d="M27.9974 23.3333C33.1521 23.3333 37.3307 19.1546 37.3307 14C37.3307 8.8453 33.1521 4.66663 27.9974 4.66663C22.8427 4.66663 18.6641 8.8453 18.6641 14C18.6641 19.1546 22.8427 23.3333 27.9974 23.3333Z"
+                                stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M49 51.3333C49 39.7354 39.5978 30.3333 28 30.3333C16.4022 30.3333 7 39.7354 7 51.3333"
+                                stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M28.0026 51.3333L32.6693 45.4999L28.0026 30.3333L23.3359 45.4999L28.0026 51.3333Z"
+                                stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <h3 class="sub-title">For Interviewers</h3>
+                    <p>Use your interviewing expertise on the HiperBrains Freelance Interviewers Platform and get paid
+                        for each interview.</p>
+                    <button routerLink="/signup/interviewer" pButton type="button" label="Start"
+                        class="p-button-primary"></button>
+                </div>
+            </div>
 
-       </div>
-   </div>
+        </div>
+    </div>
 </section>
 
 <!-- Pricing  -->
 <section class="home-pricing-outer">
-   <h3 class="Price-title">Pricing <span style="font-weight:300">Plans</span></h3>    
-   <div class="container">
-   <div class="row">
-       <div class="col-lg-3 col-md-4">
-         <div class="card">
-           <div class="card-body" style="text-align: center;">
-             <h5 class="card-title-1">FREE</h5>
-             <h5 class="card-title-2">Perfect For Beginners</h5>
-             <span class="dollar">$</span><span class="price">0</span><span class="mnth">/month</span>
-             <hr class="line">
-            <button class="get-started">Get Started</button>
-            <h1 class="credits"><span class="value">50</span> Credits</h1>
-           </div>
-         </div>
-       </div>
-       <div class="col-lg-3 col-md-4">
-           
-           <div class="card">
-               <div class="Recommended-text">
-                   <h3>Recommended</h3>
-               </div>
-             <div class="card-body" style="text-align: center;">
-               <h5 class="card-title-1">BASIC</h5>
-               <h5 class="card-title-2">Perfect For Beginners</h5>
-               <span class="dollar">$</span><span class="price">19</span><span class="mnth">/month</span>
-               <hr class="line-4">
-              <button class="get-started-4">Get Started</button>
-              <h1 class="credits"><span class="value">250</span> Credits + 50 FREE credits</h1>
-             </div>
-           </div>
-         </div>
-         <div class="col-lg-3 col-md-4">
-           <div class="card">
-               <div class="Recommended-text">
-                   <h3>Most Popular</h3>
-               </div>            <div class="most-popuplar-check">
-                   <i class="pi pi-check"></i>
-               </div>
-               
-             <div class="card-body" style="text-align: center;">
-               <h5 class="card-title-1">PREMIUM</h5>
-               <h5 class="card-title-2">Perfect For Personal</h5>
-               <span class="dollar">$</span><span class="price">39</span><span class="mnth">/month</span>
-               <hr class="line-2">
-              <button class="get-started-2" >Get Started</button>
-              <h1 class="credits"><span class="value">750</span> Credits + 50 free credits</h1>
-             </div>
-           </div>
-         </div>
-         <div class="col-lg-3 col-md-4">
-           <div class="card">
-             <div class="card-body" style="text-align: center;">
-               <h5 class="card-title-1">PLATINUM</h5>
-               <h5 class="card-title-2">Perfect For Business</h5>
-               <span class="dollar">$</span><span class="price">49</span><span class="mnth">/month</span>
-               <hr class="line-3">
-              <button class="get-started-3">Get Started</button>
-              <h1 class="credits"><span class="value">2000</span> Credits + 50 free credits</h1>
-             </div>
-           </div>
-         </div>
-         <div class="col-lg-3 col-md-4">
-           <div class="card-2">
-             <div class="card-body chat-card">
-               <h5 class="card-title-1"  style="text-align: center;">ENTERPRISE</h5>
-               <div class="d-flex flex-row">
-                   <div class="home-comment-icon">
-                       <i class="pi pi-comments"></i>
-                   </div>
-                   <div class="chat-talk-content">
-                       <h5 >Chat/talk with <br> live agent</h5></div>
-                   </div>
-             </div>
-           </div>
-         </div>
-   </div>
-   
-   </div>
-   </section>
-   <!-- Pricing  -->
+    <h3 class="Price-title">Pricing <span style="font-weight:300">Plans</span></h3>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-4">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <h5 class="card-title-1">FREE</h5>
+                        <h5 class="card-title-2">Perfect For Beginners</h5>
+                        <span class="dollar">$</span><span class="price">0</span><span class="mnth">/month</span>
+                        <hr class="line">
+                        <button class="get-started">Get Started</button>
+                        <h1 class="credits"><span class="value">50</span> Credits</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4">
+
+                <div class="card">
+                    <div class="Recommended-text">
+                        <h3>Recommended</h3>
+                    </div>
+                    <div class="card-body" style="text-align: center;">
+                        <h5 class="card-title-1">BASIC</h5>
+                        <h5 class="card-title-2">Perfect For Beginners</h5>
+                        <span class="dollar">$</span><span class="price">19</span><span class="mnth">/month</span>
+                        <hr class="line-4">
+                        <button class="get-started-4">Get Started</button>
+                        <h1 class="credits"><span class="value">250</span> Credits + 50 FREE credits</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <div class="card">
+                    <div class="Recommended-text">
+                        <h3>Most Popular</h3>
+                    </div>
+                    <div class="most-popuplar-check">
+                        <i class="pi pi-check"></i>
+                    </div>
+
+                    <div class="card-body" style="text-align: center;">
+                        <h5 class="card-title-1">PREMIUM</h5>
+                        <h5 class="card-title-2">Perfect For Personal</h5>
+                        <span class="dollar">$</span><span class="price">39</span><span class="mnth">/month</span>
+                        <hr class="line-2">
+                        <button class="get-started-2">Get Started</button>
+                        <h1 class="credits"><span class="value">750</span> Credits + 50 free credits</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <h5 class="card-title-1">PLATINUM</h5>
+                        <h5 class="card-title-2">Perfect For Business</h5>
+                        <span class="dollar">$</span><span class="price">49</span><span class="mnth">/month</span>
+                        <hr class="line-3">
+                        <button class="get-started-3">Get Started</button>
+                        <h1 class="credits"><span class="value">2000</span> Credits + 50 free credits</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <div class="card-2">
+                    <div class="card-body chat-card">
+                        <h5 class="card-title-1" style="text-align: center;">ENTERPRISE</h5>
+                        <div class="d-flex flex-row">
+                            <div class="home-comment-icon">
+                                <i class="pi pi-comments"></i>
+                            </div>
+                            <div class="chat-talk-content">
+                                <h5>Chat/talk with <br> live agent</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- Pricing  -->
 
 <section class="why-us">
-   <div class="container">
-       <div class="row">
-           <div class="col-lg-6">
-               <h3 class="main-title"><span style="font-weight:300">Why</span> <br>HiperBrains?</h3>
-               <p>HiperBrains is here to help you build great teams from start to finish, completely remotely and
-                   from any location.</p>
-               <p>At HiperBrains, we are the industry-leading technical evaluation and remote interviewing solution
-                   for hiring developers. If your company wants to save money and time on hiring, HiperBrains has one
-                   of the most popular skill assessment tools for finding job-fit candidates.</p>
-           </div>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <h3 class="main-title"><span style="font-weight:300">Why</span> <br>HiperBrains?</h3>
+                <p>HiperBrains is here to help you build great teams from start to finish, completely remotely and
+                    from any location.</p>
+                <p>At HiperBrains, we are the industry-leading technical evaluation and remote interviewing solution
+                    for hiring developers. If your company wants to save money and time on hiring, HiperBrains has one
+                    of the most popular skill assessment tools for finding job-fit candidates.</p>
+            </div>
 
-           <div class="col-lg-6">
-               <hb-contact-us [isChild]="true"></hb-contact-us>
-           </div>
+            <div class="col-lg-6">
+                <hb-contact-us [isChild]="true"></hb-contact-us>
+            </div>
 
-       </div>
-   </div>
+        </div>
+    </div>
 </section>
 
 <hb-email-footer></hb-email-footer>
-
-

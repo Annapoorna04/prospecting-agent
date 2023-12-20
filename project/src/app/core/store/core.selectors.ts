@@ -1,6 +1,7 @@
 import { createSelector, createFeatureSelector } from '@ngrx/store';
 import { coreFeatureKey } from './core.reducer';
 import { IAppState } from './core.state';
+import { ICurrentUser } from '../interfaces/current-user';
 
 export const selectCoreState = createFeatureSelector<IAppState>(coreFeatureKey);
 
@@ -28,7 +29,7 @@ export const selectShowCurrentSession = createSelector(
 export const selectLoggedInUser = createSelector(
     selectCoreState,
     (state: IAppState) => {
-        return state?.user
+        return state?.user as ICurrentUser || [];
     }
 )
 

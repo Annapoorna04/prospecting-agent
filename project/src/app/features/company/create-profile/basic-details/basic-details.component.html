@@ -97,9 +97,9 @@
                 <div class="row">
                   <div class="panel-group" id="accordion">
                     <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
-                      (OnIsRequiredChange)="requiredFlagChange($event)" formControlName="phone"
+                      (OnIsRequiredChange)="requiredFlagChange($event)"
                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
-                    <small class="block text-danger" *ngIf="!this.IsRequired">
+                    <small class="block text-danger" *ngIf="!this.IsRequired && IsPhoneHit">
                       Please enter valid number.
                     </small>
                   </div>
@@ -246,19 +246,13 @@
                             companyBenefitFormGroup,
                             'title'
                           )
-                        "
-                        >Title is required.</small
-                      >
-                      <small
-                        class="block text-danger"
-                        *ngIf="companyBenefitFormGroup.get('title')?.errors?.['minlength']"
-                      >
+                        ">Title is required.</small>
+                      <small class="block text-danger"
+                        *ngIf="companyBenefitFormGroup.get('title')?.errors?.['minlength']">
                         Title must be atleast 3 characters.
                       </small>
-                      <small
-                        class="block text-danger"
-                        *ngIf="companyBenefitFormGroup.get('title')?.errors?.['maxlength']"
-                      >
+                      <small class="block text-danger"
+                        *ngIf="companyBenefitFormGroup.get('title')?.errors?.['maxlength']">
                         Title must be atmost 50 characters.
                       </small>
                     </ng-container>
@@ -542,7 +536,7 @@
     <div class="row">
       <div class="col-lg-12 mt-4">
         <button pButton type="submit" class="p-button-primary"
-          [disabled]="(companyProfileForm.invalid ) || !companyBenefits.length || !companyLocations.length || !selectedSocialMedias.length"
+          [disabled]="(companyProfileForm.invalid ) || !companyBenefits.length || !companyLocations.length || !selectedSocialMedias.length || !IsRequired"
           (click)="onSave()" label="Save & Continue"></button>
       </div>
     </div>

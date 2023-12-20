@@ -78,7 +78,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }[] = [];
 
   phoneNumber:FormGroup = new FormGroup({})
-
+  phoneNoBinding: string = '';
   // customCountryList1 : CustomCountryModel[] = [];
   mediaIconMappings: { [key: number]: string } = {
     1: 'pi-linkedin',
@@ -120,6 +120,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   companyLogoUrl: string = '';
 
+  @ViewChild('phoneNoSelector') phoneNoSelector!:  TemplateRef<unknown>;
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
@@ -153,7 +154,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   configOption: ConfigurationOptions = new ConfigurationOptions();
   NumberModel: string = '';
-  IsRequired: boolean = true;
+  IsRequired: boolean = false;
+  IsPhoneHit: boolean = false;
 
   constructor(
     private companyService: CompanyService,
@@ -190,7 +192,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         take(1),
         switchMap((masterData) => {
           this.masterData = masterData;
-          console.log('matser data', this.masterData);
+          // console.log('master data', this.masterData);
 
           return this.companyService.createCompanyForm();
         }),
@@ -198,7 +200,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
           let loginData:any = localStorage.getItem('loginData')
           loginData = JSON.parse(loginData)
-          console.log(loginData);
+          // console.log(loginData);
 
           let phoneTemp = loginData?.companyProfile?.phone
           
@@ -266,11 +268,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   requiredFlagChange(isRequired: boolean){
+    this.IsPhoneHit = true;
     this.IsRequired = isRequired;
   }
 
   public onNumberChange(event: any) {
     let phoneno = event.Number;
+    this.IsPhoneHit = false;
     if (phoneno.includes(")")){
       phoneno = phoneno.split(")")[1];
       phoneno = phoneno.replace(/\D/g, '');
