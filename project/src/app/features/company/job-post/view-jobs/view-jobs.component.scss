@@ -1,0 +1,245 @@
+.edit-button {
+  position: absolute;
+  right: 35px;
+  top: 15px;
+}
+
+.tab-tile {
+  position: relative;
+}
+
+.job-tile {
+  position: relative;
+}
+
+.job-tile h5 {
+  font-weight: 600;
+}
+
+.job-tile h5 span {
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 10px 4px 10px;
+  border-radius: 17px;
+}
+
+.job-tile p {
+  font-size: 16px;
+  line-height: 20px;
+  margin: 15px 0px 0px 0px;
+}
+
+.job-tile h5 i {
+  color: var(--blue);
+  margin-right: 10px;
+  font-size: 22px;
+}
+
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  background-color: #1ba80f;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  background-color: rgb(233 252 231);
+}
+
+::ng-deep .p-tabview-panels {
+  box-shadow: none !important;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  font-size: 16px !important;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  box-shadow: none !important;
+}
+
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  bottom: 0 !important;
+  height: 2px !important;
+  background-color: var(--blue);
+  top: unset !important;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: #18b50a;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: none !important;
+}
+
+.skills,
+.locations,
+.qualifications,
+.benefits-section {
+  list-style: none;
+}
+
+.skills li i {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.skills li .delete {
+  color: red;
+  padding: 10px;
+}
+
+.skills li .edit {
+  margin-left: 6px;
+  background: #18b50a;
+  width: 40px;
+  height: 44px;
+  float: right;
+  padding: 10px;
+  text-align: center;
+  color: white;
+}
+
+.skills .action-btns {
+  float: right;
+}
+
+.skills .texts {
+  padding: 10px;
+  float: left;
+  font-weight: 500;
+}
+
+.skills li {
+  display: block;
+  width: 30%;
+  height: 44px;
+  float: left;
+  margin-bottom: 13px;
+  margin-right: 20px;
+  border: 1px solid #9edb99;
+  color: green;
+  position: relative;
+  border-radius: 4px;
+}
+
+
+.skills .exp {
+  color: var(--gray);
+  font-weight: 400;
+  margin: 0px 5px 0px 5px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.skill-title {
+  font-weight: 600;
+}
+
+
+.skills-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  color: #1BA80F;
+  font-weight: 400px;
+  font-size: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #6C86A0;
+}
+
+.skills-body {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
+.skills-body-heading {
+  color: black;
+  font-weight: 600px;
+  font-size: 18px;
+}
+
+.skills-section {
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grid-container-skill {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-gap: 10px;
+  padding-right: 300px;
+}
+
+.grid-item-skill {
+  background-color: #E2FFE0;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #7ED377;
+  border-radius: 100px;
+}
+
+hr {
+  color: #6C86A0;
+}
+
+
+.qualifications,
+.benefits-section {
+  padding: 0px !important;
+
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #d5d5d5;
+
+    i {
+      color: #1BA80F;
+    }
+
+    span {
+      font-family: "inter", sans-serif;
+      padding: 15px 0px 15px 0px;
+      font-size: 16px;
+    }
+  }
+}
+
+
+.locations {
+  padding: 0px;
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #d5d5d5;
+
+    i {
+      color: red;
+    }
+
+    button,
+    .s-btn {
+      width: 35px !important;
+      height: 35px !important;
+    }
+  }
+}
+
+.view-jobs-btn-rounded {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  min-width: 30px !important;
+  padding: 15px !important;
+}
+
+h3 {
+  font-weight: 500;
+  font-size: 20px;
+}

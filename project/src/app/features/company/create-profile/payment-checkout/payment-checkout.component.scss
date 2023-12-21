@@ -125,3 +125,34 @@
     backdrop-filter: blur(5px);
     /* Adjust the blur strength as needed */
 }
+
+.tile {
+    padding: 40px;
+}
+
+@media (max-width: 575.98px) {
+    .tile {
+        padding: 12px;
+    }
+
+    .payment-head{
+        margin-top: 150px;
+    }
+
+    .head-title {
+        color: #000000;
+        font-size: 16px;
+        font-weight: 600;
+    }
+}
+
+/* For medium devices (576px to 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  
+}
+
+/* For large devices (992px to 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {}
+
+/* For extra-large devices (1200px and above) */
+@media (min-width: 1200px) {}

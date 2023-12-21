@@ -1,6 +1,6 @@
 <hb-email-header></hb-email-header>
 
-<div class="tile" style="padding:40px;">
+<div class="tile" >
     <div style="padding: 30px;padding-bottom: 0px;">
         <div class="payment-head">
             <div class="head-title">
@@ -10,7 +10,7 @@
                 <div routerLink="/" style="cursor: pointer;"><i class="pi pi-home"></i> Go to home</div>
             </div>
         </div>
-        <div class="tile" style="margin: 40px 0px;">
+        <div class="tile" style="margin: 20px 0px;">
             <div class="payment-body-desc">
                 You have choosen {{routeData?.plan_type | lowercase}} plan - <span
                     style="font-size: 12px;color:black">Your Credit Card will charge on {{routeData?.subscription_type |
@@ -30,7 +30,7 @@
                     </div>
                 </div>
                 <div class="payment-body-content-amount">
-                    $ {{routeData?.amount | lowercase}} /<span
+                    $&nbsp;{{routeData?.amount | lowercase}}&nbsp;/<span
                         class="payment-body-sub-type">{{routeData?.subscription_type | titlecase}}</span>
                 </div>
             </div>
@@ -40,11 +40,13 @@
     <div class="payment-form-section">
 
 
-        <div style="padding: 30px;">
+        <div style="padding: 30px; padding-top: 10px;">
 
             <div class="row">
                 <div class="col-lg-12 mt-4">
-                    <h3 class="inner-subtitle mb-4">Select your payment method</h3>
+                    <div class="head-title" style="margin-bottom : 10px;">
+                        Select your payment method
+                    </div>
                 </div>
             </div>
 
@@ -234,7 +236,7 @@
 
 </div>
 
-<p-dialog [(visible)]="visible" [closable]="false" [style]="{width: '30vw'}" [modal]="true"   [baseZIndex]="10000">
+<p-dialog [(visible)]="visible" [closable]="false" [breakpoints]="{'960px': '75vw', '640px': '100vw'}" [style]="{width: '30vw'}" [modal]="true"   [baseZIndex]="10000">
     <ng-template pTemplate="headless">
         <div style="padding:20px;">
 
@@ -252,42 +254,42 @@
             <div>
                 <div style="margin-top: 30px;display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 20px;">
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Transaction Number :
+                        Transaction&nbsp;Number&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         {{transactionDetail.transactionNumber}}
                     </div>
     
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Payment Status :
+                        Payment&nbsp;Status&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         {{transactionDetail.paymentStatus | titlecase}}
                     </div>
     
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Amount Paid :
+                        Amount&nbsp;Paid&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         ${{transactionDetail.amountPaid}}
                     </div>
     
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Payment Mode :
+                        Payment&nbsp;Mode&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         {{transactionDetail.paymentMode | titlecase}}
                     </div>
     
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Purchase Date :
+                        Purchase&nbsp;Date&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         {{transactionDetail.purchaseDate | date:'dd-MM-YYYY'}}
                     </div>
     
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
-                        Expiry Date :
+                        Expiry&nbsp;Date&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
                         {{transactionDetail.expiryDate | date:'dd-MM-YYYY'}}
@@ -300,9 +302,9 @@
                 <div class="row">
                     <div class="col-lg-12 mt-4">
                         <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
-                            class="p-button-primary  me-2"></button>
+                            class="p-button-primary  me-2" style="margin: 10px;"></button>
                         <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
-                            style="color: white !important;" (click)="goTodashboard()" ></button>
+                            style="color: white !important;margin-left: 10px;" (click)="goTodashboard()" ></button>
                     </div>
                 </div>
             </div>

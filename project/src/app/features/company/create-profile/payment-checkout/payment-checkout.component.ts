@@ -99,31 +99,76 @@ export class PaymentCheckoutComponent implements OnInit {
         try {
           this.loadingService.showLoading();
           this.paymentDetails = data;
-          this.updateSession()
 
-          this.transactionDetail.transactionNumber = this.paymentDetails.transactionID
-          this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
+
+          console.log(this.paymentDetails);
+          await this.updateSession()
 
           const fetchedDetails = await actions.order.get();
-          this.updateSession()
+          await this.updateSession()
 
           this.fetchedDetails = fetchedDetails;
+          console.log(this.fetchedDetails);
+
           const captureDetails = await actions.order.capture();
-          this.updateSession()
+          await this.updateSession()
 
           this.capturedDetails = captureDetails;
+          console.log(this.capturedDetails);
+
           this.generateToken();
         } catch (err) {
-          this.loadingService.hideLoading();
-          console.error('An error occurred:', err);
+          console.log('here catch');
+          // this.loadingService.hideLoading();
+          this.handlePaymentError(this.paymentDetails)
         }
       },
       onError: (err: any) => {
-        this.visible = true
         this.loadingService.hideLoading();
-        console.error('An error occurred:', err.error);
+        console.log('here error');
+        console.error('An error occurred:', err);
       }
     }).render(this.paymentRef.nativeElement);
+  }
+
+  handlePaymentError(paymentDetails: any) {
+    console.log(paymentDetails)
+    
+    this.transactionDetail.transactionNumber = paymentDetails.orderID
+    this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
+
+    this.paypalService.generateAccessToken().subscribe(
+      async (response: any) => {
+        this.loginDetails = response
+        this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe((orderData: any) => {
+          console.log(orderData)
+
+          let formObject = {
+            companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
+            currency: this.routeData?.currency,
+            amount: this.routeData?.amount,
+            createdBy: this.loginData?.email,
+            subscriptionID: this.subscriptionId,
+            userID: this.loginData?.userID,
+            companyID: this.loginData?.companyID.toString(),
+            transactionID: this.paymentDetails?.orderID,
+            paymentStatus: orderData?.status,
+            transactionFee: orderData?.purchase_units[0]?.payments?.captures[0] ? orderData?.purchase_units[0]?.payments.captures[0].seller_receivable_breakdown?.paypal_fee.value : '0.0',
+            subscriptionStatus: 'active',
+            transactionDate: new Date(orderData.create_time).toISOString()
+          }
+          this.updateSession(formObject)
+
+          this.submitPayment(formObject)
+
+        })
+      },
+      (error: any) => {
+        this.loadingService.hideLoading();
+        console.error('Error:', error);
+      }
+    );
+
   }
 
   generateToken() {
@@ -147,16 +192,16 @@ export class PaymentCheckoutComponent implements OnInit {
         this.fetchedOrderDetails = response
 
         let formObject = {
-          companyCode: 'codehimalaya4914',
+          companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
           currency: this.routeData?.currency,
           amount: this.routeData?.amount,
-          createdBy:  this.loginData?.email,
+          createdBy: this.loginData?.email,
           subscriptionID: this.subscriptionId,
           userID: this.loginData?.userID,
           companyID: this.loginData?.companyID.toString(),
           transactionID: this.paymentDetails?.orderID,
           paymentStatus: this.capturedDetails?.status,
-          transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
+          transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments?.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
           subscriptionStatus: 'active',
           transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
         }
@@ -172,21 +217,27 @@ export class PaymentCheckoutComponent implements OnInit {
     );
   }
 
-  updateSession() {
-    sessionStorage.setItem('payment-transaction-detils', JSON.stringify({
-      companyCode: null,
-      currency: this.routeData?.currency ? this.routeData?.currency : null,
-      amount: this.routeData?.amount ? this.routeData?.amount : null,
-      createdBy: null,
-      subscriptionID: this.subscriptionId ? this.subscriptionId : null,
-      userID: this.loginData?.userID ? this.loginData?.userID : null,
-      companyID: this.loginData?.companyID ? this.loginData?.companyID : null,
-      transactionID: this.paymentDetails?.orderID ? this.paymentDetails?.orderID : null,
-      paymentStatus: this.capturedDetails?.status ? this.capturedDetails?.status : null,
-      transactionFee: this.fetchedOrderDetails?.purchase_units[0] ? this.fetchedOrderDetails?.purchase_units[0]?.payments.captures[0]?.seller_receivable_breakdown?.paypal_fee.value : null,
-      subscriptionStatus: null,
-      transactionDate: this.fetchedDetails?.create_time ? new Date(this.fetchedDetails?.create_time).toISOString() : null
-    }))
+  updateSession(data?: any) {
+
+    if (data) {
+      sessionStorage.setItem('payment-transaction-detils', JSON.stringify(data))
+    }
+    else {
+      sessionStorage.setItem('payment-transaction-detils', JSON.stringify({
+        companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
+        currency: this.routeData?.currency,
+        amount: this.routeData?.amount,
+        createdBy: this.loginData?.email,
+        subscriptionID: this.subscriptionId,
+        userID: this.loginData?.userID,
+        companyID: this.loginData?.companyID.toString(),
+        transactionID: this.paymentDetails?.orderID,
+        paymentStatus: this.capturedDetails?.status,
+        transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments?.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
+        subscriptionStatus: 'active',
+        transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
+      }))
+    }
   }
 
   toTitleCase(str: string) {
@@ -216,11 +267,11 @@ export class PaymentCheckoutComponent implements OnInit {
       },
       error: (error: any) => {
         this.visible = true
+        sessionStorage.setItem('errorPaymentApi', 'true')
         this.loadingService.hideLoading();
         console.error('Error:', error);
       }
     })
-
   }
 
   goTodashboard() {
@@ -242,7 +293,6 @@ export class PaymentCheckoutComponent implements OnInit {
     }
     return newDate;
   }
-
 
   validateCard(event: any) {
     let temp = event?.replace(/\s/g, '')

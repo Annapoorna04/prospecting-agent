@@ -11,8 +11,7 @@ export interface IJobPostFormGroup {
     joiningPeriod: FormControl<number | null>;
     jobDescription: FormControl<string>;
     workPlace: FormControl<number | null>;
-    pointOfContact: FormControl<string>;
-
+    pointOfContact: FormControl<string | number>;
     requiredSkills: FormControl<number | null>;
     requiredExperience: FormControl<number>;
     desiredExperience: FormControl<number>;
@@ -90,22 +89,85 @@ export interface IJobPost {
     userID: number
 }
 
+export interface IJobPostQualification{
+    jobPostQualificationID: number,
+    qualificationID: number,
+    jobPostID: number,
+    specializationID: number,
+    status: string
+}
+export interface IJobPostInterviewDetails {
+    jobPostInterviewDetailID: number,
+    jobPostID: number,
+    round: number,
+    interviewType: number,
+    interviewingType: null,
+    interviewingRole: number,
+    interviewerCount: number,
+    interviewerExperence: number,
+    includeExternalInterviewer: false,
+    botInterviewTopic: null,
+    botInterviewLevel: null,
+    botInterviewOptions: null,
+    botInterviewTotalQuestion: null,
+    botInterviewQualifyingMarks: null,
+    communication: number,
+    technicalAbilty: number,
+    attitude: number,
+    appearance: number,
+    presentation: number
+}
+export interface IJobPostNewResponse {
+    companyID: number
+    jobPostID: number
+    jobPostCode: number
+    description: string
+    payScalePeriod: number
+    joiningPeriod: number
+    industryID: number
+    jobTypeID: number
+    status: string
+    aboutCompany: string
+    title: string
+    userID: number
+    minPay: number
+    maxPay: number
+    modeOfWork: number
+    poc: number
+    rounds: number
+    departmentID: number
+    compensation: number
+    expiryDate: Date 
+    isDraftJob: boolean
+    isAutomatic: boolean
+    requirement: number
+    jobPostQualifications: IJobPostQualification[]
+    jobPostBenefits: IJobPostBenefit[]
+    jobPostLocations: IJobPostLocation[]
+    jobPostSkills: IJobPostSkill[]
+    jobPostInterviewDetails: IJobPostInterviewDetails[]
+}
 export interface ICompanyJobPost {
     companyID: number
     companyJobPostID: number
     jobPostID: number
 }
 
+// export interface IJobPostBenefit {
+//     companyBenefitID: number
+//     createdBy: string
+//     createdDate: Date
+//     isActive: boolean
+//     isDeleted: boolean
+//     jobPostBenefitID: number
+//     jobPostID: number
+//     modifiedBy: string
+//     modifiedDate: Date
+// }
 export interface IJobPostBenefit {
-    companyBenefitID: number
-    createdBy: string
-    createdDate: Date
-    isActive: boolean
-    isDeleted: boolean
     jobPostBenefitID: number
     jobPostID: number
-    modifiedBy: string
-    modifiedDate: Date
+    companyBenefitID: number
 }
 
 export interface IJobPostLocation {
@@ -115,21 +177,31 @@ export interface IJobPostLocation {
     countryID: number
     stateID: number
     cityID: number
+    zipCode: string
 }
 
-export interface IJobPostQualification {
-    createdBy: string
-    createdDate: Date
-    isActive: boolean
-    isDeleted: boolean
-    jobPostID: number
-    jobPostQualificationID: number
-    modifiedBy: string
-    modifiedDate: Date
-    qualificationID: number
-    specializationID: number
-    status: string
-}
+// export interface IJobPostLocation {
+//     jobPostID: number
+//     jobPostLocationID: number;
+//     locationID: number;
+//     countryID: number
+//     stateID: number
+//     cityID: number
+// }
+
+// export interface IJobPostQualification {
+//     createdBy: string
+//     createdDate: Date
+//     isActive: boolean
+//     isDeleted: boolean
+//     jobPostID: number
+//     jobPostQualificationID: number
+//     modifiedBy: string
+//     modifiedDate: Date
+//     qualificationID: number
+//     specializationID: number
+//     status: string
+// }
 
 export interface ICompanyBenefit {
     benefitID: number
@@ -224,7 +296,7 @@ export interface ICreateJobPostParams {
 
 export interface IUpdateJobPostParams {
     formGroup: FormGroup<IJobPostFormGroup>;
-    jobPostData: IJobPost;
+    jobPostData: IJobPostNewResponse;
     editedSection: string;
     locationControls: IJobPostLocationControls;
     qualificationControls: IJobPostQualificationControls;

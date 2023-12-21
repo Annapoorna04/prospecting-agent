@@ -23,7 +23,7 @@
 
     <div class="wrapper mt-4">
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'' ">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'old-div' ">
             <div #freePackage class="grid tile" style="border-radius: 10px;"
                 [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'active-card' :'' "
                 (click)="selectDiv(SubscriptionPlanConstants.FREE)">
@@ -34,10 +34,10 @@
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 amount-section">
                         <h5>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
                             SubscriptionPlanDetailsConstants?.FREE[0]?.credit :
-                            SubscriptionPlanDetailsConstants?.FREE[1]?.credit : 'N/A'}} Credits +</h5>
+                            SubscriptionPlanDetailsConstants?.FREE[0]?.credit : 'N/A'}} Credits +</h5>
                         <p>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
                             SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit :
                             SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit : 'N/A'}} free credits</p>
@@ -46,11 +46,11 @@
                 <div class="grid-foot"> ${{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType ==
                     'monthly' ?
                     SubscriptionPlanDetailsConstants?.FREE[0]?.amount :
-                    SubscriptionPlanDetailsConstants?.FREE[1]?.amount : 'N/A'}} </div>
+                    SubscriptionPlanDetailsConstants?.FREE[0]?.amount : 'N/A'}} </div>
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'new-rendered-div' :'' ">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'new-rendered-div' :'old-div' ">
             <div #basicPackage class="grid tile" style="border-radius: 10px;"
                 [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'active-card' :'' "
                 (click)="selectDiv(SubscriptionPlanConstants.BASIC)">
@@ -61,7 +61,7 @@
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 amount-section">
                         <h5>{{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType == 'monthly' ?
                             SubscriptionPlanDetailsConstants?.BASIC[0]?.credit :
                             SubscriptionPlanDetailsConstants?.BASIC[1]?.credit : 'N/A'}} Credits +</h5>
@@ -77,7 +77,7 @@
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'new-rendered-div' :'' ">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'new-rendered-div' :'old-div' ">
             <div #premiumPackage class="grid tile" style="border-radius: 10px;"
                 [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'active-card' :'' "
                 (click)="selectDiv(SubscriptionPlanConstants.PREMIUM)">
@@ -87,7 +87,7 @@
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 amount-section">
                         <h5>{{ SubscriptionPlanDetailsConstants?.PREMIUM? selectedSubscriptionType == 'monthly' ?
                             SubscriptionPlanDetailsConstants?.PREMIUM[0]?.credit :
                             SubscriptionPlanDetailsConstants?.PREMIUM[1]?.credit : 'N/A'}} Credits +</h5>
@@ -109,7 +109,7 @@
             </div>
         </div>
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'new-rendered-div' :'' ">
+        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'new-rendered-div' :'old-div' ">
             <div #platinumPackage class="grid tile" style="border-radius: 10px;"
                 [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'active-card' :'' "
                 (click)="selectDiv(SubscriptionPlanConstants.PLATINUM)">
@@ -119,7 +119,7 @@
                     <div class="col-lg-3">
                         <img [src]="images.credit">
                     </div>
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 amount-section">
                         <h5>{{ SubscriptionPlanDetailsConstants?.PLATINUM ? selectedSubscriptionType == 'monthly' ?
                             SubscriptionPlanDetailsConstants?.PLATINUM[0]?.credit :
                             SubscriptionPlanDetailsConstants?.PLATINUM[1]?.credit : 'N/A'}} Credits +</h5>
@@ -135,7 +135,7 @@
             </div>
         </div>
 
-        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'new-rendered-div' :'' ">
+        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'new-rendered-div' :'old-div' ">
                 <div #enterprisePackage class="grid tile"
                     [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'active-card' :'' "
                     (click)="selectDiv(SubscriptionPlanConstants.enterprise)">
@@ -145,7 +145,7 @@
                         <div class="col-lg-3">
                             <img [src]="images.chat">
                         </div>
-                        <div class="col-lg-9">
+                        <div class="col-lg-9 amount-section">
                             <h5>Chat/talk with live agent</h5>
                         </div>
                     </div>
@@ -163,7 +163,7 @@
     </div>
 
 
-    <div class="wrapper tile w2 mt-4" style="grid-template-columns: repeat(5, 1fr);">
+    <div class="wrapper tile w2 mt-4 wrapper-tile" >
 
         <div class="grid">
             <div class="row">
@@ -235,8 +235,8 @@
     <div class="row">
         <div class="col-lg-12 mt-4">
             <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onSave()"></button>
-            <button *ngIf="!fromPaymentPlan" pButton type="button" label="Back"
-                class="p-button-outlined p-button-tertiary" (click)="onBackClick()"></button>
+            <!-- <button *ngIf="!fromPaymentPlan" pButton type="button" label="Back"
+                class="p-button-outlined p-button-tertiary" (click)="onBackClick()"></button> -->
         </div>
     </div>
 </div>

@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { getDefaultCompany } from "../../../core/interfaces/company";
 import { IAppState } from "../../../core/store/core.state";
 import { environment } from "../../../../environments/environment";
-import { map, of } from "rxjs";
+import { Observable, catchError, interval, map, mergeMap, of, retryWhen, take, throwError } from "rxjs";
 
 
 @Injectable({
@@ -35,11 +35,34 @@ export class PaymentService {
     }
 
 
-    createPaymentIntent(body: any) {
-        return this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, body).pipe(map((response: any) => {
-            return response
-        }))
+
+    createPaymentIntent(body: any): Observable<any> {
+        return this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, body)
     }
+
+
+    retryPaymentIntent(): Observable<any> {
+        let payload:any = sessionStorage.getItem('payment-transaction-detils')
+        payload = JSON.parse(payload)
+        return this.retryHttpRequest(() => this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, payload));
+    }
+
+    private retryHttpRequest<T>(request: () => Observable<T>, delayMs = 10000): Observable<T> {
+        return request().pipe(
+            catchError((error: any) => {
+                return throwError(error).pipe(
+                    retryWhen(errors => {
+                        return errors.pipe(
+                            mergeMap(err => {
+                                return interval(delayMs).pipe(take(1));
+                            })
+                        );
+                    })
+                );
+            })
+        );
+    }
+
 
     generateOrderDetails(data: any, authToken: any) {
         const headers = new HttpHeaders()

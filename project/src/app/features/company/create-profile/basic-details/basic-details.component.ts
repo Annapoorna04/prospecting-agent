@@ -77,7 +77,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     icon: string | null;
   }[] = [];
 
-  phoneNumber:FormGroup = new FormGroup({})
+  phoneNumber: FormGroup = new FormGroup({})
   phoneNoBinding: string = '';
   // customCountryList1 : CustomCountryModel[] = [];
   mediaIconMappings: { [key: number]: string } = {
@@ -120,13 +120,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   companyLogoUrl: string = '';
 
-  @ViewChild('phoneNoSelector') phoneNoSelector!:  TemplateRef<unknown>;
+  @ViewChild('phoneNoSelector') phoneNoSelector!: TemplateRef<unknown>;
   @ViewChild('companyLogoArea') companyLogoArea!: TemplateRef<unknown>;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
-    streetAddress: new FormControl('', [Validators.required,Validators.maxLength(255)]),
+    streetAddress: new FormControl('', [Validators.required, Validators.maxLength(255)]),
     zipCode: new FormControl('', [
       Validators.required,
       Validators.minLength(5),
@@ -135,7 +135,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   });
 
   companyBenefitFormGroup = new FormGroup({
-    title: new FormControl('', [Validators.required, Validators.minLength(3),Validators.maxLength(50)]),
+    title: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]),
     description: new FormControl('', [
       Validators.required,
       Validators.minLength(20),
@@ -166,8 +166,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     private commonService: CommonService,
     private coutrysrvc: CountryService,
-    private fb:FormBuilder
+    private fb: FormBuilder
   ) {
+    let loginData:any = localStorage.getItem('loginData')
+    loginData = JSON.parse(loginData)
+    if(+loginData?.companyID > 0)
+    {
+      this.router.navigate(['/company/dashboard']);
+    }
     this.configOption.SelectorClass = 'InputValidation2';
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
     // this.configOption.OptionTextTypes.push(ContentOptionsEnum.CountryName);
@@ -181,7 +187,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.phoneNumber = this.fb.group({
-      phone : [null]
+      phone: [null]
     })
 
     this.getSocialMediaDatas();
@@ -198,14 +204,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         }),
         map(({ companyFormGroup, currentCompany }) => {
 
-          let loginData:any = localStorage.getItem('loginData')
+          let loginData: any = localStorage.getItem('loginData')
           loginData = JSON.parse(loginData)
+          
           // console.log(loginData);
 
           let phoneTemp = loginData?.companyProfile?.phone
-          
-          if(phoneTemp){
-            const[countrycode,restdata] = phoneTemp.split('-')
+
+          if (phoneTemp) {
+            const [countrycode, restdata] = phoneTemp.split('-')
             this.NumberModel = countrycode
             // console.log(countrycode);
             // console.log(restdata);
@@ -230,8 +237,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               };
             }) ?? [];
           this.countryId = this.currentCompany?.countryID ?? 0;
-          this.locationFormGroup.patchValue({countryID : this.countryId});
-          
+          this.locationFormGroup.patchValue({ countryID: this.countryId });
+
 
           this.isdCodes =
             this.masterData?.countries?.filter((c) => c.isActive)?.sort() ?? [];
@@ -267,7 +274,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
-  requiredFlagChange(isRequired: boolean){
+  requiredFlagChange(isRequired: boolean) {
     this.IsPhoneHit = true;
     this.IsRequired = isRequired;
   }
@@ -275,12 +282,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   public onNumberChange(event: any) {
     let phoneno = event.Number;
     this.IsPhoneHit = false;
-    if (phoneno.includes(")")){
+    if (phoneno.includes(")")) {
       phoneno = phoneno.split(")")[1];
       phoneno = phoneno.replace(/\D/g, '');
     }
     else
-    phoneno=phoneno.replace(/^\+\d+\s*|\s*/g, '')
+      phoneno = phoneno.replace(/^\+\d+\s*|\s*/g, '')
     this.companyProfileForm.controls.additionalDetails.patchValue({
       phoneISDCode: event.CountryModel.CountryPhoneCode.replace(/\s/g, ''),
       phoneNumber: phoneno
@@ -326,10 +333,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (this.states?.length)
       this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
 
-      this.locationFormGroup.get('zipCode')?.setValue(null)
-      this.locationFormGroup.get('streetAddress')?.setValue(null)
-      this.locationFormGroup.get('cityID')?.setValue(null)
-      // this.companyProfileForm.controls.additionalDetails.
+    this.locationFormGroup.get('zipCode')?.setValue(null)
+    this.locationFormGroup.get('streetAddress')?.setValue(null)
+    this.locationFormGroup.get('cityID')?.setValue(null)
+    // this.companyProfileForm.controls.additionalDetails.
   }
 
   setCities(stateId: number): void {
@@ -381,21 +388,21 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (this.companyProfileForm.valid) {
       // Show the loading spinner
       this.loadingService.showLoading();
-      console.log("companyBenefits : ", this.companyBenefits  )
+      console.log("companyBenefits : ", this.companyBenefits)
       const benefits = this.companyBenefits.map((f) => {
-          return {
-            benefitID: f.benefitID??0,
-            benefitName: f.title,
-            companyID: this.companyService.currentCompany?.companyID ?? 0,
-            description: f.description,
-            createdBy: null,
-            createdDate: null,
-            isActive: true,
-            isDeleted: false,
-            modifiedBy: null,
-            modifiedDate: null,
-          } as ICompanyBenefit;
-        });
+        return {
+          benefitID: f.benefitID ?? 0,
+          benefitName: f.title,
+          companyID: this.companyService.currentCompany?.companyID ?? 0,
+          description: f.description,
+          createdBy: null,
+          createdDate: null,
+          isActive: true,
+          isDeleted: false,
+          modifiedBy: null,
+          modifiedDate: null,
+        } as ICompanyBenefit;
+      });
       const socialmedias = this.selectedSocialMedias.map((f) => {
         return {
           companySocialMediaLinksID: 0,
@@ -416,25 +423,49 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         benefits,
         socialmedias
       );
-      console.log("Updated company: " ,updatedCompany)
+      console.log("Updated company: ", updatedCompany)
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
             this.loadingService.hideLoading();
             if (response?.data) {
+
+              let temp: any = localStorage.getItem('loginData')
+              temp = JSON.parse(temp)
+              let formObject = { ...temp }
+              formObject.companyCode = response?.data.companyCode
+              formObject.companyID = response.data.companyID
+              localStorage.setItem('loginData', JSON.stringify(formObject))
+
               this.toastService.add({
                 summary: 'Create Profile',
                 severity: 'success',
                 detail: response.message,
               });
+
+
+              // const userData = this.companyProfileForm?.controls?.basicDetails.value
+              // const compData:any = {
+              //   companyID: response.data.companyID,
+              //   companyName: updatedCompany.companyProfile.companyName,
+              //   countryID: userData.countryID,
+              //   email: userData.email,
+              //   firstName: userData.firstName,
+              //   lastName: userData.lastName,
+              //   userID: updatedCompany.companyProfile.userID,
+              //   companyCode: response.data.companyCode
+              // }
+              // this.userService.storeCompanyProfile(compData);
+              // this.userService.storeCompanyUserProfile(compData);
+
               const compData = {
                 ...updatedCompany,
                 companyBenefits: this.companyBenefits.map((f) => {
                   const benefitID =
                     f.benefitID === 0 || f.benefitID === null
                       ? response.data.companyBenefits.find(
-                          (s: ICompanyBenefit) => s.benefitName === f.title
-                        )?.benefitID
+                        (s: ICompanyBenefit) => s.benefitName === f.title
+                      )?.benefitID
                       : f.benefitID;
                   return {
                     benefitID,
@@ -488,8 +519,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
                   const benefitID =
                     f.benefitID === 0 || f.benefitID === null
                       ? response.companyBenefits.find(
-                          (s: ICompanyBenefit) => s.benefitName === f.title
-                        )?.benefitID
+                        (s: ICompanyBenefit) => s.benefitName === f.title
+                      )?.benefitID
                       : f.benefitID;
                   return {
                     benefitID,
@@ -524,27 +555,27 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onChange(event: any) {
-      const mediaIcon = this.mediaIconMappings[event.value];
-      this.socialMediaFormGroup.patchValue({ icon: mediaIcon, socialMediaID: event.value });
-      
-      // Reset and enable the socialMediaLink control
-      const socialMediaLinkControl = this.socialMediaFormGroup.get('socialMediaLink');
-      socialMediaLinkControl?.reset();
-      socialMediaLinkControl?.enable();
-    
-      // Clear existing validators before applying new ones
-      socialMediaLinkControl?.clearValidators();
-      
-      // Apply new validators
-      socialMediaLinkControl?.setValidators([
-        Validators.required,
-        SocialMediaValidators.mediaValidator(event?.value),
-      ]);
-    
-      // Update value and validity
-      socialMediaLinkControl?.updateValueAndValidity();
+    const mediaIcon = this.mediaIconMappings[event.value];
+    this.socialMediaFormGroup.patchValue({ icon: mediaIcon, socialMediaID: event.value });
+
+    // Reset and enable the socialMediaLink control
+    const socialMediaLinkControl = this.socialMediaFormGroup.get('socialMediaLink');
+    socialMediaLinkControl?.reset();
+    socialMediaLinkControl?.enable();
+
+    // Clear existing validators before applying new ones
+    socialMediaLinkControl?.clearValidators();
+
+    // Apply new validators
+    socialMediaLinkControl?.setValidators([
+      Validators.required,
+      SocialMediaValidators.mediaValidator(event?.value),
+    ]);
+
+    // Update value and validity
+    socialMediaLinkControl?.updateValueAndValidity();
   }
-    
+
   getSocialMediaErrorMessage(errorType: string) {
     return this.socialMediaErrorMessages[errorType] || '';
   }
@@ -617,7 +648,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         severity: 'error',
         detail: 'Image size should be less than 2MB',
       });
-    } else if (!['image/jpeg', 'image/png', 'image/jpg','image/webp'].includes(mime)) {
+    } else if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(mime)) {
       this.toastService.add({
         summary: 'ImageUpload',
         severity: 'error',
@@ -657,26 +688,23 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         isPrimary: !!this.companyLocations.length ? false : true,
       },
     };
-    if (!this.isEditing) 
-    {
+    if (!this.isEditing) {
       this.companyLocations.push(data);
-      if(!isFromAddMore)
-      {
+      if (!isFromAddMore) {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
           detail: 'Location has been added successfully.',
         });
       }
-      else
-      {
+      else {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
           detail: 'Location has been added successfully.',
         });
       }
-    }  
+    }
     else {
       this.companyLocations[this.selectedDataIndexWhileEditing] = data;
       this.toastService.add({
@@ -684,37 +712,37 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         severity: 'success',
         detail: 'Location has been edited successfully.',
       });
-    }  
+    }
     this.locationFormGroup.reset();
   }
 
   addCompanyBenefit(isFromAddMore = false) {
     const data = this.companyBenefitFormGroup.getRawValue();
-    if (!this.isEditing){
+    if (!this.isEditing) {
       this.companyBenefits.push(data);
-      if(isFromAddMore){
+      if (isFromAddMore) {
         this.toastService.add({
           summary: 'Benefit',
-          severity:'success',
+          severity: 'success',
           detail: 'Benefit has been added successfully.',
         });
       }
-        else{
-          this.toastService.add({
-            summary: 'Benefit',
-            severity: 'success',
-            detail: 'Benefit has been added successfully.',
-          });
-        }
-    }  
-    else{
-      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
+      else {
         this.toastService.add({
           summary: 'Benefit',
-          severity:'success',
-          detail: 'Benefit has been edited successfully.',
+          severity: 'success',
+          detail: 'Benefit has been added successfully.',
         });
-    }  
+      }
+    }
+    else {
+      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
+      this.toastService.add({
+        summary: 'Benefit',
+        severity: 'success',
+        detail: 'Benefit has been edited successfully.',
+      });
+    }
     this.companyBenefitFormGroup.reset();
     if (!isFromAddMore) {
       this.benefitsmodal = false;
@@ -722,33 +750,32 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   public addSocialMedia(isFromAddMore = false) {
-    if (!this.isEditing)
-    {
+    if (!this.isEditing) {
       this.selectedSocialMedias.push(this.socialMediaFormGroup.getRawValue());
-      if(isFromAddMore){
+      if (isFromAddMore) {
         this.toastService.add({
           summary: 'Benefit',
-          severity:'success',
+          severity: 'success',
           detail: 'Social Media has been added successfully.',
         });
-      }else{
-      this.toastService.add({
-        summary: 'Social Media',
-        severity: 'success',
-        detail: 'Social Media is added successfully.',
-      });
-      this.socialMediaModel = false;
-    }
-    } 
-    else{
-      this.selectedSocialMedias[this.selectedDataIndexWhileEditing] =
-        this.socialMediaFormGroup.getRawValue();
+      } else {
         this.toastService.add({
           summary: 'Social Media',
           severity: 'success',
-          detail: 'Social Media is edited successfully.',
+          detail: 'Social Media is added successfully.',
         });
         this.socialMediaModel = false;
+      }
+    }
+    else {
+      this.selectedSocialMedias[this.selectedDataIndexWhileEditing] =
+        this.socialMediaFormGroup.getRawValue();
+      this.toastService.add({
+        summary: 'Social Media',
+        severity: 'success',
+        detail: 'Social Media is edited successfully.',
+      });
+      this.socialMediaModel = false;
     }
     this.socialMediaFormGroup.reset();
   }
@@ -805,7 +832,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         Validators.required,
         SocialMediaValidators.mediaValidator(mapMediaId),
       ]);
-      this.socialMediaFormGroup.updateValueAndValidity();
+    this.socialMediaFormGroup.updateValueAndValidity();
     this.socialMediaModel = true;
   }
 
@@ -820,23 +847,23 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'Media':
-        const socialMediaLinkData =JSON.parse(JSON.stringify(this.socialMediaFormGroup.get('socialMediaLink')?.value));
+        const socialMediaLinkData = JSON.parse(JSON.stringify(this.socialMediaFormGroup.get('socialMediaLink')?.value));
         this.socialMediaFormGroup.get('socialMediaLink')?.reset();
         this.socialMediaModel = true;
         this.socialMediaFormGroup.get('socialMediaLink')?.markAsPristine();
         this.socialMediaFormGroup.get('socialMediaLink')?.enable();
         let mapMediaId: number | null =
           this.socialMediaFormGroup.get('socialMediaID')?.value ?? null;
-          console.log(mapMediaId)
-          this.socialMediaFormGroup.clearValidators();
+        console.log(mapMediaId)
+        this.socialMediaFormGroup.clearValidators();
         this.socialMediaFormGroup
           .get('socialMediaLink')
           ?.setValidators([
             Validators.required,
-            SocialMediaValidators.mediaValidator(mapMediaId?mapMediaId:null),
+            SocialMediaValidators.mediaValidator(mapMediaId ? mapMediaId : null),
           ]);
-          this.socialMediaFormGroup.updateValueAndValidity();
-          this.socialMediaFormGroup.get('socialMediaLink')?.setValue(socialMediaLinkData);
+        this.socialMediaFormGroup.updateValueAndValidity();
+        this.socialMediaFormGroup.get('socialMediaLink')?.setValue(socialMediaLinkData);
         break;
 
       case 'Location':
@@ -854,8 +881,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     selectedFormGroup.patchValue(media);
   }
 
-  public closePopup()
-  {
+  public closePopup() {
     this.locationDisplay = false;
     this.benefitsmodal = false;
     this.socialMediaModel = false;

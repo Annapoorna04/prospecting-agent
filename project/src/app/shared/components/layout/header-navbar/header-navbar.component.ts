@@ -35,7 +35,8 @@ export class HeaderNavbarComponent implements OnInit {
 
   images = {
     logo: `${environment.imageSrc}/logo.png`,
-    dummy: `${environment.imageSrc}/dummy-user.png`,
+    // dummy: `${environment.imageSrc}/dummy-user.png`,
+    dummy: `./../../../../../assets/images/dummy-user.png`,
   }
   dashboardLink: string | null = null;
   page?: string;

@@ -3,7 +3,85 @@
     width: 100%;
     display: grid;
     min-height: 210px;
-    grid-template-columns: repeat(4, 1fr);
+}
+
+
+
+/* For small devices (less than 576px) */
+@media (max-width: 575.98px) {
+    .wrapper {
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .wrapper-tile{
+        grid-template-columns: repeat(2, 1fr);
+      
+    }
+
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 8px;
+
+    }
+}
+
+/* For medium devices (576px to 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .wrapper {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .wrapper-tile{
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 8px;
+    }
+}
+
+/* For large devices (992px to 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .wrapper {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .wrapper-tile{
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section{
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+/* For extra-large devices (1200px and above) */
+@media (min-width: 1200px) {
+    .wrapper {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .wrapper-tile{
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .amount-section{
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 
@@ -48,7 +126,7 @@
     top: -20px;
 }
 
-.subscriptionButton{
+.subscriptionButton {
     padding: 10px 20px;
     color: #627E9A;
     font-weight: 600;
@@ -56,13 +134,13 @@
     font-size: 17px;
 }
 
-.subscriptionButton-active{
+.subscriptionButton-active {
     background-color: #1BA80F;
     border-radius: 10px 10px 0px 0px;
     color: white;
 }
 
-.sub-type-tab{
+.sub-type-tab {
     width: 100%;
     display: flex;
     flex-direction: row;
@@ -73,6 +151,10 @@
 
 .new-rendered-div {
     position: relative;
+}
+
+.old-div{
+    margin-bottom: 20px;
 }
 
 

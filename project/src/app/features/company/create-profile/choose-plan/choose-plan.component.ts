@@ -83,7 +83,7 @@ export class ChoosePlanComponent implements OnInit {
 
 
     if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
-      let temp = this.selectedSubscriptionType == 'monthly' ? 0 : 1
+      let temp = this.selectedTab != 'FREE' ? this.selectedSubscriptionType == 'monthly' ? 0 : 1 : 0
       this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`], {
         queryParams: {
           plan_type: this.selectedTab,

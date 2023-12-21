@@ -1,0 +1,93 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12 mt-4 mb-4">
+                    <div class="home-breadcrum">
+                        <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row pt-3">
+                <div class="col-md-6">
+                    <h1 class="inner-title mb-1">Jobs</h1>
+                </div>
+                <div class="col-md-6">
+                    <span class="float-right">
+
+                        <p-splitButton label="Schedule Interview"
+                            styleClass="p-button-raised schedule-btn p-button-text  mr-2 me-2" [model]="items">
+                        </p-splitButton>
+                        <button pButton class="p-button-success me-2" label="Post Job" icon="pi pi-plus"
+                            routerLink="/company/jobs/post-job"></button>
+                    </span>
+                </div>
+            </div>
+
+            <!-- table-------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="row jobs-inside-body-head">
+                            <div class="col-6"></div>
+                            <div class="col-6 d-flex">
+                                <div class="dropdown-section">
+                                    <p-dropdown [options]="jobFilters" optionLabel="name" placeholder="Filters"
+                                        [(ngModel)]="selectedJobsFilter"
+                                        (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                                </div>
+                                <div class="dropdown-section">
+                                    <p-dropdown [options]="jobSort" optionLabel="name" placeholder="Sorts"
+                                        [(ngModel)]="selectedJobsFilter"
+                                        (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                                </div>
+
+                                <button pButton class="p-button-success me-2" label="Customize Column"></button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+            <hb-grid [data]="activeJobPosts" [headerColumns]="gridColumns" [paginator]="false"
+                [rows]="activeJobPosts.length" [filtersRow]="true"
+                [globalFilterOptions]="['jobPostID', 'title', 'jobTypeID', 'jobPostSkills', 'jobPostLocations','status']"
+                [actions]="true" [customActions]="gridActions" (actionEvents)="handleActionEvents($event)"></hb-grid>
+            <!-- <div class="row mt-3">
+                <div class="col-md-12">
+                    <p-splitButton label="Schedule interview" styleClass="p-button-success" [model]="items">
+                    </p-splitButton>
+                </div>
+            </div> -->
+        </div>
+
+
+        <!-- DELETE JOB POST MODAL -->
+        <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobPostModal" [modal]="true"
+            [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+            <ng-template pTemplate="body">
+                <h4>Are you sure?</h4>
+                <p>Do you really want to delete this job post? This action cannot be undone.</p>
+            </ng-template>
+
+            <ng-template pTemplate="footer">
+                <button pButton class="p-button-primary" type="button" label="Delete"
+                    (click)="onJobPostDelete()"></button>
+                <button pButton type="button" label="Cancel" (click)="deleteJobPostModal = false;"
+                    class="p-button-outlined p-button-tertiary"></button>
+            </ng-template>
+        </p-dialog>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+
+</div>
+<p-toast></p-toast>

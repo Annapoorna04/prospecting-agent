@@ -370,7 +370,7 @@ textarea:focus,
 }
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  color: #000000 !important;
+  color: #1ba80f !important;
   font-weight: 600;
 }
 
@@ -379,7 +379,8 @@ textarea:focus,
 }
 
 .p-datatable .p-datatable-thead>tr>th {
-  background: #e5f7e4;
+  background: #627E9A;
+  color: white;
 }
 
 .form-check-input:checked {
@@ -660,7 +661,7 @@ p-inputnumber,
 // responsive query=============================================================================================
 @media screen and (max-width: 480px) {
   .p-menuitem-link {
-    left: 10% !important;
+    left: 30% !important;
   }
 
   .p-disabled {
@@ -758,7 +759,8 @@ span.p-dialog-title {
 }
 
 .schedule-action-eye span.p-button-icon.pi.pi-eye {
-  margin-right: 10px;
+
+  margin-right: 2px;
   color: #1ba80f;
   font-size: 15px;
 }
@@ -890,3 +892,39 @@ button {
   cursor: pointer;
 }
 
+.p-tieredmenu {
+  width: 100%;
+}
+
+.schedule-btn {
+  background: #fff !important;
+  box-shadow: none;
+  border: 1px solid rgb(189, 189, 189) !important;
+  color: #333 !important
+}
+
+.schedule-btn .p-button-icon-only {
+  min-width: auto !important;
+}
+
+.schedule-btn .p-splitbutton-defaultbutton:hover,
+.schedule-btn .p-splitbutton-menubutton:hover {
+  background: #fff !important;
+}
+
+.schedule-btn .p-button-icon-only {
+  min-width: auto !important;
+}
+
+.schedule-btn a.p-menuitem-link {
+  left: 0 !important;
+  top: 0 !important;
+}
+
+.schedule-btn ul {
+  padding-left: 0px !important;
+}
+
+.schedule-btn .p-splitbutton-defaultbutton .p-button-label {
+  color: #333 !important;
+}

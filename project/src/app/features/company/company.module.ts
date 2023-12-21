@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CompanyRoutingModule } from './company-routing.module';
 import { CompanyComponent } from './company.component';
-import { CommonModule } from '@angular/common';
 import { CompanyService } from './services/company.service';
 import { CompanyProfileComponent } from './create-profile/create-profile.component';
 import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.component';
@@ -15,6 +14,8 @@ import { CompanyDashboardComponent } from './company-dashboard/company-dashboard
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { CountryService } from './services/country.service';
+import { JobPostComponent } from './job-post/job-post.component';
+import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 
 @NgModule({
   declarations: [
@@ -27,7 +28,9 @@ import { CountryService } from './services/country.service';
     UpgradeSubscriptionComponent,
     InvoiceComponent,
     CompanyDashboardComponent,
-    PaymentCheckoutComponent
+    PaymentCheckoutComponent,
+    JobPostComponent,
+    ViewJobsComponent
   ],
   imports: [
     SharedModule,

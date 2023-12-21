@@ -1,12 +1,13 @@
 .hb-action-icon {
     background: none;
     color: var(--gray);
-    padding: 5px!important;
-    width: auto!important;
+    padding: 5px !important;
+    width: auto !important;
 
-    &:hover, &:focus {
-        background: none!important;
-        color: var(--gray)!important;
+    &:hover,
+    &:focus {
+        background: none !important;
+        color: var(--gray) !important;
     }
 
     .pi {
@@ -17,7 +18,8 @@
 .hb-view-action {
     color: #fd9702 !important;
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
         color: #fd9702 !important;
     }
 }
@@ -25,7 +27,8 @@
 .hb-edit-action {
     color: #1ba80f !important;
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
         color: #1ba80f !important;
     }
 }
@@ -33,13 +36,19 @@
 .hb-danger-action {
     color: red !important;
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
         color: red !important;
     }
 }
 
-.action-column {
-    min-width: 125px;
+.action-column button {
+    min-width: auto !important;
+    width: 30% !important;
+
+    .p-button {
+        min-width: auto !important;
+    }
 }
 
 .grid-no-data {
@@ -47,4 +56,10 @@
     font-weight: 500;
     color: #222;
     text-transform: uppercase;
+}
+
+th,
+td {
+    width: fit-content;
+    text-align: center;
 }
