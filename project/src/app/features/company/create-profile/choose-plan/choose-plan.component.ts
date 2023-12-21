@@ -32,19 +32,26 @@ export class ChoosePlanComponent implements OnInit {
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
+  loginData: any = localStorage.getItem('loginData')
+  subscriptionId:any
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private paypalService:PaymentService
 
-  ) { }
+  ) { 
+    this.loginData = JSON.parse(this.loginData)
+
+  }
 
   ngOnInit(): void {
     this.fromPaymentPlan = this.router.url.split('/')[2] == 'payment-plan' ? true : false
     this.loadingService.showLoading();
     this.paymentService.fetchSubscriptionPlan().subscribe({
       next: (response: any) => {
+        console.log(response)
         let formObject = <any>{}
         for (let i = 0; i < response.data.length; i++) {
           formObject[response.data[i].subscriptionPlanName] = [...response.data[i].subscriptions]
@@ -79,11 +86,52 @@ export class ChoosePlanComponent implements OnInit {
     this.onStepSelection.emit(1);
   }
 
+
+  submitPayment(payload: any) {
+
+    this.paypalService.createPaymentIntent(payload).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading();
+        sessionStorage.removeItem('payment-transaction-detils')
+        let temp: any = localStorage.getItem('loginData')
+        temp.subscriptionID = this.subscriptionId
+        temp.isSubscriptionExpired = false
+        localStorage.setItem('loginData', JSON.stringify(temp))
+        this.router.navigate(['/company/dashboard'])
+      },
+      error: (error: any) => {
+        sessionStorage.setItem('errorPaymentApi', 'true')
+        this.loadingService.hideLoading();
+        console.error('Error:', error);
+      }
+    })
+  }
+
   onSave() {
+    let temp = this.selectedTab != 'FREE' ? this.selectedSubscriptionType == 'monthly' ? 0 : 1 : 0
+
+    if(this.selectedTab == 'FREE'){
+      let formObject = {
+        companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
+        currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
+        amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
+        createdBy: this.loginData?.email,
+        subscriptionID: `${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`,
+        userID: this.loginData?.userID,
+        companyID: this.loginData?.companyID.toString(),
+        transactionID: null,
+        paymentStatus: 'APPROVED',
+        transactionFee: '0.0',
+        subscriptionStatus: 'active',
+        transactionDate: new Date().toISOString()
+      }
+
+      this.submitPayment(formObject)
+      return
+    }
 
 
     if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
-      let temp = this.selectedTab != 'FREE' ? this.selectedSubscriptionType == 'monthly' ? 0 : 1 : 0
       this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`], {
         queryParams: {
           plan_type: this.selectedTab,

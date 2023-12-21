@@ -53,7 +53,7 @@ export class PaymentCheckoutComponent implements OnInit {
   routeData: any
   invalidCard: boolean = false;
   cardtype: string = '';
-  subscriptionId: string = ''
+  subscriptionId: number = 0
 
   constructor(
     private fb: FormBuilder,
@@ -69,7 +69,7 @@ export class PaymentCheckoutComponent implements OnInit {
   ngOnInit(): void {
 
     this.route.params.subscribe((params: any) => {
-      this.subscriptionId = params.id
+      this.subscriptionId = +params.id
     })
 
     this.route.queryParamMap.subscribe((e: any) => {
@@ -133,7 +133,6 @@ export class PaymentCheckoutComponent implements OnInit {
 
   handlePaymentError(paymentDetails: any) {
     console.log(paymentDetails)
-    
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
 
@@ -196,7 +195,6 @@ export class PaymentCheckoutComponent implements OnInit {
           currency: this.routeData?.currency,
           amount: this.routeData?.amount,
           createdBy: this.loginData?.email,
-          subscriptionID: this.subscriptionId,
           userID: this.loginData?.userID,
           companyID: this.loginData?.companyID.toString(),
           transactionID: this.paymentDetails?.orderID,
@@ -262,6 +260,13 @@ export class PaymentCheckoutComponent implements OnInit {
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
+        let temp: any = localStorage.getItem('loginData')
+        temp = JSON.parse(temp)
+        let formObject = {...temp}
+        formObject.subscriptionID = this.subscriptionId
+        formObject.isSubscriptionExpired = false
+        localStorage.setItem('loginData', JSON.stringify(formObject))
+        console.log(temp)
         this.visible = true
         sessionStorage.removeItem('payment-transaction-detils')
       },
@@ -279,7 +284,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   onBackClick() {
-    window.history.back()
+    this.router.navigate(["/company/payment-plan"])
   }
 
   calculateNewDate(inputDate: Date, frequency: "monthly" | "yearly"): Date {

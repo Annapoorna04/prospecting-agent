@@ -56,6 +56,8 @@ export class LoginComponent {
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
           this.loadingService.hideLoading();
+
+          console.log(response)
           if (response?.success && response.statusCode === 200) {
             if (!response.data?.usersData?.isEmailConfirmed) {
               this.router.navigate(['/verify-email'],{queryParams:{email}});
@@ -73,10 +75,15 @@ export class LoginComponent {
               this.userService.storeCompanyUserProfile(response?.data?.usersData);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
               if (response?.data?.usersData?.companyID > 0) {
+                if(response?.data?.usersData?.subscriptionID == 0 || !response?.data?.usersData?.subscriptionID ){
+                  this.router.navigate(["/company/payment-plan"]);
+                  return;
+                }
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
-                if (userType === userRoleConstants.companyAdmin)
+                if (userType === userRoleConstants.companyAdmin) 
                   this.router.navigate([`/${this.pageType}/profile`]);
+                
                 else
                   this.router.navigate([`/page-not-found`]);
               }

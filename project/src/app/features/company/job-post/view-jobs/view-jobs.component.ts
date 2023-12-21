@@ -289,7 +289,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   onBack(): void {
-    this.loadingService.showLoading();
+    // this.loadingService.showLoading();
     this.router.navigate(['/company/jobs']);
   }
 

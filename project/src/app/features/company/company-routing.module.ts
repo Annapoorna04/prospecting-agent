@@ -16,10 +16,10 @@ const routes: Routes = [
   { path: '', component: CompanyComponent },
   { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } ,canActivate: [AuthGuard]},
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
-  { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
+  { path: 'dashboard', component: CompanyDashboardComponent,canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
-  { path: 'jobs', component: JobPostComponent},
-  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
+  { path: 'jobs', component: JobPostComponent, canActivate: [AuthGuard]},
+  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent, canActivate: [AuthGuard]},
   { path: 'dashboard', component: CompanyDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },
   { path: 'payment-plan', component:CompanyProfileComponent,data: { roles: roles.company }  }

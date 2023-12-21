@@ -60,6 +60,8 @@ export class UserService {
 
   clearLoginUser(): void {
     if(isPlatformBrowser(this.platformId)){
+      sessionStorage.clear()
+      localStorage.clear()
     sessionStorage.removeItem('userEmail');
     sessionStorage.removeItem(tokenKey);
     this.store.dispatch(logOutUserAction());
@@ -191,6 +193,17 @@ export class UserService {
   public isEntitled(roles: any) {
     return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
     // return true;
+  }
+
+  public isPaymentDone(){
+    let loginData:any = localStorage.getItem('loginData')
+    loginData = JSON.parse(loginData)
+
+    // if(loginData?.isSubscriptionExpired)
+    // {
+    // return null
+    // }
+    return loginData?.subscriptionID
   }
 
   validateCaptcha(userResponse: string) {

@@ -482,8 +482,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
                   } as ICompanyBenefit;
                 }),
               };
-              this.onStepSelection.emit(1);
               this.setCurrentCompany(compData);
+              this.router.navigate(['/company/payment-plan'])
             }
             this.loadingService.hideLoading();
           },
