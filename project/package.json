@@ -10,7 +10,10 @@
     "build-staging": "ng build --configuration=stage --output-hashing=all",
     "build-qa": "ng build --configuration=qa --output-hashing=all",
     "test": "ng test",
-    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs"
+    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs",
+    "format:test": "prettier \"projects/**/*.{ts,html,md,scss,json}\" --list-different",
+    "format:write": "prettier \"projects/**/*.{ts,html,md,scss,json}\" --write",
+    "analyze": "ng build --prod --stats-json && webpack-bundle-analyzer ./dist/hiperbrains-ui/browser/stats-es2015.json"
   },
   "private": true,
   "dependencies": {
