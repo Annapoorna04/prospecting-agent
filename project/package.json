@@ -6,9 +6,11 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "build-prod": "ng build --configuration=production --output-hashing=all",
+    "build-staging": "ng build --configuration=stage --output-hashing=all",
+    "build-qa": "ng build --configuration=qa --output-hashing=all",
     "test": "ng test",
-    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs",
-    "build-qa": "ng build --configuration=qa --output-hashing=all"
+    "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs"
   },
   "private": true,
   "dependencies": {
