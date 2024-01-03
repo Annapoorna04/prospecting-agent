@@ -2,7 +2,7 @@
   <label class="block">{{ label }} <span class="label-required">*</span></label>
   <p-inputNumber *ngIf="!allowDecimals" class="w-100"
     [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" [formControl]="control"
-    [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" [(ngModel)]="value"  (onInput)="onInputChange($event.value)">
+    [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" [(ngModel)]="value" (onKeyDown)="fun()"  (onInput)="onInputChange($event.value)">
   </p-inputNumber>
 
   <p-inputNumber *ngIf="allowDecimals" class="w-100"

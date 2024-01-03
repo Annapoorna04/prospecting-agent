@@ -8,6 +8,7 @@ import { AuthGuard } from '../../core/guards/auth.guard';
 import { PaymentsComponent } from './payments/payments.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
+import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
@@ -29,6 +30,7 @@ const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
   { path: 'jobs', component: JobPostComponent},
+  { path: 'jobs/post-job', component:PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},

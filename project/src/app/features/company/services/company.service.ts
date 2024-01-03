@@ -272,12 +272,12 @@ export class CompanyService {
     return this.http.get<ICompany[]>(url);
   }
 
-  getCompanyUsers(companyId: number | undefined): Observable<ICompanyUser[]> {
+  getCompanyUsers(companyId: number | null = null): Observable<getCompanyUsersResponse> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
-    return this.http.get<ICompanyUser[]>(url).pipe(
-      map(data => {
-        data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
-        return data;
+    return this.http.get<getCompanyUsersResponse>(url).pipe(
+      map(Data => {
+        Data.data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
+        return Data;
       })
     );
   }
@@ -309,7 +309,15 @@ export class CompanyService {
     return this.http.delete<boolean>(url);
   }
 
+  getCompanyBenefits(companyID: number | null = null): Observable<getCompanyBenefitsResponse>{
+    const url = `${environment.aggBaseUrl}/Company/getCompanyBenefits?companyID=${companyID}`;
+    return this.http.get<getCompanyBenefitsResponse>(url);
+  }
   getcompany(companyId: number | null | undefined) {
     return this.http.get<any>(`${environment.aggBaseUrl}/Company/getcompany?companyID=${companyId}`)
   }
 }
+
+export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
+export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>
+  

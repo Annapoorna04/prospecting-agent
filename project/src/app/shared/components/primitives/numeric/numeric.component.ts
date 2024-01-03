@@ -17,6 +17,7 @@ export class NumericComponent {
   @Input() maxValue = 1000000;
   @Input() allowDecimals = false;
   @Output() onInput = new EventEmitter<number>();
+  @Output() onKeyDown = new EventEmitter<boolean>();
   
   constructor() { }
 
@@ -24,4 +25,7 @@ export class NumericComponent {
     this.onInput.emit(input);
   }
 
+  fun(){
+    this.onKeyDown.emit(true);
+  }
 }

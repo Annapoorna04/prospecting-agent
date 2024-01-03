@@ -16,7 +16,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   constructor(private injector: Injector, private userService: UserService) {}
 
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     console.log('Test Interceptor!');
     let authReq = request;
     /**
@@ -26,6 +26,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     if (token != null) {
       authReq = request.clone({ headers: request.headers.append(environment.tokenHeaderKey, `Bearer ${token}`) });
+      // authReq = request.clone({ setHeaders: { 'Authorization': `Bearer ${token}` }});
     }
 
     return next.handle(authReq)

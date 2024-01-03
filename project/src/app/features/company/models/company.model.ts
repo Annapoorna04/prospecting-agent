@@ -115,7 +115,7 @@ export interface ICompanyProfileUpdateRequest {
 }
 
 export interface ICompanyUser {
-  id?: number;
+  userID?: number;
   firstName: string;
   lastName: string;
   email: string;

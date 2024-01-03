@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { an } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'hb-textinput',
@@ -24,6 +25,7 @@ export class TextinputComponent {
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   @Output() onBlur: EventEmitter<any> = new EventEmitter();
+  @Output() onKeyDown = new EventEmitter<boolean>();
 
   handleChange(event: any) {
     this.onChange.emit(event);
@@ -31,5 +33,9 @@ export class TextinputComponent {
 
   handleBlur(event: any) {
     this.onBlur.emit(event);
+  }
+
+  handleKeyDown(event: any){
+    this.onKeyDown.emit(true);
   }
 }

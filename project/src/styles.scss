@@ -454,6 +454,7 @@ textarea:focus,
 .p-button.p-button-icon-only.p-button-rounded {
   width: 30px;
   height: 30px;
+  border-radius: 25px !important;
 }
 
 .p-dialog .p-dialog-header {
@@ -828,7 +829,7 @@ hb-email-footer {
 }
 
 .p-dialog .p-dialog-header span.p-dialog-title {
-  margin: 0 !important;
+  margin: 0;
 }
 
 form.ng-valid .p-button.p-button-outlined,
@@ -938,4 +939,45 @@ button {
 
 .schedule-btn .p-splitbutton-defaultbutton .p-button-label {
   color: #333 !important;
+}
+
+.p-button {
+  min-width: auto !important;
+}
+
+.p-inputtext {
+  border-radius: 5px !important;
+}
+
+.add-more {
+  background: #1BA80F !important;
+  border-radius: 5px;
+  float: right;
+}
+
+.add-more span {
+  color: #fff !important;
+}
+
+.popup-dialog .p-dialog-title {
+  margin: 0 auto !important;
+}
+
+.p-button-primary, .p-button-danger {
+  border-radius: 5px !important;
+}
+
+.rnd-border {
+  border: 1px solid #83D37D;
+  background: #E2FFE0;
+  padding: 5PX 20px;
+  border-radius: 20px;
+  color: #000;
+}
+
+.cancel-btn {
+  border: 0px !important;
+  background: none !important;
+  color: #1BA80F !important;
+  font-size: 17px;
 }

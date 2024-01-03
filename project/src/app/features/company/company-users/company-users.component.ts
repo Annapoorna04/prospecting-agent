@@ -11,6 +11,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { roles, userRoles, userRoleConstants } from '../../../shared/constants/shared.constants';
 import { ICountry } from '../../../shared/models/master-data.model';
+import { an } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'hb-company-users',
@@ -91,8 +92,8 @@ export class CompanyUsersComponent {
     if (this.currentCompany?.companyID) {
       this.companyService.getCompanyUsers(this.currentCompany?.companyID).subscribe(response => {
         console.log('Company Users Response:', response);
-        this.approvedUsers = response.filter(d => d.isApproved);
-        this.pendingUsers = response.filter(d => !d.isApproved);
+        this.approvedUsers = response.data.filter(d => d.isApproved);
+        this.pendingUsers = response.data.filter(d => !d.isApproved);
         console.log('Pending Users List:', this.pendingUsers.length);
         this.updatePendingUsersCount();
       });

@@ -14,6 +14,7 @@ import { CompanyDashboardComponent } from './company-dashboard/company-dashboard
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { CountryService } from './services/country.service';
+import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
@@ -27,6 +28,7 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 
 @NgModule({
   declarations: [
+    PostJobComponent,
     CompanyComponent,
     CompanyProfileComponent,
     ChoosePlanComponent,

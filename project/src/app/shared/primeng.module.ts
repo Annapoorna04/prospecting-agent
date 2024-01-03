@@ -29,6 +29,7 @@ import {SelectButtonModule} from 'primeng/selectbutton';
 import {TooltipModule} from 'primeng/tooltip';
 import {BreadcrumbModule} from 'primeng/breadcrumb';
 import { FileUploadModule } from 'primeng/fileupload';
+import { InputSwitchModule } from 'primeng/inputswitch';
 
 @NgModule({
   declarations: [],
@@ -61,7 +62,8 @@ import { FileUploadModule } from 'primeng/fileupload';
     SelectButtonModule,
     TooltipModule,
     BreadcrumbModule,
-    FileUploadModule
+    FileUploadModule,
+    InputSwitchModule 
   ],
   exports: [
     InputTextModule,
@@ -91,7 +93,8 @@ import { FileUploadModule } from 'primeng/fileupload';
     SelectButtonModule,
     TooltipModule,
     BreadcrumbModule,
-    FileUploadModule
+    FileUploadModule,
+    InputSwitchModule 
   ],
   providers: [MessageService]
 })
