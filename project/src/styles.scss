@@ -1,7 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 
 
-
 @import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
@@ -13,9 +12,14 @@ body {
 
 :root {
   --blue: #1ba80f;
-  --gray: #627E9A;
-  --light-bg: #F3F3F9;
+  --gray: #627e9a;
+  --light-bg: #f3f3f9;
   --gradient: linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%);
+}
+
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
 }
 
 a,
@@ -26,7 +30,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 }
 
 .home-slider-content p,
@@ -110,7 +114,7 @@ section {
 
 .navdropdown-content a:hover {
   cursor: pointer;
-  background-color: #f1f1f1
+  background-color: #f1f1f1;
 }
 
 .navdropdown:hover .navdropdown-content {
@@ -147,7 +151,7 @@ section {
   padding: 10px 0px 10px 0px;
   font-size: 17px;
   font-weight: 400;
-  font-family: 'Inter';
+  font-family: "Inter";
 }
 
 .tile {
@@ -173,7 +177,7 @@ label {
   color: var(--gray);
   font-weight: 500;
   margin-bottom: 8px;
-  font-family: 'Inter';
+  font-family: "Inter";
   font-size: 16px;
 }
 
@@ -252,7 +256,7 @@ label {
 
 .p-button {
   min-width: 112px;
-  font-family: 'Inter';
+  font-family: "Inter";
   font-size: 17px;
 }
 
@@ -290,7 +294,7 @@ ul.forgot-pwd-header {
 .p-inputtext,
 textarea {
   border: 1px solid rgb(189 189 189) !important;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   padding: 10px;
   height: 44px;
   width: 100%;
@@ -313,7 +317,7 @@ textarea:focus,
 .p-inputnumber-input {
   width: 100%;
   border: 1px solid rgb(189 189 189) !important;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   height: 44px;
 }
 
@@ -379,8 +383,8 @@ textarea:focus,
   background-color: #1ba80f !important;
 }
 
-.p-datatable .p-datatable-thead>tr>th {
-  background: #627E9A;
+.p-datatable .p-datatable-thead > tr > th {
+  background: #627e9a;
   color: white;
 }
 
@@ -453,7 +457,7 @@ textarea:focus,
 }
 
 .p-dialog .p-dialog-header {
-  background: #3A3232;
+  background: #3a3232;
   color: white;
   padding: 10px 20px 10px 20px;
 }
@@ -470,7 +474,6 @@ textarea:focus,
 .p-dialog .p-dialog-footer {
   padding: 10px 20px 10px 20px;
 }
-
 
 .p-dialog .p-dialog-content {
   padding: 10px 20px 10px 20px;
@@ -507,7 +510,7 @@ textarea:focus,
 
 .grid-item {
   font-weight: 500;
-  font-family: 'inter', sans-serif;
+  font-family: "inter", sans-serif;
 }
 
 .p-column-filter-menu-button {
@@ -515,7 +518,7 @@ textarea:focus,
 }
 
 .p-column-filter-buttonbar .p-button {
-  background: var(--blue) !important;
+  // background: var(--blue) !important;
 }
 
 .p-column-filter-buttonbar .p-button:hover {
@@ -650,7 +653,7 @@ textarea:focus,
   background: var(--blue) !important;
 }
 
-.p-splitbutton.p-button-success>.p-button {
+.p-splitbutton.p-button-success > .p-button {
   background: var(--blue) !important;
 }
 
@@ -699,7 +702,6 @@ p-inputnumber,
 }
 
 @media screen and (max-width: 768px) {
-
   .tab-box,
   .p-tabview-panels {
     margin-top: 30px;
@@ -726,7 +728,7 @@ p-inputnumber,
 
 .candidate-personal-gender h6 {
   font-size: 18px;
-  color: #627E9A;
+  color: #627e9a;
 }
 
 .pop-calendar {
@@ -739,7 +741,7 @@ p-inputnumber,
 
 .para {
   font-weight: 500;
-  color: #226D1B;
+  color: #226d1b;
 }
 
 .select-candidate-table .p-tabview-nav-container {
@@ -760,7 +762,6 @@ span.p-dialog-title {
 }
 
 .schedule-action-eye span.p-button-icon.pi.pi-eye {
-
   margin-right: 2px;
   color: #1ba80f;
   font-size: 15px;
@@ -774,7 +775,7 @@ span.p-dialog-title {
 }
 
 .schedule-action-trash span.p-button-icon.pi.pi-trash {
-  color: #FF1925;
+  color: #ff1925;
   font-size: 15px !important;
 }
 
@@ -804,7 +805,7 @@ hb-email-footer {
 }
 
 .p-steps-number {
-  color: transparent
+  color: transparent;
 }
 
 .p-steps .p-steps-item.p-highlight .p-steps-number {
@@ -827,12 +828,12 @@ hb-email-footer {
 }
 
 .p-dialog .p-dialog-header span.p-dialog-title {
-  margin: 0 !important
+  margin: 0 !important;
 }
 
 form.ng-valid .p-button.p-button-outlined,
 form.ng-valid .p-button.p-button-outlined:hover {
-  border: 1px solid #1BA80F;
+  border: 1px solid #1ba80f;
 }
 
 form.ng-valid .p-button-outlined .p-button-label {
@@ -849,12 +850,12 @@ form.ng-valid .p-button-outlined .p-button-label {
 }
 
 .p-dialog-content {
-  overflow-y: visible !important
+  overflow-y: visible !important;
 }
 
 .email-header {
   height: 250px;
-  background: green
+  background: green;
 }
 
 .email-header .breadcrump {
@@ -866,7 +867,9 @@ form.ng-valid .p-button-outlined .p-button-label {
   margin-left: 5px !important;
 }
 
-.select2-container--default .select2-selection--single .select2-selection__arrow {
+.select2-container--default
+  .select2-selection--single
+  .select2-selection__arrow {
   top: 8px !important;
 }
 
@@ -884,7 +887,7 @@ form.ng-valid .p-button-outlined .p-button-label {
   max-width: 100%;
   min-width: auto !important;
   margin-left: 10px;
-  border: 1px solid rgb(189, 189, 189) !important
+  border: 1px solid rgb(189, 189, 189) !important;
 }
 
 .p-tabview-nav-content ul {
@@ -908,7 +911,7 @@ button {
   background: #fff !important;
   box-shadow: none;
   border: 1px solid rgb(189, 189, 189) !important;
-  color: #333 !important
+  color: #333 !important;
 }
 
 .schedule-btn .p-button-icon-only {

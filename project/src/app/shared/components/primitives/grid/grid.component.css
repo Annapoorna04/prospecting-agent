@@ -1,0 +1,56 @@
+.hb-action-icon {
+  background: none;
+  color: var(--gray);
+  padding: 5px !important;
+  width: auto !important;
+}
+.hb-action-icon:hover, .hb-action-icon:focus {
+  background: none !important;
+  color: var(--gray) !important;
+}
+.hb-action-icon .pi {
+  font-size: 1.3rem;
+}
+
+.hb-view-action {
+  color: #fd9702 !important;
+}
+.hb-view-action:hover, .hb-view-action:focus {
+  color: #fd9702 !important;
+}
+
+.hb-edit-action {
+  color: #1ba80f !important;
+}
+.hb-edit-action:hover, .hb-edit-action:focus {
+  color: #1ba80f !important;
+}
+
+.hb-danger-action {
+  color: red !important;
+}
+.hb-danger-action:hover, .hb-danger-action:focus {
+  color: red !important;
+}
+
+.action-column button {
+  min-width: auto !important;
+  width: 30% !important;
+}
+.action-column button .p-button {
+  min-width: auto !important;
+}
+
+.grid-no-data {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #222;
+  text-transform: uppercase;
+}
+
+th,
+td {
+  width: -moz-fit-content;
+  width: fit-content;
+  text-align: center;
+}/*# sourceMappingURL=grid.component.css.map */

@@ -1,0 +1,1104 @@
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+import { IAppState } from '../../../../core/store/core.state';
+import { ActivatedRoute, Router } from '@angular/router';
+import { JobPostService, TJobPostDetailView } from '../job-post.service';
+import {
+  ICompanyBenefit,
+  IJobPost,
+  IJobPostBenefit,
+  IJobPostLocation,
+  IJobPostLocationControls,
+  IJobPostQualificationControls,
+  IJobPostSkill,
+  IJoiningPeriod,
+  IPayscalePeriod,
+  ISkill,
+} from '../models/job-post.model';
+import { forkJoin, map, take, switchMap } from 'rxjs';
+import {
+  ICity,
+  IMasterData,
+  IQualification,
+  ISpecialization,
+  IState,
+} from '../../../../shared/models/master-data.model';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { EditJobModalTypes } from '../constants/job-post-constants';
+import { MessageService } from 'primeng/api';
+import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
+import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { ILocation } from '../../../../shared/models/shared.models';
+import { environment } from '../../../../../environments/environment';
+import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
+
+@Component({
+  selector: 'hb-edit-jobs',
+  templateUrl: './edit-jobs.component.html',
+  styleUrls: ['./edit-jobs.component.scss'],
+})
+export class EditJobsComponent implements OnInit {
+  jobPostFormGroup = new FormGroup({
+    industry: new FormControl(0, []),
+    jobTitle: new FormControl('', []),
+    jobType: new FormControl(0, []),
+    compensation: new FormControl(0, []),
+    interviewRound: new FormControl(1, []),
+    payScalePeriod: new FormControl(0, []),
+    joiningPeriod: new FormControl(0, []),
+    jobDescription: new FormControl('', []),
+    workPlace: new FormControl(0, []),
+    pointOfContact: new FormControl(0, []),
+    requiredSkills: new FormControl(0, []),
+    requiredExperience: new FormControl(1, []),
+    desiredExperience: new FormControl(1, []),
+    desiredSkills: new FormControl(null, []),
+    jobBenefits: new FormControl(null, []),
+    aboutCompany: new FormControl('', []),
+    status: new FormControl('', []),
+  });
+  qualificationFormGroup = new FormGroup({
+    qualification: new FormControl(0, []),
+    specialization: new FormControl(0, []),
+  });
+  companyBenefitFormGroup = new FormGroup({
+    title: new FormControl('', []),
+    description: new FormControl('', []),
+    benefitID: new FormControl(0),
+  });
+  qualificationList: IQualification[] = [];
+  specializationList: ISpecialization[] = [];
+  mode: string = '';
+  selectedIndex: number = 0;
+  jobPostData!: any;
+  masterMapData: any = {};
+  masterData!: IMasterData;
+  payScalePeriods: IPayscalePeriod[] = [
+    { payscaleType: 'Daily', payscaleCode: 1 },
+    { payscaleType: 'Hourly', payscaleCode: 2 },
+    { payscaleType: 'Weekly', payscaleCode: 3 },
+    { payscaleType: 'Monthly', payscaleCode: 4 },
+    { payscaleType: 'Annually', payscaleCode: 10 },
+  ];
+
+  joiningPeriods : IJoiningPeriod[] =  [
+    {joiningType:'Immediate',joiningCode: 1},
+    {joiningType:'15 days',joiningCode: 2},
+    {joiningType:'1 Month',joiningCode: 3},
+    {joiningType:'2 Month',joiningCode: 4},
+    {joiningType:'3 Month',joiningCode: 100}
+]
+
+jobDataMap : {[key:string]:{[key:number]:string}} = {
+  payScalePeriodsMap: {
+    1:'Daily',
+    2:'Hourly',
+    3:'Weekly',
+    4:'Monthly',
+    10:'Annually'
+  },
+  joiningPeriodsMap: {
+      1:'Immediate',
+      2:'15 days',
+      3:'1 month',
+      4:'2 month',
+      100:'3 month'
+  }
+}
+  // joiningPeriods!: IJoiningPeriod[];
+  editSections = EditJobModalTypes;
+  statusList = [
+    {
+      name: 'Active',
+      code: 'ACTIVE',
+    },
+    {
+      name: 'InActive',
+      code: 'INACTIVE',
+    },
+  ];
+  isEditing: boolean = false;
+  locationControls!: IJobPostLocationControls;
+  qualificationControls!: IJobPostQualificationControls;
+  skillOptions: ISkill[] = [];
+  jobPostID = 0;
+  checkurl: string = '';
+  showBasicDetailsModal: boolean = false;
+  showHeaderModal: boolean = false;
+  showQualificationModal: boolean = false;
+  showLocationsModal = false;
+  showReqSkillsModal = false;
+  showDesSkillsModal = false;
+  showBenefitsModal = false;
+  companyLocations: ILocation[] = [];
+  companyBenefits: {
+    benefitID: number | null;
+    title: string | null;
+    description: string | null;
+  }[] = [];
+  states?: IState[] = [];
+  cities?: ICity[] = [];
+  locationFormGroup = new FormGroup({
+    countryID: new FormControl(0, []),
+    stateID: new FormControl(0, []),
+    cityID: new FormControl(0, []),
+    streetAddress: new FormControl('', []),
+    zipCode: new FormControl('', [
+      Validators.minLength(5),
+      Validators.maxLength(10),
+    ]),
+  });
+  locationDisplay: boolean = false;
+  selectedDataIndexWhileEditing: number = 0;
+  selectedCompanyBenefits: ICompanyBenefit[] = [];
+  selectedQualifications: string[] = ['angular', 'react', 'dotnet', 'php'];
+  currentUpdateData!: any;
+  requiredListSkills: IJobPostSkill[] = [];
+  // requiredListSkills: any = [];
+  desiredListSKills: IJobPostSkill[] = [];
+  selectedCategoryToBeDeleted: string = '';
+  selectedDataToBeDeleted: any;
+  deleteJobModal: boolean = false;
+  countryId: number = 0;
+  filter: boolean = false;
+  currentCompany: ICompany | null = getDefaultCompany();
+  
+
+  
+  images = {
+    nodata: `${environment.imageSrc}/nodata.png`,
+    dummy: './../../../../../assets/images/dummy-user.png',
+  };
+  constructor(
+    private store: Store<IAppState>,
+    private activatedRoute: ActivatedRoute,
+    private jobPostService: JobPostService,
+    private toastService: MessageService,
+    private router: Router,
+    private loadingService: LoadingSpinnerService
+  ) {}
+
+  
+
+  ngOnInit() {
+    this.checkurl = this.activatedRoute.snapshot.url[1].path;
+    this.loadingService.showLoading();
+    // this.currentCompany = this.jobPostService.getCurrentCompany();
+    this.activatedRoute.params
+      .pipe(
+        switchMap((params) => {
+          this.jobPostID = params['jobpost_id'];
+          return forkJoin({
+            jobPosts: this.jobPostService.getJobPostByJobPostId(this.jobPostID),
+            masterData: this.store.pipe(select(selectMasterData), take(1)),
+            companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
+          }).pipe(
+            map((resp) => {
+              this.loadingService.hideLoading();
+              console.log('response: ', resp);
+              this.jobPostData = resp.jobPosts.data;
+              this.masterData = resp.masterData;
+              this.currentCompany = resp.companyData;
+              // this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup(
+              //   resp.jobPosts.data
+              // );
+              this.requiredListSkills = this.jobPostData?.jobPostSkills?.filter(
+                (data: IJobPostSkill) => data?.isRequired === true
+              );
+              this.desiredListSKills = this.jobPostData?.jobPostSkills?.filter(
+                (data: IJobPostSkill) => data?.isRequired === false
+              );
+              this.qualificationList = resp.masterData.qualifications;
+              this.specializationList = resp.masterData.specializations;
+              this.setSpecializations();
+              this.setJobDataObtained();
+              this.bindMasterDataToMap(
+                resp.masterData.countries,
+                'countries',
+                'countryID',
+                'countryName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.cities,
+                'cities',
+                'cityID',
+                'cityName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.states,
+                'states',
+                'stateID',
+                'stateName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.industries,
+                'industries',
+                'industryID',
+                'industryName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.jobTypes,
+                'jobTypes',
+                'jobTypeID',
+                'jobTypeName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.qualifications,
+                'qualifications',
+                'qualificationID',
+                'qualificationName'
+              );
+              this.bindMasterDataToMap(
+                resp.masterData.specializations,
+                'specializations',
+                'specializationID',
+                'specializationName'
+              );
+
+              this.bindMasterDataToMap(
+                this.payScalePeriods,
+                'payScaleperiods',
+                'payscaleCode',
+                'payscaleType'
+              );
+              this.skillOptions =
+                this.jobPostService.getSkillOptionsMasterData();
+              this.bindMasterDataToMap(
+                this.skillOptions,
+                'skills',
+                'skillID',
+                'skillName'
+              );
+              this.bindMasterDataToMap(
+                resp.companyData?.benefits ?? [],
+                'benefits',
+                'benefitID',
+                'benefitName'
+              );
+              this.locationControls = this.jobPostService.getLocationControls(
+                this.masterData.countries
+              );
+              this.qualificationControls =
+                this.jobPostService.getQualificationControls(
+                  this.masterData.qualifications
+                );
+              this.setSpecializations();
+              this.updateValidators();
+            })
+          );
+        })
+      )
+      .subscribe();
+  }
+
+  bindMasterDataToMap(
+    mData: any[],
+    type: string,
+    keyProp: string,
+    valueProp: string
+  ) {
+    this.masterMapData[type] = mData.reduce(
+      (map: { [x: string]: any }, obj: any) => {
+        map[obj[keyProp]] = obj[valueProp];
+        return map;
+      },
+      {}
+    );
+  }
+
+  setJobDataObtained() {
+    this.jobPostFormGroup.patchValue({
+      industry: this.jobPostData ? this.jobPostData.industryID : null,
+      jobTitle: this.jobPostData ? this.jobPostData.title : null,
+      jobType: this.jobPostData ? this.jobPostData.jobTypeID : null,
+      compensation: this.jobPostData ? this.jobPostData.maxPay : null,
+      interviewRound: this.jobPostData ? this.jobPostData.rounds : null,
+      payScalePeriod: this.jobPostData ? this.jobPostData.payScalePeriod : null,
+      joiningPeriod: this.jobPostData ? this.jobPostData.joiningPeriod : null,
+      jobDescription: this.jobPostData ? this.jobPostData.description : '',
+      workPlace: this.jobPostData ? this.jobPostData.modeOfWork : null,
+      pointOfContact: this.jobPostData ? this.jobPostData.poc : null,
+      // requiredSkills: this.jobPostData ? this.jobPostData.industryID : null,
+      // requiredExperience: this.jobPostData ? this.jobPostData.industryID : null,
+      // desiredExperience: this.jobPostData ? this.jobPostData.industryID : null,
+      // jobBenefits: this.jobPostData ? this.jobPostData.jobPostBenefits : null,
+      aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
+      status: this.jobPostData ? this.jobPostData.status : null,
+    });
+  
+  }
+
+  updateFormData() {
+    return this.jobPostService.getJobPostByJobPostId(this.jobPostID).pipe(
+      map((resp: TJobPostDetailView) => {
+        this.jobPostData = resp.data;
+        // this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup(
+        //   this.jobPostData
+        // );
+        return resp.data;
+      })
+    );
+  }
+
+  updateValidators() {
+    this.jobPostFormGroup.controls.jobTitle.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.status.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.jobDescription.setValidators(
+      Validators.required
+    );
+
+    this.jobPostFormGroup.controls.industry.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.jobType.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.compensation.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.interviewRound.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.payScalePeriod.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.aboutCompany.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.desiredExperience.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.requiredExperience.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.desiredSkills.setValidators(
+      Validators.required
+    );
+    this.jobPostFormGroup.controls.requiredSkills.setValidators(
+      Validators.required
+    );
+  }
+
+  validateControls(editedSection: string, isRequiredSkill: boolean) {
+    var isValidData = true;
+    this.jobPostFormGroup.markAllAsTouched();
+
+    switch (editedSection) {
+      case EditJobModalTypes.JobPostBasicDetails: {
+        if (
+          this.jobPostFormGroup.controls.industry.invalid ||
+          this.jobPostFormGroup.controls.jobType.invalid ||
+          this.jobPostFormGroup.controls.compensation.invalid ||
+          this.jobPostFormGroup.controls.interviewRound.invalid ||
+          this.jobPostFormGroup.controls.payScalePeriod.invalid ||
+          this.jobPostFormGroup.controls.joiningPeriod.invalid ||
+          this.jobPostFormGroup.controls.aboutCompany.invalid
+        ) {
+          isValidData = false;
+        } else if (this.jobPostFormGroup.controls.aboutCompany.value == '') {
+          this.jobPostFormGroup.controls.aboutCompany.setErrors({
+            required: true,
+          });
+          isValidData = false;
+        } else if (
+          this.jobPostFormGroup.controls.interviewRound.value == null
+        ) {
+          this.jobPostFormGroup.controls.interviewRound.setErrors({
+            required: true,
+          });
+        } else if (this.jobPostFormGroup.controls.compensation.value == null) {
+          this.jobPostFormGroup.controls.compensation.setErrors({
+            required: true,
+          });
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostHeader: {
+        if (
+          this.jobPostFormGroup.controls.jobTitle.invalid ||
+          this.jobPostFormGroup.controls.status.invalid ||
+          this.jobPostFormGroup.controls.jobDescription.invalid
+        ) {
+          isValidData = false;
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostLocation: {
+        this.locationControls.country.markAsTouched();
+        this.locationControls.state.markAsTouched();
+        this.locationControls.city.markAsTouched();
+        if (
+          this.locationControls.city.invalid ||
+          this.locationControls.state.invalid ||
+          this.locationControls.country.invalid
+        ) {
+          isValidData = false;
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostQualification: {
+        this.qualificationControls.qualification.markAsTouched();
+        this.qualificationControls.specialization.markAsTouched();
+        if (
+          this.qualificationControls.specialization.invalid ||
+          this.qualificationControls.qualification.invalid
+        ) {
+          isValidData = false;
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostSkill: {
+        if (
+          isRequiredSkill &&
+          (this.jobPostFormGroup.controls.requiredExperience.invalid ||
+            this.jobPostFormGroup.controls.requiredSkills.invalid ||
+            this.jobPostFormGroup.controls.requiredSkills.value === null)
+        ) {
+          this.jobPostFormGroup.controls.requiredSkills.setErrors({
+            required: true,
+          });
+          isValidData = false;
+        } else if (
+          !isRequiredSkill &&
+          (this.jobPostFormGroup.controls.desiredExperience.invalid ||
+            this.jobPostFormGroup.controls.desiredSkills.invalid ||
+            this.jobPostFormGroup.controls.desiredSkills.value === null)
+        ) {
+          this.jobPostFormGroup.controls.desiredSkills.setErrors({
+            required: true,
+          });
+          isValidData = false;
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostBenefits: {
+        if (this.jobPostFormGroup.controls.jobBenefits.invalid) {
+          isValidData = false;
+        }
+        break;
+      }
+    }
+    return isValidData;
+  }
+
+  closeModal() {
+    this.addLocation();
+    this.locationDisplay = false;
+  }
+
+  public addLocation(isFromAddMore = false) {
+    const data = {
+      ...this.locationFormGroup.getRawValue(),
+      ...{
+        companyLocationID: 0,
+        companyID: 0,
+        isPrimary: !!this.companyLocations.length ? false : true,
+      },
+    };
+    if (!this.isEditing) {
+      this.companyLocations.push(data);
+      if (!isFromAddMore) {
+        this.toastService.add({
+          summary: 'Location',
+          severity: 'success',
+          detail: 'Location has been added successfully.',
+        });
+      } else {
+        this.toastService.add({
+          summary: 'Location',
+          severity: 'success',
+          detail: 'Location has been added successfully.',
+        });
+      }
+    } else {
+      this.companyLocations[this.selectedDataIndexWhileEditing] = data;
+      this.toastService.add({
+        summary: 'Location',
+        severity: 'success',
+        detail: 'Location has been edited successfully.',
+      });
+    }
+    this.locationFormGroup.reset();
+    this.locationFormGroup.patchValue({ countryID: this.countryId });
+  }
+
+  removeLocation(location: ILocation): void {
+    const index = this.companyLocations.indexOf(location);
+    if (index > -1) {
+      this.companyLocations.splice(index, 1);
+    }
+    this.toastService.add({
+      summary: 'Location',
+      severity: 'success',
+      detail: 'Location has been removed successfully.',
+    });
+  }
+
+  onSave(editedSection: string, closeModal = false, isRequiredSkill = false) {
+    switch (editedSection) {
+      case EditJobModalTypes.JobPostBasicDetails: {
+        this.showBasicDetailsModal = false;
+        this.jobPostData.industryID =
+          this.jobPostFormGroup.controls.industry.value;
+        this.jobPostData.title = this.jobPostFormGroup.controls.jobTitle.value;
+        this.jobPostData.jobTypeID =
+          this.jobPostFormGroup.controls.jobType.value;
+        this.jobPostData.maxPay =
+          this.jobPostFormGroup.controls.compensation.value;
+        this.jobPostData.rounds =
+          this.jobPostFormGroup.controls.interviewRound.value;
+        this.jobPostData.payScalePeriod =
+          this.jobPostFormGroup.controls.payScalePeriod.value;
+        this.jobPostData.joiningPeriod =
+          this.jobPostFormGroup.controls.joiningPeriod.value;
+        this.jobPostData.description =
+          this.jobPostFormGroup.controls.jobDescription.value;
+        this.jobPostData.modeOfWork =
+          this.jobPostFormGroup.controls.compensation.value;
+        this.jobPostData.poc =
+          this.jobPostFormGroup.controls.pointOfContact.value;
+        this.jobPostData.aboutCompany =
+          this.jobPostFormGroup.controls.aboutCompany.value;
+          console.log("this.jobPostFormGroup",this.jobPostFormGroup.value);
+        this.jobPostFormGroup.reset();
+        break;
+      }
+      case EditJobModalTypes.JobPostHeader: {
+        this.jobPostData.title = this.jobPostFormGroup.controls.jobTitle.value;
+        this.jobPostData.description =
+          this.jobPostFormGroup.controls.jobDescription.value;
+        this.jobPostData.status = this.jobPostFormGroup.controls.status.value;
+        this.showHeaderModal = false;
+        break;
+      }
+      case EditJobModalTypes.JobPostLocation: {
+        this.showLocationsModal = !closeModal;
+        this.locationControls.city.setValue(0);
+        this.locationControls.country.setValue(0);
+        this.locationControls.state.setValue(0);
+        this.locationControls.cityOptions = [];
+        this.locationControls.stateOptions = [];
+        break;
+      }
+      case EditJobModalTypes.JobPostQualification: {
+        if (this.mode === 'edit') {
+          this.jobPostData.jobPostQualifications[
+            this.selectedIndex
+          ].qualificationID =
+            this.qualificationFormGroup.controls['qualification'].value;
+          this.jobPostData.jobPostQualifications[
+            this.selectedIndex
+          ].specializationID =
+            this.qualificationFormGroup.controls['specialization'].value;
+          // this.qualificationControls.qualification.setValue(0);
+          // this.qualificationControls.specialization.setValue(0);
+          // this.qualificationControls.specializationOptions = [];
+        } else {
+          const obtainQualification = {
+            jobPostQualificationID: 0,
+            qualificationID:
+              this.qualificationFormGroup.controls['qualification'].value,
+            jobPostID: 0,
+            specializationID:
+              this.qualificationFormGroup.controls['specialization'].value,
+            status: 'Active',
+          };
+
+          this.jobPostData.jobPostQualifications.push(obtainQualification);
+        }
+        this.qualificationFormGroup.reset();
+        this.showQualificationModal = !closeModal;
+        break;
+      }
+      case EditJobModalTypes.JobPostSkill: {
+        console.log(
+          'this.jobPostFormGroup.controls',
+          this.qualificationFormGroup
+        );
+        if (isRequiredSkill) {
+        
+          this.requiredListSkills.push({
+            skillID: this.jobPostFormGroup.controls.requiredSkills.value || 0,
+            jobPostID: this.jobPostID,
+            yearsOfExperience:this.jobPostFormGroup.controls.requiredExperience.value ?? 0,
+            isRequired: true,
+            jobSkillID: 0
+          })
+          console.log("this.requiredListSkills:", this.requiredListSkills)
+          this.showReqSkillsModal = !closeModal;
+          this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+          this.jobPostFormGroup.controls.requiredSkills.setValue(null);
+        } else {
+          this.desiredListSKills.push({
+            skillID: this.jobPostFormGroup.controls.desiredSkills.value || 0,
+            jobPostID: this.jobPostID,
+            yearsOfExperience:this.jobPostFormGroup.controls.desiredExperience.value ?? 0,
+            isRequired: false,
+            jobSkillID: 0
+          })
+          this.showDesSkillsModal = !closeModal;
+          this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+          this.jobPostFormGroup.controls.desiredSkills.setValue(null);
+        }
+        break;
+      }
+      case EditJobModalTypes.JobPostBenefits: {
+        // this.jobPostData.jobBenefits[]
+        this.showBenefitsModal = !closeModal;
+        this.jobPostFormGroup.controls.jobBenefits.setValue(null);
+        break;
+      }
+    }
+
+  }
+
+  
+  setStates(countryId: number | null): void {
+    // console.log(this.masterData?.countries,"pkpkpkpkpk");
+    // this.masterData?.countries?.filter(c => console.log(c.countryName))?.sort() ?? [];
+    this.states = this.masterData?.states
+      ?.filter((s) => s.countryID === countryId)
+      .sort((a, b) => a.stateName.localeCompare(b.stateName));
+    if (this.states?.length)
+      this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+
+    this.locationFormGroup.get('zipCode')?.setValue(null);
+    this.locationFormGroup.get('streetAddress')?.setValue(null);
+    this.locationFormGroup.get('cityID')?.setValue(null);
+    // this.companyProfileForm.controls.additionalDetails.
+  }
+  // setStates(): void {
+  //   const countryId = this.locationControls.country.value;
+  //   this.locationControls.stateOptions =
+  //     !countryId || countryId === 0
+  //       ? []
+  //       : this.masterData?.states
+  //           ?.filter((s) => s.countryID === countryId)
+  //           .sort((a, b) => a.stateName.localeCompare(b.stateName));
+  //   this.locationControls.cityOptions = [];
+  // }
+
+  setCities(stateId: number): void {
+    this.cities = this.masterData?.cities
+      ?.filter((s) => s.stateID === stateId)
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  }
+
+  // setCities(): void {
+  //   const stateId = Number(this.locationControls.state.value);
+  //   this.locationControls.cityOptions =
+  //     !stateId || stateId === 0
+  //       ? []
+  //       : this.masterData?.cities
+  //           ?.filter((s) => s.stateID === stateId)
+  //           ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  // }
+
+  setSpecializations(): void {
+    this.specializationList = this.masterData?.specializations;
+    // this.qualificationControls.specializationOptions = this.masterData.specializations;
+    // .filter(
+    //   (f) =>
+    //     f.qualificationID ===
+    //     Number(this.qualificationControls.qualification.value)
+    // );
+  }
+
+  onBack(): void {
+    // this.loadingService.showLoading();
+    this.router.navigate(['/company/jobs']);
+  }
+
+  deleteLocation(location: IJobPostLocation): void {
+    this.jobPostService
+      .deleteLocation(location.jobPostLocationID)
+      .pipe(
+        switchMap((resp: any) => {
+          return this.updateFormData().pipe(
+            map(() => {
+              return resp;
+            })
+          );
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
+          if (response?.statusCode === 200) {
+            this.toastService.add({
+              summary: 'JobPost Location Deleted',
+              severity: 'success',
+              detail: 'Location deleted successfully..',
+            });
+          } else {
+            this.toastService.add({
+              summary: 'Delete JobPost Location',
+              severity: 'error',
+              detail: 'Location deleted successfully..',
+            });
+          }
+        },
+      });
+  }
+
+  deleteQualification(qualification: any): void {
+    const index =
+      this.jobPostData?.jobPostQualifications.indexOf(qualification);
+    if (index > -1) {
+      this.jobPostData?.jobPostQualifications.splice(index, 1);
+    }
+    this.toastService.add({
+      summary: 'Job Qualification',
+      severity: 'success',
+      detail: 'Job Qualification has been removed successfully.',
+    });
+    this.setJobDataObtained();
+
+    // deleteQualification(qualification: IJobPostQualification): void {
+    // this.jobPostService
+    //   .deleteQualification(qualification.jobPostQualificationID)
+    //   .pipe(
+    //     switchMap((resp: any) => {
+    //       return this.updateFormData().pipe(
+    //         map(() => {
+    //           return resp;
+    //         })
+    //       );
+    //     })
+    //   )
+    //   .subscribe({
+    //     next: (response: any) => {
+    //       if (response?.statusCode === 200) {
+    //         this.toastService.add({
+    //           summary: 'JobPost Qualification Deleted',
+    //           severity: 'success',
+    //           detail: 'Qualification deleted successfully..',
+    //         });
+    //       } else {
+    //         this.toastService.add({
+    //           summary: 'Delete Qualification Location',
+    //           severity: 'error',
+    //           detail: 'Qualification deleted successfully..',
+    //         });
+    //       }
+    //     },
+    //   });
+  }
+
+  deleteBenefit(benefit: IJobPostBenefit): void {
+    this.jobPostService
+      .deleteBenefit(benefit.jobPostBenefitID)
+      .pipe(
+        switchMap((resp: any) => {
+          return this.updateFormData().pipe(
+            map(() => {
+              return resp;
+            })
+          );
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
+          if (response?.statusCode === 200) {
+            this.toastService.add({
+              summary: 'JobPost Benefit Deleted',
+              severity: 'success',
+              detail: 'Benefit deleted successfully..',
+            });
+          } else {
+            this.toastService.add({
+              summary: 'Delete JobPost Benefit',
+              severity: 'error',
+              detail: 'Benefit deleted successfully..',
+            });
+          }
+        },
+      });
+  }
+
+  deleteSkill(skill: IJobPostSkill,isRequired:boolean = false): void {
+    const listSkills = isRequired ? this.requiredListSkills : this.desiredListSKills;
+    const index = listSkills.indexOf(skill);
+    if (index > -1) {
+        listSkills.splice(index, 1);
+        this.toastService.add({
+            summary: 'Job Skills',
+            severity: 'success',
+            detail: 'Job Skill has been removed successfully.',
+        });
+    }
+   
+    this.setJobDataObtained();
+  }
+
+  // deleteSkill(skill: IJobPostSkill): void {
+  //   this.jobPostService
+  //     .deleteSkill(skill.jobSkillID)
+  //     .pipe(
+  //       switchMap((resp: any) => {
+  //         return this.updateFormData().pipe(
+  //           map(() => {
+  //             return resp;
+  //           })
+  //         );
+  //       })
+  //     )
+  //     .subscribe({
+  //       next: (response: any) => {
+  //         if (response?.statusCode === 200) {
+  //           this.toastService.add({
+  //             summary: 'JobPost Skill Deleted',
+  //             severity: 'success',
+  //             detail: 'Skill deleted successfully..',
+  //           });
+  //         } else {
+  //           this.toastService.add({
+  //             summary: 'Delete JobPost Skill',
+  //             severity: 'error',
+  //             detail: 'Skill deleted successfully..',
+  //           });
+  //         }
+  //       },
+  //     });
+  // }
+
+  updateQualification(mode: string, qualification?: any, index: number = 0) {
+    // updateQualification(qualification: IJobPostQualification) {
+    this.mode = mode;
+    this.selectedIndex = index;
+    this.currentUpdateData = qualification;
+    if (mode === 'edit') {
+      this.qualificationFormGroup.controls.qualification.setValue(
+        qualification.qualificationID
+      );
+      this.qualificationFormGroup.controls.specialization.setValue(
+        qualification.specializationID
+      );
+      // this.setSpecializations();
+    } else {
+      this.qualificationFormGroup.reset();
+    }
+    this.showQualificationModal = true;
+  }
+
+  updateSkill(skill: IJobPostSkill, isRequired: boolean): void {
+    this.currentUpdateData = skill;
+    if (isRequired) {
+      // this.jobPostFormGroup.controls.requiredSkills.setValue(skill.skillID);
+      this.jobPostFormGroup.controls.requiredExperience.setValue(
+        skill.yearsOfExperience
+      );
+      this.showReqSkillsModal = true;
+    } else {
+      // this.jobPostFormGroup.controls.desiredSkills.setValue(skill.skillID);
+      this.jobPostFormGroup.controls.desiredExperience.setValue(
+        skill.yearsOfExperience
+      );
+      this.showDesSkillsModal = true;
+    }
+  }
+
+  updateBenefit() {
+    // updateBenefit(benefit: IJobPostBenefit) {
+    // this.currentUpdateData = benefit;
+    // this.jobPostFormGroup.controls.jobBenefits.setValue([
+    //   benefit.companyBenefitID,
+    // ]);
+    this.showBenefitsModal = true;
+  }
+
+  updateLocation(location: any) {
+    this.currentUpdateData = location;
+    this.locationControls.country.setValue(location.countryID);
+    this.locationControls.state.setValue(location.stateID);
+    this.locationControls.city.setValue(location.cityID);
+    // this.setStates();
+    // this.setCities();
+    this.showLocationsModal = true;
+  }
+
+  onModalHide() {
+    this.resetControls();
+  }
+
+  resetControls() {
+    this.locationControls = this.jobPostService.getLocationControls(
+      this.masterData.countries
+    );
+    this.qualificationControls = this.jobPostService.getQualificationControls(
+      this.masterData.qualifications
+    );
+
+    this.jobPostFormGroup.controls.requiredSkills.setValue(null);
+    this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.desiredSkills.setValue(null);
+    this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+    this.qualificationControls.qualification.setValue(null);
+    this.qualificationControls.specialization.setValue(null);
+    this.jobPostFormGroup.controls.jobBenefits.setValue(null);
+    this.jobPostFormGroup.markAsUntouched();
+    this.currentUpdateData = null;
+  }
+
+  openBasicDetailsModal() {
+    this.showBasicDetailsModal = true;
+    this.setJobDataObtained();
+    // this.jobPostFormGroup.controls.industry.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.jobType.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.compensation.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.interviewRound.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.payScalePeriod.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.joiningPeriod.setValue(
+    //   this.jobPostData.candidatesInterviewed
+    // );
+    // this.jobPostFormGroup.controls.aboutCompany.setValue(
+    //   this.jobPostData.aboutCompany
+    // );
+  }
+
+  openHeaderModal() {
+    this.showHeaderModal = true;
+    this.jobPostFormGroup.controls.jobTitle.setValue(this.jobPostData?.title);
+    this.jobPostFormGroup.controls.status.setValue(this.jobPostData?.status);
+    this.jobPostFormGroup.controls.jobDescription.setValue(
+      this.jobPostData?.title
+    );
+  }
+
+  populateFormForEdit(selectedFormGroup: FormGroup, media: any) {
+    selectedFormGroup.patchValue(media);
+  }
+
+  public editParticularData<T>(
+    selectedFormGroup: FormGroup,
+    selectedData: any,
+    selectedDataKey: string,
+    index: number
+  ): void {
+    this.isEditing = true;
+    this.selectedDataIndexWhileEditing = index;
+    this.populateFormForEdit(selectedFormGroup, selectedData);
+    switch (selectedDataKey) {
+      case 'Location':
+        this.locationDisplay = true;
+        break;
+
+      case 'Benefit':
+        this.showBenefitsModal = true;
+        break;
+    }
+  }
+  addCompanyBenefit(isFromAddMore = false) {
+    const data = this.companyBenefitFormGroup.getRawValue();
+    if (!this.isEditing) {
+      this.companyBenefits.push(data);
+      this.toastService.add({
+        summary: 'Benefit',
+        severity: 'success',
+        detail: 'Benefit has been added successfully.',
+      });
+    } else {
+      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
+      this.toastService.add({
+        summary: 'Benefit',
+        severity: 'success',
+        detail: 'Benefit has been edited successfully.',
+      });
+    }
+    this.companyBenefitFormGroup.reset();
+    if (!isFromAddMore) {
+      this.showBenefitsModal = false;
+    }
+  }
+  cancel(particularFormGroup: FormGroup) {
+    particularFormGroup.reset();
+    this.isEditing = false;
+  }
+
+  openDeleteConfirmation(selectedCategory: string, selectedData: any) {
+    this.selectedCategoryToBeDeleted = selectedCategory;
+    this.selectedDataToBeDeleted = selectedData;
+    this.deleteJobModal = true;
+  }
+
+  onJobPostDelete(selectedCategory: string, selectedData: any) {
+    switch (selectedCategory) {
+      case 'qualification':
+        this.deleteQualification(selectedData);
+        break;
+      case 'benefit':
+        this.removeCompanyBenefit(selectedData);
+        break;
+      case 'location':
+        this.removeLocation(selectedData); 
+        break; 
+      case 'reqSkills':
+        this.deleteSkill(selectedData,true);
+        break;
+      case 'desSkills':
+        this.deleteSkill(selectedData,false);
+        break;
+    }
+    this.deleteJobModal = false;
+  }
+
+  removeCompanyBenefit(benefit: any): void {
+    const index = this.companyBenefits.indexOf(benefit);
+    if (index > -1) {
+      this.companyBenefits.splice(index, 1);
+    }
+    this.toastService.add({
+      summary: 'Company Benefit',
+      severity: 'success',
+      detail: 'Company Benefit has been removed successfully.',
+    });
+  }
+
+  isBenefitValid() {
+    if (
+      this.companyBenefitFormGroup.invalid ||
+      this.companyBenefitFormGroup.get('title')?.value === null ||
+      this.companyBenefitFormGroup.get('title')?.value === '' ||
+      this.companyBenefitFormGroup.get('description')?.value === null ||
+      this.companyBenefitFormGroup.get('description')?.value === ''
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  isLocationValid() {
+    if (
+      this.locationFormGroup.invalid ||
+      this.locationFormGroup.get('countryID')?.value === null ||
+      this.locationFormGroup.get('cityID')?.value === null ||
+      this.locationFormGroup.get('stateID')?.value === 0 ||
+      this.locationFormGroup.get('streetAddress')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === null
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  public requiredErrorCondition(particularFormGroup: FormGroup, field: string) {
+    const fieldControl = particularFormGroup.get(field);
+    return fieldControl?.errors?.['required'] && fieldControl?.['touched']
+      ? true
+      : false;
+  }
+
+  addlocationmodal() {
+    this.locationDisplay = true;
+    this.filter = true;
+  }
+ 
+}

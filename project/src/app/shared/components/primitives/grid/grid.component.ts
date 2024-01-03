@@ -1,4 +1,12 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import { SortEvent } from 'primeng/api';
 import { Table } from 'primeng/table';
 
@@ -6,7 +14,7 @@ import { Table } from 'primeng/table';
   selector: 'hb-grid',
   templateUrl: './grid.component.html',
   styleUrls: ['./grid.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
 export class GridComponent {
   @Input() data: any[] = [];
@@ -22,8 +30,15 @@ export class GridComponent {
   @Input() actions: boolean = false;
   @Input() editAction: boolean = false;
   @Input() editActionIcon: any = '';
-  @Input() noRecordsMessage = 'No records.'
-  @Input() customActions: {text: string, action: string, icon: string, classList: string,imgSrc?: string}[] = [];
+  @Input() noRecordsMessage = 'No records.';
+  @Input() customActions: {
+    text: string;
+    action: string;
+    icon: string;
+    classList: string;
+    imgSrc?: string;
+    tooltipMsg?:string;
+  }[] = [];
 
   @Output('checkboxSelectionEvent') itemSelection = new EventEmitter<any>();
   @Output('rowSelectEvent') onRowClickEvent = new EventEmitter<any>();
@@ -36,7 +51,10 @@ export class GridComponent {
   }
 
   handleGlobalFilter(event: any) {
-    this.tableRef?.filterGlobal((event.target as HTMLInputElement).value, 'contains');
+    this.tableRef?.filterGlobal(
+      (event.target as HTMLInputElement).value,
+      'contains'
+    );
   }
 
   onRowSelect(event: any) {
@@ -52,9 +70,10 @@ export class GridComponent {
   }
 
   onActionClick(type: string, data: any) {
+    console.log(type, data);
     this.onActionEvents.emit({
       action: type,
-      data
+      data,
     });
   }
 }

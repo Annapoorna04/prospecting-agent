@@ -1,72 +1,63 @@
 ::ng-deep p-badge {
-    margin: -26px 0px 0px 0px;
+  margin: -26px 0px 0px 0px;
 }
 
 ::ng-deep .p-badge {
-    background: #3d424a;
+  background: #3d424a;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-    color: black;
-    font-weight: 600;
+  color: black;
+  font-weight: 600;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-    background-color: #1ba80f;
+  background-color: #1ba80f;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
-    background-color: transparent;
+  background-color: transparent;
 }
 
 ::ng-deep .past .p-badge {
-    background: #ff8181;
+  background: #ff8181;
 }
 
 ::ng-deep .reject-modal .p-dialog-header {
-    display: none !important;
+  display: none !important;
 }
 
-::ng-deep .p-splitbutton.p-button-success>.p-button {
-    background: var(--blue) !important;
+::ng-deep .p-splitbutton.p-button-success > .p-button {
+  background: var(--blue) !important;
 }
 
 .home-breadcrum {
-    margin-right: 10px;
+  margin-right: 10px;
 
-    a {
-        float: right;
-        color: #1ba80f;
-    }
-}
-
-.dropdown-section {
-    width: 200px;
+  a {
+    float: right;
+    color: #1ba80f;
+  }
 }
 
 .p-dropdown-items-wrapper ul {
-    padding-left: 0;
+  padding-left: 0;
 }
 
-@media screen and (max-width: 700px) {
-    .dropdown-section {
-        width: 100%
-    }
+@media screen and (min-width: 1024px) {
+  .dropdown-section {
+    width: 200px;
+  }
 }
 
 .jobs-inside-body-head {
-    margin-bottom: 10px;
-
-    .dropdown-section {
-        margin-right: 15px;
-    }
+  margin-bottom: 10px;
 }
 
-
 .jobs-inside-body-head .d-flex {
-    justify-content: flex-end;
+  justify-content: flex-end;
 }
 
 .tile {
-    padding: 10px 0px !important;
+  padding: 10px 0px !important;
 }

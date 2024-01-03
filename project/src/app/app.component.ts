@@ -10,6 +10,7 @@ import { PaymentService } from './features/company/services/payment.service';
 import { MessageService } from 'primeng/api';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from './shared/services/user.service';
+import { JobPostService } from './features/company/job-post/job-post.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -19,7 +20,7 @@ import { UserService } from './shared/services/user.service';
   imports: [RouterOutlet, CoreModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  providers: [CommonService, CompanyService, CandidateSharedService],
+  providers: [CommonService, CompanyService, CandidateSharedService, JobPostService],
   host: { ngSkipHydration: 'true' }
 })
 export class AppComponent implements OnInit {

@@ -65,5 +65,6 @@ export const masterIDFields = {
     roleID: 'roleID',
     industryRoleID: 'industryRoleID',
     companySizeID: 'companySizeID',
-    companyRevenueID: 'companyRevenueID'
+    companyRevenueID: 'companyRevenueID',
+    payScalePeriod: 'payScalePeriod'
 }

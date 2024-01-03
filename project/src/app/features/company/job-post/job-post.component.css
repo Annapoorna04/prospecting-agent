@@ -1,0 +1,68 @@
+::ng-deep p-badge {
+  margin: -26px 0px 0px 0px;
+}
+
+::ng-deep .p-badge {
+  background: #3d424a;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: black;
+  font-weight: 600;
+}
+
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  background-color: #1ba80f;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  background-color: transparent;
+}
+
+::ng-deep .past .p-badge {
+  background: #ff8181;
+}
+
+::ng-deep .reject-modal .p-dialog-header {
+  display: none !important;
+}
+
+::ng-deep .p-splitbutton.p-button-success > .p-button {
+  background: var(--blue) !important;
+}
+
+.home-breadcrum {
+  margin-right: 10px;
+}
+.home-breadcrum a {
+  float: right;
+  color: #1ba80f;
+}
+
+.dropdown-section {
+  width: 200px;
+}
+
+.p-dropdown-items-wrapper ul {
+  padding-left: 0;
+}
+
+@media screen and (max-width: 700px) {
+  .dropdown-section {
+    width: 100%;
+  }
+}
+.jobs-inside-body-head {
+  margin-bottom: 10px;
+}
+.jobs-inside-body-head .dropdown-section {
+  margin-right: 15px;
+}
+
+.jobs-inside-body-head .d-flex {
+  justify-content: flex-end;
+}
+
+.tile {
+  padding: 10px 0px !important;
+}/*# sourceMappingURL=job-post.component.css.map */

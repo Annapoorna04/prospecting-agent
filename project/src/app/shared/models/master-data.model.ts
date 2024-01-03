@@ -60,8 +60,12 @@ export interface IJobType {
 
 export interface IQualification {
     qualificationID: number;
-    qualificationName:string;
+    qualificationName?:string;
     isActive?: boolean; 
+    jobPostQualificationID: number;
+    jobPostID: number;
+    specializationID: number,
+    status: string
 }
 
 export interface ISpecialization {

@@ -17,51 +17,36 @@
             </div>
             <div class="d-flex align-items-center pt-3 justify-content-between flex-wrap ">
                 <h1 class="inner-title mb-1 w-auto">Jobs</h1>
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                    <p-splitButton label="Schedule Interview"
-                        styleClass="p-button-raised schedule-btn p-button-text  mr-2" [model]="items">
-                    </p-splitButton>
-                    <button pButton class="p-button-success" label="Post Job" icon="pi pi-plus"
-                        routerLink="/company/jobs/post-job"></button>
-                </div>
             </div>
 
             <!-- table-------------------------------------------------------------- -->
             <div class="tile mt-3">
-                <div class="row justify-content-start justify-content-lg-end mx-3 gap-2">
-                    <!-- <div class="d-flex" style="width: unset; ">
-                        <span class="p-input-icon-left ms-auto">
-                            <i class="pi pi-search"></i>
-                            <input pInputText type="text"  placeholder="Search keyword" style="padding-left:40px;"/>
-                        </span>
-                    </div> -->
-                    <div class="dropdown-section p-0">
-                        <p-dropdown [options]="jobFilters" optionLabel="name" placeholder="Filters"
-                            [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                <div class="d-flex flex-column flex-md-row justify-content-between mx-3 gap-2">
+                    <div class="p-input-icon-left">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" placeholder="Search keyword" style="padding-left:40px;"
+                            (input)="onSearchQueryInput($event)" />
                     </div>
-                    <!-- <div class="dropdown-section p-0">
-                        <p-dropdown [options]="jobSort" optionLabel="name" placeholder="Sorts"
-                            [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
-                    </div> -->
 
-                    <button pButton class="p-button-success w-auto" label="Customize Column"></button>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <div class="p-0 flex-grow-1 dropdown-section">
+                            <p-dropdown [options]="jobFilters" optionLabel="name" placeholder="Filters"
+                                [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                        </div>
+                        <button pButton class="p-button-success flex-grow-1" label="Customize Column"></button>
+                    </div>
                 </div>
 
 
             </div>
 
-
-
             <hb-grid [data]="activeJobPosts" [headerColumns]="gridColumns" [paginator]="false"
-                [rows]="activeJobPosts.length" [filtersRow]="false"
-                [globalFilterOptions]="['jobPostID', 'title', 'jobTypeID', 'jobPostSkills', 'jobPostLocations','status']"
-                [actions]="true" [customActions]="gridActions" (actionEvents)="handleActionEvents($event)"></hb-grid>
-            <!-- <div class="row mt-3">
-                <div class="col-md-12">
-                    <p-splitButton label="Schedule interview" styleClass="p-button-success" [model]="items">
-                    </p-splitButton>
-                </div>
-            </div> -->
+                [rows]="activeJobPosts.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
+                (actionEvents)="handleActionEvents($event)"></hb-grid>
+
+            <div>
+                
+            </div>    
         </div>
 
 
@@ -74,7 +59,7 @@
             </ng-template>
 
             <ng-template pTemplate="footer">
-                <button pButton class="p-button-primary" type="button" label="Delete"
+                <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
                     (click)="onJobPostDelete()"></button>
                 <button pButton type="button" label="Cancel" (click)="deleteJobPostModal = false;"
                     class="p-button-outlined p-button-tertiary"></button>
@@ -85,4 +70,5 @@
     </div>
 
 </div>
+<hb-spinner></hb-spinner>
 <p-toast></p-toast>

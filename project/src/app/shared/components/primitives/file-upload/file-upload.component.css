@@ -1,0 +1,26 @@
+.file-upload {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.file-upload-btn {
+  border: none;
+  background-color: var(--blue);
+  color: #fff;
+  font-size: 1.2rem;
+  padding: 15px;
+  line-height: 0;
+  border-radius: 5px;
+}
+.file-upload-btn .file-upload-label {
+  margin-left: 5px;
+}
+
+.file-upload-list {
+  padding: 15px;
+}
+
+.file-upload-input {
+  display: none;
+}/*# sourceMappingURL=file-upload.component.css.map */

@@ -1,0 +1,7 @@
+::ng-deep p-password p {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray);
+  font-family: "inter", sans-serif;
+  margin-bottom: 8px;
+}/*# sourceMappingURL=company-user.component.css.map */

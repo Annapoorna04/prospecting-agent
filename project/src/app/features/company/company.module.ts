@@ -21,6 +21,9 @@ import { DashComponent } from './dash/dash.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
+import { SearchPipe } from './job-post/filters/search.pipe';
+import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
+
 
 @NgModule({
   declarations: [
@@ -37,19 +40,22 @@ import { ViewUserComponent } from './company-users/view-user/view-user.component
     ViewCompanyProfileComponent,
     JobPostComponent,
     ViewJobsComponent,
+    EditJobsComponent,
     DashComponent,
     CompanyUserComponent,
     CompanyUsersComponent,
-    ViewUserComponent
+    ViewUserComponent,
+    SearchPipe,
   ],
-  imports: [
-    SharedModule,
-    CompanyRoutingModule,
-    FullCalendarModule
-  ],
-  exports: [ CompanyUserComponent,
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
+  exports: [
+    CompanyUserComponent,
     CompanyUsersComponent,
-    ViewUserComponent],
+    ViewUserComponent,
+    JobPostComponent,
+    EditJobsComponent,
+    SearchPipe,
+  ],
   providers: [CompanyService,CountryService]
 })
-export class CompanyModule { }
+export class CompanyModule {}

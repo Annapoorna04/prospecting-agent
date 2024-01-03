@@ -1,0 +1,16 @@
+.coming-soon {
+  height: 93%;
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.coming-soon .coming-soon-txt {
+  font-size: 2.5rem;
+  margin-bottom: 3rem;
+}
+.coming-soon .coming-soon-title {
+  font-size: 5rem;
+  font-weight: 300;
+  color: #3f51b5;
+}/*# sourceMappingURL=coming-soon.component.css.map */

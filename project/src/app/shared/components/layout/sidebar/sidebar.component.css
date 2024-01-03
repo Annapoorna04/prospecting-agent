@@ -1,0 +1,78 @@
+.sidebar-common {
+  height: 100vh;
+  background: #252f3f;
+  overflow-x: hidden;
+  left: 0;
+  top: 0;
+  color: #fff;
+}
+
+.sidebar {
+  width: 254px;
+  transition: all 0.5s ease-in-out;
+}
+
+.sidebar-collapse {
+  width: 67px;
+  transition: all 0.5s ease-in-out;
+}
+
+.company-logo {
+  margin-bottom: 10px;
+}
+.company-logo .company-logo-icon {
+  display: inline-block;
+  padding: 10px 15px 10px 15px;
+  text-align: center;
+  line-height: 0;
+}
+.company-logo .company-logo-text {
+  display: inline-block;
+  padding: 10px 0;
+  text-align: left;
+}
+.company-logo .company-logo-text img {
+  padding-top: 7px;
+}
+
+.collapse-icon {
+  display: block;
+  text-align: center;
+  cursor: pointer;
+  padding: 10px 22px;
+  text-align: center;
+  line-height: 0;
+}
+
+.sidebar-nav {
+  width: 254px;
+}
+
+.nav-link {
+  padding-left: 0;
+  color: #9fa6b2;
+}
+.nav-link .nav-link-icon {
+  display: inline-block;
+  padding: 10px 25px;
+  text-align: center;
+  line-height: 0;
+}
+.nav-link.active, .nav-link.active:hover {
+  background-color: #161e2e;
+  color: white;
+  border-left: 4px solid var(--blue);
+}
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--blue);
+}
+
+.icon-image {
+  width: 16px;
+  overflow: hidden;
+}
+.icon-image img {
+  max-width: 100%;
+  max-height: 100%;
+}/*# sourceMappingURL=sidebar.component.css.map */

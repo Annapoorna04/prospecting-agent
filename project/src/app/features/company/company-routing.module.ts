@@ -14,6 +14,7 @@ import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
+import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -24,6 +25,8 @@ const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
   { path: 'jobs', component: JobPostComponent},
+  { path: 'jobs/clone-jobs/:jobpost_id', component: EditJobsComponent},
+  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
   { path: 'dashboard', component: CompanyDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },

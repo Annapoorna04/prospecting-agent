@@ -1,0 +1,384 @@
+.edit-button {
+  position: absolute;
+  right: 20px;
+  top: 15px;
+}
+
+.tab-tile {
+  position: relative;
+}
+
+.job-tile {
+  position: relative;
+}
+
+.job-tile h5 {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.job-tile h5 span {
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 10px 4px 10px;
+  border-radius: 17px;
+}
+
+.job-tile p {
+  font-size: 16px;
+  line-height: 20px;
+  margin: 15px 0px 0px 0px;
+}
+
+.job-tile h5 i {
+  color: var(--blue);
+  margin-right: 10px;
+  font-size: 22px;
+}
+
+::ng-deep {
+  .p-tabview-title {
+    font-family: Inter;
+    font-size: 18px;
+    color: #627E9A;
+  }
+
+  .p-tabview-panels {
+    box-shadow: none !important;
+  }
+
+  .p-tabview {
+    .p-tabview-nav-container .p-tabview-nav-content {
+      ol,
+      ul {
+        padding-left: unset;
+      }
+    }
+
+    .p-tabview-nav {
+      .p-tabview-ink-bar {
+        left: unset;
+        background-color: #1BA80F;
+        bottom: 0 !important;
+        height: 2px !important;
+        background-color: var(--blue);
+        top: unset !important;
+      }
+
+      li.p-highlight .p-tabview-nav-link {
+        color: #18B50A;
+        font-weight: 500;
+        font-family: Inter;
+        font-size: 18px;
+        box-shadow: none !important;
+
+        .p-tabview-title {
+          color: #18B50A
+        }
+
+        :focus {
+          box-shadow: none !important;
+          background-color: rgb(233 252 231);
+        }
+      }
+    }
+  }
+}
+
+.skills,
+.locations,
+.qualifications,
+.benefits-section {
+  list-style: none;
+}
+
+.skills li i {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.skills li .delete {
+  color: red;
+  padding: 10px;
+}
+
+.skills li .edit {
+  margin-left: 6px;
+  background: #18B50A;
+  width: 40px;
+  height: 44px;
+  float: right;
+  padding: 10px;
+  text-align: center;
+  color: white;
+}
+
+.skills .action-btns {
+  float: right;
+}
+
+.skills .texts {
+  padding: 10px;
+  float: left;
+  font-weight: 500;
+}
+.no-records {
+  background: #f6fff5;
+  border: 1px solid #d0c5c5;
+  text-align: center;
+  padding: 20px;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+.no-records p {
+  color: #226d1b;
+  margin-bottom: 0px;
+  font-weight: 400;
+}
+
+.list-records {
+  // background: #f6fff5;
+  padding: 20px;
+  margin-top: 5px;
+  overflow-wrap: break-word;
+  .pi-map-marker{
+    color: red;
+  }
+}
+
+.list-records ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.list-records li {
+  padding: 0px 0px 10px 0px;
+  border-bottom: 1px dashed #4b9d44;
+  margin-bottom: 10px;
+}
+
+.list-records li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+
+.skills li {
+  display: block;
+  width: 30%;
+  height: 44px;
+  float: left;
+  margin-bottom: 13px;
+  margin-right: 20px;
+  border: 1px solid #9EDB99;
+  color: green;
+  position: relative;
+  border-radius: 4px;
+}
+
+.skills .exp {
+  color: var(--gray);
+  font-weight: 400;
+  margin: 0px 5px 0px 5px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.skill-title {
+  font-weight: 500;
+}
+
+.skills-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  color: #1BA80F;
+  font-weight: 500;
+  font-family: Inter;
+  font-size: 18px;
+  border-bottom: 1px solid #6C86A0;
+}
+
+.tooltip-proper-set{
+  padding: 0;
+  border:unset !important;
+  height: 15px;
+  background-color: unset;
+}
+
+.heading-job{
+  border-bottom: 2px solid #1BA80F;
+  padding-left: 4px;
+  padding-right: 20px;
+  padding-top: 0.8rem;
+
+}
+
+.skills-body {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
+.skills-body-heading {
+  color: black;
+  font-weight: 500;
+  font-size: 18px;
+  margin-top: 30px;
+}
+
+.skills-section {
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grid-container-skill {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-gap: 10px;
+  padding-right: 300px;
+}
+
+.grid-item-skill {
+  background-color: #E2FFE0;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #7ED377;
+  border-radius: 100px;
+}
+
+hr {
+  color: #6C86A0;
+}
+
+.qualifications,
+.benefits-section {
+  padding: 0px !important;
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #D5D5D5;
+
+    i {
+      color: #1BA80F;
+    }
+
+    span {
+      font-family: "inter", sans-serif;
+      padding: 15px 0px 15px 0px;
+      font-size: 16px;
+    }
+  }
+}
+
+.locations {
+  padding: 0px;
+  
+  .pi-map-marker{
+    color: red;
+  }
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #D5D5D5;
+
+    button,
+    .s-btn {
+      width: 35px !important;
+      height: 35px !important;
+    }
+  }
+}
+
+.view-jobs-btn-rounded , .p-button-rounded {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  min-width: 30px !important;
+  padding: 10px !important;
+}
+
+h3 {
+  font-weight: 500;
+  font-size: 20px;
+}
+
+
+.job-details-part {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  row-gap: 1rem;
+}
+
+
+.rounded-pill {
+  min-width: max-content;
+  width: auto;
+  background-color: #E2FFE0;
+}
+
+.clear {
+  color: red;
+  margin-left: 3px;
+}
+
+.home-breadcrum {
+  margin-right: 10px;
+
+  a {
+    float: right;
+    color: #1ba80f;
+  }
+}
+
+::ng-deep .edit-delete-btn  .p-inputtext, .edit-button .p-inputtext {
+  border: unset !important;
+}
+.edit-delete-btn {
+  
+  .edit-btn {
+    cursor: pointer; 
+    color:#1ba80f
+  }
+  .delete-btn{
+    cursor: pointer;
+    .pi-trash{
+      color: red;
+    }
+  }
+}
+
+.plus-add-btn {
+  width: fit-content;  
+  color: white;
+  font-weight: 400;
+  font-size: 15px;
+  margin-left: 1px;
+}
+
+.grid-comp-resp {
+  display: grid;  
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); 
+  gap: 1rem; 
+  overflow-y: auto;
+}
+
+.description {
+  font-style: italic;
+  padding-left: 35px;
+}
+// ::ng-deep p-dialog-content {
+//   overflow-y: auto !important;
+// }
+// ::ng-deep p-dialog {
+//   overflow-y: auto !important;
+// }

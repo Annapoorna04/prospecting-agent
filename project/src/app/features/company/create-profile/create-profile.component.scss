@@ -26,6 +26,14 @@
   padding-left: 0rem !important;
 }
 
+:host ::ng-deep{ 
+  span.p-steps-number {
+    user-select: none;
+  }  
+  .p-steps.p-steps ul {
+    padding-left: 0rem !important;
+  }
+}
 
 
 @media (max-width: 575.98px) {

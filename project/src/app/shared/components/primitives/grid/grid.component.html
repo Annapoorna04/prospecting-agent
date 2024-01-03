@@ -1,16 +1,17 @@
 <p-table #dt1 [value]="data" [(selection)]="selectedItems" sortMode="multiple" [paginator]="paginator" [rows]="rows"
     [globalFilterFields]="globalFilterOptions" [selectionMode]="selectionMode" (onRowSelect)="onRowSelect($event)"
     (onRowUnselect)="onRowUnSelect($event)">
-    <!-- <ng-container *ngIf="globalFilterOptions.length > 0">
+    <ng-container *ngIf="globalFilterOptions.length > 0">
         <ng-template pTemplate="caption">
             <div class="d-flex">
                 <span class="p-input-icon-left ms-auto">
                     <i class="pi pi-search"></i>
-                    <input pInputText type="text" style="padding-left: 40px;" (input)="handleGlobalFilter($event)" placeholder="Search keyword" />
+                    <input pInputText type="text" style="padding-left: 40px;" (input)="handleGlobalFilter($event)"
+                        placeholder="Search keyword" />
                 </span>
             </div>
         </ng-template>
-    </ng-container> -->
+    </ng-container>
     <ng-template pTemplate="header">
 
         <tr>
@@ -19,17 +20,23 @@
             </th>
             <ng-container *ngFor="let col of headerColumns">
                 <th class="head-column-table" *ngIf="!col.sortable; else sortableHeadCell">
-                <!-- <th class="head-column-table"> -->
-                    {{ col.title  }}
+                    <!-- <th class="head-column-table"> -->
+                    {{ col.title }}
                 </th>
                 <ng-template #sortableHeadCell>
-                    <th [pSortableColumn]="col.field">
+                    <th [pSortableColumn]="col.field" *ngIf="col.title !== 'Status'">
                         <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
-                           <!-- <span style="width: max-content;"> {{ col.title }}</span> -->
-                           <span style="width: auto;"> {{ col.title }}</span>
+                            <!-- <span style="width: max-content;"> {{ col.title }}</span> -->
+                            <span style="width: auto;">{{ col.title }}</span>
                             <p-sortIcon [field]="col.field"></p-sortIcon>
                         </div>
-                     
+
+                    </th>
+                    <th  *ngIf="col.title === 'Status'">
+                        <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
+                            <span style="width: auto;">{{ col.title }}</span>
+                        
+                        </div>
                     </th>
                 </ng-template>
             </ng-container>
@@ -111,14 +118,18 @@
                             (click)="onActionClick('DELETE', item)"></button>
                     </ng-container>
                     <ng-template #customActionsContainer>
-                        <div  class="d-flex align-items-center flex-row justify-content-between">
-                        <ng-container *ngFor="let action of customActions">
+                        <div class="d-flex align-items-center flex-row justify-content-between">
+                            <ng-container *ngFor="let action of customActions">
                                 @if (action.imgSrc) {
-                                    <img [src]="action.imgSrc" [class]="action.classList" (click)="onActionClick(action.action, item)" style="height: 15px;cursor: pointer; flex: 1;padding-inline: 8px;">
+                                <img [src]="action.imgSrc" [class]="action.classList"
+                                    (click)="onActionClick(action.action, item)" 
+                                    style="flex: 1; padding: 0;border: unset !important;height: 15px;"
+                                    pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom" >
                                 }
+
                                 @else {
-                                    <button pButton pRipple  [icon]="action.icon ||''"
-                                        [class]="action.classList" (click)="onActionClick(action.action, item)" style="flex: 1; padding: 0;"></button>
+                                <button pButton pRipple class="tooltip-control" [icon]="action.icon ||''" [class]="action.classList" pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom"
+                                    (click)="onActionClick(action.action, item)" style="flex: 1; padding: 0;border: unset !important;"></button>
                                 }
                             </ng-container>
                         </div>
