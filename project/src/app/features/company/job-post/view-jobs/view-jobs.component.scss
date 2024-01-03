@@ -37,38 +37,53 @@
   font-size: 22px;
 }
 
-::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-  background-color: #1ba80f;
-}
+::ng-deep {
+  .p-tabview-title {
+    font-family: Inter;
+    font-size: 18px;
+    color: #627E9A;
+  }
 
-::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
-  background-color: rgb(233 252 231);
-}
+  .p-tabview-panels {
+    box-shadow: none !important;
+  }
 
-::ng-deep .p-tabview-panels {
-  box-shadow: none !important;
-}
+  .p-tabview {
+    .p-tabview-nav-container .p-tabview-nav-content {
+      ol,
+      ul {
+        padding-left: unset;
+      }
+    }
 
-::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  font-size: 16px !important;
-}
+    .p-tabview-nav {
+      .p-tabview-ink-bar {
+        left: unset;
+        background-color: #1BA80F;
+        bottom: 0 !important;
+        height: 2px !important;
+        background-color: var(--blue);
+        top: unset !important;
+      }
 
-::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
-  box-shadow: none !important;
-}
+      li.p-highlight .p-tabview-nav-link {
+        color: #18B50A;
+        font-weight: 500;
+        font-family: Inter;
+        font-size: 18px;
+        box-shadow: none !important;
 
-::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-  bottom: 0 !important;
-  height: 2px !important;
-  background-color: var(--blue);
-  top: unset !important;
-}
+        .p-tabview-title {
+          color: #18B50A
+        }
 
-::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  color: #18b50a;
-  font-weight: 600;
-  font-size: 16px;
-  box-shadow: none !important;
+        :focus {
+          box-shadow: none !important;
+          background-color: rgb(233 252 231);
+        }
+      }
+    }
+  }
 }
 
 .skills,
@@ -90,7 +105,7 @@
 
 .skills li .edit {
   margin-left: 6px;
-  background: #18b50a;
+  background: #18B50A;
   width: 40px;
   height: 44px;
   float: right;
@@ -116,12 +131,11 @@
   float: left;
   margin-bottom: 13px;
   margin-right: 20px;
-  border: 1px solid #9edb99;
+  border: 1px solid #9EDB99;
   color: green;
   position: relative;
   border-radius: 4px;
 }
-
 
 .skills .exp {
   color: var(--gray);
@@ -132,9 +146,8 @@
 }
 
 .skill-title {
-  font-weight: 600;
+  font-weight: 500;
 }
-
 
 .skills-head {
   display: flex;
@@ -142,8 +155,9 @@
   justify-content: space-between;
   align-items: center;
   color: #1BA80F;
-  font-weight: 400px;
-  font-size: 24px;
+  font-weight: 500;
+  font-family: Inter;
+  font-size: 18px;
   padding-bottom: 10px;
   border-bottom: 1px solid #6C86A0;
 }
@@ -157,8 +171,9 @@
 
 .skills-body-heading {
   color: black;
-  font-weight: 600px;
+  font-weight: 500;
   font-size: 18px;
+  margin-top: 30px;
 }
 
 .skills-section {
@@ -187,16 +202,14 @@ hr {
   color: #6C86A0;
 }
 
-
 .qualifications,
 .benefits-section {
   padding: 0px !important;
 
-
   li {
     font-family: "inter", sans-serif;
     padding: 15px 0px 15px 0px;
-    border-bottom: 1px dashed #d5d5d5;
+    border-bottom: 1px dashed #D5D5D5;
 
     i {
       color: #1BA80F;
@@ -210,14 +223,13 @@ hr {
   }
 }
 
-
 .locations {
   padding: 0px;
 
   li {
     font-family: "inter", sans-serif;
     padding: 15px 0px 15px 0px;
-    border-bottom: 1px dashed #d5d5d5;
+    border-bottom: 1px dashed #D5D5D5;
 
     i {
       color: red;
@@ -242,4 +254,19 @@ hr {
 h3 {
   font-weight: 500;
   font-size: 20px;
+}
+
+
+
+.job-details-part {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  row-gap: 1rem;
+}
+
+
+.rounded-pill {
+  min-width: 11rem;
+  width: auto;
+  background-color: #E2FFE0;
 }

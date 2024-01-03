@@ -40,9 +40,13 @@ import { DateInputFormatDirective } from './directives/monthyear.directive';
 import { CardFormatDirective } from './directives/card.directive';
 import { BlockCopyPasteDirective } from './directives/disablepaste.directive';
 import { ValidateCard } from './validators/card.validator';
+import { CountryPickerComponent } from './components/country-picker/country-picker.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { NumbersOnlyDirective } from './directives/number-only.directive';
 
 @NgModule({
   declarations: [
+    CountryPickerComponent,
     MainLayoutComponent,
     EmailHeaderComponent,
     EmailFooterComponent,
@@ -74,25 +78,30 @@ import { ValidateCard } from './validators/card.validator';
     CardFormatDirective,
     DateInputFormatDirective,
     BlockCopyPasteDirective,
+    NumbersOnlyDirective
 
   ],
   imports: [
-   FormsModule,
-   CommonModule,
-   RouterModule,
-   PrimeNgModule,
-  //  HttpClientModule,
-   ReactiveFormsModule,
-   IntlInputPhoneModule
+    NgSelectModule,
+    FormsModule,
+    CommonModule,
+    RouterModule,
+    PrimeNgModule,
+    //  HttpClientModule,
+    ReactiveFormsModule,
+    IntlInputPhoneModule
   ],
   exports: [
-   FormsModule,
-   CommonModule,
-   RouterModule,
-   PrimeNgModule,
-  //  HttpClientModule,
-   ReactiveFormsModule,
-   MainLayoutComponent,
+    NgSelectModule,
+    NumbersOnlyDirective,
+    CountryPickerComponent,
+    FormsModule,
+    CommonModule,
+    RouterModule,
+    PrimeNgModule,
+    //  HttpClientModule,
+    ReactiveFormsModule,
+    MainLayoutComponent,
     EmailHeaderComponent,
     EmailFooterComponent,
     SidebarComponent,
@@ -124,6 +133,6 @@ import { ValidateCard } from './validators/card.validator';
     DateInputFormatDirective,
     BlockCopyPasteDirective
   ],
-  providers: [ DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
+  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })
 export class SharedModule { }

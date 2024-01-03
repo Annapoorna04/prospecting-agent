@@ -38,10 +38,15 @@
                     <a class="nav-link" routerLink="/coming-soon">Library</a>
                 </li>
                 <li class="nav-item"
-                    *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
-                    <a class="nav-link" routerLink="/coming-soon">Pricing</a>
-                </li>
-            </ul>
+                *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
+                <a class="nav-link" routerLink="/coming-soon">Pricing</a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link" routerLink="/company/users">Users</a>
+        </li>
+          
+          
+        </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                 <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                     <a class="nav-link active" aria-current="page" href="#"></a>
@@ -101,7 +106,7 @@
                                     <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i
                                             class="pi pi-desktop"></i>Dashboard</a>
                                     <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                    <a routerLink="/company/profile/view"><i class="pi pi-user-edit"></i>View Company
+                                    <a routerLink="/company/view-profile"><i class="pi pi-user-edit"></i>View Company
                                         Profile</a>
                                 </ng-template>
                                 <ng-template
@@ -125,3 +130,4 @@
         </div>
     </div>
 </nav>
+<p-toast></p-toast>

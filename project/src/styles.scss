@@ -2,6 +2,7 @@
 
 
 
+@import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
 
@@ -371,7 +372,7 @@ textarea:focus,
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
   color: #1ba80f !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .p-tabview .p-tabview-nav .p-tabview-ink-bar {
@@ -501,7 +502,7 @@ textarea:focus,
   color: #899fb5;
   font-weight: 600;
   font-family: 'inter', sans-serif;
-  margin-bottom: 6px;
+  // min-width: max-content;
 }
 
 .grid-item {
@@ -765,6 +766,13 @@ span.p-dialog-title {
   font-size: 15px;
 }
 
+.hb-action-clone {
+  margin-right: 2px;
+  width: 15px;
+  height: 15px;
+  color: #1ba80f;
+}
+
 .schedule-action-trash span.p-button-icon.pi.pi-trash {
   color: #FF1925;
   font-size: 15px !important;
@@ -837,7 +845,7 @@ form.ng-valid .p-button-outlined .p-button-label {
 
 .p-disabled {
   position: relative;
-  left: -30%;
+  // left: -30%;
 }
 
 .p-dialog-content {

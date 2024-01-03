@@ -8,21 +8,29 @@ import { AuthGuard } from '../../core/guards/auth.guard';
 import { PaymentsComponent } from './payments/payments.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
+import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { JobPostComponent } from './job-post/job-post.component';
-  import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
-import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.component';
+import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
+import { CompanyUserComponent } from './company-users/company-user/company-user.component';
+import { CompanyUsersComponent } from './company-users/company-users.component';
+import { ViewUserComponent } from './company-users/view-user/view-user.component';
 
 const routes: Routes = [
+  { path: 'dashboard', component: CompanyDashboardComponent },
   { path: '', component: CompanyComponent },
-  { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } ,canActivate: [AuthGuard]},
+  { path: 'view-profile', component: ViewCompanyProfileComponent, data: { roles: roles.company } },
+  { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company }},
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
-  { path: 'dashboard', component: CompanyDashboardComponent,canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
-  { path: 'jobs', component: JobPostComponent, canActivate: [AuthGuard]},
-  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent, canActivate: [AuthGuard]},
+  { path: 'jobs', component: JobPostComponent},
+  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
   { path: 'dashboard', component: CompanyDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },
-  { path: 'payment-plan', component:CompanyProfileComponent,data: { roles: roles.company }  }
+  { path: 'paymentPlan', component:CompanyProfileComponent,data: { roles: roles.company }  },
+  { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
 ];
 
 @NgModule({

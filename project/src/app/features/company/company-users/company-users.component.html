@@ -1,0 +1,251 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        
+        <div class="container-fluid">
+            <div class="row pt-3 mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h3 class="inner-page-title">Users</h3>
+                    </div>
+                    <!-- <h3 class="inner-title mb-1">Users :&nbsp;<span class="username primary-clr-text">Test</span></h3> -->
+                    <!-- <h6>Admin :&nbsp;<span class="username">syamini@scadea.com</span></h6> -->
+                </div>
+            </div>
+            <!-- bulk upload----------------------------------------------------------------------------- -->
+            <!-- TODO: Work on Bulk Upload in Future -->
+            <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <label>Bulk Upload</label>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="p-inputgroup">
+                                        <input  disabled type="text" pInputText>   
+                                        <button disabled type="button" pButton pRipple icon="pi pi-file-excel" class="p-button-primary"></button>      
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <a class="csv-btn">Download CSV Template</a>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <!-- Add User button -->
+                        <div class="col-lg-4 text-right">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add User" class="p-button-primary mt-4" routerLink="/company/users/add-user"></button>
+                        </div>
+                    </div>
+            </div>
+            <!-- table-------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                <div class="row">
+                     <div class="col-lg-12">
+                        <p-tabView>
+
+                            <p-tabPanel>
+                                <ng-template pTemplate = "header">
+                                    <span>Users</span>
+                                </ng-template>
+                                <hb-grid
+                                [data]="approvedUsers"
+                                [headerColumns]="gridColumns"
+                                [paginator]="true"
+                                [rows]="5"
+                                [filtersRow]="true"
+                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
+                                [actions]="true"
+                                (actionEvents)="handleActionEvents($event)"
+                                [customActions]="approvedgridActions"
+                            ></hb-grid>
+                            </p-tabPanel>
+
+                            <p-tabPanel>
+                                <ng-template pTemplate = "header">
+                                    <span>Pending Approvals</span>
+                                    <p-badge *ngIf="pendingUsersCount > 0" [value]="pendingUsersCountDisplay" class="past"></p-badge>
+                                </ng-template>
+                                <hb-grid
+                                [data]="pendingUsers"
+                                [headerColumns]="gridColumns"
+                                [paginator]="true"
+                                [rows]="5"
+                                [filtersRow]="true"
+                                [globalFilterOptions]="['firstName', 'lastName', 'email', 'mobile', 'roleName', 'isActive']"
+                                [actions]="true"
+                                (actionEvents)="handleActionEvents($event)"
+                                [customActions]="pendinggridActions"
+                            ></hb-grid>
+                            </p-tabPanel>
+                        </p-tabView>  
+                      
+                    </div>
+
+                </div>
+            </div>
+            </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+
+    <!-- ACTION MODAL -->
+    <p-dialog  [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
+        <h5>Are you sure?</h5>
+        <p>Please give a valid reason</p>
+        <hb-textarea></hb-textarea>
+        <button pButton class="p-button-danger me-2 mb-3" label="Reject"></button>
+        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary mb-3"></button>
+    </p-dialog>
+</div>
+
+<!-- DELETE USER MODAL -->
+<p-dialog
+    header="Title"
+    header="Confirm Delete"
+    [(visible)]="deleteUserModal"
+    [modal]="true"
+    [style]="{width: '50vw'}"
+    [baseZIndex]="10000"
+    [draggable]="false"
+    [resizable]="false"
+>
+    <ng-template pTemplate="body">
+        <h4>Are you sure?</h4>
+        <p>Do you really want to delete this user? This action cannot be undone.</p>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-primary" type="button" label="Delete"
+            (click)="onUserDelete()"></button>
+        <button pButton type="button" label="Cancel" (click)="toggleDeleteUserModal()"
+            class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- EDIT USER MODAL -->
+<p-dialog
+    header="Title"
+    header="Header"
+    [(visible)]="editUserModal"
+    [modal]="true"
+    [style]="{width: '50vw', 'min-height': '500px'}"
+    [baseZIndex]="10000"
+    [draggable]="false"
+    [resizable]="false"
+>
+    <ng-template pTemplate="header">
+        <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="editUserForm">
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Email" [required]="true"
+                        requiredErrorMessage="Please enter Email address"
+                        [control]="editUserForm.controls.email">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('email')?.errors?.['required']">Please enter Email Address.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="First Name" [required]="true"
+                        requiredErrorMessage="Please enter First Name"
+                        [control]="editUserForm.controls.firstName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('firstName')?.errors?.['required']">Please enter First Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Last Name" [required]="true"
+                        requiredErrorMessage="Please enter Last Name"
+                        [control]="editUserForm.controls.lastName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('lastName')?.errors?.['required']">Please enter Last Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Phone Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.phoneISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Phone Number"
+                                [control]="editUserForm.controls.phone">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('phone')?.errors?.['required']">Please enter Phone Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Mobile Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.mobileISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Mobile Number"
+                                [control]="editUserForm.controls.mobile">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('mobile')?.errors?.['required']">Please enter Mobile Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Access Level</label>
+                    <hb-dropdown optionLabel="role" optionValue="role" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.roleName"
+                                [options]="userTypes"></hb-dropdown>
+                </div>
+            </div>
+            <div class="row">
+                <!-- <hb-checkbox label="Is Active" name="isActive" value="isActive" [control]="editUserForm.controls.isActive"></hb-checkbox> -->
+                <p-checkbox formControlName="isActive" label="Is Active" value="Is Active" [binary]="true"></p-checkbox>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-primary" type="button" label="Update"
+            (click)="onUserUpdate()"></button>
+        <button pButton type="button" label="Cancel" (click)="toggleEditUserModal()"
+            class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>

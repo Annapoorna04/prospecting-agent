@@ -1,10 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../core/interfaces/current-user';
 import { IAppState } from '../../core/store/core.state';
 import { Store, select } from '@ngrx/store';
 import { selectLoggedInUser } from '../../core/store/core.selectors';
+import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { UserService } from '../../shared/services/user.service';
 
 const IMAGEDATA = [
   {
@@ -46,9 +49,29 @@ export class HomeComponent implements OnInit {
   userData:any;
 
   constructor(
-    private store: Store<IAppState>
+    private store: Store<IAppState>,
+    private router: Router,
+    private userService:UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ){
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    // if(isPlatformBrowser(this.platformId)){
+    //   let loginData:any = localStorage.getItem('loginData')
+    //   loginData = JSON.parse(loginData)
+     
+    //    if(+loginData?.companyID == 0){
+    //     this.router.navigate(['/company/profile']);
+    //   }
+    //   else if(+loginData?.companyID > 0 && !this.userService.isPaymentDone() )
+    //   {
+    //     this.router.navigate(['/company/payment-profile']);
+    //   }
+    //   else if(+loginData?.companyID > 0 && this.userService.isPaymentDone() )
+    //   {
+    //     this.router.navigate(['/company/dashboard']);
+    //   }
+
+    // }
   }
 
   ngOnInit(): void {

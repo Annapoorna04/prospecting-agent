@@ -20,7 +20,6 @@ import { MessageService } from 'primeng/api';
 export class JobPostComponent {
 
   constructor(private jobPostService: JobPostService, private store: Store<IAppState>, private router: Router, private toastService: MessageService) { }
-
   items: any = [];
   gridColumns: any = [];
   activeJobPosts: any = [];
@@ -30,13 +29,16 @@ export class JobPostComponent {
   currentJobPostID = 0;
   displayActionModal: boolean = false;
   selectedJobsFilter: string = '';
-  jobFilters: any = [ { name: 'Hiring Manager', code: 'HM' },
-  { name: 'Location', code: 'LC' }];
-  jobSort: any =  [ { name: 'Job Title', code: 'JT' },
-  { name: 'Hiring Manager', code: 'HM' },
-  { name: 'Candidates Interview', code: 'CI' },
-
-];
+  jobFilters: any = [ 
+    { name: 'Active', code: 'active' },
+    { name: 'Onhold', code: 'onhold' },
+    { name: 'Fulfilled', code: 'fulfilled' },
+    { name: 'Cancelled', code: 'cancelled' },
+  ];
+//   jobSort: any =  [ { name: 'Job Title', code: 'JT' },
+//   { name: 'Hiring Manager', code: 'HM' },
+//   { name: 'Candidates Interview', code: 'CI' },
+// ];
   
   ngOnInit() {
     this.items = [
@@ -45,8 +47,9 @@ export class JobPostComponent {
       { label: 'In-peron interview', icon: 'pi pi-users', url: '' },
     ];
     this.gridColumns = [
+      { title: 'Job Code', field: 'jobCode', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Job Title', field: 'title', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
-      { title: 'Hiring Manager', field: 'hiringManager', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
+      { title: 'Point of Contact', field: 'pointOfContact', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Candidates in Pipeline', field: 'candidateInPipeline', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Days Opened', field: 'payScalePeriod', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Candidates Interview', field: 'jobPostSkills', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -55,8 +58,9 @@ export class JobPostComponent {
     ];
 
     this.gridActions = [
-      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'schedule-action-eye hb-action-icon hb-view-action' },
-      { text: 'Edit', action: 'EDIT', icon: 'pi pi-file-edit', classList: 'schedule-action-eye hb-action-icon hb-view-action' },
+      { text: 'View', action: 'VIEW', icon: 'pi pi-eye', classList: 'schedule-action-eye hb-action-icon hb-view-action', imgSrc: ''},
+      { text: 'Clone', action: 'CLONE', icon: '', classList: 'hb-action-clone-icon', imgSrc: './../../../../../assets/images/addsquare.png'},
+      { text: 'Edit', action: 'EDIT', icon: '', classList: 'schedule-action-edit hb-action-icon-edit hb-edit-action', imgSrc: './../../../../../assets/images/icon_edit.png'},
       { text: 'Delete', action: 'DELETE', icon: 'pi pi-trash', classList: 'schedule-action-trash hb-action-icon hb-danger-action' }
     ];
 
@@ -72,7 +76,9 @@ export class JobPostComponent {
         console.log("Job Posts:",response.jobPosts);
         const jobPostList = response.jobPosts?.map(resp => {
           return {
+            jobCode: resp.jobPostCode,
             title: resp.title,
+            pointOfContact: resp.description,
             payScalePeriod: resp.payScalePeriod,
             candidateInPipeline: resp.modeOfWork,
             hiringManager: resp.description,

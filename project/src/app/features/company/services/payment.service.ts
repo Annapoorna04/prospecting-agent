@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { getDefaultCompany } from "../../../core/interfaces/company";
 import { IAppState } from "../../../core/store/core.state";
 import { environment } from "../../../../environments/environment";
-import { Observable, catchError, interval, map, mergeMap, of, retryWhen, take, throwError } from "rxjs";
+import { BehaviorSubject, Observable, catchError, interval, map, mergeMap, of, retryWhen, take, throwError, timer } from "rxjs";
 
 
 @Injectable({
@@ -16,8 +16,25 @@ export class PaymentService {
     private paypalTokenUrl = 'https://api-m.sandbox.paypal.com/v1/oauth2/token';
     currentCompany: any
 
+    paymentErrorHaldlingSubject = new BehaviorSubject<boolean>(false);
+
     constructor(private store: Store<IAppState>, private http: HttpClient) {
         this.currentCompany = getDefaultCompany();
+    }
+
+    get paymentStatus() {
+        return this.paymentErrorHaldlingSubject.asObservable();
+    }
+
+    hasTimestampPassed(targetTimestamp: string): boolean {
+        const targetDate = new Date(targetTimestamp);
+        const currentDate = new Date();
+        return targetDate < currentDate;
+    }
+    
+
+    updatePaymentSubject(newValue: boolean) {
+        this.paymentErrorHaldlingSubject.next(newValue);
     }
 
     fetchSubscriptionPlan() {
@@ -41,28 +58,27 @@ export class PaymentService {
     }
 
 
-    retryPaymentIntent(): Observable<any> {
-        let payload:any = sessionStorage.getItem('payment-transaction-detils')
-        payload = JSON.parse(payload)
-        return this.retryHttpRequest(() => this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, payload));
-    }
+    private readonly retryDelay = 5000;
 
-    private retryHttpRequest<T>(request: () => Observable<T>, delayMs = 10000): Observable<T> {
-        return request().pipe(
-            catchError((error: any) => {
-                return throwError(error).pipe(
-                    retryWhen(errors => {
-                        return errors.pipe(
-                            mergeMap(err => {
-                                return interval(delayMs).pipe(take(1));
-                            })
-                        );
-                    })
-                );
-            })
+    retryablePaymentIntent(body: any): Observable<any> {
+        return this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, body).pipe(
+            retryWhen(errors => errors.pipe(
+                mergeMap((error, retryCount) => {
+                    if (this.isRetryableError(error)) {
+                        // Retry after a delay
+                        return timer(this.retryDelay);
+                    }
+                    // If max retries reached or error is not retryable, propagate the error
+                    return throwError(error);
+                })
+            ))
         );
     }
 
+    private isRetryableError(error: any): boolean {
+        // return error.status === 500 || error.status === 503;
+        return true
+    }
 
     generateOrderDetails(data: any, authToken: any) {
         const headers = new HttpHeaders()

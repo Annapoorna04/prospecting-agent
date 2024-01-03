@@ -13,6 +13,8 @@ import { setCurrentCompanyAction } from '../../../app/core/store/company/company
 import { logOutUserAction, setLoginUserAction } from '../../../app/core/store/core.actions';
 import { FormGroup } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
+import { Observable } from 'rxjs';
+import { PaymentService } from '../../features/company/services/payment.service';
 
 /**
  * Key variables can be moved to environment files
@@ -30,43 +32,70 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(private http: HttpClient, private store: Store<IAppState>,private paypalService:PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
   }
 
   setLoginUser(userEmail: string): void {
-    if(isPlatformBrowser(this.platformId)){
-       sessionStorage.setItem('userEmail', userEmail);
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.setItem('userEmail', userEmail);
     }
   }
 
   getLoginUser(): string {
-    if(isPlatformBrowser(this.platformId)){
-      return sessionStorage.getItem('userEmail') ?? '';
+    if (isPlatformBrowser(this.platformId)) {
+      let loginData:any = localStorage.getItem('loginData')
+      loginData = JSON.parse(loginData)
+      console.log(loginData)
+      return loginData?.email ?? '';
     } else return '';
   }
 
+  isCompanyCreated(){
+    let loginData:any = localStorage.getItem('loginData');
+    loginData = JSON.parse(loginData);
+    if(loginData?.companyID === 0 || loginData?.companyID){
+      return false;
+    } else return true;
+  }
+
   setErrorMassage(errorMassage: string): void {
-    if(isPlatformBrowser(this.platformId)){
-    sessionStorage.setItem('errorMassage', errorMassage);
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.setItem('errorMassage', errorMassage);
     }
   }
 
   getErrorMassage(): string {
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem('errorMassage') ?? '';
     } else return '';
   }
 
   clearLoginUser(): void {
-    if(isPlatformBrowser(this.platformId)){
+    const keysToExclude = ['payment-transaction-detils', 'errorPaymentApi'];
+    if (isPlatformBrowser(this.platformId)) {
       sessionStorage.clear()
-      localStorage.clear()
-    sessionStorage.removeItem('userEmail');
-    sessionStorage.removeItem(tokenKey);
-    this.store.dispatch(logOutUserAction());
+      // localStorage.clear()
+      this.clearLocalStorageExcept(keysToExclude);
+      sessionStorage.removeItem('userEmail');
+      sessionStorage.removeItem(tokenKey);
+      this.store.dispatch(logOutUserAction());
     }
   }
+
+  clearLocalStorageExcept(excludedKeys: string[]): void {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && !excludedKeys.includes(key)) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => {
+      localStorage.removeItem(key);
+    });
+  }
+
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
     const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
@@ -96,10 +125,10 @@ export class UserService {
      * so UI will pass blank password
     */
     let passHash = '';
-    if ( formGroup.controls.userType.value !== 'COMPANY_USER' ) {
+    if (formGroup.controls.userType.value !== 'COMPANY_USER') {
       // const pass = formGroup.value.password ?? '';
       // passHash = this.encrypt(pass);
-         passHash = formGroup.value.password ?? '';
+      passHash = formGroup.value.password ?? '';
       console.log('Pass Hash', passHash);
     }
 
@@ -128,9 +157,9 @@ export class UserService {
       case 'candidate':
         url += 'candidatelogin';
         break;
-        case 'interviewer':
-          url += 'interviewerlogin';
-          break;
+      case 'interviewer':
+        url += 'interviewerlogin';
+        break;
     }
 
     // const headers = new HttpHeaders({
@@ -145,14 +174,14 @@ export class UserService {
    * Token Storage
    */
   public saveToken(token: string): void {
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       sessionStorage.removeItem(tokenKey);
       sessionStorage.setItem(tokenKey, token);
     }
   }
 
   public getToken(): string | null {
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem(tokenKey);
     } else return null
   }
@@ -185,19 +214,38 @@ export class UserService {
     return decrypted;
   }
 
+  public hasCompanyProfile() {
+    let loginData: any = localStorage.getItem('loginData');
+    loginData = JSON.parse(loginData)
+    return loginData.companyID;
+    // return true;
+  }
+
   public isAuthenticated() {
     return !!this.loggedInUser;
     // return true;
   }
 
   public isEntitled(roles: any) {
-    return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles.includes(item)).length > 0 ;
+    return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles?.includes(item)).length > 0;
     // return true;
   }
 
-  public isPaymentDone(){
-    let loginData:any = localStorage.getItem('loginData')
+  public isPaymentDone() {
+    let loginData: any = localStorage.getItem('loginData')
     loginData = JSON.parse(loginData)
+
+     if(isPlatformBrowser(this.platformId)){
+        loginData= localStorage.getItem('loginData')
+        loginData = JSON.parse(loginData)
+        if(loginData?.subscriptionID && loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(loginData?.subscriptionExpiryDate) )
+        {
+          return true
+        }
+        else{
+          return false
+        }
+    }
 
     // if(loginData?.isSubscriptionExpired)
     // {
@@ -252,15 +300,16 @@ export class UserService {
       // mobileNumber,
       companyName: company?.companyName,
       userID: company?.userID,
-      companyCode:null,
-      containerName:null,
+      companyCode: null,
+      containerName: null,
       phoneCode: phoneIsdCode ? parseInt(phoneIsdCode) : 0,
       phoneNumber,
       createdBy: company?.companyProfile?.createdBy,
       createdDate: company?.companyProfile?.createdDate,
       modifiedBy: company?.companyProfile?.modifiedBy,
       modifiedDate: company?.companyProfile?.modifiedDate,
-      benefits : company?.companyBenefits
+      benefits : company?.companyBenefits,
+      companyID : company?.companyID || 0,
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
@@ -273,9 +322,9 @@ export class UserService {
       email: company?.email,
       userType: company?.userType?.[0],
       roles: company?.userType,
-      companyID: company.companyProfile?.companyID,
+      companyID: company?.companyID || 0,
       userID: company?.userID,
-      countryID: company?.countryID
+      countryID: company?.countryID,
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
@@ -285,7 +334,7 @@ export class UserService {
       ...candidate.user,
       userType: candidate?.userType?.[0],
       roles: candidate?.roles,
-      companyID: null      
+      companyID: null
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
@@ -295,7 +344,7 @@ export class UserService {
       ...interviewer.user,
       userType: interviewer?.userType?.[0],
       roles: interviewer?.roles,
-      companyID: null      
+      companyID: null
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

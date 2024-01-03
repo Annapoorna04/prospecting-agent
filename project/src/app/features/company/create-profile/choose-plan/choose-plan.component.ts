@@ -1,10 +1,11 @@
-import { Component, ElementRef, EventEmitter, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, OnInit, Output, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { SubscriptionPlanConstants } from '../../../../shared/constants/shared.constants';
 import { PaymentService } from '../../services/payment.service';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
   selector: 'hb-choose-plan',
   templateUrl: './choose-plan.component.html',
@@ -32,23 +33,47 @@ export class ChoosePlanComponent implements OnInit {
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
-  loginData: any = localStorage.getItem('loginData')
+  loginData: any 
   subscriptionId:any
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private paypalService:PaymentService
-
+    private paypalService:PaymentService,
   ) { 
-    this.loginData = JSON.parse(this.loginData)
 
+    if(isPlatformBrowser(this.platformId)){
+      this.loginData = localStorage.getItem('loginData')
+      this.loginData = JSON.parse(this.loginData)
+      // if(this.loginData?.subscriptionID && this.loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(this.loginData?.subscriptionExpiryDate) )
+      // {
+      //   this.toastService.add({
+      //     summary: 'Redirection error',
+      //     severity: 'error',
+      //     detail: 'Access denied',
+      //   });
+      //   this.router.navigate(['company/dashboard'])
+      // }
+    }
   }
 
+  test(){
+    this.paymentService.createPaymentIntent({}).subscribe((e:any)=>{
+      console.log(e);
+      
+    })
+  }
+
+
   ngOnInit(): void {
-    this.fromPaymentPlan = this.router.url.split('/')[2] == 'payment-plan' ? true : false
+    this.fromPaymentPlan = this.router.url.split('/')[2] == 'paymentPlan' ? true : false
     this.loadingService.showLoading();
+  }
+
+  ngAfterViewInit()
+  {
     this.paymentService.fetchSubscriptionPlan().subscribe({
       next: (response: any) => {
         console.log(response)

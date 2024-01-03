@@ -1,14 +1,14 @@
 
-import { Component, ElementRef, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import cardvalidator from 'card-validator'
-import { ValidateCard } from '../../../../shared/validators/card.validator';
 import { PaymentService } from '../../services/payment.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { throwError } from 'rxjs';
+// import html2pdf from 'html2pdf.js';
+import { MessageService } from 'primeng/api';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -17,13 +17,16 @@ import { throwError } from 'rxjs';
 })
 export class PaymentCheckoutComponent implements OnInit {
 
+  @ViewChild('contentToConvert') contentToConvert!: ElementRef;
+
+
   paymentDetails: any
   capturedDetails: any
   fetchedDetails: any
   paymentInitiated: boolean = true
   loginDetails: any
   orderId: any
-  loginData: any = localStorage.getItem('loginData')
+  loginData: any
 
   @ViewChild('paymentRef', { static: true }) paymentRef!: ElementRef
   @ViewChild('paymentDetailsSection', { static: true }) paymentDetailsSection!: ElementRef
@@ -54,19 +57,25 @@ export class PaymentCheckoutComponent implements OnInit {
   invalidCard: boolean = false;
   cardtype: string = '';
   subscriptionId: number = 0
-
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private paypalService: PaymentService,
     private loadingService: LoadingSpinnerService,
+    private toastService: MessageService,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private render: Renderer2) {
-    this.loginData = JSON.parse(this.loginData)
+
+    if(isPlatformBrowser(this.platformId)){
+      this.loginData= localStorage.getItem('loginData')
+      this.loginData = JSON.parse(this.loginData)
+    }
   }
 
 
   ngOnInit(): void {
+    alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
 
     this.route.params.subscribe((params: any) => {
       this.subscriptionId = +params.id
@@ -78,6 +87,7 @@ export class PaymentCheckoutComponent implements OnInit {
       this.transactionDetail.expiryDate = this.calculateNewDate(this.transactionDetail.purchaseDate, this.routeData.subscription_type)
     })
 
+    console.log(this.transactionDetail);
     this.renderPaypal()
   }
 
@@ -90,7 +100,9 @@ export class PaymentCheckoutComponent implements OnInit {
           purchase_units: [{
             amount: {
               currency_code: this.routeData.currency,
+              // value: this.routeData.amount
               value: this.routeData.amount
+              
             }
           }]
         });
@@ -154,6 +166,7 @@ export class PaymentCheckoutComponent implements OnInit {
             paymentStatus: orderData?.status,
             transactionFee: orderData?.purchase_units[0]?.payments?.captures[0] ? orderData?.purchase_units[0]?.payments.captures[0].seller_receivable_breakdown?.paypal_fee.value : '0.0',
             subscriptionStatus: 'active',
+            subscriptionExpiryDate: this.transactionDetail.expiryDate,
             transactionDate: new Date(orderData.create_time).toISOString()
           }
           this.updateSession(formObject)
@@ -201,6 +214,7 @@ export class PaymentCheckoutComponent implements OnInit {
           paymentStatus: this.capturedDetails?.status,
           transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments?.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
           subscriptionStatus: 'active',
+          subscriptionExpiryDate: this.transactionDetail.expiryDate,
           transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
         }
         this.updateSession()
@@ -217,11 +231,16 @@ export class PaymentCheckoutComponent implements OnInit {
 
   updateSession(data?: any) {
 
+    let formObject = { ...this.loginData }
+    formObject.subscriptionID = this.subscriptionId
+    formObject.subscriptionExpiryDate = this.transactionDetail.expiryDate
+    localStorage.setItem('loginData', JSON.stringify(formObject))
+
     if (data) {
-      sessionStorage.setItem('payment-transaction-detils', JSON.stringify(data))
+      localStorage.setItem('payment-transaction-detils', JSON.stringify(data))
     }
     else {
-      sessionStorage.setItem('payment-transaction-detils', JSON.stringify({
+      localStorage.setItem('payment-transaction-detils', JSON.stringify({
         companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
         currency: this.routeData?.currency,
         amount: this.routeData?.amount,
@@ -233,8 +252,11 @@ export class PaymentCheckoutComponent implements OnInit {
         paymentStatus: this.capturedDetails?.status,
         transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments?.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
         subscriptionStatus: 'active',
+        subscriptionExpiryDate: this.transactionDetail.expiryDate,
         transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
       }))
+
+
     }
   }
 
@@ -262,17 +284,27 @@ export class PaymentCheckoutComponent implements OnInit {
         this.loadingService.hideLoading();
         let temp: any = localStorage.getItem('loginData')
         temp = JSON.parse(temp)
-        let formObject = {...temp}
+        let formObject = { ...temp }
         formObject.subscriptionID = this.subscriptionId
         formObject.isSubscriptionExpired = false
+
         localStorage.setItem('loginData', JSON.stringify(formObject))
+
+        let formObject2 = { ...temp }
+        formObject2.subscriptionID = this.subscriptionId
+        formObject2.subscriptionExpiryDate = this.transactionDetail.expiryDate
+        localStorage.setItem('loginData', JSON.stringify(formObject2))
         console.log(temp)
         this.visible = true
-        sessionStorage.removeItem('payment-transaction-detils')
+        // this.downloadAsPDF()
+        localStorage.removeItem('payment-transaction-detils')
       },
       error: (error: any) => {
         this.visible = true
-        sessionStorage.setItem('errorPaymentApi', 'true')
+        // this.downloadAsPDF()
+        this.paypalService.updatePaymentSubject(true)
+        alert("Please wait until we update your transaction details in hyperbrain server. You can proceed to other action but please don't close the tab.")
+        localStorage.setItem('errorPaymentApi', 'true')
         this.loadingService.hideLoading();
         console.error('Error:', error);
       }
@@ -284,11 +316,11 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   onBackClick() {
-    this.router.navigate(["/company/payment-plan"])
+    this.router.navigate(["/company/paymentPlan"])
   }
 
   calculateNewDate(inputDate: Date, frequency: "monthly" | "yearly"): Date {
-    const newDate = new Date(inputDate);
+    let newDate: any = new Date(inputDate);
     if (frequency === "monthly") {
       newDate.setMonth(newDate.getMonth() + 1);
     } else if (frequency === "yearly") {
@@ -296,6 +328,7 @@ export class PaymentCheckoutComponent implements OnInit {
     } else {
       throw new Error("Invalid frequency. Use 'monthly' or 'yearly'.");
     }
+    newDate = new Date(newDate).getTime()
     return newDate;
   }
 
@@ -315,4 +348,24 @@ export class PaymentCheckoutComponent implements OnInit {
       this.invalidCard = true
     }
   }
+
+
+  downloadAsPDF() {
+    const content = this.contentToConvert.nativeElement.innerHTML;
+    // Create a hidden iframe
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+    // Set iframe content if contentDocument is available
+    // if (iframe.contentDocument) {
+    //   iframe.contentDocument.body.innerHTML = content;
+    //   // Generate PDF from iframe content
+    //   html2pdf().from(iframe.contentDocument.body).save('document.pdf');
+    // } else {
+    //   console.error('Failed to create PDF. iframe.contentDocument is null.');
+    // }
+    // Remove the iframe
+    document.body.removeChild(iframe);
+  }
+
 }

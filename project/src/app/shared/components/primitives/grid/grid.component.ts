@@ -23,7 +23,7 @@ export class GridComponent {
   @Input() editAction: boolean = false;
   @Input() editActionIcon: any = '';
   @Input() noRecordsMessage = 'No records.'
-  @Input() customActions: {text: string, action: string, icon: string, classList: string}[] = [];
+  @Input() customActions: {text: string, action: string, icon: string, classList: string,imgSrc?: string}[] = [];
 
   @Output('checkboxSelectionEvent') itemSelection = new EventEmitter<any>();
   @Output('rowSelectEvent') onRowClickEvent = new EventEmitter<any>();

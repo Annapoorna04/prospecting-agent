@@ -79,23 +79,23 @@ export class CompanyService {
     // const logo = this.getLogoPath();
     const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
-      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false,validators:[Validators.required]}),
+      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false,validators:[]}),
       companyLogoFileType:new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
       // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true,validators:[Validators.required]}),
       // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
-      industryId: new FormControl(this.currentCompany?.industryID ?? 0, { nonNullable: true, validators: [Validators.required] }),
+      industryId: new FormControl(this.currentCompany?.industryID ?? 0, { nonNullable: true, validators: [] }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 0, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? null, { nonNullable: false }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', {
         nonNullable: true,
-        validators: [Validators.required,Validators.minLength(3),Validators.maxLength(50) ,Validators.pattern('(https?://)?([\\da-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?(?<!\\.)')]
+        validators: [Validators.required, Validators.pattern('(https?://)?([\\dA-Za-z.-]+)\\.([a-z.]{2,6})[/\\w .-]*/?(?<!\\.)')]
       }),
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       colorTheme: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(20),Validators.maxLength(2000)] })
+      aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true, validators: [] })
     });
   }
 
@@ -307,5 +307,9 @@ export class CompanyService {
   deleteBenefit(benefitId: number) {
     const url = `${environment.aggBaseUrl}/Company/deletecompanybenefit?benefitId=${benefitId}`;
     return this.http.delete<boolean>(url);
+  }
+
+  getcompany(companyId: number | null | undefined) {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Company/getcompany?companyID=${companyId}`)
   }
 }

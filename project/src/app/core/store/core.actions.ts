@@ -1,6 +1,5 @@
 import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ICurrentUser } from '../interfaces/current-user';
-import { pageTypeConstants } from '../../shared/constants/shared.constants';
 export const coreActions = createActionGroup({
     source: 'core',
     events: {

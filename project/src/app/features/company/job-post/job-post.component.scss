@@ -41,7 +41,17 @@
 }
 
 .dropdown-section {
-    width: 180px;
+    width: 200px;
+}
+
+.p-dropdown-items-wrapper ul {
+    padding-left: 0;
+}
+
+@media screen and (max-width: 700px) {
+    .dropdown-section {
+        width: 100%
+    }
 }
 
 .jobs-inside-body-head {

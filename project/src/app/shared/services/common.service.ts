@@ -76,7 +76,12 @@ export class CommonService {
 
   verifyEmail(email: string, token: string): Observable<any> {
     const data = { token: decodeURI(token), email: email };
-    return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data);
+    return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data).pipe(
+      map((response: any) => {
+        console.log(response)
+        return response;
+      })
+    );
   }
 
   resendverificationemail(email: string, token: string){

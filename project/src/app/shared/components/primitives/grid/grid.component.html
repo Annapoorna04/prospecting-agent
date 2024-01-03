@@ -6,7 +6,7 @@
             <div class="d-flex">
                 <span class="p-input-icon-left ms-auto">
                     <i class="pi pi-search"></i>
-                    <input pInputText type="text" (input)="handleGlobalFilter($event)" placeholder="Search keyword" />
+                    <input pInputText type="text" style="padding-left: 40px;" (input)="handleGlobalFilter($event)" placeholder="Search keyword" />
                 </span>
             </div>
         </ng-template>
@@ -14,18 +14,22 @@
     <ng-template pTemplate="header">
 
         <tr>
-            <th style="width: 4rem" *ngIf="enableCheckboxSelection">
+            <th *ngIf="enableCheckboxSelection">
                 <p-tableHeaderCheckbox (click)="onHeaderCheckboxClicked($event)"></p-tableHeaderCheckbox>
             </th>
             <ng-container *ngFor="let col of headerColumns">
-                <!-- <th *ngIf="!col.sortable; else sortableHeadCell"> -->
-                <th class="head-column-table">
-                    {{ col.title }}
+                <th class="head-column-table" *ngIf="!col.sortable; else sortableHeadCell">
+                <!-- <th class="head-column-table"> -->
+                    {{ col.title  }}
                 </th>
                 <ng-template #sortableHeadCell>
                     <th [pSortableColumn]="col.field">
-                        {{ col.title }}
-                        <p-sortIcon [field]="col.field"></p-sortIcon>
+                        <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
+                           <!-- <span style="width: max-content;"> {{ col.title }}</span> -->
+                           <span style="width: auto;"> {{ col.title }}</span>
+                            <p-sortIcon [field]="col.field"></p-sortIcon>
+                        </div>
+                     
                     </th>
                 </ng-template>
             </ng-container>
@@ -107,13 +111,23 @@
                             (click)="onActionClick('DELETE', item)"></button>
                     </ng-container>
                     <ng-template #customActionsContainer>
-                        <button pButton pRipple *ngFor="let action of customActions" [icon]="action.icon"
-                            [class]="action.classList" (click)="onActionClick(action.action, item)"></button>
+                        <div  class="d-flex align-items-center flex-row justify-content-between">
+                        <ng-container *ngFor="let action of customActions">
+                                @if (action.imgSrc) {
+                                    <img [src]="action.imgSrc" [class]="action.classList" (click)="onActionClick(action.action, item)" style="height: 15px;cursor: pointer; flex: 1;padding-inline: 8px;">
+                                }
+                                @else {
+                                    <button pButton pRipple  [icon]="action.icon ||''"
+                                        [class]="action.classList" (click)="onActionClick(action.action, item)" style="flex: 1; padding: 0;"></button>
+                                }
+                            </ng-container>
+                        </div>
                     </ng-template>
                 </td>
             </tr>
         </ng-template>
     </ng-template>
+
     <ng-template pTemplate="emptymessage" let-columns>
         <tr>
             <td [attr.colspan]="headerColumns.length">

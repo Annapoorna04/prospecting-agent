@@ -10,6 +10,7 @@ import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession } 
 import { environment } from '../../../../../environments/environment';
 import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -26,6 +27,8 @@ export class HeaderNavbarComponent implements OnInit {
       private router: Router,
       private store: Store<IAppState>,
       private route: ActivatedRoute,
+    private toastService: MessageService,
+
       @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
@@ -67,6 +70,20 @@ export class HeaderNavbarComponent implements OnInit {
 
 
   logOut() {
+
+    let temp = localStorage.getItem('errorPaymentApi')
+    console.log(temp);
+    
+    if(temp == 'true')
+    {
+      this.toastService.add({
+        summary: 'Logout Error',
+        severity: 'error',
+        detail: 'Transaction details is not saved . Please logout after some time.',
+      });
+      return
+    }
+
     this.userService.clearLoginUser();
     this.router.navigate(['/home']);
   }

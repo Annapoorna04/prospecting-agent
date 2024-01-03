@@ -54,7 +54,7 @@
       <div class="tile mt-4">
         <div class="row">
           <div class="col-lg-2 col-md-4">
-            <label>Company Logo<span class="mandatory">*</span></label>
+            <label>Company Logo</label>
             <div class="comp-logo">
               <img [src]="this.companyLogoUrl || images.dummy" />
               <div class="upload">
@@ -92,21 +92,21 @@
           </div>
           <div class="col-lg-10 col-md-8">
             <div class="row">
-              <div class="col-lg-4 col-md-6" [formGroup]="phoneNumber">
+              <div class="col-lg-4 col-md-6">
                 <label>Phone number<span class="mandatory">*</span></label>
                 <div class="row">
                   <div class="panel-group" id="accordion">
-                    <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
+                    <!-- <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
                       (OnIsRequiredChange)="requiredFlagChange($event)"
-                      (OnNumberChange)="onNumberChange($event)"></intl-input-phone>
-                    <small class="block text-danger" *ngIf="!this.IsRequired && IsPhoneHit">
-                      Please enter valid number.
-                    </small>
+                      (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
+
+                      <app-country-picker [formControlTouched]="companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.touched"  (updateValue)="updateValue($event)" ></app-country-picker>
+                 
                   </div>
                 </div>
               </div>
               <div class="col-lg-4 col-md-6">
-                <label>Industry<span class="mandatory">*</span></label>
+                <label>Industry</label>
                 <hb-dropdown optionLabel="industryName" optionValue="industryID"
                   [control]="additionalDetailsFormGroup.controls.industryId" [options]="masterData?.industries ?? []"
                   placeholder="Select" [showClear]="false" [required]="true"
@@ -121,7 +121,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-4 col-md-6">
-                <label>Company website URL<span class="mandatory">*</span></label>
+                <label>Company website URL <span class="mandatory">*</span></label>
                 <hb-textinput ngDefaultControl [required]="true"
                   [control]="additionalDetailsFormGroup.controls.webSiteUrl">
                   <ng-container nextErrorMessages>
@@ -165,7 +165,7 @@
         <div class="row">
           <div class="col-lg-12 col-md-12 col-sm-12">
             <hb-textarea ngDefaultControl label="About Company"
-              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="true">
+              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="false">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="
                     requiredErrorCondition(
@@ -195,7 +195,7 @@
     <div class="tile mt-4">
       <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Company Benefits<span class="mandatory">*</span></label>
+          <label>Company Benefits</label>
           <button pButton type="button" icon="pi pi-plus" iconPos="left"
             class="float-right p-button-primary p-button-rounded" (click)="addbenefitsmodal()"></button>
           <div class="no-location" *ngIf="!companyBenefits.length">
@@ -238,7 +238,7 @@
             <form [formGroup]="companyBenefitFormGroup" (ngSubmit)="addCompanyBenefit()">
               <div class="row">
                 <div class="col-lg-3 col-md-6">
-                  <hb-textinput ngDefaultControl label="Title" [required]="true"
+                  <hb-textinput ngDefaultControl label="Title" [required]="false"
                     [control]="companyBenefitFormGroup.controls.title">
                     <ng-container nextErrorMessages>
                       <small class="block text-danger" *ngIf="
@@ -259,7 +259,7 @@
                   </hb-textinput>
                 </div>
                 <div class="col-lg-9 col-md-6">
-                  <hb-textinput ngDefaultControl label="Description" [required]="true"
+                  <hb-textinput ngDefaultControl label="Description" [required]="false"
                     [control]="companyBenefitFormGroup.controls.description">
                     <ng-container nextErrorMessages>
                       <small class="block text-danger" *ngIf="
@@ -283,13 +283,13 @@
 
                 <div class="col-lg-12 mb-2">
                   <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                    [disabled]="companyBenefitFormGroup.invalid"></button>
+                    [disabled]="isBenefitValid()"></button>
                   <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
                     (click)="closePopup()"></button>
                   @if(!isEditing){
                   <button pButton type="button" label="Add more"
                     class="p-button-outlined p-button-tertiary add-more-btn"
-                    [disabled]="companyBenefitFormGroup.invalid" (click)="addCompanyBenefit(true)"></button>
+                    [disabled]="isBenefitValid()" (click)="addCompanyBenefit(true)"></button>
                   }
                 </div>
               </div>
@@ -305,7 +305,7 @@
     <div class="tile mt-4">
       <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Locations<span class="mandatory">*</span></label>
+          <label>Locations</label>
           <button pButton type="button" icon="pi pi-plus" iconPos="left"
             class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
 
@@ -348,7 +348,7 @@
       <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
         <div class="row py-4">
           <div class="col-lg-4 col-md-6">
-            <label>Country<span class="mandatory">*</span></label>
+            <label>Country</label>
             <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
               [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
               [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)"
@@ -356,14 +356,14 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>State<span class="mandatory">*</span></label>
+            <label>State</label>
             <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
               [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
               [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select state.">
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>Street Address<span class="mandatory">*</span></label>
+            <label>Street Address</label>
             <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
               <ng-container nextErrorMessages>
                 <small class="block text-danger"
@@ -377,7 +377,7 @@
             </hb-textinput>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>City<span class="mandatory">*</span></label>
+            <label>City</label>
             <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
               [filter]="filter" [options]="cities ?? []" [showClear]="false" placeholder="select a city"
               requiredErrorMessage="Please select a city.">
@@ -385,7 +385,7 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <label>Zip/Postal Code<span class="mandatory">*</span></label>
+            <label>Zip/Postal Code</label>
             <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [onlyNumbers]="true">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
@@ -402,12 +402,13 @@
           </div>
           <div class="col-lg-12" style="margin-top: 85px">
             <button pButton type="submit" class="p-button-primary me-2" label="Save"
-              [disabled]="locationFormGroup.invalid"></button>
+              [disabled]="isLocationValid()"></button>
             <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
               (click)="closePopup()"></button>
             @if(!isEditing){
+           
             <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn"
-              [disabled]="locationFormGroup.invalid" (click)="addLocation(true)"></button>
+              [disabled]="isLocationValid()" (click)="addLocation(true)"></button>
             }
           </div>
         </div>
@@ -420,7 +421,7 @@
     <div class="tile mt-4">
       <div class="row social-media">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Social Media<span class="mandatory">*</span></label>
+          <label>Social Media</label>
           <button pButton type="button" icon="pi pi-plus" iconPos="left"
             class="float-right p-button-primary p-button-rounded" (click)="addSocialMediaModal()"></button>
           <div class="no-location" *ngIf="!selectedSocialMedias.length">
@@ -536,7 +537,7 @@
     <div class="row">
       <div class="col-lg-12 mt-4">
         <button pButton type="submit" class="p-button-primary"
-          [disabled]="(companyProfileForm.invalid ) || !companyBenefits.length || !companyLocations.length || !selectedSocialMedias.length || !IsRequired"
+          [disabled]="(companyProfileForm.invalid ) || !isPhoneValid "
           (click)="onSave()" label="Save & Continue"></button>
       </div>
     </div>

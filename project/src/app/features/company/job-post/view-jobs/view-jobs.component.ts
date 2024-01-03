@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -115,9 +115,7 @@ export class ViewJobsComponent implements OnInit {
     this.jobPostFormGroup.controls.compensation.setValidators(Validators.required);
     this.jobPostFormGroup.controls.interviewRound.setValidators(Validators.required);
     this.jobPostFormGroup.controls.payScalePeriod.setValidators(Validators.required);
-
     this.jobPostFormGroup.controls.aboutCompany.setValidators(Validators.required);
-
     this.jobPostFormGroup.controls.desiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.requiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.desiredSkills.setValidators(Validators.required);

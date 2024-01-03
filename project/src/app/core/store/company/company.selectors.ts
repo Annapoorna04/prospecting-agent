@@ -15,7 +15,7 @@ export const selectCompanies = createSelector(
 export const selectCurrentCompany = createSelector(
     selectCoreState,
     (state: IAppState) => {
-        return state.companies.currentCompany;
+        return state.companies?.currentCompany
     }
 )
 

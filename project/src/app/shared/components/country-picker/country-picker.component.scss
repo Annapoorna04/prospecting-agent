@@ -1,0 +1,16 @@
+.ng-select.ng-select-single .ng-select-container .ng-value-container,
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+    padding-left: 20% !important;
+}
+
+.ng-select.ng-select-single .ng-select-container {
+    height: 44px !important;
+}
+
+.formValid {
+    border: 1px solid rgb(189, 189, 189) !important;
+}
+
+.formInValid {
+    border: 1px solid red !important;
+}

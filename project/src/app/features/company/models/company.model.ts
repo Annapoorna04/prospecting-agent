@@ -98,6 +98,7 @@ export interface ICompanyProfileCreateRequest {
   companySocialMediaLinks: ISocialMedia[];
   companyLogo:string | null,
   companyLogoFileType: string | null;
+  companyID?: number | null 
 }
 
 export interface ICompanyProfileUpdateRequest {

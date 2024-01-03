@@ -11,7 +11,6 @@ import { validateEmailWithTwoDotsMax } from '../../validators/email-validators';
 import { setCurrentSessionAction } from '../../../core/store/core.actions';
 import { setCurrentCandidateAction } from '../../../core/store/candidate/candidate.actions';
 import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
-
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -26,7 +25,7 @@ export class LoginComponent {
     private toastService: MessageService,
     private store: Store,
     private loadingService: LoadingSpinnerService
-  ) { 
+  ) {
     // this.currentUser$ = this.store.pipe(select(errorReducer));
   }
 
@@ -51,8 +50,8 @@ export class LoginComponent {
       // const password = this.userService.encrypt(pass);
       const userType = this.userService.getUserType(this.pageType);
       const loginPayload: ILoginRequestPayload = { email, password, userType };
-    // Show the loading spinner
-    this.loadingService.showLoading();
+      // Show the loading spinner
+      this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: (response) => {
           this.loadingService.hideLoading();
@@ -60,35 +59,35 @@ export class LoginComponent {
           console.log(response)
           if (response?.success && response.statusCode === 200) {
             if (!response.data?.usersData?.isEmailConfirmed) {
-              this.router.navigate(['/verify-email'],{queryParams:{email}});
+              this.router.navigate(['/verify-email'], { queryParams: { email } });
               return;
             }
             this.userService.saveToken(response?.data?.usersData?.token);
             this.userService.setLoginUser(email);
-              if(response['data']?.usersData?.isTemporaryPassword == true){
-                  localStorage.setItem("TempPassword",JSON.stringify(true));
-                  this.router.navigate(['/change-password/temp-password']);
-              }
+            if (response['data']?.usersData?.isTemporaryPassword == true) {
+              localStorage.setItem("TempPassword", JSON.stringify(true));
+              this.router.navigate(['/change-password/temp-password']);
+            }
             if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
-              localStorage.setItem('loginData',JSON.stringify(response?.data?.usersData))
+              localStorage.setItem('loginData', JSON.stringify(response?.data?.usersData))
               this.userService.storeCompanyProfile(response?.data?.usersData);
               this.userService.storeCompanyUserProfile(response?.data?.usersData);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
               if (response?.data?.usersData?.companyID > 0) {
-                if(response?.data?.usersData?.subscriptionID == 0 || !response?.data?.usersData?.subscriptionID ){
-                  this.router.navigate(["/company/payment-plan"]);
+                if (response?.data?.usersData?.subscriptionID == 0 || !response?.data?.usersData?.subscriptionID) {
+                  this.router.navigate(["/company/paymentPlan"]);
                   return;
                 }
                 this.router.navigate([`/${this.pageType}/dashboard`]);
               } else {
-                if (userType === userRoleConstants.companyAdmin) 
+                if (userType === userRoleConstants.companyAdmin)
                   this.router.navigate([`/${this.pageType}/profile`]);
-                
+
                 else
                   this.router.navigate([`/page-not-found`]);
               }
 
-            }  else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
+            } else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
               const currentCandidate = {
                 ...response.data.userDetail,
                 firstName: response.data.user.firstName,
@@ -100,12 +99,12 @@ export class LoginComponent {
               }
               console.log('Current Candidate object:', currentCandidate);
               this.userService.storeCandidateUserProfile(response.data);
-              this.store.dispatch(setCurrentCandidateAction({candidate: currentCandidate}));
+              this.store.dispatch(setCurrentCandidateAction({ candidate: currentCandidate }));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
               (response.data.userDetail?.userProfileID > 0) ?
                 this.router.navigate([`/${this.pageType}/dashboard`]) :
                 this.router.navigate([`/${this.pageType}/profile`]);
-            } else if ( this.pageType.toUpperCase().includes('INTERVIEWER') ) {
+            } else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
               const currentInterviewer = {
                 ...response.data.userDetail,
                 firstName: response.data.user.firstName,
@@ -115,10 +114,10 @@ export class LoginComponent {
                 mobile: response.data.user.mobile,
                 countryID: response.data.user.countryID
               }
-              
+
               console.log('Current Interviewer object:', currentInterviewer);
               this.userService.storeInterviewerUserProfile(response.data);
-              this.store.dispatch(setCurrentInterviewerAction({interviewer: currentInterviewer}));
+              this.store.dispatch(setCurrentInterviewerAction({ interviewer: currentInterviewer }));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.interviewer }));
               (response.data.userDetail?.userProfileID > 0) ?
                 this.router.navigate([`/${this.pageType}/dashboard`]) :
@@ -131,7 +130,7 @@ export class LoginComponent {
             //   severity: 'Error',
             //   detail: 'Login Failed for the given username and/or password. Please try again.'
             // });
-          }        
+          }
         },
         error: (error) => {
           this.loadingService.hideLoading();

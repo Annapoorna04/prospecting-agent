@@ -1,4 +1,4 @@
-<div class="sidebar" [class.sidebar-collapse]="toggleSidebar$ | async">
+<div class="sidebar-common" [ngClass]="(toggleSidebar$ | async) ? 'sidebar' : 'sidebar-collapse' ">
     <div class="row pb-3">
         <div class="col-lg-12 col-12">
             <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
@@ -10,7 +10,6 @@
                 </div>
             </a>
         </div>
-       
     </div>
     
    <div *ngIf="Temppage !== '/change-password/temp-password'">

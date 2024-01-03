@@ -14,8 +14,13 @@ import { CompanyDashboardComponent } from './company-dashboard/company-dashboard
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { CountryService } from './services/country.service';
+import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
+import { DashComponent } from './dash/dash.component';
+import { CompanyUserComponent } from './company-users/company-user/company-user.component';
+import { CompanyUsersComponent } from './company-users/company-users.component';
+import { ViewUserComponent } from './company-users/view-user/view-user.component';
 
 @NgModule({
   declarations: [
@@ -29,14 +34,22 @@ import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
     InvoiceComponent,
     CompanyDashboardComponent,
     PaymentCheckoutComponent,
+    ViewCompanyProfileComponent,
     JobPostComponent,
-    ViewJobsComponent
+    ViewJobsComponent,
+    DashComponent,
+    CompanyUserComponent,
+    CompanyUsersComponent,
+    ViewUserComponent
   ],
   imports: [
     SharedModule,
     CompanyRoutingModule,
     FullCalendarModule
   ],
+  exports: [ CompanyUserComponent,
+    CompanyUsersComponent,
+    ViewUserComponent],
   providers: [CompanyService,CountryService]
 })
 export class CompanyModule { }

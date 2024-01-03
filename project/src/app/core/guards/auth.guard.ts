@@ -14,65 +14,50 @@ export class AuthGuard implements CanActivate, CanLoad {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      if (!this.userService.isAuthenticated()) {
-        this.router.navigate(['/home']);
-        return false;
-      }
+    if (!this.userService.isAuthenticated()) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
-        this.router.navigate(['/home']);
-        return false;
-      }
+    if (!!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      let loginData:any = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
-
-      if( loginData?.companyID >0 && (!this.userService.isPaymentDone() || this.userService.isPaymentDone() == 0)){
-        this.router.navigate(["/company/payment-plan"]);
-        return false;
-      }
-
-      return true;
+    return true;
   }
 
   canActivateChild(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      if (!this.userService.isAuthenticated()) {
-        this.router.navigate(['/home']);
-        return false;
-      }
+    if (!this.userService.isAuthenticated()) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
-        this.router.navigate(['/home']);
-        return false;
-      }
-      let loginData:any = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
+    if (!!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      if( loginData?.companyID >0 && (!this.userService.isPaymentDone() || this.userService.isPaymentDone() == 0)){
-        this.router.navigate(["/company/payment-plan"]);
-        return false;
-      }
-
-      return true;
+    return true;
   }
 
   canLoad(
     route: Route,
     segments: UrlSegment[]): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      if (!this.userService.isAuthenticated()) {
-        this.router.navigate(['/home']);
-        return false;
-      }
+    if (!this.userService.isAuthenticated()) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      if ( !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false ) {
-        this.router.navigate(['/home']);
-        return false;
-      }
+    if (!!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles'])) === false) {
+      this.router.navigateByUrl('/home');
+      return false;
+    }
 
-      return true;
+    return true;
 
-      // return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
+    // return !!(this.userService.isAuthenticated() && route.data && this.userService.isEntitled(route.data['roles']));
   }
 }

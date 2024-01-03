@@ -23,7 +23,7 @@ export class CompanyProfileComponent implements OnInit {
   constructor(private store: Store<IAppState>,private router: Router) {}
 
   ngOnInit() {
-    this.selectedStep = this.router.url.split('/')[2] == 'payment-plan' ? 1 : 0
+    this.selectedStep = this.router.url.split('/')[2] == 'paymentPlan' ? 1 : 0
     this.prevStepIndex = Number(JSON.parse(JSON.stringify(this.selectedStep)))
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
   }
@@ -35,6 +35,8 @@ export class CompanyProfileComponent implements OnInit {
 
   triggerClick(e:any,val:any){
     this.selectedStep = this.prevStepIndex
+    e.stopPropagation()
+    e.preventDefault()
   }
 
 }

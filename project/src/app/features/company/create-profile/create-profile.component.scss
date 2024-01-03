@@ -30,14 +30,20 @@
 
 @media (max-width: 575.98px) {
   :host ::ng-deep .p-steps .p-steps-item:last-child {
-    left: -115px !important;
-  }
+    left: -100px !important;}
+  
+}
+
+@media (min-width: 576px) and (max-width: 768px) {
+  :host ::ng-deep .p-steps .p-steps-item:last-child {
+    left: -150px !important;}
 }
 
 
-@media (min-width: 575.99px) {
+
+@media (min-width: 769px) {
   :host ::ng-deep .p-steps .p-steps-item:last-child {
-    left: -200px !important;
+    left: -250px !important;
   }
 }
 
