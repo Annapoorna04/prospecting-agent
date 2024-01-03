@@ -9,6 +9,7 @@
             [showClear]="showClear" 
             [group]="group" 
             [disabled]="disabled"
+            [resetFilterOnHide]="true"
             [filter]="filter" 
             (onChange)="onChangeEvent($event)">
         <ng-content></ng-content>
@@ -27,6 +28,7 @@
             [showClear]="showClear"  
             [disabled]="disabled" 
             [filter]="filter"
+            [resetFilterOnHide]="true"
             (onChange)="onChangeEvent($event)">
             <ng-content></ng-content>
             <ng-template let-option pTemplate="item" *ngIf="showItemIcon">

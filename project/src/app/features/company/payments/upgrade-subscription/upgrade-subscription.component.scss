@@ -1,106 +1,216 @@
-.cc-selector input{
-    margin:0;padding:0;
-    -webkit-appearance:none;
-       -moz-appearance:none;
-            appearance:none;
-            float: left;
-            border: none;
+.upgradeSubscription__header {
+    padding: 20px 35px;
 }
+.upgradeSubscription__home p{
+    color: #1BA80F;
+font-family: Inter;
+font-size: 16px;
+font-style: normal;
+font-weight: 400;
+line-height: normal;
+cursor: pointer;
+}
+.upgradeSubscription__title{
+    color: #000;
+font-family: Inter;
+font-size: 22px;
+font-style: normal;
+font-weight: 600;
+line-height: normal;
+}
+.upgradeSubscription__content{
+    background-color: white;
+}
+.upgradeSubscription__p{
+    color: #000;
 
-.cc-selector-2 input{
-    position:absolute;
-    z-index:999;
+font-family: Inter;
+font-size: 18px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
 }
-
-.visa{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/visa.png);background-position: center;}
-.mastercard{background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/Maestro.png);background-position: center;}
-.paypal{
-    background-image:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/paypal.png);background-position: center;
+.upgradeSubscription__h2{
+    color: #000;
+margin-bottom: 30px;
+font-family: Inter;
+font-size: 26px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
 }
-
-.cc-selector-2 input:active +.drinkcard-cc, .cc-selector input:active +.drinkcard-cc{opacity: .9;}
-.cc-selector-2 input:checked +.drinkcard-cc, .cc-selector input:checked +.drinkcard-cc{
-    -webkit-filter: none;
-       -moz-filter: none;
-            filter: none;
+.upgradeSubscription__card{
+    border-radius: 14px;
+    width: fit-content;
+    background: #FFF;
+    box-shadow: 0px 1px 19px 0px #AFD6FF;
+@media all and (max-width:920px){
+    width: 90%;
 }
-.drinkcard-cc{
-    cursor: pointer;
-    background-size: contain;
-    background-repeat: no-repeat;
-    display: inline-block;
-    width: 133px;
-    height: 58px;
-    text-align: center;
-    margin-right: 5px;
-    -webkit-transition: all 100ms ease-in;
-    -moz-transition: all 100ms ease-in;
-    transition: all 100ms ease-in;
-    -webkit-filter: brightness(1.8) grayscale(1) opacity(.7);
-    -moz-filter: brightness(1.8) grayscale(1) opacity(.7);
-    filter: brightness(1.8) grayscale(1) opacity(.7);
-    border: 1px solid #4caf50;
 }
-.drinkcard-cc:hover{
-    -webkit-filter: brightness(1.2) grayscale(.5) opacity(.9);
-       -moz-filter: brightness(1.2) grayscale(.5) opacity(.9);
-            filter: brightness(1.2) grayscale(.5) opacity(.9);
+.upgradeSubscription__cardTitle{
+    padding: 10px 20px;
+    border-radius: 14px 14px 0px 0px;
+    background: linear-gradient(180deg, #8BA2BB 0%, #B1C5DA 100%);
 }
-.plan-grid{
-  padding: 11px;
-  border-radius: 11px;
-  margin-bottom: 12px;
-  min-height: 120px;
-  background: #fff8de;
-  border: 2px dashed #d9d6ca;
+.upgradeSubscription__cardTitle p{
+    color: #FFF;
+    font-family: Inter;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 600;
 }
-.plan-grid h4{
-  font-size: 16px;
-  border-radius: 19px;
-  padding: 5px 15px 5px 15px;
-  color: black;
-  float: left;
+.upgradeSubscription__cardContent{
+    padding: 16px 20px;
 }
-.plan-grid p{
-  font-size: 16px;
-  line-height: 20px;
-  float: left;
-  width: 100%;
-  margin-top: 5px;
-  color: black;
+.upgradeSubscription__cost{
+    color: #627E9A;
+    font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
 }
-.plan-grid h6{
-  font-size: 18px;
-  float: right;
-  font-weight: 700;
+.upgradeSubscription__month{
+    color: #90A2B5;
+    font-family: Inter;
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
 }
-.premium{
-  background: #f2e4ad;
+.upgradeSubscription__span{
+    font-size: 20px;
 }
-.basic{
-  background: #c7f7c2;
+.upgradeSubscription__subContent{
+    padding: 14px 0px;
+    border-top: 1px solid #627E9A;
 }
-.basic-grid{
-  background: honeydew;
+.upgradeSubscription__button1{
+    width: fit-content;
+    padding: 12px 20px;
+    color: #FFF;
+background-color: #1BA80F;
+border: none;
+border-radius: 5px;
+font-family: Inter;
+font-size: 18px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
 }
-::ng-deep .p-breadcrumb {
-    background: none;
+.upgradeSubscription__button2{
+    width: fit-content;
+    padding: 12px 20px;
+    color: #1BA80F;
     border: none;
-    padding: 0;
+    background-color: transparent;
+font-family: Inter;
+font-size: 18px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
 }
-::ng-deep  .p-breadcrumb .p-menuitem-link {
-    padding: 0;
+
+// card1
+.upgradeSubscription__card1{
+    border-radius: 14px;
+    width: fit-content;
+    background: #FFF;
+    cursor: pointer;
+    position: relative;
+    transition: ease-in-out;
+    box-shadow: 0px 1px 19px 0px #AFD6FF;
+        @media all and (max-width:920px){
+            width: 90%;
+        }
+&:hover{
+    transform: scale(1.05);
+  }
 }
-::ng-deep .p-breadcrumb ul li .p-menuitem-link .p-menuitem-text {
-    color: var(--blue);
+.upgradeSubscription__cardTitle1{
+    padding: 10px 20px;
+    border-radius: 14px 14px 0px 0px;
+
+    background: linear-gradient(180deg, #D6C105 0%, #C6870C 100%);
 }
-::ng-deep  .p-breadcrumb ul li:last-child .p-menuitem-text {
-    color: var(--gray);
+.upgradeSubscription__tick1{
+    position: absolute;
+    top: -24px;
+    right: -20px;
 }
-::ng-deep .p-breadcrumb ul li.p-breadcrumb-chevron {
-    color: var(--gray);
+.upgradeSubscription__cardTitle1 p{
+    color: #FFF;
+    font-family: Inter;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 600;
 }
-::ng-deep  .p-breadcrumb ul li .p-menuitem-link .p-menuitem-icon {
-    color: var(--blue);
-    margin-right: 5px;
+
+.upgradeSubscription__month1{
+    color: #C6870C;
+    font-family: Inter;
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+.upgradeSubscription__span1{
+    font-size: 20px;
+}
+.upgradeSubscription__subContent{
+    padding: 14px 0px;
+    border-top: 1px solid #627E9A;
+}
+
+// card2
+.upgradeSubscription__card2{
+    border-radius: 14px;
+    width: fit-content;
+    background: #FFF;
+    cursor: pointer;
+    position: relative;
+    transition: ease-in-out;
+    box-shadow: 0px 1px 19px 0px #AFD6FF;
+        @media all and (max-width:920px){
+            width: 90%;
+        }
+      &:hover{
+        transform: scale(1.05);
+      }
+}
+.upgradeSubscription__cardTitle2{
+    padding: 10px 20px;
+    border-radius: 14px 14px 0px 0px;
+  
+    background: #1BA80F;
+}
+.upgradeSubscription__tick2{
+    position: absolute;
+    top: -24px;
+    right: -20px;
+    z-index: 99;
+}
+.upgradeSubscription__cardTitle2 p{
+    color: #FFF;
+    font-family: Inter;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.upgradeSubscription__month2{
+    color: #1BA80F;
+    font-family: Inter;
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}
+.upgradeSubscription__span2{
+    font-size: 20px;
+}
+.upgradeSubscription__subContent{
+    padding: 14px 0px;
+    border-top: 1px solid #627E9A;
 }

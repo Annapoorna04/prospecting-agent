@@ -14,12 +14,15 @@ import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
+import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
+
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
   { path: '', component: CompanyComponent },
   { path: 'view-profile', component: ViewCompanyProfileComponent, data: { roles: roles.company } },
+  { path: 'change-subscription', component: UpgradeSubscriptionComponent, data: { roles: roles.company } },
   { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company }},
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
   { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
@@ -28,12 +31,12 @@ const routes: Routes = [
   { path: 'jobs/clone-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
-  { path: 'dashboard', component: CompanyDashboardComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },
   { path: 'paymentPlan', component:CompanyProfileComponent,data: { roles: roles.company }  },
   { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
-  { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
+  { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
 ];
 
 @NgModule({
