@@ -373,7 +373,7 @@
 
                       
                         <!-- basic details modal================================================================================ -->
-                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
+                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal" 
                             [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
                             [contentStyle]="{'overflow':'auto'}">
                             <div [formGroup]="jobPostFormGroup??''">
@@ -608,9 +608,11 @@
             </div>
 
             <div class="row">
-                <div class="col-12">
+                <div class="col-12 d-flex gap-2 flex-wrap">
                     <hb-spinner></hb-spinner>
-                    <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>
+                    <button pButton class="p-button-primary me-2" label="Save as Draft" (click)="onBack()"></button>
+                    <button pButton class="p-button-primary me-2" label="Save and Submit" (click)="onBack()"></button>
+                    <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>
                 </div>
             </div>
         </div>

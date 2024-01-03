@@ -14,8 +14,9 @@ import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
-import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
+import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
+
 
 
 const routes: Routes = [

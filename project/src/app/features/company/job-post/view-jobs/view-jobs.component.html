@@ -9,7 +9,7 @@
         <div class="container-fluid">
             <div class="row pt-3">
                 <div class="col-md-12">
-                    <h1 class="inner-title mb-1">{{jobPostData.title}}</h1>
+                    <h1 class="inner-title mb-1">{{jobPostData?.title}}</h1>
                 </div>
             </div>
             <div class="row pt-2 mb-3" *ngIf="jobPostData">
@@ -30,11 +30,7 @@
                                 <div class="row">
                                     <div class="col-11">
                                         <p class="mt-3 overflow-wrap">
-                                            {{jobPostData.description}}
-                                            <!-- Lorem ipsum dolor sit amet consectetur adipisicing elit. Vel nam,
-                                            placeatbea taesaepe nesciunt, sequi eum labore praesentium quia, quasi qui
-                                            odit?
-                                            Laborum, non ipsum odit distinctio dolores minus maxime. -->
+                                            {{jobPostData?.description}}
                                         </p>
                                     </div>
 
@@ -85,39 +81,11 @@
                                         sit amet consectetur sit amet consectetur. -->
                                         : &nbsp; {{ jobPostData.aboutCompany }}
                                     </div>
-                                    <div class="grid-title">Job Type</div>
-                                    <div>: Full Time
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Compensation</div>
-                                    <div>: 700
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Interview Round</div>
-                                    <div>: 2
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Pay Scale Period</div>
-                                    <div>: Monthly
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Joining Period</div>
-                                    <div>: 5
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">About Company</div>
-                                    <div>: Lorem ipsum dolor sit amet consectetur adipisicing elit. Vel
-                                      nam,
-                                      sit amet consectetur sit amet consectetur.
-                                    </div>
-                                  </div>
+                                </div>
                                 <div class="row mt-4">
                                     <div class="skills-section">
                                         <div class="skills-head ">
                                             <div>Locations</div>
-                                            <!-- <div> <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                    class="float-right p-button-primary p-button-rounded view-jobs-btn-rounded  me-2">
-                                                </button></div> -->
                                         </div>
                                         <ul class="locations">
                                             <li>
@@ -139,9 +107,6 @@
                                     <div class="skills-section">
                                         <div class="skills-head ">
                                             <div>Qualifications</div>
-                                            <!-- <div> <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                    class="float-right p-button-primary p-button-rounded  view-jobs-btn-rounded me-2">
-                                                </button></div> -->
                                         </div>
                                         <ul class="qualifications">
                                             <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
@@ -230,7 +195,7 @@
                             <p-tabPanel header="Interviews">
                             </p-tabPanel>
                         </p-tabView>
-            
+
 
                         <!-- basic details modal================================================================================ -->
                         <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal" [style]="{width: '60vw'}"

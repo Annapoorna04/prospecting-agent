@@ -32,6 +32,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { ILocation } from '../../../../shared/models/shared.models';
 import { environment } from '../../../../../environments/environment';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
+import { UserService } from '../../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-edit-jobs',
@@ -176,6 +177,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     private jobPostService: JobPostService,
     private toastService: MessageService,
     private router: Router,
+    private userService: UserService,
     private loadingService: LoadingSpinnerService
   ) {}
 
@@ -195,8 +197,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
             map((resp) => {
-              this.loadingService.hideLoading();
-              console.log('response: ', resp);
               this.jobPostData = resp.jobPosts.data;
               this.masterData = resp.masterData;
               this.currentCompany = resp.companyData;
@@ -289,7 +289,21 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
           );
         })
       )
-      .subscribe();
+      .subscribe(()=>{
+        this.loadingService.hideLoading();
+      },
+      (err)=>{
+        const errorMessage = this.userService.getErrorMassage();
+        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'View Jobs',
+          severity: 'error',
+          detail: `Error ${result}`,
+        });
+        this.loadingService.hideLoading();
+      }
+      );
   }
 
   bindMasterDataToMap(
