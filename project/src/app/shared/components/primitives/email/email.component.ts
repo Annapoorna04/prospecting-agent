@@ -1,15 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'hb-email',
   templateUrl: './email.component.html'
 })
-export class EmailComponent {
+export class EmailComponent implements OnInit {
+ 
   @Input() control: FormControl = new FormControl();
   @Input() label? = '';
   @Input() placeholder? = '';
-  @Input() required?: boolean = false;
+  @Input() required?: any = false;
   @Input() inputGroup?: boolean;
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
@@ -17,6 +18,9 @@ export class EmailComponent {
 
   handleChange(event: any) {
     this.onChange.emit(event);
+  }
+
+  ngOnInit(): void {
   }
 
   handleBlur(event: any) {

@@ -631,7 +631,6 @@ export class JobPostService {
 
   // getJobPostByJobPostId(jobPostID: number): Observable<IJobPostNewResponse> {
   getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
-    jobPostID=1;
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
     return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
     // const jobPostDataResponse: IJobPostDetailView = {
@@ -766,3 +765,5 @@ export class JobPostService {
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;
 export type TJobPostDetailView = Prettier<DataResponseType<IJobPostDetailView>>;
 export type TJobPostNewResponse = Prettier<DataResponseType<IJobPostNewResponse>>;
+
+

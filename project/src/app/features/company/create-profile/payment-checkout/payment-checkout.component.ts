@@ -3,12 +3,13 @@ import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChil
 import { environment } from '../../../../../environments/environment';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import cardvalidator from 'card-validator'
+import cardvalidator, { number } from 'card-validator'
 import { PaymentService } from '../../services/payment.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 // import html2pdf from 'html2pdf.js';
 import { MessageService } from 'primeng/api';
 import { isPlatformBrowser } from '@angular/common';
+import { UserService } from '../../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -57,6 +58,7 @@ export class PaymentCheckoutComponent implements OnInit {
   invalidCard: boolean = false;
   cardtype: string = '';
   subscriptionId: number = 0
+  count = 0
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -64,17 +66,44 @@ export class PaymentCheckoutComponent implements OnInit {
     private paypalService: PaymentService,
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
+    private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private render: Renderer2) {
 
-    if(isPlatformBrowser(this.platformId)){
-      this.loginData= localStorage.getItem('loginData')
+
+    if (isPlatformBrowser(this.platformId)) {
+      
+      if (localStorage.getItem('timerDurationInSeconds') && this.userService.getTimer() == 'Timer expired' ) {
+        localStorage.removeItem('timerDurationInSeconds')
+        localStorage.removeItem('paymentcount')
+      }
+
+      if (localStorage.getItem('paymentcount')) {
+        let temp: any = localStorage.getItem('paymentcount')
+        temp = JSON.parse(temp)
+        temp = Number(temp)
+        this.count = temp
+        if (this.count > 3) {
+          setTimeout(()=>{
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Payment Error',
+              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer()}`,
+              life: 3000
+            });
+            this.userService.clearLoginUser()
+          })
+        }
+      }
+      this.loginData = localStorage.getItem('loginData')
       this.loginData = JSON.parse(this.loginData)
     }
   }
 
 
   ngOnInit(): void {
+    console.log(this.userService.getTimer())
+
     alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
 
     this.route.params.subscribe((params: any) => {
@@ -95,6 +124,29 @@ export class PaymentCheckoutComponent implements OnInit {
     window.paypal.Buttons({
 
       createOrder: (data: any, actions: any) => {
+        // this.loadingService.showLoading();
+        this.count++
+        localStorage.setItem('paymentcount',this.count.toString())
+        if (this.count > 3) {
+          console.log(this.userService.getTimer());
+          
+          if(this.userService.getTimer() == 'Timer expired')
+          {
+            console.log(
+              'timer set'
+            );
+            
+            this.userService.setTimer()
+          }
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Payment Error',
+            detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer()}`,
+            life: 3000
+          });
+          this.userService.clearLoginUser()
+          return
+        }
 
         return actions.order.create({
           purchase_units: [{
@@ -102,7 +154,7 @@ export class PaymentCheckoutComponent implements OnInit {
               currency_code: this.routeData.currency,
               // value: this.routeData.amount
               value: this.routeData.amount
-              
+              // value: 0
             }
           }]
         });

@@ -23,6 +23,7 @@ import { CompanyUserComponent } from './company-users/company-user/company-user.
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
 import { SearchPipe } from './job-post/filters/search.pipe';
+import { UpdateUserComponent } from './company-users/update-user/update-user.component';
 import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 
 
@@ -48,16 +49,17 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
     CompanyUsersComponent,
     ViewUserComponent,
     SearchPipe,
+    UpdateUserComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
     ViewUserComponent,
+    SearchPipe,
     JobPostComponent,
     EditJobsComponent,
-    SearchPipe,
   ],
-  providers: [CompanyService,CountryService]
+  providers: [CompanyService, CountryService],
 })
 export class CompanyModule {}

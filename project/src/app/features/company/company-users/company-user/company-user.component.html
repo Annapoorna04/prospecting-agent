@@ -11,33 +11,10 @@
             <form [formGroup]="addUserFormGroup" (ngSubmit)="addUser()">
                 <div class="row pt-3">
                     <div class="col-md-12">
-                        <h3 class="inner-title mb-1">Add User</h3>
+                        <h3 class="inner-title mb-1" style="font-size: 24px; font-weight: 600;">Invite User</h3>
                     </div>
                 </div>
                 <div class="tile mt-3">
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <label>Email</label>
-                            <hb-email [control]="addUserFormGroup.controls.email" ngDefaultControl [required]="true"
-                                requiredErrorMessage="Please enter Email">
-                                <ng-container errorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="addUserFormGroup.get('email')?.errors?.['required']">Please enter your
-                                        Email
-                                        ID.</small>
-                                    <small class="block text-danger"
-                                        *ngIf="addUserFormGroup.get('email')?.errors?.['email']">Please enter valid
-                                        Email
-                                        ID.</small>
-                                </ng-container>
-                            </hb-email>
-                        </div>
-                        <div class="col-lg-6">
-                            <label>Access Level</label>
-                            <hb-dropdown optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl 
-                            [showClear]="true" placeholder="Select" optionValue="userType" [options]="userTypes" ></hb-dropdown>
-                        </div>
-                    </div>
                     <div class="row">
                         <div class="col-lg-6">
                             <label>First Name</label>
@@ -62,15 +39,64 @@
                             </hb-textinput>
                         </div>
                     </div>
-                </div>
-                <hb-spinner></hb-spinner>
-                <div class="row mt-4">
-                    <div class="col-md-6">                
-                        <button pButton class="p-button-primary me-2" label="Save"></button>
-                        <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
-                            routerLink="/company/users"></button>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-email [label]="'Email'" [control]="addUserFormGroup.controls.email" ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Email">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('email')?.errors?.['required']">Please enter your
+                                        Email
+                                        ID.</small>
+                                    <small class="block text-danger"
+                                        *ngIf="addUserFormGroup.get('email')?.errors?.['email']">Please enter valid
+                                        Email
+                                        ID.</small>
+                                </ng-container>
+                            </hb-email>
+                        </div>
+                        <div class="col-lg-6">
+                            <hb-dropdown [label]="'Access Level'" [required]="true" optionLabel="role" [control]="addUserFormGroup.controls.userType" ngDefaultControl 
+                            [showClear]="true" placeholder="Select" optionValue="userType" [options]="userTypes" ></hb-dropdown>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12 col-12 mb-2">
+                            <label>Activity</label>
+                            <!-- <hb-dropdown optionLabel="role" ngDefaultControl 
+                            [showClear]="true"  optionValue="userType" [options]="userTypes" ></hb-dropdown> -->
+                            <p-multiSelect [options]="userTypes" formControlName="userType" optionLabel="role"></p-multiSelect>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <label>Action</label>
+                            <div class=" d-flex flex-column flex-lg-row flex-md-lg gap-2 pt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" checked>
+                                    <label class="form-check-label" for="flexCheckChecked">
+                                      View
+                                    </label>
+                                  </div>
+                                  <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked" >
+                                    <label class="form-check-label" for="flexCheckChecked">
+                                      Edit
+                                    </label>
+                                  </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">                
+                            <button pButton class="p-button-primary me-2" label="Invite"></button>
+                            <button type="button" pButton label="Back" class="p-button-outlined p-button-tertiary"
+                                routerLink="/company/users"></button>
+                        </div>
                     </div>
                 </div>
+                <hb-spinner></hb-spinner>
+                
             </form>
             <p-toast></p-toast>
         </div>

@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, HostListener, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router, ActivatedRoute, UrlSegment } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -6,7 +6,7 @@ import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { CommonService } from '../../../services/common.service';
 import { UserService } from '../../../services/user.service';
 import { IAppState } from '../../../../core/store/core.state';
-import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession } from '../../../../core/store/core.selectors';
+import { selectLoggedInUser, selectLoggedInUserName, selectShowCurrentSession, selectShowSidebar } from '../../../../core/store/core.selectors';
 import { environment } from '../../../../../environments/environment';
 import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
@@ -18,6 +18,25 @@ import { MessageService } from 'primeng/api';
   styleUrls: ['./header-navbar.component.scss']
 })
 export class HeaderNavbarComponent implements OnInit {
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event): void {
+    const screenWidth = window.innerWidth;
+    let temp:any = localStorage.getItem(('hiperbrains-state'))
+    temp = JSON.parse(temp)
+    temp = temp.core.showSidebar
+      if(temp == true && screenWidth < 768 )
+      {
+        if(localStorage.getItem('toggeledAutomatically') != 'true')
+        {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
+      }
+  }
+
+  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
+
   loggedInUser: ICurrentUser | null = null;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
@@ -63,9 +82,29 @@ export class HeaderNavbarComponent implements OnInit {
     console.log(this.router.url,"=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.handleInitialLoading()
   }
   sidebarCollapse() {
+    if(localStorage.getItem('toggeledAutomatically'))
+    {
+      localStorage.removeItem('toggeledAutomatically')
+    }
     this.store.dispatch(coreActions.showSidebar());
+  }
+
+  handleInitialLoading(){
+    const screenWidth = window.innerWidth;
+    let temp:any = localStorage.getItem(('hiperbrains-state'))
+    temp = JSON.parse(temp)
+    temp = temp.core.showSidebar
+      if(temp == true && screenWidth < 768 )
+      {
+        if(localStorage.getItem('toggeledAutomatically') != 'true')
+        {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
+      }
   }
 
 

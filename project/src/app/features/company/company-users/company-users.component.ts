@@ -34,6 +34,15 @@ export class CompanyUsersComponent {
   gridColumns: any = [];
   clonedUsers: { [s: string]: any; } = {};
 
+  roleList = [
+    { name: 'Hiring Manager', value: 'Hiring Manager' },
+    { name: 'Company Admin', value: 'Company Admin' },
+    { name: 'Scheduling', value: 'Scheduling' },
+    { name: 'Interviewer', value: 'Interviewer' },
+    { name: 'User', value: 'User' },
+    { name: 'Recruitment', value: 'Recruitment' }
+  ]
+
   displayActionModal: boolean = false;
 
   // Edit User
@@ -42,6 +51,7 @@ export class CompanyUsersComponent {
   editUserModal: boolean = false;
   editUserForm!: FormGroup<IEditCompanyUserFormGroup>;
   isdCodes?: ICountry[] = [];
+  assignRolePopup = false
   userRoles = userRoles;
   userTypes = [
     { userType: userRoleConstants.companyAdmin, role: 'Admin' },
@@ -128,7 +138,7 @@ export class CompanyUsersComponent {
     }
 
     if (event.action === 'DELETE') {
-      if ( this.currentUser?.email === event.data.email ) {
+      if (this.currentUser?.email === event.data.email) {
         alert('SORRY! YOU CANNOT DELETE YOURSELF 🙃');
       } else {
         this.editUser = event.data;
@@ -165,6 +175,8 @@ export class CompanyUsersComponent {
   }
 
   onUserDelete() {
+    this.deleteUserModal = false
+    return
     this.companyService.deleteCompanyUser(this.editUser?.userID).subscribe(response => {
       console.log('Delete user response:', response);
       if (response.status === 'Success') {
@@ -183,5 +195,22 @@ export class CompanyUsersComponent {
   toggleDeleteUserModal() {
     this.editUser = null;
     this.deleteUserModal = false;
+  }
+
+  showAssignRolePopup() {
+    this.assignRolePopup = true
+  }
+
+  toggleAssignRolePopup() {
+    this.assignRolePopup = false
+  }
+
+  updateRole(){
+    this.assignRolePopup = false
+  }
+
+  deleteUser()
+  {
+    this.deleteUserModal = true
   }
 }

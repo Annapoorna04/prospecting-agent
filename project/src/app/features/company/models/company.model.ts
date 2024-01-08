@@ -17,8 +17,8 @@ export interface ICompanyDetailsFormGroup {
   phoneNumber: FormControl<string>;
   // mobileISDCode: FormControl<number>;
   // mobileNumber: FormControl<string>;
-  industryId: FormControl<number>;
-  companySizeId: FormControl<number>;
+  industryId: FormControl<number | null>;
+  companySizeId: FormControl<number | null>;
   webSiteUrl: FormControl<string>;
   address: FormControl<string>;
   revenueId: FormControl<number | null>;

@@ -72,7 +72,6 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrls: ['./basic-details.component.scss'],
 })
 export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
-
   @HostListener('click', ['$event'])
   onClick(event: any) {
     const clickedElement = event.target;
@@ -613,7 +612,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ...updatedCompany.companyProfile,
       companyLocations: updatedCompany.companyLocations,
       userID: updatedCompany.userID,
-      industryRoleID: 1,
+      industryRoleID: null,
     };
     console.log('Set updated company profile info:', updatedCompany);
     this.store.dispatch(setCurrentCompanyAction({ company }));

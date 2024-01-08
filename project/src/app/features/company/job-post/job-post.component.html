@@ -41,6 +41,11 @@
                             <p-dropdown [options]="jobFilters" optionLabel="name" placeholder="Filters"
                                 [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
                         </div>
+                        <!-- <div class="dropdown-section p-0">
+                            <p-dropdown [options]="jobSort" optionLabel="name" placeholder="Sorts"
+                            [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                        </div> -->
+
                         <button pButton class="p-button-success flex-grow-1" label="Customize Column"></button>
                     </div>
                 </div>

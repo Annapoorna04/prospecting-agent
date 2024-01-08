@@ -1,6 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
 
-
 @import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
@@ -505,7 +504,7 @@ textarea:focus,
 .grid-title {
   color: #899fb5;
   font-weight: 600;
-  font-family: 'inter', sans-serif;
+  font-family: "inter", sans-serif;
   // min-width: max-content;
 }
 
@@ -829,7 +828,7 @@ hb-email-footer {
 }
 
 .p-dialog .p-dialog-header span.p-dialog-title {
-  margin: 0;
+  margin: 0 !important;
 }
 
 form.ng-valid .p-button.p-button-outlined,

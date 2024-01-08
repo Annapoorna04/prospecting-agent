@@ -32,7 +32,7 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>,private paypalService:PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(private http: HttpClient, private store: Store<IAppState>, private paypalService: PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
   }
 
@@ -42,19 +42,49 @@ export class UserService {
     }
   }
 
+  setTimer() {
+    const timerDurationInSeconds = 2 * 60 * 60;
+    const currentTime = Math.floor(new Date().getTime() / 1000)
+    const expirationTime = currentTime + timerDurationInSeconds;
+    localStorage.setItem('timerDurationInSeconds', expirationTime.toString())
+  }
+
+  getTimer() {
+    let temp: any = localStorage.getItem('timerDurationInSeconds');
+    const storedExpirationTime = parseInt(temp, 10);
+    const currentTimeNow = Math.floor(new Date().getTime() / 1000);
+  
+    if (storedExpirationTime && currentTimeNow < storedExpirationTime) {
+      const timeRemaining = storedExpirationTime - currentTimeNow;
+      const hours = Math.floor(timeRemaining / 3600);
+      const minutes = Math.floor((timeRemaining % 3600) / 60);
+      if (hours > 0 && minutes > 0) {
+        return `${hours} hour ${minutes} min`;
+      } else if (hours > 0) {
+        return `${hours} hour`;
+      } else if (minutes > 0) {
+        return `${minutes} min`;
+      } else {
+        return 'Less than a minute';
+      }
+    } else {
+      return 'Timer expired';
+    }
+  }
+
   getLoginUser(): string {
     if (isPlatformBrowser(this.platformId)) {
-      let loginData:any = localStorage.getItem('loginData')
+      let loginData: any = localStorage.getItem('loginData')
       loginData = JSON.parse(loginData)
       console.log(loginData)
       return loginData?.email ?? '';
     } else return '';
   }
 
-  isCompanyCreated(){
-    let loginData:any = localStorage.getItem('loginData');
+  isCompanyCreated() {
+    let loginData: any = localStorage.getItem('loginData');
     loginData = JSON.parse(loginData);
-    if(loginData?.companyID === 0 || loginData?.companyID){
+    if (loginData?.companyID === 0 || loginData?.companyID) {
       return false;
     } else return true;
   }
@@ -72,7 +102,7 @@ export class UserService {
   }
 
   clearLoginUser(): void {
-    const keysToExclude = ['payment-transaction-detils', 'errorPaymentApi'];
+    const keysToExclude = ['payment-transaction-detils', 'errorPaymentApi', 'paymentcount', 'timerDurationInSeconds'];
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.clear()
       // localStorage.clear()
@@ -235,16 +265,15 @@ export class UserService {
     let loginData: any = localStorage.getItem('loginData')
     loginData = JSON.parse(loginData)
 
-     if(isPlatformBrowser(this.platformId)){
-        loginData= localStorage.getItem('loginData')
-        loginData = JSON.parse(loginData)
-        if(loginData?.subscriptionID && loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(loginData?.subscriptionExpiryDate) )
-        {
-          return true
-        }
-        else{
-          return false
-        }
+    if (isPlatformBrowser(this.platformId)) {
+      loginData = localStorage.getItem('loginData')
+      loginData = JSON.parse(loginData)
+      if (loginData?.subscriptionID && loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(loginData?.subscriptionExpiryDate)) {
+        return true
+      }
+      else {
+        return false
+      }
     }
 
     // if(loginData?.isSubscriptionExpired)
@@ -308,8 +337,8 @@ export class UserService {
       createdDate: company?.companyProfile?.createdDate,
       modifiedBy: company?.companyProfile?.modifiedBy,
       modifiedDate: company?.companyProfile?.modifiedDate,
-      benefits : company?.companyBenefits,
-      companyID : company?.companyID || 0,
+      benefits: company?.companyBenefits,
+      companyID: company?.companyID || 0,
     };
 
     this.store.dispatch(setCurrentCompanyAction({ company: currentCompany }));
