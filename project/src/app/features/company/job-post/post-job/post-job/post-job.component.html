@@ -535,7 +535,7 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-12">
-               <!-- <hb-textarea
+               <hb-textarea
                 [label]="'About Company'"
                 [control]="jobPostFormGroup.controls.aboutCompany"
               >
@@ -546,16 +546,16 @@
                     >This field cannot be left blank.</small
                   >
                 </ng-container>
-              </hb-textarea> -->
-              {{ aboutCompanyy }}
+              </hb-textarea>
+              <!-- {{ aboutCompanyy }} -->
             </div>
           </div>
         </div> 
         <hb-spinner></hb-spinner>
         <div class="row mt-4">
           <div class="col-md-12">
-            <button pButton class="p-button-primary me-2" label="Save as Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Save" [disabled]="jobPostFormGroup.invalid" (click)="save()"></button>
+            <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
+            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid" (click)="save()"></button>
             <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>

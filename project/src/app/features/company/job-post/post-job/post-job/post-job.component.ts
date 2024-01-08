@@ -196,6 +196,7 @@ export class PostJobComponent implements OnInit {
           });
       }  
 
+
         this.requiredListSkills = res?.data.jobPostSkills?.filter(
           (data: IJobPostSkill) => data?.isRequired === true
         );
@@ -323,12 +324,12 @@ export class PostJobComponent implements OnInit {
       next: (response) => {
         if(response.success){
           this.currentCompany = response.data
-          this.aboutCompanyy = response.data.aboutCompany;
+          // this.aboutCompanyy = response.data.aboutCompany;
+          this.aboutCompanyy = this.currentCompany.aboutCompany;
           this.jobPostFormGroup.patchValue({
               aboutCompany: this.aboutCompanyy,
             });
             this.companyyCode = this.currentCompany.companyCode;
-            this.aboutCompanyy = this.currentCompany.aboutCompany;
             this.jobPostFormGroup.patchValue({
               companyCode: this.companyyCode,
             });    

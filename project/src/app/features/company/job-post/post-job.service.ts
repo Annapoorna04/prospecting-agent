@@ -513,13 +513,9 @@ export class PostJobService {
   }
 
   createJobPost(requestPayload: any) {
-    const token = sessionStorage.getItem('auth-token');
-    let headers = new HttpHeaders({
-      'Authorization': 'Bearer ' + token,
-      'Content-Type': 'application/json'
-    })
+    
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
-    return this.http.post<any>(url, requestPayload, {headers: headers});
+    return this.http.post<any>(url, requestPayload);
   }
 
   updateJobPost(requestPayload: IEditJobPost, editedSection: string) {
