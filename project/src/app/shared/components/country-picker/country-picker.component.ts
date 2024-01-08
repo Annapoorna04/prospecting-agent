@@ -1524,9 +1524,12 @@ export class CountryPickerComponent implements OnInit {
                 this.countryList = mappedData
 
                 if (this.defaultCountry) {
+                    this.defaultCountry = `+${this.defaultCountry}`
                     let temp = [...this.countryList]
+                    console.log(temp);
+                    
                     temp = temp.filter((e: any) => {
-                        if (e.cca2 == this.defaultCountry) {
+                        if (e.dial_code == this.defaultCountry) {
                             return e
                         }
                     })

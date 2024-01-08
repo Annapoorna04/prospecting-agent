@@ -58,20 +58,20 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     nodata: `${environment.imageSrc}/nodata.png`
   };
   loginData: any;
-  companyLogoUrl: string | ArrayBuffer | null | undefined = '';
+  companyLogoUrl: any;
   showLocations = false;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
     streetAddress: new FormControl('', [Validators.required]),
-    zipCode: new FormControl('')
+    zipCode: new FormControl('', [Validators.required])
   })
   editOnly: boolean = false;
   benefitFormGroup = new FormGroup({
-    benefitID: new FormControl(0, [Validators.required]),
+    benefitID: new FormControl(0),
     benefitName: new FormControl('', [Validators.required]),
-    benefitDescription: new FormControl(''),
+    benefitDescription: new FormControl('', [Validators.required]),
     status: new FormControl(false, [Validators.required]),
   });
   socialMediaFormGroup =  new FormGroup({
@@ -88,6 +88,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     { label: 'InActive', value: false }
   ];
 
+  companyLogo = {
+    companyLogo: "dGVzdA==",
+    companyLogoFileType: "string",
+  }
+
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -103,6 +108,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.loginData = JSON.parse(data);
       }
     }
+    this.companyLogoUrl = this.images.dummy;
    }
 
   ngOnInit(): void {
@@ -125,13 +131,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentCompany = response.data
           this.companyBenefits = response.data.companyBenefits;
           this.locations = response.data.companyLocations;
+          this.companyLogoUrl = response?.data?.companyLogo ? environment.companyProfileImg + response?.data?.companyCode + '/' + response?.data?.companyLogo : this.images.dummy;
+          this.currentCompany.companyLogoUrl = this.companyLogoUrl
           this.clonedCompanyDetails = JSON.parse(JSON.stringify(this.currentCompany))
           this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
           this.countryId = this.loginData?.countryID ?? 0;
           this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
           this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
-         this.companyLogoUrl = 'https://hiperbrainsdevstorage.blob.core.windows.net/' + response?.data?.companyCode + '/' + response?.data?.companyLogo;
+        
           this.setStates(response.data.countryId);
           const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
           this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
@@ -233,22 +241,41 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
-  onAddUpdateBenefits(){
-    console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
+  addBenefits(){
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
       companyID: this.companyService.currentUser?.companyID ?? 0,
       description: this.benefitFormGroup.controls.benefitDescription.value,
       isActive: true,
-      isDeleted: false
     } as ICompanyBenefit;
     if(this.mode == 'add'){
       this.companyBenefits.push(companyBenefits);
+      this.toastService.add({
+        summary: 'Benefits',
+        severity: 'success',
+        detail: 'Benefit added successfully. Please click on Save button to save changes.',
+      });      
     } else {
         this.companyBenefits[this.benefitEditID].benefitName = companyBenefits.benefitName;
         this.companyBenefits[this.benefitEditID].description = companyBenefits.description;
+        this.toastService.add({
+          summary: 'Benefits',
+          severity: 'success',
+          detail: 'Benefit updated successfully. Please click on Save button to save changes.',
+        });     
     }
+  }
+
+  addmoreBenefits(){
+    this.addBenefits();
+    this.benefitFormGroup.get('benefitName')?.reset();
+    this.benefitFormGroup.get('benefitDescription')?.reset();
+  }
+
+  onAddUpdateBenefits(){
+    console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
+    this.addBenefits();
     this.toggleCompanyBenefitsModal();
   }
 
@@ -262,7 +289,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     let companyProfile = {
       companyID: this.currentCompany.companyID,
       companyName: this.currentCompany.companyName,
-      companyLogoPath: "string",
+      companyLogoPath: this.companyLogo,
       industryID: this.currentCompany.industryID,
       companySizeID: this.currentCompany.companySizeID,
       companyWebsiteUrl: this.currentCompany.companyWebsiteUrl,
@@ -284,16 +311,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       isDeleted: false,
     };
     let finalPayload = this.preparePayload(companyProfile, this.currentCompany.companyLocations,
-      this.currentCompany.companyBenefits, this.currentCompany.companySocialMediaLinks);
+      this.currentCompany.companyBenefits, this.currentCompany.companySocialMediaLinks, this.companyLogo);
       console.log("finalPayload", finalPayload);
   }
 
-  preparePayload(companyProfile: any, companyLocations: any,companyBenefits: any, companySocialMediaLinks: any){
+  preparePayload(companyProfile: any, companyLocations: any,companyBenefits: any, companySocialMediaLinks: any, companyLogo: any) {
     let companyObjectModifiers = [
       "basicdetails",
       "companybenefits",
       "locations",
-      "socialmedialinks"
+      "socialmedialinks",
+      "companylogo"
     ]
     if(this.deepValueEqual(this.clonedCompanyDetails.companyLocations, companyLocations)){
       companyLocations = []
@@ -311,13 +339,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       companyObjectModifiers = companyObjectModifiers.filter(modifier => modifier !== "basicdetails");
       companyProfile = []
     }
+    if(this.clonedCompanyDetails.companyLogoUrl === this.companyLogoUrl){
+      companyObjectModifiers = companyObjectModifiers.filter(modifier => modifier !== "companylogo");
+    }
     return {
       userID: this.loginData.userID,
       companyProfile,
       companyLocations,
       companyBenefits,
       companySocialMediaLinks,
-      companyObjectModifiers
+      companyObjectModifiers,
+      companyLogo
     }
   }
 
@@ -329,7 +361,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   checkBasicDetails(clonedCompanyDetails: any, currentCompany: any): boolean{
-    if(clonedCompanyDetails.industryID === currentCompany.industryID){
+    if(
+      clonedCompanyDetails.industryID === currentCompany.industryID && 
+      clonedCompanyDetails.comcompanySizeID === currentCompany.comcompanySizeID && 
+      clonedCompanyDetails.companyRevenueID === currentCompany.companyRevenueID &&
+      clonedCompanyDetails.aboutCompany === currentCompany.aboutCompany
+      ){
       return true;
     } else return false;
   }
@@ -460,7 +497,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     if(mode === 'edit'){
       this.locationEditID = index || 0;
       this.locationFormGroup.patchValue(location)
-      this.setStates(location.countryID)
+      this.setStates(location.countryID)   
     }
   }
 
@@ -480,9 +517,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.locations[this.locationEditID].streetAddress = this.locationFormGroup.controls['streetAddress'].value;
       this.locations[this.locationEditID].zipCode = this.locationFormGroup.controls['zipCode'].value;
       this.locations[this.locationEditID].countryID = this.locationFormGroup.controls['countryID'].value;
+      this.toastService.add({
+        summary: 'Location',
+        severity: 'success',
+        detail: 'Location updated successfully. Please click on Save button to save changes.',
+      });  
     } else {
       this.addLocation();
     }
+    
     this.showLocations = false;
     this.locationFormGroup.reset();
   }
@@ -491,6 +534,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.locations = [...this.locations, {...this.locationFormGroup.getRawValue(),...{companyID:0,isPrimary:this.locations?false:true}}];
     this.currentCompany.companyLocations = this.locations;
     this.locationFormGroup.reset();
+    this.toastService.add({
+      summary: 'Locations',
+      severity: 'success',
+      detail: 'Location added successfully. Please click on Save button to save changes.',
+    });     
   }
 
   removeLocation(location: ILocation): void {
@@ -513,8 +561,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       loc.splice(index, 1);
     }
     this.locations = [...loc];
+    this.toastService.add({
+      summary: 'Locations',
+      severity: 'success',
+      detail: 'Location removed successfully. Please click on Save button to save changes.',
+    });     
   } else if(this.activeTab === 1){
     this.companyBenefits = this.companyBenefits.filter(x => x.benefitName !== this.benefitToDelete.benefitName)
+    this.toastService.add({
+      summary: 'Benefits',
+      severity: 'success',
+      detail: 'Benefit removed successfully. Please click on Save button to save changes.',
+    });     
   }
     this.deleteModal = false;
   }
@@ -526,22 +584,62 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.currentCompany.companySizeID = this.editCompanyProfileForm?.controls?.basicDetails.value.companySizeId;
     this.currentCompany.companyRevenueID = this.editCompanyProfileForm?.controls?.basicDetails.value.revenueId;
     this.toggleBasicDetailsModal();
+    this.toastService.add({
+      summary: 'Basic Details',
+      severity: 'success',
+      detail: 'Details updated successfully. Please click on Save button to save changes.',
+    });     
   }
+
+  // saveProfilePhoto(){
+  //   this.companyLogoUrl = this.companyLogoUrlPopup;
+  //   this.companyLogo = {
+  //     companyLogo: this.companyLogoUrl.split(',')[1],
+  //     companyLogoFileType:  this.companyLogoUrl.split('/')[1],
+  //   }
+  //   console.log(this.companyLogo);
+  //   this.toggleAdditionalDetailsModal();
+  //   this.toastService.add({
+  //     summary: 'Upload Logo',
+  //     severity: 'success',
+  //     detail: 'Image updated successfully. Please click on Save button to save changes.',
+  //   });
+  // }
 
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
-    if (!event.errors) {
-      const files = event.target.files;
-      if (files && files.length > 0) {
-        this.editCompanyProfileForm.controls.additionalDetails.controls.companyLogo.patchValue;
-        this.createProfileDisplayUrl(files[0]);
-        console.log('Profile Photo file', this.editCompanyProfileForm.controls.additionalDetails.controls.companyLogo.value);
-        // Handle company logo upload
-        this.commonService.uploadCompanyLogo(this.companyService.currentUser?.companyID ?? 0, files).subscribe((response:any) => {
-          this.editCompanyProfileForm.controls.additionalDetails.controls.companyLogo.setValue(response.src);
-          console.log('File upload to backend response:', response);
-        });
-      }
+    const mime = event.target?.files[0]?.type;
+    const imageSize = event.target?.files[0]?.size;
+    if (imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload Logo',
+        severity: 'error',
+        detail: 'Image size should be less than 2MB',
+      });
+    } else if (
+      !['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(mime)
+    ) {
+      this.toastService.add({
+        summary: 'ImageUpload',
+        severity: 'error',
+        detail: 'The file format is not supported',
+      });
+    } else {
+      let reader = new FileReader();
+      reader.readAsDataURL(event.target.files[0]); // read file as data url
+      reader.onload = (e) => {
+        this.companyLogoUrl = e.target?.result as string;
+        this.companyLogo = {
+          companyLogo: this.companyLogoUrl.split(',')[1],
+          companyLogoFileType:  mime.split('/')[1],
+        }
+        console.log("company logo",this.companyLogo)
+        this.toastService.add({
+          summary: 'Upload Logo',
+          severity: 'success',
+          detail: 'Image updated successfully. Please click on Save button to save changes.',
+        });        
+      };
     }
   }
 

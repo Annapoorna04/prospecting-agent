@@ -10,5 +10,6 @@ export const environment = {
     captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
     imageSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/app-images',
     companyLogoSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/company-images/',
-    candidateLogoSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/user-images/'
+    candidateLogoSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/user-images/',
+    companyProfileImg: 'https://hiperbrainsstorageqa.blob.core.windows.net/'
 };

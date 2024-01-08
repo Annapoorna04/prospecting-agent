@@ -1,4 +1,4 @@
-.cand-img img{
+.cand-img{
   border: 3px solid white;
   border-radius: 8px;
 }
@@ -283,6 +283,7 @@
   // padding-left: 30px; 
   margin-top: 0.5rem;
   font-style: italic;
+  word-break: break-all;
 }
 
 .benefit-update {

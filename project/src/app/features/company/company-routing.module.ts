@@ -21,6 +21,7 @@ import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/up
 
 
 
+
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
   { path: '', component: CompanyComponent },
