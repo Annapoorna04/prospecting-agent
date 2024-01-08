@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { PostJobService } from '../../post-job.service';
 import { Store, select } from '@ngrx/store';
 import { IAppState } from '../../../../../core/store/core.state';
@@ -92,6 +92,7 @@ export class PostJobComponent implements OnInit {
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
   companyyID: number | null;
+  companyyCode: string | null | undefined;
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
@@ -101,12 +102,15 @@ export class PostJobComponent implements OnInit {
   ExternalInterviewer: boolean = false;
   selectedDataIndexWhileEditing: number = 0;
   interviewRoundsLength: number = this.jobPostInterviewModel.length;
+  loginData!:any;
+  currentCompany!:any;
+  aboutCompanyy!: string | null;
   checkurl:string = '';
   companyUsers : ICompanyUser[] = [];
   requiredListSkills: IJobPostSkill[] = [];
   desiredListSKills: IJobPostSkill[] = [];
   jobPostID: number = 0;
-  jobPostLocationControls: IJobPostLocationControls;
+  jobPostLocationControls!: IJobPostLocationControls;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -115,14 +119,23 @@ export class PostJobComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
     private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private activatedRoute: ActivatedRoute,
     private fb: FormBuilder
   ) {
-    let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
-    this.companyyID = loginData.companyID;
+    if(isPlatformBrowser(this.platformId)){
+      let data = localStorage.getItem('loginData');
+      if(data){
+        this.loginData = JSON.parse(data);
+      }
+    }
+    
+    this.companyyID = this.loginData.companyID;
+    this.companyyCode = this.loginData.companyCode;
+    console.log('Constructor CompanyID && CompanyCode:', this.companyyID, this.companyyCode);
     this.fetchBenefits(this.companyyID);
     this.fetchCompanyUsres(this.companyyID);
+    this.fetchCompany(this.loginData.companyID);
     this.jobPostLocationControls = {
       country: this.fb.control(null),      
       state: this.fb.control(null),      
@@ -182,8 +195,6 @@ export class PostJobComponent implements OnInit {
             this.qualifications.push(newFormControlData);
           });
       }  
-          // this.
-
 
         this.requiredListSkills = res?.data.jobPostSkills?.filter(
           (data: IJobPostSkill) => data?.isRequired === true
@@ -274,36 +285,65 @@ export class PostJobComponent implements OnInit {
   }
 
   fetchBenefits(companyID: number | null = null): void {
-    this.companyService.getCompanyBenefits(companyID).subscribe(
-      (response: getCompanyBenefitsResponse) => {
-        this.benefits = response.data;
+    this.companyService.getCompanyBenefits(companyID).subscribe({
+      next: (res) => {
+        this.benefits = res.data;
       },
-      (error) => {
+      error: (err) => {
         this.toastService.add({
-          severity: 'error',
-          summary: 'Get Company Benefits',
-          detail: this.userService.getErrorMassage(),
-          life: 3000,
-        });
+                severity: 'error',
+                summary: 'Get Company Benefits',
+                detail: 'Get Companybenefits failed...',
+                life: 3000,
+              });
+        console.log(err);
       }
-    );
+    });
   }
 
   fetchCompanyUsres(companyID: number | null = null): void{
-    this.companyService.getCompanyUsers(companyID).subscribe(
-      (response: getCompanyUsersResponse) => {
-        this.companyUsers = response.data;
-        console.log('Company Users Data kkk: ', this.companyUsers)
+    this.companyService.getCompanyUsers(companyID).subscribe({
+      next: (res) => {
+        this.companyUsers = res.data;
       },
-      (error) => {
+      error: (err) => {
         this.toastService.add({
-          severity: 'error',
-          summary: 'Get Company Benefits',
-          detail: this.userService.getErrorMassage(),
-          life: 3000,
-        });
+                severity: 'error',
+                summary: 'Get Company Users',
+                detail: 'Get CompanyUsers failed...',
+                life: 3000,
+              });
+        console.log(err);
       }
-    );
+    });
+  }
+
+  fetchCompany(companyID: number | null = null):void{
+    this.companyService.getcompany(this.loginData.companyID).subscribe({
+      next: (response) => {
+        if(response.success){
+          this.currentCompany = response.data
+          this.aboutCompanyy = response.data.aboutCompany;
+          this.jobPostFormGroup.patchValue({
+              aboutCompany: this.aboutCompanyy,
+            });
+            this.companyyCode = this.currentCompany.companyCode;
+            this.aboutCompanyy = this.currentCompany.aboutCompany;
+            this.jobPostFormGroup.patchValue({
+              companyCode: this.companyyCode,
+            });    
+        console.log('Current company', this.currentCompany);
+        console.log('About Copmany && form About Company', this.aboutCompanyy, this.jobPostFormGroup.controls.aboutCompany.value);
+        }
+      }, error: (error) => {
+        this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Error - View Profile',
+            severity: 'error',
+            detail: this.userService.getErrorMassage()
+          });
+      }
+    })
   }
   handleKeyDown(flag: boolean) {
     this.locationDisplay = true;
@@ -313,21 +353,8 @@ export class PostJobComponent implements OnInit {
     this.isEditing = false;
     this.interviewModelDisplay = true;
     this.ExternalInterviewer = false;
-    // this.jobPostInterviewFormGroup.reset({
-    //   communication: null,
-    //   technicalAbilty: null,
-    //   attitude: null,
-    //   appearance: null,
-    //   presentation: null
-    // })
     this.jobPostInterviewFormGroup.reset();
     this.resetRadio();
-    // this.jobPostInterviewFormGroup.enable()
-    // this.communication.key = 0;
-    // this.technicalAbilty.key = 0;
-    // this.attitude.key = 0;
-    // this.appearance.key = 0;
-    // this.presentation.key = 0;
   }
 
   resetRadio() {
@@ -671,6 +698,15 @@ export class PostJobComponent implements OnInit {
           next: (response: boolean) => {
             if (response) this.router.navigate(['/company/jobs']);
           },
+          error: error => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Create JobPost',
+              detail: error?.message,
+              life: 3000
+            });
+            this.loadingService.hideLoading();
+          }
         });
     }
   }
@@ -727,6 +763,15 @@ export class PostJobComponent implements OnInit {
         next: (response: boolean) => {
           if (response) this.router.navigate(['/company/jobs']);
         },
+        error: error => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Create JobPost',
+            detail: error?.message,
+            life: 3000
+          });
+          this.loadingService.hideLoading();
+        }
       });
   }
 

@@ -41,6 +41,7 @@ export class PostJobService {
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
       aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
+      companyCode: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
       modeOfWork: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : 0, disabled: false }, { nonNullable: true }),
       interviewRound: new FormControl({ value: jobPostData ? jobPostData.rounds : 0, disabled: false }, { nonNullable: true }),
       isDraftJob: new FormControl({ value: jobPostData ? jobPostData.isDraftJob : false, disabled: false }, { nonNullable: true }),
@@ -59,8 +60,8 @@ export class PostJobService {
         interviewType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false}, {nonNullable: true}),
         interviewingType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false}, {nonNullable: false}),
         interviewingRole: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false}),
-        interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false}),
-        interviewerExperence: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false}, {nonNullable: false}),
+        interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
+        interviewerExperence: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
         includeExternalInterviewer: new FormControl({value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false}, {nonNullable: false}),
         botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
         botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
@@ -129,7 +130,7 @@ export class PostJobService {
           minPay: 0,
           maxPay: Number(params.formGroup.controls.compensation.value),
           modeOfWork: Number(params.formGroup.controls.workPlace.value),
-          poc: Number(params.formGroup.controls.pointOfContact.value),
+          poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
           rounds: Number(params.formGroup.controls.interviewRound.value),
           
           departmentID: Number(params.formGroup.controls.departmentID.value),
@@ -138,8 +139,8 @@ export class PostJobService {
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
           requirement: Number(params.formGroup.controls.requirement.value),
-        //   companyCode: params.formGroup.controls.companyCode.value, //Need to handle in login
-          companyCode: "admin12543",
+          companyCode: params.formGroup.controls.companyCode.value ?? '',  //Need to handle in login
+          // companyCode: "admin12543",
           
           jobPostQualifications,
           jobPostBenefits,
@@ -381,7 +382,7 @@ export class PostJobService {
             round: Number(j.round),
             interviewType: Number(j.interviewType),
             interviewingRole: Number(j.interviewingRole),
-            interviewerCount: Number(j.interviewerCount),
+            interviewerCount: Number(j.interviewerCount) ?? 0,
             interviewingType: String(j.interviewingType),
             interviewerExperence: Number(j.interviewerExperence),
             includeExternalInterviewer: Boolean(j.includeExternalInterviewer),

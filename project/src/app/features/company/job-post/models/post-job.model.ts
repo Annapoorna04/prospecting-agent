@@ -20,7 +20,7 @@ export interface IJobPostFormGroup {
     isAutomatic: FormControl<boolean>;
     requirement: FormControl<number>;
     workPlace: FormControl<number | null>;
-    // companyCode: FormControl<string | null>;
+    companyCode: FormControl<string | null>;
     jobBenefits: FormControl<number[] | null>;
     requiredSkills: FormControl<number | null>;
     requiredExperience: FormControl<number>;

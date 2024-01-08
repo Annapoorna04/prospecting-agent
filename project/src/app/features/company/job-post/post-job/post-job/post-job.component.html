@@ -414,26 +414,27 @@
                     requiredErrorMessage="This field cannot be left blank.">
                   </hb-dropdown>
                 </div>
+
                 <div class="col-lg-4 col-md-6">
                   <hb-numeric [label]="'interviewer Count'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerCount
-                    " [value]="0">
-                    <ng-container errorMessages>
+                    " >
+                    <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerCount?.errors?.['required']">This field
                         cannot be left blank.</small>
-                    </ng-container>
+                    </ng-container> -->
                   </hb-numeric>
                 </div>
                 <div class="col-lg-4 col-md-6">
                   <hb-numeric [label]="'interviewer Experience'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerExperence
-                    " [value]="0">
-                    <ng-container errorMessages>
+                    " >
+                    <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerExperence?.errors?.['required']">This field
                         cannot be left blank.</small>
-                    </ng-container>
+                    </ng-container> -->
                   </hb-numeric>
                 </div>
                 <div class="col-lg-4 col-md-6">
@@ -534,7 +535,7 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-12">
-               <hb-textarea
+               <!-- <hb-textarea
                 [label]="'About Company'"
                 [control]="jobPostFormGroup.controls.aboutCompany"
               >
@@ -545,7 +546,8 @@
                     >This field cannot be left blank.</small
                   >
                 </ng-container>
-              </hb-textarea>
+              </hb-textarea> -->
+              {{ aboutCompanyy }}
             </div>
           </div>
         </div> 
