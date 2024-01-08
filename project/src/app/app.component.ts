@@ -11,6 +11,7 @@ import { MessageService } from 'primeng/api';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from './shared/services/user.service';
 import { JobPostService } from './features/company/job-post/job-post.service';
+import { PostJobService } from './features/company/job-post/post-job.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -20,7 +21,7 @@ import { JobPostService } from './features/company/job-post/job-post.service';
   imports: [RouterOutlet, CoreModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  providers: [CommonService, CompanyService, CandidateSharedService, JobPostService],
+  providers: [CommonService, CompanyService, CandidateSharedService, JobPostService, PostJobService],
   host: { ngSkipHydration: 'true' }
 })
 export class AppComponent implements OnInit {

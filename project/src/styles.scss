@@ -233,6 +233,34 @@ label {
   color: var(--blue);
 }
 
+
+//p-tab small screen
+@media screen and (max-width: 600px) {
+  .p-tabview .p-tabview-nav .p-tabview-ink-bar{
+    display: none !important;
+  }
+
+  .p-tabview .p-tabview-nav li{
+    width: 100% !important;
+  }
+  
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol, .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul{
+  display: flex !important;
+  flex-direction: column !important;
+  padding-left: 0px !important;
+  align-items: start !important;
+  }
+  
+  .p-tabview-title {
+    font-size: 14px;
+  }
+
+}
+
+.p-tabview-title {
+  font-size: 20px;
+}
+
 .home-slider .p-carousel .p-carousel-content .p-carousel-next {
   position: absolute !important;
   right: 24px;

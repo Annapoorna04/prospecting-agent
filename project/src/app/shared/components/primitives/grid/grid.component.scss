@@ -84,3 +84,11 @@ td {
 ::ng-deep .tooltip-control .p-inputtext {
   border: unset !important;
 }
+
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+  color: white !important;
+}
+
+.p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon{
+  color: rgb(13, 126, 3) !important;
+}

@@ -20,7 +20,7 @@ import { catagories } from './enum/job-masters-enum';
 @Injectable({
   providedIn: 'root'
 })
-export class JobPostService {
+export class PostJobService {
 
   constructor(private store: Store<IAppState>, private http: HttpClient) { }
 

@@ -7,505 +7,183 @@
         <hb-header-navbar feature="company"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
-            <div class="row pt-3">
-                <div class="col-md-12">
-                    <h1 class="inner-title mb-1">{{jobPostData?.title}}</h1>
+            <div class="d-flex justify-content-end">
+                <div class="home-breadcrum">
+                    <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
                 </div>
             </div>
-            <div class="row pt-2 mb-3" *ngIf="jobPostData">
-                <div class="col-12">
-                    <div class="tile job-tile">
-                        <div class="row">
-                            <!-- <div class="col-12">
-                                <div class="row">
-                                    <div class="col-11"></div>
-                                    <div class="col-1">
-                                        <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                            class="float-left p-button-primary p-button-rounded edit-button view-jobs-btn-rounded">
-                                        </button>
-                                    </div>
-                                </div>
-                            </div> -->
-                            <div class="col-12">
-                                <div class="row">
-                                    <div class="col-11">
-                                        <p class="mt-3 overflow-wrap">
-                                            {{jobPostData?.description}}
-                                        </p>
-                                    </div>
+            <div class="d-flex justify-content-between">
+                <h1 class="inner-title">{{jobPostData?.title | titlecase}}</h1>
+                <div class="d-flex">
+                    <label class="switch">
+                        <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="changeActiveState()"
+                            [ngModelOptions]="{standalone: true}">
+                        <div class="slider round">
+                            <span class="on">YES</span>
+                            <span class="off">NO</span>
+                        </div>
+                    </label>
 
-                                </div>
+                    <span style="padding-top: 4px;
+                    font-size: 18px;
+                    font-weight: 500;
+                    padding-left: 3px;">
+                        Active
+                    </span>
+                </div>
+            </div>
+            <div class="tile job-tile">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="row">
+                            <div class="col-11">
+                                <p class="mt-3 overflow-wrap">
+                                    {{jobPostData?.description}}
+                                </p>
                             </div>
+
                         </div>
                     </div>
                 </div>
-                <div class="col-12">
-                    <div class="tile mt-3 tab-tile">
-                        <!-- Basic details============================================================================ -->
-                        <p-tabView>
-                            <p-tabPanel header="Job Details">
-                                <div class="mt-4 job-details-part">
-                                    <div class="grid-title">Industry</div>
-                                    <div>
-                                        <!-- : xyz -->
-                                        : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}}
-                                    </div>
-                                    <div class="grid-title">Job Type</div>
-                                    <div>
-                                        <!-- : test123 -->
-                                        : &nbsp;{{masterMapData['jobTypes'][jobPostData.jobTypeID]}}
-                                    </div>
-                                    <div class="grid-title">Compensation</div>
-                                    <div>
-                                        : &nbsp; {{ jobPostData.compensation }}
-                                    </div>
-                                    <div class="grid-title">Interview Round</div>
-                                    <div>
-                                        : &nbsp; {{ jobPostData.rounds }}
-                                        <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Pay Scale Period</div>
-                                    <div>
-                                        : &nbsp; {{ jobPostData.payScalePeriod }}
-                                        <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Joining Period</div>
-                                    <div>
-                                        : &nbsp; {{ jobPostData.joiningPeriod }}
-                                        <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">About Company</div>
-                                    <div>
-                                        <!-- : Lorem ipsum dolor sit amet consectetur adipisicing elit. Vel
-                                        nam,
-                                        sit amet consectetur sit amet consectetur. -->
-                                        : &nbsp; {{ jobPostData.aboutCompany }}
-                                    </div>
-                                    <div class="grid-title">Job Type</div>
-                                    <div>: Full Time
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Compensation</div>
-                                    <div>: 700
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Interview Round</div>
-                                    <div>: 2
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Pay Scale Period</div>
-                                    <div>: Monthly
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">Joining Period</div>
-                                    <div>: 5
-                                      <!-- : &nbsp;{{masterMapData['industries'][jobPostData.industryID]}} -->
-                                    </div>
-                                    <div class="grid-title">About Company</div>
-                                    <div>: Lorem ipsum dolor sit amet consectetur adipisicing elit. Vel
-                                      nam,
-                                      sit amet consectetur sit amet consectetur.
-                                    </div>
-                                  </div>
-                                <div class="row mt-4">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Locations</div>
-                                        </div>
-                                        <ul class="locations">
-                                            <li>
-                                                <i class="pi pi-map-marker"></i>&nbsp;
-                                                <span>Hyderabad, Telangana, India</span>
-                                            </li>
-                                            <li>
-                                                <i class="pi pi-map-marker"></i>&nbsp;
-                                                <span>Balaju, Kathmandu, Nepal</span>
-                                            </li>
-                                            <li>
-                                                <i class="pi pi-map-marker"></i>&nbsp;
-                                                <span>Housion, Texas, America</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="row mt-4">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Qualifications</div>
-                                        </div>
-                                        <ul class="qualifications">
-                                            <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
-                                                &nbsp; <span> Bachelor's degree in
-                                                    Computer Engineering.</span>
-                                            </li>
-                                            <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
-                                                &nbsp; <span>Strong knowledge of Angular
-                                                    9+, React, and Typescript.</span></li>
-                                            <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
-                                                &nbsp;<span>Strong expertise with HTML
-                                                    5, CSS 3, SASS, and writing cross-browser compatible code.</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="row mt-4">
-                                    <div class="skills-head ">
-                                        <div>Skills</div>
-                                        <!-- <div> <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-primary p-button-rounded view-jobs-btn-rounded  me-2">
-                                            </button></div> -->
-                                    </div>
-
-                                    <div class="skills-body-heading">
-                                        <h3>Required Skills</h3>
-                                    </div>
-                                    <div class="row row-cols-6 gap-2 text-center">
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Html</div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">CSS
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Angular js
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Photoshop
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Adobe
-                                            Illustrator</div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Figma
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Adobe XD
-                                        </div>
-                                    </div>
-
-
-                                    <div class="skills-body-heading">
-                                        <h3>Desired Skills</h3>
-                                    </div>
-
-                                    <div class="row row-cols-6 gap-2 text-center">
-                                        <div class="col py-2 px-2 border border-success rounded-pill">SCSS</div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">CSS
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Angular js
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Photoshop
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">React
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Node js
-                                        </div>
-                                        <div class="col py-2 px-2 border border-success rounded-pill">Adobe XD
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row mt-4">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Benefits</div>
-                                            <!-- <div> <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                    class="float-right p-button-primary p-button-rounded view-jobs-btn-rounded  me-2">
-                                                </button></div> -->
-                                        </div>
-                                        <ul class="benefits-section">
-                                            <li><i class="pi pi-circle"></i> &nbsp;Floating holidays</li>
-                                            <li><i class="pi pi-circle"></i>&nbsp;Unlimited PTO</li>
-                                            <li><i class="pi pi-circle"></i>&nbsp;Lorem ipsum dolor sit amet
-                                                consectetur
-                                                adipisicing elit. </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </p-tabPanel>
-                            <p-tabPanel header="Job Seekers Applied">
-                            </p-tabPanel>
-                            <p-tabPanel header="Interviews">
-                            </p-tabPanel>
-                        </p-tabView>
-            
-
-                        <!-- basic details modal================================================================================ -->
-                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal" [style]="{width: '60vw'}"
-                            [modal]="true" [contentStyle]="{'overflow':'visible'}">
-                            <div class="row" [formGroup]="jobPostFormGroup">
-                                <div class="col-4">
-                                    <label>Industry</label>
-                                    <!-- <hb-dropdown [control]="jobPostFormGroup.controls.industry"
-                                        [options]="masterData.industries" optionLabel="industryName"
-                                        optionValue="industryID"></hb-dropdown> -->
-                                </div>
-                                <div class="col-4">
-                                    <label>Job type</label>
-                                    <!-- <hb-dropdown [options]="masterData.jobTypes"
-                                        [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName"
-                                        optionValue="jobTypeID"></hb-dropdown> -->
-                                </div>
-                                <div class="col-4">
-                                    <!-- <hb-numeric [control]="jobPostFormGroup.controls.compensation"
-                                        [label]="'Compensation (USD)'" [showIncrementButtons]="true" [minValue]="1"
-                                        [allowDecimals]="true"></hb-numeric> -->
-                                </div>
-                                <div class="col-4">
-                                    <!-- <hb-numeric [control]="jobPostFormGroup.controls.interviewRound"
-                                        [label]="'Interview Round'" [showIncrementButtons]="true" [minValue]="1">
-                                    </hb-numeric> -->
-                                </div>
-                                <div class="col-4">
-                                    <label>Pay Scale Period</label>
-                                    <!-- <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
-                                        [options]="payScalePeriods" optionLabel="payscaleType"
-                                        optionValue="payscaleCode"></hb-dropdown> -->
-                                </div>
-                                <div class="col-4">
-                                    <label>Joining Period</label>
-                                    <!-- <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod"
-                                        placeholder="Select Joining Period" [options]="joiningPeriods"
-                                        optionLabel="joiningType" optionValue="joiningCode">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-12">
-                                    <label>About Company</label>
-                                    <!-- <hb-textarea [control]="jobPostFormGroup.controls.aboutCompany">
-                                        <ng-container errorMessages>
-                                            <small class="block text-danger"
-                                                *ngIf="jobPostFormGroup.controls.aboutCompany?.errors?.['required']">This
-                                                field cannot be left blank.</small>
-                                        </ng-container>
-                                    </hb-textarea> -->
-                                </div>
-                            </div>
-
-                            <ng-template pTemplate="footer">
-                                <button pButton class="p-button-primary" type="submit" label="Update"></button>
-                                <!-- (click)="onSave(editSections.JobPostBasicDetails,true)"></button> -->
-                                <button pButton type="button" label="Cancel" (click)="showBasicDetailsModal = false;"
-                                    class="p-button-outlined p-button-tertiary"></button>
-                            </ng-template>
-                        </p-dialog>
-
-                        <!-- main details modal================================================================================ -->
-                        <p-dialog header="Edit Details" [(visible)]="showHeaderModal" [style]="{width: '60vw'}"
-                            [modal]="true" [contentStyle]="{'overflow':'visible'}">
-                            <div class="row">
-                                <div class="col-6">
-                                    test
-                                    <!-- <hb-textinput [label]="'Job Title'" [required]="true"
-                                        [control]="jobPostFormGroup.controls.jobTitle">
-                                        <ng-container errorMessages>
-                                            <small class="block text-danger"
-                                                *ngIf="jobPostFormGroup.controls.jobTitle?.errors?.['required']">This
-                                                field cannot be left blank.</small>
-                                        </ng-container>
-                                    </hb-textinput> -->
-                                </div>
-                                <div class="col-6">
-                                    test
-                                    <!-- <hb-dropdown [label]="'Staus'" [required]="true"
-                                        [control]="jobPostFormGroup.controls.status" optionValue="code"
-                                        optionLabel="name" [options]="statusList" [placeholder]="'Select Status'">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-12">
-                                    test
-                                    <!-- <hb-textarea [label]="'Job Description'" [required]="true"
-                                        [control]="jobPostFormGroup.controls.jobDescription">
-                                        <ng-container errorMessages>
-                                            <small class="block text-danger"
-                                                *ngIf="jobPostFormGroup.controls.jobDescription?.errors?.['required']">This
-                                                field cannot be left blank.</small>
-                                        </ng-container>
-                                    </hb-textarea> -->
-                                </div>
-                            </div>
-                            <ng-template pTemplate="footer">
-                                <button pButton class="p-button-primary" type="submit" label="Update"></button>
-                                <!-- (click)="onSave(editSections.JobPostHeader,true)"></button> -->
-                                <button pButton type="button" label="Cancel" (click)="showHeaderModal = false;"
-                                    class="p-button-outlined p-button-tertiary"></button>
-                            </ng-template>
-                        </p-dialog>
-
-                        <!-- add location modal--------------------------------------- -->
-
-                        <p-dialog [header]="currentUpdateData === null ? 'Add Location' : 'Edit Location'"
-                            [(visible)]="showLocationsModal" [modal]="true" style="width: 50%;"
-                            [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
-                            <!-- <form [formGroup]="locationControl" (ngSubmit)="closeModal()"> -->
-                            <div class="row">
-                                <div class="col-4">
-                                    data
-                                    <!-- <hb-dropdown [label]="'Country'" [required]="true"
-                                        [control]="locationControls.country" optionValue="countryID"
-                                        optionLabel="countryName" [options]="locationControls.countryOptions"
-                                        (onChange)="setStates()" [placeholder]="'Select Country'">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-4">
-                                    data
-                                    <!-- <hb-dropdown [label]="'State'" [required]="true" [control]="locationControls.state"
-                                        optionValue="stateID" optionLabel="stateName"
-                                        [options]="locationControls.stateOptions" (onChange)="setCities()"
-                                        [placeholder]="'Select State'"></hb-dropdown> -->
-                                </div>
-
-                                <div class="col-4">
-                                    data
-                                    <!-- <hb-dropdown [label]="'City'" [required]="true" [control]="locationControls.city"
-                                        optionValue="cityID" optionLabel="cityName"
-                                        [options]="locationControls.cityOptions" [placeholder]="'Select City'">
-                                    </hb-dropdown> -->
-                                </div>
-
-                                <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"></button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        *ngIf="currentUpdateData === null"></button>
-                                </div>
-                                <!-- <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                                        (click)="onSave(editSections.JobPostLocation,true)"></button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        (click)="onSave(editSections.JobPostLocation,false)"
-                                        *ngIf="currentUpdateData === null"></button>
-                                </div> -->
-                            </div>
-                            <!-- </form> -->
-                        </p-dialog>
-
-                        <!-- add qualification modal--------------------------------------- -->
-
-                        <p-dialog [header]="currentUpdateData === null ? 'Add Qualification' : 'Edit Qualification'"
-                            [(visible)]="showQualificationModal" [modal]="true" class="w-50"
-                            [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
-                            <div class="row">
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-dropdown [label]="'Qualification'" [required]="true"
-                                        [control]="qualificationControls.qualification" optionValue="qualificationID"
-                                        optionLabel="qualificationName"
-                                        [options]="qualificationControls.qualificationOptions"
-                                        placeholder="Select Qualification" (onChange)="setSpecializations()">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-dropdown [label]="'Specialization'" [required]="true"
-                                        [control]="qualificationControls.specialization" optionValue="specializationID"
-                                        optionLabel="specializationName"
-                                        [options]="qualificationControls.specializationOptions"
-                                        placeholder="Select Specialization"></hb-dropdown> -->
-                                </div>
-
-                                <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"></button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        *ngIf="currentUpdateData === null"></button>
-                                </div>
-                                <!-- <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                                        (click)="onSave(editSections.JobPostQualification,true)"></button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        (click)="onSave(editSections.JobPostQualification,false)"
-                                        *ngIf="currentUpdateData === null"></button>
-                                </div> -->
-                            </div>
-                        </p-dialog>
-
-                        <!-- add required skills modal--------------------------------------- -->
-
-                        <p-dialog [header]="currentUpdateData === null ? 'Add Required Skill' : 'Edit Required Skill'"
-                            [(visible)]="showReqSkillsModal" [modal]="true" class="w-50"
-                            [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
-                            <div class="row">
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-dropdown [label]="'Skill'" [required]="true"
-                                        [control]="jobPostFormGroup.controls.requiredSkills" optionValue="skillID"
-                                        optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-numeric [label]="'Experience(Yrs)'"
-                                        [control]="jobPostFormGroup.controls.requiredExperience"
-                                        [minValue]="1"></hb-numeric> -->
-                                </div>
-
-                                <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save">
-                                        <!-- (click)="onSave(editSections.JobPostSkill,true,true)" -->
-                                    </button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        *ngIf="currentUpdateData === null"></button>
-                                    <!-- (click)="onSave(editSections.JobPostSkill,false,true)" -->
-                                </div>
-                            </div>
-                        </p-dialog>
-
-                        <!-- add desired skills modal--------------------------------------- -->
-
-                        <p-dialog [header]="currentUpdateData === null ? 'Add Desired Skill' : 'Edit Desired Skill'"
-                            [(visible)]="showDesSkillsModal" [modal]="true" class="w-50"
-                            [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
-                            <div class="row">
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills"
-                                        optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
-                                        placeholder="Select Skill">
-                                    </hb-dropdown> -->
-                                </div>
-                                <div class="col-6">
-                                    data
-                                    <!-- <hb-numeric [label]="'Experience(Yrs)'"
-                                        [control]="jobPostFormGroup.controls.desiredExperience"
-                                        [minValue]="1"></hb-numeric> -->
-                                </div>
-
-                                <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save">
-                                        <!-- (click)="onSave(editSections.JobPostSkill,true,false)"> -->
-                                    </button>
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary" *ngIf="currentUpdateData === null">
-                                    </button>
-                                    <!-- (click)="onSave(editSections.JobPostSkill,false,false)" -->
-                                </div>
-                            </div>
-                        </p-dialog>
-
-                        <!-- add benefits modal--------------------------------------- -->
-                        <p-dialog [header]="currentUpdateData === null ? 'Add Benefits' : 'Edit Benefits'"
-                            [(visible)]="showBenefitsModal" [modal]="true" class="w-50"
-                            [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
-                            <div class="row">
-                                <div class="col-12 col-md-12">
-                                    test
-                                    <!-- <hb-multi-select [options]="companyBenefits"
-                                        [control]="jobPostFormGroup.controls.jobBenefits" optionLabel="benefitName"
-                                        optionValue="benefitID" placeholder="Select Benefits" [label]="'Job Benefits'"
-                                        [required]="true">
-                                    </hb-multi-select> -->
-                                </div>
-
-                                <div class="col-12 mb-2">
-                                    <button pButton type="submit" class="p-button-primary me-2" label="Save"></button>
-                                    <!-- (click)="onSave(editSections.JobPostBenefits,true)"></button> -->
-                                    <button pButton type="button" label="Add more"
-                                        class="p-button-outlined p-button-tertiary"
-                                        *ngIf="currentUpdateData === null"></button>
-                                </div>
-                                <!-- (click)="onSave(editSections.JobPostBenefits,false)" -->
-                            </div>
-                        </p-dialog>
-                    </div>
-                </div>
             </div>
 
-            <div class="row">
+            <div class="tile mt-3 tab-tile">
+                <!-- Job details============================================================================ -->
+                <p-tabView>
+                    <p-tabPanel header="Job Details">
+                        <div class="mt-4 job-details-part">
+                            <div class="grid-title">Industry</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{jobPostData?masterMapData['industries'][jobPostData?.industryID]:''}}
+                            </div>
+                            <div class="grid-title">Job Type</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{jobPostData?masterMapData['jobTypes'][jobPostData?.jobTypeID]:''}}
+                            </div>
+                            <div class="grid-title">Compensation</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{ jobPostData?.compensation }}
+                            </div>
+                            <div class="grid-title">Interview Round</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{ jobPostData?.rounds }}
+                            </div>
+                            <div class="grid-title">Pay Scale Period</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ jobDataMap['payScalePeriodsMap'][jobPostData?.payScalePeriod] }}
+                            </div>
+                            <div class="grid-title">Joining Period</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{ jobDataMap['joiningPeriodsMap'][jobPostData?.joiningPeriod] }}
+                            </div>
+                            <div class="grid-title">About Company</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> 
+                                <span lang="de">
+                                    {{ jobPostData?.aboutCompany }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="skills-section">
+                                <div class="skills-head ">
+                                    <div>Locations</div>
+                                </div>
+                                <div *ngIf="!companyLocations.length">
+                                    <p class="pl-1">No Locations Added</p>
+                                </div>
+                                <div class="list-records" *ngIf="!!companyLocations.length">
+                                    <ul class="locations" *ngFor="let location of companyLocations">
+                                        <li>
+                                            <i class="pi pi-map-marker"></i>&nbsp;
+                                            <span>
+                                                {{ location.streetAddress && location.streetAddress + ", "
+                                                }}{{ location.cityID | idToNamePipe : "cityID" | async }},
+                                                {{ location.stateID | idToNamePipe : "stateID" | async }},
+                                                {{ location.countryID | idToNamePipe : "countryID" | async }}
+                                                {{ location.zipCode }}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="skills-section">
+                                <div class="skills-head ">
+                                    <div>Qualifications</div>
+                                </div>
+                                <div *ngIf="!jobPostData?.jobPostQualifications.length">
+                                    <p class="pl-1">No Qualifications Added</p>
+                                </div>
+                                <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
+                                    <ul class="qualifications"
+                                        *ngFor="let qualification of jobPostData?.jobPostQualifications;">
+                                        <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
+                                            &nbsp; <span>
+                                                {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
+                                                {{masterMapData['specializations'][qualification.specializationID]}}</span>
+                                        </li>
+                                    </ul>
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="skills-head ">
+                                <div>Skills</div>
+                            </div>
+
+                            <div class="skills-body-heading">
+                                <h3>Required Skills</h3>
+                            </div>
+                            <div *ngIf="!requiredListSkills.length">
+                                <p class="pl-1">No Required SKills Added</p>
+                            </div>
+                            <div class="row row-cols-6 gap-2 text-center" *ngIf="!!requiredListSkills.length">
+                                <ng-container *ngFor="let reqSkill of requiredListSkills">
+                                    <div class="col py-2 px-2 border border-success rounded-pill">
+                                        {{masterMapData['skills'][reqSkill.skillID]}}</div>
+                                </ng-container>
+                            </div>
+
+
+                            <div class="skills-body-heading">
+                                <h3>Desired Skills</h3>
+                            </div>
+                            <div *ngIf="!desiredListSKills.length">
+                                <p class="pl-1">No Required SKills Added</p>
+                            </div>
+                            <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length">
+                                <ng-container *ngFor="let desSkill of desiredListSKills">
+                                    <div class="col py-2 px-2 border border-success rounded-pill">{{masterMapData['skills'][desSkill.skillID]}}</div>
+                                </ng-container>  
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="skills-section">
+                                <div class="skills-head ">
+                                    <div>Benefits</div>
+                                </div>
+                                <div  *ngIf="!companyBenefits.length">
+                                    <p class="pl-1">No Benefit Added</p>
+                                </div>
+                                <ul class="benefits-section"  *ngIf="!!companyBenefits.length">
+                                    <li  *ngFor="let benefit of companyBenefits;"><i class="pi pi-circle"></i> &nbsp;{{ benefit?.title }} > {{ benefit.description }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </p-tabPanel>
+                    <p-tabPanel header="Job Seekers Applied">
+                    </p-tabPanel>
+                    <p-tabPanel header="Interviews">
+                    </p-tabPanel>
+                </p-tabView>
+            </div>
+
+
+
+            <div class="row mt-2">
                 <div class="col-12">
                     <hb-spinner></hb-spinner>
                     <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>

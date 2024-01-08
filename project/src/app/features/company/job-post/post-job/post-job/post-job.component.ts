@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { JobPostService } from '../../post-job.service';
+import { PostJobService } from '../../post-job.service';
 import { Store, select } from '@ngrx/store';
 import { IAppState } from '../../../../../core/store/core.state';
 import { MessageService } from 'primeng/api';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
-import { FormGroup, Validators, FormsModule, FormControl } from '@angular/forms';
+import { FormGroup, Validators, FormsModule, FormControl, FormBuilder } from '@angular/forms';
 import {
   ICatagories,
   ICompanyBenefit,
@@ -20,6 +20,7 @@ import {
   IJobPostInterviewDetailsControls,
   IJobPostLocationControls,
   IJobPostQualificationControls,
+  IJobPostSkill,
   IJoiningPeriod,
   IPayscalePeriod,
   ISkill,
@@ -27,7 +28,7 @@ import {
 } from '../../models/post-job.model';
 import { ICity, IMasterData, IState } from '../../../../../shared/models/master-data.model';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
-import { delay, map, switchMap, take } from 'rxjs';
+import { delay, forkJoin, map, switchMap, take } from 'rxjs';
 import { ICompany, getDefaultCompany } from '../../../../../core/interfaces/company';
 import { selectMasterData } from '../../../../../core/store/master-data/master-data.selectors';
 import { RemoteLocationId } from '../../job-post-constants';
@@ -40,6 +41,7 @@ import { environment } from '../../../../../../environments/environment';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
+import { an, dA } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'hb-post-job',
@@ -99,41 +101,150 @@ export class PostJobComponent implements OnInit {
   ExternalInterviewer: boolean = false;
   selectedDataIndexWhileEditing: number = 0;
   interviewRoundsLength: number = this.jobPostInterviewModel.length;
-
+  checkurl:string = '';
   companyUsers : ICompanyUser[] = [];
+  requiredListSkills: IJobPostSkill[] = [];
+  desiredListSKills: IJobPostSkill[] = [];
+  jobPostID: number = 0;
+  jobPostLocationControls: IJobPostLocationControls;
   constructor(
-    private jobPostService: JobPostService,
+    private jobPostService: PostJobService,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private router: Router,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
-    private userService: UserService
+    private userService: UserService,
+    private activatedRoute: ActivatedRoute,
+    private fb: FormBuilder
   ) {
     let loginData: any = localStorage.getItem('loginData');
     loginData = JSON.parse(loginData);
     this.companyyID = loginData.companyID;
     this.fetchBenefits(this.companyyID);
     this.fetchCompanyUsres(this.companyyID);
+    this.jobPostLocationControls = {
+      country: this.fb.control(null),      
+      state: this.fb.control(null),      
+      city: this.fb.control(null),      
+      streetAddress: this.fb.control(null),      
+      zipCode: this.fb.control(null),      
+      countryOptions: [],      
+      stateOptions: [],
+      cityOptions: []
+    }
+    // this.jobPostLocationControls['country']
   }
 
-  locationFormGroup = new FormGroup({
-    countryID: new FormControl(0, [Validators.required]),
-    stateID: new FormControl(0, [Validators.required]),
-    cityID: new FormControl(0, [Validators.required]),
-    streetAddress: new FormControl('', [Validators.required, Validators.maxLength(255)]),
-    zipCode: new FormControl('', [
-      Validators.required,
-      Validators.minLength(5),
-      Validators.maxLength(10),
-    ]),
-  });
+  // locationFormGroup = new FormGroup({
+  //   countryID: new FormControl(0, [Validators.required]),
+  //   stateID: new FormControl(0, [Validators.required]),
+  //   cityID: new FormControl(0, [Validators.required]),
+  //   streetAddress: new FormControl('', [Validators.required, Validators.maxLength(255)]),
+  //   zipCode: new FormControl('', [
+  //     Validators.required,
+  //     Validators.minLength(5),
+  //     Validators.maxLength(10),
+  //   ]),
+  // });
   ngOnInit() {
+    this.checkurl = this.activatedRoute.snapshot.url[1].path;
+    if(this.checkurl === 'clone-jobs'){
+      this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
+      this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe(((res: any)=>{
+        let data =  res.data;
+        this.jobPostInterviewDetails = data.jobPostInterviewDetails;
+        if(data?.jobPostLocations.length>0){
+        this.locations = [];
+        data?.jobPostLocations.map((location: any,i:number) => {
+          const newFormControlData:any = {
+            country: new FormControl<number | null>(location?.countryID || 0),
+            state: new FormControl<number | null>(location?.stateID || 0),
+            city: new FormControl<number | null>(location?.cityID || 0),
+            streetAddress: new FormControl<string | null>(location?.streetAddress || ''),
+            zipCode: new FormControl<string | null>(location?.zipCode || ''),
+            countryOptions: this.masterData?.countries ?? [],
+            stateOptions: this.masterData?.states ?? [],
+            cityOptions: this.masterData?.cities ?? [] 
+          };
+          this.locations.push(newFormControlData);
+        });
+      }
+      if(data?.jobPostQualifications.length>0){
+          this.qualifications = [];
+          data?.jobPostQualifications.map((qualification: any,i:number) => {
+            const newFormControlData:any = { 
+              qualification: new FormControl<number | null>(qualification?.qualificationID || 0),
+              specialization: new FormControl<number | null>(qualification?.specializationID || 0),
+              qualificationOptions: this.masterData?.qualifications ?? [],
+              specializationOptions: this.masterData?.specializations ?? [],
+            };
+            this.qualifications.push(newFormControlData);
+          });
+      }  
+          // this.
+
+
+        this.requiredListSkills = res?.data.jobPostSkills?.filter(
+          (data: IJobPostSkill) => data?.isRequired === true
+        );
+        this.reqSkillSelectionList = this.requiredListSkills?.map((skill: IJobPostSkill) => {
+          const matchedSkill = this.masterData?.skills?.find((masterSkill) => masterSkill.skillID === skill.skillID);
+          return {
+            skillID: skill.skillID,
+            skillName: matchedSkill? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
+            experience: skill.yearsOfExperience
+          };
+        });
+        console.log('requiredListSkills', this.reqSkillSelectionList, this.requiredListSkills);
+        this.desiredListSKills = res?.data.jobPostSkills?.filter(
+          (data: IJobPostSkill) => data?.isRequired === false
+        );
+        this.desSkillSelectionList = this.desiredListSKills?.map((skill: IJobPostSkill) => {
+          const matchedSkill = this.masterData.skills.find((masterSkill) => masterSkill.skillID === skill.skillID);
+          return {
+            skillID: skill.skillID,
+            skillName: matchedSkill? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
+            experience: skill.yearsOfExperience
+          };
+        });
+        this.jobPostInterviewModel = data?.jobPostInterviewDetails;
+        this.jobPostFormGroup.patchValue({     
+          jobDescription : data.description,
+          payScalePeriod: data.payScalePeriod,
+          joiningPeriod: data.joiningPeriod,
+          industry: data.industryID,
+          jobType: data.jobTypeID,
+          status: data.status,
+          aboutCompany: data.aboutCompany,
+          jobTitle: data.title,
+          modeOfWork: data.modeOfWork,
+          pointOfContact: data.pointOfContact,
+          interviewRound: data.interviewRound,
+          departmentID: data.departmentID,
+          compensation: data.maxPay,
+          expiryDate: new Date(data?.expiryDate),
+          isDraftJob: data.isDraftJob,
+          isAutomatic: data.isAutomatic,
+          requirement: data.requirement,
+          workPlace: data.modeOfWork,
+          // companyCode: 
+          jobBenefits: data.jobPostBenefits,
+          // requiredSkills: this.requiredListSkills,
+          // requiredExperience: 
+          // desiredExperience: 
+          // desiredSkills:
+        });
+        
+      }))
+    }
+
+
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
     this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
     this.bindMasterData();
     this.setValidators();
-
+    
     console.log('Master Data', this.masterData);
     console.log('Qualifications', this.masterData.qualifications);
     console.log('Specializations', this.masterData.specializations);

@@ -2,7 +2,6 @@ import { HttpClient } from "@angular/common/http";
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ViewEncapsulation } from "@angular/core";
 import { Observable } from "rxjs";
 import * as libphonenumber from 'google-libphonenumber';
-import { FormControl } from "@angular/forms";
 
 
 @Component({
@@ -1555,6 +1554,7 @@ export class CountryPickerComponent implements OnInit {
     focusTextField() {
         if (!this.selectedCountry) {
             this.valid = false
+            
             this.updateValue.emit(
                 {
                     'countryCode': null,
@@ -1566,13 +1566,20 @@ export class CountryPickerComponent implements OnInit {
         }
         this.textVal = null
         if (this.phoneNumberSection) {
-            this.phoneNumberSection.nativeElement.focus();
+            setTimeout(() => {
+                this.phoneNumberSection?.nativeElement.focus();
+            })
         }
     }
 
     validateInput(e: any) {
-        if (this.selectedCountry && e) {
-            this.valid = this.phoneUtil.isValidNumberForRegion(this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2), this.selectedCountry.cca2)
+        if (this.selectedCountry) {
+            try{
+                this.valid = this.phoneUtil.isValidNumberForRegion(this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2), this.selectedCountry.cca2)
+            }
+            catch(_){
+                this.valid=false;
+            }
             this.updateValue.emit(
                 {
                     'countryCode': this.selectedCountry.dial_code,

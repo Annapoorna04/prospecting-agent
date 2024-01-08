@@ -15,15 +15,11 @@ import {
 import { JobPostService, TJobPostNewResponse } from './job-post.service';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import {
-  IJobPost,
   IJobPostLocation,
-  IJobPostNewResponse,
   IJobPostSkill,
   ISkill,
 } from './models/job-post.model';
 import { skills } from './enum/job-masters-enum';
-import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
-import { ICompany } from '../../../core/interfaces/company';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';

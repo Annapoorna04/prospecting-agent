@@ -33,7 +33,7 @@ const routes: Routes = [
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
   { path: 'jobs', component: JobPostComponent},
   { path: 'jobs/post-job', component:PostJobComponent },
-  { path: 'jobs/clone-jobs/:jobpost_id', component: EditJobsComponent},
+  { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent},
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
   { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },

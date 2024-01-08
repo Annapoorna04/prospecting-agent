@@ -38,6 +38,19 @@
   font-size: 22px;
 }
 
+.grid-desc {
+  padding-left: 4px;
+  display: flex;
+  row-gap: 2px;
+  word-break: break-word;
+  hyphens: auto;
+  // text-transform: capitalize;
+  
+  .colon {
+   margin-right: 12px;
+  }
+}
+
 ::ng-deep {
   .p-tabview-title {
     font-family: Inter;
@@ -86,6 +99,21 @@
     }
   }
 }
+
+
+
+//location dropdown manage
+::ng-deep .p-dialog-content {
+    overflow: auto;
+  }
+
+@media screen and (min-width: 780px) {
+  ::ng-deep .p-dialog-content {
+    overflow: visible;
+  }
+}
+
+
 
 .skills,
 .locations,
@@ -139,10 +167,29 @@
   font-weight: 400;
 }
 
+.locList {
+  display: flex; 
+  justify-content: space-between;
+  padding: 5px 0 5px 0;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #4b9d44;
+}
+.list-records .locList:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.p-component:disabled {
+  color: #1ba80f;
+}
+.p-component:disabled {
+  opacity: 0.7;
+  background: #e8e8e8;
+}
 .list-records {
-  // background: #f6fff5;
-  padding: 20px;
   margin-top: 5px;
+  padding-left: 0px;
   overflow-wrap: break-word;
   .pi-map-marker{
     color: red;
@@ -151,11 +198,11 @@
 
 .list-records ul {
   list-style: none;
-  padding-left: 0;
+ 
 }
 
 .list-records li {
-  padding: 0px 0px 10px 0px;
+  padding: 5px 0 5px 0;
   border-bottom: 1px dashed #4b9d44;
   margin-bottom: 10px;
 }
@@ -258,6 +305,12 @@ hr {
   color: #6C86A0;
 }
 
+.qualifications:last-child,.benefits-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
 .qualifications,
 .benefits-section {
   padding: 0px !important;
@@ -273,7 +326,6 @@ hr {
 
     span {
       font-family: "inter", sans-serif;
-      padding: 15px 0px 15px 0px;
       font-size: 16px;
     }
   }
@@ -340,10 +392,15 @@ h3 {
   }
 }
 
+
+
 ::ng-deep .edit-delete-btn  .p-inputtext, .edit-button .p-inputtext {
   border: unset !important;
 }
 .edit-delete-btn {
+  display: flex;
+  justify-content: end;
+  width: 80px;
   
   .edit-btn {
     cursor: pointer; 
@@ -369,8 +426,10 @@ h3 {
   display: grid;  
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); 
   gap: 1rem; 
-  overflow-y: auto;
+  // overflow-y: auto;
 }
+
+
 
 .description {
   font-style: italic;

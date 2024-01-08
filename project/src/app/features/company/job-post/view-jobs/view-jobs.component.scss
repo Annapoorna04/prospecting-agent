@@ -202,6 +202,12 @@ hr {
   color: #6C86A0;
 }
 
+.qualifications  li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
 .qualifications,
 .benefits-section {
   padding: 0px !important;
@@ -221,6 +227,11 @@ hr {
       font-size: 16px;
     }
   }
+}
+.locations  li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 .locations {
@@ -269,4 +280,123 @@ h3 {
   min-width: 11rem;
   width: auto;
   background-color: #E2FFE0;
+}
+
+.grid-desc {
+   padding-left: 4px;
+  //  display: grid;
+  //  grid-template-columns: 1fr 4fr;
+  // grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  display: flex;
+  row-gap: 2px;
+  word-break: break-word;
+  hyphens: auto;
+   
+   .colon {
+    margin-right: 12px;
+   }
+}
+
+
+//Toggle button starts
+.switch {
+  position: relative;
+  display: inline-block;
+  // width: 90px;
+  // height: 34px;
+  width: 80px;
+  height: 30px;
+}
+
+.switch input {display:none;}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ca2222;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.p-tabview .p-tabview-nav li{
+  width: fit-content !important;
+}
+
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2ab934;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(47px);
+  -ms-transform: translateX(47px);
+  transform: translateX(47px);
+}
+
+/*------ ADDED CSS ---------*/
+.on-off-common-styles {
+  color: white;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  font-size: 14px;
+  font-family: sans-serif;
+}
+
+.on {
+  @extend .on-off-common-styles;
+  left: 40%;
+  display: none;
+}
+
+.off {
+  @extend .on-off-common-styles;
+  left: 60%;
+}
+
+input:checked+ .slider .on
+{display: block;}
+
+input:checked + .slider .off
+{display: none;}
+
+/*--------- END --------*/
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;}
+
+// Toggle button ends  
+
+.home-breadcrum {
+  padding-top: 2%;
+  padding-bottom: 2%;
+
+  a {
+    color: #1ba80f;
+  }
 }
