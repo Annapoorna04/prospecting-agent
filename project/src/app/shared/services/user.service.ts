@@ -15,6 +15,7 @@ import { FormGroup } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
 import { PaymentService } from '../../features/company/services/payment.service';
+import { Router } from '@angular/router';
 
 /**
  * Key variables can be moved to environment files
@@ -32,7 +33,7 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>, private paypalService: PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(private http: HttpClient, private store: Store<IAppState>,private router:Router, private paypalService: PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
   }
 
@@ -42,18 +43,22 @@ export class UserService {
     }
   }
 
-  setTimer() {
+  setCount(email: any, count: any) {
+    localStorage.setItem(`${email}paymentcount`, count.toString())
+  }
+
+  setTimer(email: any) {
     const timerDurationInSeconds = 2 * 60 * 60;
     const currentTime = Math.floor(new Date().getTime() / 1000)
     const expirationTime = currentTime + timerDurationInSeconds;
-    localStorage.setItem('timerDurationInSeconds', expirationTime.toString())
+    localStorage.setItem(`${email}timerDurationInSeconds`, expirationTime.toString())
   }
 
-  getTimer() {
-    let temp: any = localStorage.getItem('timerDurationInSeconds');
+  getTimer(email: any) {
+    let temp: any = localStorage.getItem(`${email}timerDurationInSeconds`);
     const storedExpirationTime = parseInt(temp, 10);
     const currentTimeNow = Math.floor(new Date().getTime() / 1000);
-  
+
     if (storedExpirationTime && currentTimeNow < storedExpirationTime) {
       const timeRemaining = storedExpirationTime - currentTimeNow;
       const hours = Math.floor(timeRemaining / 3600);
@@ -110,6 +115,9 @@ export class UserService {
       sessionStorage.removeItem('userEmail');
       sessionStorage.removeItem(tokenKey);
       this.store.dispatch(logOutUserAction());
+      setTimeout(()=>{
+        this.router.navigateByUrl('/home')
+      },500)
     }
   }
 
@@ -118,7 +126,13 @@ export class UserService {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key && !excludedKeys.includes(key)) {
-        keysToRemove.push(key);
+        if (
+          !(
+            excludedKeys.some(excludedKey => key.endsWith(excludedKey))
+          )
+        ) {
+          keysToRemove.push(key);
+        }
       }
     }
     keysToRemove.forEach(key => {

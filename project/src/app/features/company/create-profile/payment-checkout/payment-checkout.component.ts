@@ -59,6 +59,7 @@ export class PaymentCheckoutComponent implements OnInit {
   cardtype: string = '';
   subscriptionId: number = 0
   count = 0
+  currentUser: any
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -72,26 +73,31 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
     if (isPlatformBrowser(this.platformId)) {
-      
-      if (localStorage.getItem('timerDurationInSeconds') && this.userService.getTimer() == 'Timer expired' ) {
-        localStorage.removeItem('timerDurationInSeconds')
-        localStorage.removeItem('paymentcount')
+      this.currentUser = localStorage.getItem('loginData')
+      this.currentUser = JSON.parse(this.currentUser)
+      this.currentUser = this.currentUser.email
+
+      if (localStorage.getItem(`${this.currentUser}timerDurationInSeconds`) && this.userService.getTimer(this.currentUser) == 'Timer expired') {
+        localStorage.removeItem(`${this.currentUser}timerDurationInSeconds`)
+        localStorage.removeItem(`${this.currentUser}paymentcount`)
       }
 
-      if (localStorage.getItem('paymentcount')) {
-        let temp: any = localStorage.getItem('paymentcount')
+      if (localStorage.getItem(`${this.currentUser}paymentcount`)) {
+        let temp: any = localStorage.getItem(`${this.currentUser}paymentcount`)
         temp = JSON.parse(temp)
         temp = Number(temp)
         this.count = temp
         if (this.count > 3) {
-          setTimeout(()=>{
+          setTimeout(() => {
             this.toastService.add({
               severity: 'error',
               summary: 'Payment Error',
-              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer()}`,
+              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
               life: 3000
-            });
-            this.userService.clearLoginUser()
+            })
+            setTimeout(() => {
+              this.userService.clearLoginUser()
+            }, 500)
           })
         }
       }
@@ -102,10 +108,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
   ngOnInit(): void {
-    console.log(this.userService.getTimer())
-
     alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
-
     this.route.params.subscribe((params: any) => {
       this.subscriptionId = +params.id
     })
@@ -115,8 +118,6 @@ export class PaymentCheckoutComponent implements OnInit {
       this.transactionDetail.amountPaid = `${this.routeData.amount}/${this.toTitleCase(this.routeData?.subscription_type)}`
       this.transactionDetail.expiryDate = this.calculateNewDate(this.transactionDetail.purchaseDate, this.routeData.subscription_type)
     })
-
-    console.log(this.transactionDetail);
     this.renderPaypal()
   }
 
@@ -126,25 +127,22 @@ export class PaymentCheckoutComponent implements OnInit {
       createOrder: (data: any, actions: any) => {
         // this.loadingService.showLoading();
         this.count++
-        localStorage.setItem('paymentcount',this.count.toString())
+        this.userService.setCount(this.currentUser, this.count)
         if (this.count > 3) {
-          console.log(this.userService.getTimer());
-          
-          if(this.userService.getTimer() == 'Timer expired')
-          {
-            console.log(
-              'timer set'
-            );
-            
-            this.userService.setTimer()
+          if (this.userService.getTimer(this.currentUser) == 'Timer expired') {
+            this.userService.setTimer(this.currentUser)
           }
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Payment Error',
-            detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer()}`,
-            life: 3000
-          });
-          this.userService.clearLoginUser()
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Payment Error',
+              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
+              life: 3000
+            })
+            setTimeout(() => {
+              this.userService.clearLoginUser()
+            }, 500)
+          })
           return
         }
 
@@ -163,40 +161,26 @@ export class PaymentCheckoutComponent implements OnInit {
         try {
           this.loadingService.showLoading();
           this.paymentDetails = data;
-
-
-          console.log(this.paymentDetails);
           await this.updateSession()
-
           const fetchedDetails = await actions.order.get();
           await this.updateSession()
-
           this.fetchedDetails = fetchedDetails;
-          console.log(this.fetchedDetails);
-
           const captureDetails = await actions.order.capture();
           await this.updateSession()
-
           this.capturedDetails = captureDetails;
-          console.log(this.capturedDetails);
-
           this.generateToken();
         } catch (err) {
-          console.log('here catch');
           // this.loadingService.hideLoading();
           this.handlePaymentError(this.paymentDetails)
         }
       },
       onError: (err: any) => {
         this.loadingService.hideLoading();
-        console.log('here error');
-        console.error('An error occurred:', err);
       }
     }).render(this.paymentRef.nativeElement);
   }
 
   handlePaymentError(paymentDetails: any) {
-    console.log(paymentDetails)
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
 
@@ -204,8 +188,6 @@ export class PaymentCheckoutComponent implements OnInit {
       async (response: any) => {
         this.loginDetails = response
         this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe((orderData: any) => {
-          console.log(orderData)
-
           let formObject = {
             companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
             currency: this.routeData?.currency,
@@ -346,7 +328,6 @@ export class PaymentCheckoutComponent implements OnInit {
         formObject2.subscriptionID = this.subscriptionId
         formObject2.subscriptionExpiryDate = this.transactionDetail.expiryDate
         localStorage.setItem('loginData', JSON.stringify(formObject2))
-        console.log(temp)
         this.visible = true
         // this.downloadAsPDF()
         localStorage.removeItem('payment-transaction-detils')
