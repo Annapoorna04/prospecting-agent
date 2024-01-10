@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { PostJobService } from '../../post-job.service';
 import { Store, select } from '@ngrx/store';
@@ -110,7 +110,11 @@ export class PostJobComponent implements OnInit {
   requiredListSkills: IJobPostSkill[] = [];
   desiredListSKills: IJobPostSkill[] = [];
   jobPostID: number = 0;
+  interviewerCountDisplay = true;
   jobPostLocationControls!: IJobPostLocationControls;
+  gridColumns: any = [];
+  gridActions: any = [];
+  jobInterviewRounds: any = [];
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -121,7 +125,8 @@ export class PostJobComponent implements OnInit {
     private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private activatedRoute: ActivatedRoute,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
   ) {
     if(isPlatformBrowser(this.platformId)){
       let data = localStorage.getItem('loginData');
@@ -136,6 +141,7 @@ export class PostJobComponent implements OnInit {
     this.fetchBenefits(this.companyyID);
     this.fetchCompanyUsres(this.companyyID);
     this.fetchCompany(this.loginData.companyID);
+    
     this.jobPostLocationControls = {
       country: this.fb.control(null),      
       state: this.fb.control(null),      
@@ -196,7 +202,6 @@ export class PostJobComponent implements OnInit {
           });
       }  
 
-
         this.requiredListSkills = res?.data.jobPostSkills?.filter(
           (data: IJobPostSkill) => data?.isRequired === true
         );
@@ -247,10 +252,9 @@ export class PostJobComponent implements OnInit {
           // desiredExperience: 
           // desiredSkills:
         });
-        
       }))
-    }
 
+    }
 
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
     this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
@@ -262,8 +266,84 @@ export class PostJobComponent implements OnInit {
     console.log('Specializations', this.masterData.specializations);
     console.log('Industry Data', this.masterData.industries);
     console.log('Departments Data', this.masterData.departments);
+
+    this.gridColumns = [
+      {
+        title: 'Round',
+        field: 'round',
+      },
+      {
+        title: 'Interview Type',
+        field: 'interviewType',
+      },
+      {
+        title: 'Interview Round Type',
+        field: 'interviewingType',
+      },
+      {
+        title: 'Interviewer Designation',
+        field: 'interviewingRole',
+      },
+      {
+        title: 'Interviewer Experience',
+        field: 'interviewerExperence',
+      },
+      {
+        title: 'Communication',
+        field: 'communication',
+      },
+      {
+        title: 'TechnicalAbilty',
+        field: 'technicalAbilty',
+      },
+      {
+        title: 'Attitude',
+        field: 'attitude',
+      },
+      {
+        title: 'Appearance',
+        field: 'appearance',
+      },
+      {
+        title: 'Presentation',
+        field: 'presentation',
+      }
+    ];
+
+    this.gridActions = [
+      {
+        text: 'Edit',
+        action: 'EDIT',
+        icon: 'pi pi-pencil',
+        classList:'schedule-job-action-edit hb-action-icon-edit hb-edit-action action-icon',
+        tooltipMsg: 'Edit'
+      },
+      {
+        text: 'Delete',
+        action: 'DELETE',
+        icon: 'pi pi-trash',
+        classList: 'schedule-action-trash hb-action-icon hb-danger-action action-icon',
+        tooltipMsg: 'Delete'  
+      },
+    ];
   }
 
+  handleActionEvents(event: any): void {
+    if (event.action.toLowerCase() === 'edit') {
+       this.interviewModelDisplay = true;
+       this.editParticularData(
+        this.jobPostInterviewFormGroup,
+        event.data,
+        'InterviewDetail',
+        event.index
+      )
+     }
+     else if (event.action.toLowerCase() === 'delete') {
+       this.removeInterviewDetails(event.data);
+       console.log('Deleted Interview Rounds Data ** ', this.jobPostInterviewModel);
+     }
+   }
+  
   addExternalInterviewer() {
     console.log('External Interviewer var:', this.ExternalInterviewer);
     this.jobPostInterviewFormGroup.patchValue({
@@ -306,6 +386,7 @@ export class PostJobComponent implements OnInit {
     this.companyService.getCompanyUsers(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
+        console.log('Company Users ', this.companyUsers);
       },
       error: (err) => {
         this.toastService.add({
@@ -318,7 +399,7 @@ export class PostJobComponent implements OnInit {
       }
     });
   }
-
+    
   fetchCompany(companyID: number | null = null):void{
     this.companyService.getcompany(this.loginData.companyID).subscribe({
       next: (response) => {
@@ -375,6 +456,8 @@ export class PostJobComponent implements OnInit {
         this.ExternalInterviewer
       );
       this.jobPostInterviewModel.push({ ...data, round: count });
+      this.jobInterviewRounds = this.jobPostInterviewModel;
+      console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
       this.countRound = this.jobPostInterviewModel.length;
       this.interviewRoundsLength = this.jobPostInterviewModel.length;
       console.log('Added Interview Details : ', this.jobPostInterviewModel);
@@ -394,6 +477,7 @@ export class PostJobComponent implements OnInit {
       }
     } else {
       this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = data;
+      console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
       this.toastService.add({
         summary: 'jobPostInterviewDetails',
         severity: 'success',
@@ -410,6 +494,10 @@ export class PostJobComponent implements OnInit {
     const index = this.jobPostInterviewModel.indexOf(data);
     if (index > -1) {
       this.jobPostInterviewModel.splice(index, 1);
+      this.countRound = this.jobPostInterviewModel.length;
+      this.jobPostInterviewModel.forEach((element, i) => {
+        element.round = i + 1;
+      });
     }
     this.toastService.add({
       summary: 'JobPost Interview details',
@@ -430,7 +518,11 @@ export class PostJobComponent implements OnInit {
     switch (selectedDataKey) {
       case 'InterviewDetail':
         this.interviewModelDisplay = true;
+        // this.editCount = this.jobPostInterviewModel[index].round;
         this.editCount = this.jobPostInterviewModel[index].round;
+        this.jobPostInterviewModel.forEach((element, i) => {
+          element.round = i + 1;
+        });
         break;
     }
   }
@@ -642,14 +734,14 @@ export class PostJobComponent implements OnInit {
       return false;
     }
 
-    // if(!this.jobPostInterviewFormGroup.valid) return false;
+    if(!this.jobPostInterviewFormGroup.valid) return false;
 
     return isValid;
   }
 
   save(): void {
     console.log('Save Post Job:', this.jobPostFormGroup);
-    if (this.isValidFormData()) {
+    // if (this.isValidFormData()) {
       console.log(
         'Job Benefits:',
         this.jobPostFormGroup.controls.jobBenefits.value
@@ -709,7 +801,7 @@ export class PostJobComponent implements OnInit {
             this.loadingService.hideLoading();
           }
         });
-    }
+    // }
   }
 
   //Saving as Draft Job Post
@@ -743,16 +835,16 @@ export class PostJobComponent implements OnInit {
         map((response) => {
           if (response.statusCode === 200) {
             this.toastService.add({
-              summary: 'Create JobPost',
+              summary: 'Create Draft JobPost',
               severity: 'success',
-              detail: 'Jobpost created successfully..',
+              detail: 'Draft Jobpost created successfully..',
             });
             this.loadingService.hideLoading();
           } else {
             this.toastService.add({
-              summary: 'Create JobPost',
+              summary: 'Create Draft JobPost',
               severity: 'error',
-              detail: 'Jobpost creation failed..',
+              detail: 'Draft Jobpost creation failed..',
             });
             this.loadingService.hideLoading();
           }
@@ -803,4 +895,6 @@ export class PostJobComponent implements OnInit {
     // this.addLocation();
     this.locationDisplay = false;
   }
+
+  
 }

@@ -24,19 +24,13 @@
                     {{ col.title }}
                 </th>
                 <ng-template #sortableHeadCell>
-                    <th [pSortableColumn]="col.field" *ngIf="col.title !== 'Status'">
+                    <th [pSortableColumn]="col.field">
                         <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
                             <!-- <span style="width: max-content;"> {{ col.title }}</span> -->
                             <span style="width: auto;">{{ col.title }}</span>
                             <p-sortIcon [field]="col.field" style="color: white;"></p-sortIcon>
                         </div>
 
-                    </th>
-                    <th  *ngIf="col.title === 'Status'">
-                        <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
-                            <span style="width: auto;">{{ col.title }}</span>
-                        
-                        </div>
                     </th>
                 </ng-template>
             </ng-container>
@@ -79,20 +73,20 @@
         </tr> -->
     </ng-template>
     <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
-        <tr [pSelectableRow]="item" [pSelectableRowIndex]="rowIndex"
+        <tr [pSelectableRow]="item" 
             *ngIf="(selectionMode === 'single' || selectionMode === 'multiple'); else withoutRowSelection"
             (click)="onRowClick()">
-            <ng-container *ngFor="let cell of headerColumns">
+            <ng-container *ngFor="let cell of headerColumns;">
                 <td>{{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}</td>
             </ng-container>
             <td *ngIf="actions">
                 <ng-container *ngIf="customActions.length === 0; else customActionsContainer">
                     <button pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action"
-                        (click)="onActionClick('VIEW', item)"></button>
+                        (click)="onActionClick('VIEW', item,rowIndex)"></button>
                     <button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
-                        (click)="onActionClick('EDIT', item)"></button>
+                        (click)="onActionClick('EDIT', item,rowIndex)"></button>
                     <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
-                        (click)="onActionClick('DELETE', item)"></button>
+                        (click)="onActionClick('DELETE', item,rowIndex)"></button>
                 </ng-container>
                 <ng-template #customActionsContainer>
                     <button pButton pRipple *ngFor="let action of customActions" [icon]="action.icon"
@@ -111,25 +105,25 @@
                 <td class="action-column">
                     <ng-container *ngIf="customActions.length === 0; else customActionsContainer">
                         <button pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action"
-                            (click)="onActionClick('VIEW', item)"></button>
+                            (click)="onActionClick('VIEW', item,rowIndex)"></button>
                         <button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
-                            (click)="onActionClick('EDIT', item)"></button>
+                            (click)="onActionClick('EDIT', item,rowIndex)"></button>
                         <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
-                            (click)="onActionClick('DELETE', item)"></button>
+                            (click)="onActionClick('DELETE', item,rowIndex)"></button>
                     </ng-container>
                     <ng-template #customActionsContainer>
                         <div class="d-flex align-items-center flex-row justify-content-between">
                             <ng-container *ngFor="let action of customActions">
                                 @if (action.imgSrc) {
                                 <img [src]="action.imgSrc" [class]="action.classList"
-                                    (click)="onActionClick(action.action, item)" 
+                                    (click)="onActionClick(action.action, item,rowIndex)" 
                                     style="flex: 1; padding: 0;border: unset !important;height: 15px;"
                                     pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom" >
                                 }
 
                                 @else {
                                 <button pButton pRipple class="tooltip-control" [icon]="action.icon ||''" [class]="action.classList" pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom"
-                                    (click)="onActionClick(action.action, item)" style="flex: 1; padding: 0;border: unset !important;"></button>
+                                    (click)="onActionClick(action.action, item,rowIndex)" style="flex: 1; padding: 0;border: unset !important;"></button>
                                 }
                             </ng-container>
                         </div>

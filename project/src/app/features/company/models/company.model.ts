@@ -128,6 +128,7 @@ export interface ICompanyUser {
   isApproved: boolean;
   access?: Array<string>;
   fullName?: string;
+  poc?: string;
 }
 
 export interface IEditCompanyUserFormGroup {

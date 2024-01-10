@@ -169,50 +169,50 @@ export class JobPostComponent implements OnInit, OnDestroy {
   }
 
   loadGridData() {
-    let companyId = this.jobPostService.getCompanyId();
-    this.loadingService.showLoading();
-    forkJoin({
-      jobPosts: this.jobPostService.getJobPostByCompanyId(companyId),
-      masterData: this.store.pipe(select(selectMasterData), take(1)),
-    })
-      .pipe(
-        map(
-          (response: {
-            masterData: IMasterData;
-            jobPosts: any;
-          }) => {
-            this.loadingService.hideLoading();
-            const jobPostList = response?.jobPosts?.data?.map((resp: any) => {
-              return {
-                jobCode: resp.jobPostID,
-                title: resp.title,
-                pointOfContact: resp.hiringManagerFullName,
-                candidateInPipeline: resp.candidateInPipeline,
-                daysOpened: resp.daysOpened,
-                candidatesInterview: resp.candidatesInterviewed,
-                location: resp.jobPostLocations,
-                jobPostStatus: resp.status,
-                jobPostLocations: resp.jobPostLocations,
-                status: resp.status,
-              };
-            });
-            this.activeJobPosts = jobPostList;
-          }
-        )
-      )
-      .subscribe(()=>{
-        this.loadingService.hideLoading();
-      },(err:any)=>{
-        const errorMessage = this.userService.getErrorMassage();
-        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'List Jobs',
-          severity: 'error',
-          detail: `Error ${result}`,
-        });
-        this.loadingService.hideLoading();
-      });
+    // let companyId = this.jobPostService.getCompanyId();
+    // // this.loadingService.showLoading();
+    // forkJoin({
+    //   jobPosts: this.jobPostService.getJobPostByCompanyId(companyId),
+    //   masterData: this.store.pipe(select(selectMasterData), take(1)),
+    // })
+    //   .pipe(
+    //     map(
+    //       (response: {
+    //         masterData: IMasterData;
+    //         jobPosts: any;
+    //       }) => {
+    //         this.loadingService.hideLoading();
+    //         const jobPostList = response?.jobPosts?.data?.map((resp: any) => {
+    //           return {
+    //             jobCode: resp.jobPostID,
+    //             title: resp.title,
+    //             pointOfContact: resp.hiringManagerFullName,
+    //             candidateInPipeline: resp.candidateInPipeline,
+    //             daysOpened: resp.daysOpened,
+    //             candidatesInterview: resp.candidatesInterviewed,
+    //             location: resp.jobPostLocations,
+    //             jobPostStatus: resp.status,
+    //             jobPostLocations: resp.jobPostLocations,
+    //             status: resp.status,
+    //           };
+    //         });
+    //         this.activeJobPosts = jobPostList;
+    //       }
+    //     )
+    //   )
+    //   .subscribe(()=>{
+    //     this.loadingService.hideLoading();
+    //   },(err:any)=>{
+    //     const errorMessage = this.userService.getErrorMassage();
+    //     const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+    //     this.loadingService.hideLoading();
+    //     this.toastService.add({
+    //       summary: 'List Jobs',
+    //       severity: 'error',
+    //       detail: `Error ${result}`,
+    //     });
+    //     this.loadingService.hideLoading();
+    //   });
   }
 
   inputdata() {}

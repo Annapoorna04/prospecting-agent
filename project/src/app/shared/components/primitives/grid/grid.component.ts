@@ -30,7 +30,7 @@ export class GridComponent {
   @Input() actions: boolean = false;
   @Input() editAction: boolean = false;
   @Input() editActionIcon: any = '';
-  @Input() noRecordsMessage = 'No records.';
+  @Input() noRecordsMessage = 'No matching records found';
   @Input() customActions: {
     text: string;
     action: string;
@@ -69,11 +69,12 @@ export class GridComponent {
     this.itemSelection.emit(this.selectedItems);
   }
 
-  onActionClick(type: string, data: any) {
-    console.log(type, data);
+  onActionClick(type: string, data: any, i?: number) {
+    console.log(type, data,i);
     this.onActionEvents.emit({
       action: type,
       data,
+      index: i
     });
   }
 }

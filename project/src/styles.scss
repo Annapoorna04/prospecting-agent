@@ -776,9 +776,9 @@ p-inputnumber,
   display: none;
 }
 
-span.p-dialog-title {
-  margin: 0 auto !important;
-}
+// span.p-dialog-title {
+//   // margin: 0 auto !important;
+// }
 
 .p-toast {
   margin-top: 53px;
@@ -855,7 +855,7 @@ hb-email-footer {
   margin-bottom: 0px !important;
 }
 
-.p-dialog .p-dialog-header span.p-dialog-title {
+.p-dialog .p-dialog-header {
   margin: 0 !important;
 }
 

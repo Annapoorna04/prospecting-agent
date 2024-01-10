@@ -277,6 +277,7 @@ export class CompanyService {
     return this.http.get<getCompanyUsersResponse>(url).pipe(
       map(Data => {
         Data.data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
+        Data.data.map(obj => obj.poc = obj.firstName + ' ' + obj.lastName + ' (' + obj.email + ')')
         return Data;
       })
     );

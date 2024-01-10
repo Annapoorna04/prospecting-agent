@@ -26,17 +26,17 @@ export class PostJobService {
 
   getJobPostFormGroup(jobPostData: IJobPost | null = null): FormGroup<IJobPostFormGroup> {
     return new FormGroup<IJobPostFormGroup>({
-      jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true }),
-      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: true }),
+      jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators:[Validators.required]}),
+      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators:[Validators.required]}),
       compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : null, disabled: false }, { nonNullable: false }),
-      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true }),
+      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
       joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: false }),
       isAutomatic: new FormControl({ value: jobPostData ? jobPostData.isAutomatic : false, disabled: false }, { nonNullable: true }),
-      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: true }),
-      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: false }),
-      pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : 0, disabled: false }, { nonNullable: true }),
-      departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true }),
-      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false }),
+      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: false, validators:[Validators.required] }),
+      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: false, validators:[Validators.required] }),
+      pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
+      departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
+      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators:[Validators.required] }),
       requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true }),
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
@@ -57,10 +57,10 @@ export class PostJobService {
   getJobPostInterviewDetailsFormGroup(jobPostIntData: IJobPostInterviewDetails | null = null): FormGroup<IJobPostInterviewDetailsControls>{
     return new FormGroup<IJobPostInterviewDetailsControls>({
         round: new FormControl({value: jobPostIntData ? jobPostIntData.round : 1, disabled: false}, {nonNullable: true}),
-        interviewType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false}, {nonNullable: true}),
-        interviewingType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false}, {nonNullable: false}),
-        interviewingRole: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false}),
-        interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
+        interviewType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false}, {nonNullable: true, validators:[Validators.required]}),
+        interviewingType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
+        interviewingRole: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
+        interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
         interviewerExperence: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
         includeExternalInterviewer: new FormControl({value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false}, {nonNullable: false}),
         botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
@@ -93,15 +93,18 @@ export class PostJobService {
 
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
-        const jobPostLocations: IJobPostLocation[] = params.formGroup.controls.workPlace.value === RemoteLocationId
-          ? [] : params.locations.map(l => {
+        const jobPostLocations: IJobPostLocation[] =  params.locations.filter(l => 
+              l.country.value ||
+              l.state.value ||
+              l.city.value
+              ).map(l => {
             return {
               jobPostID: 0,
-              countryID: l.country.value,
-              stateID: l.state.value,
-              cityID: l.city.value,
-              streetAddress: l.streetAddress.value,
-              zipCode: l.zipCode.value
+              countryID: l.country.value || null,
+              stateID: l.state.value || null,
+              cityID: l.city.value || null,
+              streetAddress: l.streetAddress.value || null,
+              zipCode: l.zipCode.value || ""
             } as IJobPostLocation;
           });
 
@@ -118,27 +121,27 @@ export class PostJobService {
         //   companyID: user?.companyID ?? 0,
           companyID: CompanyID ?? 0,
           jobPostID: 0,
-          description: params.formGroup.controls.jobDescription.value,
+          description: params.formGroup.controls.jobDescription.value || null,
           payScalePeriod: Number(params.formGroup.controls.payScalePeriod.value),
           joiningPeriod: Number(params.formGroup.controls.joiningPeriod.value ?? 0),
-          industryID: params.formGroup.controls.industry.value ?? 0,
-          jobTypeID: Number(params.formGroup.controls.jobType.value),
+          industryID: Number(params.formGroup.controls.industry.value) || null,
+          jobTypeID: Number(params.formGroup.controls.jobType.value) || null,
           status: params.formGroup.controls.status.value,
-          aboutCompany: params.formGroup.controls.aboutCompany.value,
+          aboutCompany: params.formGroup.controls.aboutCompany.value || null,
           title: params.formGroup.controls.jobTitle.value,
           userID: user?.userID ?? 0,
           minPay: 0,
           maxPay: Number(params.formGroup.controls.compensation.value),
-          modeOfWork: Number(params.formGroup.controls.workPlace.value),
+          modeOfWork: Number(params.formGroup.controls.workPlace.value) ?? 0,
           poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
-          rounds: Number(params.formGroup.controls.interviewRound.value),
+          rounds: Number(params.formGroup.controls.interviewRound.value) || null,
           
-          departmentID: Number(params.formGroup.controls.departmentID.value),
-          compensation: Number(params.formGroup.controls.compensation.value),
-          expiryDate: params.formGroup.controls.expiryDate.value,
+          departmentID: Number(params.formGroup.controls.departmentID.value) || null,
+          compensation: Number(params.formGroup.controls.compensation.value) || null,
+          expiryDate: params.formGroup.controls.expiryDate.value || null,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
-          requirement: Number(params.formGroup.controls.requirement.value),
+          requirement: Number(params.formGroup.controls.requirement.value) || null,
           companyCode: params.formGroup.controls.companyCode.value ?? '',  //Need to handle in login
           // companyCode: "admin12543",
           
@@ -380,10 +383,10 @@ export class PostJobService {
             jobPostInterviewDetailID: 0,
             jobPostID: 0,
             round: Number(j.round),
-            interviewType: Number(j.interviewType),
-            interviewingRole: Number(j.interviewingRole),
-            interviewerCount: Number(j.interviewerCount) ?? 0,
-            interviewingType: String(j.interviewingType),
+            interviewType: Number(j.interviewType) ?? 0,
+            interviewingRole: Number(j.interviewingRole) || null,
+            interviewerCount: Number(j.interviewerCount) || 1,
+            interviewingType: String(j.interviewingType) ?? "",
             interviewerExperence: Number(j.interviewerExperence),
             includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
 
