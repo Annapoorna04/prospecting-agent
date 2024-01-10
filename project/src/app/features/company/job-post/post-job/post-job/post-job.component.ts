@@ -58,7 +58,7 @@ export class PostJobComponent implements OnInit {
   locations: IJobPostLocationControls[] = [];
   companyLocations: ILocation[] = [];
   qualifications: IJobPostQualificationControls[] = [];
-  skillOptions: ISkill[] = [];
+  skillOptions: any = [];
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits: ICompanyBenefit[] = [];
@@ -169,13 +169,15 @@ export class PostJobComponent implements OnInit {
   ngOnInit() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     if(this.checkurl === 'clone-jobs'){
+      this.loadingService.showLoading();
       this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
-      this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe(((res: any)=>{
+      this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe((res: any)=>{
         let data =  res.data;
+        this.loadingService.hideLoading();
         this.jobPostInterviewDetails = data.jobPostInterviewDetails;
         if(data?.jobPostLocations.length>0){
         this.locations = [];
-        data?.jobPostLocations.map((location: any,i:number) => {
+        data?.jobPostLocations?.map((location: any,i:number) => {
           const newFormControlData:any = {
             country: new FormControl<number | null>(location?.countryID || 0),
             state: new FormControl<number | null>(location?.stateID || 0),
@@ -202,6 +204,11 @@ export class PostJobComponent implements OnInit {
           });
       }  
 
+      this.jobInterviewRounds = data?.jobPostInterviewDetails || [];
+      this.countRound = this.jobInterviewRounds?.length;
+
+
+       
         this.requiredListSkills = res?.data.jobPostSkills?.filter(
           (data: IJobPostSkill) => data?.isRequired === true
         );
@@ -213,7 +220,6 @@ export class PostJobComponent implements OnInit {
             experience: skill.yearsOfExperience
           };
         });
-        console.log('requiredListSkills', this.reqSkillSelectionList, this.requiredListSkills);
         this.desiredListSKills = res?.data.jobPostSkills?.filter(
           (data: IJobPostSkill) => data?.isRequired === false
         );
@@ -225,7 +231,11 @@ export class PostJobComponent implements OnInit {
             experience: skill.yearsOfExperience
           };
         });
-        this.jobPostInterviewModel = data?.jobPostInterviewDetails;
+        data.jobPostBenefits = data.jobPostBenefits?.map((dataBenefit:any)=>{
+          return dataBenefit.companyBenefitID;
+        })
+        this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
+        
         this.jobPostFormGroup.patchValue({     
           jobDescription : data.description,
           payScalePeriod: data.payScalePeriod,
@@ -236,8 +246,8 @@ export class PostJobComponent implements OnInit {
           aboutCompany: data.aboutCompany,
           jobTitle: data.title,
           modeOfWork: data.modeOfWork,
-          pointOfContact: data.pointOfContact,
-          interviewRound: data.interviewRound,
+          pointOfContact: data.poc,
+          interviewRound: data.rounds,
           departmentID: data.departmentID,
           compensation: data.maxPay,
           expiryDate: new Date(data?.expiryDate),
@@ -251,10 +261,23 @@ export class PostJobComponent implements OnInit {
           // requiredExperience: 
           // desiredExperience: 
           // desiredSkills:
+        });  
+      },
+      (err:any)=>{
+        const errorMessage = this.userService.getErrorMassage();
+        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Fetch Jobs',
+          severity: 'error',
+          detail: `Error ${result}`,
         });
-      }))
-
+        this.loadingService.hideLoading();
+      }
+      )
     }
+    
+
 
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
     this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
@@ -584,7 +607,8 @@ export class PostJobComponent implements OnInit {
     this.payScalePeriods = this.jobPostService.getPayScalePeriodMasterData();
     this.joiningPeriods = this.jobPostService.getJoiningPeriodMasterData();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
-    this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
+    this.skillOptions = this.masterData?.skills;
+    // this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
     this.interviewTypes = this.jobPostService.getInterviewTypesMasterData();
     this.interviewingTypes =
       this.jobPostService.getInterviewingTypesMasterData();
@@ -835,16 +859,16 @@ export class PostJobComponent implements OnInit {
         map((response) => {
           if (response.statusCode === 200) {
             this.toastService.add({
-              summary: 'Create Draft JobPost',
+              summary: 'Create JobPost',
               severity: 'success',
-              detail: 'Draft Jobpost created successfully..',
+              detail: 'Jobpost created successfully..',
             });
             this.loadingService.hideLoading();
           } else {
             this.toastService.add({
-              summary: 'Create Draft JobPost',
+              summary: 'Create JobPost',
               severity: 'error',
-              detail: 'Draft Jobpost creation failed..',
+              detail: 'Jobpost creation failed..',
             });
             this.loadingService.hideLoading();
           }

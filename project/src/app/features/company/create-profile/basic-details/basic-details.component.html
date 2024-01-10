@@ -314,8 +314,8 @@
             <p>No Locations Added</p>
           </div>
           <div class="list-location" *ngIf="!!companyLocations.length">
-            <ul *ngFor="let location of companyLocations; let i = index">
-              <li>
+            <ul>
+              <li *ngFor="let location of companyLocations; let i = index">
                 <i class="pi pi-map-marker"></i>
                 {{ location.streetAddress && location.streetAddress + ", "
                 }}{{ location.cityID | idToNamePipe : "cityID" | async }},
@@ -363,6 +363,13 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
+            <label>City</label>
+            <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
+              [filter]="filter" [options]="cities ?? []" [showClear]="false" placeholder="select a city"
+              requiredErrorMessage="Please select a city.">
+            </hb-dropdown>
+          </div>
+          <div class="col-lg-4 col-md-6">
             <label>Street Address</label>
             <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
               <ng-container nextErrorMessages>
@@ -376,13 +383,7 @@
               </ng-container>
             </hb-textinput>
           </div>
-          <div class="col-lg-4 col-md-6">
-            <label>City</label>
-            <hb-dropdown optionLabel="cityName" optionValue="cityID" [control]="locationFormGroup.controls.cityID"
-              [filter]="filter" [options]="cities ?? []" [showClear]="false" placeholder="select a city"
-              requiredErrorMessage="Please select a city.">
-            </hb-dropdown>
-          </div>
+         
 
           <div class="col-lg-4 col-md-6">
             <label>Zip/Postal Code</label>

@@ -759,6 +759,11 @@ export class JobPostService {
     return this.http.delete<boolean>(url);
   }
 
+  checkCreditSufficient(companyCode: string,featureCode: string = 'CREATEJOB' ) {
+    const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
+    return this.http.get<any>(url);
+  } 
+
 
 }
 

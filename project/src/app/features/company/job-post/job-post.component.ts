@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
@@ -24,6 +24,7 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-job-post',
@@ -31,14 +32,23 @@ import { UserService } from '../../../shared/services/user.service';
   styleUrls: ['./job-post.component.scss'],
 })
 export class JobPostComponent implements OnInit, OnDestroy {
+  loginData:any = '';
   constructor(
     private jobPostService: JobPostService,
     private store: Store<IAppState>,
     private router: Router,
     private toastService: MessageService,
     private userService: UserService,
-    private loadingService: LoadingSpinnerService
-  ) {}
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object
+    ) {
+      if(isPlatformBrowser(this.platformId)){
+        let data = localStorage.getItem('loginData');
+        if(data){
+          this.loginData = JSON.parse(data);
+        }
+      }
+     }
   items: any = [];
   gridColumns: any = [];
   activeJobPosts: any = [];
@@ -163,56 +173,75 @@ export class JobPostComponent implements OnInit, OnDestroy {
     this.loadGridData();
   }
 
+  public postJob():void {
+    const companyCode = this.loginData?.companyCode;
+    this.jobPostService.checkCreditSufficient(companyCode).subscribe((res)=>{
+      console.log("datacredit", res);
+      if(res?.data)
+      {
+        this.router.navigate(['/company/jobs/post-job']);
+      }
+      else{
+        this.toastService.add({
+          summary: 'POST JOB',
+          severity: 'error',
+          detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+        });
+      }
+
+    })
+  }
+
   public onSearchQueryInput(event: Event): void {
     const searchQuery = (event.target as HTMLInputElement).value;
     this.searchSubject.next(searchQuery?.trim());
   }
 
   loadGridData() {
-    // let companyId = this.jobPostService.getCompanyId();
-    // // this.loadingService.showLoading();
-    // forkJoin({
-    //   jobPosts: this.jobPostService.getJobPostByCompanyId(companyId),
-    //   masterData: this.store.pipe(select(selectMasterData), take(1)),
-    // })
-    //   .pipe(
-    //     map(
-    //       (response: {
-    //         masterData: IMasterData;
-    //         jobPosts: any;
-    //       }) => {
-    //         this.loadingService.hideLoading();
-    //         const jobPostList = response?.jobPosts?.data?.map((resp: any) => {
-    //           return {
-    //             jobCode: resp.jobPostID,
-    //             title: resp.title,
-    //             pointOfContact: resp.hiringManagerFullName,
-    //             candidateInPipeline: resp.candidateInPipeline,
-    //             daysOpened: resp.daysOpened,
-    //             candidatesInterview: resp.candidatesInterviewed,
-    //             location: resp.jobPostLocations,
-    //             jobPostStatus: resp.status,
-    //             jobPostLocations: resp.jobPostLocations,
-    //             status: resp.status,
-    //           };
-    //         });
-    //         this.activeJobPosts = jobPostList;
-    //       }
-    //     )
-    //   )
-    //   .subscribe(()=>{
-    //     this.loadingService.hideLoading();
-    //   },(err:any)=>{
-    //     const errorMessage = this.userService.getErrorMassage();
-    //     const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
-    //     this.loadingService.hideLoading();
-    //     this.toastService.add({
-    //       summary: 'List Jobs',
-    //       severity: 'error',
-    //       detail: `Error ${result}`,
-    //     });
-    //     this.loadingService.hideLoading();
-    //   });
+    let companyId = this.jobPostService.getCompanyId();
+    this.loadingService.showLoading();
+    forkJoin({
+      jobPosts: this.jobPostService.getJobPostByCompanyId(companyId),
+      masterData: this.store.pipe(select(selectMasterData), take(1)),
+    })
+      .pipe(
+        map(
+          (response: {
+            masterData: IMasterData;
+            jobPosts: any;
+          }) => {
+            this.loadingService.hideLoading();
+            const jobPostList = response?.jobPosts?.data?.map((resp: any) => {
+              return {
+                jobCode: resp.jobPostID,
+                title: resp.title,
+                pointOfContact: resp.hiringManagerFullName,
+                candidateInPipeline: resp.candidateInPipeline,
+                daysOpened: resp.daysOpened,
+                candidatesInterview: resp.candidatesInterviewed,
+                location: resp.jobPostLocations,
+                jobPostStatus: resp.status,
+                jobPostLocations: resp.jobPostLocations,
+                status: resp.status,
+              };
+            });
+            this.activeJobPosts = jobPostList;
+          }
+        )
+      )
+      .subscribe(()=>{
+        this.loadingService.hideLoading();
+      },(err:any)=>{
+        const errorMessage = this.userService.getErrorMassage();
+        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'List Jobs',
+          severity: 'error',
+          detail: `Error ${result}`,
+        });
+        this.loadingService.hideLoading();
+      });
   }
 
   inputdata() {}

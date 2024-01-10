@@ -471,6 +471,7 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-4">
+              <!-- {{jobPostFormGroup.controls.jobBenefits.value | json}} -->
               <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits" [required]="false"
                 optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits"
                 [label]="'Job Benefits'">
@@ -505,7 +506,7 @@
         <div class="row mt-4">
           <div class="col-md-12">
             <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid" (click)="save()"></button>
+            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid && jobPostInterviewFormGroup.invalid" (click)="save()"></button>
             <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>

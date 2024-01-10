@@ -14,7 +14,7 @@
             </div>
             <div class="d-flex justify-content-between">
                 <h1 class="inner-title">{{jobPostData?.title | titlecase}}</h1>
-                <div class="d-flex">
+                <!-- <div class="d-flex">
                     <label class="switch">
                         <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="changeActiveState()"
                             [ngModelOptions]="{standalone: true}">
@@ -30,7 +30,7 @@
                     padding-left: 3px;">
                         Active
                     </span>
-                </div>
+                </div> -->
             </div>
             <div class="tile job-tile">
                 <div class="row">
@@ -89,12 +89,12 @@
                                 <div class="skills-head ">
                                     <div>Locations</div>
                                 </div>
-                                <div *ngIf="!companyLocations.length">
+                                <div *ngIf="!companyLocations?.length">
                                     <p class="pl-1">No Locations Added</p>
                                 </div>
-                                <div class="list-records" *ngIf="!!companyLocations.length">
-                                    <ul class="locations" *ngFor="let location of companyLocations">
-                                        <li>
+                                <div class="list-records" *ngIf="!!companyLocations?.length">
+                                    <ul class="locations">
+                                        <li  *ngFor="let location of companyLocations">
                                             <i class="pi pi-map-marker"></i>&nbsp;
                                             <span>
                                                 {{ location.streetAddress && location.streetAddress + ", "
@@ -118,8 +118,8 @@
                                 </div>
                                 <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
                                     <ul class="qualifications"
-                                        *ngFor="let qualification of jobPostData?.jobPostQualifications;">
-                                        <li><img src="./../../../../../assets/images/qualificationicon.png" alt="">
+                                        >
+                                        <li *ngFor="let qualification of jobPostData?.jobPostQualifications;"><img src="./../../../../../assets/images/qualificationicon.png" alt="">
                                             &nbsp; <span>
                                                 {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
                                                 {{masterMapData['specializations'][qualification.specializationID]}}</span>
@@ -165,11 +165,33 @@
                                 <div class="skills-head ">
                                     <div>Benefits</div>
                                 </div>
-                                <div  *ngIf="!companyBenefits.length">
+                                <div  *ngIf="!companyBenefits?.length">
                                     <p class="pl-1">No Benefit Added</p>
                                 </div>
-                                <ul class="benefits-section"  *ngIf="!!companyBenefits.length">
-                                    <li  *ngFor="let benefit of companyBenefits;"><i class="pi pi-circle"></i> &nbsp;{{ benefit?.title }} > {{ benefit.description }}</li>
+                                <ul class="benefits-section"  *ngIf="!!companyBenefits?.length">
+                                    <li *ngFor="let benefit of companyBenefits; let i = index"
+                                    class="d-flex flex-column gap-1">
+                                    
+                                    <div class="row">
+                                        <div class="col-8" style="overflow-wrap: anywhere;
+                                        ">
+                                            <div class="d-flex gap-1" style="flex-direction: column;">
+                                                <span class="d-flex" style="padding-left: 5px;">
+                                                    <button pButton type="button" icon="pi pi-check"
+                                                                iconPos="left"
+                                                                class="p-button-primary p-button-rounded   benefit-name benefit-btn-check"
+                                                                > </button>
+                                                    <p class="fw-bold">{{ benefit.benefitName }}</p>
+                                                </span>
+                                                <p class="description" style="padding-left: 20px;">{{ benefit.description }}</p>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                   
+                                </li>
+                                    <!-- <li  *ngFor="let benefit of companyBenefits;"><i class="pi pi-circle"></i> &nbsp;{{ benefit?.benefitName }}
+                                    </li> -->
                                 </ul>
                             </div>
                         </div>

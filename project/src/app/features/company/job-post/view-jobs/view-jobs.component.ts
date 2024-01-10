@@ -82,7 +82,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   companyLocations: ILocation[] = [];
   companyBenefits: {
     benefitID: number | null;
-    title: string | null;
+    benefitName: string | null;
     description: string | null;
   }[] = [];
   states?: IState[] = [];
@@ -148,6 +148,10 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
               }
 
               this.masterData = resp.masterData;
+              this.companyLocations = this.jobPostData.jobPostLocations;
+              this.companyBenefits = this.jobPostData.jobPostBenefits.map((benefitData:any)=>{
+                return benefitData.companyBenefit;
+              });
               this.currentCompany = resp.companyData;
               this.requiredListSkills = this.jobPostData?.jobPostSkills?.filter(
                 (data: IJobPostSkill) => data?.isRequired === true

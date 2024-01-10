@@ -228,7 +228,7 @@ hr {
     }
   }
 }
-.locations  li:last-child {
+.locations  li:last-child,.benefits-section li:last-child {
   border-bottom: none;
   margin-bottom: 0;
   padding-bottom: 0;
@@ -261,6 +261,7 @@ hr {
   min-width: 30px !important;
   padding: 15px !important;
 }
+
 
 h3 {
   font-weight: 500;
@@ -297,6 +298,36 @@ h3 {
    }
 }
 
+::ng-deep{
+  .view-jobs-btn-rounded , .p-button-rounded {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 30% !important;
+    min-width: 14px !important;
+    padding: 10px !important;
+    .pi-check{
+      font-size: 10px !important;
+    }
+    .pi-check::before {
+      font-size: 10px !important;
+    }
+    .pi-check::after {
+      font-size: 10px !important;
+    }
+  }
+}
+
+.benefit-btn-check {
+  margin-right: 5px;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 30% !important;
+  min-width: 14px !important;
+  padding: 10px !important;
+  ::ng-deep .pi-check{
+    font-size: 10px !important;
+  }
+}
 
 //Toggle button starts
 .switch {

@@ -22,7 +22,7 @@
                         styleClass="p-button-raised schedule-btn p-button-text  mr-2" [model]="items">
                     </p-splitButton> -->
                     <button pButton class="p-button-success" label="Post Job" icon="pi pi-plus"
-                        routerLink="/company/jobs/post-job"></button>
+                        (click)="postJob()"></button>
                 </div>
             </div>
 
@@ -56,11 +56,7 @@
             <hb-grid [data]="activeJobPosts" [headerColumns]="gridColumns" [paginator]="false"
                 [rows]="activeJobPosts.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
                 (actionEvents)="handleActionEvents($event)"></hb-grid>
-
-            <div>
-
-                
-            </div>    
+ 
         </div>
 
 

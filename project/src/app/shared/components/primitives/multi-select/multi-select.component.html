@@ -17,3 +17,39 @@
         </ng-container>
     </div>
 </ng-template>
+
+
+
+
+<!-- /////////////////////////////////////////////////////////////////////////// -->
+<!-- <div class="field"  *ngIf="group; else withoutGroup" [class.hide]="hidden">
+    <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+    <p-multiSelect [options]="options" [formControl]="control" [optionLabel]="optionLabel" [defaultLabel]="defaultLabel" [optionValue]="optionValue" [placeholder]="placeholder" [group]="group" [disabled]="disabled" (onChange)="onChangeEvent($event)">
+        <ng-content></ng-content>
+    </p-multiSelect>
+    <ng-container *ngIf="control.touched">
+        <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+    </ng-container>
+</div>
+
+<ng-template #withoutGroup>
+    <div class="field" [class.hide]="hidden">
+        <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+        <p-multiSelect [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel" [defaultLabel]="defaultLabel" [optionValue]="optionValue" [disabled]="disabled" (onChange)="onChangeEvent($event)">
+            <ng-template let-value pTemplate="selectedItems">
+                <div class="inline-flex align-items-center gap-2 px-1" *ngFor="let option of value">
+                    <div>{{ optionLabel}}</div>
+                </div>
+                <div *ngIf="!value || value.length === 0">Select Benefits</div>
+            </ng-template>
+            <ng-template let-data pTemplate="item">
+                <div class="flex align-items-center gap-2">
+                    <div>{{ optionLabel}}</div>
+                </div>
+            </ng-template>
+        </p-multiSelect>
+        <ng-container *ngIf="control.touched">
+            <small class="block text-danger" *ngIf="control.errors?.['required']">{{ requiredErrorMessage }}</small>
+        </ng-container>
+    </div>
+</ng-template> -->
