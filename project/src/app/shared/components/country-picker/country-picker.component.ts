@@ -1507,6 +1507,7 @@ export class CountryPickerComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        console.log("number", this.defaultCountry, this.defaultNumber)
         this.getCountryDataAll().subscribe((countryData: any) => {
             let mappedData: any[] = []
             // this.getCountryCodeData().subscribe((e: any) => {

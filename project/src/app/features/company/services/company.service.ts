@@ -238,11 +238,11 @@ export class CompanyService {
     return this.http.post<any>(url, requestPayload);
   }
 
-  updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
-    const url = `${environment.aggBaseUrl}/Company/update`;
+  // updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
+  //   const url = `${environment.aggBaseUrl}/Company/update`;
 
-    return this.http.put<any>(url, requestPayload);
-  }
+  //   return this.http.put<any>(url, requestPayload);
+  // }
 
   editCompanyUserFormGroup(): FormGroup<IEditCompanyUserFormGroup> {
     return new FormGroup<IEditCompanyUserFormGroup>({
@@ -316,6 +316,10 @@ export class CompanyService {
   }
   getcompany(companyId: number | null | undefined) {
     return this.http.get<any>(`${environment.aggBaseUrl}/Company/getcompany?companyID=${companyId}`)
+  }
+
+  updateCompanyprofile(companyDetails: any) {
+    return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }
 }
 
