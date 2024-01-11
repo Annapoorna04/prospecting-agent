@@ -239,7 +239,7 @@ export interface IJobPostSkill {
   jobSkillID?: number;
   jobPostID: number;
   skillID: number;
-  yearsOfExperience: number;
+  yearsOfExperience: number | null;
   isRequired: boolean;
 }
 

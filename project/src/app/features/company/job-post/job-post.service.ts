@@ -75,7 +75,7 @@ export class JobPostService {
         { nonNullable: true }
       ),
       interviewRound: new FormControl(
-        { value: jobPostData ? jobPostData.rounds : 1, disabled: false },
+        { value: jobPostData ? jobPostData?.rounds : 1, disabled: false },
         { nonNullable: true }
       ),
       payScalePeriod: new FormControl(
@@ -558,14 +558,17 @@ export class JobPostService {
     return this.http.post<any>(url, requestPayload);
   }
 
-  updateJobPost(requestPayload: IEditJobPost, editedSection: string) {
-    const url = `${environment.aggBaseUrl}/JobPosting/update`;
-    const payload = {
-      ...requestPayload,
-      modifiedObjectNames: [editedSection],
-    };
-    return this.http.put<any>(url, payload);
+  // updateJobPost(requestPayload: any, editedSection: string) {
+  updateJobPost(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/JobPosting/updatejob`;
+    // const payload = {
+    //   ...requestPayload,
+    //   modifiedObjectNames: [editedSection],
+    // };
+    return this.http.put<any>(url, requestPayload);
   }
+
+  
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');

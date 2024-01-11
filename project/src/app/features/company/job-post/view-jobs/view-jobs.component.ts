@@ -69,7 +69,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   isEditing: boolean = false;
   locationControls!: IJobPostLocationControls;
   qualificationControls!: IJobPostQualificationControls;
-  skillOptions: ISkill[] = [];
+  skillOptions: any = [];
   jobPostID = 0;
   checkurl: string = '';
   showBasicDetailsModal: boolean = false;
@@ -203,9 +203,9 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
                 'specializationID',
                 'specializationName'
               );
-
-              this.skillOptions =
-                this.jobPostService.getSkillOptionsMasterData();
+              this.skillOptions = this.masterData?.skills;
+              // this.skillOptions =
+              //   this.jobPostService.getSkillOptionsMasterData();
               this.bindMasterDataToMap(
                 this.skillOptions,
                 'skills',

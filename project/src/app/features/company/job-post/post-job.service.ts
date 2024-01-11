@@ -43,7 +43,7 @@ export class PostJobService {
       aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
       companyCode: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
       modeOfWork: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : 0, disabled: false }, { nonNullable: true }),
-      interviewRound: new FormControl({ value: jobPostData ? jobPostData.rounds : 0, disabled: false }, { nonNullable: true }),
+      interviewRound: new FormControl({ value: jobPostData ? jobPostData?.rounds : 0, disabled: false }, { nonNullable: true }),
       isDraftJob: new FormControl({ value: jobPostData ? jobPostData.isDraftJob : false, disabled: false }, { nonNullable: true }),
       requiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       requiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: true }),

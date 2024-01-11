@@ -80,5 +80,17 @@
     </div>
 
 </div>
+<!-- DELETE JOB POST MODAL -->
+<p-dialog  header="Title" header="POST JOB" [(visible)]="isSufficientCreditJobModal" [modal]="true" [style]="{width: '50vw'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <h4>You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.</h4>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-success" style="margin-right: 10px;" type="button" label="OK"
+            (click)="isSufficientCreditJobModal=false"></button>
+    </ng-template>
+</p-dialog>
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>

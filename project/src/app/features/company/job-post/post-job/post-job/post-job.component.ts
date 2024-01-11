@@ -235,28 +235,28 @@ export class PostJobComponent implements OnInit {
           return dataBenefit.companyBenefitID;
         })
         this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
-        
+        this.isAutomatic = data?.isAutomatic || false;
         this.jobPostFormGroup.patchValue({     
-          jobDescription : data.description,
-          payScalePeriod: data.payScalePeriod,
-          joiningPeriod: data.joiningPeriod,
-          industry: data.industryID,
-          jobType: data.jobTypeID,
-          status: data.status,
-          aboutCompany: data.aboutCompany,
-          jobTitle: data.title,
-          modeOfWork: data.modeOfWork,
-          pointOfContact: data.poc,
-          interviewRound: data.rounds,
-          departmentID: data.departmentID,
-          compensation: data.maxPay,
+          jobDescription : data?.description,
+          payScalePeriod: data?.payScalePeriod,
+          joiningPeriod: data?.joiningPeriod,
+          industry: data?.industryID,
+          jobType: data?.jobTypeID,
+          status: data?.status,
+          aboutCompany: data?.aboutCompany,
+          jobTitle: data?.title,
+          modeOfWork: data?.modeOfWork,
+          pointOfContact: data?.poc,
+          interviewRound: data?.rounds || 0,
+          departmentID: data?.departmentID,
+          compensation: data?.maxPay,
           expiryDate: new Date(data?.expiryDate),
-          isDraftJob: data.isDraftJob,
-          isAutomatic: data.isAutomatic,
-          requirement: data.requirement,
-          workPlace: data.modeOfWork,
+          isDraftJob: data?.isDraftJob,
+          isAutomatic: data?.isAutomatic,
+          requirement: data?.requirement,
+          workPlace: data?.modeOfWork,
           // companyCode: 
-          jobBenefits: data.jobPostBenefits,
+          jobBenefits: data?.jobPostBenefits,
           // requiredSkills: this.requiredListSkills,
           // requiredExperience: 
           // desiredExperience: 

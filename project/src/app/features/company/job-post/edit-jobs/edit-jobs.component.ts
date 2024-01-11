@@ -1,11 +1,10 @@
-import { Component, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JobPostService, TJobPostDetailView } from '../job-post.service';
 import {
   ICompanyBenefit,
-  IJobPost,
   IJobPostBenefit,
   IJobPostInterviewDetails,
   IJobPostLocation,
@@ -14,7 +13,6 @@ import {
   IJobPostSkill,
   IJoiningPeriod,
   IPayscalePeriod,
-  ISkill,
 } from '../models/job-post.model';
 import { forkJoin, map, take, switchMap } from 'rxjs';
 import {
@@ -135,7 +133,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   isEditing: boolean = false;
   locationControls!: IJobPostLocationControls;
   qualificationControls!: IJobPostQualificationControls;
-  skillOptions: ISkill[] = [];
+  skillOptions: any = [];
   jobPostID = 0;
   checkurl: string = '';
   showBasicDetailsModal: boolean = false;
@@ -241,16 +239,16 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
             map((resp) => {
-              this.jobPostData = resp?.jobPosts?.data;
-              this.masterData = resp.masterData;
-              this.currentCompany = resp.companyData;
-              this.jobInterviewRounds = this.jobPostData?.jobPostInterviewDetails;
+              this.jobPostData = resp?.jobPosts?.data || [];
+              this.masterData = resp?.masterData;
+              this.currentCompany = resp?.companyData;
+              this.jobInterviewRounds = this.jobPostData?.jobPostInterviewDetails || [];
               this.clonedJobInterviewRounds = this.jobInterviewRounds;
               // this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup(
               //   resp.jobPosts.data
               // );
-              this.companyLocations = this.jobPostData.jobPostLocations;
-              this.companyBenefits = this.jobPostData.jobPostBenefits.map((benefitData:any)=>{
+              this.companyLocations = this.jobPostData?.jobPostLocations;
+              this.companyBenefits = this.jobPostData?.jobPostBenefits?.map((benefitData:any)=>{
                 return benefitData.companyBenefit;
               });
               this.requiredListSkills = this.jobPostData?.jobPostSkills?.filter(
@@ -259,10 +257,10 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
               this.desiredListSKills = this.jobPostData?.jobPostSkills?.filter(
                 (data: IJobPostSkill) => data?.isRequired === false
               );
-              this.qualificationList = resp.masterData.qualifications;
+              this.qualificationList = resp?.masterData?.qualifications;
               // this.specializationList = resp.masterData.specializations;
-              this.jobPostData.jobPostBenefits = this.jobPostData.jobPostBenefits?.map((dataBenefit:any)=>{
-                return dataBenefit.companyBenefit.benefitID;
+              this.jobPostData.jobPostBenefits = this.jobPostData?.jobPostBenefits?.map((dataBenefit:any)=>{
+                return dataBenefit?.companyBenefit?.benefitID;
               })
               this.clonedjobDetails = JSON.parse(JSON.stringify(this.jobPostData))
               this.clonedHeaderParts = JSON.parse(JSON.stringify(this.clonedjobDetails,["title", "description","status"]))
@@ -319,8 +317,9 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
                 'payscaleCode',
                 'payscaleType'
               );
-              this.skillOptions =
-                this.jobPostService.getSkillOptionsMasterData();
+              this.skillOptions = this.masterData?.skills;
+              // this.skillOptions =
+              //   this.jobPostService.getSkillOptionsMasterData();
               this.bindMasterDataToMap(
                 this.skillOptions,
                 'skills',
@@ -602,17 +601,17 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
 
   setJobDataObtained() {
     this.jobPostFormGroup.patchValue({
-      industry: this.jobPostData ? this.jobPostData.industryID : null,
-      jobTitle: this.jobPostData ? this.jobPostData.title : null,
-      jobType: this.jobPostData ? this.jobPostData.jobTypeID : null,
-      compensation: this.jobPostData ? this.jobPostData.maxPay : null,
-      interviewRound: this.jobPostData ? this.jobPostData.rounds : null,
-      payScalePeriod: this.jobPostData ? this.jobPostData.payScalePeriod : null,
-      joiningPeriod: this.jobPostData ? this.jobPostData.joiningPeriod : null,
-      jobDescription: this.jobPostData ? this.jobPostData.description : '',
-      workPlace: this.jobPostData ? this.jobPostData.modeOfWork : null,
-      pointOfContact: this.jobPostData ? this.jobPostData.poc : null,
-      jobBenefits:  this.jobPostData.jobPostBenefits,
+      industry: this.jobPostData ? this.jobPostData?.industryID : 0,
+      jobTitle: this.jobPostData ? this.jobPostData?.title : '',
+      jobType: this.jobPostData ? this.jobPostData?.jobTypeID : 0,
+      compensation: this.jobPostData ? this.jobPostData?.maxPay : 0,
+      interviewRound: this.jobPostData ? this.jobPostData?.rounds : 0,
+      payScalePeriod: this.jobPostData ? this.jobPostData?.payScalePeriod : 0,
+      joiningPeriod: this.jobPostData ? this.jobPostData?.joiningPeriod : 0,
+      jobDescription: this.jobPostData ? this.jobPostData?.description : '',
+      workPlace: this.jobPostData ? this.jobPostData?.modeOfWork : null,
+      pointOfContact: this.jobPostData ? this.jobPostData?.poc : 0,
+      jobBenefits:  this.jobPostData?.jobPostBenefits,
       // requiredSkills: this.jobPostData ? this.jobPostData.industryID : null,
       // requiredExperience: this.jobPostData ? this.jobPostData.industryID : null,
       // desiredExperience: this.jobPostData ? this.jobPostData.industryID : null,
@@ -907,7 +906,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         this.jobPostData.maxPay =
           this.jobPostFormGroup.controls.compensation.value;
         this.jobPostData.rounds =
-          this.jobPostFormGroup.controls.interviewRound.value;
+          this.jobPostFormGroup.controls.interviewRound.value || 0;
         this.jobPostData.payScalePeriod =
           this.jobPostFormGroup.controls.payScalePeriod.value;
         this.jobPostData.joiningPeriod =
@@ -994,13 +993,19 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       }
       case EditJobModalTypes.JobPostSkill: {
         if (isRequiredSkill) {
-          this.requiredListSkills.push({
-            skillID: this.jobPostFormGroup.controls.requiredSkills.value || 0,
-            jobPostID: this.jobPostID,
-            yearsOfExperience:this.jobPostFormGroup.controls.requiredExperience.value ?? 0,
-            isRequired: true,
-            jobSkillID: 0
-          })
+          const index = this.requiredListSkills.findIndex(skill => skill.skillID === this.jobPostFormGroup.controls.requiredSkills.value);
+          if (index !== -1) {
+              this.requiredListSkills[index].yearsOfExperience = this.jobPostFormGroup.controls.requiredExperience.value;
+          } else {
+            let skills = {
+              skillID: this.jobPostFormGroup.controls.requiredSkills.value || 0,
+              jobPostID: this.jobPostID,
+              yearsOfExperience:this.jobPostFormGroup.controls.requiredExperience.value ?? 0,
+              isRequired: true,
+              jobSkillID: 0
+            }
+            this.requiredListSkills.push(skills);
+          }
           this.showReqSkillsModal = !closeModal;
           this.jobPostFormGroup.controls.requiredExperience.setValue(1);
           this.jobPostFormGroup.controls.requiredSkills.setValue(null);
@@ -1010,13 +1015,26 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
             detail: 'JobPost required skills added successfully.',
           });
         } else {
-          this.desiredListSKills.push({
-            skillID: this.jobPostFormGroup.controls.desiredSkills.value || 0,
-            jobPostID: this.jobPostID,
-            yearsOfExperience:this.jobPostFormGroup.controls.desiredExperience.value ?? 0,
-            isRequired: false,
-            jobSkillID: 0
-          })
+          const index = this.desiredListSKills.findIndex(skill => skill.skillID === this.jobPostFormGroup.controls.desiredSkills.value);
+          if (index !== -1) {
+              this.desiredListSKills[index].yearsOfExperience = this.jobPostFormGroup.controls.desiredExperience.value
+          } else {
+            let skills = {
+              skillID: this.jobPostFormGroup.controls.desiredSkills.value || 0,
+              jobPostID: this.jobPostID,
+              yearsOfExperience:this.jobPostFormGroup.controls.desiredExperience.value ?? 0,
+              isRequired: false,
+              jobSkillID: 0
+            }
+            this.desiredListSKills.push(skills);
+          }
+          // this.desiredListSKills.push({
+          //   skillID: this.jobPostFormGroup.controls.desiredSkills.value || 0,
+          //   jobPostID: this.jobPostID,
+          //   yearsOfExperience:this.jobPostFormGroup.controls.desiredExperience.value ?? 0,
+          //   isRequired: false,
+          //   jobSkillID: 0
+          // })
           this.showDesSkillsModal = !closeModal;
           this.jobPostFormGroup.controls.desiredExperience.setValue(1);
           this.jobPostFormGroup.controls.desiredSkills.setValue(null);
@@ -1038,9 +1056,29 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
 
   onSaveAsDraft() {
-    console.log("test point",this.jobPostData.jobPostLocations);
+    // console.log("test point",this.jobPostData.jobPostLocations);
   let finalPayload =  this.preparePayload(this.updatedBasicDetailParts, this.updatedHeaderParts,this.jobPostData.jobPostLocations,this.jobPostData.jobPostQualifications);
-      console.log("Final payload: " , finalPayload);
+      // console.log("Final payload: " , finalPayload);
+    this.loadingService.showLoading();
+   this.jobPostService.updateJobPost(finalPayload).subscribe((data)=>{
+    this.loadingService.hideLoading();
+    this.toastService.add({
+      summary: 'JobPost Update',
+      severity: 'success',
+      detail: 'JobPost updated successfully..',
+    });
+    this.router.navigate(['/company/jobs']);
+   },(err)=>{
+    const errorMessage = this.userService.getErrorMassage();
+    const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+    this.loadingService.hideLoading();
+    this.toastService.add({
+      summary: 'Edit Jobs',
+      severity: 'error',
+      detail: `Error ${result}`,
+    });
+   })
+  
   }
   
   setStates(countryId: number | null): void {

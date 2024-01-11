@@ -407,7 +407,7 @@
               <div class="col-lg-4">
                 <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits" [required]="false"
                   optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits"
-                  [label]="'Job Benefits'">
+                  [label]="''">
                   <ng-container errorMessages>
                                       <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left blank.</small>
                                    </ng-container>

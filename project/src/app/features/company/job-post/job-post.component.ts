@@ -61,6 +61,8 @@ export class JobPostComponent implements OnInit, OnDestroy {
   private readonly searchSubject = new Subject<string>();
   private searchSubscription!: Subscription;
   public searchData: string = '';
+  isSufficientCreditJobModal = false;
+
   jobFilters: any = [
     { name: 'Active', code: 'active' },
     { name: 'Onhold', code: 'onhold' },
@@ -173,22 +175,33 @@ export class JobPostComponent implements OnInit, OnDestroy {
     this.loadGridData();
   }
 
+
   public postJob():void {
     const companyCode = this.loginData?.companyCode;
-    this.jobPostService.checkCreditSufficient(companyCode).subscribe((res)=>{
-      console.log("datacredit", res);
+    this.loadingService.showLoading();
+    this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{
+      this.loadingService.hideLoading();
       if(res?.data)
       {
         this.router.navigate(['/company/jobs/post-job']);
       }
       else{
-        this.toastService.add({
-          summary: 'POST JOB',
-          severity: 'error',
-          detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
-        });
+        this.isSufficientCreditJobModal = true;
+        // this.toastService.add({
+        //   summary: 'POST JOB',
+        //   severity: 'error',
+        //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+        // });
       }
 
+    },
+    (err)=>{
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        summary: 'Create Profile',
+        severity: 'error',
+        detail: `Error ${this.userService.getErrorMassage()}`,
+      });
     })
   }
 
