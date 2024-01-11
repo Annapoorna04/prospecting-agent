@@ -1,7 +1,7 @@
 export const environment = {
     production: false,
-    apiUrl: 'https://hiperbrains-identity-dev.azurewebsites.net/api',
-    aggBaseUrl: 'https://hiperbrains-aggregator-dev.azurewebsites.net/api',
+    apiUrl: 'https://hiperbrains-identity-qa.azurewebsites.net/api',
+    aggBaseUrl: 'https://hiperbrains-aggregator-qa.azurewebsites.net/api',
     secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
     tokenHeaderKey: 'Authorization',
     tokenHeaderKeyNode: 'x-access-token',
@@ -13,4 +13,3 @@ export const environment = {
     candidateLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/user-images/',
     companyProfileImg: 'https://hiperbrainsstorageqa.blob.core.windows.net/'
 };
-

@@ -42,7 +42,7 @@ import { ValidateCard } from './validators/card.validator';
 import { CountryPickerComponent } from './components/country-picker/country-picker.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NumbersOnlyDirective } from './directives/number-only.directive';
-
+import { PaginatorModule } from 'primeng/paginator';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -88,9 +88,11 @@ import { NumbersOnlyDirective } from './directives/number-only.directive';
     PrimeNgModule,
     //  HttpClientModule,
     ReactiveFormsModule,
-    IntlInputPhoneModule
+    IntlInputPhoneModule,
+    PaginatorModule
   ],
   exports: [
+    PaginatorModule,
     NgSelectModule,
     NumbersOnlyDirective,
     CountryPickerComponent,

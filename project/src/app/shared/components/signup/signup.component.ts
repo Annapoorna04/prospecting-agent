@@ -50,7 +50,9 @@ export class SignupComponent implements OnInit, OnDestroy {
     private store: Store<IAppState>,
     private toastService: MessageService,
     private commonService: CommonService,
-    private loadingService: LoadingSpinnerService) { }
+    private loadingService: LoadingSpinnerService) { 
+      this.loadingService.hideLoading()
+    }
 
   ngOnInit() {
     combineLatest([

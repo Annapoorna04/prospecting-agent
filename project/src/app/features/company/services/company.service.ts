@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { map, switchMap } from 'rxjs';
+import { map, of, switchMap } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
@@ -26,6 +26,8 @@ export class CompanyService {
   currentCompany: ICompany | null;
   currentUser?: ICurrentUser | null;
   currentCountry!: ICountry | undefined;
+
+  val = { "success": true, "statusCode": 200, "data": { "totalRecords": 5, "pageoffSet": 1, "companyUsers": [{ "userID": 355, "firstName": "sharath", "lastName": "nandala", "email": "test@nscp.com", "mobile": "", "roleName": "COMPANY_ADMIN", "isActive": true, "isApproved": true, "designation": "" }, { "userID": 356, "firstName": "saceda", "lastName": "solutions", "email": "Test1@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "" }, { "userID": 357, "firstName": "saceda", "lastName": "solutions", "email": "Test2@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "DotNetTechLead" }, { "userID": 358, "firstName": "saceda", "lastName": "solutions", "email": "Test3@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "HrSeniorManager" }, { "userID": 359, "firstName": "saceda", "lastName": "solutions", "email": "Test4@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "HrJuniorManager" }] }, "message": "fetched Users response data !!" }
 
   constructor(private store: Store<IAppState>, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
@@ -79,11 +81,11 @@ export class CompanyService {
     // const logo = this.getLogoPath();
     const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
-      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false,validators:[]}),
-      companyLogoFileType:new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
+      companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false, validators: [] }),
+      companyLogoFileType: new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
       // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
-      phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true,validators:[Validators.required]}),
+      phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required] }),
       // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
       industryId: new FormControl(this.currentCompany?.industryID ?? null, { nonNullable: true, validators: [] }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? null, { nonNullable: true }),
@@ -153,7 +155,7 @@ export class CompanyService {
   }
 
   createProfilePayload(companyProfileForm: FormGroup<ICompanyProfileFormGroup>,
-    companyLocations: ILocation[],companyBenefits:ICompanyBenefit[],companySocialMediaLinks:ISocialMedia[]): ICompanyProfileCreateRequest {
+    companyLocations: ILocation[], companyBenefits: ICompanyBenefit[], companySocialMediaLinks: ISocialMedia[]): ICompanyProfileCreateRequest {
     const basicDetails: FormGroup<IcompanyBasicDetailsFormGroup> = companyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<ICompanyDetailsFormGroup> = companyProfileForm.controls.additionalDetails;
     return {
@@ -161,16 +163,16 @@ export class CompanyService {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: basicDetails.controls.companyName.value,
         companyLogo: null,
-        phone: addDetails.controls.phoneNumber.value?addDetails.controls.phoneISDCode.value + "-" +addDetails.controls.phoneNumber.value : null,
+        phone: addDetails.controls.phoneNumber.value ? addDetails.controls.phoneISDCode.value + "-" + addDetails.controls.phoneNumber.value : null,
         aboutCompany: addDetails.controls.aboutCompany.value,
-        industryID: addDetails.controls.industryId.value??1,
-        companySizeID: addDetails.controls.companySizeId.value??1,
+        industryID: addDetails.controls.industryId.value ?? 1,
+        companySizeID: addDetails.controls.companySizeId.value ?? 1,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
-        companyAddress: addDetails.controls.address.value ?? null, 
+        companyAddress: addDetails.controls.address.value ?? null,
         companyRevenueID: addDetails.controls.revenueId.value ?? null,
-        vat: addDetails.controls.vat.value??null,
-        themeColour: addDetails.controls.colorTheme.value??null,
-        countryID: basicDetails.controls.countryID.value??0,
+        vat: addDetails.controls.vat.value ?? null,
+        themeColour: addDetails.controls.colorTheme.value ?? null,
+        countryID: basicDetails.controls.countryID.value ?? 0,
         userID: this.currentCompany?.userID ?? 0,
         companyCode: null,
         containerName: null,
@@ -191,10 +193,10 @@ export class CompanyService {
     }
   }
 
-  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, companyLocations: ILocation[],companyBenefits:ICompanyBenefit[],companySocialMediaLinks:ISocialMedia[]): ICompanyProfileUpdateRequest {
+  editProfilePayload(editCompanyProfileForm: FormGroup<IEditCompanyFormGroup>, companyLocations: ILocation[], companyBenefits: ICompanyBenefit[], companySocialMediaLinks: ISocialMedia[]): ICompanyProfileUpdateRequest {
     const basicDetails: FormGroup<IEditCompanyBasicDetailsFormGroup> = editCompanyProfileForm.controls.basicDetails;
     const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = editCompanyProfileForm.controls.additionalDetails;
-    
+
     return {
       userID: this.currentCompany?.userID ?? 0,
       firstName: addDetails.controls.firstName.value,
@@ -272,15 +274,16 @@ export class CompanyService {
     return this.http.get<ICompany[]>(url);
   }
 
-  getCompanyUsers(companyId: number | null = null): Observable<getCompanyUsersResponse> {
-    const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
-    return this.http.get<getCompanyUsersResponse>(url).pipe(
-      map(Data => {
-        Data.data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
-        Data.data.map(obj => obj.poc = obj.firstName + ' ' + obj.lastName + ' (' + obj.email + ')')
-        return Data;
-      })
-    );
+  getCompanyUsers(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
+    return this.http.post<any>(url, body)
+    // return of(this.val)
+  }
+
+  changeUserStatus(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/changeuserstatus`;
+    return this.http.put<any>(url, body)
+    // return of(this.val)
   }
 
   getCandidates(): Observable<any> {
@@ -310,12 +313,13 @@ export class CompanyService {
     return this.http.delete<boolean>(url);
   }
 
-  getCompanyBenefits(companyID: number | null = null): Observable<getCompanyBenefitsResponse>{
-    const url = `${environment.aggBaseUrl}/Company/getCompanyBenefits?companyID=${companyID}`;
-    return this.http.get<getCompanyBenefitsResponse>(url);
-  }
   getcompany(companyId: number | null | undefined) {
     return this.http.get<any>(`${environment.aggBaseUrl}/Company/getcompany?companyID=${companyId}`)
+  }
+
+  getCompanyBenefits(companyID: number | null = null): Observable<getCompanyBenefitsResponse> {
+    const url = `${environment.aggBaseUrl}/Company/getCompanyBenefits?companyID=${companyID}`;
+    return this.http.get<getCompanyBenefitsResponse>(url);
   }
 
   updateCompanyprofile(companyDetails: any) {
@@ -325,4 +329,4 @@ export class CompanyService {
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
 export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>
-  
+

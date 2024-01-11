@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'hb-update-user',
@@ -7,22 +9,55 @@ import { Component, OnInit } from '@angular/core';
 })
 export class UpdateUserComponent implements OnInit {
 
-  statusValue :any
-  
+  statusValue: any
+
   roleList = [
-    { name: 'Hiring Manager', value: 'Hiring Manager' },
-    { name: 'Company Admin', value: 'Company Admin' },
+    { name: 'Hiring Manager', value: 'Hiring_Manager' },
+    { name: 'Company Admin', value: 'COMPANY_ADMIN' },
     { name: 'Scheduling', value: 'Scheduling' },
     { name: 'Interviewer', value: 'Interviewer' },
-    { name: 'User', value: 'User' },
+    { name: 'User', value: 'COMPANY_USER' },
     { name: 'Recruitment', value: 'Recruitment' }
   ]
 
-  constructor(){
+  userUpdateForm = new FormGroup({
+    designation: new FormControl(''),
+    email: new FormControl(''),
+    firstName: new FormControl(''),
+    isActive: new FormControl(''),
+    isApproved: new FormControl(''),
+    lastName: new FormControl(''),
+    mobile: new FormControl(''),
+    roleName: new FormControl(''),
+    userID: new FormControl(''),
+    isDeleted: new FormControl(''),
+    isRejected: new FormControl(''),
+    isVerified: new FormControl('')
+  })
 
+  fetchedId: any
+  fetchedData: any
+  // userUpdateForm: FormGroup = new FormGroup({})
+
+  constructor(
+    private route: ActivatedRoute,
+    private fb: FormBuilder
+  ) {
+    this.route.queryParams.subscribe((params: any) => {
+      this.fetchedData = JSON.parse(params.data)
+      console.log(this.fetchedData);
+
+    })
+
+    this.route.params.subscribe((params: any) => {
+      this.fetchedId = params.id
+    })
   }
 
   ngOnInit(): void {
+
+    this.userUpdateForm.patchValue(this.fetchedData)
+    console.log(this.userUpdateForm)
   }
 
 }

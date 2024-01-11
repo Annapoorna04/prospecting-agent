@@ -11,7 +11,9 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { roles, userRoles, userRoleConstants } from '../../../shared/constants/shared.constants';
 import { ICountry } from '../../../shared/models/master-data.model';
-import { an } from '@fullcalendar/core/internal-common';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-company-users',
@@ -20,7 +22,18 @@ import { an } from '@fullcalendar/core/internal-common';
 })
 export class CompanyUsersComponent {
 
-  constructor(private companyService: CompanyService, private fb: FormBuilder, private store: Store<IAppState>,) { }
+  loginData: any = localStorage.getItem('loginData')
+
+  constructor(
+    private companyService: CompanyService,
+    private fb: FormBuilder,
+    private store: Store<IAppState>,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
+    private router: Router
+  ) {
+    this.loginData = JSON.parse(this.loginData)
+  }
 
   currentUser!: ICurrentUser | null;
   approvedUsers: ICompanyUser[] = [];
@@ -34,9 +47,15 @@ export class CompanyUsersComponent {
   gridColumns: any = [];
   clonedUsers: { [s: string]: any; } = {};
 
+
+  users: any[] = []
+  totalRecord:any = null
+  currentPage:any = 1
+  rowPerpage:any = 10
+
   roleList = [
-    { name: 'Hiring Manager', value: 'Hiring Manager' },
-    { name: 'Company Admin', value: 'Company Admin' },
+    { name: 'Hiring Manager', value: 'Hiring_Manager' },
+    { name: 'Company Admin', value: 'Company_Admin' },
     { name: 'Scheduling', value: 'Scheduling' },
     { name: 'Interviewer', value: 'Interviewer' },
     { name: 'User', value: 'User' },
@@ -53,12 +72,17 @@ export class CompanyUsersComponent {
   isdCodes?: ICountry[] = [];
   assignRolePopup = false
   userRoles = userRoles;
+  searchForm: FormGroup = new FormGroup({})
+
   userTypes = [
     { userType: userRoleConstants.companyAdmin, role: 'Admin' },
     { userType: userRoleConstants.companyUser, role: 'User' }
   ];
 
   deleteUserModal: boolean = false;
+  disableDelete: boolean = false;
+  
+  toDeleteIndex = null
 
   ngOnInit() {
     this.store.select(selectLoggedInUser).subscribe(user => {
@@ -96,19 +120,116 @@ export class CompanyUsersComponent {
       console.log('isdCodes', this.isdCodes);
       this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
     });
+
+    this.searchForm = this.fb.group({
+      searchStr: [null],
+      accessLevel: [null],
+      action: [null],
+      companyID: [this.loginData?.companyID],
+    })
   }
 
   getCompanyUsers() {
-    if (this.currentCompany?.companyID) {
-      this.companyService.getCompanyUsers(this.currentCompany?.companyID).subscribe(response => {
-        console.log('Company Users Response:', response);
-        this.approvedUsers = response.data.filter(d => d.isApproved);
-        this.pendingUsers = response.data.filter(d => !d.isApproved);
-        console.log('Pending Users List:', this.pendingUsers.length);
-        this.updatePendingUsersCount();
-      });
-    }
+    this.loadingService.showLoading()
+
+
+    let formObject = <any>{}
+    // formObject.searchParameter = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel == '' ? null : this.searchForm.value.accessLevel : null
+    formObject.searchParameter = null
+    // formObject.accessLevel = this.searchForm.value.accessLevel
+    formObject.accessLevel = null
+    // formObject.action = this.searchForm.value.action
+    formObject.action = null
+    formObject.companyID = this.loginData?.companyID
+    formObject.pageOffSet = this.currentPage
+    this.companyService.getCompanyUsers(formObject).subscribe((response: any) => {
+      console.log('Company Users Response:', response);
+      this.users = response.data.companyUsers
+      this.totalRecord  = response.data.totalRecords
+      console.log(this.users)
+      this.loadingService.hideLoading()
+
+      // this.approvedUsers = response.filter((d: any) => d.isApproved);
+      // this.pendingUsers = response.filter((d: any) => !d.isApproved);
+      // console.log('Pending Users List:', this.pendingUsers.length);
+      // this.updatePendingUsersCount();
+    });
   }
+
+  approveUser(index: any) {
+    this.loadingService.showLoading()
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "approve"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+
+  }
+
+  rejectUser(index: any) {
+    this.loadingService.showLoading()
+
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "reject"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+  }
+
+  removeUser(index: any) {
+    this.loadingService.showLoading()
+
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "delete"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+  }
+
+  updateUser(index: any) {
+    let temp = this.users[index]
+    this.router.navigate([`/company/users/update-user/${temp.userID}`], {
+      queryParams: {
+        data: JSON.stringify(temp)
+      },
+    })
+  }
+
 
   updatePendingUsersCount() {
     this.pendingUsersCount = this.pendingUsers.length;
@@ -175,15 +296,39 @@ export class CompanyUsersComponent {
   }
 
   onUserDelete() {
-    this.deleteUserModal = false
-    return
-    this.companyService.deleteCompanyUser(this.editUser?.userID).subscribe(response => {
-      console.log('Delete user response:', response);
-      if (response.status === 'Success') {
-        this.toggleDeleteUserModal();
-        this.getCompanyUsers();
+    this.loadingService.showLoading()
+    this.disableDelete = true
+    let formObject = <any>{}
+    if (this.toDeleteIndex) {
+      formObject.email = this.users[this.toDeleteIndex].email
+      formObject.userID = this.users[this.toDeleteIndex].userID
+    }
+    else {
+      this.disableDelete = false
+      this.loadingService.hideLoading()
+
+      return
+    }
+    formObject.action = "delete"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+        this.deleteUserModal = false
+        this.toDeleteIndex = null
+        this.disableDelete = true
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.disableDelete = true
+        this.loadingService.hideLoading()
+
       }
     })
+  }
+  customSort(event: any) {
+    console.log(event);
   }
 
   toggleEditUserModal() {
@@ -205,12 +350,18 @@ export class CompanyUsersComponent {
     this.assignRolePopup = false
   }
 
-  updateRole(){
+  updateRole() {
     this.assignRolePopup = false
   }
 
-  deleteUser()
-  {
+  deleteUser(index: any) {
+    this.toDeleteIndex = index
     this.deleteUserModal = true
+  }
+
+  onPageChange(e:any){
+    console.log(e)
+    this.currentPage = e.page + 1
+    this.getCompanyUsers()
   }
 }
