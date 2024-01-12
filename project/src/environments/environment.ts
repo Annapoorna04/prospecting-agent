@@ -11,5 +11,5 @@ export const environment = {
     imageSrc: "https://hiperbrainsdevstorage.blob.core.windows.net/app-images",
     companyLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/company-images/',
     candidateLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/user-images/',
-    companyProfileImg: 'https://hiperbrainsstorageqa.blob.core.windows.net/'
+    companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/'
 };

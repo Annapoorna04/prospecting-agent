@@ -440,7 +440,7 @@
                     <ng-template pTemplate="body">
                         <div class="row">
                             <div class="col-lg-4 col-md-6">
-                                <label>Phone Number</label>
+                                <label>Phone Number<span class="mandatory">*</span></label>
                                 <div class="row">
                                     <app-country-picker [defaultCountry]="fgBasicDetails.controls.phoneISDCode.value" [defaultNumber]="fgBasicDetails.controls.phoneNumber.value" (updateValue)="updateValue($event)"></app-country-picker>
                                     <!-- <div class="col-md-5">
@@ -488,7 +488,7 @@
                             </div> -->
                            
                             <div class="col-lg-4 col-md-6">
-                                <label>Industry</label>
+                                <label>Industry<span class="mandatory">*</span></label>
                                 <hb-dropdown optionLabel="industryName" optionValue="industryID"
                                     [control]="fgBasicDetails.controls.industryId"
                                     [options]="masterData?.industries ?? []" [showClear]="false">
@@ -496,7 +496,7 @@
                             </div>
 
                             <div class="col-lg-4 col-md-6">
-                                <label>Company Size</label>
+                                <label>Company Size<span class="mandatory">*</span></label>
                                 <hb-dropdown optionLabel="companySizeName" optionValue="companySizeID"
                                     [control]="fgBasicDetails.controls.companySizeId"
                                     [options]="masterData?.companySizes ?? []" [showClear]="false">
@@ -504,7 +504,7 @@
                             </div>
 
                             <div class="col-lg-4 col-md-6">
-                                <label>Company revenue/annum</label>
+                                <label>Company revenue/annum<span class="mandatory">*</span></label>
                                 <hb-dropdown optionLabel="companyRevenueName" optionValue="companyRevenueID"
                                     [control]="fgBasicDetails.controls.revenueId"
                                     [options]="masterData?.companyRevenues ?? []" [showClear]="false">
@@ -524,7 +524,7 @@
                             </div> -->
 
                             <div class="col-lg-12 col-md-6">
-                                <label>About Company</label>
+                                <label>About Company<span class="mandatory">*</span></label>
                                 <hb-textarea ngDefaultControl [control]="fgBasicDetails.controls.aboutCompany">
                                 </hb-textarea>
                             </div>
@@ -534,7 +534,7 @@
                     <ng-template pTemplate="footer">
                         <hb-spinner></hb-spinner>
                         <button pButton class="p-button-primary mx-2" type="submit" label="Update"
-                            (click)="updateBasicDetails()"></button>
+                            (click)="updateBasicDetails()" [disabled]="!isPhoneValid || validateBasicDetails()"></button>
                         <button pButton type="button" label="Cancel" (click)="toggleBasicDetailsModal()"
                             class="p-button-outlined p-button-tertiary"></button>
                     </ng-template>
@@ -868,7 +868,7 @@
             </form>
         </p-dialog>
         <!-- Edit Company Benefits modal================================================================================ -->
-        <p-dialog header="Title" header="Header" [(visible)]="showCompanyBenefitsModal" [style]="{width: '60vw'}"
+        <p-dialog header="Title" header="Header" [(visible)]="showCompanyBenefitsModal" [style]="{width: '50vw'}"
             [modal]="true" [contentStyle]="{'overflow':'visible'}">
             <ng-template pTemplate="header">
                 <h2>{{mode === 'edit' ? 'Edit Company Benefit' : 'Add Company Benefit'}}</h2>

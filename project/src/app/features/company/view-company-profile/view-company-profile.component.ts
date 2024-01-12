@@ -53,6 +53,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   deleteModal: boolean = false;
   message: string = '';
   clonedCompanyDetails: any;
+  phone: string='';
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`,
     nodata: `${environment.imageSrc}/nodata.png`
@@ -60,6 +61,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   loginData: any;
   companyLogoUrl: any;
   showLocations = false;
+  isPhoneValid = false;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
@@ -72,7 +74,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     benefitID: new FormControl(0),
     benefitName: new FormControl('', [Validators.required]),
     benefitDescription: new FormControl('', [Validators.required]),
-    status: new FormControl(false, [Validators.required]),
+    status: new FormControl(false),
   });
   socialMediaFormGroup =  new FormGroup({
     socialMediaID: new FormControl(0),
@@ -139,15 +141,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));        
           this.setStates(response.data.countryId);
-          var match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
-          if (match) {
-            const currentCountryIsd = match[1];
-            const remainingNumbers = match[2];
-            // console.log(extractedNumbers);
-            // const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
-            this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
-            this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(remainingNumbers);
-        }
+          this.setPhoneNumber();
         console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
@@ -196,8 +190,21 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     }
   }
 
+  setPhoneNumber(){
+    var match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+          if (match) {
+            const currentCountryIsd = match[1];
+            const remainingNumbers = match[2];
+            // console.log(extractedNumbers);
+            // const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
+            this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
+            this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(remainingNumbers);
+        }
+  }
+
   toggleBasicDetailsModal() {
     console.log("details",this.editCompanyProfileForm?.controls?.basicDetails)
+    this.setPhoneNumber();
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
   }
 
@@ -392,9 +399,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     if(this.clonedCompanyDetails.companyLogoUrl === this.companyLogoUrl){
       companyObjectModifiers = companyObjectModifiers.filter(modifier => modifier !== "companylogo");
     }
-    if(this.clonedCompanyDetails.companyLogoUrl === this.companyLogoUrl){
-      companyObjectModifiers = companyObjectModifiers.filter(modifier => modifier !== "companylogo");
-    }
     return {
       userID: this.loginData.userID,
       companyProfile,
@@ -416,7 +420,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   checkBasicDetails(clonedCompanyDetails: any, currentCompany: any): boolean{
     if(
       clonedCompanyDetails.industryID === currentCompany.industryID && 
-      clonedCompanyDetails.comcompanySizeID === currentCompany.comcompanySizeID && 
+      clonedCompanyDetails.companySizeID === currentCompany.companySizeID && 
       clonedCompanyDetails.companyRevenueID === currentCompany.companyRevenueID &&
       clonedCompanyDetails.aboutCompany === currentCompany.aboutCompany &&
       clonedCompanyDetails.phone === currentCompany.phone
@@ -615,6 +619,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       loc.splice(index, 1);
     }
     this.locations = [...loc];
+    this.currentCompany.companyLocations = this.locations;
     this.toastService.add({
       summary: 'Locations',
       severity: 'success',
@@ -638,6 +643,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.currentCompany.industryID = this.editCompanyProfileForm?.controls?.basicDetails.value.industryId;
     this.currentCompany.companySizeID = this.editCompanyProfileForm?.controls?.basicDetails.value.companySizeId;
     this.currentCompany.companyRevenueID = this.editCompanyProfileForm?.controls?.basicDetails.value.revenueId;
+    this.currentCompany.phone = this.phone;
     this.toggleBasicDetailsModal();
     this.toastService.add({
       summary: 'Basic Details',
@@ -768,8 +774,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     console.log(e);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(e.number);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
-    this.currentCompany.phone = e.countryCode + '-' + e.number; 
+    this.phone = e.countryCode + '-' + e.number; 
+    this.isPhoneValid = e.validNumber
     // this.isPhoneValid = e.validNumber
     // console.log(this.companyProfileForm)
+  }
+
+  validateBasicDetails(): boolean{
+    let fgBasicDetails = this.editCompanyProfileForm?.controls?.basicDetails 
+    if(fgBasicDetails.controls.aboutCompany.value == '' || fgBasicDetails.controls.industryId.value == 0 || fgBasicDetails.controls.companySizeId.value == 0 || fgBasicDetails.controls.revenueId.value == 0){
+      return true;
+    } else return false;
   }
 }
