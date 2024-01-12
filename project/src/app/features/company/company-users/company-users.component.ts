@@ -82,7 +82,7 @@ export class CompanyUsersComponent {
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   
-  toDeleteIndex = null
+  toDeleteIndex  =  null
 
   ngOnInit() {
     this.store.select(selectLoggedInUser).subscribe(user => {
