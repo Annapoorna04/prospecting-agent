@@ -3,7 +3,12 @@ import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'hb-email',
-  templateUrl: './email.component.html'
+  templateUrl: './email.component.html',
+  styles: [`
+  .p-inputtext.ng-dirty.ng-invalid {
+    border-color: #B00020!important;
+  }
+`]
 })
 export class EmailComponent implements OnInit {
  

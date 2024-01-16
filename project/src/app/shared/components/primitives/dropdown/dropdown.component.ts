@@ -4,7 +4,12 @@ import { FormControl } from '@angular/forms';
 @Component({
   selector: 'hb-dropdown',
   templateUrl: './dropdown.component.html',
-  styleUrls: ['./dropdown.component.scss']
+  styleUrls: ['./dropdown.component.scss'],
+  styles: [`
+  p-dropdown.ng-dirty.ng-invalid {
+    border-color: #B00020!important;
+  }
+`]
 })
 export class DropdownComponent {
   @Input() control: FormControl = new FormControl();

@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, take } from 'rxjs';
@@ -13,6 +13,8 @@ import { ISignUpFormGroup } from '../../../../shared/models/signup-model';
 import { CommonService } from '../../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../../shared/services/user.service';
+import { isPlatformBrowser } from '@angular/common';
+import { CandidateSharedService } from '../../../../shared/services/candidate.service';
 
 @Component({
   selector: 'hb-company-user',
@@ -28,16 +30,59 @@ export class CompanyUserComponent implements OnInit {
   currentCompany!: ICompany | null;
   currentUser!: ICurrentUser | null;
 
+  inviteUserForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    }),
+    firstName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    lastName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    userType: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    countryID: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    companyName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    companyID: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    })
+
+  })
+
   constructor(private userService: UserService,
     private commonService: CommonService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private store: Store<IAppState>) {  }
+    private fb: FormBuilder,
+    private candidateservice:CandidateSharedService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private store: Store<IAppState>) { }
 
   ngOnInit() {
+    let temp: any
+    if (isPlatformBrowser(this.platformId)) {
+      temp = localStorage.getItem('loginData')
+      temp = JSON.parse(temp)
+      this.inviteUserForm.get('countryID')?.setValue(temp.countryID)
+      this.inviteUserForm.get('companyName')?.setValue(temp.companyName)
+      this.inviteUserForm.get('companyID')?.setValue(temp.companyID)
+    }
     combineLatest([
-      this.store.pipe(select(selectCurrentCompany),take(1)),
-      this.store.pipe(select(selectLoggedInUser),take(1))
+      this.store.pipe(select(selectCurrentCompany), take(1)),
+      this.store.pipe(select(selectLoggedInUser), take(1))
     ]).subscribe(data => {
       this.currentCompany = data[0];
       this.currentUser = data[1];
@@ -47,13 +92,13 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
-    // this.addUserFormGroup.controls.password.setValue(this.userService.encrypt('Password-123'));
-    this.addUserFormGroup.controls.companyName.setValue(this.currentCompany?.companyName ?? '');
-    this.addUserFormGroup.controls.countryID.setValue(this.currentCompany?.countryID ?? 0);
 
-    console.log('Add User Form check:', this.addUserFormGroup.value);
+    console.log('Add User Form check:', this.inviteUserForm.value);
+    this.inviteUserForm.markAllAsTouched()
+    if(this.inviteUserForm.invalid) return
+
     this.loadingService.showLoading();
-    this.userService.signUp(this.addUserFormGroup).subscribe({
+    this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
           this.toastService.add({
@@ -63,21 +108,26 @@ export class CompanyUserComponent implements OnInit {
             life: 3000
           });
           this.loadingService.hideLoading();
-          this.addUserFormGroup.reset();
+          this.inviteUserForm.get('email')?.reset();
+          this.inviteUserForm.get('firstName')?.reset();
+          this.inviteUserForm.get('lastName')?.reset();
+          this.inviteUserForm.get('userType')?.reset();
         } else {
           this.toastService.add({
             severity: 'error',
             summary: 'User Registration Error',
-            detail: 'User Registration failed.'
+            detail: response.message
           });
           this.loadingService.hideLoading();
-        }     
+        }
       },
       error: (error) => {
+        console.log(error);
+        let errMessage = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
           summary: 'User Registration Error',
-          detail: 'User Registration failed.'
+          detail: errMessage ? errMessage : 'User Registration failed.'
         });
         this.loadingService.hideLoading();
       }
