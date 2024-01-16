@@ -67,44 +67,60 @@
                         <div class="col-lg-4 col-md-6 col-12">
                             <div class="row g-4">
                                 <div class="col-lg-8 col-md-6 col-12">
-                                    <select class="form-select form-select-lg " aria-label=".form-select-lg example">
+                                    <!-- <select class="form-select form-select-lg " aria-label=".form-select-lg example">
                                         <option selected [disabled]="true">Bulk Action</option>
                                         <option value="1">Delete</option>
-                                    </select>
+                                    </select> -->
+                                    <ng-select placeholder="Bulk Action">
+                                        <ng-option value="active">Delete</ng-option>
+                                     </ng-select>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-12">
-                                    <button class="p-button-primary p-button">
+                                    <button class="p-button-primary p-button" style="height: 36px;">
                                         Apply
                                     </button>
                                 </div>
                             </div>
                         </div>
                         <div
-                            class="col-lg-4 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row justify-content-center align-items-start align-items-lg-center align-items-md-center gap-3">
+                            class="col-lg-4 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row justify-content-center align-items-start align-items-lg-center align-items-md-center gap-3" style="margin-top: 24px;">
                             <label for="" class="m-0" style="color: black;"> Search:</label>
-                            <input type="text" placeholder="Ex: Name, Email..." class="search__input">
+                            <input type="text" [formControlName]="'searchStr'" placeholder="Ex: Name, Email..." class="search__input">
                         </div>
                         <div class="col-lg-4 col-md-6 col-12">
                             <div class="row g-4">
                                 <div class="col-lg-6 col-md-6 col-12">
-                                    <select [formControlName]="'accessLevel'" (change)="getCompanyUsers()"
+                                    <!-- <select [formControlName]="'accessLevel'" (change)="getCompanyUsers()"
                                         class="form-select form-select-lg " aria-label=".form-select-lg example">
                                         <option selected [disabled]="true" [value]="null">Access Level</option>
                                         <option *ngFor="let role of roleList" [value]="role.value"
                                             style="display: flex;flex-direction: row; gap: 6px;align-items: center;margin: 4px 0px;">
                                             <span for="ny">{{role.name}}</span>
                                         </option>
-                                    </select>
+                                    </select> -->
+                                    <!-- (change)="getCompanyUsers()" -->
+                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Label" >
+                                        <ng-option  *ngFor="let role of roleList" [value]="role.value">{{role.name}}</ng-option>
+                                     </ng-select>
                                 </div>
                                 <div class="col-lg-6 col-md-6 col-12">
-                                    <select [formControlName]="'action'" (change)="getCompanyUsers()"
+                                    <!-- <select [formControlName]="'action'" (change)="getCompanyUsers()"
                                         class="form-select form-select-lg " aria-label=".form-select-lg example">
                                         <option selected [disabled]="true" [value]="null">Action</option>
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
+                                        <option value="reject">Rejected</option>
                                         <option value="pending">Pending</option>
-                                        <option value="deleted">Deleted</option>
-                                    </select>
+                                        <option value="delete">Deleted</option>
+                                    </select> -->
+
+                                    <ng-select [formControlName]="'action'" placeholder="Action" (change)="getCompanyUsers()">
+                                        <ng-option value="active">Active</ng-option>
+                                        <ng-option value="inactive">Inactive</ng-option>
+                                        <ng-option value="reject">Rejected</ng-option>
+                                        <ng-option value="pending">Pending</ng-option>
+                                        <ng-option value="delete">Deleted</ng-option>
+                                     </ng-select>
                                 </div>
                             </div>
                         </div>
@@ -318,7 +334,7 @@
                     justify-content: end;
                     align-items: end;">
                         <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
-                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10]"></p-paginator>
+                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10,20,30]"></p-paginator>
                     </div>
 
                 </div>

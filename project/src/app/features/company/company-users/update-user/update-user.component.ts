@@ -55,7 +55,6 @@ export class UpdateUserComponent implements OnInit {
   }
 
   ngOnInit(): void {
-
     this.userUpdateForm.patchValue(this.fetchedData)
     console.log(this.userUpdateForm)
   }
