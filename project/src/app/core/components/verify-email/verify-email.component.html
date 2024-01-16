@@ -1,27 +1,30 @@
-<hb-email-header></hb-email-header>
-
-<section class="verify-email-box">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-6 col-md-12">
-                <img [src]="images.verify" class="verify-email-box-image">
-            </div>
-            <div class="col-lg-6 col-md-12">
-                <h3 class="main-title">Please Verify Your email</h3>
-                <p>You're almost there! We sent an email to <span class="bold">{{ email }}</span>.</p>
-                <p>Please check your email and click on the link to verify your email.</p>
-                <p>Still can't find the email? </p>
-                <!-- <div class="row">
+<div class="d-flex flex-column justify-content-between h-100">
+    <div>
+        <hb-email-header></hb-email-header>
+        <section class="verify-email-box">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-12">
+                        <img [src]="images.verify" class="verify-email-box-image">
+                    </div>
+                    <div class="col-lg-6 col-md-12">
+                        <h3 class="main-title">Please Verify Your email</h3>
+                        <p>You're almost there! We sent an email to <span class="bold">{{ email }}</span>.</p>
+                        <p>Please check your email and click on the link to verify your email.</p>
+                        <p>Still can't find the email? </p>
+                        <!-- <div class="row">
                     <div class="col-md-12 mb-3">
                       <p-captcha [siteKey]="siteKey" (onResponse)="onCaptchaResponse($event)" (onclick)="onCaptchaResponse($event)"
                         (onExpire)="captchaChecked = false"></p-captcha>
                     </div>
                   </div> -->
-                <button pButton type="button" class="p-button-primary mt-3" (click)="onResend()">Resend Email</button>
-                <!-- <p class="help">Need Help? <a routerLink="/contact-us">Contact Us</a></p> -->
+                        <button pButton type="button" class="p-button-primary mt-3" (click)="onResend()">Resend Email</button>
+                        <!-- <p class="help">Need Help? <a routerLink="/contact-us">Contact Us</a></p> -->
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
-</section>
+    <hb-email-footer></hb-email-footer>
+</div>
 <p-toast></p-toast>
-<hb-email-footer></hb-email-footer>

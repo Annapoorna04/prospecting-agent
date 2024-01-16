@@ -62,6 +62,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   companyLogoUrl: any;
   showLocations = false;
   isPhoneValid = false;
+  validImage: boolean = false;
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),
     stateID: new FormControl(0, [Validators.required]),
@@ -142,6 +143,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));        
           this.setStates(response.data.countryId);
           this.setPhoneNumber();
+          this.isImageValid(`${this.companyLogoUrl}`).then((e:any)=>{
+            this.validImage = e
+          })
         console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
@@ -419,16 +423,21 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   checkBasicDetails(clonedCompanyDetails: any, currentCompany: any): boolean{
     if(
-      clonedCompanyDetails.industryID === currentCompany.industryID && 
-      clonedCompanyDetails.companySizeID === currentCompany.companySizeID && 
-      clonedCompanyDetails.companyRevenueID === currentCompany.companyRevenueID &&
-      clonedCompanyDetails.aboutCompany === currentCompany.aboutCompany &&
-      clonedCompanyDetails.phone === currentCompany.phone
+      clonedCompanyDetails?.industryID === currentCompany?.industryID && 
+      clonedCompanyDetails?.companySizeID === currentCompany?.companySizeID && 
+      clonedCompanyDetails?.companyRevenueID === currentCompany?.companyRevenueID &&
+      clonedCompanyDetails?.aboutCompany === currentCompany?.aboutCompany &&
+      clonedCompanyDetails?.phone === currentCompany?.phone
       ){
       return true;
     } else return false;
   }
 
+  disableSaveButton(){
+    if(this.deepValueEqual(this.clonedCompanyDetails?.companyLocations, this.currentCompany?.companyLocations) && this.deepValueEqual(this.clonedCompanyDetails?.companyBenefits, this.currentCompany?.companyBenefits) && this.checkBasicDetails(this.clonedCompanyDetails, this.currentCompany) && this.clonedCompanyDetails?.companyLogoUrl === this.companyLogoUrl){
+      return true;
+    } else return false;
+  }
 
 
   // onSave(modal?: string): void {
@@ -677,14 +686,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         severity: 'error',
         detail: 'Image size should be less than 2MB',
       });
-    } else if (
-      !['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(mime)
-    ) {
-      this.toastService.add({
-        summary: 'ImageUpload',
-        severity: 'error',
-        detail: 'The file format is not supported',
-      });
     } else {
       let reader = new FileReader();
       reader.readAsDataURL(event.target.files[0]); // read file as data url
@@ -785,5 +786,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     if(fgBasicDetails.controls.aboutCompany.value == '' || fgBasicDetails.controls.industryId.value == 0 || fgBasicDetails.controls.companySizeId.value == 0 || fgBasicDetails.controls.revenueId.value == 0){
       return true;
     } else return false;
+  }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
   }
 }

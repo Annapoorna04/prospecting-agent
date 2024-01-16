@@ -30,7 +30,7 @@
                                 <div class="cand-img" style="width: clamp(100px,100%,200px);
                                 ">
                                     <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
-                                    <img class="img-fluid" [src]="companyLogoUrl || images.dummy" >
+                                    <img class="img-fluid" [src]="validImage ? companyLogoUrl : images.dummy" >
                                     <div class="upload">
                                         <input type="file" hidden #companyLogoArea
                                           accept="'.png, .jpg, .jpeg, .webp'" (change)="handleFileUpload($event)"/>
@@ -422,7 +422,7 @@
                 </div>
 
                 <div class="col-lg-12 mt-3">
-                    <button pButton type="submit" class="p-button-primary me-2" label="Save" (click)="onSave()"></button>
+                    <button pButton type="submit" class="p-button-primary me-2" label="Save" (click)="onSave()" [disabled]="this.disableSaveButton()"></button>
                 </div>
             </div>
         </div>

@@ -24,5 +24,6 @@ logOut() {
 }
 images = {
   logo: `${environment.imageSrc}/logo.png`,
+  white_logo: `${environment.imageSrc}/logo-white.png`
 }
 }

@@ -32,7 +32,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             this.toastService.add({
               summary: 'Unauthorized',
               severity: 'error',
-              detail: 'Invalid token.'
+              detail: 'Session expired, please login again.'
             });
             this.userService.clearLoginUser();
             this.router.navigate(['/login/company']);
