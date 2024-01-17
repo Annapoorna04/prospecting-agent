@@ -12,10 +12,12 @@ import {
   ICompanyBenefit,
   ICreateJobPostParams,
   IInterviewType,
+  IInterviewTypes,
   IInterviewingRole,
   IInterviewingType,
   IJobPost,
   IJobPostFormGroup,
+  IJobPostIntTable,
   IJobPostInterviewDetails,
   IJobPostInterviewDetailsControls,
   IJobPostLocationControls,
@@ -25,6 +27,8 @@ import {
   IPayscalePeriod,
   ISkill,
   IWorkplace,
+  InterviewRoundTypes,
+  InterviewerDesignations,
 } from '../../models/post-job.model';
 import { ICity, IMasterData, IState } from '../../../../../shared/models/master-data.model';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
@@ -86,9 +90,14 @@ export class PostJobComponent implements OnInit {
       pointOfContactCode: 3,
     },
   ];
-  interviewTypes: IInterviewType[] = [];
+  interviewTypes: IInterviewTypes[] = [];
   interviewingTypes: IInterviewingType[] = [];
   interviewingRoles: IInterviewingRole[] = [];
+
+  interviewTypesss: IInterviewType[] = [];
+  interviewRoundTypes: InterviewRoundTypes[] = [];
+  interviewerDesignations: InterviewerDesignations[] = [];
+  
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
   companyyID: number | null;
@@ -115,6 +124,8 @@ export class PostJobComponent implements OnInit {
   gridColumns: any = [];
   gridActions: any = [];
   jobInterviewRounds: any = [];
+  masterMapData: any = {};
+  intData: any[] = [];
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -367,6 +378,21 @@ export class PostJobComponent implements OnInit {
      }
    }
   
+   bindMasterDataToMap(
+    mData: any[],
+    type: string,
+    keyProp: string,
+    valueProp: string
+    ) {
+      this.masterMapData[type] = mData.reduce(
+        (map: { [x: string]: any }, obj: any) => {
+          map[obj[keyProp]] = obj[valueProp];
+          return map;
+        },
+        {}
+      );
+    }
+  
   addExternalInterviewer() {
     console.log('External Interviewer var:', this.ExternalInterviewer);
     this.jobPostInterviewFormGroup.patchValue({
@@ -469,6 +495,8 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('appearance')?.reset();
     this.jobPostInterviewFormGroup.get('presentation')?.reset();
   }
+  
+
   addInterviewDetails(isFromAddMore = false) {
     const data =
       this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
@@ -479,7 +507,34 @@ export class PostJobComponent implements OnInit {
         this.ExternalInterviewer
       );
       this.jobPostInterviewModel.push({ ...data, round: count });
-      this.jobInterviewRounds = this.jobPostInterviewModel;
+
+      this.bindMasterDataToMap(
+        this.masterData.interviewTypes,
+        'interviewTypes',
+        'interviewTypeID',
+        'interviewTypeName'
+      );
+      this.bindMasterDataToMap(
+        this.masterData.interviewRoundTypes,
+        'interviewRoundTypes',
+        'interviewRoundTypeID',
+        'interviewRoundName'
+      );
+
+      console.log('master map data : ', this.masterMapData)
+      this.intData = this.jobPostInterviewModel.map((prop) => {
+        return {
+        ...prop,
+        interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+        interviewingRole: this.masterMapData.interviewRoundTypes[prop.interviewingRole]
+      }})
+      // const data123 =  this.masterData.interviewTypes.filter(x => x.InterviewTypeID == +this.intData[0].interviewType)[0].InterviewTypeName;
+      // this.intData[0].interviewingRole = this.masterData.interviewRoundTypes.filter(x => x.InterviewRoundTypeID == +this.intData[0].interviewingRole)[0].InterviewRoundName
+
+      // const ddddd = this.masterData.interviewTypes.find(x => x.InterviewTypeID == this.jobPostInterviewFormGroup.controls.interviewType.value)?.InterviewTypeName.toString();
+      // console.log('parse Data ', ddddd)
+      console.log('intData ', this.intData)
+      this.jobInterviewRounds = this.intData;
       console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
       this.countRound = this.jobPostInterviewModel.length;
       this.interviewRoundsLength = this.jobPostInterviewModel.length;

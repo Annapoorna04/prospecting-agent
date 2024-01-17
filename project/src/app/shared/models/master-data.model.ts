@@ -1,3 +1,5 @@
+import { IInterviewType, InterviewRoundTypes, InterviewerDesignations } from "../../features/company/job-post/models/post-job.model";
+
 export interface ICountry {
     countryID: number;
     countryName: string;
@@ -106,4 +108,7 @@ export interface IMasterData {
     qualifications: IQualification[];
     specializations: ISpecialization[];
     skills: ISkill[];
+    interviewTypes: IInterviewType[];
+    interviewRoundTypes: InterviewRoundTypes[];
+    interviewerDesignations: InterviewerDesignations[]; 
 }

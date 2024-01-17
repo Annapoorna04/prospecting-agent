@@ -34,7 +34,7 @@ import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company
 import { UserService } from '../../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 import { CompanyService } from '../../services/company.service';
-import { ICatagories, IInterviewType, IInterviewingRole, IInterviewingType, IJobPostInterviewDetailsControls } from '../models/post-job.model';
+import { ICatagories, IInterviewType, IInterviewTypes, IInterviewingRole, IInterviewingType, IJobPostInterviewDetailsControls } from '../models/post-job.model';
 import { PostJobService } from '../post-job.service';
 
 @Component({
@@ -187,7 +187,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   clonedJobInterviewRounds: any = [];
   editCount: number = 0;
   
-  interviewTypes: IInterviewType[] = [];
+  interviewTypes: IInterviewTypes[] = [];
   interviewingTypes: IInterviewingType[] = [];
   interviewingRoles: IInterviewingRole[] = [];
   categories: ICatagories[] = [];

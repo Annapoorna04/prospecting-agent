@@ -12,7 +12,7 @@ import { EditJobModalTypes, RemoteLocationId } from './job-post-constants';
 import {
     ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
     IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
-    IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewType, IInterviewingType, IInterviewingRole, ICatagories
+    IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewType, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
   } from './models/post-job.model';
 import { environment } from '../../../../environments/environment';
 import { catagories } from './enum/job-masters-enum';
@@ -485,13 +485,13 @@ export class PostJobService {
     });
   }
 
-  getInterviewTypesMasterData(): IInterviewType[]{
+  getInterviewTypesMasterData(): IInterviewTypes[]{
     return Object.keys(interviewType).filter(f => Number(f) || f === '0')
       .map((index: any) => {
         return {
             interviewType: interviewType[index],
             interviewTypeCode: index
-        } as IInterviewType
+        } as IInterviewTypes
       });
   }
 

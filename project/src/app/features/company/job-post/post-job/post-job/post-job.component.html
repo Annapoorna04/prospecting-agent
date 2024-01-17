@@ -132,7 +132,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="field">
                 <label class="block">Valid Till</label>
-                <p-calendar [required]="true" [formControl]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></p-calendar>
+                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></hb-calendar-input>
                 <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container>
@@ -345,21 +345,21 @@
               <div class="row py-4">
                 <div class="col-lg-4 col-md-6">
                   <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
-                    optionValue="interviewTypeCode" optionLabel="interviewType" [options]="interviewTypes" [required]="true"
+                    optionValue="interviewTypeID" optionLabel="interviewTypeName" [options]="masterData.interviewTypes" [required]="true"
                     placeholder="Select Interview Type" requiredErrorMessage="This field cannot be left blank.">
                   </hb-dropdown>
                 </div>
                 <div class="col-lg-4 col-md-6">
                   <hb-dropdown [label]="'Interview Round Type'"
-                    [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewingType"
-                    optionLabel="interviewingType" [options]="interviewingTypes" [required]="true" placeholder="Select Interview Round Type"
+                    [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
+                    optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true" placeholder="Select Interview Round Type"
                     requiredErrorMessage="This field cannot be left blank.">
                   </hb-dropdown>
                 </div>
                 <div class="col-lg-4 col-md-6">
                   <hb-dropdown [label]="'Interviewer Designation'"
-                    [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewingRoleTypeCode"
-                    optionLabel="interviewingRoleType" [options]="interviewingRoles" [required]="true" placeholder="Select Interviewer Designation"
+                    [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewerDesignationID"
+                    optionLabel="interviewerDesignationName" [options]="masterData.interviewerDesignations" [required]="true" placeholder="Select Interviewer Designation"
                     requiredErrorMessage="This field cannot be left blank.">
                   </hb-dropdown>
                 </div>
@@ -460,7 +460,7 @@
                   <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
                     (click)="closePopup()"></button>
                   @if(!isEditing){
-                  <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn add-more"
+                  <button pButton type="button" label="Add more" class="p-button-tertiary p-button-primary me-2 add-more-inactive"
                     [disabled]="jobPostInterviewFormGroup.invalid" (click)="addInterviewDetails(true)"></button>
                   }
                 </div>
@@ -506,7 +506,7 @@
         <div class="row mt-4">
           <div class="col-md-12">
             <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid && jobPostInterviewFormGroup.invalid" (click)="save()"></button>
+            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid" (click)="save()"></button>
             <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>

@@ -17,7 +17,7 @@ export class CalendarInputComponent {
   @Input() placeholder: string = '';
   @Input() required?: boolean = false;
   @Input() readonlyInput: boolean = false;
-  @Input() minDate!: Date;
+  @Input() minDate: Date = new Date();
   @Input() maxDate!: Date;
   @Input() disabledDates!: Date[];
   @Input() disabledDays: number[] = [];

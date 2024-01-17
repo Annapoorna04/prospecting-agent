@@ -301,6 +301,26 @@ export interface IJobPostInterviewDetailsControls{
 }
 
 export interface IInterviewType {
+    InterviewTypeID: number;
+    InterviewTypeName: string;
+}
+
+export interface InterviewRoundTypes {
+    InterviewRoundTypeID: number;
+    InterviewRoundName: string;
+}
+
+export interface InterviewerDesignations {
+    InterviewerDesignationID: number;
+    InterviewerDesignationName: string;
+}
+
+export interface ICatagories {
+    catagoriesType: string;
+    catagoriesCode: number;
+}
+
+export interface IInterviewTypes {
     interviewType: string;
     interviewTypeCode: number;
 
@@ -316,7 +336,26 @@ export interface IInterviewingRole {
     interviewingRoleTypeCode: number;
 }
 
-export interface ICatagories {
-    catagoriesType: string;
-    catagoriesCode: number;
+export interface IJobPostIntTable{
+    jobPostInterviewDetailID: number,
+    jobPostID: number,
+    round: number,
+    interviewType: string,
+    interviewingType: string,
+    interviewingRole: string,
+    interviewerCount: number,
+    interviewerExperence: number,
+    includeExternalInterviewer: boolean,
+
+    botInterviewTopic: number,
+    botInterviewLevel: number,
+    botInterviewOptions: number,
+    botInterviewTotalQuestion: number,
+    botInterviewQualifyingMarks: number,
+
+    communication: number,
+    technicalAbilty: number,
+    attitude: number,
+    appearance: number,
+    presentation: number
 }
