@@ -83,7 +83,7 @@ export class CompanyUsersComponent {
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   obs: Subscription = new Subscription
-  toDeleteIndex = null
+  toDeleteIndex:number = -1
 
   ngOnInit() {
     this.store.select(selectLoggedInUser).subscribe(user => {
@@ -303,32 +303,31 @@ onUserUpdate() {
 }
 
 onUserDelete() {
+  this.deleteUserModal = false
   this.loadingService.showLoading()
   this.disableDelete = true
   let formObject = <any>{}
-  if (this.toDeleteIndex) {
+  if (this.toDeleteIndex > -1) {
     formObject.email = this.users[this.toDeleteIndex].email
     formObject.userID = this.users[this.toDeleteIndex].userID
   }
   else {
     this.disableDelete = false
     this.loadingService.hideLoading()
-
     return
   }
   formObject.action = "delete"
   formObject.modifiedBy = this.loginData.email
-
+  console.log(formObject);
   this.companyService.changeUserStatus(formObject).subscribe({
     next: (data: any) => {
       this.loadingService.hideLoading()
-      this.deleteUserModal = false
-      this.toDeleteIndex = null
-      this.disableDelete = true
+      this.toDeleteIndex = -1
+      this.disableDelete = false
       this.ngOnInit()
     },
     error: (err: any) => {
-      this.disableDelete = true
+      this.disableDelete = false
       this.loadingService.hideLoading()
 
     }

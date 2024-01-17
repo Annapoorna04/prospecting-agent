@@ -99,7 +99,7 @@
                                         </option>
                                     </select> -->
                                     <!-- (change)="getCompanyUsers()" -->
-                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Label" >
+                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Level" >
                                         <ng-option  *ngFor="let role of roleList" [value]="role.value">{{role.name}}</ng-option>
                                      </ng-select>
                                 </div>
@@ -119,7 +119,7 @@
                                         <ng-option value="inactive">Inactive</ng-option>
                                         <ng-option value="reject">Rejected</ng-option>
                                         <ng-option value="pending">Pending</ng-option>
-                                        <ng-option value="delete">Deleted</ng-option>
+                                        <ng-option value="deleted">Deleted</ng-option>
                                      </ng-select>
                                 </div>
                             </div>
