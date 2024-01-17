@@ -47,8 +47,6 @@ export class CompanyUsersComponent {
   currentCompany!: ICompany | null;
   gridColumns: any = [];
   clonedUsers: { [s: string]: any; } = {};
-
-
   users: any[] = []
   totalRecord: any = null
   currentPage: any = 1
@@ -83,12 +81,9 @@ export class CompanyUsersComponent {
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   obs: Subscription = new Subscription
-  toDeleteIndex:number = -1
-
+  toDeleteIndex = null
   ngOnInit() {
-    this.store.select(selectLoggedInUser).subscribe(user => {
-      this.currentUser = user;
-    });
+ 
     this.gridColumns = [
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Name', field: 'fullName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -109,18 +104,6 @@ export class CompanyUsersComponent {
     ];
 
     this.editUserForm = this.companyService.editCompanyUserFormGroup();
-    this.store.select(selectCurrentCompany).subscribe((response: ICompany | null) => {
-      console.log('Current Company:', response);
-      this.currentCompany = response;
-      this.identityUserID = response?.identityUserID;
-      this.getCompanyUsers();
-    })
-    this.store.select(selectMasterData).subscribe(masterData => {
-      console.log('Master Data:', masterData);
-      this.isdCodes = masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
-      console.log('isdCodes', this.isdCodes);
-      this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
-    });
 
     this.searchForm = this.fb.group({
       searchStr: [null],
@@ -128,247 +111,252 @@ export class CompanyUsersComponent {
       action: [null],
       companyID: [this.loginData?.companyID],
     })
+    this.getCompanyUsers()
 
-    this.obs  = this.searchForm.controls['searchStr'].valueChanges
+    this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
+        console.log({ data: data });
+
         this.getCompanyUsers()
       });
-}
-
-getCompanyUsers() {
-  this.loadingService.showLoading()
-
-  let formObject = <any>{}
-  formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
-  // formObject.searchParameter = null
-  formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
-  // formObject.accessLevel = null
-  formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
-  // formObject.action = null
-  formObject.companyID = this.loginData?.companyID
-  formObject.pageOffSet = this.currentPage
-  formObject.pageSize = this.rowPerpage
-  this.companyService.getCompanyUsers(formObject).subscribe((response: any) => {
-    console.log('Company Users Response:', response);
-    this.users = response.data.companyUsers
-    this.totalRecord = response.data.totalRecords
-    console.log(this.users)
-    this.loadingService.hideLoading()
-
-    // this.approvedUsers = response.filter((d: any) => d.isApproved);
-    // this.pendingUsers = response.filter((d: any) => !d.isApproved);
-    // console.log('Pending Users List:', this.pendingUsers.length);
-    // this.updatePendingUsersCount();
-  });
-}
-
-approveUser(index: any) {
-  this.loadingService.showLoading()
-  let formObject = <any>{}
-  formObject.email = this.users[index].email
-  formObject.userID = this.users[index].userID
-  formObject.action = "approve"
-  formObject.modifiedBy = this.loginData.email
-
-  this.companyService.changeUserStatus(formObject).subscribe({
-    next: (data: any) => {
-      this.loadingService.hideLoading()
-      this.ngOnInit()
-    },
-    error: (err: any) => {
-      this.loadingService.hideLoading()
-
-    }
-  })
-
-}
-
-rejectUser(index: any) {
-  this.loadingService.showLoading()
-
-  let formObject = <any>{}
-  formObject.email = this.users[index].email
-  formObject.userID = this.users[index].userID
-  formObject.action = "reject"
-  formObject.modifiedBy = this.loginData.email
-
-  this.companyService.changeUserStatus(formObject).subscribe({
-    next: (data: any) => {
-      this.loadingService.hideLoading()
-
-      this.ngOnInit()
-    },
-    error: (err: any) => {
-      this.loadingService.hideLoading()
-
-    }
-  })
-}
-
-removeUser(index: any) {
-  this.loadingService.showLoading()
-
-  let formObject = <any>{}
-  formObject.email = this.users[index].email
-  formObject.userID = this.users[index].userID
-  formObject.action = "delete"
-  formObject.modifiedBy = this.loginData.email
-
-  this.companyService.changeUserStatus(formObject).subscribe({
-    next: (data: any) => {
-      this.loadingService.hideLoading()
-
-      this.ngOnInit()
-    },
-    error: (err: any) => {
-      this.loadingService.hideLoading()
-
-    }
-  })
-}
-
-updateUser(index: any) {
-  let temp = this.users[index]
-  this.router.navigate([`/company/users/update-user/${temp.userID}`], {
-    queryParams: {
-      data: JSON.stringify(temp)
-    },
-  })
-}
-
-
-updatePendingUsersCount() {
-  this.pendingUsersCount = this.pendingUsers.length;
-  this.pendingUsersCountDisplay = String(this.pendingUsersCount);
-}
-
-handleActionEvents(event: any) {
-  console.log('Action Event from grid:', event);
-  console.log('Current User:', this.currentUser);
-  if (event.action === 'REJECT') {
-    this.displayActionModal = true;
   }
 
-  if (event.action === 'EDIT') {
-    this.editUserModal = true;
-    this.editUser = event.data;
-    this.editUserForm.patchValue({
-      firstName: event.data.firstName ?? '',
-      lastName: event.data.lastName ?? '',
-      email: event.data.email ?? '',
-      phone: event.data.phoneNumber ?? '',
-      mobile: event.data.mobile ?? '',
-      roleName: event.data.roleName ?? '',
-      isActive: event.data.isActive ?? false
+  getCompanyUsers() {
+    console.log('funtion initiated')
+    this.loadingService.showLoading()
+
+    let formObject = <any>{}
+    formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
+    // formObject.searchParameter = null
+    formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
+    // formObject.accessLevel = null
+    formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
+    // formObject.action = null
+    formObject.companyID = this.loginData?.companyID
+    formObject.pageOffSet = this.currentPage
+    formObject.pageSize = this.rowPerpage
+    this.companyService.getCompanyUsers(formObject).subscribe((response: any) => {
+      console.log('Company Users Response:', response);
+      this.users = response.data.companyUsers
+      this.totalRecord = response.data.totalRecords
+      console.log(this.users)
+      this.loadingService.hideLoading()
+
+      // this.approvedUsers = response.filter((d: any) => d.isApproved);
+      // this.pendingUsers = response.filter((d: any) => !d.isApproved);
+      // console.log('Pending Users List:', this.pendingUsers.length);
+      // this.updatePendingUsersCount();
     });
-    this.editUserForm.get('email')?.disable();
   }
 
-  if (event.action === 'DELETE') {
-    if (this.currentUser?.email === event.data.email) {
-      alert('SORRY! YOU CANNOT DELETE YOURSELF 🙃');
-    } else {
+  approveUser(index: any) {
+    this.loadingService.showLoading()
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "approve"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+
+  }
+
+  rejectUser(index: any) {
+    this.loadingService.showLoading()
+
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "reject"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+  }
+
+  removeUser(index: any) {
+    this.loadingService.showLoading()
+
+    let formObject = <any>{}
+    formObject.email = this.users[index].email
+    formObject.userID = this.users[index].userID
+    formObject.action = "delete"
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+
+      }
+    })
+  }
+
+  updateUser(index: any) {
+    let temp = this.users[index]
+    this.router.navigate([`/company/users/update-user/${temp.userID}`], {
+      queryParams: {
+        data: JSON.stringify(temp)
+      },
+    })
+  }
+
+
+  updatePendingUsersCount() {
+    this.pendingUsersCount = this.pendingUsers.length;
+    this.pendingUsersCountDisplay = String(this.pendingUsersCount);
+  }
+
+  handleActionEvents(event: any) {
+    console.log('Action Event from grid:', event);
+    console.log('Current User:', this.currentUser);
+    if (event.action === 'REJECT') {
+      this.displayActionModal = true;
+    }
+
+    if (event.action === 'EDIT') {
+      this.editUserModal = true;
       this.editUser = event.data;
-      this.deleteUserModal = true;
+      this.editUserForm.patchValue({
+        firstName: event.data.firstName ?? '',
+        lastName: event.data.lastName ?? '',
+        email: event.data.email ?? '',
+        phone: event.data.phoneNumber ?? '',
+        mobile: event.data.mobile ?? '',
+        roleName: event.data.roleName ?? '',
+        isActive: event.data.isActive ?? false
+      });
+      this.editUserForm.get('email')?.disable();
     }
 
-    // if ( this.currentUser?.email !== event.data.email ) {
-    //   this.editUser = event.data;
-    //   this.deleteUserModal = true;
-    // }
-  }
-}
+    if (event.action === 'DELETE') {
+      if (this.currentUser?.email === event.data.email) {
+        alert('SORRY! YOU CANNOT DELETE YOURSELF 🙃');
+      } else {
+        this.editUser = event.data;
+        this.deleteUserModal = true;
+      }
 
-onUserUpdate() {
-  const user = {
-    identityUserID: this.identityUserID,
-    userID: this.editUser?.userID,
-    firstName: this.editUserForm.get('firstName')?.value,
-    lastName: this.editUserForm.get('lastName')?.value,
-    email: this.editUserForm.get('email')?.value,
-    phone: this.editUserForm.get('phone')?.value,
-    mobile: this.editUserForm.get('mobile')?.value,
-    roleName: this.editUserForm.get('roleName')?.value,
-    isActive: this.editUserForm.get('isActive')?.value,
-  }
-
-  this.companyService.updateCompanyUser(user).subscribe(response => {
-    console.log('Update user response:', response);
-    if (response.status === 'Success') {
-      this.toggleEditUserModal();
-      this.getCompanyUsers();
+      // if ( this.currentUser?.email !== event.data.email ) {
+      //   this.editUser = event.data;
+      //   this.deleteUserModal = true;
+      // }
     }
-  })
-}
+  }
 
-onUserDelete() {
-  this.deleteUserModal = false
-  this.loadingService.showLoading()
-  this.disableDelete = true
-  let formObject = <any>{}
-  if (this.toDeleteIndex > -1) {
-    formObject.email = this.users[this.toDeleteIndex].email
-    formObject.userID = this.users[this.toDeleteIndex].userID
+  onUserUpdate() {
+    const user = {
+      identityUserID: this.identityUserID,
+      userID: this.editUser?.userID,
+      firstName: this.editUserForm.get('firstName')?.value,
+      lastName: this.editUserForm.get('lastName')?.value,
+      email: this.editUserForm.get('email')?.value,
+      phone: this.editUserForm.get('phone')?.value,
+      mobile: this.editUserForm.get('mobile')?.value,
+      roleName: this.editUserForm.get('roleName')?.value,
+      isActive: this.editUserForm.get('isActive')?.value,
+    }
+
+    this.companyService.updateCompanyUser(user).subscribe(response => {
+      console.log('Update user response:', response);
+      if (response.status === 'Success') {
+        this.toggleEditUserModal();
+        this.getCompanyUsers();
+      }
+    })
   }
-  else {
-    this.disableDelete = false
-    this.loadingService.hideLoading()
-    return
-  }
-  formObject.action = "delete"
-  formObject.modifiedBy = this.loginData.email
-  console.log(formObject);
-  this.companyService.changeUserStatus(formObject).subscribe({
-    next: (data: any) => {
-      this.loadingService.hideLoading()
-      this.toDeleteIndex = -1
+
+  onUserDelete() {
+    this.loadingService.showLoading()
+    this.disableDelete = true
+    let formObject = <any>{}
+    if (this.toDeleteIndex) {
+      formObject.email = this.users[this.toDeleteIndex].email
+      formObject.userID = this.users[this.toDeleteIndex].userID
+    }
+    else {
       this.disableDelete = false
-      this.ngOnInit()
-    },
-    error: (err: any) => {
-      this.disableDelete = false
       this.loadingService.hideLoading()
 
+      return
     }
-  })
-}
-customSort(event: any) {
-  console.log(event);
-}
+    formObject.action = "delete"
+    formObject.modifiedBy = this.loginData.email
 
-toggleEditUserModal() {
-  this.editUser = null;
-  this.editUserForm.reset();
-  this.editUserModal = false;
-}
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+        this.deleteUserModal = false
+        this.toDeleteIndex = null
+        this.disableDelete = true
+        this.ngOnInit()
+      },
+      error: (err: any) => {
+        this.disableDelete = true
+        this.loadingService.hideLoading()
 
-toggleDeleteUserModal() {
-  this.editUser = null;
-  this.deleteUserModal = false;
-}
+      }
+    })
+  }
+  customSort(event: any) {
+    console.log(event);
+  }
 
-showAssignRolePopup() {
-  this.assignRolePopup = true
-}
+  toggleEditUserModal() {
+    this.editUser = null;
+    this.editUserForm.reset();
+    this.editUserModal = false;
+  }
 
-toggleAssignRolePopup() {
-  this.assignRolePopup = false
-}
+  toggleDeleteUserModal() {
+    this.editUser = null;
+    this.deleteUserModal = false;
+  }
 
-updateRole() {
-  this.assignRolePopup = false
-}
+  showAssignRolePopup() {
+    this.assignRolePopup = true
+  }
 
-deleteUser(index: any) {
-  this.toDeleteIndex = index
-  this.deleteUserModal = true
-}
+  toggleAssignRolePopup() {
+    this.assignRolePopup = false
+  }
 
-onPageChange(e: any){
-  console.log(e)
-  this.currentPage = e.page + 1
-  this.rowPerpage = e.rows
-  this.getCompanyUsers()
-}
+  updateRole() {
+    this.assignRolePopup = false
+  }
+
+  deleteUser(index: any) {
+    this.toDeleteIndex = index
+    this.deleteUserModal = true
+  }
+
+  onPageChange(e: any) {
+    console.log(e)
+    this.currentPage = e.page + 1
+    this.rowPerpage = e.rows
+    this.getCompanyUsers()
+  }
 }
