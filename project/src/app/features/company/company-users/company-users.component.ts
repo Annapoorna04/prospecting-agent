@@ -129,8 +129,8 @@ export class CompanyUsersComponent {
     let formObject = <any>{}
     formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
     // formObject.searchParameter = null
-    formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
-    // formObject.accessLevel = null
+    // formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
+    formObject.accessLevel = null
     formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
     // formObject.action = null
     formObject.companyID = this.loginData?.companyID

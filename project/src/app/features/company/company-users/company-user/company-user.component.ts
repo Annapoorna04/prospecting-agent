@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, take } from 'rxjs';
@@ -33,7 +33,7 @@ export class CompanyUserComponent implements OnInit {
   inviteUserForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email]
+      validators: [Validators.required, Validators.email,this.mailboxInUaValidator()]
     }),
     firstName: new FormControl('', {
       nonNullable: true,
@@ -58,10 +58,14 @@ export class CompanyUserComponent implements OnInit {
     companyID: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required]
+    }),
+    invitationFrom: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
     })
 
   })
-
+  mailFormat:any = ''
   constructor(private userService: UserService,
     private commonService: CommonService,
     private toastService: MessageService,
@@ -76,9 +80,16 @@ export class CompanyUserComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
       temp = JSON.parse(temp)
+      this.mailFormat = temp.email.split('@')
+      console.log(this.mailFormat);
+      if(this.mailFormat?.length >1){
+        this.mailFormat = this.mailFormat[this.mailFormat.length -1]
+      }
+      
       this.inviteUserForm.get('countryID')?.setValue(temp.countryID)
       this.inviteUserForm.get('companyName')?.setValue(temp.companyName)
       this.inviteUserForm.get('companyID')?.setValue(temp.companyID)
+      this.inviteUserForm.get('invitationFrom')?.setValue(temp.userID)
     }
     combineLatest([
       this.store.pipe(select(selectCurrentCompany), take(1)),
@@ -89,6 +100,18 @@ export class CompanyUserComponent implements OnInit {
     });
 
     this.addUserFormGroup = this.commonService.createSignUpForm();
+  }
+
+   mailboxInUaValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const email: string = control.value;
+      const isValidEmail = Validators.email(control);
+      if (isValidEmail) {
+        return isValidEmail;
+      }
+      const validity = email.endsWith(`@${this.mailFormat}`);
+      return validity ? null : { 'validity': true };
+    };
   }
 
   addUser(): void {
@@ -133,4 +156,5 @@ export class CompanyUserComponent implements OnInit {
       }
     });
   }
+
 }

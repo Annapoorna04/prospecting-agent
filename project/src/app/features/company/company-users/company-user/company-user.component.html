@@ -17,8 +17,8 @@
                 <div class="tile mt-3">
                     <div class="row">
                         <div class="col-lg-6">
-                            <hb-textinput [label]="'First Name'" [control]="inviteUserForm.controls.firstName" ngDefaultControl
-                                [required]="true">
+                            <hb-textinput [label]="'First Name'" [control]="inviteUserForm.controls.firstName"
+                                ngDefaultControl [required]="true">
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
                                         *ngIf="inviteUserForm.get('firstName')?.errors?.['required']">Please enter
@@ -27,8 +27,8 @@
                             </hb-textinput>
                         </div>
                         <div class="col-lg-6">
-                            <hb-textinput [label]="'Last Name'" [control]="inviteUserForm.controls.lastName" ngDefaultControl
-                                [required]="true">
+                            <hb-textinput [label]="'Last Name'" [control]="inviteUserForm.controls.lastName"
+                                ngDefaultControl [required]="true">
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
                                         *ngIf="inviteUserForm.get('lastName')?.errors?.['required']">Please enter
@@ -50,6 +50,10 @@
                                         *ngIf="inviteUserForm.get('email')?.errors?.['email']">Please enter valid
                                         Email
                                         ID.</small>
+
+                                    <small class="block text-danger"
+                                        *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered is
+                                        not related to this company.</small>
                                 </ng-container>
                             </hb-email>
                         </div>
@@ -58,7 +62,7 @@
                                 [control]="inviteUserForm.controls.userType" ngDefaultControl [showClear]="true"
                                 placeholder="Select" optionValue="userType" [options]="userTypes" [required]="true"
                                 requiredErrorMessage="Please select access level.">
-                          </hb-dropdown>
+                            </hb-dropdown>
                         </div>
                     </div>
                     <div class="row">

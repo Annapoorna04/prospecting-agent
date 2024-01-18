@@ -213,8 +213,8 @@
                                         <p-checkbox name="groupname" value="a"></p-checkbox>
                                     </span>
                                 </th>
-                                <th pSortableColumn="id" style="width:20%;text-align: center;">ID <p-sortIcon
-                                        field="id"></p-sortIcon></th>
+                                <th pSortableColumn="userID" style="width:20%;text-align: center;">ID <p-sortIcon
+                                        field="userID"></p-sortIcon></th>
                                 <th pSortableColumn="firstName" style="width:20%;text-align: center;">First Name
                                     <p-sortIcon field="firstName"></p-sortIcon>
                                 </th>
@@ -223,11 +223,10 @@
                                 </th>
                                 <th pSortableColumn="email" style="width:20%;text-align: center;">Email <p-sortIcon
                                         field="email"></p-sortIcon></th>
-                                <th pSortableColumn="access_label" style="width:20%;text-align: center;">Access Label
-                                    <p-sortIcon field="access_label"></p-sortIcon>
+                                <th pSortableColumn="roleName" style="width:20%;text-align: center;">Access Level
+                                    <p-sortIcon field="roleName"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="status" style="width:20%;text-align: center;">Status <p-sortIcon
-                                        field="status"></p-sortIcon></th>
+                                <th style="width:20%;text-align: center;">Status</th>
                                 <th style="width:20%;text-align: center;">Action </th>
                             </tr>
                         </ng-template>
@@ -255,11 +254,11 @@
                                             {{!user?.isApproved ? 'Pending Approval' : user?.isActive ? 'Active' :
                                             'Inactive' }}
                                         </span> -->
-                                        <span>
-                                            {{user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected'
-                                            :!user?.isApproved ? 'Pending Approval' : user?.isActive ? 'Active' :
-                                            'Inactive' }}
-                                        </span>
+                                        <span [ngClass]="{
+                                            'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
+                                          }">
+                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' : !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' : 'Inactive' }}
+                                          </span>
                                     </span>
                                 </td>
                                 <td>
