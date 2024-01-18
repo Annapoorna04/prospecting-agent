@@ -280,6 +280,12 @@ export class CompanyService {
     // return of(this.val)
   }
 
+  getCompanyUsersListWithFilter(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
+    return this.http.post<any>(url, body)
+    // return of(this.val)
+  }
+
   changeUserStatus(body: any) {
     const url = `${environment.aggBaseUrl}/Company/changeuserstatus`;
     return this.http.put<any>(url, body)

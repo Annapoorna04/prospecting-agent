@@ -136,7 +136,7 @@ export class CompanyUsersComponent {
     formObject.companyID = this.loginData?.companyID
     formObject.pageOffSet = this.currentPage
     formObject.pageSize = this.rowPerpage
-    this.companyService.getCompanyUsers(formObject).subscribe((response: any) => {
+    this.companyService.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
       console.log('Company Users Response:', response);
       this.users = response.data.companyUsers
       this.totalRecord = response.data.totalRecords
