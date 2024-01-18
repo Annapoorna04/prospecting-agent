@@ -46,6 +46,7 @@ import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
 import { an, dA } from '@fullcalendar/core/internal-common';
+import { Console } from 'console';
 
 @Component({
   selector: 'hb-post-job',
@@ -123,7 +124,7 @@ export class PostJobComponent implements OnInit {
   jobPostLocationControls!: IJobPostLocationControls;
   gridColumns: any = [];
   gridActions: any = [];
-  jobInterviewRounds: any = [];
+  jobInterviewRounds: any[] = [];
   masterMapData: any = {};
   intData: any[] = [];
   constructor(
@@ -432,7 +433,7 @@ export class PostJobComponent implements OnInit {
   }
 
   fetchCompanyUsres(companyID: number | null = null): void{
-    this.companyService.getCompanyUsers(companyID).subscribe({
+    this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
         console.log('Company Users ', this.companyUsers);
@@ -515,10 +516,10 @@ export class PostJobComponent implements OnInit {
         'interviewTypeName'
       );
       this.bindMasterDataToMap(
-        this.masterData.interviewRoundTypes,
-        'interviewRoundTypes',
-        'interviewRoundTypeID',
-        'interviewRoundName'
+        this.masterData.interviewerDesignations,
+        'interviewerDesignations',
+        'interviewerDesignationID',
+        'interviewerDesignationName'
       );
 
       console.log('master map data : ', this.masterMapData)
@@ -526,14 +527,8 @@ export class PostJobComponent implements OnInit {
         return {
         ...prop,
         interviewType: this.masterMapData.interviewTypes[prop.interviewType],
-        interviewingRole: this.masterMapData.interviewRoundTypes[prop.interviewingRole]
+        interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
       }})
-      // const data123 =  this.masterData.interviewTypes.filter(x => x.InterviewTypeID == +this.intData[0].interviewType)[0].InterviewTypeName;
-      // this.intData[0].interviewingRole = this.masterData.interviewRoundTypes.filter(x => x.InterviewRoundTypeID == +this.intData[0].interviewingRole)[0].InterviewRoundName
-
-      // const ddddd = this.masterData.interviewTypes.find(x => x.InterviewTypeID == this.jobPostInterviewFormGroup.controls.interviewType.value)?.InterviewTypeName.toString();
-      // console.log('parse Data ', ddddd)
-      console.log('intData ', this.intData)
       this.jobInterviewRounds = this.intData;
       console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
       this.countRound = this.jobPostInterviewModel.length;
@@ -556,11 +551,18 @@ export class PostJobComponent implements OnInit {
     } else {
       this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = data;
       console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
-      this.toastService.add({
-        summary: 'jobPostInterviewDetails',
-        severity: 'success',
-        detail: 'jobPostInterviewDetails has been edited successfully.',
-      });
+      this.intData = this.jobPostInterviewModel.map((prop) => {
+        return {
+        ...prop,
+        interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+        interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+      }});
+      this.jobInterviewRounds = this.intData;
+	    this.toastService.add({
+          summary: 'jobPostInterviewDetails',
+          severity: 'success',
+          detail: 'jobPostInterviewDetails has been edited successfully.',
+        });
     }
     this.jobPostInterviewFormGroup.reset();
     if (!isFromAddMore) {
@@ -569,13 +571,18 @@ export class PostJobComponent implements OnInit {
   }
 
   removeInterviewDetails(data: any): void {
-    const index = this.jobPostInterviewModel.indexOf(data);
+    const index = this.jobInterviewRounds.indexOf(data);
     if (index > -1) {
+      this.jobInterviewRounds.splice(index, 1);
       this.jobPostInterviewModel.splice(index, 1);
       this.countRound = this.jobPostInterviewModel.length;
+      this.jobInterviewRounds.forEach((element, i) => {
+        element.round = i + 1;
+      });
       this.jobPostInterviewModel.forEach((element, i) => {
         element.round = i + 1;
       });
+      console.log('Deleted jobInterviewRounds ##', this.jobInterviewRounds, 'JobPostModel ',this.jobPostInterviewModel)
     }
     this.toastService.add({
       summary: 'JobPost Interview details',
@@ -592,6 +599,8 @@ export class PostJobComponent implements OnInit {
   ): void {
     this.isEditing = true;
     this.selectedDataIndexWhileEditing = index;
+    selectedData = this.jobPostInterviewModel[this.selectedDataIndexWhileEditing];
+    console.log('Selected Data $$ ', selectedData);
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'InterviewDetail':

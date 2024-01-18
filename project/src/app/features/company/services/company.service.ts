@@ -325,6 +325,17 @@ export class CompanyService {
   updateCompanyprofile(companyDetails: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }
+
+  getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
+    const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
+    return this.http.get<getCompanyUsersResponse>(url).pipe(
+      map(Data => {
+        Data.data.map(obj => obj.fullName = obj.firstName + ' ' + obj.lastName);
+        Data.data.map(obj => obj.poc = obj.firstName + ' ' + obj.lastName + ' (' + obj.email + ')')
+        return Data;
+      })
+    );
+  }
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
