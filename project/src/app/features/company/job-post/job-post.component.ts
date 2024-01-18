@@ -20,7 +20,7 @@ import {
   ISkill,
 } from './models/job-post.model';
 import { skills } from './enum/job-masters-enum';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -37,15 +37,15 @@ export class JobPostComponent implements OnInit, OnDestroy {
     private jobPostService: JobPostService,
     private store: Store<IAppState>,
     private router: Router,
+    private route: ActivatedRoute,
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object
     ) {
-      if(isPlatformBrowser(this.platformId)){
-        let data = localStorage.getItem('loginData');
-        if(data){
-          this.loginData = JSON.parse(data);
+     if(isPlatformBrowser(this.platformId)){
+       if(this.route?.snapshot?.queryParams['isCreditSufficient']) {
+         this.isSufficientCreditJobModal = true;
         }
       }
      }
@@ -70,6 +70,13 @@ export class JobPostComponent implements OnInit, OnDestroy {
     { name: 'Cancelled', code: 'cancelled' },
   ];
   ngOnInit() {
+    if(isPlatformBrowser(this.platformId)){
+      let data = localStorage.getItem('loginData');
+      if(data){
+        this.loginData = JSON.parse(data);
+      }
+    }
+
     this.searchSubscription = this.searchSubject
       .pipe(debounceTime(400), distinctUntilChanged())
       .subscribe((results) => {
@@ -131,7 +138,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
       {
         title: 'Status',
         field: 'status',
-        sortable: true,
+        sortable: false,
         filter: { type: 'text', display: null, matchMode: null },
       },
     ];
@@ -177,6 +184,8 @@ export class JobPostComponent implements OnInit, OnDestroy {
 
 
   public postJob():void {
+
+    // this.router.navigate(['/company/jobs/post-job']);
     const companyCode = this.loginData?.companyCode;
     this.loadingService.showLoading();
     this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{

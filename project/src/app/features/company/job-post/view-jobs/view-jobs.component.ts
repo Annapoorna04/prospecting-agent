@@ -241,7 +241,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
           severity: 'error',
           detail: `Error ${result}`,
         });
-        this.loadingService.hideLoading();
       }
       );
   }

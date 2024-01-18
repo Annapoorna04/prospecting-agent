@@ -87,8 +87,8 @@ export class CompanyService {
       // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required] }),
       // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
-      industryId: new FormControl(this.currentCompany?.industryID ?? null, { nonNullable: true, validators: [] }),
-      companySizeId: new FormControl(this.currentCompany?.companySizeID ?? null, { nonNullable: true }),
+      industryId: new FormControl(this.currentCompany?.industryID ?? 0, { nonNullable: true, validators: [] }),
+      companySizeId: new FormControl(this.currentCompany?.companySizeID ?? 0, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? null, { nonNullable: false }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', {
         nonNullable: true,

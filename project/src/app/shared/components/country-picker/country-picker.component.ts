@@ -35,6 +35,7 @@ export class CountryPickerComponent implements OnInit {
   private countryCodeUrl = 'assets/data/country-code.json';
   valid: boolean = false;
   elementBlurred: boolean = false;
+  elementKeydownErrorShow: boolean = false;
   coutryListAll = [
     {
       name: 'Afghanistan',
@@ -1613,7 +1614,7 @@ export class CountryPickerComponent implements OnInit {
       } else {
         let tempp = data.dial_code.slice(1);
         if (e.term.startsWith('+')) {
-          e.term = e.term.slice(0, 1);
+          e.term = e.term.slice(1);
         }
         return tempp.includes(e.term);
       }
@@ -1654,6 +1655,10 @@ export class CountryPickerComponent implements OnInit {
   openDropdown(){
     this.filteredCountryList = [...this.countryList]
 
+  }
+
+  handleKeyDown(event: any){
+    this.elementKeydownErrorShow = true;
   }
 
   handleBlur(event: any) {

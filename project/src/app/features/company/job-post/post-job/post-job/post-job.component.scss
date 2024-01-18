@@ -184,6 +184,9 @@
   .slider.round:before {
     border-radius: 50%;}
 
+  ::ng-deep .add-more-btn:disabled span{
+    color:#1ba80f !important;
+  }  
   .add-more-inactive {
     color: #999 !important;
     float: right;

@@ -58,7 +58,7 @@ export class EditJobsComponent implements OnInit {
     requiredExperience: new FormControl(0, []),
     desiredExperience: new FormControl(0, []),
     desiredSkills: new FormControl(0, []),
-    jobBenefits: new FormControl(null, []),
+    jobBenefits: new FormControl([], []),
     aboutCompany: new FormControl('', []),
     status: new FormControl('', []),
   });
@@ -122,11 +122,11 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   statusList = [
     {
       name: 'Active',
-      code: 'ACTIVE',
+      code: 'Active',
     },
     {
       name: 'InActive',
-      code: 'INACTIVE',
+      code: 'InActive',
     },
   ];
   countRound: number = 0;
@@ -169,7 +169,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   selectedDataIndexWhileEditing: number = 0;
   selectedCompanyBenefits: ICompanyBenefit[] = [];
   benefits: ICompanyBenefit[] = [];
-  selectedQualifications: string[] = ['angular', 'react', 'dotnet', 'php'];
   currentUpdateData!: any;
   requiredListSkills: IJobPostSkill[] = [];
   desiredListSKills: IJobPostSkill[] = [];
@@ -179,7 +178,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   countryId: number = 0;
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
-  companyyID: number | null;
+  companyyID: number | null = 0;
   companyyCode: string | null | undefined;
   gridColumns: any = [];
   gridActions: any = [];
@@ -213,11 +212,11 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         if(data){
           this.loginData = JSON.parse(data);
         }
-      }
       this.companyyID = this.loginData.companyID;
       this.companyyCode = this.loginData.companyCode;
-      console.log('Constructor CompanyID && CompanyCode:', this.companyyID, this.companyyCode);
       this.fetchBenefits(this.companyyID);
+      }
+
       this.jobPostInterviewFormGroup = this.postJobService.getJobPostInterviewDetailsFormGroup();
      }
   
@@ -263,6 +262,17 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
                 return dataBenefit?.companyBenefit?.benefitID;
               })
               this.clonedjobDetails = JSON.parse(JSON.stringify(this.jobPostData))
+              this.clonedjobDetails.jobPostSkills = this.clonedjobDetails.jobPostSkills.sort((a:any, b:any) => {
+                // First, sort by isRequired in descending order (true comes first)
+                if (a.isRequired && !b.isRequired) {
+                    return -1;
+                } else if (!a.isRequired && b.isRequired) {
+                    return 1;
+                }
+                
+                // If isRequired values are the same, sort by jobSkillID in ascending order
+                return a.jobSkillID - b.jobSkillID;
+            });
               this.clonedHeaderParts = JSON.parse(JSON.stringify(this.clonedjobDetails,["title", "description","status"]))
               this.updatedHeaderParts = this.clonedHeaderParts;
               this.clonedBasicDetailParts = JSON.parse(JSON.stringify(this.clonedjobDetails,["industryID","jobTypeID","compensation","rounds","payScalePeriod","joiningPeriod","aboutCompany"]));
@@ -355,7 +365,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
         this.loadingService.hideLoading();
         this.toastService.add({
-          summary: 'View Jobs',
+          summary: 'Edit Jobs',
           severity: 'error',
           detail: `Error ${result}`,
         });
@@ -644,7 +654,8 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
 
   preparePayload(JobPostBasicDetails: any, JobPostHeader: any,JobPostLocations: any, JobPostQualifications: any){
     let JobPostSkills: any = [...this.requiredListSkills,...this.desiredListSKills];
-    let JobPostBenefits = this.jobPostFormGroup.controls.jobBenefits.value || [];
+    let JobPostBenefitsID:any = this.jobPostFormGroup.controls.jobBenefits.value || [];
+    let JobPostBenefits = [];
     let JobPostInterviewDetails = this.jobInterviewRounds || [];
 
     let ModifiedObjectNames = [
@@ -660,17 +671,16 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       JobPostHeader = {}
       ModifiedObjectNames = ModifiedObjectNames.filter(modifier => modifier !== EditJobModalTypes.JobPostHeader);
     }
+
     if(this.deepValueEqual(this.clonedBasicDetailParts, JobPostBasicDetails)){
       JobPostBasicDetails = {}
       ModifiedObjectNames = ModifiedObjectNames.filter(modifier => modifier !== EditJobModalTypes.JobPostBasicDetails);
-      
     }
+
     if(this.deepValueEqual(this.clonedJobInterviewRounds, JobPostInterviewDetails)){
       JobPostInterviewDetails = []
       ModifiedObjectNames = ModifiedObjectNames.filter(modifier => modifier !== EditJobModalTypes.JobPostInterviewDetails);
     }
-    console.log("Check point:=>",this.clonedjobDetails.jobPostLocations);
-    console.log("Check point1:=>", JobPostLocations);
 
     if(this.deepValueEqual(this.clonedjobDetails.jobPostLocations, JobPostLocations)){
       JobPostLocations = []
@@ -679,6 +689,16 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     if(this.deepValueEqual(this.clonedjobDetails.jobPostBenefits, this.jobPostFormGroup.controls.jobBenefits.value)){
       JobPostBenefits = [];
       ModifiedObjectNames = ModifiedObjectNames.filter(modifier => modifier !== EditJobModalTypes.JobPostBenefits);
+    }
+    else{
+     
+      JobPostBenefits = this.benefits.map((data:any)=>{
+        if(JobPostBenefitsID.includes(data.benefitID))
+          data.isDeleted = false;
+        else
+        data.isDeleted = true;
+        return data
+      })
     }
     if(this.deepValueEqual(this.clonedjobDetails.jobPostQualifications, JobPostQualifications)){
       JobPostQualifications = []
@@ -691,6 +711,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     return {
       JobPostID: this.jobPostID,
       CompanyID: this.loginData.companyID,
+      companyCode: this.loginData.companyCode,
       userID: this.loginData.userID,
       isDraftJob: false,
       ModifiedBy: this.loginData.firstName,
@@ -737,108 +758,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.jobPostFormGroup.controls.requiredSkills.setValidators(
       Validators.required
     );
-  }
-
-  validateControls(editedSection: string, isRequiredSkill: boolean) {
-    var isValidData = true;
-    this.jobPostFormGroup.markAllAsTouched();
-
-    switch (editedSection) {
-      case EditJobModalTypes.JobPostBasicDetails: {
-        if (
-          this.jobPostFormGroup.controls.industry.invalid ||
-          this.jobPostFormGroup.controls.jobType.invalid ||
-          this.jobPostFormGroup.controls.compensation.invalid ||
-          this.jobPostFormGroup.controls.interviewRound.invalid ||
-          this.jobPostFormGroup.controls.payScalePeriod.invalid ||
-          this.jobPostFormGroup.controls.joiningPeriod.invalid ||
-          this.jobPostFormGroup.controls.aboutCompany.invalid
-        ) {
-          isValidData = false;
-        } else if (this.jobPostFormGroup.controls.aboutCompany.value == '') {
-          this.jobPostFormGroup.controls.aboutCompany.setErrors({
-            required: true,
-          });
-          isValidData = false;
-        } else if (
-          this.jobPostFormGroup.controls.interviewRound.value == null
-        ) {
-          this.jobPostFormGroup.controls.interviewRound.setErrors({
-            required: true,
-          });
-        } else if (this.jobPostFormGroup.controls.compensation.value == null) {
-          this.jobPostFormGroup.controls.compensation.setErrors({
-            required: true,
-          });
-        }
-        break;
-      }
-      case EditJobModalTypes.JobPostHeader: {
-        if (
-          this.jobPostFormGroup.controls.jobTitle.invalid ||
-          this.jobPostFormGroup.controls.status.invalid ||
-          this.jobPostFormGroup.controls.jobDescription.invalid
-        ) {
-          isValidData = false;
-        }
-        break;
-      }
-      case EditJobModalTypes.JobPostLocation: {
-        this.locationControls.country.markAsTouched();
-        this.locationControls.state.markAsTouched();
-        this.locationControls.city.markAsTouched();
-        if (
-          this.locationControls.city.invalid ||
-          this.locationControls.state.invalid ||
-          this.locationControls.country.invalid
-        ) {
-          isValidData = false;
-        }
-        break;
-      }
-      case EditJobModalTypes.JobPostQualification: {
-        this.qualificationControls.qualification.markAsTouched();
-        this.qualificationControls.specialization.markAsTouched();
-        if (
-          this.qualificationControls.specialization.invalid ||
-          this.qualificationControls.qualification.invalid
-        ) {
-          isValidData = false;
-        }
-        break;
-      }
-      case EditJobModalTypes.JobPostSkill: {
-        if (
-          isRequiredSkill &&
-          (this.jobPostFormGroup.controls.requiredExperience.invalid ||
-            this.jobPostFormGroup.controls.requiredSkills.invalid ||
-            this.jobPostFormGroup.controls.requiredSkills.value === null)
-        ) {
-          this.jobPostFormGroup.controls.requiredSkills.setErrors({
-            required: true,
-          });
-          isValidData = false;
-        } else if (
-          !isRequiredSkill &&
-          (this.jobPostFormGroup.controls.desiredExperience.invalid ||
-            this.jobPostFormGroup.controls.desiredSkills.invalid ||
-            this.jobPostFormGroup.controls.desiredSkills.value === null)
-        ) {
-          this.jobPostFormGroup.controls.desiredSkills.setErrors({
-            required: true,
-          });
-          isValidData = false;
-        }
-        break;
-      }
-      case EditJobModalTypes.JobPostBenefits: {
-        if (this.jobPostFormGroup.controls.jobBenefits.invalid) {
-          isValidData = false;
-        }
-        break;
-      }
-    }
-    return isValidData;
   }
 
   closeModal() {
@@ -899,12 +818,12 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       case EditJobModalTypes.JobPostBasicDetails: {
         this.showBasicDetailsModal = false;
         this.jobPostData.industryID =
-          this.jobPostFormGroup.controls.industry.value;
+          this.jobPostFormGroup.controls.industry.value || 0;
         this.jobPostData.title = this.jobPostFormGroup.controls.jobTitle.value;
         this.jobPostData.jobTypeID =
-          this.jobPostFormGroup.controls.jobType.value;
+          this.jobPostFormGroup.controls.jobType.value || 0;
         this.jobPostData.maxPay =
-          this.jobPostFormGroup.controls.compensation.value;
+          this.jobPostFormGroup.controls.compensation.value || 0;
         this.jobPostData.rounds =
           this.jobPostFormGroup.controls.interviewRound.value || 0;
         this.jobPostData.payScalePeriod =
@@ -921,8 +840,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
           this.jobPostFormGroup.controls.aboutCompany.value;
         const { industryID,jobTypeID,maxPay,rounds,payScalePeriod,joiningPeriod,description,modeOfWork,poc,aboutCompany} = this.jobPostData;  
         this.updatedBasicDetailParts  = { industryID,jobTypeID,maxPay,rounds,payScalePeriod,joiningPeriod,description,modeOfWork,poc,aboutCompany};
-          console.log("this.jobPostFormGroup",this.jobPostFormGroup.value);
-        this.jobPostFormGroup.reset();
         this.toastService.add({
           summary: 'JobPost Basic Details',
           severity: 'success',
@@ -1058,7 +975,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   onSaveAsDraft() {
     // console.log("test point",this.jobPostData.jobPostLocations);
   let finalPayload =  this.preparePayload(this.updatedBasicDetailParts, this.updatedHeaderParts,this.jobPostData.jobPostLocations,this.jobPostData.jobPostQualifications);
-      // console.log("Final payload: " , finalPayload);
     this.loadingService.showLoading();
    this.jobPostService.updateJobPost(finalPayload).subscribe((data)=>{
     this.loadingService.hideLoading();
@@ -1087,12 +1003,11 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states?.length)
-      this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
-
-    this.locationFormGroup.get('zipCode')?.setValue(null);
-    this.locationFormGroup.get('streetAddress')?.setValue(null);
-    this.locationFormGroup.get('cityID')?.setValue(null);
+    // if (this.states?.length)
+    //   this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+    // this.locationFormGroup.get('zipCode')?.setValue(null);
+    // this.locationFormGroup.get('streetAddress')?.setValue(null);
+    // this.locationFormGroup.get('cityID')?.setValue(null);
     // this.companyProfileForm.controls.additionalDetails.
   }
   // setStates(): void {
@@ -1110,6 +1025,11 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === stateId)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+    // if (this.isEditing)
+    // {
+    //   alert(this.selectedLocationTest.cityID || 0);
+    //   this.locationFormGroup.controls.cityID.patchValue(this.selectedLocationTest.cityID || 0);
+    // } 
   }
 
   // setCities(): void {
@@ -1305,11 +1225,14 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.mode = mode;
     this.selectedIndex = index;
     this.currentUpdateData = qualification;
+    console.log("Qualification:", qualification);
     if (mode === 'edit') {
-      this.qualificationFormGroup.controls.qualification.setValue(
+      this.qualificationFormGroup.controls.qualification.patchValue(
         qualification.qualificationID
       );
-      this.qualificationFormGroup.controls.specialization.setValue(
+      this.setSpecializations();
+
+      this.qualificationFormGroup.controls.specialization.patchValue(
         qualification.specializationID
       );
       // this.setSpecializations();
@@ -1333,16 +1256,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       this.showDesSkillsModal = true;
     }
   }
-
-  updateBenefit() {
-    // updateBenefit(benefit: IJobPostBenefit) {
-    // this.currentUpdateData = benefit;
-    // this.jobPostFormGroup.controls.jobBenefits.setValue([
-    //   benefit.companyBenefitID,
-    // ]);
-    this.showBenefitsModal = true;
-  }
-
   updateLocation(location: any) {
     this.currentUpdateData = location;
     this.locationControls.country.setValue(location.countryID);
@@ -1407,11 +1320,12 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.jobPostFormGroup.controls.jobTitle.setValue(this.jobPostData?.title);
     this.jobPostFormGroup.controls.status.setValue(this.jobPostData?.status);
     this.jobPostFormGroup.controls.jobDescription.setValue(
-      this.jobPostData?.title
+      this.jobPostData?.description
     );
   }
 
   populateFormForEdit(selectedFormGroup: FormGroup, media: any) {
+    console.log("media:", media);
     selectedFormGroup.patchValue(media);
   }
 
@@ -1423,6 +1337,13 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   ): void {
     this.isEditing = true;
     this.selectedDataIndexWhileEditing = index;
+    console.log("selectedData:", selectedData)
+    if(selectedDataKey==='Location')
+    {
+      this.setStates(selectedData.countryID)
+      this.setCities(selectedData.stateID);
+    }
+    console.log("selectedData:", selectedData);
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'Location':

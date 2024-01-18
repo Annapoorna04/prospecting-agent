@@ -602,7 +602,7 @@
 
                         <!-- add desired skills modal--------------------------------------- -->
 
-                        <!-- <p-dialog [header]="currentUpdateData === null ? 'Add Desired Skill' : 'Edit Desired Skill'"
+                        <p-dialog [header]="currentUpdateData === null ? 'Add Desired Skill' : 'Edit Desired Skill'"
                             [(visible)]="showDesSkillsModal" [modal]="true" [style]="{width: 'clamp(320px, 80%, 700px)'}"
                             [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
                             <div class="row">
@@ -629,7 +629,7 @@
                                         *ngIf="currentUpdateData === null"></button>
                                 </div>
                             </div>
-                        </p-dialog> -->
+                        </p-dialog>
 
                         <!-- add benefits modal=========================================== -->
                         <!-- <p-dialog [header]="isEditing ? 'Edit Benefits' : 'Add Benefits'"
@@ -701,7 +701,6 @@
         </div>
         <hb-email-footer></hb-email-footer>
     </div>
-    <p-toast></p-toast>
 </div>
 <!-- DELETE JOB POST MODAL -->
 <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true" [style]="{width: '50vw'}"

@@ -1,5 +1,13 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterOutlet,
+  UrlTree,
+} from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
 // import { UserService } from './shared/services/user.service';
@@ -12,6 +20,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { UserService } from './shared/services/user.service';
 import { JobPostService } from './features/company/job-post/job-post.service';
 import { PostJobService } from './features/company/job-post/post-job.service';
+import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -21,43 +30,69 @@ import { PostJobService } from './features/company/job-post/post-job.service';
   imports: [RouterOutlet, CoreModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  providers: [CommonService, CompanyService, CandidateSharedService, JobPostService, PostJobService],
-  host: { ngSkipHydration: 'true' }
+  providers: [
+    CommonService,
+    CompanyService,
+    CandidateSharedService,
+    JobPostService,
+    PostJobService,
+  ],
+  host: { ngSkipHydration: 'true' },
 })
 export class AppComponent implements OnInit {
   title = 'hiperbrains-ui';
+  loginData: any = '';
+  companyyID: any;
+  companyyCode: string = '';
+  isSufficientCreditJobModal = false;
 
-  constructor(private router: Router,
+  constructor(
+    private router: Router,
     private toastService: MessageService,
     private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
     private userService: UserService,
-    private paymentService: PaymentService) {
-
+    private paymentService: PaymentService,
+    private jobPostService: JobPostService,
+    private loadingService: LoadingSpinnerService
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+    this.companyyID = this.loginData.companyID;
+    this.companyyCode = this.loginData.companyCode;
+   
   }
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      let temp = localStorage.getItem('errorPaymentApi')
-      let paymentObject: any = localStorage.getItem('payment-transaction-detils')
-      paymentObject = JSON.parse(paymentObject)
+      let temp = localStorage.getItem('errorPaymentApi');
+      let paymentObject: any = localStorage.getItem(
+        'payment-transaction-detils'
+      );
+      paymentObject = JSON.parse(paymentObject);
       if (temp == 'true') {
-
         window.addEventListener('beforeunload', function (e) {
           e.preventDefault();
-          e.returnValue = "";
+          e.returnValue = '';
         });
 
-        this.paymentService.retryablePaymentIntent(paymentObject).subscribe((e: any) => {
+        this.paymentService
+          .retryablePaymentIntent(paymentObject)
+          .subscribe((e: any) => {
+            window.removeEventListener('beforeunload', function (e) {
+              e.preventDefault();
+              e.returnValue = '';
+            });
 
-          window.removeEventListener('beforeunload', function (e) {
-            e.preventDefault();
-            e.returnValue = "";
+            alert(
+              'Successfully saved your transaction detalis in hyperbrain server.'
+            );
+            localStorage.removeItem('errorPaymentApi');
+            localStorage.removeItem('payment-transaction-detils');
           });
-
-          alert("Successfully saved your transaction detalis in hyperbrain server.")
-          localStorage.removeItem('errorPaymentApi')
-          localStorage.removeItem('payment-transaction-detils')
-        })
       }
     }
 
@@ -66,27 +101,32 @@ export class AppComponent implements OnInit {
         if (isPlatformBrowser(this.platformId)) {
           window.addEventListener('beforeunload', function (e) {
             e.preventDefault();
-            e.returnValue = "";
+            e.returnValue = '';
           });
         }
 
-        let paymentObject: any = localStorage.getItem('payment-transaction-detils')
-        paymentObject = JSON.parse(paymentObject)
-        this.paymentService.retryablePaymentIntent(paymentObject).subscribe((e: any) => {
+        let paymentObject: any = localStorage.getItem(
+          'payment-transaction-detils'
+        );
+        paymentObject = JSON.parse(paymentObject);
+        this.paymentService
+          .retryablePaymentIntent(paymentObject)
+          .subscribe((e: any) => {
+            window.removeEventListener('beforeunload', function (e) {
+              e.preventDefault();
+              e.returnValue = '';
+            });
 
-          window.removeEventListener('beforeunload', function (e) {
-            e.preventDefault();
-            e.returnValue = "";
+            alert(
+              'Successfully saved your transaction detalis in hyperbrain server.'
+            );
+            localStorage.removeItem('errorPaymentApi');
+            localStorage.removeItem('payment-transaction-detils');
           });
-
-          alert("Successfully saved your transaction detalis in hyperbrain server.")
-          localStorage.removeItem('errorPaymentApi')
-          localStorage.removeItem('payment-transaction-detils')
-        })
       }
-    })
+    });
 
-    this.router.events.subscribe(event => {
+    this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.handleRoute(this.router.url);
       }
@@ -96,14 +136,26 @@ export class AppComponent implements OnInit {
   private handleRoute(data: any) {
     let loginData: any = localStorage.getItem('loginData');
 
-    let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile','/company/payment-checkout',
-      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword']
+    let afterLoginRestictedRoutes = [
+      '/signup',
+      '/login',
+      '/home',
+      '/verify-email',
+      '/forgot-password',
+      '/company/paymentPlan',
+      '/company/profile',
+      '/company/payment-checkout',
+      '/verified',
+      '/pending',
+      '/expired',
+      '/confirmemail',
+      '/resetpassword',
+    ];
 
+    let checkCreditRoutes = ['/company/jobs/post-job','/company/jobs/edit-jobs', '/company/jobs/clone-jobs'];
 
     if (loginData) {
-
       switch (true) {
-
         case this.userService.hasCompanyProfile() == 0:
           this.navigateTo('/company/profile');
           break;
@@ -111,31 +163,53 @@ export class AppComponent implements OnInit {
         case !this.userService.isPaymentDone():
           if (data.startsWith('/company/payment-checkout')) {
             this.navigateTo(data);
-          }
-          else {
+          } else {
             this.navigateTo('/company/paymentPlan');
           }
           break;
 
         default:
-          if (afterLoginRestictedRoutes.some(route => data.startsWith(route))) {
+          if (
+            afterLoginRestictedRoutes.some((route) => data.startsWith(route))
+          ) {
             this.navigateTo('/company/dashboard');
+          } else {
+            // alert(data);
+            let featureCode = '';
+            // if(data.includes('/jobs/edit-jobs'))
+            //   featureCode = 'EDITJOB'
+            if(data.includes('/jobs/post-job'))
+              featureCode = 'CREATEJOB'
+            // else if(data.includes('/jobs/clone-jobs'))
+            //   featureCode = 'CLONEJOB'
+            // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
+            if(['/jobs/post-job'].includes(data.routes))
+            {
+            if (checkCreditRoutes.some((route) => data.startsWith(route))) {
+              this.loadingService.showLoading();
+              this.jobPostService
+                ?.checkCreditSufficient(`${this.companyyCode}`, featureCode)
+                ?.subscribe((res) => {
+                  this.loadingService.hideLoading();
+                  if (res?.data) {
+                    this.navigateTo(data);
+                  } else {
+                    this.navigateTo("/company/jobs?isCreditSufficient=false");
+                  }
+                });
+            } else {
+              this.navigateTo(data);
+            }
           }
-          else {
-            this.navigateTo(data);
           }
           break;
-
       }
     } else {
-
       if (data.startsWith('/company')) {
         this.navigateTo('/home');
-      }
-      else {
+      } else {
         this.navigateTo(data);
       }
-
     }
   }
 
@@ -143,5 +217,4 @@ export class AppComponent implements OnInit {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);
   }
-
 }

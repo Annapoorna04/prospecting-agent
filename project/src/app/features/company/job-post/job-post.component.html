@@ -78,17 +78,31 @@
 
         <hb-email-footer></hb-email-footer>
     </div>
-
 </div>
 <!-- DELETE JOB POST MODAL -->
-<p-dialog  header="Title" header="POST JOB" [(visible)]="isSufficientCreditJobModal" [modal]="true" [style]="{width: '50vw'}"
-    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+<p-dialog  header="Title" [className]="'info-ok'" [(visible)]="isSufficientCreditJobModal" [modal]="true" [style]="{width: 'clamp(192px,80%,605px)'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false" [closable]="false">
+    <ng-template pTemplate="header">
+        <div style="display: flex; color: #f44336;font-weight: 800;gap:8px;align-items: center !important;">
+            <div>
+                <i class="pi pi-times cross-times" style=" border-radius: 6px;
+                border: 2px solid red !important;
+                font-size: 10px;
+                padding: 2px;
+                position: relative;"></i> 
+            </div>
+            <div style="font-size: 18px;">Post Job</div>
+        </div>
+        <!-- <h2 style="color: #f44336;"><i class="pi pi-times" style="
+         border-radius: 4px;
+    font-size: 12px;padding: 4px 3px 1px 3px;font-weight: 800;"></i> <span style="font-size: 20px;margin-left: 5px;">Post Job</span></h2> -->
+    </ng-template>
     <ng-template pTemplate="body">
-        <h4>You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.</h4>
+        <h3 style="font-size: 20px;">You don't have sufficient balance for proceeding to post a Job. Please check your Subscription Plan.</h3>
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton class="p-button-success" style="margin-right: 10px;" type="button" label="OK"
+        <button pButton class="p-button-success" style="float: right; margin-right: 2px; color: #ffffff;background: #627e9a;" type="button" label="OK"
             (click)="isSufficientCreditJobModal=false"></button>
     </ng-template>
 </p-dialog>

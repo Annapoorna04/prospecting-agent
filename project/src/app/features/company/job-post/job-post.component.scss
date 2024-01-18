@@ -61,3 +61,28 @@
 .tile {
   padding: 10px 0px !important;
 }
+
+::ng-deep {
+  .info-ok{
+  .p-dialog .p-dialog-header {
+    background-color: white !important;
+    // color: #f44336 !important;
+    border-bottom: solid 1px #ccc !important;
+    padding: 10px 20px 10px 20px !important;
+  }
+  
+ 
+  .p-button.p-button-success, .p-buttonset.p-button-success > .p-button, .p-splitbutton.p-button-success > .p-button {
+    display: flex !important;
+    align-items: center !important;
+    color: #ffffff !important;
+    background: #38959f !important;
+  }
+  .p-button .p-button-label {
+    padding: 1px 3px !important;
+  }
+}
+
+
+}
+

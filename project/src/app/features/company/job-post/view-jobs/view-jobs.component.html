@@ -171,10 +171,6 @@
                                 <ul class="benefits-section"  *ngIf="!!companyBenefits?.length">
                                     <li *ngFor="let benefit of companyBenefits; let i = index"
                                     class="d-flex flex-column gap-1">
-                                    
-                                    <div class="row">
-                                        <div class="col-8" style="overflow-wrap: anywhere;
-                                        ">
                                             <div class="d-flex gap-1" style="flex-direction: column;">
                                                 <span class="d-flex" style="padding-left: 5px;">
                                                     <button pButton type="button" icon="pi pi-check"
@@ -183,15 +179,9 @@
                                                                 > </button>
                                                     <p class="fw-bold">{{ benefit.benefitName }}</p>
                                                 </span>
-                                                <p class="description" style="padding-left: 20px;">{{ benefit.description }}</p>
+                                                <p lang="de" class="description" style="padding-left: 20px;word-break: break-word; hyphens: auto;">{{ benefit.description }}</p>
                                             </div>
-
-                                        </div>
-                                    </div>
-                                   
-                                </li>
-                                    <!-- <li  *ngFor="let benefit of companyBenefits;"><i class="pi pi-circle"></i> &nbsp;{{ benefit?.benefitName }}
-                                    </li> -->
+                                    </li>
                                 </ul>
                             </div>
                         </div>

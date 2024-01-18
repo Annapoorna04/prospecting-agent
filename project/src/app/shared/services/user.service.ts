@@ -6,11 +6,20 @@ import { IAppState } from '../../../app/core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectLoggedInUser } from '../../../app/core/store/core.selectors';
 import { ICurrentUser } from '../../../app/core/interfaces/current-user';
-import { ICompanyLoginResponse, ICompanyLoginResponsePayload, ILoginRequestPayload, ISignUpFormGroup, ISignUpRequestPayload } from '../models/signup-model';
+import {
+  ICompanyLoginResponse,
+  ICompanyLoginResponsePayload,
+  ILoginRequestPayload,
+  ISignUpFormGroup,
+  ISignUpRequestPayload,
+} from '../models/signup-model';
 import { userRoleConstants } from '../constants/shared.constants';
 import { ICompany } from '../../../app/core/interfaces/company';
 import { setCurrentCompanyAction } from '../../../app/core/store/company/company.actions';
-import { logOutUserAction, setLoginUserAction } from '../../../app/core/store/core.actions';
+import {
+  logOutUserAction,
+  setLoginUserAction,
+} from '../../../app/core/store/core.actions';
 import { FormGroup } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
@@ -23,7 +32,7 @@ import { Router } from '@angular/router';
 const tokenKey = 'auth-token';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserService {
   readonly baseUrl = environment.apiUrl;
@@ -33,8 +42,16 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>,private router:Router, private paypalService: PaymentService, @Inject(PLATFORM_ID) private platformId: Object) {
-    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+  constructor(
+    private http: HttpClient,
+    private store: Store<IAppState>,
+    private router: Router,
+    private paypalService: PaymentService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.store
+      .select(selectLoggedInUser)
+      .subscribe((user) => (this.loggedInUser = user));
   }
 
   setLoginUser(userEmail: string): void {
@@ -44,14 +61,17 @@ export class UserService {
   }
 
   setCount(email: any, count: any) {
-    localStorage.setItem(`${email}paymentcount`, count.toString())
+    localStorage.setItem(`${email}paymentcount`, count.toString());
   }
 
   setTimer(email: any) {
     const timerDurationInSeconds = 2 * 60 * 60;
-    const currentTime = Math.floor(new Date().getTime() / 1000)
+    const currentTime = Math.floor(new Date().getTime() / 1000);
     const expirationTime = currentTime + timerDurationInSeconds;
-    localStorage.setItem(`${email}timerDurationInSeconds`, expirationTime.toString())
+    localStorage.setItem(
+      `${email}timerDurationInSeconds`,
+      expirationTime.toString()
+    );
   }
 
   getTimer(email: any) {
@@ -79,9 +99,9 @@ export class UserService {
 
   getLoginUser(): string {
     if (isPlatformBrowser(this.platformId)) {
-      let loginData: any = localStorage.getItem('loginData')
-      loginData = JSON.parse(loginData)
-      console.log(loginData)
+      let loginData: any = localStorage.getItem('loginData');
+      loginData = JSON.parse(loginData);
+      console.log(loginData);
       return loginData?.email ?? '';
     } else return '';
   }
@@ -107,17 +127,22 @@ export class UserService {
   }
 
   clearLoginUser(): void {
-    const keysToExclude = ['payment-transaction-detils', 'errorPaymentApi', 'paymentcount', 'timerDurationInSeconds'];
+    const keysToExclude = [
+      'payment-transaction-detils',
+      'errorPaymentApi',
+      'paymentcount',
+      'timerDurationInSeconds',
+    ];
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.clear()
+      sessionStorage.clear();
       // localStorage.clear()
       this.clearLocalStorageExcept(keysToExclude);
       sessionStorage.removeItem('userEmail');
       sessionStorage.removeItem(tokenKey);
       this.store.dispatch(logOutUserAction());
-      setTimeout(()=>{
-        this.router.navigateByUrl('/home')
-      },500)
+      setTimeout(() => {
+        this.router.navigateByUrl('/home');
+      }, 500);
     }
   }
 
@@ -126,20 +151,15 @@ export class UserService {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key && !excludedKeys.includes(key)) {
-        if (
-          !(
-            excludedKeys.some(excludedKey => key.endsWith(excludedKey))
-          )
-        ) {
+        if (!excludedKeys.some((excludedKey) => key.endsWith(excludedKey))) {
           keysToRemove.push(key);
         }
       }
     }
-    keysToRemove.forEach(key => {
+    keysToRemove.forEach((key) => {
       localStorage.removeItem(key);
     });
   }
-
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
     const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
@@ -162,12 +182,14 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 
-  createSignUpPayload(formGroup: FormGroup<ISignUpFormGroup>): ISignUpRequestPayload {
+  createSignUpPayload(
+    formGroup: FormGroup<ISignUpFormGroup>
+  ): ISignUpRequestPayload {
     const countryId = formGroup.value.countryID?.toString() ?? '';
     /**
      * Default password is already getting generated by backend
      * so UI will pass blank password
-    */
+     */
     let passHash = '';
     if (formGroup.controls.userType.value !== 'COMPANY_USER') {
       // const pass = formGroup.value.password ?? '';
@@ -188,7 +210,6 @@ export class UserService {
 
     return signUpPayload;
   }
-
 
   login(payload: ILoginRequestPayload, loginType?: string) {
     let url = `${this.aggBaseUrl}/Account/`;
@@ -227,18 +248,17 @@ export class UserService {
   public getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem(tokenKey);
-    } else return null
+    } else return null;
   }
 
   encrypt(input: string) {
     const key = CryptoJS.enc.Utf8.parse(this.secKey);
     const iv = CryptoJS.enc.Utf8.parse(this.secKey);
-    const encrypted = CryptoJS.AES.encrypt(
-      JSON.stringify(input), key, {
+    const encrypted = CryptoJS.AES.encrypt(JSON.stringify(input), key, {
       keySize: 16,
       iv: iv,
       mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.Pkcs7
+      padding: CryptoJS.pad.Pkcs7,
     });
     return encrypted.toString();
   }
@@ -247,12 +267,11 @@ export class UserService {
     const key = CryptoJS.enc.Utf8.parse(this.secKey);
     const iv = CryptoJS.enc.Utf8.parse(this.secKey);
 
-    const decrypted = CryptoJS.AES.decrypt(
-      input, key, {
+    const decrypted = CryptoJS.AES.decrypt(input, key, {
       keySize: 16,
       iv: iv,
       mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.Pkcs7
+      padding: CryptoJS.pad.Pkcs7,
     }).toString(CryptoJS.enc.Utf8);
 
     return decrypted;
@@ -260,7 +279,7 @@ export class UserService {
 
   public hasCompanyProfile() {
     let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData)
+    loginData = JSON.parse(loginData);
     return loginData.companyID;
     // return true;
   }
@@ -271,22 +290,34 @@ export class UserService {
   }
 
   public isEntitled(roles: any) {
-    return this.loggedInUser && this.loggedInUser?.roles?.filter((item: any) => roles?.includes(item)).length > 0;
+    return (
+      this.loggedInUser &&
+      this.loggedInUser?.roles?.filter((item: any) => roles?.includes(item))
+        .length > 0
+    );
     // return true;
   }
 
   public isPaymentDone() {
-    let loginData: any = localStorage.getItem('loginData')
-    loginData = JSON.parse(loginData)
+    let loginData: any = localStorage.getItem('loginData');
+    loginData = JSON.parse(loginData);
 
     if (isPlatformBrowser(this.platformId)) {
-      loginData = localStorage.getItem('loginData')
-      loginData = JSON.parse(loginData)
-      if (loginData?.subscriptionID && loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(loginData?.subscriptionExpiryDate)) {
-        return true
-      }
-      else {
-        return false
+      loginData = localStorage.getItem('loginData');
+      loginData = JSON.parse(loginData);
+      if (
+        loginData?.subscriptionID &&
+        loginData?.subscriptionExpiryDate &&
+        !this.paypalService.hasTimestampPassed(
+          loginData?.subscriptionExpiryDate
+        )
+      ) {
+        // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
+        //   return false;
+        // }
+        return true;
+      } else {
+        return false;
       }
     }
 
@@ -294,13 +325,13 @@ export class UserService {
     // {
     // return null
     // }
-    return loginData?.subscriptionID
+    return loginData?.subscriptionID;
   }
 
   validateCaptcha(userResponse: string) {
     const captchaPayload = {
       secret: this.secKey,
-      response: userResponse
+      response: userResponse,
     };
 
     return this.http.post<any>(this.captchaVerifyUrl, captchaPayload);
@@ -329,8 +360,7 @@ export class UserService {
     const phoneIsdCode = company.users?.phone?.toString().split('-')?.[0];
     const phoneNumber = company.users?.phone?.toString()?.split('-')?.[1];
 
-    const currentCompany: ICompany =
-    {
+    const currentCompany: ICompany = {
       ...company.companyProfile,
       ...company.users,
       // industryRoleID: company.users?.industryRoleID,
@@ -377,7 +407,7 @@ export class UserService {
       ...candidate.user,
       userType: candidate?.userType?.[0],
       roles: candidate?.roles,
-      companyID: null
+      companyID: null,
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }
@@ -387,7 +417,7 @@ export class UserService {
       ...interviewer.user,
       userType: interviewer?.userType?.[0],
       roles: interviewer?.roles,
-      companyID: null
+      companyID: null,
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
   }

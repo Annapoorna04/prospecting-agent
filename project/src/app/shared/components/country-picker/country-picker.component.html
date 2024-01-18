@@ -11,11 +11,11 @@
               <span style="display: none;">{{country.name.common}}</span>  </ng-option>
         </ng-select>
         <div  style="width: 55%;">
-            <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection class="phoneNumberInput" type="text" pInputText [(ngModel)]="textVal"  (blur)="handleBlur($event)"
+            <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection class="phoneNumberInput" type="text" pInputText [(ngModel)]="textVal"  (keydown)="handleKeyDown($event)"
              (ngModelChange)="validateInput($event)" appNumbersOnly [disabled]="!selectedCountry" />
         </div>
     </div>
-    <div *ngIf="(elementBlurred && !valid)" style="font-size: 14px; color:red">
+    <div *ngIf="(elementKeydownErrorShow && !valid)" style="font-size: 14px; color:red">
         Invalid phone number
     </div>
 </div>
