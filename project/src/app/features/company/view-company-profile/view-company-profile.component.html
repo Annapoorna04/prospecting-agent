@@ -281,7 +281,7 @@
                                                           openUpdateBenefitsModal(benefit, 'edit', i)
                                                         " style="cursor: pointer" class="edit-btn">
                                                             <i class="pi pi-pencil"></i> </span>&nbsp;
-                                                        <span (click)="deleteBenefit(benefit)"
+                                                        <span (click)="deleteBenefit(benefit, i)"
                                                             style="cursor: pointer;" class="delete-btn">
                                                             <i class="pi pi-trash"></i>
                                                         </span>
@@ -347,7 +347,7 @@
                                                                 <i class="pi pi-pencil green mx-3"
                                                                 (click)="openLocationModal( 'edit',location, i)"></i>
                                                                 <i class="pi pi-trash red"
-                                                                    (click)="removeLocation(location)"></i></span>
+                                                                    (click)="removeLocation(location, i)"></i></span>
                                                         </li>
                                                     </ul>
                                                 </div>
@@ -860,7 +860,7 @@
                         <button pButton type="submit" class="p-button-primary me-2" [label]="mode === 'edit' ? 'Update' : 'Add'"
                             [disabled]="locationFormGroup.invalid"></button>
                         <button *ngIf="mode !== 'edit' " pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary me-2"
-                            [disabled]="locationFormGroup.invalid" (click)="addLocation()"></button>
+                            [disabled]="locationFormGroup.invalid" (click)="addLocation('addmore')"></button>
                             <button pButton type="button" label="Cancel" (click)="showLocations = false;"
                     class="p-button-outlined p-button-tertiary"></button>
                     </div>

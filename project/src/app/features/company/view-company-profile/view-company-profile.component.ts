@@ -48,6 +48,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   mode: string = '';
   benefitEditID: number = 0;
   locationEditID: number = 0;
+  benefitDeleteID: number = 0;
+  locationDeleteID: number = 0;
   benefitToDelete: any;
   locationToDelete: any;
   deleteModal: boolean = false;
@@ -68,7 +70,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
     streetAddress: new FormControl('', [Validators.required]),
-    zipCode: new FormControl('', [Validators.required])
+    zipCode: new FormControl('', [Validators.required]),
+    isDeleted: new FormControl(false)
   })
   editOnly: boolean = false;
   benefitFormGroup = new FormGroup({
@@ -76,6 +79,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     benefitName: new FormControl('', [Validators.required]),
     benefitDescription: new FormControl('', [Validators.required]),
     status: new FormControl(false),
+    isDeleted: new FormControl(false)
   });
   socialMediaFormGroup =  new FormGroup({
     socialMediaID: new FormControl(0),
@@ -132,8 +136,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         if(response.success){
           this.loadingService.hideLoading();
           this.currentCompany = response.data
-          this.companyBenefits = response.data.companyBenefits;
-          this.locations = response.data.companyLocations;
+          this.companyBenefits =[ ...response.data.companyBenefits];
+          // this.locations = response.data.companyLocations;
+    this.updateLocation()
+
           this.companyLogoUrl = response?.data?.companyLogo ? environment.companyProfileImg + response?.data?.companyCode + '/' + response?.data?.companyLogo : this.images.dummy;
           this.currentCompany.companyLogoUrl = this.companyLogoUrl
           this.clonedCompanyDetails = JSON.parse(JSON.stringify(this.currentCompany))
@@ -259,42 +265,61 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
-  addBenefits(){
+  checkDublicateBenefit(benefit: any){
+    if(this.companyBenefits.find(x => x.benefitName === benefit.benefitName)){
+      return true;
+    } else return false;
+  }
+
+  addBenefits(type: string){
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
       companyID: this.companyService.currentUser?.companyID ?? 0,
       description: this.benefitFormGroup.controls.benefitDescription.value,
       isActive: true,
+      isDeleted: false
     } as ICompanyBenefit;
     if(this.mode == 'add'){
+      if(this.checkDublicateBenefit(companyBenefits)){
+        this.toastService.add({
+          summary: 'Benefits',
+          severity: 'error',
+          detail: 'Cannot add same benefit name!',
+        }); 
+        return;
+      }
       this.companyBenefits.push(companyBenefits);
+      this.currentCompany.companyBenefits.push(companyBenefits);
       this.toastService.add({
         summary: 'Benefits',
         severity: 'success',
         detail: 'Benefit added successfully. Please click on Save button to save changes.',
-      });      
+      });  
+      if(type === 'addone'){
+        this.toggleCompanyBenefitsModal();    
+      }
+      this.benefitFormGroup.get('benefitName')?.reset();
+      this.benefitFormGroup.get('benefitDescription')?.reset();
     } else {
-        this.companyBenefits[this.benefitEditID].benefitName = companyBenefits.benefitName;
-        this.companyBenefits[this.benefitEditID].description = companyBenefits.description;
-        this.toastService.add({
-          summary: 'Benefits',
-          severity: 'success',
-          detail: 'Benefit updated successfully. Please click on Save button to save changes.',
-        });     
+      this.companyBenefits[this.benefitEditID].benefitName = companyBenefits.benefitName;
+      this.companyBenefits[this.benefitEditID].description = companyBenefits.description;
+      this.toastService.add({
+        summary: 'Benefits',
+        severity: 'success',
+        detail: 'Benefit updated successfully. Please click on Save button to save changes.',
+      });   
+      this.toggleCompanyBenefitsModal();  
     }
   }
 
   addmoreBenefits(){
-    this.addBenefits();
-    this.benefitFormGroup.get('benefitName')?.reset();
-    this.benefitFormGroup.get('benefitDescription')?.reset();
+    this.addBenefits('addmore');
   }
 
   onAddUpdateBenefits(){
     console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
-    this.addBenefits();
-    this.toggleCompanyBenefitsModal();
+    this.addBenefits('addone');
   }
 
   onSave(){
@@ -589,46 +614,77 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         severity: 'success',
         detail: 'Location updated successfully. Please click on Save button to save changes.',
       });  
+      this.showLocations = false;
+      this.locationFormGroup.reset();
     } else {
-      this.addLocation();
+      this.addLocation('addone');
     }
+    this.updateLocation()
     
-    this.showLocations = false;
-    this.locationFormGroup.reset();
   }
 
-  addLocation() {
-    this.locations = [...this.locations, {...this.locationFormGroup.getRawValue(),...{companyID:this.loginData.companyID,companyLocationID:0,isPrimary:this.locations?false:true}}];
-    this.currentCompany.companyLocations = this.locations;
+  checkDublicateLocation(temp: any): boolean {
+    if(this.locations.find(loc => loc.countryID == temp.countryID && 
+      loc.stateID == temp.stateID && 
+      loc.cityID == temp.cityID && 
+      loc.streetAddress == temp.streetAddress && 
+      loc.zipCode == temp.zipCode)){
+        return true;
+      } else return false;
+  }
+
+  addLocation(type: string) {
+    let temp : any =  {...this.locationFormGroup.getRawValue(),...{companyID:this.loginData.companyID,companyLocationID:0,isPrimary:this.locations?false:true, isDeleted: false}};
+    if(this.checkDublicateLocation(temp)){
+      this.toastService.add({
+        summary: 'Locations',
+        severity: 'error',
+        detail: 'Cannot add dublicate entries!',
+      }); 
+      return;
+    }
+    this.currentCompany.companyLocations.push(temp);
     this.locationFormGroup.reset();
     this.toastService.add({
       summary: 'Locations',
       severity: 'success',
       detail: 'Location added successfully. Please click on Save button to save changes.',
-    });     
+    }); 
+    if(type !== 'addmore'){
+      this.showLocations = false;
+      this.locationFormGroup.reset();
+    }
   }
 
-  removeLocation(location: ILocation): void {
+  updateLocation(){
+    let temp = [...this.currentCompany.companyLocations]
+    this.locations = temp.filter((e: any) => !e?.isDeleted);
+    
+  }
+
+  removeLocation(location: ILocation, index: number): void {
     this.deleteModal = true;
     this.message = "Do you really want to delete this location?";
     this.locationToDelete = location;
+    this.locationDeleteID = index;
   }
 
   onDelete(){
     if(this.activeTab === 2){
-      let index = -1;
-      let loc = [...this.locations];
-      let location = this.locationToDelete;
-    if (location.companyLocationID) {
-      index = this.locations.findIndex(l => l.companyLocationID === location.companyLocationID);
-    } else {
-      index = this.locations.findIndex(l => l.countryID === location.countryID && l.stateID === location.stateID && l.cityID === location.cityID);
-    }
-    if (index > -1) {
-      loc.splice(index, 1);
-    }
-    this.locations = [...loc];
-    this.currentCompany.companyLocations = this.locations;
+    this.currentCompany.companyLocations = this.currentCompany.companyLocations.map((x: any) => {
+      if(x.countryID == this.locationToDelete.countryID && 
+        x.stateID == this.locationToDelete.stateID && 
+        x.cityID == this.locationToDelete.cityID && 
+        x.streetAddress == this.locationToDelete.streetAddress && 
+        x.zipCode == this.locationToDelete.zipCode){
+        let temp = {...x}
+        temp.isDeleted = true;
+        return temp
+    } else return x;
+    });
+    console.log(this.currentCompany.companyLocations);
+    
+    this.updateLocation()
     this.toastService.add({
       summary: 'Locations',
       severity: 'success',
@@ -636,7 +692,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     });     
   } else if(this.activeTab === 1){
     this.companyBenefits = this.companyBenefits.filter(x => x.benefitName !== this.benefitToDelete.benefitName)
-    this.currentCompany.companyBenefits = this.companyBenefits;
+    this.currentCompany.companyBenefits = this.currentCompany.companyBenefits.map((x: ICompanyBenefit) => {
+      if(x.benefitName == this.benefitToDelete.benefitName){
+        let temp = {...x}
+        temp.isDeleted = true;
+        return temp
+    } else return x;
+    });
     this.toastService.add({
       summary: 'Benefits',
       severity: 'success',
@@ -700,7 +762,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           summary: 'Upload Logo',
           severity: 'success',
           detail: 'Image updated successfully. Please click on Save button to save changes.',
-        });        
+        });    
+        this.validImage = true;   
       };
     }
   }
@@ -737,9 +800,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.showCompanyBenefitsModal = false;
   }
 
-  deleteBenefit(benefit: ICompanyBenefit) {
+  deleteBenefit(benefit: ICompanyBenefit, index: number) {
     this.deleteModal = true;
     this.benefitToDelete = benefit;
+    this.benefitDeleteID = index
     this.message = "Do you really want to delete this benefit?"
     
   }
