@@ -275,7 +275,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     const companyBenefits = {
       benefitID: this.benefitFormGroup.controls.benefitID.value,
       benefitName: this.benefitFormGroup.controls.benefitName.value,
-      companyID: this.companyService.currentUser?.companyID ?? 0,
+      companyID: this.loginData?.companyID ?? 0,
       description: this.benefitFormGroup.controls.benefitDescription.value,
       isActive: true,
       isDeleted: false
@@ -650,6 +650,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       severity: 'success',
       detail: 'Location added successfully. Please click on Save button to save changes.',
     }); 
+    this.updateLocation();
     if(type !== 'addmore'){
       this.showLocations = false;
       this.locationFormGroup.reset();
