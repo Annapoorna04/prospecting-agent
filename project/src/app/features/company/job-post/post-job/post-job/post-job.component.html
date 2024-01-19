@@ -19,7 +19,7 @@
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <hb-textinput [label]="'Job Title'" [required]="true" [control]="jobPostFormGroup.controls.jobTitle"
-                requiredErrorMessage="This field cannot be left blank.">
+                requiredErrorMessage="This field cannot be left blank." [placeholder]="'Job title'">
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobTitle?.errors?.['required']">This
                     field cannot be left blank.</small>
@@ -40,7 +40,7 @@
             <!--  -->
             <div class="col-lg-4 col-md-6">
               <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true" [allowDecimals]="true"
-                [control]="jobPostFormGroup.controls.compensation"></hb-numeric>
+                [control]="jobPostFormGroup.controls.compensation" [placeholder]="'Enter compensation'"></hb-numeric>
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
@@ -132,7 +132,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="field">
                 <label class="block">Valid Till</label>
-                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"></hb-calendar-input>
+                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"></hb-calendar-input>
                 <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container>
@@ -151,7 +151,7 @@
             <!--  -->
         <div class="col-lg-12">
           <hb-textarea [label]="'Job Description'" [required]="false"
-            [control]="jobPostFormGroup.controls.jobDescription">
+            [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
           </hb-textarea>
         </div>
           </div>
@@ -188,11 +188,11 @@
               </hb-dropdown>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Street Address'" [control]="location.streetAddress">
+              <hb-textinput [label]="'Street Address'" [control]="location.streetAddress" [placeholder]="'Enter street address'">
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [onlyNumbers]="true">
+              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [onlyNumbers]="true" [placeholder]="'Enter Zipcode'">
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6" *ngIf="i > 0">
@@ -503,6 +503,7 @@
                <hb-textarea
                 [label]="'About Company'"
                 [control]="jobPostFormGroup.controls.aboutCompany"
+                [placeholder]="'Write your Company description.'"
               >
                 <ng-container errorMessages>
                   <small

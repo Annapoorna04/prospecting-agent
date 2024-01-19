@@ -122,7 +122,7 @@
               </div>
               <div class="col-lg-4 col-md-6">
                 <label>Company website URL <span class="mandatory">*</span></label>
-                <hb-textinput ngDefaultControl [required]="true"
+                <hb-textinput ngDefaultControl [required]="true" [placeholder]="'Company website URL'"
                   [control]="additionalDetailsFormGroup.controls.webSiteUrl">
                   <ng-container nextErrorMessages>
                     <small class="block text-danger" *ngIf="
@@ -165,7 +165,7 @@
         <div class="row">
           <div class="col-lg-12 col-md-12 col-sm-12">
             <hb-textarea ngDefaultControl label="About Company"
-              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="false">
+              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="false" [placeholder]="'Write your company description'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="
                     requiredErrorCondition(
@@ -239,7 +239,7 @@
               <div class="row">
                 <div class="col-lg-3 col-md-6">
                   <hb-textinput ngDefaultControl label="Title" [required]="false"
-                    [control]="companyBenefitFormGroup.controls.title">
+                    [control]="companyBenefitFormGroup.controls.title" [placeholder]="'Enter title'">
                     <ng-container nextErrorMessages>
                       <small class="block text-danger" *ngIf="
                           requiredErrorCondition(
@@ -259,7 +259,7 @@
                   </hb-textinput>
                 </div>
                 <div class="col-lg-9 col-md-6">
-                  <hb-textinput ngDefaultControl label="Description" [required]="false"
+                  <hb-textinput ngDefaultControl label="Description" [required]="false" [placeholder]="'Enter description'"
                     [control]="companyBenefitFormGroup.controls.description">
                     <ng-container nextErrorMessages>
                       <small class="block text-danger" *ngIf="
@@ -371,7 +371,7 @@
           </div>
           <div class="col-lg-4 col-md-6">
             <label>Street Address</label>
-            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
+            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress" [placeholder]="'Enter Street Address'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger"
                   *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
@@ -387,7 +387,7 @@
 
           <div class="col-lg-4 col-md-6">
             <label>Zip/Postal Code</label>
-            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [onlyNumbers]="true">
+            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [onlyNumbers]="true" [placeholder]="'Enter Zip/Postal Code'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
                   enter Zip/Postal Code
@@ -479,7 +479,7 @@
           </div>
           <div class="col-lg-8 col-md-6">
             <label>URL</label>
-            <hb-textinput ngDefaultControl [control]="socialMediaFormGroup.controls.socialMediaLink">
+            <hb-textinput ngDefaultControl [control]="socialMediaFormGroup.controls.socialMediaLink" [placeholder]="'Enter your url'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="
                     requiredErrorCondition(

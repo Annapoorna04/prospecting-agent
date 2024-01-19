@@ -1612,11 +1612,12 @@ export class CountryPickerComponent implements OnInit {
       if (isNaN(+e.term)) {
         return data.name.common.toLowerCase().includes(e.term.toLowerCase());
       } else {
-        let tempp = data.dial_code.slice(1);
-        if (e.term.startsWith('+')) {
-          e.term = e.term.slice(1);
-        }
-        return tempp.includes(e.term);
+        // if (e.term.startsWith('+')) {
+        //   e.term = e.term.slice(1);
+        // }
+        // return tempp.includes(e.term);
+        // let tempp = data.dial_code.slice(1);
+        return data.dial_code.includes("+"+e.term.replace('+', ''))
       }
     });
     let sortedArray = [];
@@ -1642,7 +1643,7 @@ export class CountryPickerComponent implements OnInit {
       this.filteredCountryList = sortedArray;
       console.log(this.filteredCountryList);
     } else {
-      this.filteredCountryList = [...this.countryList];
+      this.filteredCountryList = [];
     }
   }
 

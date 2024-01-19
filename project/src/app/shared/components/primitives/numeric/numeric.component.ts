@@ -19,6 +19,7 @@ export class NumericComponent {
   @Input() required?: boolean = false;
   @Output() onInput = new EventEmitter<number>();
   @Output() onKeyDown = new EventEmitter<boolean>();
+  @Input() placeholder = '';
   
   constructor() { }
 

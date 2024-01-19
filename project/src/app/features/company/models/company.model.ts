@@ -47,8 +47,8 @@ export interface IEditCompanyAdditionalDetailsFormGroup extends IcompanyBasicDet
 export interface IEditCompanyBasicDetailsFormGroup {
   phoneISDCode: FormControl<number>;
   phoneNumber: FormControl<string>;
-  industryId: FormControl<number>;
-  companySizeId: FormControl<number>;
+  industryId: FormControl<number | null>;
+  companySizeId: FormControl<number | null>;
   address: FormControl<string>;
   revenueId: FormControl<number>;
   vat: FormControl<string>;
@@ -71,8 +71,8 @@ export interface ICompanyProfile {
   companyLogoPath?: string | null;
   phone: string | null;
   aboutCompany: string;
-  industryID: number;
-  companySizeID: number;
+  industryID: number | null;
+  companySizeID: number | null;
   companyWebsiteUrl: string;
   companyAddress: string;
   companyRevenueID: number | null;

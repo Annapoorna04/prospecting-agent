@@ -175,6 +175,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   selectedCategoryToBeDeleted: string = '';
   selectedDataToBeDeleted: any;
   deleteJobModal: boolean = false;
+  selectedDataHeaderForConfirmation: string = '';
   countryId: number = 0;
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
@@ -182,9 +183,10 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   companyyCode: string | null | undefined;
   gridColumns: any = [];
   gridActions: any = [];
-  jobInterviewRounds: any = [];
+  jobInterviewRounds: any[] = [];
   clonedJobInterviewRounds: any = [];
   editCount: number = 0;
+  isNotUpdating: boolean = true;
   
   interviewTypes: IInterviewTypes[] = [];
   interviewingTypes: IInterviewingType[] = [];
@@ -240,13 +242,32 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
             map((resp) => {
               this.jobPostData = resp?.jobPosts?.data || [];
               this.masterData = resp?.masterData;
+              console.log("MATESTER data", this.masterData);
+              this.bindMasterDataToMap(
+                this.masterData.interviewTypes,
+                'interviewTypes',
+                'interviewTypeID',
+                'interviewTypeName'
+              );
+              this.bindMasterDataToMap(
+                this.masterData.interviewerDesignations,
+                'interviewerDesignations',
+                'interviewerDesignationID',
+                'interviewerDesignationName'
+              );
               this.currentCompany = resp?.companyData;
-              this.jobInterviewRounds = this.jobPostData?.jobPostInterviewDetails || [];
+              this.jobPostInterviewModel = this.jobPostData?.jobPostInterviewDetails || [];
+              this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
+                return {
+                ...prop,
+                interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+                interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+              }})
               this.clonedJobInterviewRounds = this.jobInterviewRounds;
               // this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup(
               //   resp.jobPosts.data
               // );
-              this.companyLocations = this.jobPostData?.jobPostLocations;
+              this.companyLocations = this.jobPostData?.jobPostLocations || [];
               this.companyBenefits = this.jobPostData?.jobPostBenefits?.map((benefitData:any)=>{
                 return benefitData.companyBenefit;
               });
@@ -350,6 +371,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
+
                 
               // this.setSpecializations();
               this.updateValidators();
@@ -449,19 +471,25 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         
        }
        else if (event.action.toLowerCase() === 'delete') {
-         this.removeInterviewDetails(event.data);
+        this.openDeleteConfirmation('removeInterviewDetails',event.data)
+        //  this.removeInterviewDetails(event.data);
          console.log('Deleted Interview Rounds Data ** ', this.jobPostInterviewModel);
        }
      }
 
      removeInterviewDetails(data: any): void {
-      const index = this.jobPostInterviewModel.indexOf(data);
+      const index = this.jobInterviewRounds.indexOf(data);
       if (index > -1) {
+        this.jobInterviewRounds.splice(index, 1);
         this.jobPostInterviewModel.splice(index, 1);
         this.countRound = this.jobPostInterviewModel.length;
+        this.jobInterviewRounds.forEach((element, i) => {
+          element.round = i + 1;
+        });
         this.jobPostInterviewModel.forEach((element, i) => {
           element.round = i + 1;
         });
+        console.log('Deleted jobInterviewRounds ##', this.jobInterviewRounds, 'JobPostModel ',this.jobPostInterviewModel)
       }
       this.toastService.add({
         summary: 'JobPost Interview details',
@@ -486,17 +514,39 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     this.jobPostInterviewFormGroup.get('presentation')?.reset();
   }
 
+ 
   addInterviewDetails(isFromAddMore = false) {
+    this.isNotUpdating = false;
     const data =
       this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
     if (!this.isEditing) {
-      const count = this.countRound + 1;
-      this.jobPostInterviewFormGroup.get('round')?.setValue(count);
+      this.countRound = this.jobPostInterviewModel.length + 1;
+      // const count = this.countRound + 1;
+      this.jobPostInterviewFormGroup.get('round')?.setValue(this.countRound);
       this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.setValue(
         this.ExternalInterviewer
       );
-      this.jobPostInterviewModel.push({ ...data, round: count });
-      this.jobInterviewRounds = this.jobPostInterviewModel;
+      this.jobPostInterviewModel.push({ ...data, round: this.countRound });
+
+      // this.bindMasterDataToMap(
+      //   this.masterData.interviewTypes,
+      //   'interviewTypes',
+      //   'interviewTypeID',
+      //   'interviewTypeName'
+      // );
+      // this.bindMasterDataToMap(
+      //   this.masterData.interviewerDesignations,
+      //   'interviewerDesignations',
+      //   'interviewerDesignationID',
+      //   'interviewerDesignationName'
+      // );
+      this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
+        return {
+        ...prop,
+        interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+        interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+      }})
+      // this.jobInterviewRounds = this.intData;
       console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
       this.countRound = this.jobPostInterviewModel.length;
       this.interviewRoundsLength = this.jobPostInterviewModel.length;
@@ -517,12 +567,20 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       }
     } else {
       this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = data;
-      console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
-      this.toastService.add({
-        summary: 'jobPostInterviewDetails',
-        severity: 'success',
-        detail: 'jobPostInterviewDetails has been edited successfully.',
-      });
+      // this.countRound = this.jobPostInterviewModel.length;
+      // this.jobPostInterviewModel.push({ ...data, round: this.countRound });
+      this.jobInterviewRounds = this.jobPostInterviewModel.map((prop:any) => {
+        return {
+        ...prop,
+        interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+        interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+      }});
+      // this.jobInterviewRounds = this.intData;
+	    this.toastService.add({
+          summary: 'jobPostInterviewDetails',
+          severity: 'success',
+          detail: 'jobPostInterviewDetails has been edited successfully.',
+        });
     }
     this.jobPostInterviewFormGroup.reset();
     if (!isFromAddMore) {
@@ -533,9 +591,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   bindMasterData(): void {
     this.payScalePeriods = this.jobPostService.getPayScalePeriodMasterData();
     this.joiningPeriods = this.jobPostService.getJoiningPeriodMasterData();
-    // this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
-    // this.skillOptions = this.masterData?.skills;
-    // this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
     this.interviewTypes = this.postJobService.getInterviewTypesMasterData();
     this.interviewingTypes =
       this.postJobService.getInterviewingTypesMasterData();
@@ -691,7 +746,9 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       ModifiedObjectNames = ModifiedObjectNames.filter(modifier => modifier !== EditJobModalTypes.JobPostBenefits);
     }
     else{
-     
+       //this.benefits -dropdown data
+       //JobPostBenefitsID = selectedData
+       //this.clonedjobDetails.jobPostBenefits - backend bata aayeko data
       JobPostBenefits = this.benefits.map((data:any)=>{
         if(JobPostBenefitsID.includes(data.benefitID))
           data.isDeleted = false;
@@ -761,6 +818,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
 
   closeModal() {
+    this.isNotUpdating = false;
     this.addLocation();
     this.locationDisplay = false;
   }
@@ -814,6 +872,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
 
   onSave(editedSection: string, closeModal = false, isRequiredSkill = false) {
+    this.isNotUpdating = false;
     switch (editedSection) {
       case EditJobModalTypes.JobPostBasicDetails: {
         this.showBasicDetailsModal = false;
@@ -1325,7 +1384,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
 
   populateFormForEdit(selectedFormGroup: FormGroup, media: any) {
-    console.log("media:", media);
     selectedFormGroup.patchValue(media);
   }
 
@@ -1337,13 +1395,16 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   ): void {
     this.isEditing = true;
     this.selectedDataIndexWhileEditing = index;
-    console.log("selectedData:", selectedData)
     if(selectedDataKey==='Location')
     {
-      this.setStates(selectedData.countryID)
+      this.setStates(selectedData.countryID);
       this.setCities(selectedData.stateID);
     }
-    console.log("selectedData:", selectedData);
+    else if(selectedDataKey==='InterviewDetail')
+    {
+      selectedData = this.jobPostInterviewModel[this.selectedDataIndexWhileEditing];
+    }
+
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'Location':
@@ -1392,12 +1453,32 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
 
   openDeleteConfirmation(selectedCategory: string, selectedData: any) {
+    switch (selectedCategory) {
+      case 'qualification':
+        this.selectedDataHeaderForConfirmation = 'qualification'
+        break;
+      case 'benefit':
+        this.selectedDataHeaderForConfirmation = 'benefit'
+        break;
+      case 'location':
+        this.selectedDataHeaderForConfirmation = 'location' 
+        break; 
+      case 'reqSkills':
+        this.selectedDataHeaderForConfirmation = 'require skills'
+        break;
+      case 'desSkills':
+        this.selectedDataHeaderForConfirmation = 'desire skills'
+        break;
+      case 'removeInterviewDetails':
+        this.selectedDataHeaderForConfirmation = 'interview detail'  
+    }
     this.selectedCategoryToBeDeleted = selectedCategory;
     this.selectedDataToBeDeleted = selectedData;
     this.deleteJobModal = true;
   }
 
   onJobPostDelete(selectedCategory: string, selectedData: any) {
+    this.isNotUpdating = false;
     switch (selectedCategory) {
       case 'qualification':
         this.deleteQualification(selectedData);
@@ -1414,6 +1495,8 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       case 'desSkills':
         this.deleteSkill(selectedData,false);
         break;
+      case 'removeInterviewDetails':
+        this.removeInterviewDetails(selectedData);  
     }
     this.deleteJobModal = false;
   }

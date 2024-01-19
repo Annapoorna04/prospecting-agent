@@ -8,10 +8,10 @@ export interface ICompany {
     companyLogoFileType?: string | null;
     companyName: string;
     companyRevenueID: number | null;
-    companySizeID: number;
+    companySizeID: number | null;
     companyWebsiteUrl: string;
     aboutCompany: string;
-    industryID: number;
+    industryID: number | null;
     isActive: boolean;
     isDeleted: boolean;
     // industryRoleID: number;

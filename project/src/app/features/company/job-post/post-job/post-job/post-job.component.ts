@@ -46,7 +46,6 @@ import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
 import { an, dA } from '@fullcalendar/core/internal-common';
-import { Console } from 'console';
 
 @Component({
   selector: 'hb-post-job',
@@ -180,7 +179,23 @@ export class PostJobComponent implements OnInit {
   // });
   ngOnInit() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
-    if(this.checkurl === 'clone-jobs'){
+    this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
+    this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
+    this.bindMasterData();
+    this.setValidators();
+    this.bindMasterDataToMap(
+      this.masterData.interviewTypes,
+      'interviewTypes',
+      'interviewTypeID',
+      'interviewTypeName'
+    );
+    this.bindMasterDataToMap(
+      this.masterData.interviewerDesignations,
+      'interviewerDesignations',
+      'interviewerDesignationID',
+      'interviewerDesignationName'
+    );
+    if(this.checkurl === 'clone-jobs') {
       this.loadingService.showLoading();
       this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
       this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe((res: any)=>{
@@ -247,6 +262,12 @@ export class PostJobComponent implements OnInit {
           return dataBenefit.companyBenefitID;
         })
         this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
+        this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
+          return {
+          ...prop,
+          interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+          interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+        }})
         this.isAutomatic = data?.isAutomatic || false;
         this.jobPostFormGroup.patchValue({     
           jobDescription : data?.description,
@@ -288,13 +309,6 @@ export class PostJobComponent implements OnInit {
       }
       )
     }
-    
-
-
-    this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
-    this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
-    this.bindMasterData();
-    this.setValidators();
     
     console.log('Master Data', this.masterData);
     console.log('Qualifications', this.masterData.qualifications);
@@ -509,18 +523,18 @@ export class PostJobComponent implements OnInit {
       );
       this.jobPostInterviewModel.push({ ...data, round: count });
 
-      this.bindMasterDataToMap(
-        this.masterData.interviewTypes,
-        'interviewTypes',
-        'interviewTypeID',
-        'interviewTypeName'
-      );
-      this.bindMasterDataToMap(
-        this.masterData.interviewerDesignations,
-        'interviewerDesignations',
-        'interviewerDesignationID',
-        'interviewerDesignationName'
-      );
+      // this.bindMasterDataToMap(
+      //   this.masterData.interviewTypes,
+      //   'interviewTypes',
+      //   'interviewTypeID',
+      //   'interviewTypeName'
+      // );
+      // this.bindMasterDataToMap(
+      //   this.masterData.interviewerDesignations,
+      //   'interviewerDesignations',
+      //   'interviewerDesignationID',
+      //   'interviewerDesignationName'
+      // );
 
       console.log('master map data : ', this.masterMapData)
       this.intData = this.jobPostInterviewModel.map((prop) => {

@@ -340,8 +340,8 @@
                                 <button pButton type="button" label="Add Interview Round +" class="p-button-outlined p-button-tertiary add-more-btn add-more add-rnd"
                                      (click)="addInterviewDetailsModel()"></button>
                               </div>
-                            <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns" [paginator]="false"
-                [rows]="jobInterviewRounds?.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
+                              <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns" [paginator]="false"
+                [rows]="jobInterviewRounds.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
                 (actionEvents)="handleActionEvents($event)"></hb-grid>
                         </div>        
 
@@ -693,7 +693,7 @@
             <div class="row mt-1">
                 <div class="col-12 d-flex gap-2 flex-wrap">
                     <hb-spinner></hb-spinner>
-                    <button pButton class="p-button-primary me-2" label="Update" (click)="onSaveAsDraft()"></button>
+                    <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating" (click)="onSaveAsDraft()"></button>
                     <!-- <button pButton class="p-button-primary me-2" label="Save and Submit" (click)="onSaveAsDraft()"></button> -->
                     <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>
                 </div>
@@ -707,7 +707,7 @@
     [baseZIndex]="10000" [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
         <h4>Are you sure?</h4>
-        <p>Do you really want to delete this job post? This action cannot be undone.</p>
+        <p>Do you really want to delete this {{selectedDataHeaderForConfirmation}}? This action cannot be undone.</p>
     </ng-template>
 
     <ng-template pTemplate="footer">
@@ -727,21 +727,21 @@
     <div class="row py-4">
       <div class="col-lg-4 col-md-6">
         <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
-          optionValue="interviewTypeCode" optionLabel="interviewType" [options]="interviewTypes" [required]="true"
+          optionValue="interviewTypeID" optionLabel="interviewTypeName" [options]="masterData?.interviewTypes || []" [required]="true"
           placeholder="Select Interview Type" requiredErrorMessage="This field cannot be left blank.">
         </hb-dropdown>
       </div>
       <div class="col-lg-4 col-md-6">
         <hb-dropdown [label]="'Interview Round Type'"
-          [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewingType"
-          optionLabel="interviewingType" [options]="interviewingTypes" [required]="true" placeholder="Select Interview Round Type"
+          [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
+          optionLabel="interviewRoundName" [options]="masterData?.interviewRoundTypes || []" [required]="true" placeholder="Select Interview Round Type"
           requiredErrorMessage="This field cannot be left blank.">
         </hb-dropdown>
       </div>
       <div class="col-lg-4 col-md-6">
         <hb-dropdown [label]="'Interviewer Designation'"
-          [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewingRoleTypeCode"
-          optionLabel="interviewingRoleType" [options]="interviewingRoles" [required]="true" placeholder="Select Interviewer Designation"
+          [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewerDesignationID"
+          optionLabel="interviewerDesignationName" [options]="masterData?.interviewerDesignations || []" [required]="true" placeholder="Select Interviewer Designation"
           requiredErrorMessage="This field cannot be left blank.">
         </hb-dropdown>
       </div>
@@ -836,16 +836,19 @@
         </div>
       </div>
 
-      <div class="col-lg-12" style="margin-top: 25px">
-        <button pButton type="submit" class="p-button-primary me-2" label="Save"
+      <div class="col-12 d-flex justify-content-between flex-wrap">
+        <div class=" d-flex gap-2">
+          <button pButton type="submit" class="p-button-primary me-2" label="Save"
           [disabled]="jobPostInterviewFormGroup.invalid"></button>
-        <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
-          (click)="interviewModelDisplay = false;"></button>
+          <button pButton type="button" class="p-button-danger" label="Cancel"
+            (click)="interviewModelDisplay = false;"></button>
+        </div>
         @if(!isEditing){
-        <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn add-more"
-          [disabled]="jobPostInterviewFormGroup.invalid" (click)="addInterviewDetails(true)"></button>
-        }
-      </div>
+        <button pButton type="button" label="Add more"
+                class="p-button-outlined p-button-tertiary add-more-btn" [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
+            (click)="addInterviewDetails(true)"></button>
+        }    
+    </div>
     </div>
   </form>
 </p-dialog>

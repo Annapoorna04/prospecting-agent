@@ -33,7 +33,7 @@ export enum skills {
 export enum interviewType {
     Bot = 1,
     InPerson = 2,
-    Vertual = 3
+    Virtual = 3
 }
 
 export enum interviewingType {
