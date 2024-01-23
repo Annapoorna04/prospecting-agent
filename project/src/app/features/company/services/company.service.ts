@@ -332,6 +332,16 @@ export class CompanyService {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }
 
+  createuserprofileview(body: any){
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/createuserprofileview`, body);
+  }
+
+  uploadUserProfilePhoto(userID: number,files: any){
+    const formData = new FormData();
+    formData.append('file', files[0]);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
+  }
+  
   getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
     return this.http.get<getCompanyUsersResponse>(url).pipe(

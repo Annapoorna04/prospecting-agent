@@ -56,16 +56,8 @@ export class AppComponent implements OnInit {
     private jobPostService: JobPostService,
     private loadingService: LoadingSpinnerService
   ) {
-    if (isPlatformBrowser(this.platformId)) {
-      let data = localStorage.getItem('loginData');
-      if (data) {
-        this.loginData = JSON.parse(data);
-      }
-    }
-    this.companyyID = this.loginData.companyID;
-    this.companyyCode = this.loginData.companyCode;
-   
   }
+  
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       let temp = localStorage.getItem('errorPaymentApi');
@@ -134,7 +126,8 @@ export class AppComponent implements OnInit {
   }
 
   private handleRoute(data: any) {
-    let loginData: any = localStorage.getItem('loginData');
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = JSON.parse(logdata)
 
     let afterLoginRestictedRoutes = [
       '/signup',
@@ -152,7 +145,11 @@ export class AppComponent implements OnInit {
       '/resetpassword',
     ];
 
-    let checkCreditRoutes = ['/company/jobs/post-job','/company/jobs/edit-jobs', '/company/jobs/clone-jobs'];
+    let checkCreditRoutes = [
+      '/company/jobs/post-job',
+      '/company/jobs/edit-jobs',
+      '/company/jobs/clone-jobs',
+    ];
 
     if (loginData) {
       switch (true) {
@@ -168,39 +165,49 @@ export class AppComponent implements OnInit {
           }
           break;
 
+        case loginData.userProfileID == 0 &&
+          loginData.companyID > 0 &&
+          loginData.userType[0] == 'COMPANY_USER':
+          this.navigateTo('/company/create-user');
+          break;
+
         default:
           if (
             afterLoginRestictedRoutes.some((route) => data.startsWith(route))
           ) {
             this.navigateTo('/company/dashboard');
           } else {
-            // alert(data);
+            // alert(data);f
             let featureCode = '';
             // if(data.includes('/jobs/edit-jobs'))
             //   featureCode = 'EDITJOB'
-            if(data.includes('/jobs/post-job'))
-              featureCode = 'CREATEJOB'
+            if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
             // else if(data.includes('/jobs/clone-jobs'))
             //   featureCode = 'CLONEJOB'
             // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
-            if(['/jobs/post-job'].includes(data.routes))
-            {
-            if (checkCreditRoutes.some((route) => data.startsWith(route))) {
-              this.loadingService.showLoading();
-              this.jobPostService
-                ?.checkCreditSufficient(`${this.companyyCode}`, featureCode)
-                ?.subscribe((res) => {
-                  this.loadingService.hideLoading();
-                  if (res?.data) {
-                    this.navigateTo(data);
-                  } else {
-                    this.navigateTo("/company/jobs?isCreditSufficient=false");
-                  }
-                });
-            } else {
-              this.navigateTo(data);
+            if (['/jobs/post-job'].includes(data.routes)) {
+              if (checkCreditRoutes.some((route) => data.startsWith(route))) {
+                this.loadingService.showLoading();
+                this.jobPostService
+                  ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
+                  ?.subscribe((res) => {
+                    this.loadingService.hideLoading();
+                    if (res?.data) {
+                      this.navigateTo(data);
+                    } else {
+                      this.navigateTo('/company/jobs?isCreditSufficient=false');
+                    }
+                  });
+              } else {
+                this.navigateTo(data);
+              }
             }
-          }
+
+            if (data.includes('/company/create-user')) {
+              if (loginData.userProfileID > 0 || loginData.userType[0] == 'COMPANY_ADMIN') {
+                this.navigateTo('/company/dashboard');
+              }
+            }
           }
           break;
       }

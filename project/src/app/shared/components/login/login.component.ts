@@ -73,6 +73,14 @@ export class LoginComponent {
               this.userService.storeCompanyProfile(response?.data?.usersData);
               this.userService.storeCompanyUserProfile(response?.data?.usersData);
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.company }));
+              if(response?.data?.usersData?.companyID > 0 && response?.data?.usersData?.userType[0] == 'COMPANY_USER'){
+                if(response?.data?.usersData?.userProfileID > 0){
+                  this.router.navigate(["/company/dashboard"]);
+                } else {
+                  this.router.navigate(["/company/create-user"]);
+                }
+                  return;
+              }
               if (response?.data?.usersData?.companyID > 0) {
                 if (response?.data?.usersData?.subscriptionID == 0 || !response?.data?.usersData?.subscriptionID) {
                   this.router.navigate(["/company/paymentPlan"]);

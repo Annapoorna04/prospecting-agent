@@ -132,7 +132,7 @@
             <div class="col-lg-4 col-md-6">
               <div class="field">
                 <label class="block">Valid Till</label>
-                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"></hb-calendar-input>
+                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'" [minDate]="minDate"></hb-calendar-input>
                 <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container>

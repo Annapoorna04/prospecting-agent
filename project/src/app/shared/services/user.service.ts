@@ -106,6 +106,15 @@ export class UserService {
     } else return '';
   }
 
+  getLoginData(): string {
+    if (isPlatformBrowser(this.platformId)) {
+      let loginData: any = localStorage.getItem('loginData')
+      loginData = JSON.parse(loginData)
+      console.log(loginData)
+      return loginData ?? '';
+    } else return '';
+  }
+
   isCompanyCreated() {
     let loginData: any = localStorage.getItem('loginData');
     loginData = JSON.parse(loginData);

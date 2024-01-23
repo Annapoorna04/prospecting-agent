@@ -1,39 +1,85 @@
-import { Component,OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { MenuItem } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, filter, of, switchMap, take } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { IAppState } from '../../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../../core/store/core.selectors';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ICity, IState } from '../../../../shared/models/master-data.model';
+import { UserService } from '../../../../shared/services/user.service';
+import { CompanyService } from '../../services/company.service';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
   templateUrl: './create-profile-second-screen.component.html',
   styleUrls: ['./create-profile-second-screen.component.scss']
 })
-export class CreateProfileSecondScreenComponent implements OnInit{
+export class CreateProfileSecondScreenComponent implements OnInit {
   selectedStep = 0;
   steps: MenuItem[] = [
-    {label: 'User Details' }
+    { label: 'User Details' }
   ];
   loggedInUserName$?: Observable<string>;// = of('');
   masterData: any;
+  states?: IState[] = [];
+  cities?: ICity[] = [];
+  filter: boolean = true;
+  imageFile: any;
+  maxDate: Date = new Date();
   createCompanyUserForm = new FormGroup({
     userLogo: new FormControl(''),
     phoneNumber: new FormControl(''),
     jobTitle: new FormControl(''),
-    department: new FormControl(''),
+    departmentID: new FormControl('', [Validators.required]),
     phoneISDCode: new FormControl(''),
+    gender: new FormControl('', [Validators.required]),
+    countryID: new FormControl(null, [Validators.required]),
+    stateID: new FormControl(null, [Validators.required]),
+    cityID: new FormControl(null, [Validators.required]),
+    address: new FormControl('', [Validators.required]),
+    zipCode: new FormControl(''),
+    postalCode: new FormControl('', [Validators.required]),
+    professionalSummary: new FormControl(''),
+    executiveSummary: new FormControl(''),
+    industryRoleID: new FormControl('', [Validators.required]),
+    userID: new FormControl(''),
+    phone: new FormControl(''),
+    mobile: new FormControl(''),
+    userSkills: new FormControl(''),
+    createdBy: new FormControl(''),
+    createdDate: new FormControl(''),
+    modifiedBy: new FormControl(''),
+    modifiedDate: new FormControl(''),
+    isActive: new FormControl(''),
+    dateOfBirth: new FormControl('', [Validators.required]),
+    yearsOfExperience: new FormControl(0, [Validators.required]),
   })
-
+  userUploadImage: string = '';
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
+  number: string = '';
+  gender = [{
+    genderName: 'Male'
+  }, {
+    genderName: 'Female'
+  }]
+  loggedInUser: any;
+  userSkills: any[] = []
 
-  constructor(private store: Store<IAppState>) {
+  constructor(
+    private router: Router,
+    private store: Store<IAppState>,
+    private userService: UserService,
+    private companyService: CompanyService,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
+  ) {
   }
 
   ngOnInit() {
@@ -41,24 +87,161 @@ export class CreateProfileSecondScreenComponent implements OnInit{
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
     });
-  
+    this.loggedInUser = this.userService.getLoginData();
   }
-  companyImageSrc = environment.companyLogoSrc;
-  
- 
 
-  onSave(){
-    console.log(this.createCompanyUserForm.value)
+  addSkills() {
+    let skills: any = []
+    const index = this.userSkills.findIndex(skill => skill.skillID === this.createCompanyUserForm.controls.userSkills.value);
+    if (index !== -1) {
+      this.userSkills[index].yearsOfExperience = this.createCompanyUserForm.controls.yearsOfExperience.value;
+    } else {
+      skills = {
+        userProfileID: 0,
+        skillID: this.createCompanyUserForm.controls.userSkills.value,
+        yearsOfExperience: this.createCompanyUserForm.controls.yearsOfExperience.value,
+        modifiedBy: null,
+        modifiedDate: null,
+        isActive: true
+      }
+      this.userSkills.push(skills);
+    }
+    this.createCompanyUserForm.controls.userSkills.reset();
+    this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
+  }
+
+  removeSkill(skill: any) {
+    this.userSkills = this.userSkills.filter(skills => skills.skillID !== skill.skillID)
+  }
+
+  onSave() {
+    this.loadingService.showLoading();
+    this.companyService.uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile).subscribe({
+      next: (imgres) => {
+        if (imgres.statusCode === 200) {
+          this.companyService.createuserprofileview(this.preparePayload(imgres.data)).subscribe({
+            next: (response) => {
+              if (response.statusCode === 200) {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  summary: 'Create User Profile',
+                  severity: 'success',
+                  detail: response.message,
+                });
+                let loginData = JSON.parse(localStorage.getItem('loginData') as string);
+                loginData.userProfileID = 1;
+                localStorage.setItem('loginData', JSON.stringify(loginData));
+                this.router.navigate(['/company/dashboard']);
+              } else {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  summary: 'Create User Profile',
+                  severity: 'error',
+                  detail: response.message,
+                });
+              }
+            }, error: (error) => {
+              this.loadingService.hideLoading();
+              this.toastService.add({
+                summary: 'Create User Profile',
+                severity: 'error',
+                detail: `Error ${this.userService.getErrorMassage()}`,
+              });
+            }
+          })
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Create User Profile',
+            severity: 'error',
+            detail: imgres.message,
+          });
+        }
+      }, error: (error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Create User Profile',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      }
+    })
+
+  }
+
+  preparePayload(image: string) {
+    return {
+      gender: this.createCompanyUserForm.controls.gender.value,
+      maritalStatus: null,
+      dateOfBirth: this.createCompanyUserForm.controls.dateOfBirth.value,
+      language: null,
+      address: this.createCompanyUserForm.controls.address.value,
+      stateID: this.createCompanyUserForm.controls.stateID.value,
+      cityID: this.createCompanyUserForm.controls.cityID.value,
+      postalCode: this.createCompanyUserForm.controls.postalCode.value,
+      professionalSummary: "",
+      executiveSummary: null,
+      industryRoleID: this.createCompanyUserForm.controls.industryRoleID.value,
+      departmentID: this.createCompanyUserForm.controls.departmentID.value,
+      userID: this.loggedInUser.userID,
+      phone: "",
+      profilePhoto: environment.companyProfileImg + this.loggedInUser.companyCode + '/' + image,
+      mobile: this.number,
+      countryID: this.createCompanyUserForm.controls.countryID.value,
+      userSkills: this.userSkills,
+      createdBy: null,
+      createdDate: new Date(),
+      modifiedBy: null,
+      modifiedDate: new Date(),
+      isActive: true,
+      detailID: 0,
+      userprofileID: 0
+    }
+  }
+
+  setStates(countryId: number): void {
+    this.states = this.masterData?.states
+      ?.filter((s: any) => s.countryID === countryId)
+      .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
+    this.setCities(this.createCompanyUserForm.controls.stateID.value)
+  }
+
+  setCities(stateId: number | null): void {
+    this.cities = this.masterData?.cities
+      ?.filter((s: any) => s.stateID === stateId)
+      ?.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
   }
 
   updateValue(e: any) {
     console.log(e);
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number)
     this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode)
-    // this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode)
-    // this.isPhoneValid = e.validNumber
+    this.number = e.countryCode + '-' + e.number;
+  }
 
-    // console.log(this.companyProfileForm)
+  handleFileUpload(event: any) {
+    console.log('Test File Upload Event:', event);
+    const mime = event.target?.files[0]?.type;
+    const imageSize = event.target?.files[0]?.size;
+    if (imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload Logo',
+        severity: 'error',
+        detail: 'Image size should be less than 2MB',
+      });
+    } else {
+      let reader = new FileReader();
+      this.imageFile = event.target.files;
+      reader.readAsDataURL(event.target.files[0]); // read file as data url
+      reader.onload = (e) => {
+        this.userUploadImage = e.target?.result as string;
+        this.toastService.add({
+          summary: 'Upload Logo',
+          severity: 'success',
+          detail: 'Image updated successfully. Please click on Save button to save changes.',
+        });
+      };
+    }
   }
 }
 

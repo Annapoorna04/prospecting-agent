@@ -101,3 +101,42 @@
 .company-second-screen-right a {
   color: #17bf08;
 }
+
+.skills-body-heading {
+  color: black;
+  font-weight: 500;
+  font-size: 18px;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 500;
+    color: #1BA80F;
+  }
+}
+
+.p-button-rounded{
+  border-radius: 50% !important;
+  height: 35px;
+  width: 35px;
+}
+
+.rounded-pill{
+  background-color: #E2FFE0;
+  font-weight: 500;
+}
+
+.experience{
+  color: #168D0B
+}
+
+.clear{
+  color: red;
+  cursor: pointer;
+}
+
+hr{
+  border: 1px dashed green;
+  position: relative;
+  margin-top: -92px;
+  margin-bottom: 70px;
+}

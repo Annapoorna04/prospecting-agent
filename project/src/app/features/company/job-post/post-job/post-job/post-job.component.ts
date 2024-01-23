@@ -76,6 +76,7 @@ export class PostJobComponent implements OnInit {
   editCount: number = 0;
   isDraftJob: boolean = false;
   includeExternalInterviewer: boolean = true;
+  minDate: Date = new Date();
   pointOfContacts: any = [
     {
       pointOfContactName: 'HR',
