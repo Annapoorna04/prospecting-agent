@@ -129,6 +129,7 @@
                             </div>
                         </div>
                         <div class="row mt-4">
+                           <div class="skills-section">
                             <div class="skills-head ">
                                 <div>Skills</div>
                             </div>
@@ -142,7 +143,13 @@
                             <div class="row row-cols-6 gap-2 text-center" *ngIf="!!requiredListSkills.length">
                                 <ng-container *ngFor="let reqSkill of requiredListSkills">
                                     <div class="col py-2 px-2 border border-success rounded-pill">
-                                        {{masterMapData['skills'][reqSkill.skillID]}}</div>
+                                        <div class="d-flex flex-grow-4 justify-content-center">
+                                            <strong>{{masterMapData['skills'][reqSkill.skillID]}}</strong> &nbsp;
+                                            <span
+                                                class="exp" style="color: green;">({{reqSkill.yearsOfExperience}}yrs)</span>
+                                        </div>
+                                        <!-- {{masterMapData['skills'][reqSkill.skillID]}} -->
+                                        </div>
                                 </ng-container>
                             </div>
 
@@ -155,12 +162,20 @@
                             </div>
                             <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length">
                                 <ng-container *ngFor="let desSkill of desiredListSKills">
-                                    <div class="col py-2 px-2 border border-success rounded-pill">{{masterMapData['skills'][desSkill.skillID]}}</div>
+                                    <div class="col py-2 px-2 border border-success rounded-pill">
+                                        <div class="d-flex flex-grow-4 justify-content-center">
+                                            <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;
+                                            <span
+                                                class="exp"  style="color: green;">({{desSkill.yearsOfExperience}}yrs)</span>
+                                        </div>
+                                        <!-- {{masterMapData['skills'][desSkill.skillID]}} -->
+                                    </div>
                                 </ng-container>  
                             </div>
                         </div>
+                        </div>
 
-                        <div class="row mt-4">
+                        <div class="row" style="margin-top: 60px;">
                             <div class="skills-section">
                                 <div class="skills-head ">
                                     <div>Benefits</div>
