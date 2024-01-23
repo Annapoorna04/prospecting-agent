@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Inject, PLATFORM_ID, ViewEncapsulation,  } from '@angular/core';
+import { AfterViewInit, Component, Inject, PLATFORM_ID, Renderer2, ViewEncapsulation, } from '@angular/core';
 import { ActivatedRoute, Params, Router, UrlSegment } from '@angular/router';
 import { pageTypeConstants } from '../../constants/shared.constants';
 import { CommonService } from '../../services/common.service';
@@ -10,7 +10,7 @@ import { selectLoggedInUser, selectShowCurrentSession } from '../../../core/stor
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { environment } from '../../../../environments/environment';
 import { CompanyService } from '../../../features/company/services/company.service';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-authenticate',
@@ -25,30 +25,39 @@ export class AuthenticateComponent implements AfterViewInit {
   pageType?: string;
   pageTypes = pageTypeConstants;
   currentSession: string | null = null;
+  private script!: HTMLScriptElement;
 
   constructor(private route: ActivatedRoute,
     private commonService: CommonService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
     private router: Router,
-    @Inject(PLATFORM_ID) private platformId: Object
-    ) { 
-      this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-      this.route.params.subscribe((params: Params) => {
-        this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
-        this.pageType = params['type'];
-      })
-    }
+    private renderer2: Renderer2,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(DOCUMENT) private document: Document,
+  ) {
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.route.params.subscribe((params: Params) => {
+      this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
+      this.pageType = params['type'];
+    })
+  }
 
   ngOnInit(): void {
     // TODO: Move this call to master data effect.
-    if(isPlatformBrowser(this.platformId)){
-    this.commonService.getMasterData().subscribe(masterData => {
-      this.store.dispatch(loadMasterDataAction({masterData}));
-    });
-  }
+    if (isPlatformBrowser(this.platformId)) {
+      this.commonService.getMasterData().subscribe(masterData => {
+        this.store.dispatch(loadMasterDataAction({ masterData }));
+        ///////////////// recaptcha v3 initilization
+        // this.script = this.renderer2.createElement('script');
+        // let sk = window.location.hostname == 'localhost' ? environment.captcha_site_key.localhost : environment.captcha_site_key.qa
+        // this.script.src = `https://www.google.com/recaptcha/api.js?render=${sk}`;
+        // this.script.type = 'text/javascript';
+        // this.renderer2.appendChild(this.document.body, this.script);
+        ///////////////// recaptcha v3 initilization
+      })
+    }
 
-    
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })
@@ -59,11 +68,12 @@ export class AuthenticateComponent implements AfterViewInit {
     // console.log('Page type: ', this.pageType);
     this.switchTab();
   }
+
   ngAfterViewInit() {
-    this.currentUser$.subscribe(userData =>{
-     if(userData !== null){
-      this.router.navigateByUrl(`/${this.currentSession}/dashboard`);
-     }
+    this.currentUser$.subscribe(userData => {
+      if (userData !== null) {
+        this.router.navigateByUrl(`/${this.currentSession}/dashboard`);
+      }
     })
   }
 
@@ -80,5 +90,15 @@ export class AuthenticateComponent implements AfterViewInit {
     interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
     interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
 
+  }
+
+  ngOnDestroy() {
+    // this.removeScriptFromIndex();
+  }
+
+  removeScriptFromIndex() {
+    if (this.script && this.script.parentNode) {
+      this.renderer2.removeChild(this.script.parentNode, this.script);
+    }
   }
 }

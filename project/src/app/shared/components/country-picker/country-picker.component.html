@@ -11,7 +11,7 @@
               <span style="display: none;">{{country.name.common}}</span>  </ng-option>
         </ng-select>
         <div  style="width: 55%;">
-            <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection class="phoneNumberInput" [placeholder]="'Enter phoneNumber'" type="text" pInputText [(ngModel)]="textVal"  (keydown)="handleKeyDown($event)"
+            <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection class="phoneNumberInput" [placeholder]="'Enter phone number'" type="text" pInputText [(ngModel)]="textVal"  (keydown)="handleKeyDown($event)"
              (ngModelChange)="validateInput($event)" appNumbersOnly [disabled]="!selectedCountry" />
         </div>
     </div>
@@ -19,3 +19,4 @@
         Invalid phone number
     </div>
 </div>
+

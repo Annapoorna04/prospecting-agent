@@ -1,7 +1,7 @@
 <h4>Create an account</h4>
 <p>Please fill in the form to create an account</p>
 
-<form class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
+<form *ngIf="pageType != 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
   <div class="row">
     <div class="col-md-6">
       <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
@@ -166,6 +166,203 @@
   </div>
 </form>
 
+<form *ngIf="pageType == 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="candidateSignUp()">
+
+  <div class="row">
+    <div class="col-md-6">
+      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+        label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-user"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['required']">Please enter your
+            first name.
+          </small>
+          <small class="block text-danger" *ngIf="signupForm.get('firstName')?.errors?.['pattern']">Please enter valid
+            first name.
+          </small>
+          <small class="block text-danger"
+            *ngIf="signupForm.get('firstName')?.errors?.['minlength'] || signupForm.get('firstName')?.errors?.['maxlength'] ">First
+            name should be between 3 to 50 characters long.
+          </small>
+        </ng-container>
+      </hb-textinput>
+    </div>
+    <div class="col-md-6">
+      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+        label="Last Name" [required]="true" requiredErrorMessage="Please enter Last Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-user"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['required']">Please enter your
+            last name.
+          </small>
+          <small class="block text-danger" *ngIf="signupForm.get('lastName')?.errors?.['pattern']">Please enter valid
+            last name.
+          </small>
+          <small class="block text-danger"
+            *ngIf="signupForm.get('lastName')?.errors?.['minlength'] || signupForm.get('lastName')?.errors?.['maxlength']">Last
+            name should be between 3 to 50 characters long.
+          </small>
+        </ng-container>
+      </hb-textinput>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+      <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+        [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)"
+        emailErrorMessage="Please enter valid Email">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-envelope"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please enter your email
+            ID.</small>
+          <small class="block text-danger"
+            *ngIf="signupForm.get('email')?.errors?.['email'] || signupForm.get('email')?.errors?.['pattern'] || signupForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please
+            enter valid email
+            ID.</small>
+          <small class="block text-danger" *ngIf="invalidEmailError">This email can't be used. Please use your
+            organization email to sign up.</small>
+        </ng-container>
+      </hb-email>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.countryID"
+        optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+        [required]="true" requiredErrorMessage="Country can't be left blank." [showItemIcon]="false">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-envelope"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('countryID')?.errors?.['required']">Please select your
+            country.</small>
+        </ng-container>
+      </hb-dropdown>
+    </div>
+
+    <div class="col-md-6">
+      <label>Mobile Number <span style="color: red;">*</span></label>
+      <app-country-picker [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)"
+        [defaultCountry]="selectedCountry" [fromSignUp]="true"></app-country-picker>
+    </div>
+  </div>
+  <div class="row" *ngIf="pageType === pageTypes.company">
+    <div class="col-md-12">
+      <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
+        [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
+        requiredErrorMessage="Please enter Company Name">
+        <span class="p-inputgroup-addon" leftIcon>
+          <i class="pi pi-sitemap"></i>
+        </span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('companyName')?.errors?.['required']">Please enter your
+            company name.
+          </small>
+          <small class="block text-danger"
+            *ngIf="signupForm.get('companyName')?.errors?.['maxlength'] || signupForm.get('companyName')?.errors?.['minlength']">Company
+            name should be between 3 to 100 characters long.
+          </small>
+        </ng-container>
+      </hb-textinput>
+    </div>
+  </div>
+
+
+
+  <div class="row">
+    <div class="col-md-6">
+      <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+        placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
+        <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
+        <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
+            [ngClass]="{
+          'pi-eye-slash': showPassword,
+          'pi-eye': !showPassword
+        }"></i></span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['required']">Please enter your
+            password.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('password')?.errors?.['pattern']">Password must be 8 to
+            20 characters long, have 1 uppercase
+            letter, 1 lowercase letter, 1 Special Character and 1 number</small>
+        </ng-container>
+      </hb-textinput>
+    </div>
+    <div class="col-md-6">
+      <hb-textinput [control]="signupForm.controls.confirmPassword" [isPassword]="showConfirmPassword"
+        [inputGroup]="true" placeholder="" [required]="true" label="Confirm Password"
+        requiredErrorMessage="Please enter Confirm Password">
+        <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
+        <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="toggleConfirmPassword()"><i
+            class="pi" [ngClass]="{
+          'pi-eye-slash': showConfirmPassword,
+          'pi-eye': !showConfirmPassword
+        }"></i></span>
+        <ng-container errorMessages>
+          <small class="block text-danger" *ngIf="signupForm.get('confirmPassword')?.errors?.['required']">Please enter
+            your password again.</small>
+          <small class="block text-danger" *ngIf="signupForm.get('confirmPassword')?.errors?.['noMatch']">Password do
+            not match!</small>
+        </ng-container>
+      </hb-textinput>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between mb-3">
+    <div class="field-checkbox">
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2" formControlName="terms"
+        [(ngModel)]="isTermsChecked"></p-checkbox>
+      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+          (click)="showDialog()">Terms &
+          Conditions</a></label>
+
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <!-- <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
+        (onExpire)="captchaChecked = false"></p-captcha> -->
+    </div>
+  </div>
+  <hb-spinner></hb-spinner>
+  <div class="row">
+    <div class="col-md-6">
+      <!-- <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
+        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button> -->
+      <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
+        [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !isPhoneValid "></button>
+    </div>
+  </div>
+
+  <div style="padding: 15px 0px; position: relative;">
+    <div class="line-through">
+    </div>
+    <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect with</span>
+  </div>
+
+
+
+  <div style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">
+    <span
+      style="display: flex; align-items: center;justify-content: center;padding: 10px;border: 1px solid #1BA80F;border-radius: 50%;cursor: pointer;">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd"
+          d="M10.2121 9.71644H14.2356V11.7206C14.8152 10.5679 16.3016 9.53227 18.5343 9.53227C22.8146 9.53227 23.8307 11.8268 23.8307 16.0366V23.8334H19.4974V16.9954C19.4974 14.5979 18.9178 13.2459 17.4423 13.2459C15.3959 13.2459 14.5455 14.703 14.5455 16.9943V23.8334H10.2121V9.71644ZM2.78156 23.6492H7.1149V9.53227H2.78156V23.6492ZM7.73565 4.92919C7.73581 5.2924 7.66377 5.65203 7.52373 5.98716C7.38369 6.32229 7.17844 6.62624 6.9199 6.88135C6.396 7.40203 5.68686 7.69348 4.94823 7.69169C4.2109 7.69119 3.5034 7.40049 2.97873 6.88244C2.72112 6.62646 2.51656 6.32216 2.37677 5.98699C2.23697 5.65181 2.16469 5.29235 2.16406 4.92919C2.16406 4.19577 2.45656 3.49377 2.97981 2.97594C3.50402 2.45719 4.21182 2.16636 4.94931 2.16669C5.68815 2.16669 6.39665 2.4581 6.9199 2.97594C7.44206 3.49377 7.73565 4.19577 7.73565 4.92919Z"
+          fill="#1BA80F" />
+      </svg>
+    </span>
+
+
+  </div>
+</form>
+
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }">
   <div class="signup-tc mt-3">
     <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application
@@ -225,4 +422,4 @@
 
   </div>
 </p-dialog>
-<p-toast></p-toast>
+<!-- <p-toast></p-toast> -->

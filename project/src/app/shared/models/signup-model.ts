@@ -24,6 +24,19 @@ export interface ISignUpFormGroup {
     terms?: FormControl<boolean | null>,
 }
 
+export interface ICandidateSignUpFormGroup {
+    email: FormControl<string | null>,
+    phoneISDCode: FormControl<string | null>,
+    mobile: FormControl<string | null>,
+    password: FormControl<string | null>,
+    userType: FormControl<string | null>,
+    countryID: FormControl<number | null>,
+    firstName: FormControl<string | null>,
+    lastName: FormControl<string | null>,
+    confirmPassword: FormControl<string | null>,
+    terms?: FormControl<boolean | null>,
+}
+
 export interface ILoginRequestPayload {
     email: string;
     password: string;

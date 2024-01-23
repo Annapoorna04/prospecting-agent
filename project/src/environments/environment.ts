@@ -11,6 +11,10 @@ export const environment = {
     imageSrc: "https://hiperbrainsdevstorage.blob.core.windows.net/app-images",
     companyLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/company-images/',
     candidateLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/user-images/',
+    captcha_site_key:{
+        localhost:'6LfLhkkpAAAAACM5ukT4H3WpLvRp5AD0H2qrmBJZ',
+        qa:'6Le6m0kpAAAAAEioOXxwkDr8eolb5MO_QYEnjZyl'
+    },
     companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/'
 };
 

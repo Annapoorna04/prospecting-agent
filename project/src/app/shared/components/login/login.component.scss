@@ -8,3 +8,23 @@
     opacity: 1 !important;
     cursor: no-drop;
 }
+
+.line-through {
+    position: relative;
+    /* Adjust the height of the line */
+    background-color: #627E9A !important;
+    /* Change the line color as needed */
+}
+
+.line-through::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    /* Adjust the height of the line */
+    background-color: #627E9A;
+    /* Change the line color as needed */
+    transform: translateY(-50%);
+}

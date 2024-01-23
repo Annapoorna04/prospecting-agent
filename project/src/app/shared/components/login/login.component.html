@@ -42,9 +42,28 @@
             </div>
             <a routerLink="/forgot-password" class="forgot-password-link">Forgot Password?</a>
         </div>
+
+        <div *ngIf="pageType =='candidate' " style="padding: 15px 0px; position: relative;">
+            <div class="line-through">
+            </div>
+            <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or
+                connect with</span>
+        </div>
+
+        <div *ngIf="pageType =='candidate' "
+            style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">
+            <span
+                style="display: flex; align-items: center;justify-content: center;padding: 10px;border: 1px solid #1BA80F;border-radius: 50%;cursor: pointer;">
+                <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M10.2121 9.71644H14.2356V11.7206C14.8152 10.5679 16.3016 9.53227 18.5343 9.53227C22.8146 9.53227 23.8307 11.8268 23.8307 16.0366V23.8334H19.4974V16.9954C19.4974 14.5979 18.9178 13.2459 17.4423 13.2459C15.3959 13.2459 14.5455 14.703 14.5455 16.9943V23.8334H10.2121V9.71644ZM2.78156 23.6492H7.1149V9.53227H2.78156V23.6492ZM7.73565 4.92919C7.73581 5.2924 7.66377 5.65203 7.52373 5.98716C7.38369 6.32229 7.17844 6.62624 6.9199 6.88135C6.396 7.40203 5.68686 7.69348 4.94823 7.69169C4.2109 7.69119 3.5034 7.40049 2.97873 6.88244C2.72112 6.62646 2.51656 6.32216 2.37677 5.98699C2.23697 5.65181 2.16469 5.29235 2.16406 4.92919C2.16406 4.19577 2.45656 3.49377 2.97981 2.97594C3.50402 2.45719 4.21182 2.16636 4.94931 2.16669C5.68815 2.16669 6.39665 2.4581 6.9199 2.97594C7.44206 3.49377 7.73565 4.19577 7.73565 4.92919Z"
+                        fill="#1BA80F" />
+                </svg>
+            </span>
+        </div>
     </div>
     <hb-spinner></hb-spinner>
     <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="loginForm.invalid">
     </button>
 </form>
-<p-toast></p-toast>
+<!-- <p-toast></p-toast> -->

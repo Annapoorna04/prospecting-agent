@@ -14,6 +14,10 @@ export class CandidateSharedService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Account/candidate-registration`, candidate);
   }
 
+  candidateRegistration(candidate: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Account/candidate-registration`, candidate);
+  }
+
   inviteUser(body:any) {
     const url = `${this.aggBaseUrl}/Company/invitecompanyuser`;
     return this.http.post<any>(url, body);

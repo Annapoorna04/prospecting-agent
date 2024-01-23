@@ -6,6 +6,7 @@ import {
   Input,
   OnInit,
   Output,
+  SimpleChanges,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -25,8 +26,8 @@ export class CountryPickerComponent implements OnInit {
   @Input() formControlTouched: any = true;
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
+  @Input() fromSignUp: boolean = false
   @Output() updateValue = new EventEmitter<any>();
-
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
@@ -1515,13 +1516,11 @@ export class CountryPickerComponent implements OnInit {
     },
   ];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
-      // this.getCountryCodeData().subscribe((e: any) => {
-      //     console.log(countryData[1].cca2);
       for (let i = 0; i < countryData.length; i++) {
         for (let j = 0; j < this.coutryListAll.length; j++) {
           if (countryData[i].cca2 === this.coutryListAll[j].code) {
@@ -1532,19 +1531,15 @@ export class CountryPickerComponent implements OnInit {
         }
       }
       this.countryList = mappedData;
-      console.log('coyuntry', this.countryList);
-
       if (this.defaultCountry) {
         this.defaultCountry = `+${this.defaultCountry}`;
         let temp = [...this.countryList];
-        console.log(temp);
 
         temp = temp.filter((e: any) => {
           if (e.dial_code == this.defaultCountry) {
             return e;
           }
         });
-        console.log(temp);
         this.selectedCountry = temp[0];
         if (this.defaultNumber) {
           this.textVal = this.defaultNumber;
@@ -1606,7 +1601,6 @@ export class CountryPickerComponent implements OnInit {
 
   onSearch(e: any) {
     this.filteredCountryList = [...this.countryList];
-    console.log(e);
     let temp: any[] = [];
     temp = this.filteredCountryList.filter((data: any) => {
       if (isNaN(+e.term)) {
@@ -1641,19 +1635,17 @@ export class CountryPickerComponent implements OnInit {
         });
       }
       this.filteredCountryList = sortedArray;
-      console.log(this.filteredCountryList);
     } else {
       this.filteredCountryList = [];
     }
   }
 
-  handleClearEvent(){
-    console.log('clear triggered');
+  handleClearEvent() {
     this.ngselect.open();
     this.filteredCountryList = [...this.countryList]
   }
 
-  openDropdown(){
+  openDropdown() {
     this.filteredCountryList = [...this.countryList]
 
   }
@@ -1664,5 +1656,12 @@ export class CountryPickerComponent implements OnInit {
 
   handleBlur(event: any) {
     this.elementBlurred = true;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
+      this.selectedCountry = changes["defaultCountry"].currentValue
+      this.ngOnInit()
+    }
   }
 }
