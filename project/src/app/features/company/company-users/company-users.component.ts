@@ -81,9 +81,9 @@ export class CompanyUsersComponent {
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   obs: Subscription = new Subscription
-  toDeleteIndex = null
+  toDeleteIndex: number = -1
   ngOnInit() {
- 
+
     this.gridColumns = [
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'Name', field: 'fullName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -293,7 +293,7 @@ export class CompanyUsersComponent {
     this.loadingService.showLoading()
     this.disableDelete = true
     let formObject = <any>{}
-    if (this.toDeleteIndex) {
+    if (this.toDeleteIndex > -1) {
       formObject.email = this.users[this.toDeleteIndex].email
       formObject.userID = this.users[this.toDeleteIndex].userID
     }
@@ -305,17 +305,18 @@ export class CompanyUsersComponent {
     }
     formObject.action = "delete"
     formObject.modifiedBy = this.loginData.email
+    this.deleteUserModal = false
 
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
-        this.deleteUserModal = false
-        this.toDeleteIndex = null
-        this.disableDelete = true
+        this.toDeleteIndex = -1
+        this.disableDelete = false
         this.ngOnInit()
       },
       error: (err: any) => {
-        this.disableDelete = true
+        this.toDeleteIndex = -1
+        this.disableDelete = false
         this.loadingService.hideLoading()
 
       }
@@ -348,7 +349,16 @@ export class CompanyUsersComponent {
     this.assignRolePopup = false
   }
 
-  deleteUser(index: any) {
+  deleteUser(index: any, isAdmin: any) {
+    if (isAdmin) {
+      this.toastService.add({
+        severity: 'error',
+        detail: 'User Deletion',
+        summary: 'Cannot delete admin user',
+        life: 3000
+      });
+      return
+    }
     this.toDeleteIndex = index
     this.deleteUserModal = true
   }
