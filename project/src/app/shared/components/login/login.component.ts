@@ -58,17 +58,18 @@ export class LoginComponent {
 
           console.log(response)
           if (response?.success && response.statusCode === 200) {
-            if (!response.data?.usersData?.isEmailConfirmed) {
-              this.router.navigate(['/verify-email'], { queryParams: { email } });
-              return;
-            }
-            this.userService.saveToken(response?.data?.usersData?.token);
-            this.userService.setLoginUser(email);
-            if (response['data']?.usersData?.isTemporaryPassword == true) {
-              localStorage.setItem("TempPassword", JSON.stringify(true));
-              this.router.navigate(['/change-password/temp-password']);
-            }
-            if (this.pageType.toUpperCase().includes('COMPANY') && response['data']?.isTemporaryPassword !== true) {
+            
+            if (this.pageType.toUpperCase().includes('COMPANY')) {
+              if (!response.data?.usersData?.isEmailConfirmed) {
+                this.router.navigate(['/verify-email'], { queryParams: { email } });
+                return;
+              }
+              this.userService.saveToken(response?.data?.usersData?.token);
+              this.userService.setLoginUser(email);
+              if (response['data']?.usersData?.isTemporaryPassword == true) {
+                localStorage.setItem("TempPassword", JSON.stringify(true));
+                this.router.navigate(['/change-password/temp-password']);
+              }
               localStorage.setItem('loginData', JSON.stringify(response?.data?.usersData))
               this.userService.storeCompanyProfile(response?.data?.usersData);
               this.userService.storeCompanyUserProfile(response?.data?.usersData);
@@ -96,6 +97,12 @@ export class LoginComponent {
               }
 
             } else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
+              if (!response.data?.isEmailConfirmed) {
+                this.router.navigate(['/verify-email'], { queryParams: { email } });
+                return;
+              }
+              this.userService.saveToken(response?.data?.token);
+              this.userService.setLoginUser(email);
               const currentCandidate = {
                 ...response.data.userDetail,
                 firstName: response.data.user.firstName,
