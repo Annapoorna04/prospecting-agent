@@ -338,7 +338,7 @@ export class PostJobService {
       state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       streetAddress: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      countryOptions: [...countries.filter(c => c.isActive)?.sort() ?? []],
+      countryOptions: [...countries ?? []],
       stateOptions: [],
       cityOptions: []
     }
