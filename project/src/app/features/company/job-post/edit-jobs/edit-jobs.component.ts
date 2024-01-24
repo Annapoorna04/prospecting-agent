@@ -204,6 +204,7 @@ export class EditJobsComponent implements OnInit {
   categories: ICatagories[] = [];
   jobBenfitIDMappingWithBenefitId: Record<string, any> = {};
   interviewIndexSetForEditing: number = 0;
+  particularDataForCheckingChange:any = {};
 
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
@@ -570,7 +571,7 @@ export class EditJobsComponent implements OnInit {
     this.toastService.add({
       summary: 'JobPost Interview details',
       severity: 'success',
-      detail: 'JobPost Interview details has been removed successfully.',
+      detail: 'JobPost Interview details has been removed successfully. Please click on Save button to save changes.',
     });
   }
 
@@ -598,7 +599,7 @@ export class EditJobsComponent implements OnInit {
     this.isNotUpdating = false;
     let obtainInterviewDetailsFormGroupValue =
       this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
-    const data = {
+    let data = {
       ...obtainInterviewDetailsFormGroupValue,
       round: +obtainInterviewDetailsFormGroupValue.round || 0,
       appearance: +obtainInterviewDetailsFormGroupValue.appearance,
@@ -607,24 +608,19 @@ export class EditJobsComponent implements OnInit {
       presentation: +obtainInterviewDetailsFormGroupValue.presentation,
       technicalAbilty: +obtainInterviewDetailsFormGroupValue.technicalAbilty,
       jobPostID: this.jobPostID,
-      jobPostInterviewDetailID: 0,
       isDeleted: false,
       isActive: true
     };
     if (!this.isEditing) {
       this.countRound = this.jobPostInterviewModel.length + 1;
+      data = {...data, jobPostInterviewDetailID: 0,round: this.countRound}
       // const count = this.countRound + 1;
       this.jobPostInterviewFormGroup.get('round')?.setValue(this.countRound);
       this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.setValue(
         this.ExternalInterviewer
       );
-      data.round = this.countRound;
       this.jobPostInterviewModel.push(data);
-      this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails.push({
-        ...data,
-        round: this.countRound,
-        jobPostInterviewDetailID: 0,
-      });
+      this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails.push(data);
       this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
         return {
           ...prop,
@@ -641,19 +637,19 @@ export class EditJobsComponent implements OnInit {
         this.toastService.add({
           summary: 'jobPostInterviewDetails',
           severity: 'success',
-          detail: 'jobPostInterviewDetails has been added successfully.',
+          detail: 'jobPostInterviewDetails has been added successfully. Please click on Update button to save changes.',
         });
       } else {
         this.toastService.add({
           summary: 'jobPostInterviewDetails',
           severity: 'success',
-          detail: 'jobPostInterviewDetails has been added successfully.',
+          detail: 'jobPostInterviewDetails has been added successfully. Please click on Update button to save changes.',
         });
       }
     } else {
       this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = {
-        ...data,
-        ...this.jobPostInterviewModel[this.selectedDataIndexWhileEditing]
+        ...this.jobPostInterviewModel[this.selectedDataIndexWhileEditing],
+        ...data
       };
       let setIndexCloneUPdateOneForPayloadToo =
         this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails.findIndex(
@@ -677,7 +673,7 @@ export class EditJobsComponent implements OnInit {
       this.toastService.add({
         summary: 'jobPostInterviewDetails',
         severity: 'success',
-        detail: 'jobPostInterviewDetails has been edited successfully.',
+        detail: 'jobPostInterviewDetails has been edited successfully. Please click on Update button to save changes.',
       });
     }
     this.jobPostInterviewFormGroup.reset();
@@ -873,7 +869,7 @@ export class EditJobsComponent implements OnInit {
     );
   }
 
-  setJobDataObtained() {
+  setJobDataObtained() {  
     this.jobPostFormGroup.patchValue({
       industry: this.jobPostData ? this.jobPostData?.industryID : 0,
       jobTitle: this.jobPostData ? this.jobPostData?.title : '',
@@ -903,7 +899,6 @@ export class EditJobsComponent implements OnInit {
   deepValueEqual(obj1: any, obj2: any): boolean {
     const stringifiedObj1 = JSON.stringify(obj1);
     const stringifiedObj2 = JSON.stringify(obj2);
-
     return stringifiedObj1 === stringifiedObj2;
   }
 
@@ -986,8 +981,8 @@ export class EditJobsComponent implements OnInit {
 
     if (
       this.deepValueEqual(
-        this.clonedjobDetails.jobPostBenefits,
-        this.jobPostFormGroup.controls.jobBenefits.value
+        this.clonedjobDetails.jobPostBenefits, 
+        this.jobPostFormGroup.controls.jobBenefits.value 
       )
     ) {
       jobPostBenefits = [];
@@ -995,50 +990,22 @@ export class EditJobsComponent implements OnInit {
         (modifier) => modifier !== EditJobModalTypes.JobPostBenefits
       );
     } else {
-      let newJobBenefits: any[] = [];
-
-      this.benefits.forEach((e: any) => {
-        if (jobPostBenefitsID.includes(e.benefitID)) {
-          newJobBenefits.push(e);
-        }
-      });
-
-      newJobBenefits = newJobBenefits.map((e: any) => {
-        if (!this.clonedjobDetails.jobPostBenefits.includes(e.benefitID)) {
-          let formObject = { ...e };
-          formObject.jobPostBenefitID = 0;
-          return formObject;
-        } else {
-          return e;
-        }
-      });
-
-      this.clonedjobDetails.jobPostBenefits.forEach((e: any) => {
-        let matchfound = 0;
-        for (let i = 0; i < newJobBenefits.length; i++) {
-          if (newJobBenefits[i].benefitID == e) break;
-          else {
-            matchfound++;
+      //For Benefits payload workout 
+      let mainDatabaseID = this.clonedjobDetails.jobPostBenefits;
+      let selectedData = jobPostBenefitsID;
+      let dropdownDataList =  this.benefits;
+      const payload= selectedData.map((id:number)=>{
+        return dropdownDataList.find(item=>item.benefitID === id)
+      })
+      mainDatabaseID.forEach((item:any)=>{
+          if(!selectedData.includes(item)){
+              const data = dropdownDataList.find(e=>e.benefitID === item)
+              if(data){
+                  payload.push({...data,isDeleted:true})
+              }
           }
-          if (matchfound == 1) {
-            let temp = [...this.benefits];
-            temp = temp.filter((data: any) => {
-              return data.benefitID == e;
-            });
-            let formObject = { ...temp[0] };
-            formObject.isDeleted = true;
-            newJobBenefits.push(formObject);
-          }
-        }
-      });
-      newJobBenefits = newJobBenefits.map((data: any) => {
-        let formObject = { ...data};
-        
-        formObject.modifiedDate = new Date();
-        formObject.modifiedBy = this.loginData.email;
-        return formObject;
-      });
-      jobPostBenefits = newJobBenefits;
+      })
+      jobPostBenefits = payload;
     }
 
     if (
@@ -1142,13 +1109,13 @@ export class EditJobsComponent implements OnInit {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
-          detail: 'Location has been added successfully.',
+          detail: 'Location has been added successfully. Please click on Update button to save changes.',
         });
       } else {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
-          detail: 'Location has been added successfully.',
+          detail: 'Location has been added successfully. Please click on Update button to save changes.',
         });
       }
     } else {
@@ -1174,7 +1141,7 @@ export class EditJobsComponent implements OnInit {
       this.toastService.add({
         summary: 'Location',
         severity: 'success',
-        detail: 'Location has been edited successfully.',
+        detail: 'Location has been edited successfully. Please click on Update button to save changes.',
       });
     }
     this.locationFormGroup.reset();
@@ -1197,7 +1164,7 @@ export class EditJobsComponent implements OnInit {
     this.toastService.add({
       summary: 'Location',
       severity: 'success',
-      detail: 'Location has been removed successfully.',
+      detail: 'Location has been removed successfully. Please click on Update button to save changes.',
     });
   }
 
@@ -1212,6 +1179,8 @@ export class EditJobsComponent implements OnInit {
         this.jobPostData.jobTypeID =
           this.jobPostFormGroup.controls.jobType.value || 0;
         this.jobPostData.maxPay =
+          this.jobPostFormGroup.controls.compensation.value || 0;
+          this.jobPostData.compensation =
           this.jobPostFormGroup.controls.compensation.value || 0;
         this.jobPostData.rounds =
           this.jobPostFormGroup.controls.interviewRound.value || 0;
@@ -1270,24 +1239,29 @@ export class EditJobsComponent implements OnInit {
         this.toastService.add({
           summary: 'JobPost Basic Details',
           severity: 'success',
-          detail: 'JobPost Basic Details added successfully.',
+          detail: 'JobPost Basic Details added successfully. Please click on Update button to save changes.',
         });
         break;
       }
       case EditJobModalTypes.JobPostHeader: {
-        this.jobPostData.title = this.jobPostFormGroup.controls.jobTitle.value;
-        this.jobPostData.description =
-          this.jobPostFormGroup.controls.jobDescription.value;
-        this.jobPostData.status = this.jobPostFormGroup.controls.status.value;
+        const controls = this.jobPostFormGroup.controls;
+        this.jobPostData.title = controls.jobTitle.value;
+        this.jobPostData.description = controls.jobDescription.value;
+        this.jobPostData.status = controls.status.value;
         const { jobPostID, title, description, status } = this.jobPostData;
         this.updatedHeaderParts = { jobPostID, title, description, status };
         this.updatedHeaderParts['modifiedBy'] = this.loginData.email;
         this.updatedHeaderParts['modifiedDate'] = new Date();
         this.showHeaderModal = false;
+
+        if(this.deepValueEqual(Object.values({ title, status, description }),Object.values(this.particularDataForCheckingChange)))
+        {
+          this.isNotUpdating = true;
+        }
         this.toastService.add({
           summary: 'JobPost Basic Details',
           severity: 'success',
-          detail: 'JobPost Basic Details added successfully.',
+          detail: 'JobPost Basic Details added successfully. Please click on Update button to save changes.',
         });
         break;
       }
@@ -1335,7 +1309,7 @@ export class EditJobsComponent implements OnInit {
           this.toastService.add({
             summary: 'JobPost Qualifications',
             severity: 'success',
-            detail: 'JobPost Qualifications edited successfully.',
+            detail: 'JobPost Qualifications edited successfully. Please click on Update button to save changes.',
           });
         } else {
           const obtainQualification = {
@@ -1359,7 +1333,7 @@ export class EditJobsComponent implements OnInit {
           this.toastService.add({
             summary: 'JobPost Qualifications',
             severity: 'success',
-            detail: 'JobPost Qualifications added successfully.',
+            detail: 'JobPost Qualifications added successfully. Please click on Update button to save changes.',
           });
         }
         this.qualificationFormGroup.reset();
@@ -1411,7 +1385,7 @@ export class EditJobsComponent implements OnInit {
           this.toastService.add({
             summary: 'JobPost required skills',
             severity: 'success',
-            detail: 'JobPost required skills added successfully.',
+            detail: 'JobPost required skills added successfully. Please click on Update button to save changes.',
           });
         } else {
           const index = this.desiredListSKills.findIndex(
@@ -1457,7 +1431,7 @@ export class EditJobsComponent implements OnInit {
           this.toastService.add({
             summary: 'JobPost desired skills',
             severity: 'success',
-            detail: 'JobPost desired skills added successfully.',
+            detail: 'JobPost desired skills added successfully. Please click on Update button to save changes.',
           });
         }
 
@@ -1481,7 +1455,7 @@ export class EditJobsComponent implements OnInit {
         this.toastService.add({
           summary: 'JobPost Update',
           severity: 'success',
-          detail: 'JobPost updated successfully..',
+          detail: 'JobPost updated successfully. Please click on Update button to save changes.',
         });
         this.router.navigate(['/company/jobs']);
       },
@@ -1541,13 +1515,13 @@ export class EditJobsComponent implements OnInit {
             this.toastService.add({
               summary: 'JobPost Location Deleted',
               severity: 'success',
-              detail: 'Location deleted successfully..',
+              detail: 'Location deleted successfully. Please click on Update button to save changes.',
             });
           } else {
             this.toastService.add({
               summary: 'Delete JobPost Location',
               severity: 'error',
-              detail: 'Location deleted successfully..',
+              detail: 'Location deleted successfully. Please click on Update button to save changes.',
             });
           }
         },
@@ -1573,7 +1547,7 @@ export class EditJobsComponent implements OnInit {
     this.toastService.add({
       summary: 'Job Qualification',
       severity: 'success',
-      detail: 'Job Qualification has been removed successfully.',
+      detail: 'Job Qualification has been removed successfully. Please click on Update button to save changes.',
     });
     this.setJobDataObtained();
   }
@@ -1596,13 +1570,13 @@ export class EditJobsComponent implements OnInit {
             this.toastService.add({
               summary: 'JobPost Benefit Deleted',
               severity: 'success',
-              detail: 'Benefit deleted successfully..',
+              detail: 'Benefit deleted successfully. Please click on Update button to save changes.',
             });
           } else {
             this.toastService.add({
               summary: 'Delete JobPost Benefit',
               severity: 'error',
-              detail: 'Benefit deleted successfully..',
+              detail: 'Benefit deleted successfully. Please click on Update button to save changes.',
             });
           }
         },
@@ -1626,7 +1600,7 @@ export class EditJobsComponent implements OnInit {
       this.toastService.add({
         summary: 'Job Skills',
         severity: 'success',
-        detail: 'Job Skill has been removed successfully.',
+        detail: 'Job Skill has been removed successfully. Please click on Update button to save changes.',
       });
     }
 
@@ -1755,11 +1729,12 @@ export class EditJobsComponent implements OnInit {
 
   openHeaderModal() {
     this.showHeaderModal = true;
-    this.jobPostFormGroup.controls.jobTitle.setValue(this.jobPostData?.title);
-    this.jobPostFormGroup.controls.status.setValue(this.jobPostData?.status);
-    this.jobPostFormGroup.controls.jobDescription.setValue(
-      this.jobPostData?.description
-    );
+    const controls = this.jobPostFormGroup.controls;
+    const { title, status, description } = this.jobPostData || {};
+    controls.jobTitle.setValue(title);
+    controls.status.setValue(status);
+    controls.jobDescription.setValue(description);
+    this.particularDataForCheckingChange = { jobTitle: title, status, jobDescription: description };
   }
 
   populateFormForEdit(selectedFormGroup: FormGroup, media: any) {
@@ -1804,6 +1779,7 @@ export class EditJobsComponent implements OnInit {
         break;
     }
   }
+
   addCompanyBenefit(isFromAddMore = false) {
     const data = this.companyBenefitFormGroup.getRawValue();
     if (!this.isEditing) {
@@ -1811,14 +1787,14 @@ export class EditJobsComponent implements OnInit {
       this.toastService.add({
         summary: 'Benefit',
         severity: 'success',
-        detail: 'Benefit has been added successfully.',
+        detail: 'Benefit has been added successfully. Please click on Update button to save changes.',
       });
     } else {
       this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
       this.toastService.add({
         summary: 'Benefit',
         severity: 'success',
-        detail: 'Benefit has been edited successfully.',
+        detail: 'Benefit has been edited successfully. Please click on Update button to save changes.',
       });
     }
     this.companyBenefitFormGroup.reset();
@@ -1888,7 +1864,7 @@ export class EditJobsComponent implements OnInit {
     this.toastService.add({
       summary: 'Company Benefit',
       severity: 'success',
-      detail: 'Company Benefit has been removed successfully.',
+      detail: 'Company Benefit has been removed successfully. Please click on Update button to save changes.',
     });
   }
 

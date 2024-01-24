@@ -221,7 +221,7 @@
                                 <h3>Desired Skills</h3>
                             </div>
                             <div *ngIf="!desiredListSKills.length">
-                                <p class="pl-1">No Required SKills Added</p>
+                                <p class="pl-1">No Desired SKills Added</p>
                             </div>
                             <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length" style="padding-left: 17px !important;">
                                 <ng-container *ngFor="let desSkill of desiredListSKills">
@@ -252,7 +252,7 @@
                             <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
                                 <div class="row py-4">
                                     <div class="col-lg-4 col-md-6">
-                                        <label>Country</label>
+                                        <label>Country<span class="mandatory">*</span></label>
                                         <hb-dropdown optionLabel="countryName" optionValue="countryID"
                                             placeholder="Select Country"
                                             [control]="locationFormGroup.controls.countryID"
@@ -262,7 +262,7 @@
                                         </hb-dropdown>
                                     </div>
                                     <div class="col-lg-4 col-md-6">
-                                        <label>State</label>
+                                        <label>State<span class="mandatory">*</span></label>
                                         <hb-dropdown optionLabel="stateName" optionValue="stateID"
                                             placeholder="Select a State" [control]="locationFormGroup.controls.stateID"
                                             [options]="masterData?.states ?? []" [showClear]="false" [filter]="filter"
@@ -271,7 +271,7 @@
                                         </hb-dropdown>
                                     </div>
                                     <div class="col-lg-4 col-md-6">
-                                        <label>City</label>
+                                        <label>City<span class="mandatory">*</span></label>
                                         <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                             [control]="locationFormGroup.controls.cityID" [filter]="filter"
                                             [options]="cities ?? []" [showClear]="false" placeholder="Select a City"
@@ -279,7 +279,7 @@
                                         </hb-dropdown>
                                     </div>
                                     <div class="col-lg-4 col-md-6">
-                                        <label>Street Address</label>
+                                        <label>Street Address<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
                                             [control]="locationFormGroup.controls.streetAddress" placeholder="Street address">
                                             <ng-container nextErrorMessages>
@@ -295,7 +295,7 @@
                                         </hb-textinput>
                                     </div>
                                     <div class="col-lg-4 col-md-6">
-                                        <label>Zip/Postal Code</label>
+                                        <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" placeholder="Zip/Postal Code"
                                             [onlyNumbers]="true">
                                             <ng-container nextErrorMessages>
@@ -416,8 +416,8 @@
               </div>
             </div>
           </div>
-                                    </div>            
-                        </div>
+        </div>            
+    </div>
 
                       
                         <!-- basic details modal================================================================================ -->

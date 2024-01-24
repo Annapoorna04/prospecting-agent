@@ -736,6 +736,8 @@ export class JobPostService {
     return localData?.core?.companies.currentCompany;
   }
 
+  
+
 
   deleteLocation(jobPostLocationID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;

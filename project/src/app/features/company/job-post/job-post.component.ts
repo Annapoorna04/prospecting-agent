@@ -341,7 +341,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
       ]);
     }
     else if (event.action.toLowerCase() === 'delete') {
-      this.currentJobPostID = event.data.jobPostID;
+      this.currentJobPostID = event.data.jobCode;  // Here jobCode -> jobPostID
       this.deleteJobPostModal = true;
     }
   }
