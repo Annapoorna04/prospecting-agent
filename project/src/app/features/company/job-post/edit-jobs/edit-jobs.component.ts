@@ -729,13 +729,13 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false, validators: [Validators.required] }
       ),
-      interviewerCount: new FormControl(
-        {
-          value: jobPostIntData ? jobPostIntData.interviewerCount : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
+      // interviewerCount: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.interviewerCount : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
       interviewerExperence: new FormControl(
         {
           value: jobPostIntData ? jobPostIntData.interviewerExperence : null,
@@ -752,45 +752,45 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false }
       ),
-      botInterviewTopic: new FormControl(
-        {
-          value: jobPostIntData ? jobPostIntData.botInterviewTopic : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
-      botInterviewLevel: new FormControl(
-        {
-          value: jobPostIntData ? jobPostIntData.botInterviewLevel : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
-      botInterviewOptions: new FormControl(
-        {
-          value: jobPostIntData ? jobPostIntData.botInterviewOptions : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
-      botInterviewTotalQuestion: new FormControl(
-        {
-          value: jobPostIntData
-            ? jobPostIntData.botInterviewTotalQuestion
-            : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
-      botInterviewQualifyingMarks: new FormControl(
-        {
-          value: jobPostIntData
-            ? jobPostIntData.botInterviewQualifyingMarks
-            : null,
-          disabled: false,
-        },
-        { nonNullable: false }
-      ),
+      // botInterviewTopic: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewTopic : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewLevel: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewLevel : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewOptions: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewOptions : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewTotalQuestion: new FormControl(
+      //   {
+      //     value: jobPostIntData
+      //       ? jobPostIntData.botInterviewTotalQuestion
+      //       : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewQualifyingMarks: new FormControl(
+      //   {
+      //     value: jobPostIntData
+      //       ? jobPostIntData.botInterviewQualifyingMarks
+      //       : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
       communication: new FormControl(
         {
           value: jobPostIntData ? jobPostIntData.communication : null,

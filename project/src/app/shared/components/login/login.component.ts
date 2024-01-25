@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, afterRender } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -24,9 +24,14 @@ export class LoginComponent {
     private route: ActivatedRoute,
     private toastService: MessageService,
     private store: Store,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private elementRef: ElementRef
   ) {
     // this.currentUser$ = this.store.pipe(select(errorReducer));
+    afterRender(() => {
+      // Focus the first input element in this component.
+      elementRef.nativeElement.querySelector('hb-rich-text-editor')?.focus();
+    });
   }
 
   pageType!: string;

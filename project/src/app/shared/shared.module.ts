@@ -43,6 +43,7 @@ import { CountryPickerComponent } from './components/country-picker/country-pick
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NumbersOnlyDirective } from './directives/number-only.directive';
 import { PaginatorModule } from 'primeng/paginator';
+import { QuillModule } from 'ngx-quill';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -77,8 +78,7 @@ import { PaginatorModule } from 'primeng/paginator';
     CardFormatDirective,
     DateInputFormatDirective,
     BlockCopyPasteDirective,
-    NumbersOnlyDirective
-
+    NumbersOnlyDirective,
   ],
   imports: [
     NgSelectModule,
@@ -89,7 +89,8 @@ import { PaginatorModule } from 'primeng/paginator';
     //  HttpClientModule,
     ReactiveFormsModule,
     IntlInputPhoneModule,
-    PaginatorModule
+    PaginatorModule,
+    QuillModule.forRoot()
   ],
   exports: [
     PaginatorModule,
@@ -132,7 +133,8 @@ import { PaginatorModule } from 'primeng/paginator';
     IntlInputPhoneModule,
     CardFormatDirective,
     DateInputFormatDirective,
-    BlockCopyPasteDirective
+    BlockCopyPasteDirective,
+    QuillModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

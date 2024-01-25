@@ -150,9 +150,13 @@
             </div>
             <!--  -->
         <div class="col-lg-12">
-          <hb-textarea [label]="'Job Description'" [required]="false"
+          <!-- <hb-textarea [label]="'Job Description'" [required]="false"
             [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
-          </hb-textarea>
+          </hb-textarea> -->
+          <label >Job Description</label>
+           <quill-editor class="txtEditor" formControlName ="jobDescription" [style]="{width: '100%'}"
+                placeholder="Job Description"
+                [modules]="quillConfig"></quill-editor>
         </div>
           </div>
         </div>
@@ -192,7 +196,7 @@
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [onlyNumbers]="true" [placeholder]="'Enter Zipcode'">
+              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [placeholder]="'Enter Zipcode'">
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6" *ngIf="i > 0">
@@ -321,6 +325,7 @@
             <div class="col-lg-3 col-md-3">
               <button pButton type="button" label="Add Interview Round +" class="p-button-outlined p-button-tertiary add-more-btn add-more add-rnd"
                    (click)="addInterviewDetailsModel()"></button>
+                   <span style="color: red; margin-left: 10px; font-size: 15px;"><strong>*</strong></span>
             </div>
             <div class="col-lg-3 col-md-3">
               <label class="rnd-border">Total Rounds<span> {{countRound}}</span></label>
@@ -513,6 +518,9 @@
                   >
                 </ng-container>
               </hb-textarea>
+              <!-- <quill-editor style="width: 300px;" [(ngModel)]="aboutCompanyy" [style]="{width: '100%'}"
+                placeholder="About Company"
+                [modules]="quillConfig"  [ngModelOptions]="{standalone: true}"></quill-editor> -->
               <!-- {{ aboutCompanyy }} -->
             </div>
           </div>
@@ -521,7 +529,7 @@
         <div class="row mt-4">
           <div class="col-md-12">
             <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="jobPostFormGroup.invalid" (click)="save()"></button>
+            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="!isValidFormData()" (click)="save()"></button>
             <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>

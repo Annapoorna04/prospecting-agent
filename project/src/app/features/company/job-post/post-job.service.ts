@@ -60,14 +60,14 @@ export class PostJobService {
         interviewType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false}, {nonNullable: true, validators:[Validators.required]}),
         interviewingType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
         interviewingRole: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
-        interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
+        // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
         interviewerExperence: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
         includeExternalInterviewer: new FormControl({value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false}, {nonNullable: false}),
-        botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
-        botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
-        botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
-        botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
-        botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
+        // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
+        // botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
+        // botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
+        // botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
+        // botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
         communication: new FormControl({value: jobPostIntData ? jobPostIntData.communication : null, disabled: false}, {nonNullable: false}),
         technicalAbilty: new FormControl({value: jobPostIntData ? jobPostIntData.technicalAbilty : null, disabled: false}, {nonNullable: false}),
         attitude: new FormControl({value: jobPostIntData ? jobPostIntData.attitude : null, disabled: false}, {nonNullable: false}),
@@ -337,14 +337,15 @@ export class PostJobService {
       city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       streetAddress: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
+      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true, validators:[Validators.maxLength(20)]}),
       countryOptions: [...countries ?? []],
       stateOptions: [],
       cityOptions: []
     }
     loc_ctl.country.setValidators([Validators.required]);
-    loc_ctl.city.setValidators([Validators.required]);
+    loc_ctl.city.setValidators([Validators.required]);    
     loc_ctl.state.setValidators([Validators.required]);
+    loc_ctl.zipCode.setValidators(Validators.maxLength(20));
     return loc_ctl;
   }
 
@@ -390,11 +391,11 @@ export class PostJobService {
             interviewerExperence: Number(j.interviewerExperence),
             includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
 
-            botInterviewLevel: Number(j.botInterviewLevel) ?? 0,
-            botInterviewTopic: Number(j.botInterviewTopic) ?? 0,
-            botInterviewOptions: Number(j.botInterviewOptions) ?? 0,
-            botInterviewTotalQuestion: Number(j.botInterviewTotalQuestion) ?? 0,
-            botInterviewQualifyingMarks: Number(j.botInterviewQualifyingMarks) ?? 0,
+            botInterviewLevel: Number(j.botInterviewLevel) || null,
+            botInterviewTopic: Number(j.botInterviewTopic) || null,
+            botInterviewOptions: Number(j.botInterviewOptions) || null,
+            botInterviewTotalQuestion: Number(j.botInterviewTotalQuestion) || null,
+            botInterviewQualifyingMarks: Number(j.botInterviewQualifyingMarks) || null,
 
             communication: Number(j.communication) ?? 0,
             technicalAbilty: Number(j.technicalAbilty) ?? 0,

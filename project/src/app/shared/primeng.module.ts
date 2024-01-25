@@ -63,7 +63,7 @@ import { InputSwitchModule } from 'primeng/inputswitch';
     TooltipModule,
     BreadcrumbModule,
     FileUploadModule,
-    InputSwitchModule 
+    InputSwitchModule,
   ],
   exports: [
     InputTextModule,
@@ -94,7 +94,7 @@ import { InputSwitchModule } from 'primeng/inputswitch';
     TooltipModule,
     BreadcrumbModule,
     FileUploadModule,
-    InputSwitchModule 
+    InputSwitchModule,
   ],
   providers: [MessageService]
 })

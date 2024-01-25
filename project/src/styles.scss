@@ -4,6 +4,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
 
+@import '../node_modules/quill/dist/quill.snow.css';
+
 html,
 body {
   height: 100%;
@@ -1015,4 +1017,8 @@ button {
 
 .p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon{
   color: rgb(13, 126, 3) !important;
+}
+
+.txtEditor .ql-container {
+  min-height: 140px !important;
 }

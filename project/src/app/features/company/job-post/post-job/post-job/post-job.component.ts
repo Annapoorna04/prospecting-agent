@@ -127,6 +127,28 @@ export class PostJobComponent implements OnInit {
   jobInterviewRounds: any[] = [];
   masterMapData: any = {};
   intData: any[] = [];
+  quillConfig={
+    //toolbar: '.toolbar',
+    toolbar: {
+      container: [
+        ['bold', 'italic', 'underline', 'strike'],    
+        ['blockquote','code-block'],
+        [{ 'header': [1, 2, 3, 4] }],            
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'script': 'sub' }, { 'script': 'super' }],
+        [{ 'indent': '-1' }, { 'indent': '+1' }],
+        [{ 'direction': 'rtl' }],
+        [{ 'size': ['small', false, 'large', 'huge'] }],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'font': [] }],
+        [{ 'align': [] }],
+        ['clean'],                                        
+        ['link'],
+        ['image']
+      ],
+    }
+  }
+  htmlText:any;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -378,6 +400,8 @@ export class PostJobComponent implements OnInit {
     ];
   }
 
+  
+
   handleActionEvents(event: any): void {
     if (event.action.toLowerCase() === 'edit') {
        this.interviewModelDisplay = true;
@@ -429,7 +453,9 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.value
     );
   }
-
+  addAboutCompany(){
+    
+  }
   fetchBenefits(companyID: number | null = null): void {
     this.companyService.getCompanyBenefits(companyID).subscribe({
       next: (res) => {
@@ -478,7 +504,7 @@ export class PostJobComponent implements OnInit {
             this.companyyCode = this.currentCompany.companyCode;
             this.jobPostFormGroup.patchValue({
               companyCode: this.companyyCode,
-            });    
+            });   
         console.log('Current company', this.currentCompany);
         console.log('About Copmany && form About Company', this.aboutCompanyy, this.jobPostFormGroup.controls.aboutCompany.value);
         }
@@ -813,9 +839,9 @@ export class PostJobComponent implements OnInit {
 
   isValidFormData(): boolean {
     var isValid = true;
-    this.jobPostFormGroup.markAllAsTouched();
-
-    if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
+    // this.jobPostFormGroup.markAllAsTouched();
+    
+    // if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
       this.locations.forEach((locationControl) => {
         locationControl.country.markAsTouched();
         locationControl.state.markAsTouched();
@@ -826,7 +852,7 @@ export class PostJobComponent implements OnInit {
           locationControl.city.invalid
         );
       });
-    }
+    // }
 
     if (!this.jobPostFormGroup.valid) return false;
 
@@ -837,14 +863,40 @@ export class PostJobComponent implements OnInit {
       return false;
     }
 
-    if(!this.jobPostInterviewFormGroup.valid) return false;
+    if(!this.jobPostInterviewModel.length){
+      this.jobPostInterviewFormGroup.controls.round.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.interviewType.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.interviewingType.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.interviewingRole.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.interviewerExperence.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.communication.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.technicalAbilty.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.attitude.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.appearance.markAsTouched();
+      this.jobPostInterviewFormGroup.controls.presentation.markAsTouched();
+
+      isValid = !(
+          this.jobPostInterviewFormGroup.controls.round.invalid ||
+          this.jobPostInterviewFormGroup.controls.interviewType.invalid ||
+          this.jobPostInterviewFormGroup.controls.interviewingType.invalid ||
+          this.jobPostInterviewFormGroup.controls.interviewingRole.invalid ||
+          this.jobPostInterviewFormGroup.controls.interviewerExperence.invalid ||
+          this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.invalid ||
+          this.jobPostInterviewFormGroup.controls.communication.invalid ||
+          this.jobPostInterviewFormGroup.controls.technicalAbilty.invalid ||
+          this.jobPostInterviewFormGroup.controls.attitude.invalid ||
+          this.jobPostInterviewFormGroup.controls.appearance.invalid ||
+          this.jobPostInterviewFormGroup.controls.presentation.invalid
+            );
+    }
 
     return isValid;
   }
 
   save(): void {
     console.log('Save Post Job:', this.jobPostFormGroup);
-    // if (this.isValidFormData()) {
+    if (this.isValidFormData()) {
       console.log(
         'Job Benefits:',
         this.jobPostFormGroup.controls.jobBenefits.value
@@ -853,6 +905,9 @@ export class PostJobComponent implements OnInit {
       const draft = this.isDraftJob;
       this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
       this.jobPostFormGroup.get('interviewRound')?.setValue(this.countRound);
+      this.jobPostFormGroup.patchValue({
+        aboutCompany: this.aboutCompanyy,
+      });
       const params = {
         formGroup: this.jobPostFormGroup,
         locations: this.locations,
@@ -904,7 +959,7 @@ export class PostJobComponent implements OnInit {
             this.loadingService.hideLoading();
           }
         });
-    // }
+    }
   }
 
   //Saving as Draft Job Post
@@ -918,6 +973,9 @@ export class PostJobComponent implements OnInit {
     const draft = this.isDraftJob;
     this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
     this.jobPostFormGroup.get('interviewRound')?.setValue(this.countRound);
+    this.jobPostFormGroup.patchValue({
+      aboutCompany: this.aboutCompanyy,
+    });
     const params = {
       formGroup: this.jobPostFormGroup,
       locations: this.locations,

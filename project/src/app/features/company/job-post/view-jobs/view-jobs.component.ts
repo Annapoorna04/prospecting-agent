@@ -22,6 +22,8 @@ import { environment } from '../../../../../environments/environment';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
+import Quill from 'quill';
+import { an } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -116,6 +118,31 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     nodata: `${environment.imageSrc}/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
+
+  quillConfig={
+    //toolbar: '.toolbar',
+    toolbar: {
+      container: [
+        ['bold', 'italic', 'underline', 'strike'],    
+        ['blockquote','code-block'],
+        [{ 'header': [1, 2, 3, 4] }],            
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'script': 'sub' }, { 'script': 'super' }],
+        [{ 'indent': '-1' }, { 'indent': '+1' }],
+        [{ 'direction': 'rtl' }],
+        [{ 'size': ['small', false, 'large', 'huge'] }],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'font': [] }],
+        [{ 'align': [] }],
+        ['clean'],                                        
+        ['link'],
+        ['image']
+      ],
+    }
+  }
+  htmlText:any;
+  jobDescription:any;
+
   constructor(
     private store: Store<IAppState>,
     private activatedRoute: ActivatedRoute,
@@ -125,8 +152,6 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     private userService: UserService,
     private loadingService: LoadingSpinnerService
   ) {}
-
-  
 
   ngOnInit() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
@@ -142,6 +167,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
           }).pipe(
             map((resp) => {
               this.jobPostData = resp.jobPosts.data;
+              this.jobDescription = resp.jobPosts.data.description;
               if(this.hasExpiryTimePassed(this.jobPostData?.expiryDate))
               {
                 this.isAutomatic = false;
