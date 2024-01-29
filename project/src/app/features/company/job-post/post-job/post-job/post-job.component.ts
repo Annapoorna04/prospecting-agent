@@ -996,16 +996,16 @@ export class PostJobComponent implements OnInit {
         map((response) => {
           if (response.statusCode === 200) {
             this.toastService.add({
-              summary: 'Create JobPost',
+              summary: 'JobPost in draft',
               severity: 'success',
-              detail: 'Jobpost created successfully..',
+              detail: 'Jobpost saved as draft..',
             });
             this.loadingService.hideLoading();
           } else {
             this.toastService.add({
-              summary: 'Create JobPost',
+              summary: 'JobPost in draft',
               severity: 'error',
-              detail: 'Jobpost creation failed..',
+              detail: 'Jobpost failed to save..',
             });
             this.loadingService.hideLoading();
           }
