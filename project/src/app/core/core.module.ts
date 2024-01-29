@@ -25,6 +25,7 @@ import { metaReducer } from './store';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { FormsModule } from '@angular/forms';
+import { ChangeTempPasswordComponent } from './components/change-temp-password/change-temp-password.component';
 
 
 @NgModule({
@@ -38,7 +39,8 @@ import { FormsModule } from '@angular/forms';
     ChangePasswordComponent,
     PermissionDeniedComponent,
     ConfirmEmailComponent,
-    ResetPasswordComponent
+    ResetPasswordComponent,
+    ChangeTempPasswordComponent
   ],
   imports: [
     SharedModule,

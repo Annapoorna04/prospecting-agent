@@ -70,7 +70,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     stateID: new FormControl(0, [Validators.required]),
     cityID: new FormControl(0, [Validators.required]),
     streetAddress: new FormControl('', [Validators.required]),
-    zipCode: new FormControl('', [Validators.required]),
+    zipCode: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(10)]),
     isDeleted: new FormControl(false)
   })
   editOnly: boolean = false;

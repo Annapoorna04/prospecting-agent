@@ -42,7 +42,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     cityID: new FormControl(null, [Validators.required]),
     address: new FormControl('', [Validators.required]),
     zipCode: new FormControl(''),
-    postalCode: new FormControl('', [Validators.required]),
+    postalCode: new FormControl('', [Validators.required, Validators.minLength(5), Validators.maxLength(10)]),
     professionalSummary: new FormControl(''),
     executiveSummary: new FormControl(''),
     industryRoleID: new FormControl('', [Validators.required]),
@@ -71,6 +71,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }]
   loggedInUser: any;
   userSkills: any[] = []
+  isPhoneValid = false
 
   constructor(
     private router: Router,
@@ -213,21 +214,28 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   updateValue(e: any) {
-    console.log(e);
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number)
     this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode)
     this.number = e.countryCode + '-' + e.number;
+    this.isPhoneValid = e.validNumber
   }
 
   handleFileUpload(event: any) {
     console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
+    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
     if (imageSize > 2 * 1024 * 1024) {
       this.toastService.add({
         summary: 'Upload Logo',
         severity: 'error',
         detail: 'Image size should be less than 2MB',
+      });
+    } else if (!this.isValidFileExtension(event.target.files[0].name, allowedExtensions)) {
+      this.toastService.add({
+        summary: 'Upload Logo',
+        severity: 'error',
+        detail: 'Invalid file type. Please select a valid image file.',
       });
     } else {
       let reader = new FileReader();
@@ -242,6 +250,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
         });
       };
     }
+  }
+
+  isValidFileExtension(fileName: string | undefined, allowedExtensions: string[]): boolean {
+    if (!fileName) {
+      return false; 
+    }
+  
+    const fileExtension = fileName.split('.').pop()?.toLowerCase();
+    return !!fileExtension && allowedExtensions.includes('.' + fileExtension);
   }
 }
 

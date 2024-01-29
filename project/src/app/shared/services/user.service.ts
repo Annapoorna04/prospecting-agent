@@ -135,7 +135,7 @@ export class UserService {
     } else return '';
   }
 
-  clearLoginUser(): void {
+  clearLoginUser(route?: string): void {
     const keysToExclude = [
       'payment-transaction-detils',
       'errorPaymentApi',
@@ -149,6 +149,7 @@ export class UserService {
       sessionStorage.removeItem('userEmail');
       sessionStorage.removeItem(tokenKey);
       this.store.dispatch(logOutUserAction());
+      if(!route)
       setTimeout(() => {
         this.router.navigateByUrl('/home');
       }, 500);

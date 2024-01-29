@@ -29,6 +29,8 @@
             (change)="handleChange($event)"
             hbFilterNumber
             [onlyNumbers]="onlyNumbers"
+            hbFilterZipcode
+            [zipCodeValidator]="zipCodeValidator"
         />
 
         <input *ngIf="inputType == 'dateMonth' "

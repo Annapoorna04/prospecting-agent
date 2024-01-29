@@ -43,6 +43,7 @@ import { CountryPickerComponent } from './components/country-picker/country-pick
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NumbersOnlyDirective } from './directives/number-only.directive';
 import { PaginatorModule } from 'primeng/paginator';
+import { ZipCodeValidatorDirective } from './directives/zipcode-validator.directive';
 import { QuillModule } from 'ngx-quill';
 @NgModule({
   declarations: [
@@ -79,6 +80,7 @@ import { QuillModule } from 'ngx-quill';
     DateInputFormatDirective,
     BlockCopyPasteDirective,
     NumbersOnlyDirective,
+    ZipCodeValidatorDirective
   ],
   imports: [
     NgSelectModule,
@@ -134,6 +136,7 @@ import { QuillModule } from 'ngx-quill';
     CardFormatDirective,
     DateInputFormatDirective,
     BlockCopyPasteDirective,
+    ZipCodeValidatorDirective,
     QuillModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
