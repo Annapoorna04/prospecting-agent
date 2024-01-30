@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
@@ -19,6 +19,7 @@ import { IMasterDataState, getDefaultMasterData } from '../../../core/store/mast
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-candidate-details',
@@ -80,6 +81,99 @@ export class CandidateDetailsComponent implements OnInit {
     { name: 'Kanadda' },
     { name: 'Telugu' },
   ]
+
+  employmentType: any[] = [
+    { name: 'Part Time', value: 'Part Time' },
+    { name: 'Full Time', value: 'Full Time' },
+    { name: 'Skill Rental', value: 'Skill Rental' }
+  ]
+
+  months = [
+    { name: "January", number: 1, value: "January" },
+    { name: "February", number: 2, value: "February" },
+    { name: "March", number: 3, value: "March" },
+    { name: "April", number: 4, value: "April" },
+    { name: "May", number: 5, value: "May" },
+    { name: "June", number: 6, value: "June" },
+    { name: "July", number: 7, value: "July" },
+    { name: "August", number: 8, value: "August" },
+    { name: "September", number: 9, value: "September" },
+    { name: "October", number: 10, value: "October" },
+    { name: "November", number: 11, value: "November" },
+    { name: "December", number: 12, value: "December" }
+  ];
+  years: any
+  industry: any[] = []
+
+  careerBreakType: any[] = [
+    { name: 'Medical Break', value: 'Medical Break' },
+    { name: 'Eductaional Break', value: 'Eductaional Break' }
+  ]
+
+  projectStatus: any[] = [
+    { name: 'Completed', value: 'Completed' },
+    { name: 'Ongoing', value: 'Ongoing' }
+  ]
+
+  RoleType: any[] = [
+    { name: 'Team Lead', value: 'Team Lead' },
+    { name: 'Senior Developer', value: 'Senior Developer' },
+    { name: 'Junior Developer', value: 'Junior Developer' },
+    { name: 'Intern', value: 'Intern' },
+  ]
+
+  TeamSize: any[] = [
+    { name: 'Solo', value: 'Solo' },
+    { name: '< 5', value: '< 5' },
+    { name: '< 10', value: '< 10' },
+    { name: '10+', value: '10+' },
+  ]
+
+  duration: any[] = [
+    { name: 'Less than year', value: 'Less than year' },
+    { name: '2 year +', value: '2 year +' },
+    { name: '2-5 years', value: '2-5 years' },
+    { name: '5 year +', value: '5 year +' },
+  ]
+
+  skillsUsed: any[] = [
+    { name: 'Angular', value: 'Angular' },
+    { name: 'DotNet', value: 'DotNet' },
+    { name: 'Java', value: 'Java' },
+    { name: 'React', value: 'React' },
+    { name: 'Node', value: 'Node' },
+  ]
+
+  activity: any[] = [
+    { name: 'Singing', value: 'Singing' },
+    { name: 'Dancing', value: 'Dancing' },
+    { name: 'Reading', value: 'Reading' },
+    { name: 'Football', value: 'Football' },
+  ]
+
+  IdType: any[] = [
+    { name: 'Driving License', value: 'Driving License' },
+    { name: 'Citizenship', value: 'Citizenship' },
+    { name: 'Passport', value: 'Passport' }
+  ]
+
+  permitType: any[] = [
+    { name: 'Work Permit', value: 'Work Permit' },
+    { name: 'Permanent Residency', value: 'Permanent Residency' },
+    { name: 'Temporary Residency', value: 'Temporary Residency' }
+  ]
+
+  noticePeriod: any[] = [
+    { name: '3 Month', value: '3 Month' },
+    { name: '6 Month', value: '6 Month' },
+    { name: 'One Year', value: 'One Year' }
+  ]
+
+
+
+
+
+
   RefrenceVerificationFromGroup: any
 
 
@@ -91,6 +185,7 @@ export class CandidateDetailsComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private primengConfig: PrimeNGConfig,
+    private router: Router,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Add Experience',
@@ -114,7 +209,9 @@ export class CandidateDetailsComponent implements OnInit {
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
+      this.industry = masterData.industries
     });
+    this.generateYears()
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
     this.candidateFormGroup = new FormGroup({
@@ -424,6 +521,8 @@ export class CandidateDetailsComponent implements OnInit {
           });
           this.loadingService.hideLoading()
           this.activeSection = this.activeSection + 1
+          let userDetailObject = { ...this.loginData, userDetail: { ...formObject } }
+          localStorage.setItem('loginData',JSON.stringify(userDetailObject))
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -432,6 +531,12 @@ export class CandidateDetailsComponent implements OnInit {
       })
 
 
+    }
+    else if (this.activeSection == 2) {
+      this.activeSection = this.activeSection + 1
+    }
+    else if (this.activeSection == 3) {
+      this.router.navigateByUrl('/jobseeker/candidate-dashboard')
     }
   }
 
@@ -499,19 +604,150 @@ export class CandidateDetailsComponent implements OnInit {
     this.Languageitemss = []
     let matchFound = 0
 
-    temp.forEach((data:any)=>{
-      if(data.name.toLowerCase().startsWith(event.query.toLowerCase()))
-      {
+    temp.forEach((data: any) => {
+      if (data.name.toLowerCase().startsWith(event.query.toLowerCase())) {
         matchFound++
         this.Languageitemss.push(data.name)
       }
     })
-    if(matchFound == 0)
-    {
+    if (matchFound == 0) {
       this.Languageitemss = [`${event.query}`]
     }
-    console.log(this.Languageitemss);
-    
+  }
+
+  generateYears() {
+    const years = [];
+    for (let year = 1990; year <= 2030; year++) {
+      years.push({ name: year });
+    }
+    console.log(years);
+
+    this.years = years
+  }
+
+  WIDTHFACE = 600;
+  HEIGHTFACE = 300;
+
+  @ViewChild("video")
+  public video!: ElementRef;
+
+  @ViewChild("canvas")
+  public canvas!: ElementRef;
+
+  captures: string[] = [];
+  error: any;
+  isCaptured: boolean = false
+  faceCameraInitialized = false
+  async initiateCamera() {
+    await this.setupDevices();
+    this.faceCameraInitialized = true
+    console.log('camera initialized');
+
+  }
+
+  async setupDevices() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true
+        });
+        if (stream) {
+          this.video.nativeElement.srcObject = stream;
+          this.video.nativeElement.play();
+          this.error = null;
+        } else {
+          this.error = "You have no output video device";
+        }
+      } catch (e) {
+        this.error = e;
+      }
+    }
+  }
+
+  capture() {
+    this.drawImageToCanvas(this.video.nativeElement);
+    this.captures.push(this.canvas.nativeElement.toDataURL("image/png"));
+    this.isCaptured = true;
+  }
+
+  removeCurrent() {
+    this.isCaptured = false;
+  }
+
+  setPhoto(idx: number) {
+    this.isCaptured = true;
+    var image = new Image();
+    image.src = this.captures[idx];
+    this.drawImageToCanvas(image);
+  }
+
+  drawImageToCanvas(image: any) {
+    this.canvas.nativeElement
+      .getContext("2d")
+      .drawImage(image, 0, 0, this.WIDTHFACE, this.HEIGHTFACE);
+  }
+
+
+  WIDTH = 600;
+  HEIGHT = 300;
+
+  @ViewChild("videoid")
+  public videoid!: ElementRef;
+
+  @ViewChild("canvasid")
+  public canvasid!: ElementRef;
+
+  capturesid: string[] = [];
+  errorid: any;
+  isCapturedid: boolean = false
+  idCameraInitialized = false
+  async initiateIdCamera() {
+    await this.setupDevicesid();
+    this.idCameraInitialized = true
+    console.log('camera initialized');
+
+  }
+
+  async setupDevicesid() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true
+        });
+        if (stream) {
+          this.videoid.nativeElement.srcObject = stream;
+          this.videoid.nativeElement.play();
+          this.error = null;
+        } else {
+          this.error = "You have no output video device";
+        }
+      } catch (e) {
+        this.error = e;
+      }
+    }
+  }
+
+  captureid() {
+    this.drawImageToCanvasid(this.video.nativeElement);
+    this.capturesid.push(this.canvasid.nativeElement.toDataURL("image/png"));
+    this.isCapturedid = true;
+  }
+
+  removeCurrentid() {
+    this.isCapturedid = false;
+  }
+
+  setPhotoid(idx: number) {
+    this.isCapturedid = true;
+    var image = new Image();
+    image.src = this.capturesid[idx];
+    this.drawImageToCanvasid(image);
+  }
+
+  drawImageToCanvasid(image: any) {
+    this.canvasid.nativeElement
+      .getContext("2d")
+      .drawImage(image, 0, 0, this.WIDTH, this.HEIGHT);
   }
 
 }

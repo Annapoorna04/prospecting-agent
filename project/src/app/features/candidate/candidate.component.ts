@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
   styleUrl: './candidate.component.scss'
 })
 export class CandidateComponent implements OnInit {
-
+  currentRoute:any
   subscription: Subscription | undefined
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -20,10 +20,12 @@ export class CandidateComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.handleRoute(this.router.url)
+      // this.handleRoute(this.router.url)
+      this.currentRoute = this.router.url
       this.subscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
-          this.handleRoute(this.router.url);
+          // this.handleRoute(this.router.url);
+          this.currentRoute = this.router.url
         }
       });
 
@@ -42,20 +44,20 @@ export class CandidateComponent implements OnInit {
           this.navigateTo('/jobseeker/jobseeker-registration');
           break;
 
-        case !loginData.userDetail:
-          console.log('case1', true)
-          this.navigateTo('/jobseeker/jobseeker-registration');
+        case loginData.userDetail:
+          debugger
+          console.log('case2', true)
+          this.navigateTo(data);
           break;
 
         default:
           console.log('deafult', true)
-
-          this.navigateTo('/home');
+          console.log(data)
+          this.navigateTo(data);
           break;
       }
     } else {
       if (data.startsWith('/jobseeker')) {
-
         this.navigateTo('/home');
       } else {
         this.navigateTo(data);

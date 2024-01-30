@@ -1,3 +1,4 @@
-<hb-email-header></hb-email-header>
+<hb-email-header *ngIf="currentRoute === '/jobseeker/jobseeker-registration' "></hb-email-header>
+<hb-header-navbar *ngIf="currentRoute !='/jobseeker/jobseeker-registration' " feature="candidate"></hb-header-navbar>
 <router-outlet></router-outlet>
 <hb-email-footer></hb-email-footer>

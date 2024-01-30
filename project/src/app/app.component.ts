@@ -139,10 +139,33 @@ export class AppComponent implements OnInit {
 
       switch (true) {
 
-        case loginData.userType[0] == 'CANDIDATE':
-          console.log('case cadidate');
-          this.navigateTo('/jobseeker');
+        ////////////////job seeker routes guard /////////////////////////////
+
+        case loginData?.userType[0] == 'CANDIDATE':
+          switch (true) {
+            case !loginData.userDetail:
+              console.log('case1', true)
+              this.navigateTo('/jobseeker/jobseeker-registration');
+              break;
+
+            case loginData.userDetail:
+              debugger
+              console.log('case2', true)
+              this.navigateTo(data);
+              break;
+
+            default:
+              console.log('deafult', true)
+              console.log(data)
+              this.navigateTo(data);
+              break;
+          }
           break;
+
+        ////////////////job seeker routes guard /////////////////////////////
+
+
+        ////////////////Company routes guard /////////////////////////////
 
         case this.userService.hasCompanyProfile() == 0:
           this.navigateTo('/company/profile');
