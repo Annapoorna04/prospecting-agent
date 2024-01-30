@@ -141,7 +141,7 @@ export class PostJobService {
           expiryDate: params.formGroup.controls.expiryDate.value || null,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
-          requirement: Number(params.formGroup.controls.requirement.value) || null,
+          requirement: Number(params.formGroup.controls.requirement.value) || 1,
           companyCode: params.formGroup.controls.companyCode.value ?? '',  //Need to handle in login
           // companyCode: "admin12543",
           
@@ -388,7 +388,7 @@ export class PostJobService {
             interviewingRole: Number(j.interviewingRole) || null,
             interviewerCount: Number(j.interviewerCount) || 1,
             interviewingType: String(j.interviewingType) ?? "",
-            interviewerExperence: Number(j.interviewerExperence),
+            interviewerExperence: Number(j.interviewerExperence) || 5,
             includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
 
             botInterviewLevel: Number(j.botInterviewLevel) || null,

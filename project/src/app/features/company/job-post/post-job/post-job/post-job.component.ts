@@ -841,7 +841,7 @@ export class PostJobComponent implements OnInit {
     var isValid = true;
     // this.jobPostFormGroup.markAllAsTouched();
     
-    // if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
+    if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
       this.locations.forEach((locationControl) => {
         locationControl.country.markAsTouched();
         locationControl.state.markAsTouched();
@@ -852,7 +852,7 @@ export class PostJobComponent implements OnInit {
           locationControl.city.invalid
         );
       });
-    // }
+    }
 
     if (!this.jobPostFormGroup.valid) return false;
 
