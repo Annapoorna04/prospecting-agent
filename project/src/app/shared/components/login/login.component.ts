@@ -140,6 +140,7 @@ export class LoginComponent {
                 });
                 return;
               }
+              localStorage.setItem('loginData',JSON.stringify(response.data))
               this.userService.saveToken(response?.data?.token);
               this.userService.setLoginUser(email);
               const currentCandidate = {
@@ -153,17 +154,11 @@ export class LoginComponent {
               };
               console.log('Current Candidate object:', currentCandidate);
               this.userService.storeCandidateUserProfile(response.data);
-              this.store.dispatch(
-                setCurrentCandidateAction({ candidate: currentCandidate })
-              );
-              this.store.dispatch(
-                setCurrentSessionAction({
-                  session: pageTypeConstants.candidate,
-                })
-              );
-              response.data.userDetail?.userProfileID > 0
-                ? this.router.navigate([`/${this.pageType}/dashboard`])
-                : this.router.navigate([`/${this.pageType}/profile`]);
+              this.store.dispatch(setCurrentCandidateAction({ candidate: currentCandidate }));
+              this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
+              // (response.data.userDetail?.userProfileID > 0) ?
+              //   this.router.navigate([`/${this.pageType}/dashboard`]) :
+              //   this.router.navigate([`/${this.pageType}/profile`]);
             } else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
               const currentInterviewer = {
                 ...response.data.userDetail,

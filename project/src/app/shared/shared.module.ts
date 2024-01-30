@@ -22,7 +22,7 @@ import { MultiSelectComponent } from './components/primitives/multi-select/multi
 import { CheckboxComponent } from './components/primitives/checkbox/checkbox.component';
 import { DropdownComponent } from './components/primitives/dropdown/dropdown.component';
 import { EmailComponent } from './components/primitives/email/email.component';
-import { TextComponent } from './components/primitives/input/input.component';
+import { TextComponent } from './components/primitives/inputswitch/input/input.component';
 import { RadiobuttonComponent } from './components/primitives/radiobutton/radiobutton.component';
 import { TextareaComponent } from './components/primitives/textarea/textarea.component';
 import { TextinputComponent } from './components/primitives/textinput/textinput.component';

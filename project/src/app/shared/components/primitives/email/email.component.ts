@@ -11,12 +11,14 @@ import { FormControl } from '@angular/forms';
 `]
 })
 export class EmailComponent implements OnInit {
- 
+
   @Input() control: FormControl = new FormControl();
   @Input() label? = '';
   @Input() placeholder? = '';
   @Input() required?: any = false;
   @Input() inputGroup?: boolean;
+  @Input() readonly: boolean = false;
+
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   @Output() onBlur: EventEmitter<any> = new EventEmitter();

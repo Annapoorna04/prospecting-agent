@@ -27,6 +27,7 @@ export class CountryPickerComponent implements OnInit {
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
   @Input() fromSignUp: boolean = false
+  @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
   selectedCountry: any = null;
   countryList: any[] = [];
@@ -1661,6 +1662,7 @@ export class CountryPickerComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
       this.selectedCountry = changes["defaultCountry"].currentValue
+      console.log(this.selectedCountry)
       this.ngOnInit()
     }
   }

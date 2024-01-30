@@ -9,6 +9,7 @@
             pInputText
             [formControl]="control"
             [placeholder]="placeholder"
+            [readonly]="readonly"
             (blur)="handleBlur($event)"
             (change)="handleChange($event)"
         />
@@ -21,6 +22,7 @@
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
             pInputText
             [formControl]="control"
+            [readonly]="readonly"
             [placeholder]="placeholder"
             (change)="handleChange($event)"
         />

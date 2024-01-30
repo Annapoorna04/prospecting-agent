@@ -30,7 +30,7 @@ import {TooltipModule} from 'primeng/tooltip';
 import {BreadcrumbModule} from 'primeng/breadcrumb';
 import { FileUploadModule } from 'primeng/fileupload';
 import { InputSwitchModule } from 'primeng/inputswitch';
-
+import { MenuModule } from 'primeng/menu';
 @NgModule({
   declarations: [],
   imports: [
@@ -63,7 +63,8 @@ import { InputSwitchModule } from 'primeng/inputswitch';
     TooltipModule,
     BreadcrumbModule,
     FileUploadModule,
-    InputSwitchModule,
+    InputSwitchModule ,
+    MenuModule
   ],
   exports: [
     InputTextModule,
@@ -94,7 +95,8 @@ import { InputSwitchModule } from 'primeng/inputswitch';
     TooltipModule,
     BreadcrumbModule,
     FileUploadModule,
-    InputSwitchModule,
+    InputSwitchModule ,
+    MenuModule
   ],
   providers: [MessageService]
 })

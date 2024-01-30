@@ -3,8 +3,8 @@
         <!-- <div *ngIf="selectedCountry?.flags?.svg" style="position: absolute;left: 3%;top: 25%;z-index: 99888999997827123 !important;">
             <img [src]="selectedCountry?.flags?.svg" style="width: 35px; height: 20px;" />
         </div> -->
-        <ng-select #Selecter placeholder="Select Country" (search)="onSearch($event)" style=" width: 45%;" [(ngModel)]="selectedCountry"  (ngModelChange)="focusTextField()"   (open)="openDropdown()"  (clear)="handleClearEvent();" required >
-            <ng-option  *ngFor="let country of filteredCountryList" [value]="country">
+        <ng-select #Selecter placeholder="Select Country" [disabled]="disableBothField" (search)="onSearch($event)" style=" width: 45%;" [(ngModel)]="selectedCountry"  (ngModelChange)="focusTextField()"   (open)="openDropdown()"  (clear)="handleClearEvent();" required >
+            <ng-option  *ngFor="let country of filteredCountryList" [value]="country" >
                 <span>
                     <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" />
                     </span> ({{country.dial_code}})
@@ -12,7 +12,7 @@
         </ng-select>
         <div  style="width: 55%;">
             <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection class="phoneNumberInput" [placeholder]="'Enter phone number'" type="text" pInputText [(ngModel)]="textVal"  (keydown)="handleKeyDown($event)"
-             (ngModelChange)="validateInput($event)" appNumbersOnly [disabled]="!selectedCountry" />
+             (ngModelChange)="validateInput($event)" appNumbersOnly [disabled]="!selectedCountry || disableBothField" />
         </div>
     </div>
     <div *ngIf="(elementKeydownErrorShow && !valid)" style="font-size: 14px; color:red">

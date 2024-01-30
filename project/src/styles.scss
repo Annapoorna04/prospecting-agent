@@ -82,6 +82,15 @@ section {
   margin-bottom: 25px !important;
 }
 
+.p-menuitem-link {
+  left: 0% !important;
+  top: unset !important;
+}
+
+.p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
+  padding: 0.75rem 0rem !important ;
+}
+
 .sub-title {
   font-weight: 600 !important;
   font-size: 25px;

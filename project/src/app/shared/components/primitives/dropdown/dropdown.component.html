@@ -2,7 +2,7 @@
     <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
     <p-dropdown [options]="options" [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
         [formControl]="control" [optionLabel]="optionLabel" [optionValue]="optionValue" [placeholder]="placeholder"
-        [showClear]="showClear" [group]="group" [disabled]="disabled" [resetFilterOnHide]="true" [filter]="filter"
+        [showClear]="showClear" [group]="group" [disabled]="disabled" [resetFilterOnHide]="true" [filter]="filter" [readonly]="readonly"
         (onChange)="onChangeEvent($event)">
         <ng-content></ng-content>
     </p-dropdown>
@@ -16,7 +16,7 @@
         <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
         <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel"
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }" [optionValue]="optionValue"
-            [showClear]="showClear" [disabled]="disabled" [filter]="filter" [resetFilterOnHide]="true"
+            [showClear]="showClear" [disabled]="disabled" [filter]="filter" [resetFilterOnHide]="true" [readonly]="readonly"
             (onChange)="onChangeEvent($event)">
             <ng-content></ng-content>
             <ng-template let-option pTemplate="item" *ngIf="showItemIcon">

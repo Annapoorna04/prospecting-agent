@@ -322,7 +322,9 @@ export class SignupComponent implements OnInit {
       let formObject = <any>{ ...this.signupForm.value }
       formObject.cid = 0
       formObject.invitationFrom = 0
+      formObject.mobile = `${formObject.phoneISDCode}-${formObject.mobile}`
 
+      console.log(formObject);
       console.log(formObject);
 
       this.candidateService.registerThroughInvite(formObject).subscribe({

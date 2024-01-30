@@ -22,7 +22,6 @@ import {
 } from '../../../app/core/store/core.actions';
 import { FormGroup } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable } from 'rxjs';
 import { PaymentService } from '../../features/company/services/payment.service';
 import { Router } from '@angular/router';
 
@@ -52,6 +51,15 @@ export class UserService {
     this.store
       .select(selectLoggedInUser)
       .subscribe((user) => (this.loggedInUser = user));
+  }
+
+  verifyRecaptcha(token: string) {
+    const url = `http://192.168.1.193:3000/verify-recaptcha`;
+    const body = {
+      response: token,
+      host: window.location.hostname
+    };
+    return this.http.post<any>(url, body);
   }
 
   setLoginUser(userEmail: string): void {
@@ -178,11 +186,9 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 
-  candidatesignUp(formGroup: FormGroup<ISignUpFormGroup>) {
-    const payload: ISignUpRequestPayload = this.createSignUpPayload(formGroup);
+  candidatesignUp(data: any) {
     const url = `${this.aggBaseUrl}/Account/candidate-registration`;
-
-    return this.http.post<any>(url, payload);
+    return this.http.post<any>(url, data);
   }
 
   interviewerSignUp(formGroup: FormGroup<ISignUpFormGroup>) {
@@ -202,10 +208,7 @@ export class UserService {
      */
     let passHash = '';
     if (formGroup.controls.userType.value !== 'COMPANY_USER') {
-      // const pass = formGroup.value.password ?? '';
-      // passHash = this.encrypt(pass);
       passHash = formGroup.value.password ?? '';
-      console.log('Pass Hash', passHash);
     }
 
     const signUpPayload: ISignUpRequestPayload = {

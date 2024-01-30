@@ -20,7 +20,6 @@ ngOnInit() {
 
 logOut() {
   this.userService.clearLoginUser();
-  this.router.navigate(['/home']);
 }
 images = {
   logo: `${environment.imageSrc}/logo.png`,

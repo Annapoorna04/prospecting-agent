@@ -1,13 +1,5 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import {
-  ActivatedRoute,
-  NavigationEnd,
-  NavigationError,
-  NavigationStart,
-  Router,
-  RouterOutlet,
-  UrlTree,
-} from '@angular/router';
+import { Component, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
 // import { UserService } from './shared/services/user.service';
@@ -16,9 +8,10 @@ import { CandidateSharedService } from './shared/services/candidate.service';
 import { AuthGuard } from './core/guards/auth.guard';
 import { PaymentService } from './features/company/services/payment.service';
 import { MessageService } from 'primeng/api';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { UserService } from './shared/services/user.service';
 import { JobPostService } from './features/company/job-post/job-post.service';
+import { environment } from '../environments/environment';
 import { PostJobService } from './features/company/job-post/post-job.service';
 import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
 // import { BrowserModule } from '@angular/platform-browser';
@@ -41,6 +34,7 @@ import { LoadingSpinnerService } from './shared/services/loading-spinner.service
 })
 export class AppComponent implements OnInit {
   title = 'hiperbrains-ui';
+  private script!: HTMLScriptElement;
   loginData: any = '';
   companyyID: any;
   companyyCode: string = '';
@@ -57,14 +51,13 @@ export class AppComponent implements OnInit {
     private loadingService: LoadingSpinnerService
   ) {
   }
-  
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      let temp = localStorage.getItem('errorPaymentApi');
-      let paymentObject: any = localStorage.getItem(
-        'payment-transaction-detils'
-      );
-      paymentObject = JSON.parse(paymentObject);
+
+      let temp = localStorage.getItem('errorPaymentApi')
+      let paymentObject: any = localStorage.getItem('payment-transaction-detils')
+      paymentObject = JSON.parse(paymentObject)
       if (temp == 'true') {
         window.addEventListener('beforeunload', function (e) {
           e.preventDefault();
@@ -120,6 +113,8 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
+        console.log('from app init');
+
         this.handleRoute(this.router.url);
       }
     });
@@ -128,22 +123,10 @@ export class AppComponent implements OnInit {
   private handleRoute(data: any) {
     let logdata: any = localStorage.getItem('loginData');
     let loginData: any = JSON.parse(logdata)
+    console.log('from app');
 
-    let afterLoginRestictedRoutes = [
-      '/signup',
-      '/login',
-      '/home',
-      '/verify-email',
-      '/forgot-password',
-      '/company/paymentPlan',
-      '/company/profile',
-      '/company/payment-checkout',
-      '/verified',
-      '/pending',
-      '/expired',
-      '/confirmemail',
-      '/resetpassword',
-    ];
+    let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
+      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword']
 
     let checkCreditRoutes = [
       '/company/jobs/post-job',
@@ -152,7 +135,15 @@ export class AppComponent implements OnInit {
     ];
 
     if (loginData) {
+      console.log(loginData.userType[0]);
+
       switch (true) {
+
+        case loginData.userType[0] == 'CANDIDATE':
+          console.log('case cadidate');
+          this.navigateTo('/jobseeker');
+          break;
+
         case this.userService.hasCompanyProfile() == 0:
           this.navigateTo('/company/profile');
           break;
