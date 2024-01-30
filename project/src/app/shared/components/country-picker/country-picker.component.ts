@@ -29,6 +29,7 @@ export class CountryPickerComponent implements OnInit {
   @Input() fromSignUp: boolean = false
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
+  @Input() showFlag: boolean = true;
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
@@ -1561,6 +1562,8 @@ export class CountryPickerComponent implements OnInit {
   // }
 
   focusTextField() {
+    console.log(this.selectedCountry)
+    console.log(this.filteredCountryList)
     if (!this.selectedCountry) {
       this.valid = false;
       this.filteredCountryList = [...this.countryList];
@@ -1601,6 +1604,7 @@ export class CountryPickerComponent implements OnInit {
   }
 
   onSearch(e: any) {
+    console.log('search', this.selectedCountry)
     this.filteredCountryList = [...this.countryList];
     let temp: any[] = [];
     temp = this.filteredCountryList.filter((data: any) => {

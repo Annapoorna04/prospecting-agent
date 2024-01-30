@@ -81,31 +81,27 @@
                                  </div>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>Designation</label>
                                  <hb-dropdown [control]="createCompanyUserForm.controls['industryRoleID']"
                                     optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
-                                    [showClear]="false" [required]="true" [options]="masterData?.industryRoles ?? []"
+                                    [showClear]="false" label="Designation" [required]="true" [options]="masterData?.industryRoles ?? []"
                                     requiredErrorMessage="Please select Designation">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>Department</label>
                                  <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['departmentID']"
-                                    [showClear]="false" [required]="true" [options]="masterData?.departments ?? []"
+                                    [showClear]="false" label="Department" [required]="true" [options]="masterData?.departments ?? []"
                                     requiredErrorMessage="Please select Department.">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>Gender</label>
                                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
                                     [control]="createCompanyUserForm.controls['gender']" [showClear]="false"
-                                    [required]="true" [options]="gender" requiredErrorMessage="Please select Gender.">
+                                    [required]="true" label="Gender" [options]="gender" requiredErrorMessage="Please select Gender.">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>DOB</label>
-                                 <hb-calendar-input placeholder="Select Date of Birth"
+                                 <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
                                     [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate">
                                     <ng-container errorMessages>
                                        <small class="block text-danger"
@@ -140,9 +136,8 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>Pincode</label>
                                  <hb-textinput ngDefaultControl [control]="createCompanyUserForm.controls.postalCode"
-                                    [zipCodeValidator]="true">
+                                    [zipCodeValidator]="true" label="Pincode" [required]="true">
                                     <ng-container errorMessages>
                                        <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.controls.postalCode?.errors?.['required']">Please
@@ -159,8 +154,7 @@
                                  </hb-textinput>
                               </div>
                               <div class="col-lg-8 col-md-6">
-                                 <label>Street Address</label>
-                                 <hb-textinput ngDefaultControl [required]="true"
+                                 <hb-textinput ngDefaultControl [required]="true" label="Street Address"
                                     [control]="createCompanyUserForm.controls.address">
                                     <ng-container errorMessages>
                                        <small class="block text-danger"
@@ -209,11 +203,11 @@
                               </hb-dropdown>
                            </div>
                            <div class="col-lg-4">
-                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1"
+                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1" [required]="true"
                                  [control]="createCompanyUserForm.controls['yearsOfExperience']"></hb-numeric>
                            </div>
                            <div class="col-lg-2 d-flex align-items-center">
-                              <button pButton type="submit" class="p-button-primary p-button-rounded" label="+"
+                              <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
                                  (click)="addSkills()"
                                  [disabled]="createCompanyUserForm.controls['userSkills'].value == '' || createCompanyUserForm.controls['yearsOfExperience'].value == 0 ">
                               </button>

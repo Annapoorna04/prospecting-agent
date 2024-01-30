@@ -250,7 +250,7 @@
     <div class="col-md-6">
       <label>Mobile Number <span style="color: red;">*</span></label>
       <app-country-picker [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)"
-        [defaultCountry]="selectedCountry" [fromSignUp]="true"></app-country-picker>
+        [defaultCountry]="selectedCountry" [fromSignUp]="true" [showFlag]="false"></app-country-picker>
     </div>
   </div>
   <div class="row" *ngIf="pageType === pageTypes.company">
