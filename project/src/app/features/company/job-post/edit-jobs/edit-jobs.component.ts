@@ -205,15 +205,15 @@ export class EditJobsComponent implements OnInit {
   categories: ICatagories[] = [];
   jobBenfitIDMappingWithBenefitId: Record<string, any> = {};
   interviewIndexSetForEditing: number = 0;
-  particularDataForCheckingChange:any = {};
-  quillConfig={
+  particularDataForCheckingChange: any = {};
+  quillConfig = {
     //toolbar: '.toolbar',
     toolbar: {
       container: [
         ['bold', 'italic', 'underline', 'strike'],
-        ['blockquote','code-block'],
+        ['blockquote', 'code-block'],
         [{ 'header': [1, 2, 3, 4] }],
-        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
         [{ 'script': 'sub' }, { 'script': 'super' }],
         [{ 'indent': '-1' }, { 'indent': '+1' }],
         [{ 'direction': 'rtl' }],
@@ -272,7 +272,7 @@ export class EditJobsComponent implements OnInit {
           }).pipe(
             map((resp) => {
               this.jobPostData = resp?.jobPosts?.data || [];
-              this.jobPostData.departmentID = this.jobPostData?.departmentID || 2;
+              this.jobPostData.departmentID = this.jobPostData?.departmentID || null;
               this.jobPostData.requirement = this.jobPostData?.requirement || null;
               this.jobPostData.expiryDate = this.jobPostData.expiryDate || null;
               this.masterData = resp?.masterData;
@@ -318,7 +318,7 @@ export class EditJobsComponent implements OnInit {
                       this.masterMapData.interviewTypes[prop.interviewType],
                     interviewingRole:
                       this.masterMapData.interviewerDesignations[
-                        prop.interviewingRole
+                      prop.interviewingRole
                       ],
                   };
                 }
@@ -391,7 +391,7 @@ export class EditJobsComponent implements OnInit {
                   'aboutCompany',
                 ])
               );
-              this.updatedBasicDetailParts = this.clonedBasicDetailParts;
+              this.updatedBasicDetailParts = JSON.parse(JSON.stringify(this.clonedBasicDetailParts));
               this.setJobDataObtained();
               this.bindMasterDataToMap(
                 resp.masterData.countries,
@@ -551,10 +551,7 @@ export class EditJobsComponent implements OnInit {
       },
     ];
   }
-resetJobPostForm(){
-  this.showBasicDetailsModal=false;
-  this.jobPostFormGroup.reset()
-}
+
   handleActionEvents(event: any): void {
     if (event.action.toLowerCase() === 'edit') {
       this.interviewModelDisplay = true;
@@ -596,8 +593,51 @@ resetJobPostForm(){
         element.round = i + 1;
       });
     }
-   
-this.isNotUpdating = false;
+    //Checking changes occur
+    //     const cloneInterviewDetail = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostInterviewDetails,
+    //       [
+    //         'jobPostInterviewDetailID',
+    //         'jobPostID',
+    //         'interviewType',
+    //         'interviewingType',
+    //         'interviewingRole',
+    //         'interviewerExperence',
+    //         'includeExternalInterviewer',
+    //         'communication',
+    //         'technicalAbilty',
+    //         'attitude',
+    //         'appearance',
+    //         'presentation',
+    //         'isActive',
+    //         'isDeleted'
+    //       ]
+    //   ));
+    //   const updatedInterviewDetail = JSON.parse(JSON.stringify(this.jobPostInterviewModel,
+    //     [
+    //       'jobPostInterviewDetailID',
+    //       'jobPostID',
+    //       'interviewType',
+    //       'interviewingType',
+    //       'interviewingRole',
+    //       'interviewerExperence',
+    //       'includeExternalInterviewer',
+    //       'communication',
+    //       'technicalAbilty',
+    //       'attitude',
+    //       'appearance',
+    //       'presentation',
+    //       'isActive',
+    //       'isDeleted'
+    //     ]
+    // ));
+    //   if(this.deepValueEqual(cloneInterviewDetail,updatedInterviewDetail))
+    //   {
+    //     this.isNotUpdating = true;
+    //   }
+    //   else{
+    //     this.isNotUpdating = false;
+    //   }
+    this.isNotUpdating = false;
     this.toastService.add({
       summary: 'JobPost Interview details',
       severity: 'success',
@@ -645,7 +685,7 @@ this.isNotUpdating = false;
     this.isNotUpdating = false;
     if (!this.isEditing) {
       this.countRound = this.jobPostInterviewModel.length + 1;
-      data = {...data, jobPostInterviewDetailID: 0,round: this.countRound}
+      data = { ...data, jobPostInterviewDetailID: 0, round: this.countRound }
       // const count = this.countRound + 1;
       this.jobPostInterviewFormGroup.get('round')?.setValue(this.countRound);
       this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.setValue(
@@ -709,14 +749,14 @@ this.isNotUpdating = false;
         detail: 'jobPostInterviewDetails has been edited successfully. Please click on Update button to save changes.',
       });
     }
-   
-    
-   
 
-  this.jobPostInterviewFormGroup.reset();
-  if (!isFromAddMore) {
-    this.interviewModelDisplay = false;
-  }
+
+
+
+    this.jobPostInterviewFormGroup.reset();
+    if (!isFromAddMore) {
+      this.interviewModelDisplay = false;
+    }
   }
 
   bindMasterData(): void {
@@ -789,6 +829,45 @@ this.isNotUpdating = false;
         },
         { nonNullable: false }
       ),
+      // botInterviewTopic: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewTopic : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewLevel: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewLevel : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewOptions: new FormControl(
+      //   {
+      //     value: jobPostIntData ? jobPostIntData.botInterviewOptions : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewTotalQuestion: new FormControl(
+      //   {
+      //     value: jobPostIntData
+      //       ? jobPostIntData.botInterviewTotalQuestion
+      //       : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
+      // botInterviewQualifyingMarks: new FormControl(
+      //   {
+      //     value: jobPostIntData
+      //       ? jobPostIntData.botInterviewQualifyingMarks
+      //       : null,
+      //     disabled: false,
+      //   },
+      //   { nonNullable: false }
+      // ),
       communication: new FormControl(
         {
           value: jobPostIntData ? jobPostIntData.communication : null,
@@ -867,7 +946,8 @@ this.isNotUpdating = false;
     );
   }
 
-  setJobDataObtained() {  
+  setJobDataObtained() {
+
     this.jobPostFormGroup.patchValue({
       industry: this.jobPostData ? this.jobPostData?.industryID : 0,
       jobTitle: this.jobPostData ? this.jobPostData?.title : '',
@@ -884,7 +964,7 @@ this.isNotUpdating = false;
       status: this.jobPostData ? this.jobPostData.status : null,
     });
 
-    }
+  }
 
   updateFormData() {
     return this.jobPostService.getJobPostByJobPostId(this.jobPostID).pipe(
@@ -953,9 +1033,9 @@ this.isNotUpdating = false;
     else {
       jobPostInterviewDetails = [...this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails];
       let roundCountManage = 0;
-      jobPostInterviewDetails = jobPostInterviewDetails.map((jInterviewData:any)=>{
-        if(jInterviewData.isDeleted == false)
-        roundCountManage++;
+      jobPostInterviewDetails = jobPostInterviewDetails.map((jInterviewData: any) => {
+        if (jInterviewData.isDeleted == false)
+          roundCountManage++;
         return {
           ...jInterviewData,
           round: roundCountManage
@@ -989,20 +1069,20 @@ this.isNotUpdating = false;
         (modifier) => modifier !== EditJobModalTypes.JobPostBenefits
       );
     } else {
-      //For Benefits payload workout
+      //For Benefits payload workout 
       let mainDatabaseID = this.clonedjobDetails.jobPostBenefits;
       let selectedData = jobPostBenefitsID;
-      let dropdownDataList =  this.benefits;
-      const payload= selectedData.map((id:number)=>{
-        return dropdownDataList.find(item=>item.benefitID === id)
+      let dropdownDataList = this.benefits;
+      const payload = selectedData.map((id: number) => {
+        return dropdownDataList.find(item => item.benefitID === id)
       })
-      mainDatabaseID.forEach((item:any)=>{
-          if(!selectedData.includes(item)){
-              const data = dropdownDataList.find(e=>e.benefitID === item)
-              if(data){
-                  payload.push({...data,isDeleted:true})
-              }
+      mainDatabaseID.forEach((item: any) => {
+        if (!selectedData.includes(item)) {
+          const data = dropdownDataList.find(e => e.benefitID === item)
+          if (data) {
+            payload.push({ ...data, isDeleted: true })
           }
+        }
       })
       jobPostBenefits = payload;
     }
@@ -1053,9 +1133,9 @@ this.isNotUpdating = false;
   updateValidators() {
     this.jobPostFormGroup.controls.jobTitle.setValidators(Validators.required);
     this.jobPostFormGroup.controls.status.setValidators(Validators.required);
-    this.jobPostFormGroup.controls.jobDescription.setValidators(
-      Validators.required
-    );
+    // this.jobPostFormGroup.controls.jobDescription.setValidators(
+    //   Validators.required
+    // );
 
     this.jobPostFormGroup.controls.industry.setValidators(Validators.required);
     this.jobPostFormGroup.controls.jobType.setValidators(Validators.required);
@@ -1128,12 +1208,12 @@ this.isNotUpdating = false;
           (item: any) =>
             item.locationID ===
             this.companyLocations[this.selectedDataIndexWhileEditing].locationID
-        );
+        );  //isdeleted:false here -> In delete, isdeleted is set to true
       this.clonedjobDetailsUpdatingForPayload.jobPostLocations[
         setIndexCloneUPdateOneForPayloadToo
       ] = {
         ...this.clonedjobDetailsUpdatingForPayload.jobPostLocations[
-          setIndexCloneUPdateOneForPayloadToo
+        setIndexCloneUPdateOneForPayloadToo
         ],
         ...data,
       };
@@ -1162,6 +1242,21 @@ this.isNotUpdating = false;
       this.companyLocations.splice(index, 1);
     }
     this.isNotUpdating = false;
+    //   const cloneLocation = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostLocations,
+    //     ['cityID', 'countryID', 'stateID',
+    //      'streetAddress'   ,'zipCode']
+    // ));
+    // const updatedLocations = JSON.parse(JSON.stringify(this.companyLocations,
+    //   ['cityID', 'countryID', 'stateID',
+    //    'streetAddress', 'zipCode']
+    // ));
+    //   if(this.deepValueEqual(cloneLocation,updatedLocations))
+    //   {
+    //     this.isNotUpdating = true;
+    //   }
+    //   else{
+    //     this.isNotUpdating = false;
+    //   }
 
     this.toastService.add({
       summary: 'Location',
@@ -1182,7 +1277,7 @@ this.isNotUpdating = false;
           this.jobPostFormGroup.controls.jobType.value || 0;
         this.jobPostData.maxPay =
           this.jobPostFormGroup.controls.compensation.value || 0;
-          this.jobPostData.compensation =
+        this.jobPostData.compensation =
           this.jobPostFormGroup.controls.compensation.value || 0;
         this.jobPostData.rounds =
           this.jobPostFormGroup.controls.interviewRound.value || 0;
@@ -1234,7 +1329,23 @@ this.isNotUpdating = false;
           compensation,
           departmentID
         };
-      
+
+        // const cloneBasicDetail = JSON.parse(JSON.stringify(this.clonedjobDetails,
+        //     ['jobPostID', 'industryID', 'jobTypeID', 'minpay',
+        //      'maxPay'   ,'minPay', 'rounds'    ,'payScalePeriod',
+        //      'joiningPeriod', 'modeOfWork', 'poc', 'aboutCompany',
+        //      'expiryDate', 'requirement', 'compensation',  'departmentID'    
+        //     ]
+        // ));
+
+        // if(this.deepValueEqual(cloneBasicDetail,this.updatedBasicDetailParts))
+        // {
+        //   this.isNotUpdating = true;
+        // }
+        // else{
+        //   this.isNotUpdating = false;
+        // }
+
 
         this.updatedBasicDetailParts['modifiedBy'] = this.loginData.email;
         this.updatedBasicDetailParts['modifiedDate'] = new Date();
@@ -1246,6 +1357,7 @@ this.isNotUpdating = false;
         break;
       }
       case EditJobModalTypes.JobPostHeader: {
+        // this.isNotUpdating = false;
         const controls = this.jobPostFormGroup.controls;
         this.jobPostData.title = controls.jobTitle.value;
         this.jobPostData.description = controls.jobDescription.value;
@@ -1255,7 +1367,7 @@ this.isNotUpdating = false;
         this.updatedHeaderParts['modifiedBy'] = this.loginData.email;
         this.updatedHeaderParts['modifiedDate'] = new Date();
         this.showHeaderModal = false;
-        this.latestValueofParticularSection=this.updatedHeaderParts;
+        this.latestValueofParticularSection = this.updatedHeaderParts;
         this.toastService.add({
           summary: 'JobPost Basic Details',
           severity: 'success',
@@ -1263,7 +1375,16 @@ this.isNotUpdating = false;
         });
         break;
       }
-      case EditJobModalTypes.JobPostQualification: { 
+      // case EditJobModalTypes.JobPostLocation: {
+      //   this.showLocationsModal = !closeModal;
+      //   this.locationControls.city.setValue(0);
+      //   this.locationControls.country.setValue(0);
+      //   this.locationControls.state.setValue(0);
+      //   this.locationControls.cityOptions = [];
+      //   this.locationControls.stateOptions = [];
+      //   break;
+      // }
+      case EditJobModalTypes.JobPostQualification: {
         // this.isNotUpdating = false;
         if (this.mode === 'edit') {
           this.jobPostData.jobPostQualifications[
@@ -1292,7 +1413,7 @@ this.isNotUpdating = false;
             setIndexCloneUPdateOneForPayloadToo
           ] = {
             ...this.clonedjobDetailsUpdatingForPayload.jobPostQualifications[
-              setIndexCloneUPdateOneForPayloadToo
+            setIndexCloneUPdateOneForPayloadToo
             ],
             ...data,
           };
@@ -1326,7 +1447,21 @@ this.isNotUpdating = false;
             detail: 'JobPost Qualifications added successfully. Please click on Update button to save changes.',
           });
         }
-    
+        //   //Now checking for changes occur or not...
+        //   const updatedQualification = JSON.parse(JSON.stringify(this.jobPostData.jobPostQualifications,
+        //     ['qualificationID', 'specializationID', 'status']
+        // ));
+        //   const cloneQualification = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostQualifications,
+        //     ['qualificationID', 'specializationID', 'status']
+        // ));
+        // if(this.deepValueEqual(cloneQualification,updatedQualification))
+        // {
+        //   this.isNotUpdating = true;
+        // }
+        // else{
+        //   this.isNotUpdating = false;
+        // }
+
         this.qualificationFormGroup.reset();
         this.showQualificationModal = !closeModal;
         break;
@@ -1339,7 +1474,7 @@ this.isNotUpdating = false;
               skill.skillID ===
               this.jobPostFormGroup.controls.requiredSkills.value
           );
-          if (index !== -1) {
+          if (index !== -1) {  //if already present -> update
             this.requiredListSkills[index].yearsOfExperience =
               this.jobPostFormGroup.controls.requiredExperience.value;
             let setIndexCloneUPdateOneForPayloadToo =
@@ -1351,12 +1486,12 @@ this.isNotUpdating = false;
               setIndexCloneUPdateOneForPayloadToo
             ] = {
               ...this.clonedjobDetailsUpdatingForPayload.jobPostSkills[
-                setIndexCloneUPdateOneForPayloadToo
+              setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
                 this.jobPostFormGroup.controls.requiredExperience.value,
             };
-          } else {
+          } else { //if not present -> add new
             skills = {
               skillID: this.jobPostFormGroup.controls.requiredSkills.value || 0,
               jobPostID: this.jobPostID,
@@ -1397,7 +1532,7 @@ this.isNotUpdating = false;
               setIndexCloneUPdateOneForPayloadToo
             ] = {
               ...this.clonedjobDetailsUpdatingForPayload.jobPostSkills[
-                setIndexCloneUPdateOneForPayloadToo
+              setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
                 this.jobPostFormGroup.controls.desiredExperience.value,
@@ -1425,6 +1560,25 @@ this.isNotUpdating = false;
             detail: 'JobPost desired skills added successfully. Please click on Update button to save changes.',
           });
         }
+        // this.isNotUpdating = false;
+
+        // let jobPostSkills: any = [
+        //   ...this.requiredListSkills,
+        //   ...this.desiredListSKills,
+        // ];
+        //   const updatedSkills : any = JSON.parse(JSON.stringify(jobPostSkills,
+        //         ['jobSkillID', 'skillID', 'isDeleted','yearsOfExperience','isRequired']
+        //     ));
+        //   const cloneSKills = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostSkills,
+        //     ['jobSkillID', 'skillID', 'isDeleted','yearsOfExperience','isRequired']
+        // ));
+        // if(this.deepValueEqual(updatedSkills,cloneSKills))
+        // {
+        //   this.isNotUpdating = true;
+        // }
+        // else{
+        //   this.isNotUpdating = false;
+        // }
 
         break;
       }
@@ -1432,6 +1586,15 @@ this.isNotUpdating = false;
   }
 
   onSaveAsDraft() {
+    if ([this.companyLocations.length, this.jobPostData?.jobPostQualifications.length, this.requiredListSkills.length, this.desiredListSKills.length, this.jobPostInterviewModel.length].includes(0)) {
+      this.toastService.add({
+        summary: 'JobPost Edit',
+        severity: 'error',
+        detail: 'Please fill up all the required fields.',
+
+      });
+      return;
+    }
     let finalPayload = this.preparePayload(
       this.updatedBasicDetailParts,
       this.updatedHeaderParts,
@@ -1541,7 +1704,21 @@ this.isNotUpdating = false;
       detail: 'Job Qualification has been removed successfully. Please click on Update button to save changes.',
     });
 
-  this.isNotUpdating = false;
+    //Here on delete also, checking changes
+    //   const updatedQualification = JSON.parse(JSON.stringify(this.jobPostData.jobPostQualifications,
+    //     ['qualificationID', 'specializationID', 'status']
+    // ));
+    //   const cloneQualification = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostQualifications,
+    //     ['qualificationID', 'specializationID', 'status']
+    // ));
+    // if(this.deepValueEqual(cloneQualification,updatedQualification))
+    // {
+    //   this.isNotUpdating = true;
+    // }
+    // else{
+    //   this.isNotUpdating = false;
+    // }
+    this.isNotUpdating = false;
     this.setJobDataObtained();
   }
 
@@ -1596,6 +1773,25 @@ this.isNotUpdating = false;
         detail: 'Job Skill has been removed successfully. Please click on Update button to save changes.',
       });
     }
+
+    //Now checking updated value is thew new changes, then only remove disable button.
+    // let jobPostSkills: any = [
+    //   ...this.requiredListSkills,
+    //   ...this.desiredListSKills,
+    // ];
+    // const updatedSkills : any = JSON.parse(JSON.stringify(jobPostSkills,
+    //       ['jobSkillID', 'skillID', 'isDeleted','yearsOfExperience','isRequired']
+    //   ));
+    // const cloneSKills = JSON.parse(JSON.stringify(this.clonedjobDetails.jobPostSkills,
+    //   ['jobSkillID', 'skillID', 'isDeleted','yearsOfExperience','isRequired']
+    // ));
+    // if(this.deepValueEqual(updatedSkills,cloneSKills))
+    // {
+    //   this.isNotUpdating = true;
+    // }
+    // else{
+    //   this.isNotUpdating = false;
+    // }
     this.isNotUpdating = false;
     this.setJobDataObtained();
   }
@@ -1656,11 +1852,10 @@ this.isNotUpdating = false;
   ) {
     this.mode = mode;
     this.selectedIndex = index;
-    if(qualification != null)
-    {
+    if (qualification != null) {
       this.currentUpdateData = qualification;
-      const { qualificationID , specializationID } = qualification;
-      this.latestValueofParticularSection = { qualification: qualificationID , specialization: specializationID };
+      const { qualificationID, specializationID } = qualification;
+      this.latestValueofParticularSection = { qualification: qualificationID, specialization: specializationID };
     }
     if (mode === 'edit') {
       this.qualificationFormGroup.controls.qualification.patchValue(
@@ -1671,7 +1866,7 @@ this.isNotUpdating = false;
       this.qualificationFormGroup.controls.specialization.patchValue(
         qualification.specializationID
       );
-    } 
+    }
     else {
       this.qualificationFormGroup.reset();
     }
@@ -1692,33 +1887,28 @@ this.isNotUpdating = false;
       this.showDesSkillsModal = true;
     }
   }
-  updateLocation(location: any) {
-    this.currentUpdateData = location;
-    this.locationControls.country.setValue(location.countryID);
-    this.locationControls.state.setValue(location.stateID);
-    this.locationControls.city.setValue(location.cityID);
-    this.showLocationsModal = true;
+  onModalHide() {
+    this.resetControls();
   }
 
-  checkLocationUpdating():boolean {
+  checkLocationUpdating(): boolean {
     const cloneLocation = JSON.parse(JSON.stringify(this.latestValueofParticularSection,
       ['cityID', 'countryID', 'stateID',
-       'streetAddress'   ,'zipCode']
+        'streetAddress', 'zipCode']
     ));
     const updatedLocations = JSON.parse(JSON.stringify(this.locationFormGroup.getRawValue(),
-    ['cityID', 'countryID', 'stateID',
-     'streetAddress'   ,'zipCode']
+      ['cityID', 'countryID', 'stateID',
+        'streetAddress', 'zipCode']
     ));
-    if(this.deepValueEqual(cloneLocation,updatedLocations))
-    {
+    if (this.deepValueEqual(cloneLocation, updatedLocations)) {
       return true;
     }
-    else{
+    else {
       return false;
     }
   }
 
-  checkInterviewUpdating():boolean {
+  checkInterviewUpdating(): boolean {
     let obtainInterviewDetailsFormGroupValue = this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
     let data = {
       ...obtainInterviewDetailsFormGroupValue,
@@ -1729,7 +1919,7 @@ this.isNotUpdating = false;
       presentation: +obtainInterviewDetailsFormGroupValue.presentation,
       technicalAbilty: +obtainInterviewDetailsFormGroupValue.technicalAbilty
     }
-    const updatedInterviewDetail  = JSON.parse(JSON.stringify(data,[
+    const updatedInterviewDetail = JSON.parse(JSON.stringify(data, [
       'round',
       'interviewType',
       'interviewingType',
@@ -1742,7 +1932,7 @@ this.isNotUpdating = false;
       'appearance',
       'presentation'
     ]));
-    const cloneInterviewDetail  = JSON.parse(JSON.stringify(this.latestValueofParticularSection,  [
+    const cloneInterviewDetail = JSON.parse(JSON.stringify(this.latestValueofParticularSection, [
       'round',
       'interviewType',
       'interviewingType',
@@ -1756,71 +1946,67 @@ this.isNotUpdating = false;
       'presentation'
     ]
     ));
-    console.log({cloneInterviewDetail:cloneInterviewDetail,updatedInterviewDetail:updatedInterviewDetail})
-    if(this.deepValueEqual(cloneInterviewDetail,updatedInterviewDetail))
-    {
+    console.log({ cloneInterviewDetail: cloneInterviewDetail, updatedInterviewDetail: updatedInterviewDetail })
+    if (this.deepValueEqual(cloneInterviewDetail, updatedInterviewDetail)) {
       // this.isNotUpdating = true;
       return true;
     }
-    else{
+    else {
       // this.isNotUpdating = false;
       return false;
     }
   }
 
   checkQualificationUpdating() {
-    const updatedQualification = {...this.qualificationFormGroup.getRawValue()};
-    const cloneQualification = {...this.latestValueofParticularSection};
-    console.log({cloneQualification:cloneQualification,updatedQualification:updatedQualification})
-    if(this.deepValueEqual(cloneQualification,updatedQualification))
-    {
+    const updatedQualification = { ...this.qualificationFormGroup.getRawValue() };
+    const cloneQualification = { ...this.latestValueofParticularSection };
+    console.log({ cloneQualification: cloneQualification, updatedQualification: updatedQualification })
+    if (this.deepValueEqual(cloneQualification, updatedQualification)) {
       return true;
     }
-    else{
+    else {
       return false;
     }
   }
 
-  checkBasicDetailUpdating():boolean {
-    const cloneBasicDetail = {...this.latestValueofParticularSection}
+  checkBasicDetailUpdating(): boolean {
+    const cloneBasicDetail = { ...this.latestValueofParticularSection }
     let data = this.jobPostFormGroup.getRawValue();
     const updatedBasicDetail = JSON.parse(JSON.stringify(data,
       [
-        'industry',          'jobTitle',
-        'jobType',           'compensation',
-        'interviewRound',    'payScalePeriod',
-        'joiningPeriod',     'jobDescription',
-        'workPlace',         'pointOfContact',
-        'requiredSkills',    'requiredExperience',
+        'industry', 'jobTitle',
+        'jobType', 'compensation',
+        'interviewRound', 'payScalePeriod',
+        'joiningPeriod', 'jobDescription',
+        'workPlace', 'pointOfContact',
+        'requiredSkills', 'requiredExperience',
         'desiredExperience', 'desiredSkills',
-        'jobBenefits',       'aboutCompany',
+        'jobBenefits', 'aboutCompany',
         'status'
       ]
-      ));
-    if(this.deepValueEqual(cloneBasicDetail,updatedBasicDetail))
-    {
+    ));
+    if (this.deepValueEqual(cloneBasicDetail, updatedBasicDetail)) {
       return true;
     }
-    else{
+    else {
       return false;
     }
   }
 
   checkHeaderUpdating(): boolean {
-    const {jobTitle,jobDescription,status} = this.jobPostFormGroup.getRawValue();
+    const { jobTitle, jobDescription, status } = this.jobPostFormGroup.getRawValue();
     const updatedDataHeader = {
       title: jobTitle,
       description: jobDescription,
       status: status
     }
-    const cloneDataHeader = {...this.latestValueofParticularSection};
-        if(this.deepValueEqual(cloneDataHeader,updatedDataHeader))
-        {
-         return true;
-        }
-        else{
-          return false;
-        }
+    const cloneDataHeader = { ...this.latestValueofParticularSection };
+    if (this.deepValueEqual(cloneDataHeader, updatedDataHeader)) {
+      return true;
+    }
+    else {
+      return false;
+    }
   }
 
   resetControls() {
@@ -1845,23 +2031,22 @@ this.isNotUpdating = false;
   openBasicDetailsModal() {
     this.showBasicDetailsModal = true;
     this.setJobDataObtained();
-    console.log("chhhhhhhhhhh:",this.jobPostFormGroup.getRawValue());
+    console.log("chhhhhhhhhhh:", this.jobPostFormGroup.getRawValue());
     this.latestValueofParticularSection = JSON.parse(JSON.stringify(this.jobPostFormGroup.getRawValue(),
-    [
-      'industry',          'jobTitle',
-      'jobType',           'compensation',
-      'interviewRound',    'payScalePeriod',
-      'joiningPeriod',     'jobDescription',
-      'workPlace',         'pointOfContact',
-      'requiredSkills',    'requiredExperience',
-      'desiredExperience', 'desiredSkills',
-      'jobBenefits',       'aboutCompany',
-      'status'
-    ]
-  ));
-  ;
+      [
+        'industry', 'jobTitle',
+        'jobType', 'compensation',
+        'interviewRound', 'payScalePeriod',
+        'joiningPeriod', 'jobDescription',
+        'workPlace', 'pointOfContact',
+        'requiredSkills', 'requiredExperience',
+        'desiredExperience', 'desiredSkills',
+        'jobBenefits', 'aboutCompany',
+        'status'
+      ]
+    ));
+    ;
   }
-
   openHeaderModal() {
     this.showHeaderModal = true;
     const controls = this.jobPostFormGroup.controls;
@@ -1869,7 +2054,6 @@ this.isNotUpdating = false;
     controls.jobTitle.setValue(title);
     controls.status.setValue(status);
     controls.jobDescription.setValue(description);
-    this.particularDataForCheckingChange = { jobTitle: title, status, jobDescription: description };
   }
 
   populateFormForEdit(selectedFormGroup: FormGroup, media: any) {
@@ -1896,7 +2080,7 @@ this.isNotUpdating = false;
     this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'Location':
-        this.latestValueofParticularSection = {...selectedFormGroup.getRawValue()};
+        this.latestValueofParticularSection = { ...selectedFormGroup.getRawValue() };
         this.locationDisplay = true;
         break;
 
@@ -1912,8 +2096,8 @@ this.isNotUpdating = false;
         this.jobPostInterviewModel.forEach((element, i) => {
           element.round = i + 1;
         });
-        this.latestValueofParticularSection = {...this.jobPostInterviewModel[index]};
-        console.log("test:",this.latestValueofParticularSection)
+        this.latestValueofParticularSection = { ...this.jobPostInterviewModel[index] };
+        console.log("test:", this.latestValueofParticularSection)
         break;
     }
   }
@@ -2041,10 +2225,6 @@ this.isNotUpdating = false;
       return true;
     }
     return false;
-  }
-
-  onModalHide() {
-    this.resetControls();
   }
 
   isLocationValid() {

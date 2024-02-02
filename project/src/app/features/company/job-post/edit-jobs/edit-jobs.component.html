@@ -89,7 +89,7 @@
                             </div>
                             <div class="grid-title">About Company</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span>
+                                <span class="colon">:</span> 
                                 <span lang="de">
                                     {{ jobPostData?.aboutCompany}}
                                 </span>
@@ -106,8 +106,8 @@
                                 <div  *ngIf="!companyLocations.length">
                                     <p class="pl-1">No Locations Added</p>
                                 </div>
-                                <div class="list-records"  *ngIf="!!companyLocations.length">
-                                    <ul style="padding-left: unset !important;">
+                                <div class="list-records"  *ngIf="!!companyLocations.length">                              
+                                    <ul style="padding-left: unset !important;">    
                                         <li *ngFor="let location of companyLocations; let i = index"  class="locList">
                                             <span>
                                                 <i class="pi pi-map-marker"></i>
@@ -150,7 +150,7 @@
                                 <div *ngIf="!jobPostData?.jobPostQualifications.length">
                                     <p class="pl-1">No Qualifications Added</p>
                                 </div>
-
+                              
                                 <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
                                 <ul class="list-records">
                                     <li class="d-flex justify-content-between"
@@ -177,7 +177,7 @@
                             </ng-container>
                                 <button class="btn btn-dark plus-add-btn" (click)="updateQualification('add')"><i
                                         class="pi pi-plus"></i><span>ADD</span></button>
-                        </div>
+                        </div> 
                         </div>
 
                         <div class="row mt-4">
@@ -342,64 +342,14 @@
                               <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns" [paginator]="false"
                 [rows]="jobInterviewRounds.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
                 (actionEvents)="handleActionEvents($event)"></hb-grid>
-                        </div>
+                        </div>        
 
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
                                     <div class="heading-job">Benefits</div>
                                 </div>
-
-                                <!-- <div class="no-records" *ngIf="!companyBenefits.length">
-                                    <img [src]="images.nodata" />
-                                    <p class="para">No Benefits Added</p>
-                                </div> -->
-
-                                <!-- <div  *ngIf="!companyBenefits.length" class="mt-2">
-                                    <p class="pl-1">No Benefit Added</p>
-                                </div> -->
-                                <!-- <div class="list-records" *ngIf="!!companyBenefits.length">
-                                    <ul class="list-records">
-
-                                        <li *ngFor="let benefit of companyBenefits; let i = index"
-                                            class="d-flex flex-column gap-1">
-
-                                            <div class="row">
-                                                <div class="col-8" style="overflow-wrap: anywhere;
-                                                ">
-                                                    <div class="d-flex gap-1">
-                                                        <button pButton type="button" icon="pi pi-check"
-                                                                    iconPos="left"
-                                                                    class="p-button-primary p-button-rounded   benefit-name benefit-btn-check"
-                                                                    > </button>
-                                                        <p class="fw-bold">{{ benefit.benefitName }}</p>
-                                                    </div>
-
-                                                </div>
-                                                <div class="col-4 ">
-                                                    <div class="float-right edit-delete-btn">
-                                                        <span (click)="
-                                                          editParticularData(
-                                                            companyBenefitFormGroup,
-                                                            benefit,
-                                                            'Benefit',
-                                                            i
-                                                          )
-                                                        " style="cursor: pointer" class="edit-btn">
-                                                            <i class="pi pi-pencil"></i> </span>&nbsp;
-                                                        <span (click)="openDeleteConfirmation('benefit',benefit)"
-                                                            style="cursor: pointer" class="delete-btn">
-                                                            <i class="pi pi-trash"></i>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <p class="description">{{ benefit.description }}</p>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <button class="btn btn-dark plus-add-btn mt-1" (click)="showBenefitsModal = true;"><i
-                                        class="pi pi-plus"></i><span>ADD</span></button> -->
+                               
                               <!--Job Benefits====================================================================== -->
         <div class="tile mt-3">
             <div class="row">
@@ -414,12 +364,12 @@
               </div>
             </div>
           </div>
-        </div>
+        </div>            
     </div>
 
-
+                      
                         <!-- basic details modal================================================================================ -->
-                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
+                        <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal" 
                             [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
                             [contentStyle]="{'overflow':'auto'}">
                             <div [formGroup]="jobPostFormGroup">
@@ -478,7 +428,7 @@
                                 <button pButton class="p-button-primary mx-2" type="submit" label="Update"
                                     (click)="onSave(editSections.JobPostBasicDetails,true)" [disabled]="isBasicDetailValid() || checkBasicDetailUpdating()"></button>
                                 <button pButton type="button" label="Cancel" class="p-button-danger"
-                                    (click)="resetJobPostForm()"></button>
+                                    (click)="showBasicDetailsModal=false && jobPostFormGroup.reset()"></button>
                             </ng-template>
                         </p-dialog>
 
@@ -503,7 +453,7 @@
                                     </hb-dropdown>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row">    
                                 <div class="col-12">
                                     <!-- <hb-textarea [label]="'Job Description'" [required]="true"
                                         [control]="jobPostFormGroup.controls.jobDescription">
@@ -515,24 +465,24 @@
                                     </hb-textarea> -->
 
                                     <label >Job Description</label>
-                                    <quill-editor class="txtEditor" [style]="{width: '100%'}"
+                                    <quill-editor #txtEditor id="txtEditor" [style]="{width: '100%'}"
                                          placeholder="Job Description"
-                                         [modules]="quillConfig"  [formControl]="jobPostFormGroup.controls.jobDescription"></quill-editor>
+                                         [modules]="quillConfig" [formControl]="jobPostFormGroup.controls.jobDescription"></quill-editor>
 
                                 </div>
                             </div>
                             <ng-template pTemplate="footer">
                                 <button pButton class="p-button-primary mx-2" type="submit" label="Update"
-                                    (click)="onSave(editSections.JobPostHeader,true)"  [disabled]="isDetailValid()"></button>
+                                    (click)="onSave(editSections.JobPostHeader,true)"  [disabled]=" checkHeaderUpdating()"></button>
                                 <button pButton type="button" label="Cancel" (click)="showHeaderModal = false;"
                                     class="p-button-danger"></button>
                             </ng-template>
                         </p-dialog>
 
-
+                
 
                         <!-- add qualification modal--------------------------------------- -->
-
+                        
                         <p-dialog [header]="currentUpdateData === null ? 'Add Qualification' : 'Edit Qualification'"
                             [(visible)]="showQualificationModal" [modal]="true" [style]="{width: 'clamp(320px, 80%, 700px)'}"
                             [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
@@ -543,7 +493,7 @@
                                         [control]="qualificationFormGroup.controls.qualification"
                                         optionValue="qualificationID" optionLabel="qualificationName"
                                         [options]="qualificationList" placeholder="Select Qualification" (onChange)="setSpecializations()"></hb-dropdown>
-
+                                  
                                 </div>
                                 <div class="col-6">
                                     <hb-dropdown [label]="'Specialization'" [required]="true"
@@ -553,7 +503,7 @@
                                         placeholder="Select Specialization"></hb-dropdown>
                                 </div>
 
-
+                                
                                 <div class="col-12 d-flex justify-content-between flex-wrap">
                                     <div class=" d-flex gap-2">
                                         <button pButton type="submit" class="p-button-primary" label="Save"
@@ -569,7 +519,7 @@
                             </div>
 
                         </p-dialog>
-
+                        
 
                         <!-- add required skills modal--------------------------------------- -->
 
@@ -626,7 +576,7 @@
                                         <button pButton type="submit" class="p-button-primary" label="Save"
                                             (click)="onSave(editSections.JobPostSkill,true,false)" [disabled]="isDesiredSkillsValid()"></button>
                                         <button pButton type="button" class="p-button-danger" label="Cancel"
-                                        (click)="showDesSkillsModal = false"></button>
+                                        (click)="showDesSkillsModal = false"></button>    
                                     </div>
                                         <button pButton type="button" label="Add more"
                                         class="p-button-outlined p-button-tertiary add-more-btn" style="color: #1ba80f !important;"
@@ -643,6 +593,7 @@
                 <div class="col-12 d-flex gap-2 flex-wrap">
                     <hb-spinner></hb-spinner>
                     <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating" (click)="onSaveAsDraft()"></button>
+                    <!-- <button pButton class="p-button-primary me-2" label="Save and Submit" (click)="onSaveAsDraft()"></button> -->
                     <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>
                 </div>
             </div>
@@ -693,6 +644,7 @@
           requiredErrorMessage="This field cannot be left blank.">
         </hb-dropdown>
       </div>
+
       <div class="col-lg-4 col-md-6">
         <hb-numeric [label]="'Interviewer Experience'" [control]="
             jobPostInterviewFormGroup.controls.interviewerExperence
@@ -702,7 +654,7 @@
       <div class="col-lg-4 col-md-6">
         <div>
           <div>
-            <label>Include External Interviewer</label>
+            <label>Include External Interviewer</label> 
           </div>
           <label class="switch">
             <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer" (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
@@ -778,9 +730,8 @@
         <button pButton type="button" label="Add more"
                 class="p-button-outlined p-button-tertiary add-more-btn" [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
             (click)="addInterviewDetails(true)"></button>
-        }
+        }    
     </div>
     </div>
   </form>
 </p-dialog>
-</div>
