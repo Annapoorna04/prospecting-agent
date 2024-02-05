@@ -111,8 +111,8 @@
                                 </ng-template>
                                 <ng-template
                                     [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'INTERVIEWER'">
-                                    <a routerLink="/candidate/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
-                                    <a routerLink="/candidate/view-profile"><i class="pi pi-user-edit"></i>View/Edit
+                                    <a routerLink="/jobseeker/dashboard"><i class="pi pi-desktop"></i>Dashboard</a>
+                                    <a routerLink="/jobseeker/view-profile"><i class="pi pi-user-edit"></i>View/Edit
                                         Profile</a>
                                 </ng-template>
                                 <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/changepassword"><i

@@ -4,19 +4,24 @@ import { SharedModule } from "../../shared/shared.module";
 import { CandidateComponent } from "./candidate.component";
 import { CandidateRoutingModule } from "./candidate.routing";
 import { CandidateDashboardComponent } from "./candidate-dashboard/candidate-dashboard.component";
+import { CandidateProfileComponent } from "./candidate-profile/candidate-profile.component";
+import { CandidateService } from "./candidate.service";
 
 
 @NgModule({
     declarations: [
         CandidateDetailsComponent,
         CandidateComponent,
-        CandidateDashboardComponent
+        CandidateDashboardComponent,
+        CandidateProfileComponent
     ],
     imports: [
         CandidateRoutingModule,
-        SharedModule
+        SharedModule,
     ],
-    providers: []
+    providers: [
+        CandidateService
+    ]
 })
 
 export class CandidateModule { }

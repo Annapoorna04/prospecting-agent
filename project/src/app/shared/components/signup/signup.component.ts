@@ -301,14 +301,13 @@ export class SignupComponent implements OnInit {
 
 
   visible: boolean = false;
-  isTermsChecked: boolean = false;
 
   showDialog() {
     this.visible = true;
-    this.isTermsChecked = true;
+    this.terms = true;
   }
   agreeToTerms() {
-    this.isTermsChecked = true;
+    this.terms = true;
     this.visible = false;
   }
 

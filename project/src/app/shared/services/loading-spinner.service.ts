@@ -12,10 +12,19 @@ export class LoadingSpinnerService {
   public loading$ = this.loadingSubject.asObservable();
 
   showLoading(): void {
-    this.loadingSubject.next(true);
+    try {
+      this.loadingSubject.next(true);
+    } catch (error) {
+      console.error('Error while showing loading:', error);
+    }
   }
-
+  
   hideLoading(): void {
-    this.loadingSubject.next(false);
+    try {
+      this.loadingSubject.next(false);
+    } catch (error) {
+      console.error('Error while hiding loading:', error);
+    }
   }
+  
 }

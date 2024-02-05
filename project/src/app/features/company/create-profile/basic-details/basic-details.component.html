@@ -100,7 +100,7 @@
                       (OnIsRequiredChange)="requiredFlagChange($event)"
                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                      <app-country-picker [formControlTouched]="companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.touched"  (updateValue)="updateValue($event)" ></app-country-picker>
+                      <app-country-picker [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched"  (updateValue)="updateValue($event)" ></app-country-picker>
 
                   </div>
                 </div>

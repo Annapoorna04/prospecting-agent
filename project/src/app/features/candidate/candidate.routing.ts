@@ -3,6 +3,8 @@ import { Routes, RouterModule } from "@angular/router";
 import { CandidateComponent } from "./candidate.component";
 import { CandidateDetailsComponent } from "./candidate-details/candidate-details.component";
 import { CandidateDashboardComponent } from "./candidate-dashboard/candidate-dashboard.component";
+import { CandidateProfileComponent } from "./candidate-profile/candidate-profile.component";
+import { candidateProfileResolver } from "./candidate-profile/candidate-profile.resolver";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -11,6 +13,10 @@ const routes: Routes = [
         },
         {
             path:'candidate-dashboard' , component:CandidateDashboardComponent
+        },
+        {
+            path:'view-profile', component: CandidateProfileComponent, 
+            // resolve: {candidate: candidateProfileResolver}
         }
     ] },
 ]

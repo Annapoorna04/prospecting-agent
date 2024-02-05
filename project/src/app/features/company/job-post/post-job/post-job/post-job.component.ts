@@ -127,6 +127,7 @@ export class PostJobComponent implements OnInit {
   jobInterviewRounds: any[] = [];
   masterMapData: any = {};
   intData: any[] = [];
+  quillValue: any = '';
   quillConfig = {
     //toolbar: '.toolbar',
     toolbar: {
@@ -221,106 +222,107 @@ export class PostJobComponent implements OnInit {
     if (this.checkurl === 'clone-jobs') {
       this.loadingService.showLoading();
       this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
-      this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe((res: any) => {
-        let data = res.data;
-        this.loadingService.hideLoading();
-        this.jobPostInterviewDetails = data.jobPostInterviewDetails;
-        if (data?.jobPostLocations.length > 0) {
-          this.locations = [];
-          data?.jobPostLocations?.map((location: any, i: number) => {
-            const newFormControlData: any = {
-              country: new FormControl<number | null>(location?.countryID || 0),
-              state: new FormControl<number | null>(location?.stateID || 0),
-              city: new FormControl<number | null>(location?.cityID || 0),
-              streetAddress: new FormControl<string | null>(location?.streetAddress || ''),
-              zipCode: new FormControl<string | null>(location?.zipCode || ''),
-              countryOptions: this.masterData?.countries ?? [],
-              stateOptions: this.masterData?.states ?? [],
-              cityOptions: this.masterData?.cities ?? []
-            };
-            this.locations.push(newFormControlData);
-          });
-        }
-        if (data?.jobPostQualifications.length > 0) {
-          this.qualifications = [];
-          data?.jobPostQualifications.map((qualification: any, i: number) => {
-            const newFormControlData: any = {
-              qualification: new FormControl<number | null>(qualification?.qualificationID || 0),
-              specialization: new FormControl<number | null>(qualification?.specializationID || 0),
-              qualificationOptions: this.masterData?.qualifications ?? [],
-              specializationOptions: this.masterData?.specializations ?? [],
-            };
-            this.qualifications.push(newFormControlData);
-          });
-        }
-
-        this.jobInterviewRounds = data?.jobPostInterviewDetails || [];
-        this.countRound = this.jobInterviewRounds?.length;
-
-
-
-        this.requiredListSkills = res?.data.jobPostSkills?.filter(
-          (data: IJobPostSkill) => data?.isRequired === true
-        );
-        this.reqSkillSelectionList = this.requiredListSkills?.map((skill: IJobPostSkill) => {
-          const matchedSkill = this.masterData?.skills?.find((masterSkill) => masterSkill.skillID === skill.skillID);
-          return {
-            skillID: skill.skillID,
-            skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
-            experience: skill.yearsOfExperience
-          };
-        });
-        this.desiredListSKills = res?.data.jobPostSkills?.filter(
-          (data: IJobPostSkill) => data?.isRequired === false
-        );
-        this.desSkillSelectionList = this.desiredListSKills?.map((skill: IJobPostSkill) => {
-          const matchedSkill = this.masterData.skills.find((masterSkill) => masterSkill.skillID === skill.skillID);
-          return {
-            skillID: skill.skillID,
-            skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
-            experience: skill.yearsOfExperience
-          };
-        });
-        data.jobPostBenefits = data.jobPostBenefits?.map((dataBenefit: any) => {
-          return dataBenefit.companyBenefitID;
-        })
-        this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
-        this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
-          return {
-            ...prop,
-            interviewType: this.masterMapData.interviewTypes[prop.interviewType],
-            interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+      this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe({
+        next: (res: any) => {
+          let data = res.data;
+          this.loadingService.hideLoading();
+          this.jobPostInterviewDetails = data.jobPostInterviewDetails;
+          if (data?.jobPostLocations.length > 0) {
+            this.locations = [];
+            data?.jobPostLocations?.map((location: any, i: number) => {
+              const newFormControlData: any = {
+                country: new FormControl<number | null>(location?.countryID || 0),
+                state: new FormControl<number | null>(location?.stateID || 0),
+                city: new FormControl<number | null>(location?.cityID || 0),
+                streetAddress: new FormControl<string | null>(location?.streetAddress || ''),
+                zipCode: new FormControl<string | null>(location?.zipCode || ''),
+                countryOptions: this.masterData?.countries ?? [],
+                stateOptions: this.masterData?.states ?? [],
+                cityOptions: this.masterData?.cities ?? []
+              };
+              this.locations.push(newFormControlData);
+            });
           }
-        })
-        this.isAutomatic = data?.isAutomatic || false;
-        this.jobPostFormGroup.patchValue({
-          jobDescription: data?.description,
-          payScalePeriod: data?.payScalePeriod,
-          joiningPeriod: data?.joiningPeriod,
-          industry: data?.industryID,
-          jobType: data?.jobTypeID,
-          status: data?.status,
-          aboutCompany: data?.aboutCompany,
-          jobTitle: data?.title,
-          modeOfWork: data?.modeOfWork,
-          pointOfContact: data?.poc,
-          interviewRound: data?.rounds || 0,
-          departmentID: data?.departmentID,
-          compensation: data?.maxPay,
-          expiryDate: new Date(data?.expiryDate),
-          isDraftJob: data?.isDraftJob,
-          isAutomatic: data?.isAutomatic,
-          requirement: data?.requirement,
-          workPlace: data?.modeOfWork,
-          // companyCode: 
-          jobBenefits: data?.jobPostBenefits,
-          // requiredSkills: this.requiredListSkills,
-          // requiredExperience: 
-          // desiredExperience: 
-          // desiredSkills:
-        });
-      },
-        (err: any) => {
+          if (data?.jobPostQualifications.length > 0) {
+            this.qualifications = [];
+            data?.jobPostQualifications.map((qualification: any, i: number) => {
+              const newFormControlData: any = {
+                qualification: new FormControl<number | null>(qualification?.qualificationID || 0),
+                specialization: new FormControl<number | null>(qualification?.specializationID || 0),
+                qualificationOptions: this.masterData?.qualifications ?? [],
+                specializationOptions: this.masterData?.specializations ?? [],
+              };
+              this.qualifications.push(newFormControlData);
+            });
+          }
+
+          this.jobInterviewRounds = data?.jobPostInterviewDetails || [];
+          this.countRound = this.jobInterviewRounds?.length;
+
+
+
+          this.requiredListSkills = res?.data.jobPostSkills?.filter(
+            (data: IJobPostSkill) => data?.isRequired === true
+          );
+          this.reqSkillSelectionList = this.requiredListSkills?.map((skill: IJobPostSkill) => {
+            const matchedSkill = this.masterData?.skills?.find((masterSkill) => masterSkill.skillID === skill.skillID);
+            return {
+              skillID: skill.skillID,
+              skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
+              experience: skill.yearsOfExperience
+            };
+          });
+          this.desiredListSKills = res?.data.jobPostSkills?.filter(
+            (data: IJobPostSkill) => data?.isRequired === false
+          );
+          this.desSkillSelectionList = this.desiredListSKills?.map((skill: IJobPostSkill) => {
+            const matchedSkill = this.masterData.skills.find((masterSkill) => masterSkill.skillID === skill.skillID);
+            return {
+              skillID: skill.skillID,
+              skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
+              experience: skill.yearsOfExperience
+            };
+          });
+          data.jobPostBenefits = data.jobPostBenefits?.map((dataBenefit: any) => {
+            return dataBenefit.companyBenefitID;
+          })
+          this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
+          this.jobInterviewRounds = this.jobPostInterviewModel.map((prop) => {
+            return {
+              ...prop,
+              interviewType: this.masterMapData.interviewTypes[prop.interviewType],
+              interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
+            }
+          })
+          this.isAutomatic = data?.isAutomatic || false;
+          this.jobPostFormGroup.patchValue({
+            jobDescription: data?.description,
+            payScalePeriod: data?.payScalePeriod,
+            joiningPeriod: data?.joiningPeriod,
+            industry: data?.industryID,
+            jobType: data?.jobTypeID,
+            status: data?.status,
+            aboutCompany: data?.aboutCompany,
+            jobTitle: data?.title,
+            modeOfWork: data?.modeOfWork,
+            pointOfContact: data?.poc,
+            interviewRound: data?.rounds || 0,
+            departmentID: data?.departmentID,
+            compensation: data?.maxPay,
+            expiryDate: new Date(data?.expiryDate),
+            isDraftJob: data?.isDraftJob,
+            isAutomatic: data?.isAutomatic,
+            requirement: data?.requirement,
+            workPlace: data?.modeOfWork,
+            // companyCode: 
+            jobBenefits: data?.jobPostBenefits,
+            // requiredSkills: this.requiredListSkills,
+            // requiredExperience: 
+            // desiredExperience: 
+            // desiredSkills:
+          });
+        },
+        error: (err: any) => {
           const errorMessage = this.userService.getErrorMassage();
           const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
           this.loadingService.hideLoading();
@@ -331,7 +333,7 @@ export class PostJobComponent implements OnInit {
           });
           this.loadingService.hideLoading();
         }
-      )
+      });
     }
 
     console.log('Master Data', this.masterData);
@@ -539,7 +541,9 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('presentation')?.reset();
   }
 
-
+  changedEditor(e:any){
+    this.jobPostFormGroup.controls.jobDescription.setValue(this.quillValue);
+  }
   addInterviewDetails(isFromAddMore = false) {
     const data =
       this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
