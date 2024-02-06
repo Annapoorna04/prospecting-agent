@@ -6,7 +6,6 @@ import {
   take,
   forkJoin,
   map,
-  switchMap,
   Subject,
   Subscription,
   debounceTime,
@@ -251,19 +250,23 @@ export class JobPostComponent implements OnInit, OnDestroy {
           }
         )
       )
-      .subscribe(()=>{
-        this.loadingService.hideLoading();
-      },(err:any)=>{
-        const errorMessage = this.userService.getErrorMassage();
-        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'List Jobs',
-          severity: 'error',
-          detail: `Error ${result}`,
-        });
-        this.loadingService.hideLoading();
+      .subscribe({
+        next: (value: void) => {
+          this.loadingService.hideLoading();
+        },
+        error: (error: any) => {
+          const errorMessage = this.userService.getErrorMassage();
+          const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'List Jobs',
+            severity: 'error',
+            detail: `Error ${result}`,
+          });
+          this.loadingService.hideLoading();
+        }
       });
+      
   }
 
   inputdata() {}
@@ -347,6 +350,8 @@ export class JobPostComponent implements OnInit, OnDestroy {
   }
 
   onJobPostDelete(): void {
+    this.loadingService.showLoading();
+    this.deleteJobPostModal = false;
     this.jobPostService.deleteJobPost(this.currentJobPostID)
       .subscribe({
         next: (response: any) => {
@@ -373,6 +378,9 @@ export class JobPostComponent implements OnInit, OnDestroy {
             detail: 'Jobpost deletion failed..'
           });
           this.deleteJobPostModal = false;
+        },
+        complete: () => {
+          this.loadingService.hideLoading();
         }
       });
   }

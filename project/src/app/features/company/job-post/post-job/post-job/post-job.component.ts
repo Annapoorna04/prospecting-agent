@@ -541,8 +541,8 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('presentation')?.reset();
   }
 
-  changedEditor(e:any){
-    this.jobPostFormGroup.controls.jobDescription.setValue(this.quillValue);
+  changedEditor(e: any) {
+    this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
   }
   addInterviewDetails(isFromAddMore = false) {
     const data =

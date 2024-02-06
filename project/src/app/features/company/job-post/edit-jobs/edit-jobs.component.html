@@ -52,7 +52,7 @@
                         <!-- Basic details============================================================================ -->
                         <div class="skills-section">
                             <div class="skills-head d-flex justify-content-between">
-                                <div class="heading-job">Basic Details</div>
+                                <div class="heading-job"><span>Basic Details</span><span class="block text-danger">*</span></div>
 
                                 <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                     class="p-button-primary p-button-rounded view-jobs-btn-rounded"
@@ -105,7 +105,7 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job">Locations</div>
+                                    <div class="heading-job"><span>Locations</span><span class="block text-danger">*</span></div>
                                 </div>
                                 <div *ngIf="!companyLocations.length">
                                     <p class="pl-1">No Locations Added</p>
@@ -149,7 +149,7 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job">Qualifications</div>
+                                    <div class="heading-job"><span>Qualifications</span><span class="block text-danger">*</span></div>
                                 </div>
                                 <div *ngIf="!jobPostData?.jobPostQualifications.length">
                                     <p class="pl-1">No Qualifications Added</p>
@@ -187,11 +187,11 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job">Skills</div>
+                                    <div class="heading-job"><span>Skills</span><span class="block text-danger">*</span></div>
                                 </div>
 
                                 <div class="skills-body-heading">
-                                    <h3>Required Skills</h3>
+                                    <h3 style="display: flex;gap: 3px;"><span>Required Skills</span><span class="block text-danger">*</span></h3>
                                 </div>
                                 <div *ngIf="!requiredListSkills.length">
                                     <p class="pl-1">No Required SKills Added</p>
@@ -221,7 +221,7 @@
                             </div>
 
                             <div class="skills-body-heading">
-                                <h3>Desired Skills</h3>
+                                <h3 style="display: flex;gap: 3px;"><span>Desired Skills</span><span class="block text-danger">*</span></h3>
                             </div>
                             <div *ngIf="!desiredListSKills.length">
                                 <p class="pl-1">No Desired SKills Added</p>
@@ -340,7 +340,7 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job">Interview Details</div>
+                                    <div class="heading-job"><span>Interview Details</span><span class="block text-danger">*</span></div>
                                 </div>
                                 <div class="col-lg-3 col-md-3">
                                     <button pButton type="button" label="Add Interview Round +"
@@ -450,7 +450,7 @@
                             <!-- main details modal================================================================================ -->
                             <p-dialog header="Edit Details" [(visible)]="showHeaderModal"
                                 [style]="{width: 'clamp(320px, 80%, 700px)'}" [modal]="true"
-                                [contentStyle]="{'overflow':'visible'}">
+                                [contentStyle]="{'overflow':'auto'}">
                                 <div class="grid-comp-resp">
                                     <div>
                                         <hb-textinput [label]="'Job Title'" [required]="true"

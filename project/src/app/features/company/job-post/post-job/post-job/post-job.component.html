@@ -120,13 +120,13 @@
                 optionValue="departmentID" optionLabel="departmentName" [options]="masterData.departments"
                 placeholder="Select Industry" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
-                <ng-container errorMessages>
+                <!-- <ng-container errorMessages>
                   <small
                     class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.departmentID?.errors?.['required']"
                     >This field cannot be left blank.</small
                   >
-                </ng-container>
+                </ng-container> -->
             </div>
             <!-- Expiry Date -->
             <div class="col-lg-4 col-md-6">

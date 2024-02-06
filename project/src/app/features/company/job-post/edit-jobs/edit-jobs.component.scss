@@ -265,6 +265,8 @@
 }
 
 .heading-job {
+  display: flex;
+  gap: 3px;
   border-bottom: 2px solid #1BA80F;
   padding-left: 4px;
   padding-right: 20px;
