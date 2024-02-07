@@ -1,11 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { CandidatePayload } from './candidate';
+import { ApiService } from '../../core/services/api.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable()
 export class CandidateService {
-  getCandidateDataUrl = '/api/Candidate/getprofile?userID=35';
+  getCandidateDataUrl = 'https://hiperbrains-api-qa.azurewebsites.net/api/Candidate/getprofile';
   // getCandidateEducationUrl = '/api/Candidate/geteducation';
   // getCandidateEmploymentsUrl ='/api/Candidate/geteemployments';
   // getCandidateProjectsUrl = '/api/Candidate/getprojects';
@@ -13,6 +15,7 @@ export class CandidateService {
   // getCandidateWorkPermitsUrl = '/api/Candidate/getworkpermits';
   // getCandidateJobPreferenceUrl = '/api/Candidate/getjobpreference';
   getCandidateSavedJobsUrl = '/api/Candidate/getcandidatesavedjobs';
+  loginData:any ;
   getCandidateAppliedJobsUrl = '/api/Candidate/getcandidateappliedjobs';
   candidateJSON = {
     "success": true,
@@ -320,10 +323,17 @@ export class CandidateService {
     },
     "message": "User Details response data"
 };
-  constructor(private http:HttpClient) { }
+
+  constructor(private apiService: ApiService,  @Inject(PLATFORM_ID) private platformId: Object) { 
+    if (isPlatformBrowser(this.platformId)) {
+        let data = localStorage.getItem('loginData');
+        if (data) {
+          this.loginData = JSON.parse(data);
+        }
+      }
+  }
   getCandidateData():Observable<CandidatePayload> {
-    console.log('here',this.http.get<CandidatePayload>(this.getCandidateDataUrl))
-    // return this.http.get<CandidatePayload>(this.getCandidateDataUrl);
-    return of(JSON.parse(JSON.stringify(this.candidateJSON)));
+    return this.apiService.get<CandidatePayload>(this.getCandidateDataUrl+'?userID='+this.loginData.user.userID);
+    // return of(JSON.parse(JSON.stringify(this.candidateJSON)));
   }
 }

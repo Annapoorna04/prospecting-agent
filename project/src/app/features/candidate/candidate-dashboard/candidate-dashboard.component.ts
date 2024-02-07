@@ -18,8 +18,22 @@ export class CandidateDashboardComponent implements OnInit {
   selectedStatus: any;
   salaryRange: [number, number] = [30, 70];
   selectedCity: any;
+  selectedJob: any;
 
-
+  thau = [
+    {name: 'New York', code: 'NY'},
+    {name: 'Rome', code: 'RM'},
+    {name: 'London', code: 'LDN'},
+    {name: 'Istanbul', code: 'IST'},
+    {name: 'Paris', code: 'PRS'}
+];
+jagir = [
+  {name: 'Angular', code: 'NG'},
+  {name: 'React', code: 'RE'},
+  {name: 'DotNet', code: 'C#'},
+  {name: 'Java', code: 'jv'},
+  {name: 'Python', code: 'py'}
+];
   //utkrista code starts
 
 
@@ -235,17 +249,6 @@ export class CandidateDashboardComponent implements OnInit {
     }
   }
   ]
-
-  ngAfterViewInit(): void {
-    this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel2.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel2.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
-  }
 
   getColorBasedOnStatus(value: any): string {
     switch (value) {
