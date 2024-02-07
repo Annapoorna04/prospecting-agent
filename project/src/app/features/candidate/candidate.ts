@@ -1,43 +1,213 @@
-export interface Candidate {
-    userID: number,
-    phone: string,
-    userProfileID: number,
-    detailID: number,
-    gender: string,
-    maritalStatus: string,
-    dateOfBirth: string,
-    language: string,
-    address: string,
-    stateID: number,
-    cityID: number,
-    postalCode: string,
-    professionalSummary: string,
-    executiveSummary: string,
-    createdBy: string,
-    createdDate: string,
-    modifiedBy: string,
-    modifiedDate: string
+export interface CandidatePayload {
+    success: boolean;
+    statusCode: number;
+    data: CandidateData;
+    message: string;
 }
 
-export class CandidateData {
-    static candidate: Candidate = {
-        userID: 12,
-        phone: "8688836",
-        userProfileID: 1,
-        detailID: 1,
-        gender: "male",
-        maritalStatus: "single",
-        dateOfBirth: "2024-01-30T09:55:25.6962967Z",
-        language: "hindi,english",
-        address: " 1, Suite, 3 6-369, 405, Himayatnagar, Hyderabad, Telangana 500029",
-        stateID: 2152,
-        cityID: 25412,
-        postalCode: "455255966",
-        professionalSummary: ".Net Developer with 3 years of Experience",
-        executiveSummary: ".Net Developer",
-        createdBy: "test@test.com",
-        createdDate: "2024-01-30T09:55:25.697689Z",
-        modifiedBy: "test@test.com",
-        modifiedDate: "2024-01-30T09:55:25.6976902Z"
-    }
+export interface CandidateData {
+    userProfileID: number;
+    userID: number;
+    user: UserData;
+    userSkills: UserSkill[];
+    userEmployments: UserEmployment[];
+    userJobPreferences: UserJobPreferences;
+    userQualifications: UserQualification[];
+    userReferences: UserReference[];
+    userDetails: UserDetails;
+    userEducations: UserEducation[];
+    userLocationPreferences: UserLocationPreference[];
+    userProjects: UserProject[];
+    userWorkPermits: UserWorkPermit[];
+    userCareerBreak: UCB[];
+}
+
+export interface UserData {
+    userID: number;
+    identityUserID: string;
+    email: string;
+    firstName: string;
+    lastname: string;
+    phone: string;
+    mobile: string;
+    countryID: number;
+    isVerified: boolean;
+    createdBy: string;
+    createdDate: string;
+    modifiedBy: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserSkill {
+    userSkillID: number;
+    skillID: number;
+    userProfileID: number;
+    yearsOfExperience: number;
+    isPrimary: boolean;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserEmployment {
+    userEmploymentID: number;
+    companyName: string;
+    jobTitle: string;
+    employmentType: string;
+    cityID: number;
+    isWorkingCurrently: boolean;
+    startDate: string;
+    endDate: string;
+    industryID: number;
+    noticePeriod: number;
+    isBuyoutAvailable: boolean;
+    jobDescription: string;
+    media: string;
+    userProfileID: number;
+    userProjects: Array<any>;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserJobPreferences {
+    userJobPreferenceID: number;
+    expectedSalary: number;
+    preferredJobType: string;
+    preferredEmploymentType: string;
+    userProfileID: number;
+    openToWork: boolean;
+    cityIDs: Array<number>;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserQualification {
+    userQualificationID: number;
+    qualificationID: number;
+    specializationID: number;
+    yearPassed: number;
+    isPursuing: boolean;
+    status: string;
+    userProfileID: number;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserReference {
+    userReferenceId: number;
+    userProfileID: number;
+    supervisorName: string;
+    mobileNumber: string;
+    email: string;
+    isApproved: boolean;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserDetails {
+    detailID: number;
+    gender: string;
+    maritalStatus: string;
+    dateOfBirth: string;
+    language: string;
+    userProfileID: number;
+    address: string;
+    stateID: number;
+    cityID: number;
+    postalCode: string;
+    professionalSummary: string;
+    executiveSummary: string;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserEducation {
+    userEducationID: number;
+    school: string;
+    degreeID: number;
+    fieldofStudy: string;
+    startDate: string;
+    endDate: string;
+    grade: string;
+    activities: string;
+    description: string;
+    userProfileID: number;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserLocationPreference {
+    locationPreferenceID: number;
+    cityID: number;
+    userProfileID: number;
+}
+
+export interface UserProject {
+    userProjectID: number;
+    userEmploymentID: number;
+    projectTitle: string;
+    description: string;
+    role: string;
+    duration: number;
+    teamSize: number;
+    skills: string;
+    userProfileID: number;
+    status: string;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UserWorkPermit {
+    userWorkPermitID: number;
+    countryID: number;
+    workPermitType: string;
+    expiryDate: string;
+    description: string;
+    userProfileID: number;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
+}
+
+export interface UCB {
+    userCareerBreakID: number;
+    careerBreakType: string;
+    description: string;
+    cityID: number;
+    isCurrentlyONBreak: boolean;
+    startDate: string;
+    endDate: string;
+    userProfileID: number;
+    createdBy: string;
+    createdDate: string;
+    modifiedDate: string;
+    isActive: boolean;
+    isDeleted: boolean;
 }

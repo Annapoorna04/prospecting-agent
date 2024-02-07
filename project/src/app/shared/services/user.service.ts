@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import * as CryptoJS from 'crypto-js';
@@ -8,7 +8,6 @@ import { selectLoggedInUser } from '../../../app/core/store/core.selectors';
 import { ICurrentUser } from '../../../app/core/interfaces/current-user';
 import {
   ICompanyLoginResponse,
-  ICompanyLoginResponsePayload,
   ILoginRequestPayload,
   ISignUpFormGroup,
   ISignUpRequestPayload,

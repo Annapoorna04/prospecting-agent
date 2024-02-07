@@ -104,7 +104,7 @@
                         <div class="item-container">
                             <label class="item-label">First Name</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.firstName">
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.firstName" [readonly]="true" >
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter
@@ -118,7 +118,7 @@
                         <div class="item-container">
                             <label class="item-label">Last Name</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.lastName">
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.lastName" [readonly]="true" >
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter
@@ -132,7 +132,7 @@
                         <div class="item-container">
                             <label class="item-label">Email Address</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.email">
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.email" [readonly]="true">
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter

@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
   styleUrl: './candidate.component.scss'
 })
 export class CandidateComponent implements OnInit {
-  currentRoute:any
+  registrationRoute:boolean = false
   subscription: Subscription | undefined
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -21,11 +21,12 @@ export class CandidateComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       // this.handleRoute(this.router.url)
-      this.currentRoute = this.router.url
+      this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration') ? true : false
+      
       this.subscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           // this.handleRoute(this.router.url);
-          this.currentRoute = this.router.url
+          this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration') ? true : false
         }
       });
 

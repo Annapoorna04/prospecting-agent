@@ -19,7 +19,7 @@ import { IMasterDataState, getDefaultMasterData } from '../../../core/store/mast
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-candidate-details',
@@ -38,7 +38,7 @@ import { Router } from '@angular/router';
   ]
 })
 export class CandidateDetailsComponent implements OnInit {
-  masterData: IMasterData | IMasterDataState | null = getDefaultMasterData();
+  masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
   items: MenuItem[] | undefined;
 
@@ -50,7 +50,9 @@ export class CandidateDetailsComponent implements OnInit {
   ProjectFormGroup: any
   workPermitFromGroup: any
   educationalQualificationFormGroup: any;
+  jobPreferanceFormGroup: any;
   verificationFromGroup: any
+
   faceProgressBar = 60
   idProgressBar = 60
 
@@ -86,6 +88,13 @@ export class CandidateDetailsComponent implements OnInit {
     { name: 'Part Time', value: 'Part Time' },
     { name: 'Full Time', value: 'Full Time' },
     { name: 'Skill Rental', value: 'Skill Rental' }
+  ]
+
+  DegreeType: any[] = [
+    { name: 'Bachelor', value: 'Bachelor' },
+    { name: 'Masters', value: 'Masters' },
+    { name: 'PHD', value: 'PHD' },
+    { name: 'Diploma', value: 'Diploma' }
   ]
 
   months = [
@@ -164,19 +173,13 @@ export class CandidateDetailsComponent implements OnInit {
   ]
 
   noticePeriod: any[] = [
-    { name: '3 Month', value: '3 Month' },
-    { name: '6 Month', value: '6 Month' },
-    { name: 'One Year', value: 'One Year' }
+    { name: '1 Month', value: '1' },
+    { name: '3 Month', value: '3' },
+    { name: '6 Month', value: '6' },
+    { name: 'One Year', value: '12' }
   ]
 
-
-
-
-
-
   RefrenceVerificationFromGroup: any
-
-
 
 
   constructor(private userService: UserService,
@@ -186,6 +189,7 @@ export class CandidateDetailsComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private primengConfig: PrimeNGConfig,
     private router: Router,
+    private route: ActivatedRoute,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Add Experience',
@@ -203,13 +207,32 @@ export class CandidateDetailsComponent implements OnInit {
     }]
   }
   selectedCountry: any
+  formattedCity: any[] = []
 
   ngOnInit() {
+
+    this.route.params.subscribe((params: any) => {
+      console.log(params);
+
+      if (params?.id) {
+        this.activeSection = params.id
+      }
+    })
+
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.industry = masterData.industries
+      this.masterData.cities.forEach((cityData: any) => {
+        let stateTemp: any = this.masterData.states.filter((stateData: any) => {
+          return stateData.stateID == cityData.stateID
+        })
+        let counterTemp: any = this.masterData.countries.filter((countryData: any) => {
+          return countryData.countryID == stateTemp[0].countryID
+        })
+        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
+      })
     });
     this.generateYears()
 
@@ -230,11 +253,10 @@ export class CandidateDetailsComponent implements OnInit {
       countryID: new FormControl(this.loginData?.user.countryID),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
       phoneISDCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+
     })
-    console.log(this.candidateFormGroup.value);
-
     this.setStates(this.candidateFormGroup.value.countryID)
-
     this.masterData?.countries?.forEach((e: any) => {
       if (e.countryID == this.loginData?.user.countryID) {
         this.selectedCountry = e.isdCode
@@ -250,6 +272,7 @@ export class CandidateDetailsComponent implements OnInit {
       maritalStatus: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       language: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
 
@@ -270,36 +293,35 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
     this.careerBreakFormGroup = new FormGroup({
-      careerBreakData: new FormArray([this.createcareerBreakFormArray()])
+      careerBreakData: new FormArray([])
     })
     ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
 
-    ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
+    ///////////////////////////////////////////// User Project Form Group  //////////////////////////////////////////////////////////
     this.ProjectFormGroup = new FormGroup({
       projectData: new FormArray([this.createProjectArray()])
     })
-    ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
+    ///////////////////////////////////////////// User Project Form Group  //////////////////////////////////////////////////////////
 
-    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
+    ///////////////////////////////////////////// Educational qualification Form Group  //////////////////////////////////////////////////////////
+
     this.educationalQualificationFormGroup = new FormGroup({
-      school: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      degree: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      fieldOfStudy: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateYear: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      endDateMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      endDateYear: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      grade: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      activities: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      educationalArrayData: new FormArray([this.createEducationalQualificationArray()])
     })
-    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
 
-    ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
+    ///////////////////////////////////////////// Educational qualification Form Group  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
     this.workPermitFromGroup = new FormGroup({
       workPermitData: new FormArray([this.createWorkPermitArray()])
     })
-    ///////////////////////////////////////////// Career Break Form Group  //////////////////////////////////////////////////////////
+    ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
+
+    /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
+    this.jobPreferanceFormGroup = new FormGroup({
+      jobPreferanceData: new FormArray([this.createJobPreferanceArray()])
+    })
+    /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
 
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
@@ -326,8 +348,10 @@ export class CandidateDetailsComponent implements OnInit {
 
   createKeySkillFormArray() {
     return new FormGroup({
-      skillSet: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      experienceMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      userSkillID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      yearsOfExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isPrimary: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
     })
   }
@@ -353,18 +377,25 @@ export class CandidateDetailsComponent implements OnInit {
 
   createxperienceFormArray() {
     return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userEmploymentID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      industry: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      noticeByoutOption: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      isBuyoutAvailable: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
       noticePeriod: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       jobDescription: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      location: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateYear: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
+      endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       employmentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      currentlyWorking: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      isWorkingCurrently: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      media: new FormControl(''),
+      userProjects: new FormArray([this.createProjectArray()])
     })
   }
 
@@ -378,6 +409,92 @@ export class CandidateDetailsComponent implements OnInit {
 
   ///////////////////////////////////////////// Employment Form Group functions ends  //////////////////////////////////////////////////////////
 
+  ///////////////////////////////////////////// Project Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get ProjectArray() {
+    return this.ProjectFormGroup.get('projectData') as FormArray
+  }
+
+  // getProjectsFormArray(pointIndex: number): FormArray | null {
+  //   const userProjectsArray = this.experienceFormArray.controls[pointIndex]?.get('userProjects') as FormArray;
+  //   return userProjectsArray || null;
+  // }
+
+  getProjectsFormArray(index: number): FormArray {
+    return this.experienceFormArray
+      .at(index)
+      .get('userProjects') as FormArray;
+  }
+
+  createProjectArray() {
+    return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProjectID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userEmploymentID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      projectTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      status: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      role: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      teamSize: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      duration: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      skills: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    })
+  }
+
+  addProject(index: any) {
+    // const userProjectsArray = this.experienceFormArray.controls[index]?.get('userProjects') as FormArray;
+    // userProjectsArray.push(this.createProjectArray());
+    this.getProjectsFormArray(index).push(this.createProjectArray());
+    // this.ProjectArray.push(this.createProjectArray())
+  }
+
+  removProjectData(index: any, nestedIndex: any) {
+    this.getProjectsFormArray(index).removeAt(nestedIndex)
+    // this.ProjectArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Project Form Group functions ends  //////////////////////////////////////////////////////////
+
+
+
+  ///////////////////////////////////////////// Educational Qualification Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get EducationalQualificationArray() {
+    return this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray
+  }
+
+  createEducationalQualificationArray() {
+
+    return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userEducationID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      school: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      degreeID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      fieldOfStudy: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
+      endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
+      startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      grade: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      activities: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    })
+  }
+
+  addEducationalQualification() {
+    this.EducationalQualificationArray.push(this.createEducationalQualificationArray())
+  }
+
+  removEducationalQualificationData(index: any) {
+    this.EducationalQualificationArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Educational Qualification Form Group functions ends  //////////////////////////////////////////////////////////
+
 
   ///////////////////////////////////////////// Career break Form Group functions  //////////////////////////////////////////////////////////
 
@@ -388,14 +505,18 @@ export class CandidateDetailsComponent implements OnInit {
 
   createcareerBreakFormArray() {
     return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userCareerBreakID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       haveTakenCareerBreak: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
-      type: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      location: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      currentOnThisBreak: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      startDateYear: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      endDateMonth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      endDateYear: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      careerBreakType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      isCurrentlyONBreak: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
+      startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
+      endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     })
   }
@@ -411,34 +532,6 @@ export class CandidateDetailsComponent implements OnInit {
   ///////////////////////////////////////////// Career break Form Group functions ends  //////////////////////////////////////////////////////////
 
 
-  ///////////////////////////////////////////// Project Form Group functions  //////////////////////////////////////////////////////////
-
-
-  get ProjectArray() {
-    return this.ProjectFormGroup.get('projectData') as FormArray
-  }
-
-  createProjectArray() {
-    return new FormGroup({
-      title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      status: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      role: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      teamSize: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      duration: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      skillsUsed: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      projectDescription: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    })
-  }
-
-  addProject() {
-    this.ProjectArray.push(this.createProjectArray())
-  }
-
-  removProjectData(index: any) {
-    this.ProjectArray.removeAt(index)
-  }
-
-  ///////////////////////////////////////////// Project Form Group functions ends  //////////////////////////////////////////////////////////
 
 
   ///////////////////////////////////////////// WrokPermit Form Group functions  //////////////////////////////////////////////////////////
@@ -450,9 +543,11 @@ export class CandidateDetailsComponent implements OnInit {
 
   createWorkPermitArray() {
     return new FormGroup({
-      type: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      country: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      expiryData: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userWorkPermitID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      workPermitType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      expiryDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     })
   }
@@ -466,6 +561,36 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   ///////////////////////////////////////////// WrokPermit Form Group functions ends  //////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////// Job Preferance Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get JobPreferanceArray() {
+    return this.jobPreferanceFormGroup.get('jobPreferanceData') as FormArray
+  }
+
+  createJobPreferanceArray() {
+    return new FormGroup({
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userJobPreferenceID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      expectedSalary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      preferredJobType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      preferredEmploymentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      cityIDs: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      openToWork: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+    })
+  }
+
+  addJobPreferance() {
+    this.JobPreferanceArray.push(this.createJobPreferanceArray())
+  }
+
+  removJobPreferanceData(index: any) {
+    this.JobPreferanceArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Job Preferance Form Group functions ends  //////////////////////////////////////////////////////////
+
 
 
   ///////////////////////////////////////////// Refrence Verification Form Group functions  //////////////////////////////////////////////////////////
@@ -520,9 +645,9 @@ export class CandidateDetailsComponent implements OnInit {
             life: 3000
           });
           this.loadingService.hideLoading()
-          this.activeSection = this.activeSection + 1
+          this.activeSection = 2
           let userDetailObject = { ...this.loginData, userDetail: { ...formObject } }
-          localStorage.setItem('loginData',JSON.stringify(userDetailObject))
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -533,7 +658,108 @@ export class CandidateDetailsComponent implements OnInit {
 
     }
     else if (this.activeSection == 2) {
-      this.activeSection = this.activeSection + 1
+
+      this.keySkillsFormGroup.markAllAsTouched()
+      this.experienceFormGroup.markAllAsTouched()
+      this.careerBreakFormGroup.markAllAsTouched()
+      this.educationalQualificationFormGroup.markAllAsTouched()
+      this.workPermitFromGroup.markAllAsTouched()
+      this.jobPreferanceFormGroup.markAllAsTouched()
+
+      console.log(this.careerBreakFormGroup)
+      console.log(this.keySkillsFormGroup)
+      console.log(this.experienceFormGroup)
+      console.log(this.educationalQualificationFormGroup)
+      console.log(this.workPermitFromGroup)
+      console.log(this.jobPreferanceFormGroup)
+
+      if (this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid) return
+
+      this.loadingService.showLoading()
+
+      let formObject: any = { 'userQualifications': null, 'userSkills': [...this.keySkillsFormGroup.value.keySkillData], 'userEmployments': [...this.experienceFormGroup.value.experienceData], 'userCareerBreak': [...this.careerBreakFormGroup.value.careerBreakData], 'userProjects': [...this.ProjectFormGroup.value.projectData], 'userEducation': [...this.educationalQualificationFormGroup.value.educationalArrayData], 'userWorkPermits': [...this.workPermitFromGroup.value.workPermitData], 'userJobPreferences': [...this.jobPreferanceFormGroup.value.jobPreferanceData] }
+
+      Object.keys(formObject).forEach((key: string) => {
+        if (formObject[key]) {
+          let temp = formObject[key]
+          if (temp.length >= 1) {
+            ////// Used Only when month and year in dropdown value //////////////////////
+            // temp.forEach((keyValue: any, index: any) => {
+            //   console.log(keyValue, index)
+            //   Object.keys(keyValue).forEach((childKeyValues: any) => {
+            //     if (childKeyValues == 'startDate' || childKeyValues == 'endDate') {
+            //       if (childKeyValues == 'startDate') {
+            //         console.log(formObject[key])
+            //         console.log(formObject[key][index])
+            //         console.log(formObject[key][index].startDateMonth)
+            //         formObject[key][index].startDate = this.dateConversion(formObject[key][index].startDateMonth, formObject[key][index].startDateYear)
+            //       } else {
+            //         formObject[key][index].endDate = this.dateConversion(formObject[key][index].endDateMonth, formObject[key][index].endDateYear)
+            //       }
+            //     }
+            //   })
+            // })
+            ////// Used Only when month and year in dropdown value //////////////////////
+          }
+          else {
+            formObject[key] = null
+          }
+        }
+      });
+
+      if (formObject.userProjects.length > 0) {
+        formObject.userProjects.forEach((projectData: any, index: any) => {
+          formObject.userProjects[index].skills = formObject.userProjects[index].skills.toString()
+        })
+      }
+
+      if (formObject.userEducation.length > 0) {
+        formObject.userEducation.forEach((educationData: any, index: any) => {
+          formObject.userEducation[index].activities = formObject.userEducation[index].activities.toString()
+        })
+      }
+
+      if (formObject.userEmployments.length > 0) {
+        formObject.userEmployments.forEach((employemntData: any, index: any) => {
+          formObject.userEmployments[index].userProjects.forEach((projectData: any, jindex: any) => {
+            formObject.userEmployments[index].userProjects[jindex].skills = formObject.userEmployments[index].userProjects[jindex].skills.toString()
+          })
+        })
+      }
+
+      if (formObject.userJobPreferences.length > 0) {
+        formObject.userJobPreferences = formObject.userJobPreferences[0]
+      }
+
+      formObject.userDetailID = 0
+      formObject.userProfileID = this.loginData?.userDetail?.userProfileID
+      formObject.overalLExperience = 0
+
+      console.log(formObject)
+
+      // return
+
+      this.candidateservice.candidateProfileAdditionalDetails(formObject).subscribe({
+        next: (data: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Profile updated',
+            detail: data?.message,
+            life: 3000
+          });
+          this.loadingService.hideLoading()
+          this.activeSection = this.activeSection + 1
+          let userDetailObject = { ...this.loginData, userDetail: { ...formObject } }
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          this.loadingService.hideLoading()
+          this.activeSection = 3
+        },
+        error: (err: any) => {
+          this.loadingService.hideLoading()
+          console.log(err);
+        }
+      })
+
     }
     else if (this.activeSection == 3) {
       this.router.navigateByUrl('/jobseeker/candidate-dashboard')
@@ -618,7 +844,7 @@ export class CandidateDetailsComponent implements OnInit {
   generateYears() {
     const years = [];
     for (let year = 1990; year <= 2030; year++) {
-      years.push({ name: year });
+      years.push({ name: year, value: year });
     }
     console.log(years);
 
@@ -668,7 +894,18 @@ export class CandidateDetailsComponent implements OnInit {
     this.drawImageToCanvas(this.video.nativeElement);
     this.captures.push(this.canvas.nativeElement.toDataURL("image/png"));
     this.isCaptured = true;
+
+    const videoStream = this.video.nativeElement.srcObject;
+    if (videoStream instanceof MediaStream) {
+      videoStream.getTracks().forEach((track) => {
+        track.stop();
+      });
+      this.video.nativeElement.srcObject = null;
+    }
+
   }
+
+
 
   removeCurrent() {
     this.isCaptured = false;
@@ -728,9 +965,17 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   captureid() {
-    this.drawImageToCanvasid(this.video.nativeElement);
+    this.drawImageToCanvasid(this.videoid.nativeElement);
     this.capturesid.push(this.canvasid.nativeElement.toDataURL("image/png"));
     this.isCapturedid = true;
+
+    const videoStream = this.videoid.nativeElement.srcObject;
+    if (videoStream instanceof MediaStream) {
+      videoStream.getTracks().forEach((track) => {
+        track.stop();
+      });
+      this.videoid.nativeElement.srcObject = null;
+    }
   }
 
   removeCurrentid() {
@@ -749,6 +994,66 @@ export class CandidateDetailsComponent implements OnInit {
       .getContext("2d")
       .drawImage(image, 0, 0, this.WIDTH, this.HEIGHT);
   }
+
+
+  getFormattedCityNames(selectedItems: any[]) {
+    if (selectedItems) {
+      return selectedItems.map(item => item.name.split('-')[0]).join(', ')
+    }
+    else {
+      return ''
+    }
+  }
+
+  getFormattedCityName(city: any): string {
+    return city.name.split('-')[0];
+  }
+
+  //////// Used Only when month and year in dropdown value //////////////////////
+  // dateConversion(month: any, year: any) {
+  //   const monthNames = [
+  //     "January", "February", "March", "April", "May", "June",
+  //     "July", "August", "September", "October", "November", "December"
+  //   ];
+
+  //   const numericMonth = monthNames.indexOf(month) + 1;
+
+  //   if (month !== "" && year !== "" && numericMonth >= 1 && numericMonth <= 12 && !isNaN(year)) {
+  //     const date = new Date(year, numericMonth - 1, 1);
+  //     const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  //     const formattedDate = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${lastDay.toString().padStart(2, '0')}T00:00:00.000Z`;
+  //     return formattedDate;
+  //   } else {
+  //     console.error("Invalid month or year");
+  //     return "";
+  //   }
+  // }
+  //////// Used Only when month and year in dropdown value //////////////////////
+
+
+  ngOnDestroy() {
+    if (this.video) {
+      const videoStream = this.video.nativeElement.srcObject;
+      if (videoStream instanceof MediaStream) {
+        videoStream.getTracks().forEach((track) => {
+          track.stop();
+        });
+        this.video.nativeElement.srcObject = null;
+      }
+
+    }
+
+    if (this.videoid) {
+      const videoStreamID = this.videoid.nativeElement.srcObject;
+      if (videoStreamID instanceof MediaStream) {
+        videoStreamID.getTracks().forEach((track) => {
+          track.stop();
+        });
+        this.videoid.nativeElement.srcObject = null;
+      }
+    }
+  }
+
 
 }
 

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Candidate, CandidateData } from '../candidate';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment, UserJobPreferences, UserLocationPreference, UserSkill, UserWorkPermit } from '../candidate';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -9,21 +9,39 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Vali
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileComponent implements OnInit {
-  candidate!: Candidate;
+  skills = ['html', 'css', 'java', 'angular'];
+  user!: UserData;
+  userDetails!: UserDetails;
+  userSkills! :UserSkill[];
+  userEmployments!: UserEmployment[];
+  currentCompanies!:Array<UserEmployment>;
+  userJobPreferences!: UserJobPreferences;
+  userEducations!: UserEducation[];
+  userWorkPermits!: Array<UserWorkPermit>;
+  userLocationPreferences!: UserLocationPreference[];
+  candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
-  testArray: string[] = [];
-  skills = ['html', 'css', 'java', 'angular'];
-  constructor(private route: ActivatedRoute) {
 
+  constructor(private route: ActivatedRoute) {
   }
 
   ngOnInit(): void {
-    // this.route.data.subscribe(data => {
-    //   this.candidate = data['candidate'];
-    //   console.log(this.candidate);
-    // });
-    this.candidate=CandidateData.candidate
+    this.route.data.subscribe(data => {
+      this.candidatePayload = data['candidate'];
+      console.log('candidate payload', this.candidatePayload);
+      this.user = this.candidatePayload.data.user;
+      this.userDetails = this.candidatePayload.data.userDetails;
+      this.userSkills = this.candidatePayload.data.userSkills;
+      this.userEmployments = this.candidatePayload.data.userEmployments;
+      this.currentCompanies = this.userEmployments
+      .filter(employment => employment.isWorkingCurrently);
+      this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
+      this.userEducations = this.candidatePayload.data.userEducations;
+      this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
+      this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;      
+      console.log('currentCompanies', this.currentCompanies);
+    });
     this.setupBasicDetailsForm();
   }
   private setupBasicDetailsForm(): void {
@@ -70,9 +88,9 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   setBasicDetailsObtained() {
-    if (this.candidate) {
-      this.basicDetailsForm.patchValue(this.candidate);
-    }
+    // if (this.candidate) {
+    //   this.basicDetailsForm.patchValue(this.candidate);
+    // }
   }
 
   shouldBasicDetailsDisable(): boolean {

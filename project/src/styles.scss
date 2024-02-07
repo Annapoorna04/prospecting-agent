@@ -82,15 +82,6 @@ section {
   margin-bottom: 25px !important;
 }
 
-.p-menuitem-link {
-  left: 0% !important;
-  top: unset !important;
-}
-
-.p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
-  padding: 0.75rem 0rem !important ;
-}
-
 .sub-title {
   font-weight: 600 !important;
   font-size: 25px;
@@ -1030,4 +1021,28 @@ button {
 
 .txtEditor .ql-container {
   min-height: 140px !important;
+}
+
+
+.sideMenuItem .p-menuitem-link {
+  left: 0% !important;
+  top: unset !important;
+}
+.sideMenuItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
+  padding: 0.75rem 0rem !important ;
+}
+
+
+.ui-tooltip {
+  background-color: #333;
+  color: #fff;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #666;
+}
+
+/* Style the arrow */
+.ui-tooltip-arrow {
+  border-color: #333 transparent transparent transparent;
 }

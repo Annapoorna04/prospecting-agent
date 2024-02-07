@@ -1482,40 +1482,6 @@ export class EditJobsComponent implements OnInit {
     this.router.navigate(['/company/jobs']);
   }
 
-  deleteLocation(location: IJobPostLocation): void {
-    this.loadingService.showLoading();
-    this.jobPostService
-      .deleteLocation(location.jobPostLocationID)
-      .pipe(
-        switchMap((resp: any) => {
-          return this.updateFormData().pipe(
-            map(() => {
-              return resp;
-            })
-          );
-        })
-      )
-      .subscribe({
-        next: (response: any) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'JobPost Location Deleted',
-            severity: 'success',
-            detail: 'Location deleted successfully. Please click on Update button to save changes.',
-          });
-        },
-        error: (err) => {
-          const errorMessage = this.userService.getErrorMassage();
-          const result = errorMessage === 'undefined' ? 'occurred.' : errorMessage;
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'Delete location',
-            severity: 'error',
-            detail: `Error ${result}`,
-          });
-        }
-      });
-  }
 
   deleteQualification(qualification: any): void {
     const index =
@@ -1540,31 +1506,6 @@ export class EditJobsComponent implements OnInit {
     });
     this.isNotUpdating = false;
     this.setJobDataObtained();
-  }
-
-  deleteBenefit(benefit: IJobPostBenefit): void {
-    this.loadingService.showLoading();
-    this.jobPostService
-      .deleteBenefit(benefit.jobPostBenefitID)
-      .pipe(
-        switchMap((resp: any) => {
-          return this.updateFormData().pipe(
-            map(() => {
-              return resp;
-            })
-          );
-        })
-      )
-      .subscribe({
-        next: (response: any) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'JobPost Benefit Deleted',
-            severity: 'success',
-            detail: 'Benefit deleted successfully. Please click on Update button to save changes.',
-          });
-        },
-      });
   }
 
   deleteSkill(skill: IJobPostSkill, isRequired: boolean = false): void {

@@ -1,12 +1,12 @@
 import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { PostJobService } from '../../post-job.service';
 import { Store, select } from '@ngrx/store';
 import { IAppState } from '../../../../../core/store/core.state';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
-import { FormGroup, Validators, FormsModule, FormControl, FormBuilder } from '@angular/forms';
+import { FormGroup, Validators, FormControl, FormBuilder } from '@angular/forms';
 import {
   ICatagories,
   ICompanyBenefit,
@@ -17,7 +17,6 @@ import {
   IInterviewingType,
   IJobPost,
   IJobPostFormGroup,
-  IJobPostIntTable,
   IJobPostInterviewDetails,
   IJobPostInterviewDetailsControls,
   IJobPostLocationControls,
@@ -30,22 +29,19 @@ import {
   InterviewRoundTypes,
   InterviewerDesignations,
 } from '../../models/post-job.model';
-import { ICity, IMasterData, IState } from '../../../../../shared/models/master-data.model';
+import { IMasterData } from '../../../../../shared/models/master-data.model';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
-import { delay, forkJoin, map, switchMap, take } from 'rxjs';
-import { ICompany, getDefaultCompany } from '../../../../../core/interfaces/company';
+import { delay, map, switchMap, take } from 'rxjs';
+import { ICompany } from '../../../../../core/interfaces/company';
 import { selectMasterData } from '../../../../../core/store/master-data/master-data.selectors';
 import { RemoteLocationId } from '../../job-post-constants';
 import {
   CompanyService,
-  getCompanyBenefitsResponse,
-  getCompanyUsersResponse,
 } from '../../../services/company.service';
 import { environment } from '../../../../../../environments/environment';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
-import { an, dA } from '@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'hb-post-job',

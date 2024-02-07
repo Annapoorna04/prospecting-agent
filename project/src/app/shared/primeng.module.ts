@@ -31,6 +31,8 @@ import {BreadcrumbModule} from 'primeng/breadcrumb';
 import { FileUploadModule } from 'primeng/fileupload';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { MenuModule } from 'primeng/menu';
+import { PanelModule } from 'primeng/panel';
+import { SliderModule } from 'primeng/slider';
 @NgModule({
   declarations: [],
   imports: [
@@ -64,7 +66,9 @@ import { MenuModule } from 'primeng/menu';
     BreadcrumbModule,
     FileUploadModule,
     InputSwitchModule ,
-    MenuModule
+    MenuModule,
+    PanelModule,
+    SliderModule,
   ],
   exports: [
     InputTextModule,
@@ -96,7 +100,9 @@ import { MenuModule } from 'primeng/menu';
     BreadcrumbModule,
     FileUploadModule,
     InputSwitchModule ,
-    MenuModule
+    MenuModule,
+    PanelModule,
+    SliderModule,
   ],
   providers: [MessageService]
 })

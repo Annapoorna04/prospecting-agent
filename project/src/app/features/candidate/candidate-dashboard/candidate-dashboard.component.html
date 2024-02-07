@@ -1,46 +1,330 @@
 <div class="page-container">
-    <div class="page-content color-bg">
-        <!-- DASHBOARD HEADER -->
-        <div style="position: relative; background-color: #1BA80F;height: 40vh;width: 100vw;display: flex;flex-direction: column;justify-content: center;align-items: center;color: white;gap: 20px;">
-            <span style="font-size: 45px;font-weight: 600;">Explore Job Opportunities</span>
-            <span style="font-size: 24px;">Look through millions of job postings and apply online.</span>
+   <div class="page-content color-bg">
+      <div class="container-fluid">
+         <div class="row">
+            <div
+               style="background-color: #1BA80F;height: 40vh;width: 100vw;display: flex;flex-direction: column;justify-content: center;align-items: center;color: white;gap: 20px;">
+               <div class="_title">Explore Job Opportunities</div>
+               <span class="_subtitle">Look through millions of job postings and apply online.</span>
 
-            <div style="background: white;padding: 20px 10px; position: absolute; bottom: -30%;width: 50vw;" class="row">
-                <div class="col-lg-4">
-                    <label>Job<span class="mandatory">*</span></label>
-                    <hb-dropdown optionLabel="name" optionValue="value"
-                        placeholder="select job" [control]="candidateFormGroup.controls.jobId"
-                        [options]="jobs" [showClear]="false" [filter]="filter"
-                        (onChange)="setCities($event.value)">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('jobId')?.errors?.['required']">Please
-                                select job.
-                            </small>
-                        </ng-container>
-                    </hb-dropdown>
-                </div>
-                <div class="col-lg-4" >
-                    <label>Location<span class="mandatory">*</span></label>
-                    <hb-dropdown optionLabel="stateName" optionValue="stateID"
-                        placeholder="select location" [control]="candidateFormGroup.controls.stateID"
-                        [options]="states ?? []" [showClear]="false" [filter]="filter"
-                        (onChange)="setCities($event.value)">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('stateID')?.errors?.['required']">Please
-                                select location.
-                            </small>
-                        </ng-container>
-                    </hb-dropdown>
-                </div>
-                <div class="col-lg-4" style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
-                    <button pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
-                    [label]="'Search Jobs'" ></button>
-                </div>
+               <div class="row search-bar">
+                  <div class="col-lg-4">
+                     <label>Job</label>
+                     <hb-dropdown optionLabel="name" optionValue="value" placeholder="select job"
+                        [control]="candidateFormGroup.controls.jobId" [options]="jobs" [showClear]="false"
+                        [filter]="filter" (onChange)="setCities($event.value)">
+                     </hb-dropdown>
+                  </div>
+                  <div class="col-lg-4">
+                     <label>Location<!-- <span class="mandatory">*</span> --></label>
+                     <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select location"
+                        [control]="candidateFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                        [filter]="filter" (onChange)="setCities($event.value)">
+                     </hb-dropdown>
+                  </div>
+                  <div class="col-lg-4"
+                     style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
+                     <button pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
+                        [label]="'Search Jobs'"></button>
+                  </div>
+               </div>
+
             </div>
-           
-        </div>
+         </div>
+      </div>
+      <div class="container-fluid lower-section">
+         <div class="d-flex justify-content-between">
+            <p>Showing: <span class="green">1,902 Filtered Jobs</span></p>
+            <div class="bold">Sort By:
+               <button type="button" class="btn rounded-button mb-2 ms-2" style="background: black;">Newest
+                  <svg class="ms-1" width="12" height="7" viewBox="0 0 12 7" fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+                     <path
+                        d="M5.99687 6.97505C5.86354 6.97505 5.73454 6.95005 5.60987 6.90005C5.48454 6.85005 5.38021 6.78338 5.29688 6.70005L0.696875 2.10005C0.513541 1.91672 0.421875 1.68338 0.421875 1.40005C0.421875 1.11671 0.513541 0.883382 0.696875 0.700048C0.880208 0.516715 1.11354 0.425049 1.39687 0.425049C1.68021 0.425049 1.91354 0.516715 2.09688 0.700048L5.99687 4.60005L9.89687 0.700048C10.0802 0.516715 10.3135 0.425049 10.5969 0.425049C10.8802 0.425049 11.1135 0.516715 11.2969 0.700048C11.4802 0.883382 11.5719 1.11671 11.5719 1.40005C11.5719 1.68338 11.4802 1.91672 11.2969 2.10005L6.69687 6.70005C6.59687 6.80005 6.48854 6.87072 6.37187 6.91205C6.25521 6.95405 6.13021 6.97505 5.99687 6.97505Z"
+                        fill="white" />
+                  </svg>
+               </button>
+               <!-- <p-dropdown pButton class="" [options]="jobStatus" [(ngModel)]="selectedStatus" placeholder="Select a City" optionLabel="title"
+[showClear]="true" optionValue="value"></p-dropdown>
+                  <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                     <a class="dropdown-item" href="#">Action</a>
+                     <a class="dropdown-item" href="#">Another action</a>
+                     <a class="dropdown-item" href="#">Something else here</a>
+                  </div> -->
+            </div>
+         </div>
+         <div class="row">
+            <div class="col-md-4 col-lg-3">
+               <div class="tile bold">
+                  <div class="d-flex justify-content-between">
 
-    </div>
+                     <span class="mb-2">
+                        <svg class="me-2" width="24" height="23" viewBox="0 0 24 23" fill="none"
+                           xmlns="http://www.w3.org/2000/svg">
+                           <path
+                              d="M22.3125 3.79688H17.3906V2.625C17.3906 1.94124 17.119 1.28548 16.6355 0.80199C16.152 0.318498 15.4963 0.046875 14.8125 0.046875H9.1875C8.50374 0.046875 7.84798 0.318498 7.36449 0.80199C6.881 1.28548 6.60938 1.94124 6.60938 2.625V3.79688H1.6875C1.25238 3.79688 0.83508 3.96973 0.527403 4.2774C0.219726 4.58508 0.046875 5.00238 0.046875 5.4375V20.4375C0.046875 20.8726 0.219726 21.2899 0.527403 21.5976C0.83508 21.9053 1.25238 22.0781 1.6875 22.0781H22.3125C22.7476 22.0781 23.1649 21.9053 23.4726 21.5976C23.7803 21.2899 23.9531 20.8726 23.9531 20.4375V5.4375C23.9531 5.00238 23.7803 4.58508 23.4726 4.2774C23.1649 3.96973 22.7476 3.79688 22.3125 3.79688ZM8.01562 2.625C8.01562 2.3142 8.13909 2.01613 8.35886 1.79636C8.57863 1.57659 8.8767 1.45312 9.1875 1.45312H14.8125C15.1233 1.45312 15.4214 1.57659 15.6411 1.79636C15.8609 2.01613 15.9844 2.3142 15.9844 2.625V3.79688H8.01562V2.625ZM1.6875 5.20312H22.3125C22.3747 5.20312 22.4343 5.22782 22.4782 5.27177C22.5222 5.31573 22.5469 5.37534 22.5469 5.4375V14.1094H1.45312V5.4375C1.45312 5.37534 1.47782 5.31573 1.52177 5.27177C1.56573 5.22782 1.62534 5.20312 1.6875 5.20312ZM22.3125 20.6719H1.6875C1.62534 20.6719 1.56573 20.6472 1.52177 20.6032C1.47782 20.5593 1.45312 20.4997 1.45312 20.4375V15.5156H22.5469V20.4375C22.5469 20.4997 22.5222 20.5593 22.4782 20.6032C22.4343 20.6472 22.3747 20.6719 22.3125 20.6719Z"
+                              fill="black" />
+                        </svg>Applied Jobs
+                     </span>
+                     <span class="green">
+                        05
+                     </span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                     <span>
+                        <svg class="me-2" width="23" height="22" viewBox="0 0 23 22" fill="none"
+                           xmlns="http://www.w3.org/2000/svg">
+                           <path
+                              d="M11.6125 17.8687L11.5 17.9812L11.3763 17.8687C6.0325 13.02 2.5 9.81375 2.5 6.5625C2.5 4.3125 4.1875 2.625 6.4375 2.625C8.17 2.625 9.8575 3.75 10.4537 5.28H12.5463C13.1425 3.75 14.83 2.625 16.5625 2.625C18.8125 2.625 20.5 4.3125 20.5 6.5625C20.5 9.81375 16.9675 13.02 11.6125 17.8687ZM16.5625 0.375C14.605 0.375 12.7262 1.28625 11.5 2.715C10.2738 1.28625 8.395 0.375 6.4375 0.375C2.9725 0.375 0.25 3.08625 0.25 6.5625C0.25 10.8038 4.075 14.28 9.86875 19.5338L11.5 21.0188L13.1312 19.5338C18.925 14.28 22.75 10.8038 22.75 6.5625C22.75 3.08625 20.0275 0.375 16.5625 0.375Z"
+                              fill="black" />
+                        </svg>Saved Jobs
+                     </span>
+                     <span class="green">
+                        02
+                     </span>
+                  </div>
+               </div>
+
+
+
+               <div class="mt-3 tile d-flex flex-column" style="height:100%">
+                  <div class="salary-range">
+                     <div class="mb-2 bold d-flex justify-content-between">
+                        <span>Salary Range</span>
+                        <span>$30K - $70K</span>
+                     </div>
+                     <p-slider [(ngModel)]="salaryRange" [range]="true"></p-slider>
+                  </div>
+                  <div class="experience">
+                     <div class="mt-5 mb-2 bold d-flex justify-content-between">
+                        <span>Experience</span>
+                        <span>1Yrs - 5Yrs</span>
+                     </div>
+                     <p-slider [(ngModel)]="salaryRange" [range]="true"></p-slider>
+                  </div>
+                  <div class="mt-4 work-place">
+                     <span class="bold">Workplace</span>
+                     <div class="mt-1 form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+                        <label class="form-check-label" for="defaultCheck1">
+                          WFH
+                        </label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck2">
+                        <label class="form-check-label" for="defaultCheck2">
+                          WFO
+                        </label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck3">
+                        <label class="form-check-label" for="defaultCheck3">
+                          Hybrid
+                        </label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck4">
+                        <label class="form-check-label" for="defaultCheck4">
+                          Remote
+                        </label>
+                      </div>
+                  </div>
+                  <div class="mt-4 job-type">
+                     <span class="bold">Job Type</span>
+                     <div class="mt-1 form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck5">
+                        <label class="form-check-label" for="defaultCheck5">
+                          Full Time
+                        </label>
+                      </div>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="" id="defaultCheck6">
+                        <label class="form-check-label" for="defaultCheck6">
+                          Part Time
+                        </label>
+                      </div>
+                  </div>
+                  <div class="mt-4 job-location">
+                     <span class="mb-2 bold">Job Location</span>
+                     <p-dropdown [options]="cities" [(ngModel)]="selectedCity" placeholder="Select a City" optionLabel="name" [showClear]="true"></p-dropdown>
+                  </div>
+                  <div class="mt-auto">
+                     <button pButton pRipple type="button" class="p-button-outlined p-button-success">
+                        <svg width="23" height="25" viewBox="0 0 23 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                           <path d="M10.6517 24.2188H8.375V12.3939L0.171875 2.62832V0.78125H22.4375V2.61777L14.625 12.3834V20.2455L10.6517 24.2188ZM9.9375 22.6562H10.0045L13.0625 19.5983V11.8354L20.6558 2.34375H1.97363L9.9375 11.8248V22.6562Z" fill="#1BA80F"/>
+                           </svg>Apply Filter
+                     </button>
+                  </div>
+               </div>
+
+
+
+
+            </div>
+            <div class="col-md-8 col-lg-9 d-flex flex-column">
+               <div class="mb-3 tile tile-right">
+                  <div class="bold green">Company Name</div>
+                  <h1 class="job-title">Job Title</h1>
+                  <p class="details">
+                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M4.02812 18V15.85C3.14479 15.65 2.38246 15.2667 1.74113 14.7C1.09913 14.1333 0.628125 13.3333 0.328125 12.3L2.17813 11.55C2.42813 12.35 2.79913 12.9583 3.29113 13.375C3.78246 13.7917 4.42813 14 5.22813 14C5.91146 14 6.49079 13.846 6.96613 13.538C7.44079 13.2293 7.67813 12.75 7.67813 12.1C7.67813 11.5167 7.49479 11.054 7.12813 10.712C6.76146 10.3707 5.91146 9.98333 4.57812 9.55C3.14479 9.1 2.16146 8.56267 1.62813 7.938C1.09479 7.31267 0.828125 6.55 0.828125 5.65C0.828125 4.56667 1.17813 3.725 1.87813 3.125C2.57813 2.525 3.29479 2.18333 4.02812 2.1V0H6.02812V2.1C6.86146 2.23333 7.54913 2.53733 8.09113 3.012C8.63246 3.48733 9.02812 4.06667 9.27812 4.75L7.42813 5.55C7.22813 5.01667 6.94479 4.61667 6.57812 4.35C6.21146 4.08333 5.71146 3.95 5.07812 3.95C4.34479 3.95 3.78646 4.11267 3.40312 4.438C3.01979 4.76267 2.82812 5.16667 2.82812 5.65C2.82812 6.2 3.07812 6.63333 3.57812 6.95C4.07812 7.26667 4.94479 7.6 6.17813 7.95C7.32813 8.28333 8.19913 8.81233 8.79113 9.537C9.38246 10.2623 9.67812 11.1 9.67812 12.05C9.67812 13.2333 9.32812 14.1333 8.62813 14.75C7.92813 15.3667 7.06146 15.75 6.02812 15.9V18H4.02812Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     50,000 |
+
+                     <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M9 12C10.6569 12 12 10.6569 12 9C12 7.34315 10.6569 6 9 6C7.34315 6 6 7.34315 6 9C6 10.6569 7.34315 12 9 12Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                           d="M9 1C6.87827 1 4.84344 1.84285 3.34315 3.34315C1.84285 4.84344 1 6.87827 1 9C1 10.892 1.402 12.13 2.5 13.5L9 21L15.5 13.5C16.598 12.13 17 10.892 17 9C17 6.87827 16.1571 4.84344 14.6569 3.34315C13.1566 1.84285 11.1217 1 9 1V1Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                     </svg>
+
+                     City, Country |
+
+                     <svg width="22" height="19" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M8.9375 0.375C8.39049 0.375 7.86589 0.592299 7.47909 0.979092C7.0923 1.36589 6.875 1.89049 6.875 2.4375V3.125H2.0625C1.51549 3.125 0.990886 3.3423 0.604092 3.72909C0.217298 4.11589 0 4.64049 0 5.1875L0 16.1875C0 16.7345 0.217298 17.2591 0.604092 17.6459C0.990886 18.0327 1.51549 18.25 2.0625 18.25H19.9375C20.4845 18.25 21.0091 18.0327 21.3959 17.6459C21.7827 17.2591 22 16.7345 22 16.1875V5.1875C22 4.64049 21.7827 4.11589 21.3959 3.72909C21.0091 3.3423 20.4845 3.125 19.9375 3.125H15.125V2.4375C15.125 1.89049 14.9077 1.36589 14.5209 0.979092C14.1341 0.592299 13.6095 0.375 13.0625 0.375H8.9375ZM8.9375 1.75H13.0625C13.2448 1.75 13.4197 1.82243 13.5486 1.95136C13.6776 2.0803 13.75 2.25516 13.75 2.4375V3.125H8.25V2.4375C8.25 2.25516 8.32243 2.0803 8.45136 1.95136C8.5803 1.82243 8.75516 1.75 8.9375 1.75ZM11.5307 11.2567L20.625 8.83263V16.1875C20.625 16.3698 20.5526 16.5447 20.4236 16.6736C20.2947 16.8026 20.1198 16.875 19.9375 16.875H2.0625C1.88016 16.875 1.7053 16.8026 1.57636 16.6736C1.44743 16.5447 1.375 16.3698 1.375 16.1875V8.83125L10.4692 11.2567C10.817 11.3494 11.183 11.3494 11.5307 11.2567ZM2.0625 4.5H19.9375C20.1198 4.5 20.2947 4.57243 20.4236 4.70136C20.5526 4.8303 20.625 5.00516 20.625 5.1875V7.4095L11.1774 9.9285C11.0612 9.95953 10.9388 9.95953 10.8226 9.9285L1.375 7.4095V5.1875C1.375 5.00516 1.44743 4.8303 1.57636 4.70136C1.7053 4.57243 1.88016 4.5 2.0625 4.5Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+
+                     Full-time |
+
+                     <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M2 20H16C16.5304 20 17.0391 19.7893 17.4142 19.4142C17.7893 19.0391 18 18.5304 18 18V9C18.0008 8.86839 17.9755 8.73793 17.9258 8.61609C17.876 8.49426 17.8027 8.38344 17.71 8.29L9.71 0.289999C9.52264 0.103748 9.26919 -0.000793457 9.005 -0.000793457C8.74081 -0.000793457 8.48736 0.103748 8.3 0.289999L0.3 8.29C0.205512 8.38261 0.130342 8.49306 0.0788453 8.61493C0.0273487 8.73681 0.00054925 8.86769 0 9V18C0 18.5304 0.210714 19.0391 0.585786 19.4142C0.960859 19.7893 1.46957 20 2 20ZM7 18V13H11V18H7ZM2 9.41L9 2.41L16 9.41V18H13V13C13 12.4696 12.7893 11.9609 12.4142 11.5858C12.0391 11.2107 11.5304 11 11 11H7C6.46957 11 5.96086 11.2107 5.58579 11.5858C5.21071 11.9609 5 12.4696 5 13V18H2V9.41Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     Permanent
+                  </p>
+
+                  <p>
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                  </p>
+                  <div class="orange">
+                     Posted: 5 days ago
+                  </div>
+               </div>
+               <div class="mb-3 tile tile-right">
+                  <div class="bold green">Company Name</div>
+                  <h1 class="job-title">Job Title</h1>
+                  <p class="details">
+                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M4.02812 18V15.85C3.14479 15.65 2.38246 15.2667 1.74113 14.7C1.09913 14.1333 0.628125 13.3333 0.328125 12.3L2.17813 11.55C2.42813 12.35 2.79913 12.9583 3.29113 13.375C3.78246 13.7917 4.42813 14 5.22813 14C5.91146 14 6.49079 13.846 6.96613 13.538C7.44079 13.2293 7.67813 12.75 7.67813 12.1C7.67813 11.5167 7.49479 11.054 7.12813 10.712C6.76146 10.3707 5.91146 9.98333 4.57812 9.55C3.14479 9.1 2.16146 8.56267 1.62813 7.938C1.09479 7.31267 0.828125 6.55 0.828125 5.65C0.828125 4.56667 1.17813 3.725 1.87813 3.125C2.57813 2.525 3.29479 2.18333 4.02812 2.1V0H6.02812V2.1C6.86146 2.23333 7.54913 2.53733 8.09113 3.012C8.63246 3.48733 9.02812 4.06667 9.27812 4.75L7.42813 5.55C7.22813 5.01667 6.94479 4.61667 6.57812 4.35C6.21146 4.08333 5.71146 3.95 5.07812 3.95C4.34479 3.95 3.78646 4.11267 3.40312 4.438C3.01979 4.76267 2.82812 5.16667 2.82812 5.65C2.82812 6.2 3.07812 6.63333 3.57812 6.95C4.07812 7.26667 4.94479 7.6 6.17813 7.95C7.32813 8.28333 8.19913 8.81233 8.79113 9.537C9.38246 10.2623 9.67812 11.1 9.67812 12.05C9.67812 13.2333 9.32812 14.1333 8.62813 14.75C7.92813 15.3667 7.06146 15.75 6.02812 15.9V18H4.02812Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     50,000 |
+
+                     <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M9 12C10.6569 12 12 10.6569 12 9C12 7.34315 10.6569 6 9 6C7.34315 6 6 7.34315 6 9C6 10.6569 7.34315 12 9 12Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                           d="M9 1C6.87827 1 4.84344 1.84285 3.34315 3.34315C1.84285 4.84344 1 6.87827 1 9C1 10.892 1.402 12.13 2.5 13.5L9 21L15.5 13.5C16.598 12.13 17 10.892 17 9C17 6.87827 16.1571 4.84344 14.6569 3.34315C13.1566 1.84285 11.1217 1 9 1V1Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                     </svg>
+
+                     City, Country |
+
+                     <svg width="22" height="19" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M8.9375 0.375C8.39049 0.375 7.86589 0.592299 7.47909 0.979092C7.0923 1.36589 6.875 1.89049 6.875 2.4375V3.125H2.0625C1.51549 3.125 0.990886 3.3423 0.604092 3.72909C0.217298 4.11589 0 4.64049 0 5.1875L0 16.1875C0 16.7345 0.217298 17.2591 0.604092 17.6459C0.990886 18.0327 1.51549 18.25 2.0625 18.25H19.9375C20.4845 18.25 21.0091 18.0327 21.3959 17.6459C21.7827 17.2591 22 16.7345 22 16.1875V5.1875C22 4.64049 21.7827 4.11589 21.3959 3.72909C21.0091 3.3423 20.4845 3.125 19.9375 3.125H15.125V2.4375C15.125 1.89049 14.9077 1.36589 14.5209 0.979092C14.1341 0.592299 13.6095 0.375 13.0625 0.375H8.9375ZM8.9375 1.75H13.0625C13.2448 1.75 13.4197 1.82243 13.5486 1.95136C13.6776 2.0803 13.75 2.25516 13.75 2.4375V3.125H8.25V2.4375C8.25 2.25516 8.32243 2.0803 8.45136 1.95136C8.5803 1.82243 8.75516 1.75 8.9375 1.75ZM11.5307 11.2567L20.625 8.83263V16.1875C20.625 16.3698 20.5526 16.5447 20.4236 16.6736C20.2947 16.8026 20.1198 16.875 19.9375 16.875H2.0625C1.88016 16.875 1.7053 16.8026 1.57636 16.6736C1.44743 16.5447 1.375 16.3698 1.375 16.1875V8.83125L10.4692 11.2567C10.817 11.3494 11.183 11.3494 11.5307 11.2567ZM2.0625 4.5H19.9375C20.1198 4.5 20.2947 4.57243 20.4236 4.70136C20.5526 4.8303 20.625 5.00516 20.625 5.1875V7.4095L11.1774 9.9285C11.0612 9.95953 10.9388 9.95953 10.8226 9.9285L1.375 7.4095V5.1875C1.375 5.00516 1.44743 4.8303 1.57636 4.70136C1.7053 4.57243 1.88016 4.5 2.0625 4.5Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+
+                     Full-time |
+
+                     <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M2 20H16C16.5304 20 17.0391 19.7893 17.4142 19.4142C17.7893 19.0391 18 18.5304 18 18V9C18.0008 8.86839 17.9755 8.73793 17.9258 8.61609C17.876 8.49426 17.8027 8.38344 17.71 8.29L9.71 0.289999C9.52264 0.103748 9.26919 -0.000793457 9.005 -0.000793457C8.74081 -0.000793457 8.48736 0.103748 8.3 0.289999L0.3 8.29C0.205512 8.38261 0.130342 8.49306 0.0788453 8.61493C0.0273487 8.73681 0.00054925 8.86769 0 9V18C0 18.5304 0.210714 19.0391 0.585786 19.4142C0.960859 19.7893 1.46957 20 2 20ZM7 18V13H11V18H7ZM2 9.41L9 2.41L16 9.41V18H13V13C13 12.4696 12.7893 11.9609 12.4142 11.5858C12.0391 11.2107 11.5304 11 11 11H7C6.46957 11 5.96086 11.2107 5.58579 11.5858C5.21071 11.9609 5 12.4696 5 13V18H2V9.41Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     Permanent
+                  </p>
+
+                  <p>
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                  </p>
+                  <div class="orange">
+                     Posted: 5 days ago
+                  </div>
+               </div>
+               <div class="mb-3 tile tile-right">
+                  <div class="bold green">Company Name</div>
+                  <h1 class="job-title">Job Title</h1>
+                  <p class="details">
+                     <svg width="10" height="18" viewBox="0 0 10 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M4.02812 18V15.85C3.14479 15.65 2.38246 15.2667 1.74113 14.7C1.09913 14.1333 0.628125 13.3333 0.328125 12.3L2.17813 11.55C2.42813 12.35 2.79913 12.9583 3.29113 13.375C3.78246 13.7917 4.42813 14 5.22813 14C5.91146 14 6.49079 13.846 6.96613 13.538C7.44079 13.2293 7.67813 12.75 7.67813 12.1C7.67813 11.5167 7.49479 11.054 7.12813 10.712C6.76146 10.3707 5.91146 9.98333 4.57812 9.55C3.14479 9.1 2.16146 8.56267 1.62813 7.938C1.09479 7.31267 0.828125 6.55 0.828125 5.65C0.828125 4.56667 1.17813 3.725 1.87813 3.125C2.57813 2.525 3.29479 2.18333 4.02812 2.1V0H6.02812V2.1C6.86146 2.23333 7.54913 2.53733 8.09113 3.012C8.63246 3.48733 9.02812 4.06667 9.27812 4.75L7.42813 5.55C7.22813 5.01667 6.94479 4.61667 6.57812 4.35C6.21146 4.08333 5.71146 3.95 5.07812 3.95C4.34479 3.95 3.78646 4.11267 3.40312 4.438C3.01979 4.76267 2.82812 5.16667 2.82812 5.65C2.82812 6.2 3.07812 6.63333 3.57812 6.95C4.07812 7.26667 4.94479 7.6 6.17813 7.95C7.32813 8.28333 8.19913 8.81233 8.79113 9.537C9.38246 10.2623 9.67812 11.1 9.67812 12.05C9.67812 13.2333 9.32812 14.1333 8.62813 14.75C7.92813 15.3667 7.06146 15.75 6.02812 15.9V18H4.02812Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     50,000 |
+
+                     <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M9 12C10.6569 12 12 10.6569 12 9C12 7.34315 10.6569 6 9 6C7.34315 6 6 7.34315 6 9C6 10.6569 7.34315 12 9 12Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                           d="M9 1C6.87827 1 4.84344 1.84285 3.34315 3.34315C1.84285 4.84344 1 6.87827 1 9C1 10.892 1.402 12.13 2.5 13.5L9 21L15.5 13.5C16.598 12.13 17 10.892 17 9C17 6.87827 16.1571 4.84344 14.6569 3.34315C13.1566 1.84285 11.1217 1 9 1V1Z"
+                           stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                     </svg>
+
+                     City, Country |
+
+                     <svg width="22" height="19" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M8.9375 0.375C8.39049 0.375 7.86589 0.592299 7.47909 0.979092C7.0923 1.36589 6.875 1.89049 6.875 2.4375V3.125H2.0625C1.51549 3.125 0.990886 3.3423 0.604092 3.72909C0.217298 4.11589 0 4.64049 0 5.1875L0 16.1875C0 16.7345 0.217298 17.2591 0.604092 17.6459C0.990886 18.0327 1.51549 18.25 2.0625 18.25H19.9375C20.4845 18.25 21.0091 18.0327 21.3959 17.6459C21.7827 17.2591 22 16.7345 22 16.1875V5.1875C22 4.64049 21.7827 4.11589 21.3959 3.72909C21.0091 3.3423 20.4845 3.125 19.9375 3.125H15.125V2.4375C15.125 1.89049 14.9077 1.36589 14.5209 0.979092C14.1341 0.592299 13.6095 0.375 13.0625 0.375H8.9375ZM8.9375 1.75H13.0625C13.2448 1.75 13.4197 1.82243 13.5486 1.95136C13.6776 2.0803 13.75 2.25516 13.75 2.4375V3.125H8.25V2.4375C8.25 2.25516 8.32243 2.0803 8.45136 1.95136C8.5803 1.82243 8.75516 1.75 8.9375 1.75ZM11.5307 11.2567L20.625 8.83263V16.1875C20.625 16.3698 20.5526 16.5447 20.4236 16.6736C20.2947 16.8026 20.1198 16.875 19.9375 16.875H2.0625C1.88016 16.875 1.7053 16.8026 1.57636 16.6736C1.44743 16.5447 1.375 16.3698 1.375 16.1875V8.83125L10.4692 11.2567C10.817 11.3494 11.183 11.3494 11.5307 11.2567ZM2.0625 4.5H19.9375C20.1198 4.5 20.2947 4.57243 20.4236 4.70136C20.5526 4.8303 20.625 5.00516 20.625 5.1875V7.4095L11.1774 9.9285C11.0612 9.95953 10.9388 9.95953 10.8226 9.9285L1.375 7.4095V5.1875C1.375 5.00516 1.44743 4.8303 1.57636 4.70136C1.7053 4.57243 1.88016 4.5 2.0625 4.5Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+
+                     Full-time |
+
+                     <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                           d="M2 20H16C16.5304 20 17.0391 19.7893 17.4142 19.4142C17.7893 19.0391 18 18.5304 18 18V9C18.0008 8.86839 17.9755 8.73793 17.9258 8.61609C17.876 8.49426 17.8027 8.38344 17.71 8.29L9.71 0.289999C9.52264 0.103748 9.26919 -0.000793457 9.005 -0.000793457C8.74081 -0.000793457 8.48736 0.103748 8.3 0.289999L0.3 8.29C0.205512 8.38261 0.130342 8.49306 0.0788453 8.61493C0.0273487 8.73681 0.00054925 8.86769 0 9V18C0 18.5304 0.210714 19.0391 0.585786 19.4142C0.960859 19.7893 1.46957 20 2 20ZM7 18V13H11V18H7ZM2 9.41L9 2.41L16 9.41V18H13V13C13 12.4696 12.7893 11.9609 12.4142 11.5858C12.0391 11.2107 11.5304 11 11 11H7C6.46957 11 5.96086 11.2107 5.58579 11.5858C5.21071 11.9609 5 12.4696 5 13V18H2V9.41Z"
+                           fill="#1BA80F" />
+                     </svg>
+
+                     Permanent
+                  </p>
+
+                  <p>
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                  </p>
+                  <div class="orange">
+                     Posted: 5 days ago
+                  </div>
+               </div>
+               <div class="mt-auto">
+                  <div class="d-flex justify-content-center">
+                     <button class="me-2 pagination green-button">1</button>
+                     <button class="pagination white-button">2</button>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+
+
+
+
+
+
+
+   </div>
 </div>

@@ -148,11 +148,13 @@ export class AppComponent implements OnInit {
               this.navigateTo('/jobseeker/jobseeker-registration');
               break;
 
-            case loginData.userDetail:
-              debugger
-              console.log('case2', true)
-              this.navigateTo(data);
+            case !loginData?.userDetail?.userEducation: //!loginData.userEducation:
+              this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
+
+            // case !loginData.kycVerified:
+            //   this.navigateTo('/jobseeker/jobseeker-registration/3');
+            //   break;
 
             default:
               console.log('deafult', true)

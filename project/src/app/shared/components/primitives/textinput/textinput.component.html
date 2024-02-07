@@ -14,6 +14,8 @@
             [hbOnlyLetters] = "onlyLetters"
             hbFilterNumber
             [onlyNumbers]="onlyNumbers"
+            [readonly]="readonly"
+            [disabled]="disabled"
             (onKeyDown)="handleKeyDown($event)"
         />
         <ng-content select="[rightIcon]"></ng-content>
@@ -30,6 +32,8 @@
             hbFilterNumber
             [onlyNumbers]="onlyNumbers"
             hbFilterZipcode
+            [readonly]="readonly"
+            [disabled]="disabled"
             [zipCodeValidator]="zipCodeValidator"
         />
 

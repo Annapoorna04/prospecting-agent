@@ -1,0 +1,140 @@
+.search-bar {
+   width: 90%;
+   position: relative;
+   top: 7em;
+   background: white;
+   padding: 20px 10px;
+}
+
+@media screen and (min-width: 750px) {
+   .search-bar {
+      width: 50vw;
+   }
+}
+
+._title {
+   padding-top: 3rem;
+   font-size: 45px;
+   font-weight: 600;
+}
+
+._subtitle {
+   font-size: 24px;
+}
+
+.lower-section {
+   margin-top: 8rem;
+}
+
+@media screen and (max-width: 750px) {
+   ._title {
+      padding-top: 12rem;
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1;
+   }
+
+   ._subtitle {
+      font-size: 20px;
+   }
+
+   .lower-section {
+      margin-top: 18rem;
+   }
+
+   .rounded-button {
+      padding: 5px 20px;
+      font-size: 14px;
+   }
+}
+
+@media screen and (min-width: 720px) and (max-width: 993px) {
+   ._title {
+      padding-top: 10rem;
+   }
+
+   .lower-section {
+      margin-top: 16rem;
+   }
+}
+
+@media screen and (min-width: 750px) and (max-width: 1150px) {
+   .search-bar {
+      width: 70vw;
+   }
+}
+
+@media screen and (max-width: 317px) {
+   ._title {
+      padding-top: 14rem;
+   }
+
+   .lower-section {
+      margin-top: 20rem;
+   }
+
+   .rounded-button {
+      padding: 2px 5px;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+   }
+}
+
+.bold {
+   font-weight: bold;
+}
+
+.orange {
+   color: orange;
+}
+
+.job-title {
+   font-size: 1.5em;
+}
+
+.details {
+   font-size: 1.1em;
+}
+
+.green {
+   color: #1ba80f;
+}
+
+.rounded-button {
+   padding: 10px 40px;
+   border: none;
+   color: white;
+   border-radius: 40px;
+   cursor: pointer;
+   font-size: 16px;
+}
+
+.pagination {
+   border: none;
+   border-radius: 50%;
+   cursor: pointer;
+   font-size: 16px;
+   padding: 10px 20px;
+   transition: background-color 0.3s, color 0.3s;
+ }
+ 
+ .green-button {
+   background-color: #1BA80F;
+   color: white;
+ }
+ 
+ .white-button {
+   background-color: white;
+   color: black;
+ }
+ 
+ @media screen and (max-width: 600px) {
+   button {
+     font-size: 14px;
+     padding: 8px 16px;
+   }
+ }
+ 

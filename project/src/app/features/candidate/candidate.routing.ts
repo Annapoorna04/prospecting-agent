@@ -12,11 +12,14 @@ const routes: Routes = [
             path:'jobseeker-registration' , component:CandidateDetailsComponent
         },
         {
+            path:'jobseeker-registration/:id' , component:CandidateDetailsComponent
+        },
+        {
             path:'candidate-dashboard' , component:CandidateDashboardComponent
         },
         {
             path:'view-profile', component: CandidateProfileComponent, 
-            // resolve: {candidate: candidateProfileResolver}
+            resolve: {candidate: candidateProfileResolver}
         }
     ] },
 ]
