@@ -23,9 +23,20 @@ export class CandidateSharedService {
   }
 
   candidateProfileAdditionalDetails(payload: any) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createcandidatedetails`, payload);
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/createcandidatedetails`, payload);
   }
 
+  uploadCandidateId(body:any,id:any){
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycdocument?userID=${id}`, body);
+  }
+  
+  uploadCandidatePhoto(body:any,id:any){
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycphoto?userID=${id}`, body);
+  }
+
+  candidateKycDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createkycdetails`, payload);
+  }
 
   inviteUser(body:any) {
     const url = `${this.aggBaseUrl}/Company/invitecompanyuser`;

@@ -671,6 +671,14 @@ textarea:focus,
   background: var(--blue);
 }
 
+// :host ::ng-deep {
+  .lang-auto {
+    .p-inputtext, textarea {
+      height: unset !important;
+    }
+  }
+// }
+
 .blk-clr {
   color: black;
 }
@@ -884,7 +892,6 @@ form.ng-valid .p-button-outlined .p-button-label {
 }
 
 .email-header {
-  height: 250px;
   background: green;
 }
 

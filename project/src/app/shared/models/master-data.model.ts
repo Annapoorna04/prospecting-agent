@@ -93,12 +93,19 @@ export interface ILanguage {
     language: any;
 }
 
+export interface IDegree {
+    degreeCode: string;
+    degreeID: number;
+    degreeName: string;
+}
+
 export interface IMasterData {
     [x: string]: any;
     countries: ICountry[];
     states: IState[];
     cities: ICity[];
     departments: IDepartment[];
+    degrees:IDegree[];
     roles: IRole[];
     industries: IIndustry[];
     companyRevenues: ICompanyRevenue[];

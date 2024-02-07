@@ -152,9 +152,9 @@ export class AppComponent implements OnInit {
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
-            // case !loginData.kycVerified:
-            //   this.navigateTo('/jobseeker/jobseeker-registration/3');
-            //   break;
+            case !loginData.kycVerified:
+              this.navigateTo('/jobseeker/jobseeker-registration/3');
+              break;
 
             default:
               console.log('deafult', true)

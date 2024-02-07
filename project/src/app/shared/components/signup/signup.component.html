@@ -1,4 +1,4 @@
-<h4>Create an account</h4>
+<h4 style="font-size: 24px;">Create an account</h4>
 <p>Please fill in the form to create an account</p>
 
 <form *ngIf="pageType != 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()">
@@ -159,7 +159,7 @@
     <div class="col-md-6">
       <!-- <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
         [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button> -->
-      <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
+      <button pButton type="submit" class="hb-btn p-button-primary" label="Create&nbsp;Account"
         [disabled]="signupForm.invalid || !signupForm.get('terms')?.value"></button>
     </div>
   </div>
@@ -344,8 +344,6 @@
     </div>
     <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect with</span>
   </div>
-
-
 
   <div style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">
     <span

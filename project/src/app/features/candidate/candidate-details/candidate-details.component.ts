@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
-import { combineLatest, take } from 'rxjs';
+import { combineLatest, lastValueFrom, take } from 'rxjs';
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
@@ -20,6 +20,7 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
+
 
 @Component({
   selector: 'hb-candidate-details',
@@ -38,10 +39,32 @@ import { ActivatedRoute, Router } from '@angular/router';
   ]
 })
 export class CandidateDetailsComponent implements OnInit {
+
+
+  quillConfig = {
+    toolbar: {
+      container: [
+        ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+        ['code-block'],
+        [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+        //[{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+        //[{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+        //[{ 'direction': 'rtl' }],                         // text direction
+        //[{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+        //[{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+        //[{ 'font': [] }],
+        //[{ 'align': [] }],
+        ['clean'],                                         // remove formatting button
+      ],
+    },
+
+  }
+
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
   items: MenuItem[] | undefined;
-
+  todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
   keySkillsFormGroup: any
@@ -325,10 +348,12 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
-      idType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      idNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      id: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      kycDetailID: new FormControl(0),
+      documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       photo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      document: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
     })
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
 
@@ -381,17 +406,17 @@ export class CandidateDetailsComponent implements OnInit {
       userEmploymentID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isBuyoutAvailable: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
-      noticePeriod: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      jobDescription: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      isBuyoutAvailable: new FormControl(true),
+      noticePeriod: new FormControl(''),
+      jobDescription: new FormControl(''),
+      cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
-      endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      endDate: new FormControl(''),
       jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      employmentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      employmentType: new FormControl(''),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isWorkingCurrently: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
       media: new FormControl(''),
@@ -435,10 +460,10 @@ export class CandidateDetailsComponent implements OnInit {
       projectTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       role: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      teamSize: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      duration: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      teamSize: new FormControl(''),
+      duration: new FormControl(''),
       skills: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl(''),
     })
   }
 
@@ -471,17 +496,17 @@ export class CandidateDetailsComponent implements OnInit {
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userEducationID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       school: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      degreeID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      fieldOfStudy: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      degreeID: new FormControl(''),
+      fieldOfStudy: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      grade: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      activities: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      grade: new FormControl(''),
+      activities: new FormControl(''),
+      description: new FormControl(''),
     })
   }
 
@@ -508,16 +533,16 @@ export class CandidateDetailsComponent implements OnInit {
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userCareerBreakID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       haveTakenCareerBreak: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
-      careerBreakType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isCurrentlyONBreak: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      careerBreakType: new FormControl(''),
+      cityID: new FormControl(''),
+      isCurrentlyONBreak: new FormControl(false),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
-      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl(''),
     })
   }
 
@@ -574,10 +599,10 @@ export class CandidateDetailsComponent implements OnInit {
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userJobPreferenceID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       expectedSalary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      preferredJobType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      preferredEmploymentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      preferredJobType: new FormControl(''),
+      preferredEmploymentType: new FormControl(''),
       cityIDs: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      openToWork: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      openToWork: new FormControl(true),
     })
   }
 
@@ -602,12 +627,13 @@ export class CandidateDetailsComponent implements OnInit {
 
   createRefrenceVerificationArray() {
     return new FormGroup({
-      refrence: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isMobileValid: new FormControl(false, { nonNullable: true, validators: [Validators.required] }),
-      mobileISDCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userReferenceId: new FormControl(0),
+      supervisorName: new FormControl(''),
+      mobileNumber: new FormControl(''),
+      email: new FormControl(''),
+      isMobileValid: new FormControl(false),
+      mobileISDCode: new FormControl(''),
     })
   }
 
@@ -626,7 +652,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.activeSection = this.activeSection + 1
   }
 
-  submitCandidateDetails() {
+  async submitCandidateDetails() {
     if (this.activeSection == 1) {
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
@@ -646,7 +672,7 @@ export class CandidateDetailsComponent implements OnInit {
           });
           this.loadingService.hideLoading()
           this.activeSection = 2
-          let userDetailObject = { ...this.loginData, userDetail: { ...formObject } }
+          let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         },
         error: (err: any) => {
@@ -665,13 +691,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.educationalQualificationFormGroup.markAllAsTouched()
       this.workPermitFromGroup.markAllAsTouched()
       this.jobPreferanceFormGroup.markAllAsTouched()
-
-      console.log(this.careerBreakFormGroup)
-      console.log(this.keySkillsFormGroup)
-      console.log(this.experienceFormGroup)
-      console.log(this.educationalQualificationFormGroup)
-      console.log(this.workPermitFromGroup)
-      console.log(this.jobPreferanceFormGroup)
 
       if (this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid) return
 
@@ -762,7 +781,48 @@ export class CandidateDetailsComponent implements OnInit {
 
     }
     else if (this.activeSection == 3) {
-      this.router.navigateByUrl('/jobseeker/candidate-dashboard')
+
+      this.verificationFromGroup.markAllAsTouched()
+      console.log(this.verificationFromGroup)
+      if (this.verificationFromGroup.invalid) return
+      this.loadingService.showLoading()
+      try {
+        await this.uploadFaceFile()
+        await this.uploadIDFile()
+      } catch (err) {
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Photo upload error',
+          detail: error,
+          life: 3000
+        });
+        return
+      }
+
+      let formObject = { ...this.verificationFromGroup.value, 'userReferences': this.RefrenceVerificationFromGroup.value.refrenceVerificationData.length >= 1 ? [...this.RefrenceVerificationFromGroup.value.refrenceVerificationData] : null }
+
+      if (formObject.userReferences.length >= 1) {
+        formObject.userReferences = formObject.userReferences.map((data: any) => {
+          data.mobileNumber = `${data.mobileISDCode}-${data.mobileNumber}`
+          return data
+        })
+      }
+
+      this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
+        next: (response: any) => {
+          this.router.navigateByUrl('/jobseeker/candidate-dashboard')
+          this.toastService.add({
+            severity: 'success',
+            summary: 'KYC verification',
+            detail: response?.message,
+            life: 3000
+          });
+          this.loadingService.hideLoading()
+        }, error: (err: any) => {
+          this.loadingService.hideLoading()
+        }
+      })
     }
   }
 
@@ -787,9 +847,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   updateRefrenceValue(e: any, index: any) {
-    this.RefrenceVerificationFromGroup?.controls[index]?.get('mobile')?.setValue(e.number)
-    this.RefrenceVerificationFromGroup?.controls[index]?.get('mobileISDCode')?.setValue(e.countryCode)
-    this.RefrenceVerificationFromGroup?.controls[index]?.get('isMobileValid')?.setValue(e.validNumber)
+    this.RefrenceVerificationArray?.controls[index]?.get('mobileNumber')?.setValue(e.number)
+    this.RefrenceVerificationArray?.controls[index]?.get('mobileISDCode')?.setValue(e.countryCode)
+    this.RefrenceVerificationArray?.controls[index]?.get('isMobileValid')?.setValue(e.validNumber)
   }
 
   updateTelValue(e: any) {
@@ -851,8 +911,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.years = years
   }
 
-  WIDTHFACE = 600;
-  HEIGHTFACE = 300;
+  WIDTHFACE = window.innerWidth * 0.5;
+  HEIGHTFACE = window.innerHeight * 0.5
 
   @ViewChild("video")
   public video!: ElementRef;
@@ -867,7 +927,6 @@ export class CandidateDetailsComponent implements OnInit {
   async initiateCamera() {
     await this.setupDevices();
     this.faceCameraInitialized = true
-    console.log('camera initialized');
 
   }
 
@@ -891,18 +950,50 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   capture() {
+
     this.drawImageToCanvas(this.video.nativeElement);
-    this.captures.push(this.canvas.nativeElement.toDataURL("image/png"));
-    this.isCaptured = true;
-
-    const videoStream = this.video.nativeElement.srcObject;
-    if (videoStream instanceof MediaStream) {
-      videoStream.getTracks().forEach((track) => {
-        track.stop();
-      });
-      this.video.nativeElement.srcObject = null;
+    const base64Image = this.canvas.nativeElement.toDataURL("image/png");
+    const byteCharacters = atob(base64Image.split(',')[1]);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
     }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: 'image/png' });
 
+    const file: any = new File([blob], 'image.png', { type: 'image/png' });
+    this.captures.push(file);
+    this.isCaptured = true;
+    this.verificationFromGroup.get('photo').setValue('face captured')
+    this.closeFaceCamera()
+    // this.uploadFaceFile();
+  }
+
+  closeFaceCamera() {
+    if (this.video) {
+      const videoStream = this.video.nativeElement.srcObject;
+      if (videoStream instanceof MediaStream) {
+        videoStream.getTracks().forEach((track) => {
+          track.stop();
+        });
+        this.video.nativeElement.srcObject = null;
+      }
+
+    }
+  }
+
+  resetFaceCamera() {
+    this.isCaptured = false
+    this.verificationFromGroup.get('photo').setValue(null)
+    this.setupDevices()
+  }
+
+  uploadFaceFile() {
+    const formData = new FormData();
+    formData.append('file', this.captures[0]);
+    let temp: any = lastValueFrom(this.candidateservice.uploadCandidatePhoto(formData, this.loginData?.user?.userID))
+    this.verificationFromGroup.get('photo').setValue(temp?.data)
+    return temp
   }
 
 
@@ -925,8 +1016,8 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
 
-  WIDTH = 600;
-  HEIGHT = 300;
+  WIDTH = window.innerWidth * 0.5;
+  HEIGHT = window.innerHeight * 0.5
 
   @ViewChild("videoid")
   public videoid!: ElementRef;
@@ -965,16 +1056,48 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   captureid() {
-    this.drawImageToCanvasid(this.videoid.nativeElement);
-    this.capturesid.push(this.canvasid.nativeElement.toDataURL("image/png"));
-    this.isCapturedid = true;
 
-    const videoStream = this.videoid.nativeElement.srcObject;
-    if (videoStream instanceof MediaStream) {
-      videoStream.getTracks().forEach((track) => {
-        track.stop();
-      });
-      this.videoid.nativeElement.srcObject = null;
+    this.drawImageToCanvasid(this.videoid.nativeElement);
+    const base64Image = this.canvasid.nativeElement.toDataURL("image/png");
+    const byteCharacters = atob(base64Image.split(',')[1]);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: 'image/png' });
+
+    const file: any = new File([blob], 'image.png', { type: 'image/png' });
+    this.capturesid.push(file);
+    this.isCapturedid = true;
+    this.verificationFromGroup.get('document').setValue('document captured')
+
+    this.closeIdCamera()
+  }
+
+  resetIdCamera() {
+    this.isCapturedid = false
+    this.verificationFromGroup.get('document').setValue(null)
+    this.setupDevicesid()
+  }
+
+  uploadIDFile() {
+    const formData = new FormData();
+    formData.append('file', this.capturesid[0]);
+    let temp: any = lastValueFrom(this.candidateservice.uploadCandidateId(formData, this.loginData?.user?.userID))
+    this.verificationFromGroup.get('document').setValue(temp?.data)
+    return temp
+  }
+
+  closeIdCamera() {
+    if (this.videoid) {
+      const videoStreamID = this.videoid.nativeElement.srcObject;
+      if (videoStreamID instanceof MediaStream) {
+        videoStreamID.getTracks().forEach((track) => {
+          track.stop();
+        });
+        this.videoid.nativeElement.srcObject = null;
+      }
     }
   }
 
@@ -1030,30 +1153,10 @@ export class CandidateDetailsComponent implements OnInit {
   // }
   //////// Used Only when month and year in dropdown value //////////////////////
 
-
   ngOnDestroy() {
-    if (this.video) {
-      const videoStream = this.video.nativeElement.srcObject;
-      if (videoStream instanceof MediaStream) {
-        videoStream.getTracks().forEach((track) => {
-          track.stop();
-        });
-        this.video.nativeElement.srcObject = null;
-      }
-
-    }
-
-    if (this.videoid) {
-      const videoStreamID = this.videoid.nativeElement.srcObject;
-      if (videoStreamID instanceof MediaStream) {
-        videoStreamID.getTracks().forEach((track) => {
-          track.stop();
-        });
-        this.videoid.nativeElement.srcObject = null;
-      }
-    }
+    this.closeFaceCamera()
+    this.closeIdCamera()
   }
-
 
 }
 

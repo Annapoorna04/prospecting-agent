@@ -20,6 +20,7 @@ export function getDefaultMasterData(): IMasterData {
         countries: [],
         states: [],
         cities: [],
+        degrees: [],
         industries: [],
         departments: [],
         roles: [],
