@@ -48,7 +48,7 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Mobile number</label>
+                                        <label>Mobile Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
@@ -72,9 +72,10 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Overall experience<span class="mandatory">*</span></label>
+                                        <label>Overall experience (In years) <span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
-                                            [control]="candidateFormGroup.controls.overallExperience">
+                                            [control]="candidateFormGroup.controls.overallExperience"
+                                            [onlyNumbers]="true">
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="candidateFormGroup.get('overallExperience')?.errors?.['required']">Please
@@ -171,28 +172,35 @@
                                 </div>
 
                                 <div class="row" style="padding: 10px 0px;">
-                                    <div class="col-lg-12">
-                                        <hb-textarea ngDefaultControl label="Professional Summary"
-                                            [control]="candidateFormGroup.controls.professionalSummary" [rows]="'4'"
-                                            [required]="false">
+
+                                    <div class="row" style="padding: 10px 0px;">
+                                        <div class="col-lg-12"
+                                            style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;">
+                                            <label>Professional Summary<span class="mandatory">*</span></label>
+                                            <quill-editor formControlName="professionalSummary"
+                                                placeholder="Enter professional summary" [modules]="quillConfig"
+                                                class="w-100"></quill-editor>
                                             <ng-container nextErrorMessages>
                                                 <small class="block text-danger"
-                                                    *ngIf="candidateFormGroup.get('professionalSummary')?.errors?.['professionalSummary']">Please
+                                                    *ngIf="candidateFormGroup.get('professionalSummary')?.touched && candidateFormGroup.get('professionalSummary')?.errors?.['required']">Please
                                                     enter professional summary</small>
                                             </ng-container>
-                                        </hb-textarea>
+                                        </div>
                                     </div>
 
-                                    <div class="col-lg-12">
-                                        <hb-textarea ngDefaultControl label="Executive Summary"
-                                            [control]="candidateFormGroup.controls.executiveSummary" [rows]="'4'"
-                                            [required]="false">
+                                    <div class="row" style="padding: 10px 0px;margin-top: 20px;">
+                                        <div class="col-lg-12"
+                                            style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;">
+                                            <label>Executive Summary<span class="mandatory">*</span></label>
+                                            <quill-editor formControlName="executiveSummary"
+                                                placeholder="Enter executive summary" [modules]="quillConfig"
+                                                class="w-100"></quill-editor>
                                             <ng-container nextErrorMessages>
                                                 <small class="block text-danger"
-                                                    *ngIf="candidateFormGroup.get('executiveSummary')?.errors?.['executiveSummary']">Please
-                                                    enter executive summary</small>
+                                                    *ngIf="candidateFormGroup.get('executiveSummary')?.touched && candidateFormGroup.get('executiveSummary')?.errors?.['required']">Please
+                                                    enter professional summary</small>
                                             </ng-container>
-                                        </hb-textarea>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -887,7 +895,7 @@
                                     </div>
 
                                     <div style="display: flex;justify-content: end;width: 100%;">
-                                        <button pButton class="p-button-primary me-2 mt-2" label="Add more employemnt"
+                                        <button pButton class="p-button-primary me-2 mt-2" label="Add more employment"
                                             (click)="addexperience()"></button>
                                     </div>
                                 </div>
@@ -1134,7 +1142,7 @@
 
                                     </div>
 
-                                    <div style="display: flex;justify-content: end;width: 100%;">
+                                    <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
                                         <button pButton class="p-button-primary me-2" label="Add more career break"
                                             (click)="addcareerBreakForm()"></button>
                                     </div>
@@ -1164,7 +1172,7 @@
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                            Add Job Preferance</h3>
+                                            Add Job Preference</h3>
                                     </div>
                                 </div>
 
@@ -1196,6 +1204,12 @@
                                                         [ngClass]="{ 'ng-dirty ng-invalid': JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched }"
                                                         pInputText formControlName="expectedSalary"
                                                         [placeholder]="'Expected Salary'" />
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger"
+                                                            *ngIf="JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.errors?.['required']">Please
+                                                            select expected salary.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
 
                                                 <div class="col-lg-4">
@@ -1330,6 +1344,12 @@
                                                     <input [type]="'text'" class="w-100"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('school')?.invalid && EducationalQualificationArray.controls[pointIndex].get('school')?.touched }"
                                                         pInputText formControlName="school" [placeholder]="'School'" />
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger"
+                                                            *ngIf="EducationalQualificationArray.controls[pointIndex].get('school')?.touched && EducationalQualificationArray.controls[pointIndex].get('school')?.errors?.['required']">Please
+                                                            select school.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
 
                                                 <div class="col-lg-4">
@@ -1467,7 +1487,7 @@
                                                     <label>Grade</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <input [type]="'text'" class="w-100" pInputText
-                                                        formControlName="grade" [placeholder]="'Field of study'" />
+                                                        formControlName="grade" [placeholder]="'Grade'" />
                                                 </div>
 
 
@@ -1518,8 +1538,8 @@
                                                     <label>Description</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('jobDescription')?.invalid && experienceFormArray.controls[pointIndex].get('jobDescription')?.touched  }" -->
                                                     <quill-editor formControlName="description"
-                                                        placeholder="Enter qualificational description" [modules]="quillConfig"
-                                                        class="w-100"></quill-editor>
+                                                        placeholder="Enter qualificational description"
+                                                        [modules]="quillConfig" class="w-100"></quill-editor>
                                                     <!-- (onSelectionChanged)="onSelectionChanged($event)" -->
                                                     <!-- (onContentChanged)="onContentChanged($event)" -->
                                                 </div>
@@ -1529,7 +1549,7 @@
 
                                     </div>
 
-                                    <div style="display: flex;justify-content: end;width: 100%;">
+                                    <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
                                         <button pButton class="p-button-primary me-2"
                                             label="Add more education qualifications"
                                             (click)="addEducationalQualification()"></button>
@@ -1665,7 +1685,7 @@
 
                                     </div>
 
-                                    <div style="display: flex;justify-content: end;width: 100%;">
+                                    <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
                                         <button pButton class="p-button-primary me-2" label="Add more work permit"
                                             (click)="addWorkPermit()"></button>
                                     </div>
