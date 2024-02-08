@@ -45,6 +45,8 @@ import { NumbersOnlyDirective } from './directives/number-only.directive';
 import { PaginatorModule } from 'primeng/paginator';
 import { ZipCodeValidatorDirective } from './directives/zipcode-validator.directive';
 import { QuillModule } from 'ngx-quill';
+import { CustomDatePipe } from './pipes/customdate.pipe';
+import { TextColorDirective } from './directives/text-color.directive';
 import { DateToTextPipe } from './pipes/dateToText.pipe';
 @NgModule({
   declarations: [
@@ -82,6 +84,8 @@ import { DateToTextPipe } from './pipes/dateToText.pipe';
     BlockCopyPasteDirective,
     NumbersOnlyDirective,
     ZipCodeValidatorDirective,
+    CustomDatePipe,
+    TextColorDirective,
     DateToTextPipe
   ],
   imports: [
@@ -140,6 +144,8 @@ import { DateToTextPipe } from './pipes/dateToText.pipe';
     BlockCopyPasteDirective,
     ZipCodeValidatorDirective,
     QuillModule,
+    CustomDatePipe,
+    TextColorDirective,
     DateToTextPipe,
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]

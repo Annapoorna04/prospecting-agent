@@ -18,6 +18,7 @@ import { ViewUserComponent } from './company-users/view-user/view-user.component
 import { UpdateUserComponent } from './company-users/update-user/update-user.component';
 import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
+import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 
 
 
@@ -31,7 +32,7 @@ const routes: Routes = [
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
   { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
-  { path: 'jobs', component: JobPostComponent},
+  { path: 'jobs', component: JobPostDashboardComponent},
   { path: 'jobs/post-job', component:PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent},
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},

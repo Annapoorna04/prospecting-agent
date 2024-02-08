@@ -1,0 +1,75 @@
+.p-button-success {
+   border-radius: 4px;
+}
+
+::ng-deep .p-splitbutton.p-button-success>.p-button {
+   background: var(--blue) !important;
+}
+
+::ng-deep {
+   .info-ok {
+      .p-dialog .p-dialog-header {
+         background-color: white !important;
+         // color: #f44336 !important;
+         border-bottom: solid 1px #ccc !important;
+         padding: 10px 20px 10px 20px !important;
+      }
+
+
+      .p-button.p-button-success,
+      .p-buttonset.p-button-success>.p-button,
+      .p-splitbutton.p-button-success>.p-button {
+         display: flex !important;
+         align-items: center !important;
+         color: #ffffff !important;
+         background: #38959f !important;
+      }
+
+      .p-button .p-button-label {
+         padding: 1px 3px !important;
+      }
+   }
+}
+
+
+::ng-deep  .p-menu-overlay {
+   position: absolute;
+   top: 24px !important;
+   left: -210px !important;
+}
+
+::ng-deep .p-panel {
+   box-shadow: none;
+
+   .p-panel-header{
+      padding: 0;
+   }
+
+   .p-panel-content {
+      padding: 0;
+   }
+}
+
+ul {
+   list-style: none;
+   padding: 0;
+ }
+
+ .filter-fields{
+   color: #627E9A;
+   font-size: 14px;
+ }
+
+ .checkbox{
+   height: 16px;
+   width: 16px;
+ }
+ 
+ .p-button-outlined{
+   color: #1BA80F;
+   border-radius: 4px;
+ }
+
+ ::ng-deep .dashboard .field{
+   margin:0;
+ }

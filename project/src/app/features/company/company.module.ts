@@ -25,6 +25,7 @@ import { SearchPipe } from './job-post/filters/search.pipe';
 import { UpdateUserComponent } from './company-users/update-user/update-user.component';
 import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
+import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 
 
 @NgModule({
@@ -49,7 +50,8 @@ import { PostJobComponent } from './job-post/post-job/post-job/post-job.componen
     CompanyUsersComponent,
     ViewUserComponent,
     SearchPipe,
-    UpdateUserComponent
+    UpdateUserComponent,
+    JobPostDashboardComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [
@@ -59,6 +61,7 @@ import { PostJobComponent } from './job-post/post-job/post-job/post-job.componen
     SearchPipe,
     JobPostComponent,
     EditJobsComponent,
+    JobPostDashboardComponent
   ],
   providers: [CompanyService, CountryService],
 })
