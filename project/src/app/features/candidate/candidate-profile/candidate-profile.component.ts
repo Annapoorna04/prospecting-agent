@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment, UserJobPreferences, UserLocationPreference, UserSkill, UserWorkPermit } from '../candidate';
+import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment, UserJobPreferences, UserLocationPreference, UserQualification, UserSkill, UserWorkPermit } from '../candidate';
+import { CandidateService } from '../candidate.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -9,40 +11,61 @@ import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment,
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileComponent implements OnInit {
+  isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   user!: UserData;
   userDetails!: UserDetails;
-  userSkills! :UserSkill[];
+  userSkills!: UserSkill[];
   userEmployments!: UserEmployment[];
-  currentCompanies!:Array<UserEmployment>;
+  currentCompanies!: Array<UserEmployment>;
   userJobPreferences!: UserJobPreferences;
   userEducations!: UserEducation[];
   userWorkPermits!: Array<UserWorkPermit>;
   userLocationPreferences!: UserLocationPreference[];
+  userQualifications!: UserQualification[];
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
 
-  constructor(private route: ActivatedRoute) {
+  constructor(private toastService: MessageService, private candidateService: CandidateService, private spinnerService: LoadingSpinnerService) {
   }
 
   ngOnInit(): void {
-    this.route.data.subscribe(data => {
-      this.candidatePayload = data['candidate'];
-      console.log('candidate payload', this.candidatePayload);
-      this.user = this.candidatePayload.data.user;
-      this.userDetails = this.candidatePayload.data.userDetails;
-      this.userSkills = this.candidatePayload.data.userSkills;
-      this.userEmployments = this.candidatePayload.data.userEmployments;
-      this.currentCompanies = this.userEmployments
-      .filter(employment => employment.isWorkingCurrently);
-      this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
-      this.userEducations = this.candidatePayload.data.userEducations;
-      this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
-      this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;      
-      console.log('currentCompanies', this.currentCompanies);
+    this.spinnerService.showLoading();
+    this.candidateService.getCandidateData().subscribe({
+      next: (candidatePayload: CandidatePayload) => {
+        this.candidatePayload = candidatePayload
+        console.log('candidate payload', this.candidatePayload);
+        this.user = this.candidatePayload.data.user;
+        this.userDetails = this.candidatePayload.data.userDetails;
+        this.userSkills = this.candidatePayload.data.userSkills;
+        this.userEmployments = this.candidatePayload.data.userEmployments;
+        this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
+        this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
+        this.userEducations = this.candidatePayload.data.userEducations;
+        this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
+        this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
+        this.userQualifications = this.candidatePayload.data.userQualifications;
+        console.log('currentCompanies', this.currentCompanies);
+        this.spinnerService.hideLoading();
+      },
+      error: (error: any) => {
+        console.error('An error occurred:', error);
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Could not load profile',
+          detail: this.candidatePayload?.message,
+          life: 2500
+        });
+      }
     });
+    
     this.setupBasicDetailsForm();
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event: any) {
+    this.isScreenSizeGreaterThan500 = event.target.innerWidth > 500;
   }
   private setupBasicDetailsForm(): void {
     this.basicDetailsForm = new FormGroup({

@@ -5,7 +5,6 @@ import { CandidateComponent } from "./candidate.component";
 import { CandidateRoutingModule } from "./candidate.routing";
 import { CandidateDashboardComponent } from "./candidate-dashboard/candidate-dashboard.component";
 import { CandidateProfileComponent } from "./candidate-profile/candidate-profile.component";
-import { CandidateService } from "./candidate.service";
 
 
 @NgModule({
@@ -19,9 +18,6 @@ import { CandidateService } from "./candidate.service";
         CandidateRoutingModule,
         SharedModule,
     ],
-    providers: [
-        CandidateService
-    ]
 })
 
 export class CandidateModule { }

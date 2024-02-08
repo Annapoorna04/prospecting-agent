@@ -14,6 +14,7 @@ import { JobPostService } from './features/company/job-post/job-post.service';
 import { environment } from '../environments/environment';
 import { PostJobService } from './features/company/job-post/post-job.service';
 import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
+import { CandidateService } from './features/candidate/candidate.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -26,6 +27,7 @@ import { LoadingSpinnerService } from './shared/services/loading-spinner.service
   providers: [
     CommonService,
     CompanyService,
+    CandidateService,
     CandidateSharedService,
     JobPostService,
     PostJobService,
@@ -115,7 +117,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         console.log('from app init');
 
-        this.handleRoute(this.router.url);
+      //  this.handleRoute(this.router.url);
       }
     });
   }
