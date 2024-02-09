@@ -68,7 +68,7 @@ a {
 }
 
 section {
-  margin: 50px 0px 50px 0px;
+  margin: 0px 0px 50px 0px;
   width: 100%;
   float: left;
 }
@@ -1038,6 +1038,38 @@ button {
 .sideMenuItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
   padding: 0.75rem 0rem !important ;
 }
+
+.sideCameraItem .p-menu {
+  top: 50px !important;
+  left: 50px !important;
+}
+
+.sideCameraItem .p-menuitem-link {
+  left: 0% !important;
+  top: unset !important;
+}
+
+.sideCameraItem .p-menu-list ol, ul {
+  padding-left :10px !important
+}
+.sideCameraItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
+  padding: 0.75rem 0rem !important ;
+}
+
+.disabled-email .p-inputtext, textarea{
+  background: #EEEEEE !important;
+}
+
+
+.disabled-dropdown .p-dropdown, .p-inputnumber-input{
+  background: #EEEEEE !important;
+
+}
+
+.p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token{
+  background: #C6E3FF !important;
+}
+
 
 
 .ui-tooltip {

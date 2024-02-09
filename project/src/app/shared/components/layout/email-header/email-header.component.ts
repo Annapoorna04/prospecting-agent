@@ -10,6 +10,8 @@ import { UserService } from '../../../services/user.service';
 })
 export class EmailHeaderComponent implements OnInit{
   @Input() customStyle?:boolean = false;
+  @Input() fromVerified?:boolean = false;
+  
 constructor(private userService: UserService, private router: Router) {}
 
 showLogout$: Observable<boolean> = of(true);

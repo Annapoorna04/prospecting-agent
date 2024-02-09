@@ -23,7 +23,7 @@ export class CandidateSharedService {
   }
 
   candidateProfileAdditionalDetails(payload: any) {
-    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/createcandidatedetails`, payload);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createcandidatedetails`, payload);
   }
 
   uploadCandidateId(body:any,id:any){

@@ -9,10 +9,16 @@ export class NumbersOnlyDirective {
 
   @HostListener('input', ['$event']) onInput(event: any): void {
     const initialValue = this.el.nativeElement.value;
-    const sanitizedValue = initialValue.replace(/[^0-9]/g, ''); // Allow only numbers
+    const sanitizedValue = this.getSanitizedValue(initialValue);
     if (initialValue !== sanitizedValue) {
       this.el.nativeElement.value = sanitizedValue;
       event.stopPropagation();
     }
+  }
+
+  private getSanitizedValue(inputValue: string): string {
+    // Regular expression to match whole numbers
+    const regex = /^[0-9]*$/;
+    return regex.test(inputValue) ? inputValue : '';
   }
 }

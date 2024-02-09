@@ -20,6 +20,7 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Menu } from 'primeng/menu';
 
 
 @Component({
@@ -39,6 +40,9 @@ import { ActivatedRoute, Router } from '@angular/router';
   ]
 })
 export class CandidateDetailsComponent implements OnInit {
+
+  @ViewChild('mymenu') mymenu!: Menu;
+  @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
 
 
   quillConfig = {
@@ -215,17 +219,23 @@ export class CandidateDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private store: Store<IAppState>) {
     this.items = [{
-      label: 'Add Experience',
+      label: 'Upload Document',
       icon: 'pi pi-fw pi-plus',
       command: () => {
-        this.addexperience();
+        if (this.imageUpload) {
+          this.imageUpload.nativeElement.click();
+          if (this.mymenu) {
+            let temp: any
+            this.mymenu.toggle(temp);
+          }
+        }
       }
     },
     {
-      label: 'Add Career break',
+      label: 'Capture Document',
       icon: 'pi pi-fw pi-plus',
       command: () => {
-        this.addcareerBreakForm();
+        this.initiateIdCamera()
       }
     }]
   }
@@ -263,7 +273,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup = new FormGroup({
 
       userID: new FormControl(this.loginData?.user.userID),
-      phone: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      phone: new FormControl(''),
       userProfileID: new FormControl(0),
       detailID: new FormControl(0),
       address: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -271,11 +281,11 @@ export class CandidateDetailsComponent implements OnInit {
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       professionalSummary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      executiveSummary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      executiveSummary: new FormControl(''),
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
-      phoneISDCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      phoneISDCode: new FormControl(''),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 
     })
@@ -292,7 +302,7 @@ export class CandidateDetailsComponent implements OnInit {
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
     this.professionalDetailsFormGroup = new FormGroup({
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      maritalStatus: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      maritalStatus: new FormControl(''),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       language: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 
@@ -302,14 +312,15 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
-      keySkillData: new FormArray([this.createKeySkillFormArray()])
+      keySkillData: new FormArray([])
+      // this.createKeySkillFormArray()
     })
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
 
 
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
     this.experienceFormGroup = new FormGroup({
-      experienceData: new FormArray([this.createxperienceFormArray()])
+      experienceData: new FormArray([])
     })
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
 
@@ -336,30 +347,31 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
     this.workPermitFromGroup = new FormGroup({
-      workPermitData: new FormArray([this.createWorkPermitArray()])
+      workPermitData: new FormArray([])
     })
     ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
 
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
     this.jobPreferanceFormGroup = new FormGroup({
-      jobPreferanceData: new FormArray([this.createJobPreferanceArray()])
+      jobPreferanceData: new FormArray([])
     })
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
 
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
       kycDetailID: new FormControl(0),
+      status: new FormControl('pending'),
       documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      photo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      document: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
     })
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
 
     /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
     this.RefrenceVerificationFromGroup = new FormGroup({
-      refrenceVerificationData: new FormArray([this.createRefrenceVerificationArray()])
+      refrenceVerificationData: new FormArray([])
     })
     /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
 
@@ -629,9 +641,9 @@ export class CandidateDetailsComponent implements OnInit {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
       userReferenceId: new FormControl(0),
-      supervisorName: new FormControl(''),
-      mobileNumber: new FormControl(''),
-      email: new FormControl(''),
+      supervisorName: new FormControl('',Validators.required),
+      mobileNumber: new FormControl('',Validators.required),
+      email: new FormControl('',Validators.required),
       isMobileValid: new FormControl(false),
       mobileISDCode: new FormControl(''),
     })
@@ -656,6 +668,7 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.activeSection == 1) {
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
+
       if (this.candidateFormGroup.invalid && this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
 
@@ -783,46 +796,58 @@ export class CandidateDetailsComponent implements OnInit {
     else if (this.activeSection == 3) {
 
       this.verificationFromGroup.markAllAsTouched()
-      console.log(this.verificationFromGroup)
-      if (this.verificationFromGroup.invalid) return
+      this.RefrenceVerificationFromGroup.markAllAsTouched()
+
+      if (this.verificationFromGroup.invalid ||  this.RefrenceVerificationFromGroup.invalid) return
       this.loadingService.showLoading()
-      try {
-        await this.uploadFaceFile()
-        await this.uploadIDFile()
-      } catch (err) {
-        let error: any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Photo upload error',
-          detail: error,
-          life: 3000
-        });
-        return
-      }
 
       let formObject = { ...this.verificationFromGroup.value, 'userReferences': this.RefrenceVerificationFromGroup.value.refrenceVerificationData.length >= 1 ? [...this.RefrenceVerificationFromGroup.value.refrenceVerificationData] : null }
 
-      if (formObject.userReferences.length >= 1) {
+      if (formObject.userReferences?.length >= 1) {
         formObject.userReferences = formObject.userReferences.map((data: any) => {
           data.mobileNumber = `${data.mobileISDCode}-${data.mobileNumber}`
           return data
         })
       }
 
-      this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
-        next: (response: any) => {
-          this.router.navigateByUrl('/jobseeker/candidate-dashboard')
-          this.toastService.add({
-            severity: 'success',
-            summary: 'KYC verification',
-            detail: response?.message,
-            life: 3000
+      try {
+
+        const formData = new FormData();
+        formData.append('file', this.actualUploadedImage ? this.actualUploadedImage : this.capturesid[0]);
+        this.candidateservice.uploadCandidateId(formData, this.loginData?.user?.userID).subscribe((response: any) => {
+          this.verificationFromGroup.get('document').setValue(response?.data)
+
+          const formData1 = new FormData();
+          formData1.append('file', this.captures[0]);
+          this.candidateservice.uploadCandidatePhoto(formData1, this.loginData?.user?.userID).subscribe((response: any) => {
+            this.verificationFromGroup.get('photo').setValue(response?.data)
+
+            this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
+              next: (response: any) => {
+                this.router.navigateByUrl('/jobseeker/candidate-dashboard')
+                this.toastService.add({
+                  severity: 'success',
+                  summary: 'KYC verification',
+                  detail: response?.message,
+                  life: 3000
+                });
+                this.loadingService.hideLoading()
+              }, error: (err: any) => {
+                this.loadingService.hideLoading()
+              }
+            })
           });
-          this.loadingService.hideLoading()
-        }, error: (err: any) => {
-          this.loadingService.hideLoading()
-        }
-      })
+        })
+      } catch (err) {
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error verifying KYC',
+          detail: error,
+          life: 3000
+        });
+        return
+      }
     }
   }
 
@@ -988,14 +1013,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.setupDevices()
   }
 
-  uploadFaceFile() {
-    const formData = new FormData();
-    formData.append('file', this.captures[0]);
-    let temp: any = lastValueFrom(this.candidateservice.uploadCandidatePhoto(formData, this.loginData?.user?.userID))
-    this.verificationFromGroup.get('photo').setValue(temp?.data)
-    return temp
-  }
-
 
 
   removeCurrent() {
@@ -1030,9 +1047,12 @@ export class CandidateDetailsComponent implements OnInit {
   isCapturedid: boolean = false
   idCameraInitialized = false
   async initiateIdCamera() {
+    if (this.mymenu) {
+      let temp: any
+      this.mymenu.toggle(temp);
+    }
     await this.setupDevicesid();
     this.idCameraInitialized = true
-    console.log('camera initialized');
 
   }
 
@@ -1081,13 +1101,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.setupDevicesid()
   }
 
-  uploadIDFile() {
-    const formData = new FormData();
-    formData.append('file', this.capturesid[0]);
-    let temp: any = lastValueFrom(this.candidateservice.uploadCandidateId(formData, this.loginData?.user?.userID))
-    this.verificationFromGroup.get('document').setValue(temp?.data)
-    return temp
-  }
+
 
   closeIdCamera() {
     if (this.videoid) {
@@ -1117,6 +1131,51 @@ export class CandidateDetailsComponent implements OnInit {
       .getContext("2d")
       .drawImage(image, 0, 0, this.WIDTH, this.HEIGHT);
   }
+
+  removeImageFromdCanves() {
+    const canvas = this.canvasid.nativeElement;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  resetCamera() {
+    this.idCameraInitialized = false
+    this.isCapturedid = false
+    this.actualUploadedImage = null
+    this.uploadedImage = null
+    this.verificationFromGroup.get('document').setValue(null)
+    this.removeImageFromdCanves()
+  }
+
+  uploadedImage: string | ArrayBuffer | null = null;
+  isImageUploaded: any = null
+  actualUploadedImage: any = null
+
+  handleFileUpload(event: any) {
+    const file = event.target?.files[0];
+    const imageSize = file?.size;
+    if (imageSize && imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload photo',
+        severity: 'error',
+        detail: 'Image size should be less than 2MB',
+      });
+      this.isImageUploaded = null
+    } else {
+      this.actualUploadedImage = file
+      const reader = new FileReader();
+      reader.readAsDataURL(file); // Read file as data URL
+      reader.onload = () => {
+        this.uploadedImage = reader.result; // Store data URL in uploadedImage
+        // console.log(this.uploadedImage);
+        this.verificationFromGroup.get('document').setValue('photo uploaded')
+        this.isImageUploaded = null
+      };
+      // console.log(file)
+      // this.uploadedImage = file
+    }
+  }
+
 
 
   getFormattedCityNames(selectedItems: any[]) {

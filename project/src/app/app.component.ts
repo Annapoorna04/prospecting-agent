@@ -117,7 +117,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         console.log('from app init');
 
-      //  this.handleRoute(this.router.url);
+       this.handleRoute(this.router.url);
       }
     });
   }
@@ -154,7 +154,7 @@ export class AppComponent implements OnInit {
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
-            case !loginData.kycVerified:
+            case !loginData.iskyc:
               this.navigateTo('/jobseeker/jobseeker-registration/3');
               break;
 

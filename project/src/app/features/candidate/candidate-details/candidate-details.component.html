@@ -27,7 +27,7 @@
 
                                 <div class="row" style="padding: 10px 0px;">
                                     <div class="col-lg-4">
-                                        <hb-email [label]="'Email Address'"
+                                        <hb-email class="disabled-email" [label]="'Email Address'"
                                             [control]="candidateFormGroup.controls.email" ngDefaultControl
                                             [readonly]="true" requiredErrorMessage="Please enter Email">
                                             <ng-container errorMessages>
@@ -61,7 +61,7 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Telephone Number<span class="mandatory">*</span></label>
+                                        <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
@@ -79,7 +79,7 @@
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="candidateFormGroup.get('overallExperience')?.errors?.['required']">Please
-                                                    enter Street overall experience.
+                                                    enter overall experience.
                                                 </small>
                                             </ng-container>
                                         </hb-textinput>
@@ -90,8 +90,9 @@
 
                                     <div class="col-lg-4">
                                         <label>Country</label>
-                                        <hb-dropdown optionLabel="countryName" class="select-company-location"
-                                            optionValue="countryID" placeholder="select country"
+                                        <hb-dropdown optionLabel="countryName"
+                                            class="select-company-location disabled-dropdown" optionValue="countryID"
+                                            placeholder="select country"
                                             [control]="candidateFormGroup.controls.countryID"
                                             [options]="masterData?.countries ?? []" [showClear]="false"
                                             [disabled]="true" [readonly]="true" [filter]="filter"
@@ -191,15 +192,15 @@
                                     <div class="row" style="padding: 10px 0px;margin-top: 20px;">
                                         <div class="col-lg-12"
                                             style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;">
-                                            <label>Executive Summary<span class="mandatory">*</span></label>
+                                            <label>Executive Summary</label>
                                             <quill-editor formControlName="executiveSummary"
                                                 placeholder="Enter executive summary" [modules]="quillConfig"
                                                 class="w-100"></quill-editor>
-                                            <ng-container nextErrorMessages>
+                                            <!-- <ng-container nextErrorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="candidateFormGroup.get('executiveSummary')?.touched && candidateFormGroup.get('executiveSummary')?.errors?.['required']">Please
                                                     enter professional summary</small>
-                                            </ng-container>
+                                            </ng-container> -->
                                         </div>
                                     </div>
                                 </div>
@@ -219,8 +220,7 @@
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                            Professional
-                                            Details</h3>
+                                            Personal Details</h3>
                                     </div>
                                 </div>
 
@@ -243,17 +243,17 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Marital Status<span class="mandatory">*</span></label>
+                                        <label>Marital Status</label>
                                         <hb-dropdown optionLabel="name" class="select-company-location"
                                             optionValue="value" placeholder="select marital status"
                                             [control]="professionalDetailsFormGroup.controls.maritalStatus"
                                             [options]="maritialArray" [showClear]="false" [filter]="filter">
-                                            <ng-container errorMessages>
+                                            <!-- <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="professionalDetailsFormGroup.get('maritalStatus')?.errors?.['required']">Please
                                                     marital status.
                                                 </small>
-                                            </ng-container>
+                                            </ng-container> -->
                                         </hb-dropdown>
                                     </div>
 
@@ -309,23 +309,21 @@
                                 <div class="row pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                        Add Key
+                                        Key
                                         Skills</h3>
 
-                                    <div class="col-lg-6 d-flex justify-content-end">
+                                    <!-- <div class="col-lg-6 d-flex justify-content-end">
                                         <button pButton type="button" label="Add more"
                                             style="color: #1BA80F !important;"
                                             class=" p-button-outlined p-button-tertiary add-more-btn"
                                             (click)="addKeySkill()" pTooltip="Add key skill"></button>
-                                    </div>
-
+                                    </div> -->
 
                                 </div>
 
-                                <div formArrayName="keySkillData">
+                                <!-- <div formArrayName="keySkillData">
 
                                     <div class="row" style="padding: 10px 0px;" style="margin: 10px 0px;"
-                                        [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
                                         style="padding: 10px;"
                                         *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
@@ -367,7 +365,7 @@
                                             <label style="margin-bottom: 0px !important;">Is Primary</label>
                                         </div>
 
-                                        <div *ngIf="keySkillsFormGroup.value.keySkillData?.length > 1" class="col-lg-1"
+                                        <div class="col-lg-1"
                                             style="display: flex; align-items: center; justify-content: start;margin-top: 20px;">
                                             <svg pTooltip="Remove key skill" style="cursor:pointer"
                                                 (click)="removekeySkillData(pointIndex)" width="25" height="25"
@@ -379,13 +377,77 @@
                                         </div>
 
                                     </div>
+                                </div> -->
 
 
+                                <table *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
+                                    <thead>
+                                        <tr>
+                                            <th style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
+                                            <th style="padding: 10px;">Month of Experience<span
+                                                    class="mandatory">*</span></th>
+                                            <th style="padding: 10px;text-align: center;">Is Primary</th>
+                                            <th style="padding: 10px;text-align: center;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody formArrayName="keySkillData">
+                                        <ng-container
+                                            *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index">
+                                            <tr [formGroupName]="pointIndex">
+                                                <td style="padding: 10px;">
+                                                    <p-dropdown [options]="masterData?.skills ?? []"
+                                                        formControlName="skillID" [optionLabel]="'skillName'"
+                                                        [optionValue]="'skillID'" [placeholder]="'Skill type'"
+                                                        [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
+                                                    </p-dropdown>
+                                                    <small class="block text-danger"
+                                                        *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
+                                                        Please select skill.
+                                                    </small>
+                                                </td>
+                                                <td style="padding: 10px;" scope="row">
 
-                                    <div style="display: flex;justify-content: end;width: 100%;">
-                                        <button pButton class="p-button-primary me-2" label="Add more skills"
-                                            (click)="addKeySkill()"></button>
-                                    </div>
+                                                    <input pInputText [type]="'text'" class="w-100" appNumbersOnly
+                                                        formControlName="yearsOfExperience"
+                                                        [placeholder]="'Month of experience'" />
+                                                    <small class="block text-danger"
+                                                        *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.invalid && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched">
+                                                        Please enter month of experience.
+                                                    </small>
+                                                </td>
+                                                <td style="padding: 10px;">
+                                                    <div
+                                                        style="display:flex; justify-content: center; align-items: center;">
+                                                        <p-checkbox formControlName="isPrimary" [binary]="true"
+                                                            inputId="binary"></p-checkbox>
+                                                    </div>
+
+                                                    <!-- <label style="margin-bottom: 0px !important;">Is Primary</label> -->
+                                                </td>
+                                                <td style="padding: 10px;">
+                                                    <div
+                                                        style="display:flex; justify-content: center; align-items: center;">
+
+                                                        <svg pTooltip="Remove key skill" style="cursor:pointer"
+                                                            (click)="removekeySkillData(pointIndex)" width="25"
+                                                            height="25" viewBox="0 0 25 25" fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg">
+                                                            <path
+                                                                d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
+                                                                fill="#FF1925" />
+                                                        </svg>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                    </tbody>
+                                </table>
+
+
+                                <div style="display: flex;justify-content: end;width: 100%;">
+                                    <button pButton class="p-button-outlined p-button-tertiary add-more-btn"
+                                        [label]=" keySkillsFormArray.value.length >= 1 ? ' Add more skill' : 'Add skill'"
+                                        (click)="addKeySkill()"></button>
                                 </div>
                             </div>
 
@@ -403,13 +465,15 @@
                                 <div class="row ">
                                     <h3 class="inner-title mb-1 col-lg-6"
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                        Add Employment</h3>
-                                    <div class="col-lg-6 d-flex justify-content-end">
-                                        <button pButton pTooltip="Add employment or career break" type="button"
+                                        Experience</h3>
+                                    <!-- <p-menu class="sideMenuItem" #menu [model]="items" [popup]="true"></p-menu> -->
+
+                                    <!-- <div class="col-lg-6 d-flex justify-content-end">
+                                        <button pButton pTooltip="Add experience or career break" type="button"
                                             label="Add more" style="color: #1BA80F !important;"
                                             class="p-button-outlined p-button-tertiary add-more-btn"
                                             (click)="menu.toggle($event)"></button>
-                                    </div>
+                                    </div> -->
 
                                 </div>
 
@@ -419,10 +483,9 @@
                                         *ngFor="let data of experienceFormArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
 
-                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                            style="padding: 10px;">
+                                        <div style="padding: 10px;">
 
-                                            <div *ngIf="experienceFormGroup.value.experienceData?.length > 1"
+                                            <div
                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
                                                 <svg pTooltip="Remove employment" style="cursor:pointer"
                                                     (click)="removexperienceData(pointIndex)" width="25" height="25"
@@ -504,13 +567,12 @@
                                                     <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                                                         inputId="binary"></p-checkbox>
                                                     <label style="margin-bottom: 0px !important;">I am currently working
-                                                        on
-                                                        this role<span class="mandatory">*</span></label>
+                                                        for this company.<span class="mandatory">*</span></label>
                                                 </div>
 
                                                 <div class="col-lg-4">
                                                     <label>Start Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="startDate"
+                                                    <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -567,7 +629,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>End Date</label>
-                                                    <p-calendar formControlName="endDate"
+                                                    <p-calendar formControlName="endDate" [minDate]="experienceFormArray.controls[pointIndex].get('startDate')?.value ? experienceFormArray.controls[pointIndex].get('startDate')?.value : null"
                                                         [showIcon]="true"></p-calendar>
                                                     <!-- <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -677,106 +739,99 @@
 
                                             <!-- ///////////////////////////////////////////////////////Projects /////////////////////////////////////////////// -->
 
-                                            <div class=" mt-3">
 
-                                                <div>
+                                            <div style="margin: 20px 0px;">
 
-                                                    <div class="row pt-3">
-                                                        <div class="col-md-12">
-                                                            <h3 class="inner-title mb-1"
-                                                                style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                                                Project</h3>
-                                                        </div>
+                                                <div class="row pt-3">
+                                                    <div class="col-md-12">
+                                                        <h3 class="inner-title mb-1"
+                                                            style="font-weight: 600;font-size: 20px;color: #1BA80F;">
+                                                            Project</h3>
                                                     </div>
+                                                </div>
 
-                                                    <div formArrayName="userProjects">
-                                                        <div style="margin: 10px 0px;"
-                                                            *ngFor="let data of getProjectsFormArray(pointIndex).controls; let nestedPointIndex = index"
-                                                            [formGroupName]="nestedPointIndex">
+                                                <div formArrayName="userProjects">
+                                                    <div style="margin: 0px 0px;"
+                                                        *ngFor="let data of getProjectsFormArray(pointIndex).controls; let nestedPointIndex = index"
+                                                        [formGroupName]="nestedPointIndex">
 
-                                                            <div [ngStyle]="nestedPointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                                                style="padding: 10px;">
+                                                        <div [ngStyle]="nestedPointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
+                                                            style="padding: 10px;">
 
-                                                                <div *ngIf="getProjectsFormArray(pointIndex).value.length > 1"
-                                                                    style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
-                                                                    <svg pTooltip="Add project data"
-                                                                        style="cursor: pointer"
-                                                                        (click)="removProjectData(pointIndex, nestedPointIndex)"
-                                                                        width="200" height="40" viewBox="0 0 200 40"
-                                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                        <path
-                                                                            d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                                                                            fill="#FF1925" />
-                                                                        <text x="25" y="22" font-size="16"
-                                                                            fill="#FF1925">Delete this project</text>
-                                                                    </svg>
+                                                            <div *ngIf="getProjectsFormArray(pointIndex).value.length > 1"
+                                                                style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
+                                                                <svg pTooltip="Add project data" style="cursor: pointer"
+                                                                    (click)="removProjectData(pointIndex, nestedPointIndex)"
+                                                                    width="200" height="40" viewBox="0 0 200 40"
+                                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path
+                                                                        d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
+                                                                        fill="#FF1925" />
+                                                                    <text x="25" y="22" font-size="16"
+                                                                        fill="#FF1925">Delete this project</text>
+                                                                </svg>
 
+                                                            </div>
+
+                                                            <div class="row" style="padding: 10px 0px;">
+
+                                                                <div class="col-lg-4">
+                                                                    <label>Project Title<span
+                                                                            class="mandatory">*</span></label>
+                                                                    <input [type]="'text'" class="w-100"
+                                                                        [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('projectTitle')?.invalid && getProjectsFormArray(pointIndex).get('projectTitle')?.touched }"
+                                                                        pInputText formControlName="projectTitle"
+                                                                        [placeholder]="'Title'" />
+                                                                    <ng-container>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="getProjectsFormArray(pointIndex).get('projectTitle')?.invalid && getProjectsFormArray(pointIndex).get('projectTitle')?.touched">Please
+                                                                            enter project title.
+                                                                        </small>
+                                                                    </ng-container>
                                                                 </div>
 
-                                                                <div class="row" style="padding: 10px 0px;">
 
-                                                                    <div class="col-lg-4">
-                                                                        <label>Project Title<span
-                                                                                class="mandatory">*</span></label>
-                                                                        <input [type]="'text'" class="w-100"
-                                                                            [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('projectTitle')?.invalid && getProjectsFormArray(pointIndex).get('projectTitle')?.touched }"
-                                                                            pInputText formControlName="projectTitle"
-                                                                            [placeholder]="'Title'" />
-                                                                        <ng-container>
-                                                                            <small class="block text-danger"
-                                                                                *ngIf="getProjectsFormArray(pointIndex).get('projectTitle')?.invalid && getProjectsFormArray(pointIndex).get('projectTitle')?.touched">Please
-                                                                                enter project title.
-                                                                            </small>
-                                                                        </ng-container>
-                                                                    </div>
-
-
-                                                                    <div class="col-lg-4">
-                                                                        <label>Project Status<span
-                                                                                class="mandatory">*</span></label>
-                                                                        <p-dropdown [options]="projectStatus"
-                                                                            [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('status')?.invalid && getProjectsFormArray(pointIndex).get('status')?.touched }"
-                                                                            formControlName="status"
-                                                                            [optionLabel]="'name'"
-                                                                            [optionValue]="'value'"
-                                                                            [placeholder]="'Project Status'"
-                                                                            [showClear]="true"
-                                                                            [resetFilterOnHide]="true"
-                                                                            [filter]="filter">
-                                                                        </p-dropdown>
-                                                                        <ng-container>
-                                                                            <small class="block text-danger"
-                                                                                *ngIf="getProjectsFormArray(pointIndex).get('status')?.invalid && getProjectsFormArray(pointIndex).get('status')?.touched">Please
-                                                                                enter project title.
-                                                                            </small>
-                                                                        </ng-container>
-                                                                    </div>
-
-                                                                    <div class="col-lg-4">
-                                                                        <label>Role<span
-                                                                                class="mandatory">*</span></label>
-                                                                        <p-dropdown [options]="RoleType"
-                                                                            [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('role')?.invalid && getProjectsFormArray(pointIndex).get('role')?.touched }"
-                                                                            formControlName="role"
-                                                                            [optionLabel]="'name'"
-                                                                            [optionValue]="'value'"
-                                                                            [placeholder]="'Role'" [showClear]="true"
-                                                                            [resetFilterOnHide]="true"
-                                                                            [filter]="filter">
-                                                                        </p-dropdown>
-                                                                        <ng-container>
-                                                                            <small class="block text-danger"
-                                                                                *ngIf="getProjectsFormArray(pointIndex).get('role')?.invalid && getProjectsFormArray(pointIndex).get('role')?.touched">Please
-                                                                                select role.
-                                                                            </small>
-                                                                        </ng-container>
-                                                                    </div>
-
+                                                                <div class="col-lg-4">
+                                                                    <label>Project Status<span
+                                                                            class="mandatory">*</span></label>
+                                                                    <p-dropdown [options]="projectStatus"
+                                                                        [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('status')?.invalid && getProjectsFormArray(pointIndex).get('status')?.touched }"
+                                                                        formControlName="status" [optionLabel]="'name'"
+                                                                        [optionValue]="'value'"
+                                                                        [placeholder]="'Project Status'"
+                                                                        [showClear]="true" [resetFilterOnHide]="true"
+                                                                        [filter]="filter">
+                                                                    </p-dropdown>
+                                                                    <ng-container>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="getProjectsFormArray(pointIndex).get('status')?.invalid && getProjectsFormArray(pointIndex).get('status')?.touched">Please
+                                                                            enter project title.
+                                                                        </small>
+                                                                    </ng-container>
                                                                 </div>
 
-                                                                <div class="row" style="padding: 10px 0px;">
+                                                                <div class="col-lg-4">
+                                                                    <label>Role<span class="mandatory">*</span></label>
+                                                                    <p-dropdown [options]="RoleType"
+                                                                        [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('role')?.invalid && getProjectsFormArray(pointIndex).get('role')?.touched }"
+                                                                        formControlName="role" [optionLabel]="'name'"
+                                                                        [optionValue]="'value'" [placeholder]="'Role'"
+                                                                        [showClear]="true" [resetFilterOnHide]="true"
+                                                                        [filter]="filter">
+                                                                    </p-dropdown>
+                                                                    <ng-container>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="getProjectsFormArray(pointIndex).get('role')?.invalid && getProjectsFormArray(pointIndex).get('role')?.touched">Please
+                                                                            select role.
+                                                                        </small>
+                                                                    </ng-container>
+                                                                </div>
 
-                                                                    <!-- <div class="col-lg-4">
+                                                            </div>
+
+                                                            <div class="row" style="padding: 10px 0px;">
+
+                                                                <!-- <div class="col-lg-4">
                                                                         <label>Team Size<span
                                                                                 class="mandatory">*</span></label>
                                                                         <p-dropdown [options]="TeamSize"
@@ -797,27 +852,25 @@
                                                                         </ng-container>
                                                                     </div> -->
 
-                                                                    <div class="col-lg-4">
-                                                                        <label>Team Size </label>
-                                                                        <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('teamSize')?.invalid && getProjectsFormArray(pointIndex).get('teamSize')?.touched }" -->
-                                                                        <input [type]="'text'" class="w-100"
-                                                                            appNumbersOnly pInputText
-                                                                            formControlName="teamSize"
-                                                                            [placeholder]="'Team size'" />
-                                                                    </div>
+                                                                <div class="col-lg-4">
+                                                                    <label>Team Size </label>
+                                                                    <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('teamSize')?.invalid && getProjectsFormArray(pointIndex).get('teamSize')?.touched }" -->
+                                                                    <input [type]="'text'" class="w-100" appNumbersOnly
+                                                                        pInputText formControlName="teamSize"
+                                                                        [placeholder]="'Team size'" />
+                                                                </div>
 
-                                                                    <div class="col-lg-4">
-                                                                        <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('duration')?.invalid && getProjectsFormArray(pointIndex).get('duration')?.touched }" -->
-                                                                        <label>Duration (In months) </label>
-                                                                        <input [type]="'text'" class="w-100"
-                                                                            appNumbersOnly pInputText
-                                                                            formControlName="duration"
-                                                                            [placeholder]="'Duration'" />
-                                                                    </div>
+                                                                <div class="col-lg-4">
+                                                                    <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('duration')?.invalid && getProjectsFormArray(pointIndex).get('duration')?.touched }" -->
+                                                                    <label>Duration (In months) </label>
+                                                                    <input [type]="'text'" class="w-100" appNumbersOnly
+                                                                        pInputText formControlName="duration"
+                                                                        [placeholder]="'Duration'" />
+                                                                </div>
 
 
 
-                                                                    <!-- <div class="col-lg-4">
+                                                                <!-- <div class="col-lg-4">
                                                                         <label>Duration<span
                                                                                 class="mandatory">*</span></label>
                                                                         <p-dropdown [options]="duration"
@@ -838,55 +891,54 @@
                                                                         </ng-container>
                                                                     </div> -->
 
+                                                            </div>
+
+
+                                                            <div class="row" style="padding: 10px 0px;">
+
+
+                                                                <div class="col-lg-8">
+                                                                    <label>Skils Used<span
+                                                                            class="mandatory">*</span></label>
+                                                                    <p-multiSelect class="custom-ms"
+                                                                        [options]="masterData?.skills ?? []"
+                                                                        display="chip" formControlName="skills"
+                                                                        defaultLabel="Select skills Used"
+                                                                        optionLabel="skillName" optionValue="skillName"
+                                                                        [maxSelectedLabels]="8"
+                                                                        (onKeyUp)="pKeyup($event)"
+                                                                        (onFilter)="pSearch($event)">
+                                                                    </p-multiSelect>
+                                                                    <ng-container errorMessages>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="getProjectsFormArray(pointIndex).get('skills')?.touched && getProjectsFormArray(pointIndex).get('skills')?.errors?.['required']">Please
+                                                                            select skills Used.
+                                                                        </small>
+                                                                    </ng-container>
                                                                 </div>
 
-
-                                                                <div class="row" style="padding: 10px 0px;">
-
-
-                                                                    <div class="col-lg-8">
-                                                                        <label>Skils Used<span
-                                                                                class="mandatory">*</span></label>
-                                                                        <p-multiSelect class="custom-ms"
-                                                                            [options]="masterData?.skills ?? []"
-                                                                            display="chip" formControlName="skills"
-                                                                            defaultLabel="Select skills Used"
-                                                                            optionLabel="skillName"
-                                                                            optionValue="skillName"
-                                                                            [maxSelectedLabels]="8"
-                                                                            (onKeyUp)="pKeyup($event)"
-                                                                            (onFilter)="pSearch($event)">
-                                                                        </p-multiSelect>
-                                                                        <ng-container errorMessages>
-                                                                            <small class="block text-danger"
-                                                                                *ngIf="getProjectsFormArray(pointIndex).get('skills')?.touched && getProjectsFormArray(pointIndex).get('skills')?.errors?.['required']">Please
-                                                                                select skills Used.
-                                                                            </small>
-                                                                        </ng-container>
-                                                                    </div>
-
-                                                                    <div class="col-lg-4">
-                                                                        <label>Project Description</label>
-                                                                        <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('description')?.invalid && getProjectsFormArray(pointIndex).get('description')?.touched }" -->
-                                                                        <input [type]="'text'" class="w-100" pInputText
-                                                                            formControlName="description"
-                                                                            [placeholder]="'Project Description'" />
-                                                                    </div>
-
+                                                                <div class="col-lg-4">
+                                                                    <label>Project Description</label>
+                                                                    <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('description')?.invalid && getProjectsFormArray(pointIndex).get('description')?.touched }" -->
+                                                                    <input [type]="'text'" class="w-100" pInputText
+                                                                        formControlName="description"
+                                                                        [placeholder]="'Project Description'" />
                                                                 </div>
 
                                                             </div>
 
                                                         </div>
 
-                                                        <div style="display: flex;justify-content: end;width: 100%;">
-                                                            <button pButton class="p-button-primary me-2"
-                                                                label="Add projects"
-                                                                (click)="addProject(pointIndex)"></button>
-                                                        </div>
                                                     </div>
 
+                                                    <div style="display: flex;justify-content: end;width: 100%;">
+                                                        <button pButton
+                                                            class="p-button-outlined p-button-tertiary add-more-btn"
+                                                            label="Add projects"
+                                                            (click)="addProject(pointIndex)"></button>
+                                                    </div>
                                                 </div>
+
                                             </div>
                                             <!-- ///////////////////////////////////////////////////////Projects /////////////////////////////////////////////// -->
 
@@ -895,7 +947,8 @@
                                     </div>
 
                                     <div style="display: flex;justify-content: end;width: 100%;">
-                                        <button pButton class="p-button-primary me-2 mt-2" label="Add more employment"
+                                        <button pButton class="p-button-outlined p-button-tertiary add-more-btn mt-2"
+                                            [label]="experienceFormArray.value.length >= 1 ? ' Add more experience' : 'Add experience'"
                                             (click)="addexperience()"></button>
                                     </div>
                                 </div>
@@ -906,7 +959,7 @@
 
                         <!-- ///////////////////////////////////////////////////////Career Break /////////////////////////////////////////////// -->
 
-                        <div class="tile mt-3" *ngIf="careerBreakFormGroup.value.careerBreakData?.length >= 1">
+                        <div class="tile mt-3">
 
                             <div [formGroup]="careerBreakFormGroup">
 
@@ -914,7 +967,7 @@
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                            Add Career Break</h3>
+                                            Career Break</h3>
                                     </div>
                                 </div>
 
@@ -923,8 +976,7 @@
                                         *ngFor="let data of careerBreakFormArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
 
-                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                            style="padding: 10px;">
+                                        <div style="padding: 10px;">
 
                                             <div
                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
@@ -1002,7 +1054,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Start Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="startDate"
+                                                    <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1093,7 +1145,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>End Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="endDate"
+                                                    <p-calendar formControlName="endDate" [minDate]="careerBreakFormArray.controls[pointIndex].get('startDate')?.value ? careerBreakFormArray.controls[pointIndex].get('startDate')?.value : null"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1141,9 +1193,9 @@
                                         </div>
 
                                     </div>
-
                                     <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
-                                        <button pButton class="p-button-primary me-2" label="Add more career break"
+                                        <button pButton class="p-button-outlined p-button-tertiary add-more-btn"
+                                            [label]="careerBreakFormArray.value.length >= 1 ? ' Add more career break' : 'Add career break'"
                                             (click)="addcareerBreakForm()"></button>
                                     </div>
                                 </div>
@@ -1172,7 +1224,7 @@
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                            Add Job Preference</h3>
+                                            Job Preference</h3>
                                     </div>
                                 </div>
 
@@ -1181,8 +1233,18 @@
                                         *ngFor="let data of JobPreferanceArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
 
-                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                            style="padding: 10px;">
+                                        <div
+                                            style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
+                                            <svg style="cursor:pointer" (click)="removJobPreferanceData(pointIndex)"
+                                                width="25" height="25" viewBox="0 0 25 25" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path
+                                                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
+                                                    fill="#FF1925" />
+                                            </svg>
+                                        </div>
+
+                                        <div style="padding: 10px;">
 
                                             <div *ngIf="jobPreferanceFormGroup.value.jobPreferanceData?.length > 1"
                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
@@ -1283,9 +1345,15 @@
                                     </div>
 
                                     <!-- <div style="display: flex;justify-content: end;width: 100%;">
-                                        <button pButton class="p-button-primary me-2" label="Add more job preferance"
+                                        <button pButton class="p-button-outlined p-button-tertiary add-more-btn" label="Add more job preferance"
                                             (click)="addJobPreferance()"></button>
                                     </div> -->
+                                </div>
+
+                                <div *ngIf="JobPreferanceArray.value.length == 0"
+                                    style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
+                                    <button pButton class="p-button-outlined p-button-tertiary add-more-btn"
+                                        [label]="' Add job preferance'" (click)="addJobPreferance()"></button>
                                 </div>
 
                             </div>
@@ -1303,16 +1371,16 @@
                                 <div class="row pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                        Add Educational
+                                        Educational
                                         Qualification</h3>
 
-                                    <div class="col-lg-6 d-flex justify-content-end">
+                                    <!-- <div class="col-lg-6 d-flex justify-content-end">
                                         <button pButton type="button" label="Add more"
                                             style="color: #1BA80F !important;"
                                             class="p-button-outlined p-button-tertiary add-more-btn"
                                             (click)="addEducationalQualification()"
                                             pTooltip="Add educational qualification"></button>
-                                    </div>
+                                    </div> -->
 
 
                                 </div>
@@ -1322,8 +1390,7 @@
                                         *ngFor="let data of EducationalQualificationArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
 
-                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                            style="padding: 10px;">
+                                        <div style="padding: 10px;">
 
                                             <div *ngIf="educationalQualificationFormGroup.value.educationalArrayData?.length > 1"
                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
@@ -1382,7 +1449,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Start Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="startDate"
+                                                    <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1473,7 +1540,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>End Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="endDate"
+                                                    <p-calendar formControlName="endDate" [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value : null"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1550,7 +1617,7 @@
                                     </div>
 
                                     <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
-                                        <button pButton class="p-button-primary me-2"
+                                        <button pButton class="p-button-outlined p-button-tertiary add-more-btn"
                                             label="Add more education qualifications"
                                             (click)="addEducationalQualification()"></button>
                                     </div>
@@ -1570,15 +1637,15 @@
                                 <div class="row pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                        Add Work
+                                        Work
                                         Permits</h3>
 
-                                    <div class="col-lg-6 d-flex justify-content-end">
+                                    <!-- <div class="col-lg-6 d-flex justify-content-end">
                                         <button pButton type="button" label="Add more"
                                             style="color: #1BA80F !important;"
                                             class="p-button-outlined p-button-tertiary add-more-btn"
                                             (click)="addWorkPermit()" pTooltip="Add work permit"></button>
-                                    </div>
+                                    </div> -->
 
                                 </div>
 
@@ -1587,10 +1654,9 @@
                                         *ngFor="let data of WorkPermitArray.controls; let pointIndex = index"
                                         [formGroupName]="pointIndex">
 
-                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                            style="padding: 10px;">
+                                        <div style="padding: 10px;">
 
-                                            <div *ngIf="workPermitFromGroup.value.workPermitData?.length > 1"
+                                            <div
                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
                                                 <svg pTooltip="Remove work permit" style="cursor:pointer"
                                                     (click)="removWorkPermitData(pointIndex)" width="25" height="25"
@@ -1637,7 +1703,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Expiry Date<span class="mandatory">*</span></label>
-                                                    <p-calendar formControlName="expiryDate"
+                                                    <p-calendar formControlName="expiryDate"  [minDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1686,7 +1752,9 @@
                                     </div>
 
                                     <div style="display: flex;justify-content: end;width: 100%;margin-top: 25px ">
-                                        <button pButton class="p-button-primary me-2" label="Add more work permit"
+                                        <button pButton class="p-button-outlined p-button-tertiary add-more-btn"
+                                            label="Add more work permit"
+                                            [label]="WorkPermitArray.value.length >= 1 ? ' Add more work permit' : 'Add work permit'"
                                             (click)="addWorkPermit()"></button>
                                     </div>
                                 </div>
@@ -1784,9 +1852,9 @@
                                                     <div
                                                         style="height: 50vh; border: 1px dotted black;position:relative">
 
-                                                        <div *ngIf="isCapturedid"
-                                                            style="display: flex;flex-direction: row;gap: 4px;position: absolute;top:5%;right: 5%;">
-                                                            <svg (click)="resetIdCamera()"
+                                                        <div
+                                                            style="display: flex;flex-direction: row;gap: 10px;position: absolute;top:5%;right: 5%;">
+                                                            <svg *ngIf="isCapturedid" (click)="resetIdCamera()"
                                                                 style="width: 40px; height:40px;cursor:pointer"
                                                                 xmlns="http://www.w3.org/2000/svg" data-name="Layer 1"
                                                                 viewBox="0 0 100 125" x="0px" y="0px">
@@ -1796,7 +1864,9 @@
                                                                     d="M50,27.71A25.22,25.22,0,0,0,24.82,52.23H17a1.45,1.45,0,0,0-1.1,2.4L25.58,65.9a1.45,1.45,0,0,0,2.21,0l9.69-11.27a1.45,1.45,0,0,0-1.11-2.4H27.73A22.29,22.29,0,1,1,50,75.2a1.45,1.45,0,1,0,0,2.9,25.2,25.2,0,1,0,0-50.39ZM33.21,55.14l-6.53,7.59-6.52-7.59Z" />
                                                             </svg>
 
-                                                            <!-- <svg (click)="uploadIDFile()" style="width: 40px; height:40px;cursor:pointer"
+                                                            <!-- <svg *ngIf="(this.verificationFromGroup.get('document').value != null && !isCapturedid)"
+                                                                (click)="uploadIDFile()"
+                                                                style="width: 40px; height:40px;cursor:pointer"
                                                                 xmlns="http://www.w3.org/2000/svg"
                                                                 xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
                                                                 x="0px" y="0px" viewBox="0 0 100 125"
@@ -1808,21 +1878,41 @@
                                                                         d="M35.2,40L49,26.2v37.5h2V26.2L64.8,40l1.4-1.4L50.7,23c-0.4-0.4-1-0.4-1.4,0L33.7,38.6L35.2,40z" />
                                                                 </g>
                                                             </svg> -->
+
+                                                            <svg *ngIf="this.verificationFromGroup.get('document').value"
+                                                                (click)="resetCamera()"
+                                                                style="width: 40px; height:40px;cursor:pointer"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                                                                x="0px" y="0px" viewBox="0 0 100 125"
+                                                                xml:space="preserve">
+                                                                <path class="st0"
+                                                                    d="M50,86.021c19.894,0,36.022-16.128,36.022-36.022c0-19.894-16.128-36.021-36.022-36.021  S13.979,30.105,13.979,50S30.106,86.021,50,86.021L50,86.021z M61.249,35.881c1.889-1.889,4.758,0.981,2.869,2.87L52.87,50  l11.249,11.249c1.889,1.889-0.98,4.759-2.869,2.869L50,52.87L38.751,64.118c-1.889,1.889-4.759-0.98-2.869-2.869L47.13,50  L35.882,38.751c-1.889-1.889,0.98-4.759,2.869-2.87L50,47.13L61.249,35.881L61.249,35.881z M78.34,78.341  c-15.652,15.652-41.029,15.652-56.681,0c-15.652-15.652-15.652-41.03,0-56.682c15.652-15.652,41.029-15.652,56.681,0  C93.993,37.312,93.993,62.689,78.34,78.341z" />
+                                                            </svg>
+
                                                         </div>
 
                                                         <div class="video-container"
                                                             style="display: flex;justify-content: center;align-items: center;">
-                                                            <video [class.show]="!isCapturedid"
+                                                            <video *ngIf="!uploadedImage" [class.show]="!isCapturedid"
                                                                 [class.hide]="isCapturedid" #videoid id="videoid"
                                                                 [width]="WIDTH" [height]="HEIGHT" autoplay></video>
 
-                                                            <canvas [class.show]="isCapturedid"
+                                                            <canvas *ngIf="!uploadedImage" [class.show]="isCapturedid "
                                                                 [class.hide]="!isCapturedid" #canvasid id="canvasid"
                                                                 [width]="WIDTH" [height]="HEIGHT"></canvas>
+
+                                                            <img *ngIf="uploadedImage" [src]="uploadedImage"
+                                                                style="width:100% ;height: 40vh;" />
                                                         </div>
 
-                                                        <div style="position: absolute;padding: 8px;border: 1px solid black;border-radius: 100px;background: red;right: 45%;bottom: 5%;cursor: pointer;"
-                                                            (click)="idCameraInitialized ? captureid() : initiateIdCamera() ">
+                                                        <div *ngIf="!this.verificationFromGroup.get('document').value"
+                                                            style="position: absolute;padding: 8px;border: 1px solid black;border-radius: 100px;background: red;right: 45%;bottom: 5%;cursor: pointer;"
+                                                            (click)="idCameraInitialized ? captureid() : mymenu.toggle($event) ">
+
+                                                            <p-menu class="sideCameraItem" #mymenu [model]="items"
+                                                                [popup]="true"></p-menu>
+
                                                             <svg width="42" height="42" viewBox="0 0 42 42" fill="none"
                                                                 xmlns="http://www.w3.org/2000/svg">
                                                                 <g clip-path="url(#clip0_784_110)">
@@ -1840,8 +1930,17 @@
                                                                     </clipPath>
                                                                 </defs>
                                                             </svg>
-
                                                         </div>
+
+
+
+                                                        <!-- <div class="col-lg-6 d-flex justify-content-end">
+                                                            <button pButton pTooltip="Add experience or career break"
+                                                                type="button" label="Add more"
+                                                                style="color: #1BA80F !important;"
+                                                                class="p-button-outlined p-button-tertiary add-more-btn"
+                                                                (click)="menu.toggle($event)"></button>
+                                                        </div> -->
 
                                                     </div>
                                                     <ng-container
@@ -1979,14 +2078,14 @@
                                                 Step 3
                                             </div>
 
-                                            <div>
+                                            <!-- <div>
                                                 <div style="display: flex;width: 100%;justify-content: end;">
                                                     <button pButton type="button" label="Add more"
                                                         style="color: #1BA80F !important;"
                                                         class="p-button-outlined p-button-tertiary add-more-btn"
                                                         (click)="addRefrenceVerification()"></button>
                                                 </div>
-                                            </div>
+                                            </div> -->
 
                                             <div [formGroup]="RefrenceVerificationFromGroup">
 
@@ -1994,7 +2093,7 @@
                                                     <div class="col-md-12">
                                                         <h3 class="inner-title mb-1"
                                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                                            Refrence Verification</h3>
+                                                            Reference Verification</h3>
                                                     </div>
                                                 </div>
 
@@ -2003,10 +2102,9 @@
                                                         *ngFor="let data of RefrenceVerificationArray.controls; let pointIndex = index"
                                                         [formGroupName]="pointIndex">
 
-                                                        <div [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}"
-                                                            style="padding: 10px;">
+                                                        <div style="padding: 10px;">
 
-                                                            <div *ngIf="RefrenceVerificationFromGroup.value.refrenceVerificationData?.length > 1"
+                                                            <div
                                                                 style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
                                                                 <svg style="cursor:pointer"
                                                                     (click)="removRefrenceVerificationData(pointIndex)"
@@ -2021,16 +2119,23 @@
                                                             <div class="row" style="padding: 10px 0px;">
 
                                                                 <div class="col-lg-4">
-                                                                    <label>Refrence</label>
-                                                                    <!-- [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched }" -->
+                                                                    <label>Refrence<span
+                                                                            class="mandatory">*</span></label>
                                                                     <input [type]="'text'" class="w-100" pInputText
+                                                                        [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched }"
                                                                         formControlName="supervisorName"
                                                                         [placeholder]="'Enter name'" />
+                                                                    <ng-container>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched">Please
+                                                                            select refrence name.
+                                                                        </small>
+                                                                    </ng-container>
                                                                 </div>
 
                                                                 <div class="col-lg-4">
                                                                     <label>Mobile
-                                                                        number</label>
+                                                                        number<span class="mandatory">*</span></label>
                                                                     <div class="panel-group" id="accordion">
                                                                         <app-country-picker
                                                                             [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
@@ -2038,11 +2143,17 @@
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-4">
-                                                                    <label>Email ID</label>
-                                                                    <!-- [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched }" -->
+                                                                    <label>Email ID<span
+                                                                            class="mandatory">*</span></label>
                                                                     <input [type]="'text'" class="w-100" pInputText
-                                                                        formControlName="email"
-                                                                        [placeholder]="'Email'" />
+                                                                        formControlName="email" [placeholder]="'Email'"
+                                                                        [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched }" />
+                                                                    <ng-container>
+                                                                        <small class="block text-danger"
+                                                                            *ngIf="RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched">Please
+                                                                            select email.
+                                                                        </small>
+                                                                    </ng-container>
                                                                 </div>
 
                                                             </div>
@@ -2053,8 +2164,10 @@
                                                     </div>
 
                                                     <div style="display: flex;justify-content: end;width: 100%;">
-                                                        <button pButton class="p-button-primary me-2"
-                                                            label="Add more"></button>
+                                                        <button pButton
+                                                            class="p-button-outlined p-button-tertiary add-more-btn"
+                                                            (click)="addRefrenceVerification()"
+                                                            [label]=" RefrenceVerificationArray.value.length >= 1 ? ' Add more reference' : 'Add reference'"></button>
                                                     </div>
                                                 </div>
 
@@ -2089,3 +2202,8 @@
 </div>
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>
+
+<input type="file" hidden #imageUpload [value]="isImageUploaded" accept="'.png, .jpg, .jpeg, .webp'"
+    (change)="handleFileUpload($event)" />
+
+<!-- [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}" -->
