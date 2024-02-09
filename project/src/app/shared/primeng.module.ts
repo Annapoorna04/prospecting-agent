@@ -33,6 +33,7 @@ import { InputSwitchModule } from 'primeng/inputswitch';
 import { MenuModule } from 'primeng/menu';
 import { PanelModule } from 'primeng/panel';
 import { SliderModule } from 'primeng/slider';
+import { DividerModule } from 'primeng/divider';
 @NgModule({
   declarations: [],
   imports: [
@@ -69,6 +70,7 @@ import { SliderModule } from 'primeng/slider';
     MenuModule,
     PanelModule,
     SliderModule,
+    DividerModule
   ],
   exports: [
     InputTextModule,
@@ -103,6 +105,7 @@ import { SliderModule } from 'primeng/slider';
     MenuModule,
     PanelModule,
     SliderModule,
+    DividerModule
   ],
   providers: [MessageService]
 })

@@ -11,12 +11,12 @@
                   <div class="col-lg-4">
                      <label>Job</label>
                      <p-dropdown [options]="jagir" [(ngModel)]="selectedJob" placeholder="Select Job" optionLabel="name"
-	[showClear]="true"></p-dropdown>
+                        [showClear]="true"></p-dropdown>
                   </div>
                   <div class="col-lg-4">
                      <label>Location<!-- <span class="mandatory">*</span> --></label>
-                     <p-dropdown [options]="thau" [(ngModel)]="selectedCity" placeholder="Select Location" optionLabel="name"
-	[showClear]="true"></p-dropdown>
+                     <p-dropdown [options]="thau" [(ngModel)]="selectedCity" placeholder="Select Location"
+                        optionLabel="name" [showClear]="true"></p-dropdown>
                   </div>
                   <div class="col-lg-4"
                      style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
@@ -83,7 +83,7 @@
 
 
 
-               <div class="mt-3 tile d-flex flex-column" style="height:100%">
+               <div class="mt-3 tile d-flex flex-column left-panel">
                   <div class="salary-range">
                      <div class="mb-2 bold d-flex justify-content-between">
                         <span>Salary Range</span>
@@ -103,52 +103,55 @@
                      <div class="mt-1 form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
                         <label class="form-check-label" for="defaultCheck1">
-                          WFH
+                           WFH
                         </label>
-                      </div>
-                      <div class="form-check">
+                     </div>
+                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck2">
                         <label class="form-check-label" for="defaultCheck2">
-                          WFO
+                           WFO
                         </label>
-                      </div>
-                      <div class="form-check">
+                     </div>
+                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck3">
                         <label class="form-check-label" for="defaultCheck3">
-                          Hybrid
+                           Hybrid
                         </label>
-                      </div>
-                      <div class="form-check">
+                     </div>
+                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck4">
                         <label class="form-check-label" for="defaultCheck4">
-                          Remote
+                           Remote
                         </label>
-                      </div>
+                     </div>
                   </div>
                   <div class="mt-4 job-type">
                      <span class="bold">Job Type</span>
                      <div class="mt-1 form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck5">
                         <label class="form-check-label" for="defaultCheck5">
-                          Full Time
+                           Full Time
                         </label>
-                      </div>
-                      <div class="form-check">
+                     </div>
+                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" value="" id="defaultCheck6">
                         <label class="form-check-label" for="defaultCheck6">
-                          Part Time
+                           Part Time
                         </label>
-                      </div>
+                     </div>
                   </div>
-                  <div class="mt-4 job-location">
+                  <div class="mt-4 mb-5 job-location">
                      <span class="mb-2 bold">Job Location</span>
-                     <p-dropdown [options]="cities" [(ngModel)]="selectedCity" placeholder="Select a City" optionLabel="name" [showClear]="true"></p-dropdown>
+                     <p-dropdown [options]="cities" [(ngModel)]="selectedCity" placeholder="Select a City"
+                        optionLabel="name" [showClear]="true"></p-dropdown>
                   </div>
                   <div class="mt-auto">
                      <button pButton pRipple type="button" class="p-button-outlined p-button-success">
                         <svg width="23" height="25" viewBox="0 0 23 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                           <path d="M10.6517 24.2188H8.375V12.3939L0.171875 2.62832V0.78125H22.4375V2.61777L14.625 12.3834V20.2455L10.6517 24.2188ZM9.9375 22.6562H10.0045L13.0625 19.5983V11.8354L20.6558 2.34375H1.97363L9.9375 11.8248V22.6562Z" fill="#1BA80F"/>
-                           </svg>Apply Filter
+                           <path
+                              d="M10.6517 24.2188H8.375V12.3939L0.171875 2.62832V0.78125H22.4375V2.61777L14.625 12.3834V20.2455L10.6517 24.2188ZM9.9375 22.6562H10.0045L13.0625 19.5983V11.8354L20.6558 2.34375H1.97363L9.9375 11.8248V22.6562Z"
+                              fill="#1BA80F" />
+                        </svg>Apply Filter
                      </button>
                   </div>
                </div>
@@ -159,8 +162,19 @@
             </div>
             <div class="col-md-8 col-lg-9 d-flex flex-column">
                <div class="mb-3 tile tile-right">
-                  <div class="bold green">Company Name</div>
-                  <h1 class="job-title">Job Title</h1>
+                  <div class="d-flex justify-content-between align-items-center">
+                     <div class="d-flex flex-column">
+                        <div class="bold green">Company Name</div>
+                        <h1 class="job-title">Job Title</h1>
+                     </div>
+                     <div class="me-2">
+                        <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                           <path d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z" stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                           </svg>
+
+                     </div>
+                  </div>
+
                   <p class="details">
                      <svg width="10" height="18" viewBox="0 0 10 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
@@ -200,8 +214,12 @@
                   </p>
 
                   <p>
-                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
-                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam
+                     exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam
+                     culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam
+                     labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus
+                     nulla veniam repellendus ex dicta quos.
                   </p>
                   <div class="orange">
                      Posted: 5 days ago
@@ -249,8 +267,12 @@
                   </p>
 
                   <p>
-                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
-                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam
+                     exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam
+                     culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam
+                     labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus
+                     nulla veniam repellendus ex dicta quos.
                   </p>
                   <div class="orange">
                      Posted: 5 days ago
@@ -298,8 +320,12 @@
                   </p>
 
                   <p>
-                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam culpa sit illo! Vel.
-                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus nulla veniam repellendus ex dicta quos.
+                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum doloremque neque vel aliquam
+                     exercitationem reprehenderit a, cumque excepturi id accusamus quam nam, ut facilis dolorem totam
+                     culpa sit illo! Vel.
+                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Nam perspiciatis aliquid, corporis ullam
+                     labore neque doloremque accusantium perferendis autem vero quasi facilis assumenda voluptatibus
+                     nulla veniam repellendus ex dicta quos.
                   </p>
                   <div class="orange">
                      Posted: 5 days ago

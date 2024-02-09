@@ -432,6 +432,14 @@ export class PostJobComponent implements OnInit {
     );
   }
 
+  dashOnly(event: any): void {
+    const keyPressed = event.key;
+    const keyCode = keyPressed.charCodeAt(0);
+    if (keyCode === 45 || keyCode === 65 || keyCode === 66 || keyCode === 68 || (keyCode >= 48 && keyCode <= 57)) {
+      return;
+    }
+    event.key = keyPressed.replace(/[^0-9-]/g, '');
+  }
   addExternalInterviewer() {
     console.log('External Interviewer var:', this.ExternalInterviewer);
     this.jobPostInterviewFormGroup.patchValue({
@@ -538,7 +546,9 @@ export class PostJobComponent implements OnInit {
   }
 
   changedEditor(e: any) {
-    this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
+    setTimeout(() => {
+      this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
+    }, 0);
   }
   addInterviewDetails(isFromAddMore = false) {
     const data =
@@ -830,16 +840,12 @@ export class PostJobComponent implements OnInit {
 
     Object.keys(this.jobPostFormGroup.controls).forEach(key => {
       if (!dynamicAndOptionalControls.some(controlname => controlname === key)) {
-        if (key !== 'jobDescription') {
           const value =
             this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].value;
           const num_validators = [Validators.required];
           this.jobPostFormGroup.controls[
             key as keyof IJobPostFormGroup
           ].setValidators(value === 0 ? num_validators : [Validators.required]);
-        } else {
-          this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].clearValidators();
-        }
       }
     });
   }

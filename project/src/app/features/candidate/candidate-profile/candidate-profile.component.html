@@ -218,6 +218,7 @@
                         <div class="grid-desc">
                             <span class="colon">:</span> {{ currentCompany.jobDescription }}
                         </div>
+                        <p-divider *ngIf="currentCompanies.length>1" type="solid" align="center"></p-divider>
                     </div>
                 </div>
 
@@ -250,7 +251,7 @@
                         <div class="grid-desc">
                             <span class="colon">:</span>
                             <ng-container *ngFor="let userLocationPreference of userLocationPreferences">
-                                {{ userLocationPreference.locationPreferenceID }}
+                                <p class="me-4 black">{{ userLocationPreference.locationPreferenceID }}</p>
                             </ng-container>
                         </div>
                     </div>
@@ -301,119 +302,121 @@
                         <div class="grid-desc">
                             <span class="colon">:</span> {{userEducation.description}}
                         </div>
+                        <p-divider *ngIf="userEducations.length>1" type="solid" align="center"></p-divider>
                     </div>
+
+                    <!-- Personal details -->
+                    <div class="row mt-4 pb-3" style="background: white;">
+                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
+                            <div class="d-flex flex-row">
+                                <img class="mt-1" height="45%" src="assets/images/person.png">
+                                <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
+                            </div>
+                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
+                                class="p-button-primary p-button-rounded view-details-rounded"
+                                (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
+                            </button>
+                        </div>
+                        <div class="mt-3 basic-details-part">
+                            <div class="grid-title">Gender</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{userDetails.gender}}
+                            </div>
+                            <div class="grid-title">Marital Status</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{userDetails.maritalStatus}}
+                            </div>
+                            <div class="grid-title">Date of Birth</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{ userDetails.dateOfBirth }}
+                            </div>
+                            <div class="grid-title">Language</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{ userDetails.language }}
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Work Permits -->
+                    <div class="row mt-4 pb-3" style="background: white;">
+                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
+                            <div class="d-flex flex-row">
+                                <img class="mt-1" height="45%" src="assets/images/person.png">
+                                <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
+                            </div>
+                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
+                                class="p-button-primary p-button-rounded view-details-rounded"
+                                (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
+                            </button>
+                        </div>
+                        <div *ngFor="let userWorkPermit of userWorkPermits" class="mt-3 basic-details-part">
+                            <div class="grid-title">Work permit type</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{userWorkPermit.workPermitType}}
+                            </div>
+                            <div class="grid-title">Country</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{userWorkPermit.countryID}}
+                            </div>
+                            <div class="grid-title">Expiry date</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{userWorkPermit.expiryDate}}
+                            </div>
+                            <div class="grid-title">Description</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span> {{userWorkPermit.description}}
+                            </div>
+                            <p-divider *ngIf="userWorkPermits.length>1" type="solid" align="center"></p-divider>
+                        </div>
+                    </div>
+
+
+
+                    <!-- basic details modal================================================================================ -->
+                    <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
+                        [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
+                        [contentStyle]="{'overflow':'auto'}">
+                        <div [formGroup]="basicDetailsForm">
+                            <div class="grid-comp-resp">
+                                <div>
+                                    <label>Phone<span class="mandatory">*</span></label>
+                                    <hb-dropdown [control]="basicDetailsForm.controls.phone" [options]="skills"
+                                        optionLabel="phoneNumber" optionValue="phone" [showClear]="false"
+                                        [required]="true"></hb-dropdown>
+                                </div>
+                                <div>
+                                    <hb-numeric [control]="basicDetailsForm.controls.userID" [label]="'Zip code'"
+                                        [showIncrementButtons]="true" [minValue]="1"
+                                        [allowDecimals]="false"></hb-numeric>
+                                </div>
+                                <div>
+                                    <hb-numeric [control]="basicDetailsForm.controls.stateID" [label]="'Address'"
+                                        [showIncrementButtons]="true" [minValue]="1" [required]="true">
+                                    </hb-numeric>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <label>About Company<span class="mandatory">*</span></label>
+                                    <hb-textarea [control]="basicDetailsForm.controls['professionalSummary']">
+                                        <ng-container errorMessages>
+                                            <small class="block text-danger"
+                                                *ngIf="basicDetailsForm.controls['professionalSummary'].errors?.['required']">This
+                                                field cannot be left blank.</small>
+                                        </ng-container>
+                                    </hb-textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <ng-template pTemplate="footer">
+                            <button pButton class="p-button-primary mx-2" type="submit" label="Update"
+                                (click)="onSaveBasicDetails()" [disabled]="shouldBasicDetailsDisable()"></button>
+                            <button pButton type="button" label="Cancel" class="p-button-danger"
+                                (click)="resetBasicDetailsForm()"></button>
+                        </ng-template>
+                    </p-dialog>
+
                 </div>
-
-                <!-- Personal details -->
-                <div class="row mt-4 pb-3" style="background: white;">
-                    <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                        <div class="d-flex flex-row">
-                            <img class="mt-1" height="45%" src="assets/images/person.png">
-                            <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
-                        </div>
-                        <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                            class="p-button-primary p-button-rounded view-details-rounded"
-                            (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
-                        </button>
-                    </div>
-                    <div class="mt-3 basic-details-part">
-                        <div class="grid-title">Gender</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{userDetails.gender}}
-                        </div>
-                        <div class="grid-title">Marital Status</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span>{{userDetails.maritalStatus}}
-                        </div>
-                        <div class="grid-title">Date of Birth</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{ userDetails.dateOfBirth }}
-                        </div>
-                        <div class="grid-title">Language</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{ userDetails.language }}
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- Work Permits -->
-                <div class="row mt-4 pb-3" style="background: white;">
-                    <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                        <div class="d-flex flex-row">
-                            <img class="mt-1" height="45%" src="assets/images/person.png">
-                            <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
-                        </div>
-                        <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                            class="p-button-primary p-button-rounded view-details-rounded"
-                            (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
-                        </button>
-                    </div>
-                    <div *ngFor="let userWorkPermit of userWorkPermits" class="mt-3 basic-details-part">
-                        <div class="grid-title">Work permit type</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{userWorkPermit.workPermitType}}
-                        </div>
-                        <div class="grid-title">Country</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span>{{userWorkPermit.countryID}}
-                        </div>
-                        <div class="grid-title">Expiry date</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{userWorkPermit.expiryDate}}
-                        </div>
-                        <div class="grid-title">Description</div>
-                        <div class="grid-desc">
-                            <span class="colon">:</span> {{userWorkPermit.description}}
-                        </div>
-
-                    </div>
-                </div>
-
-
-
-                <!-- basic details modal================================================================================ -->
-                <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
-                    [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
-                    <div [formGroup]="basicDetailsForm">
-                        <div class="grid-comp-resp">
-                            <div>
-                                <label>Phone<span class="mandatory">*</span></label>
-                                <hb-dropdown [control]="basicDetailsForm.controls.phone" [options]="skills"
-                                    optionLabel="phoneNumber" optionValue="phone" [showClear]="false"
-                                    [required]="true"></hb-dropdown>
-                            </div>
-                            <div>
-                                <hb-numeric [control]="basicDetailsForm.controls.userID" [label]="'Zip code'"
-                                    [showIncrementButtons]="true" [minValue]="1" [allowDecimals]="false"></hb-numeric>
-                            </div>
-                            <div>
-                                <hb-numeric [control]="basicDetailsForm.controls.stateID" [label]="'Address'"
-                                    [showIncrementButtons]="true" [minValue]="1" [required]="true">
-                                </hb-numeric>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <label>About Company<span class="mandatory">*</span></label>
-                                <hb-textarea [control]="basicDetailsForm.controls['professionalSummary']">
-                                    <ng-container errorMessages>
-                                        <small class="block text-danger"
-                                            *ngIf="basicDetailsForm.controls['professionalSummary'].errors?.['required']">This
-                                            field cannot be left blank.</small>
-                                    </ng-container>
-                                </hb-textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <ng-template pTemplate="footer">
-                        <button pButton class="p-button-primary mx-2" type="submit" label="Update"
-                            (click)="onSaveBasicDetails()" [disabled]="shouldBasicDetailsDisable()"></button>
-                        <button pButton type="button" label="Cancel" class="p-button-danger"
-                            (click)="resetBasicDetailsForm()"></button>
-                    </ng-template>
-                </p-dialog>
-
             </div>
         </div>
-    </div>

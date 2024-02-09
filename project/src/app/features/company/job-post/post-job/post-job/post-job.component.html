@@ -30,8 +30,7 @@
               <hb-dropdown [label]="'Job type'" [required]="true" optionValue="jobTypeID"
                 [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName" [options]="masterData.jobTypes"
                 placeholder="Select Job Type" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
-                <ng-container
-                  errorMessages>
+                <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobType?.errors?.['required']">This
                     field cannot be left blank.</small>
                 </ng-container>
@@ -39,14 +38,15 @@
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
-              <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true" [allowDecimals]="true"
-                [control]="jobPostFormGroup.controls.compensation" [placeholder]="'Enter compensation'"></hb-numeric>
+              <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true"
+                [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"
+                [placeholder]="'Enter compensation'"></hb-numeric>
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
-              <hb-dropdown [label]="'Pay Cycle'" [required]="true"
-                [control]="jobPostFormGroup.controls.payScalePeriod" optionValue="payscaleCode"
-                optionLabel="payscaleType" [options]="payScalePeriods" placeholder="Select Pay Scale" [filter]="filter"
+              <hb-dropdown [label]="'Pay Cycle'" [required]="true" [control]="jobPostFormGroup.controls.payScalePeriod"
+                optionValue="payscaleCode" optionLabel="payscaleType" [options]="payScalePeriods"
+                placeholder="Select Pay Scale" [filter]="filter"
                 requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.payScalePeriod?.errors?.['required']">This field
@@ -63,15 +63,16 @@
             <div class="col-lg-4 col-md-6">
               <div>
                 <div>
-                  <label>Automatic Schedule</label> 
+                  <label>Automatic Schedule</label>
                 </div>
                 <label class="switch">
-                  <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()" [ngModelOptions]="{standalone: true}">
+                  <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()"
+                    [ngModelOptions]="{standalone: true}">
                   <div class="slider round">
-                   <span class="on">YES</span>
-                   <span class="off">NO</span>
+                    <span class="on">YES</span>
+                    <span class="off">NO</span>
                   </div>
-                 </label>
+                </label>
                 <!-- <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostInterviewFormGroup.controls.isAutomatic.errors?.['required']">This
@@ -94,8 +95,8 @@
             <div class="col-lg-4 col-md-6">
               <hb-dropdown [label]="'Workplace'" [required]="true" [control]="jobPostFormGroup.controls.workPlace"
                 optionValue="workplaceCode" optionLabel="workplaceType" [options]="workPlaceTypes"
-                placeholder="Select Work Place" [filter]="filter" requiredErrorMessage="This field cannot be left blank."><ng-container
-                  errorMessages>
+                placeholder="Select Work Place" [filter]="filter"
+                requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.workPlace?.errors?.['required']">This field cannot be left
                     blank.</small>
@@ -104,9 +105,10 @@
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
-              <hb-dropdown [label]="'Point of Contact'" [required]="true" [control]="jobPostFormGroup.controls.pointOfContact"
-                optionValue="userID" optionLabel="poc" [options]="companyUsers"
-                placeholder="Select Point Of Contact" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+              <hb-dropdown [label]="'Point of Contact'" [required]="true"
+                [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
+                [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
+                requiredErrorMessage="This field cannot be left blank.">
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This field cannot be left
@@ -120,7 +122,7 @@
                 optionValue="departmentID" optionLabel="departmentName" [options]="masterData.departments"
                 placeholder="Select Industry" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
-                <!-- <ng-container errorMessages>
+              <!-- <ng-container errorMessages>
                   <small
                     class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.departmentID?.errors?.['required']"
@@ -132,7 +134,9 @@
             <div class="col-lg-4 col-md-6">
               <div class="field">
                 <label class="block">Valid Till</label>
-                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'" [minDate]="minDate"></hb-calendar-input>
+                <hb-calendar-input [required]="true" [control]="jobPostFormGroup.controls.expiryDate" view="date"
+                  dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
+                  [placeholder]="'Select Valid Till'" [minDate]="minDate"></hb-calendar-input>
                 <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container>
@@ -149,18 +153,22 @@
               </hb-numeric>
             </div>
             <!--  -->
-        <div class="col-lg-12">
-          <!-- <hb-textarea [label]="'Job Description'" [required]="false"
+            <div class="col-lg-12">
+              <!-- <hb-textarea [label]="'Job Description'" [required]="false"
             [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
           </hb-textarea> -->
-          <label >Job Description</label>
-           <quill-editor class="quillText" [(ngModel)]="quillValue" (onEditorChanged)="changedEditor($event)" [style]="{width: '100%'}"
-                placeholder="Job Description"
-                [modules]="quillConfig"></quill-editor>
-        </div>
+              <label>Job Description<span class="mandatory">*</span></label>
+              <quill-editor class="quillText" [(ngModel)]="quillValue" (onEditorChanged)="changedEditor($event)"
+                [style]="{width: '100%'}" placeholder="Job Description" [modules]="quillConfig"></quill-editor>
+              <ng-container errorMessages>
+                <small class="block text-danger"
+                  *ngIf="jobPostFormGroup.dirty && jobPostFormGroup.controls.jobDescription?.errors?.['required']">This
+                  field cannot be left blank.</small>
+              </ng-container>
+            </div>
           </div>
         </div>
-        
+
         <!-- Locations========================================================================= -->
         <div class="tile mt-3" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
           <div class="row">
@@ -192,11 +200,14 @@
               </hb-dropdown>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Street Address'" [control]="location.streetAddress" [placeholder]="'Enter street address'">
+              <label>Street Address<span class="mandatory">*</span></label>
+              <hb-textinput [control]="location.streetAddress"
+                [placeholder]="'Enter street address'">
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [placeholder]="'Enter Zipcode'">
+              <label>Location Zipcode<span class="mandatory">*</span></label>
+              <hb-textinput (keydown)="dashOnly($event)" [control]="location.zipCode" [placeholder]="'Enter Zipcode'">
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6" *ngIf="i > 0">
@@ -221,12 +232,14 @@
             <div class="col-lg-4 col-md-6">
               <hb-dropdown [label]="'Qualification'" [control]="qual_ctrl.qualification" optionValue="qualificationID"
                 optionLabel="qualificationName" [options]="qual_ctrl.qualificationOptions"
-                placeholder="Select Qualification" (onChange)="setSpecializations(i)" [filter]="filter" requiredErrorMessage="This field cannot be left blank."></hb-dropdown>
+                placeholder="Select Qualification" (onChange)="setSpecializations(i)" [filter]="filter"
+                requiredErrorMessage="This field cannot be left blank."></hb-dropdown>
             </div>
             <div class="col-lg-4 col-md-6">
               <hb-dropdown [label]="'Specialization'" [control]="qual_ctrl.specialization"
                 optionValue="specializationID" optionLabel="specializationName"
-                [options]="qual_ctrl.specializationOptions" placeholder="Select Specialization" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                [options]="qual_ctrl.specializationOptions" placeholder="Select Specialization" [filter]="filter"
+                requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
             </div>
             <div class="col-lg-3 col-md-6" *ngIf="i > 0">
@@ -323,157 +336,165 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-3 col-md-3">
-              <button pButton type="button" label="Add Interview Round +" class="p-button-outlined p-button-tertiary add-more-btn add-more add-rnd"
-                   (click)="addInterviewDetailsModel()"></button>
-                   <span style="color: red; margin-left: 10px; font-size: 15px;"><strong>*</strong></span>
+              <button pButton type="button" label="Add Interview Round +"
+                class="p-button-outlined p-button-tertiary add-more-btn add-more add-rnd"
+                (click)="addInterviewDetailsModel()"></button>
+              <span style="color: red; margin-left: 10px; font-size: 15px;"><strong>*</strong></span>
             </div>
             <div class="col-lg-3 col-md-3">
               <label class="rnd-border">Total Rounds<span> {{countRound}}</span></label>
             </div>
-            </div>
           </div>
+        </div>
         <!-- Job Post Interview Details============================================================== -->
         <!--  Job Post Data Grid-->
 
         <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns" [paginator]="false"
-                [rows]="jobInterviewRounds.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
-                (actionEvents)="handleActionEvents($event)"></hb-grid>
+          [rows]="jobInterviewRounds.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
+          (actionEvents)="handleActionEvents($event)"></hb-grid>
 
         <!-- Job Post interview details Pop-up -->
-          <!-- isEditing ? 'Edit Round' + ' ' + (editCount).toString() : 'Round' + ' ' + (countRound + 1).toString() -->
-          <!-- Job Post Interview Details -->
-          <p-dialog class="popup-dialog" [header]="
+        <!-- isEditing ? 'Edit Round' + ' ' + (editCount).toString() : 'Round' + ' ' + (countRound + 1).toString() -->
+        <!-- Job Post Interview Details -->
+        <p-dialog class="popup-dialog" [header]="
               isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
             " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '60vw', height: '25vw' }"
-            (onHide)="cancel(jobPostInterviewFormGroup)">
-            <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
-              <div class="row py-4">
-                <div class="col-lg-4 col-md-6">
-                  <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
-                    optionValue="interviewTypeID" optionLabel="interviewTypeName" [options]="masterData.interviewTypes" [required]="true"
-                    placeholder="Select Interview Type" requiredErrorMessage="This field cannot be left blank.">
-                  </hb-dropdown>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                  <hb-dropdown [label]="'Interview Round Type'"
-                    [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
-                    optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true" placeholder="Select Interview Round Type"
-                    requiredErrorMessage="This field cannot be left blank.">
-                  </hb-dropdown>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                  <hb-dropdown [label]="'Interviewer Designation'"
-                    [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewerDesignationID"
-                    optionLabel="interviewerDesignationName" [options]="masterData.interviewerDesignations" [required]="true" placeholder="Select Interviewer Designation"
-                    requiredErrorMessage="This field cannot be left blank.">
-                  </hb-dropdown>
-                </div>
+          (onHide)="cancel(jobPostInterviewFormGroup)">
+          <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
+            <div class="row py-4">
+              <div class="col-lg-4 col-md-6">
+                <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
+                  optionValue="interviewTypeID" optionLabel="interviewTypeName" [options]="masterData.interviewTypes"
+                  [required]="true" placeholder="Select Interview Type"
+                  requiredErrorMessage="This field cannot be left blank.">
+                </hb-dropdown>
+              </div>
+              <div class="col-lg-4 col-md-6">
+                <hb-dropdown [label]="'Interview Round Type'"
+                  [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
+                  optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true"
+                  placeholder="Select Interview Round Type" requiredErrorMessage="This field cannot be left blank.">
+                </hb-dropdown>
+              </div>
+              <div class="col-lg-4 col-md-6">
+                <hb-dropdown [label]="'Interviewer Designation'"
+                  [control]="jobPostInterviewFormGroup.controls.interviewingRole" optionValue="interviewerDesignationID"
+                  optionLabel="interviewerDesignationName" [options]="masterData.interviewerDesignations"
+                  [required]="true" placeholder="Select Interviewer Designation"
+                  requiredErrorMessage="This field cannot be left blank.">
+                </hb-dropdown>
+              </div>
 
-                <!-- <div class="col-lg-4 col-md-6"> -->
-                  <!-- <hb-numeric [label]="'interviewer Count'" [control]="
+              <!-- <div class="col-lg-4 col-md-6"> -->
+              <!-- <hb-numeric [label]="'interviewer Count'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerCount
                     " > -->
-                    <!-- <ng-container errorMessages>
+              <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerCount?.errors?.['required']">This field
                         cannot be left blank.</small>
                     </ng-container> -->
-                  <!-- </hb-numeric> -->
-                <!-- </div> -->
-                <div class="col-lg-4 col-md-6">
-                  <hb-numeric [label]="'Interviewer Experience'" [control]="
+              <!-- </hb-numeric> -->
+              <!-- </div> -->
+              <div class="col-lg-4 col-md-6">
+                <hb-numeric [label]="'Interviewer Experience'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerExperence
                     " placeholder="Select Interviewer Experience">
-                    <!-- <ng-container errorMessages>
+                  <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerExperence?.errors?.['required']">This field
                         cannot be left blank.</small>
                     </ng-container> -->
-                  </hb-numeric>
-                </div>
-                <div class="col-lg-4 col-md-6">
+                </hb-numeric>
+              </div>
+              <div class="col-lg-4 col-md-6">
+                <div>
                   <div>
-                    <div>
-                      <label>Include External Interviewer</label> 
+                    <label>Include External Interviewer</label>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
+                      (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
+                    <div class="slider round">
+                      <span class="on">YES</span>
+                      <span class="off">NO</span>
                     </div>
-                    <label class="switch">
-                      <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer" (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
-                      <div class="slider round">
-                       <span class="on">YES</span>
-                       <span class="off">NO</span>
-                      </div>
-                     </label>
-                    <ng-container errorMessages>
-                      <small class="block text-danger"
-                        *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">This
-                        field cannot be left blank.</small>
-                    </ng-container>
+                  </label>
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">This
+                      field cannot be left blank.</small>
+                  </ng-container>
+                </div>
+              </div>
+              <div style="color: cadetblue;"><strong>Evaluation Criteria :</strong></div>
+              <div class="row py-6" style="margin-top:30px">
+                <div class="col-lg-7 col-md-7 radio-row">
+                  <label class="radio-label">Communication</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="communication"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
                   </div>
                 </div>
-                <div style="color: cadetblue;"><strong>Evaluation Criteria :</strong></div>
-                <div class="row py-6" style="margin-top:30px" >
-                  <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">Communication</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                      <p-radioButton [value]="category.catagoriesCode" [required]="true" formControlName ="communication"></p-radioButton>
-                      <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
-                    </div>
+              </div>
+              <div class="row py-6">
+                <div class="col-lg-7 col-md-7 radio-row">
+                  <label class="radio-label">TechnicalAbilty</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="technicalAbilty"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
                   </div>
                 </div>
-                <div class="row py-6">
-                  <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">TechnicalAbilty</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                      <p-radioButton [value]="category.catagoriesCode" [required]="true" formControlName ="technicalAbilty"></p-radioButton>
-                      <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
-                    </div>
+              </div>
+              <div class="row py-6">
+                <div class="col-lg-7 col-md-7 radio-row">
+                  <label class="radio-label">Attitude</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="attitude"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
                   </div>
                 </div>
-                <div class="row py-6">
-                  <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">Attitude</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                      <p-radioButton [value]="category.catagoriesCode" [required]="true" formControlName ="attitude"></p-radioButton>
-                      <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
-                    </div>
+              </div>
+
+              <div class="row py-6">
+                <div class="col-lg-7 col-md-7 radio-row">
+                  <label class="radio-label">Appearance</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="appearance"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
                   </div>
                 </div>
-  
-                <div class="row py-6">
-                  <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">Appearance</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                      <p-radioButton [value]="category.catagoriesCode" [required]="true" formControlName ="appearance"></p-radioButton>
-                      <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
-                    </div>
+              </div>
+
+              <div class="row py-6">
+                <div class="col-lg-7 col-md-7 radio-row">
+                  <label class="radio-label">Presentation</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="presentation"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
                   </div>
                 </div>
-  
-                <div class="row py-6">
-                  <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">Presentation</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                      <p-radioButton [value]="category.catagoriesCode" [required]="true" formControlName ="presentation"></p-radioButton>
-                      <label class="radioLabel" [for]="category.catagoriesCode">{{ category.catagoriesCode}}</label>
-                    </div>
-                  </div>
-                </div>
-  
-                <div class="col-12 d-flex justify-content-between flex-wrap">
-                  <div class=" d-flex gap-2">
-                    <button pButton type="submit" class="p-button-primary me-2" label="Save"
+              </div>
+
+              <div class="col-12 d-flex justify-content-between flex-wrap">
+                <div class=" d-flex gap-2">
+                  <button pButton type="submit" class="p-button-primary me-2" label="Save"
                     [disabled]="jobPostInterviewFormGroup.invalid"></button>
-                    <button pButton type="button" class="p-button-danger" label="Cancel"
-                      (click)="closePopup()"></button>
-                  </div>
-                  @if(!isEditing){
-                  <button pButton type="button" label="Add more"
-                          class="p-button-outlined p-button-tertiary add-more-btn" [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
-                      (click)="addInterviewDetails(true)"></button>
-                  }    
+                  <button pButton type="button" class="p-button-danger" label="Cancel" (click)="closePopup()"></button>
+                </div>
+                @if(!isEditing){
+                <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn"
+                  [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
+                  (click)="addInterviewDetails(true)"></button>
+                }
 
               </div>
-                <!-- <div class="col-lg-12" style="margin-top: 25px">
+              <!-- <div class="col-lg-12" style="margin-top: 25px">
                   <button pButton type="submit" class="p-button-primary me-2" label="Save"
                     [disabled]="jobPostInterviewFormGroup.invalid"></button>
                   <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
@@ -483,9 +504,9 @@
                     [disabled]="jobPostInterviewFormGroup.invalid" (click)="addInterviewDetails(true)"></button>
                   }
                 </div> -->
-              </div>
-            </form>
-          </p-dialog>
+            </div>
+          </form>
+        </p-dialog>
         <!--Job Benefits====================================================================== -->
         <div class="tile mt-3">
           <div class="row">
@@ -495,8 +516,10 @@
                 optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits"
                 [label]="'Job Benefits'">
                 <ng-container errorMessages>
-                                    <small class="block text-danger" *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left blank.</small>
-                                 </ng-container>
+                  <small class="block text-danger"
+                    *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
+                    blank.</small>
+                </ng-container>
               </hb-multi-select>
             </div>
           </div>
@@ -505,17 +528,12 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-12">
-               <hb-textarea
-                [label]="'About Company'"
-                [control]="jobPostFormGroup.controls.aboutCompany"
-                [placeholder]="'Write your Company description.'"
-              >
+              <hb-textarea [label]="'About Company'" [control]="jobPostFormGroup.controls.aboutCompany"
+                [placeholder]="'Write your Company description.'">
                 <ng-container errorMessages>
-                  <small
-                    class="block text-danger"
-                    *ngIf="jobPostFormGroup.controls.aboutCompany?.errors?.['required']"
-                    >This field cannot be left blank.</small
-                  >
+                  <small class="block text-danger"
+                    *ngIf="jobPostFormGroup.controls.aboutCompany?.errors?.['required']">This field cannot be left
+                    blank.</small>
                 </ng-container>
               </hb-textarea>
               <!-- <quill-editor style="width: 300px;" [(ngModel)]="aboutCompanyy" [style]="{width: '100%'}"
@@ -524,12 +542,13 @@
               <!-- {{ aboutCompanyy }} -->
             </div>
           </div>
-        </div> 
+        </div>
         <hb-spinner></hb-spinner>
         <div class="row mt-4">
           <div class="col-md-12">
             <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="!isValidFormData()" (click)="save()"></button>
+            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="!isValidFormData()"
+              (click)="save()"></button>
             <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>

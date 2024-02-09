@@ -1,4 +1,5 @@
-<div class="page-container">
+<hb-spinner></hb-spinner>
+<div *ngIf="jobPostData" class="page-container">
     <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
     <!-- END OF SIDE BAR SECTION -->
@@ -38,9 +39,10 @@
                                 <div class="row">
                                     <div class="col-11" *ngIf="jobPostData">
                                         <h5>{{jobPostData?.title}}
-                                            <span>{{jobPostData?.status}}</span>
+                                            <span [ngStyle]="{'background': getStatusColor(jobPostData?.status)}">{{jobPostData?.status}}</span>
                                         </h5>
-                                        <div class="quillText mt-3 overflow-wrap" [innerHTML]="jobPostData?.description"></div>
+                                        <div class="quillText mt-3 overflow-wrap"
+                                            [innerHTML]="jobPostData?.description"></div>
                                     </div>
                                 </div>
                             </div>
@@ -52,7 +54,8 @@
                         <!-- Basic details============================================================================ -->
                         <div class="skills-section">
                             <div class="skills-head d-flex justify-content-between">
-                                <div class="heading-job"><span>Basic Details</span><span class="block text-danger">*</span></div>
+                                <div class="heading-job"><span>Basic Details</span><span
+                                        class="block text-danger">*</span></div>
 
                                 <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                     class="p-button-primary p-button-rounded view-jobs-btn-rounded"
@@ -73,6 +76,29 @@
                                 <span
                                     class="colon">:</span>{{jobPostData?masterMapData['jobTypes'][jobPostData?.jobTypeID]:''}}
                             </div>
+                            <div class="grid-title">Workplace</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{ getWorkPlaceName(jobPostFormGroup.value.workPlace) }}
+                            </div>
+                            <div class="grid-title">Point of Contact</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{ getPOC(jobPostData.poc) }}
+                            </div>
+                            <div class="grid-title">Department</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{jobPostData?masterMapData['departments'][jobPostData?.departmentID]:''}}
+                            </div>
+                            <div class="grid-title">Valid Till</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{jobPostData.expiryDate | date: 'EEE MMM d yyyy' }}
+                            </div>
+                            <div class="grid-title">Open Positions</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>{{jobPostData.requirement}}
+                            </div>
+
+
+
                             <div class="grid-title">Compensation</div>
                             <div class="grid-desc">
                                 <span class="colon">:</span> {{ jobPostData?.compensation }}
@@ -102,10 +128,11 @@
 
 
 
-                        <div class="row mt-4">
+                        <div class="row mt-4" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job"><span>Locations</span><span class="block text-danger">*</span></div>
+                                    <div class="heading-job"><span>Locations</span><span
+                                            class="block text-danger">*</span></div>
                                 </div>
                                 <div *ngIf="!companyLocations.length">
                                     <p class="pl-1">No Locations Added</p>
@@ -149,7 +176,8 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job"><span>Qualifications</span><span class="block text-danger">*</span></div>
+                                    <div class="heading-job"><span>Qualifications</span><span
+                                            class="block text-danger">*</span></div>
                                 </div>
                                 <div *ngIf="!jobPostData?.jobPostQualifications.length">
                                     <p class="pl-1">No Qualifications Added</p>
@@ -187,11 +215,13 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job"><span>Skills</span><span class="block text-danger">*</span></div>
+                                    <div class="heading-job"><span>Skills</span><span class="block text-danger">*</span>
+                                    </div>
                                 </div>
 
                                 <div class="skills-body-heading">
-                                    <h3 style="display: flex;gap: 3px;"><span>Required Skills</span><span class="block text-danger">*</span></h3>
+                                    <h3 style="display: flex;gap: 3px;"><span>Required Skills</span><span
+                                            class="block text-danger">*</span></h3>
                                 </div>
                                 <div *ngIf="!requiredListSkills.length">
                                     <p class="pl-1">No Required SKills Added</p>
@@ -221,7 +251,8 @@
                             </div>
 
                             <div class="skills-body-heading">
-                                <h3 style="display: flex;gap: 3px;"><span>Desired Skills</span><span class="block text-danger">*</span></h3>
+                                <h3 style="display: flex;gap: 3px;"><span>Desired Skills</span><span
+                                        class="block text-danger">*</span></h3>
                             </div>
                             <div *ngIf="!desiredListSKills.length">
                                 <p class="pl-1">No Desired SKills Added</p>
@@ -260,8 +291,8 @@
                                         <hb-dropdown optionLabel="countryName" optionValue="countryID"
                                             placeholder="Select Country"
                                             [control]="locationFormGroup.controls.countryID"
-                                            [options]="masterData?.countries || []" [showClear]="false"
-                                            [filter]="filter" (onChange)="setStates($event.value)"
+                                            [options]="masterData.countries || []" [showClear]="false" [filter]="filter"
+                                            (onChange)="setStates($event.value)"
                                             requiredErrorMessage="Please select country.">
                                         </hb-dropdown>
                                     </div>
@@ -269,7 +300,7 @@
                                         <label>State<span class="mandatory">*</span></label>
                                         <hb-dropdown optionLabel="stateName" optionValue="stateID"
                                             placeholder="Select a State" [control]="locationFormGroup.controls.stateID"
-                                            [options]="masterData?.states || []" [showClear]="false" [filter]="filter"
+                                            [options]="masterData.states || []" [showClear]="false" [filter]="filter"
                                             (onChange)="setCities($event.value)"
                                             requiredErrorMessage="Please select state.">
                                         </hb-dropdown>
@@ -301,8 +332,8 @@
                                     </div>
                                     <div class="col-lg-4 col-md-6">
                                         <label>Zip/Postal Code<span class="mandatory">*</span></label>
-                                        <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode"
-                                            placeholder="Zip/Postal Code" [onlyNumbers]="true">
+                                        <hb-textinput (keydown)="dashOnly($event)" ngDefaultControl [control]="locationFormGroup.controls.zipCode"
+                                            placeholder="Zip/Postal Code">
                                             <ng-container nextErrorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
@@ -340,7 +371,8 @@
                         <div class="row mt-4">
                             <div class="skills-section">
                                 <div class="skills-head ">
-                                    <div class="heading-job"><span>Interview Details</span><span class="block text-danger">*</span></div>
+                                    <div class="heading-job"><span>Interview Details</span><span
+                                            class="block text-danger">*</span></div>
                                 </div>
                                 <div class="col-lg-3 col-md-3">
                                     <button pButton type="button" label="Add Interview Round +"
@@ -382,27 +414,90 @@
 
                             <!-- basic details modal================================================================================ -->
                             <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
-                                [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
+                                [style]="{width: 'clamp(180px, 80%, 750px)'}" [modal]="true"
                                 [contentStyle]="{'overflow':'auto'}">
                                 <div [formGroup]="jobPostFormGroup">
                                     <div class="grid-comp-resp">
                                         <div>
                                             <label>Industry<span class="mandatory">*</span></label>
                                             <hb-dropdown [control]="jobPostFormGroup.controls.industry"
-                                                [options]="masterData?.industries || []" optionLabel="industryName"
+                                                [options]="masterData.industries || []" optionLabel="industryName"
                                                 optionValue="industryID" [showClear]="false"
                                                 [required]="true"></hb-dropdown>
                                         </div>
                                         <div>
+                                            <hb-dropdown [label]="'Workplace'" [required]="true"
+                                                [control]="jobPostFormGroup.controls.workPlace"
+                                                optionValue="workplaceCode" optionLabel="workplaceType"
+                                                [options]="workPlaceTypes" placeholder="Select Work Place"
+                                                [filter]="filter"
+                                                requiredErrorMessage="This field cannot be left blank."><ng-container
+                                                    errorMessages>
+                                                    <small class="block text-danger"
+                                                        *ngIf="jobPostFormGroup.controls.workPlace?.errors?.['required']">This
+                                                        field cannot be left
+                                                        blank.</small>
+                                                </ng-container>
+                                            </hb-dropdown>
+                                        </div>
+                                        <div>
+                                            <hb-dropdown [label]="'Point of Contact'" [required]="true"
+                                                [control]="jobPostFormGroup.controls.pointOfContact"
+                                                optionValue="userID" optionLabel="poc" [options]="companyUsers"
+                                                placeholder="Select Point Of Contact" [filter]="filter"
+                                                requiredErrorMessage="This field cannot be left blank.">
+                                                <ng-container errorMessages>
+                                                    <small class="block text-danger"
+                                                        *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This
+                                                        field cannot be left
+                                                        blank.</small>
+                                                </ng-container>
+                                            </hb-dropdown>
+                                        </div>
+                                        <div>
+                                            <hb-numeric [label]="'Open Positions'"
+                                                [control]="jobPostFormGroup.controls.requirement" [value]="0">
+                                                <ng-container errorMessages>
+                                                    <small class="block text-danger"
+                                                        *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This
+                                                        field cannot be left
+                                                        blank.</small>
+                                                </ng-container>
+                                            </hb-numeric>
+                                        </div>
+                                        <div>
+                                            <label class="block">Valid Till</label>
+                                            <p-calendar [required]="true"
+                                                [(ngModel)]="jobPostData.expiryDate" view="date"
+                                                dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true"
+                                                inputId="icon" [placeholder]="'Select Valid Till'"
+                                                [minDate]="minDate" (ngModelChange)="patchDate()"
+                                                [ngModelOptions]="{standalone: true}"></p-calendar>
+                                            <ng-container>
+                                                <ng-content select="[errorMessages]"></ng-content>
+                                            </ng-container>
+                                        </div>
+                                        <div>
+                                            <hb-dropdown [label]="'Department'" [required]="true"
+                                                [control]="jobPostFormGroup.controls.departmentID"
+                                                optionValue="departmentID" optionLabel="departmentName"
+                                                [options]="masterData.departments" placeholder="Select Industry"
+                                                [filter]="filter"
+                                                requiredErrorMessage="This field cannot be left blank.">
+                                            </hb-dropdown>
+                                        </div>
+
+                                        <div>
                                             <label>Job type<span class="mandatory">*</span></label>
-                                            <hb-dropdown [options]="masterData?.jobTypes || []"
+                                            <hb-dropdown [options]="masterData.jobTypes || []"
                                                 [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName"
                                                 optionValue="jobTypeID" [showClear]="false"></hb-dropdown>
                                         </div>
                                         <div>
+                                            <label>Compensation (USD)<span class="mandatory">*</span></label>
                                             <hb-numeric [control]="jobPostFormGroup.controls.compensation"
-                                                [label]="'Compensation (USD)'" [showIncrementButtons]="true"
-                                                [minValue]="1" [allowDecimals]="false"></hb-numeric>
+                                                [showIncrementButtons]="true" [minValue]="1" [allowDecimals]="false">
+                                            </hb-numeric>
                                         </div>
                                         <div>
                                             <hb-numeric [control]="jobPostFormGroup.controls.interviewRound"
@@ -448,7 +543,7 @@
                             </p-dialog>
 
                             <!-- main details modal================================================================================ -->
-                            <p-dialog header="Edit Details" [(visible)]="showHeaderModal"
+                            <p-dialog style="height:100%;" header="Edit Details" [(visible)]="showHeaderModal"
                                 [style]="{width: 'clamp(320px, 80%, 700px)'}" [modal]="true"
                                 [contentStyle]="{'overflow':'auto'}">
                                 <div class="grid-comp-resp">
@@ -471,11 +566,16 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-12">
-                                        <label>Job Description</label>
+                                        <label>Job Description<span class="mandatory">*</span></label>
                                         <quill-editor class="quillText" [style]="{width: '100%'}"
-                                            placeholder="Job Description" [modules]="quillConfig" (onEditorChanged)="changedEditor($event)"
-                                             [(ngModel)]="quillValue"></quill-editor>
-
+                                            placeholder="Job Description" [modules]="quillConfig"
+                                            (onEditorChanged)="changedEditor($event)"
+                                            [(ngModel)]="quillValue"></quill-editor>
+                                        <ng-container errorMessages>
+                                            <small class="block text-danger"
+                                                *ngIf="jobPostFormGroup.dirty && jobPostFormGroup.controls.jobDescription?.errors?.['required']">This
+                                                field cannot be left blank.</small>
+                                        </ng-container>
                                     </div>
                                 </div>
                                 <ng-template pTemplate="footer">
@@ -612,7 +712,6 @@
 
                 <div class="row mt-1">
                     <div class="col-12 d-flex gap-2 flex-wrap">
-                        <hb-spinner></hb-spinner>
                         <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                             (click)="onSaveAsDraft()"></button>
                         <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>
@@ -649,14 +748,14 @@
                 <div class="col-lg-4 col-md-6">
                     <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
                         optionValue="interviewTypeID" optionLabel="interviewTypeName"
-                        [options]="masterData?.interviewTypes || []" [required]="true" [showClear]="false"
+                        [options]="masterData.interviewTypes || []" [required]="true" [showClear]="false"
                         placeholder="Select Interview Type" requiredErrorMessage="This field cannot be left blank.">
                     </hb-dropdown>
                 </div>
                 <div class="col-lg-4 col-md-6">
                     <hb-dropdown [label]="'Interview Round Type'"
                         [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
-                        optionLabel="interviewRoundName" [options]="masterData?.interviewRoundTypes || []"
+                        optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes || []"
                         [required]="true" [showClear]="false" placeholder="Select Interview Round Type"
                         requiredErrorMessage="This field cannot be left blank.">
                     </hb-dropdown>
@@ -665,7 +764,7 @@
                     <hb-dropdown [label]="'Interviewer Designation'"
                         [control]="jobPostInterviewFormGroup.controls.interviewingRole"
                         optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
-                        [options]="masterData?.interviewerDesignations || []" [required]="true"
+                        [options]="masterData.interviewerDesignations || []" [required]="true"
                         placeholder="Select Interviewer Designation" [showClear]="false"
                         requiredErrorMessage="This field cannot be left blank.">
                     </hb-dropdown>
