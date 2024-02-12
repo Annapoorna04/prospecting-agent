@@ -1,15 +1,19 @@
 .search-bar {
-   width: 90%;
-   position: relative;
-   top: 7em;
+   display: flex;
+   align-items: end;
+   width: 80%;
+   padding: 10px 0 35px 20px;
+   // position: relative;
+   // top: 7em;
    background: white;
-   padding: 20px 10px;
+   // padding: 20px 10px;
 }
 
-@media screen and (min-width: 750px) {
-   .search-bar {
-      width: 50vw;
-   }
+.search-button {
+   display: flex;
+   flex-direction: row;
+   align-items: start;
+   justify-content: center;
 }
 
 ._title {
@@ -25,69 +29,6 @@
 .lower-section {
    margin-top: 8rem;
 }
-
-@media screen and (max-width: 750px) {
-   ._title {
-      padding-top: 12rem;
-      font-size: 30px;
-      font-weight: 400;
-      line-height: 1;
-   }
-
-   ._subtitle {
-      font-size: 20px;
-   }
-
-   .lower-section {
-      margin-top: 18rem;
-   }
-
-   .rounded-button {
-      padding: 5px 20px;
-      font-size: 14px;
-   }
-}
-
-@media screen and (min-width: 720px) and (max-width: 993px) {
-   ._title {
-      padding-top: 10rem;
-   }
-
-   .lower-section {
-      margin-top: 16rem;
-   }
-}
-
-@media screen and (min-width: 750px) and (max-width: 1150px) {
-   .search-bar {
-      width: 70vw;
-   }
-}
-
-@media screen and (max-width: 317px) {
-   ._title {
-      padding-top: 14rem;
-   }
-
-   .lower-section {
-      margin-top: 20rem;
-   }
-
-   .rounded-button {
-      padding: 2px 5px;
-      border: none;
-      color: white;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 12px;
-   }
-}
-// @media screen and (min-width: 768px) {
-//    .left-panel {
-//      height: 100%;
-//    }
-//  }
- 
 
 .bold {
    font-weight: bold;
@@ -123,24 +64,108 @@
    border-radius: 50%;
    cursor: pointer;
    font-size: 16px;
-   padding: 10px 20px;
-   transition: background-color 0.3s, color 0.3s;
- }
- 
- .green-button {
+   padding: 10px;
+   transition: background-color .3s, color .3s;
+   width: 40px;
+   text-align: center;
+   display: block;
+}
+
+.green-button {
    background-color: #1BA80F;
    color: white;
- }
- 
- .white-button {
+}
+
+.white-button {
    background-color: white;
    color: black;
- }
- 
- @media screen and (max-width: 600px) {
-   button {
-     font-size: 14px;
-     padding: 8px 16px;
+}
+
+:host ::ng-container p-slider {
+   border-color: green;
+   box-shadow: none;
+   background: green;
+}
+
+@media screen and (max-width: 750px) {
+   ._title {
+      font-size: 30px;
+      font-weight: 450;
+      line-height: 1;
    }
- }
- 
+
+   ._subtitle {
+      font-size: 20px;
+   }
+
+   .rounded-button {
+      padding: 5px 20px;
+      font-size: 14px;
+   }
+}
+
+@media screen and (min-width: 750px) and (max-width: 1150px) {
+   .search-bar {
+      width: 70vw;
+   }
+}
+
+// @media screen and (min-width: 768px) {
+//    .left-panel {
+//      height: 100%;
+//    }
+//  }
+
+@media screen and (max-width: 991px) {
+   ._title {
+      padding-top: 8rem;
+   }
+
+   .search-button {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+   }
+}
+
+@media screen and (min-width: 992px) {
+   .search-bar {
+      width: 70vw;
+      position: relative;
+      top: 6rem;
+   }
+   ._title {
+      padding-top: 0rem;
+   }
+   .search-button {
+      justify-content: flex-start;
+   }
+   .search-button-group {
+      display: flex;
+      align-items: flex-start !important;
+   }
+}
+
+@media screen and (max-width: 600px) {
+   button {
+      font-size: 14px;
+      padding: 8px 16px;
+   }
+}
+
+@media screen and (max-width: 386px) {
+   ._title {
+      padding-top: 10rem;
+   }
+}
+
+p-slider{
+   ::ng-deep .p-slider-range{
+      background-color: #1BA80F;
+   }
+
+   ::ng-deep .p-slider-handle{
+      background-color: #1BA80F;
+   }
+}

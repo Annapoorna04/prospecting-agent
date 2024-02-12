@@ -1495,13 +1495,9 @@ export class EditJobsComponent implements OnInit {
   }
 
   onSaveAsDraft() {
+    let err = '';
     if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Location',
-        detail: 'Please select location',
-      });
-      return;
+      err += 'Location, '
     }
     if ([this.jobPostData?.jobPostQualifications.length, this.requiredListSkills.length, this.desiredListSKills.length, this.jobPostInterviewModel.length].includes(0)) {
       this.toastService.add({
@@ -1512,43 +1508,44 @@ export class EditJobsComponent implements OnInit {
       return;
     }
 
-    let err = '';
+  
     if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-      err = 'About Company';
+      err += 'About Company, ';
     }
-    else if (!this.jobPostFormGroup.controls.industry.value) {
-      err = 'Industry';
+     if (!this.jobPostFormGroup.controls.industry.value) {
+      err += 'Industry, ';
     }
-    else if (!this.jobPostFormGroup.controls.pointOfContact.value) {
-      err = 'Point of Contact';
+     if (!this.jobPostFormGroup.controls.pointOfContact.value) {
+      err += 'Point of Contact, ';
     }
-    else if (!this.jobPostFormGroup.controls.workPlace.value) {
-      err = 'Work Place';
+     if (!this.jobPostFormGroup.controls.workPlace.value) {
+      err += 'Work Place, ';
     }
-    else if (!this.jobPostFormGroup.controls.requirement.value) {
-      err = 'Open Positions';
+     if (!this.jobPostFormGroup.controls.requirement.value) {
+      err += 'Open Positions, ';
     }
-    else if (!this.jobPostData.expiryDate) {
-      err = 'Expiry Date';
+     if (!this.jobPostData.expiryDate) {
+      err += 'Expiry Date, ';
     }
-    else if (!this.jobPostFormGroup.controls.departmentID.value) {
-      err = 'Department';
+     if (!this.jobPostFormGroup.controls.departmentID.value) {
+      err += 'Department, ';
     }
-    else if (!this.jobPostFormGroup.controls.jobType.value) {
-      err = 'Job Type';
+     if (!this.jobPostFormGroup.controls.jobType.value) {
+      err += 'Job Type, ';
     }
-    else if (!this.jobPostFormGroup.controls.compensation.value) {
-      err = 'Compensation';
+     if (!this.jobPostFormGroup.controls.compensation.value) {
+      err += 'Compensation, ';
     }
-    else if (!this.jobPostFormGroup.controls.interviewRound.value) {
-      err = 'Interview Round';
+     if (!this.jobPostFormGroup.controls.interviewRound.value) {
+      err += 'Interview Round, ';
     }
-    else if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
-      err = 'Payscale Period';
+     if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
+      err += 'Payscale Period, ';
     }
-    else if (!this.jobPostFormGroup.controls.joiningPeriod) {
-      err = 'Joining Period';
+     if (!this.jobPostFormGroup.controls.joiningPeriod) {
+      err += 'Joining Period, ';
     }
+    err = err.slice(0,err.length-2);
     if (err.length) {
       this.toastService.add({
         summary: 'JobPost Edit',

@@ -1,8 +1,8 @@
 <div class="page-container">
     <hb-spinner></hb-spinner>
-    <div *ngIf="candidatePayload" class="page-content color-bg">
+    <div *ngIf="candidatePayload" class="color-bg">
 
-        <div class="container-fluid" style="padding: 32px;">
+        <div class="container-fluid">
             <div class=" pt-3">
                 <div class="company-breadcrum company__breadcrum row">
                     <div class="col-lg-3 col-12">
@@ -216,7 +216,8 @@
                         </div>
                         <div class="grid-title">Job description</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span> {{ currentCompany.jobDescription }}
+                            <span class="colon">:</span>
+                            <div [innerHTML]="currentCompany.jobDescription"></div>
                         </div>
                         <p-divider *ngIf="currentCompanies.length>1" type="solid" align="center"></p-divider>
                     </div>
@@ -300,7 +301,8 @@
                         </div>
                         <div class="grid-title">Description</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span> {{userEducation.description}}
+                            <span class="colon">:</span>
+                            <div [innerHTML]="userEducation.description"></div>
                         </div>
                         <p-divider *ngIf="userEducations.length>1" type="solid" align="center"></p-divider>
                     </div>
@@ -365,7 +367,8 @@
                             </div>
                             <div class="grid-title">Description</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{userWorkPermit.description}}
+                                <span class="colon">:</span>
+                                <div [innerHTML]="userWorkPermit.description"></div>
                             </div>
                             <p-divider *ngIf="userWorkPermits.length>1" type="solid" align="center"></p-divider>
                         </div>
@@ -420,3 +423,5 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
