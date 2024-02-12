@@ -7,9 +7,9 @@ export class NumbersOnlyDirective {
 
   constructor(private el: ElementRef) {}
 
-  @HostListener('input', ['$event']) onInput(event: any): void {
-    const initialValue = this.el.nativeElement.value;
-    const sanitizedValue = this.getSanitizedValue(initialValue);
+  @HostListener('input', ['$event']) onInput(event: KeyboardEvent): void {
+    const initialValue: string = this.el.nativeElement.value;
+    const sanitizedValue: string = this.getSanitizedValue(initialValue);
     if (initialValue !== sanitizedValue) {
       this.el.nativeElement.value = sanitizedValue;
       event.stopPropagation();
@@ -17,8 +17,7 @@ export class NumbersOnlyDirective {
   }
 
   private getSanitizedValue(inputValue: string): string {
-    // Regular expression to match whole numbers
-    const regex = /^[0-9]*$/;
-    return regex.test(inputValue) ? inputValue : '';
+    // Remove non-numeric characters except dot or minus sign
+    return inputValue.replace(/[^0-9.-]/g, '');
   }
 }

@@ -279,7 +279,7 @@ export class CandidateDetailsComponent implements OnInit {
       address: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(10)] }),
       professionalSummary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       executiveSummary: new FormControl(''),
       email: new FormControl(this.loginData?.user?.email),
@@ -566,6 +566,24 @@ export class CandidateDetailsComponent implements OnInit {
     this.careerBreakFormArray.removeAt(index)
   }
 
+  careerBreakDateChanged(index: any) {
+    this.careerBreakFormArray.controls[index].get('isCurrentlyONBreak')?.setValue(this.compareDate(this.careerBreakFormArray.controls[index].get('endDate')?.value))
+  }
+
+  compareDate(date: any) {
+    if(date){
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const compareDate = new Date(date);
+      const isGreaterOrEqual = compareDate >= today;
+      return isGreaterOrEqual
+    }
+    else{
+      return false
+    }
+  
+  }
+
   ///////////////////////////////////////////// Career break Form Group functions ends  //////////////////////////////////////////////////////////
 
 
@@ -641,9 +659,9 @@ export class CandidateDetailsComponent implements OnInit {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
       userReferenceId: new FormControl(0),
-      supervisorName: new FormControl('',Validators.required),
-      mobileNumber: new FormControl('',Validators.required),
-      email: new FormControl('',Validators.required),
+      supervisorName: new FormControl('', Validators.required),
+      mobileNumber: new FormControl('', Validators.required),
+      email: new FormControl('', Validators.required),
       isMobileValid: new FormControl(false),
       mobileISDCode: new FormControl(''),
     })
@@ -714,7 +732,7 @@ export class CandidateDetailsComponent implements OnInit {
       Object.keys(formObject).forEach((key: string) => {
         if (formObject[key]) {
           let temp = formObject[key]
-          if (temp.length >= 1) {
+          if (temp?.length >= 1) {
             ////// Used Only when month and year in dropdown value //////////////////////
             // temp.forEach((keyValue: any, index: any) => {
             //   console.log(keyValue, index)
@@ -739,19 +757,19 @@ export class CandidateDetailsComponent implements OnInit {
         }
       });
 
-      if (formObject.userProjects.length > 0) {
+      if (formObject.userProjects?.length > 0) {
         formObject.userProjects.forEach((projectData: any, index: any) => {
           formObject.userProjects[index].skills = formObject.userProjects[index].skills.toString()
         })
       }
 
-      if (formObject.userEducation.length > 0) {
+      if (formObject.userEducation?.length > 0) {
         formObject.userEducation.forEach((educationData: any, index: any) => {
           formObject.userEducation[index].activities = formObject.userEducation[index].activities.toString()
         })
       }
 
-      if (formObject.userEmployments.length > 0) {
+      if (formObject.userEmployments?.length > 0) {
         formObject.userEmployments.forEach((employemntData: any, index: any) => {
           formObject.userEmployments[index].userProjects.forEach((projectData: any, jindex: any) => {
             formObject.userEmployments[index].userProjects[jindex].skills = formObject.userEmployments[index].userProjects[jindex].skills.toString()
@@ -759,7 +777,7 @@ export class CandidateDetailsComponent implements OnInit {
         })
       }
 
-      if (formObject.userJobPreferences.length > 0) {
+      if (formObject.userJobPreferences?.length > 0) {
         formObject.userJobPreferences = formObject.userJobPreferences[0]
       }
 
@@ -798,7 +816,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.verificationFromGroup.markAllAsTouched()
       this.RefrenceVerificationFromGroup.markAllAsTouched()
 
-      if (this.verificationFromGroup.invalid ||  this.RefrenceVerificationFromGroup.invalid) return
+      if (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid) return
       this.loadingService.showLoading()
 
       let formObject = { ...this.verificationFromGroup.value, 'userReferences': this.RefrenceVerificationFromGroup.value.refrenceVerificationData.length >= 1 ? [...this.RefrenceVerificationFromGroup.value.refrenceVerificationData] : null }
@@ -1216,6 +1234,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.closeFaceCamera()
     this.closeIdCamera()
   }
+
+
 
 }
 
