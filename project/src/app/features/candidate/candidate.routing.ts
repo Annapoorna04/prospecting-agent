@@ -10,9 +10,6 @@ import { SavedJobsComponent } from "./saved-jobs/saved-jobs.component";
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
         {
-            path:'jobseeker-registration' , component:CandidateDetailsComponent
-        },
-        {
             path:'jobseeker-registration/:id' , component:CandidateDetailsComponent
         },
         {

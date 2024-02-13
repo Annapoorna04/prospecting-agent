@@ -244,13 +244,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   ngOnInit() {
 
-    this.route.params.subscribe((params: any) => {
-      console.log(params);
 
-      if (params?.id) {
-        this.activeSection = params.id
-      }
-    })
 
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
@@ -268,6 +262,26 @@ export class CandidateDetailsComponent implements OnInit {
       })
     });
     this.generateYears()
+
+    this.route.params.subscribe((params: any) => {
+
+
+      if (params?.id) {
+        this.activeSection = params.id
+        if (this.activeSection == 1) {
+          this.buildFristPageData()
+        }
+        else if (this.activeSection == 2) {
+          this.buildSecondPageData()
+        }
+        else {
+          this.buildThirdPageData()
+        }
+      }
+    })
+  }
+  ////////////////////// first page group list///////////////////
+  buildFristPageData() {
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
     this.candidateFormGroup = new FormGroup({
@@ -308,8 +322,13 @@ export class CandidateDetailsComponent implements OnInit {
 
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
+  }
+  //////////////////// first page group list ///////////
 
 
+
+  /////////////second page group list //////////////////////////////////////////////////
+  buildSecondPageData() {
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
       keySkillData: new FormArray([])
@@ -356,7 +375,13 @@ export class CandidateDetailsComponent implements OnInit {
       jobPreferanceData: new FormArray([])
     })
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
+  }
+  //////////////second page group list //////////////////////////////////////////////////
 
+
+  /////////// third page group list //////////////////////////////////////////////////////////
+
+  buildThirdPageData() {
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
       kycDetailID: new FormControl(0),
@@ -374,9 +399,12 @@ export class CandidateDetailsComponent implements OnInit {
       refrenceVerificationData: new FormArray([])
     })
     /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
-
-
   }
+
+
+  ///////////// third page group list //////////////////////////////////////////////////////////
+
+
 
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
   get keySkillsFormArray() {
@@ -386,7 +414,7 @@ export class CandidateDetailsComponent implements OnInit {
   createKeySkillFormArray() {
     return new FormGroup({
       skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      userSkillID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userSkillID: new FormControl(0),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       yearsOfExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isPrimary: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
@@ -415,7 +443,7 @@ export class CandidateDetailsComponent implements OnInit {
   createxperienceFormArray() {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userEmploymentID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isBuyoutAvailable: new FormControl(true),
@@ -467,8 +495,8 @@ export class CandidateDetailsComponent implements OnInit {
   createProjectArray() {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userProjectID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
-      userEmploymentID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userProjectID: new FormControl(0),
+      userEmploymentID: new FormControl(0),
       projectTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       role: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -505,10 +533,10 @@ export class CandidateDetailsComponent implements OnInit {
   createEducationalQualificationArray() {
 
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userEducationID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userEducationID: new FormControl(0),
       school: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      degreeID: new FormControl(''),
+      degreeID: new FormControl('', { validators: [Validators.required] }),
       fieldOfStudy: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
@@ -543,7 +571,7 @@ export class CandidateDetailsComponent implements OnInit {
   createcareerBreakFormArray() {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userCareerBreakID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userCareerBreakID: new FormControl(0),
       haveTakenCareerBreak: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
       careerBreakType: new FormControl(''),
       cityID: new FormControl(''),
@@ -571,17 +599,17 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   compareDate(date: any) {
-    if(date){
+    if (date) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const compareDate = new Date(date);
       const isGreaterOrEqual = compareDate >= today;
       return isGreaterOrEqual
     }
-    else{
+    else {
       return false
     }
-  
+
   }
 
   ///////////////////////////////////////////// Career break Form Group functions ends  //////////////////////////////////////////////////////////
@@ -599,7 +627,7 @@ export class CandidateDetailsComponent implements OnInit {
   createWorkPermitArray() {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userWorkPermitID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userWorkPermitID: new FormControl(0),
       workPermitType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       expiryDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -627,7 +655,7 @@ export class CandidateDetailsComponent implements OnInit {
   createJobPreferanceArray() {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      userJobPreferenceID: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      userJobPreferenceID: new FormControl(0),
       expectedSalary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       preferredJobType: new FormControl(''),
       preferredEmploymentType: new FormControl(''),
@@ -687,7 +715,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
 
-      if (this.candidateFormGroup.invalid && this.professionalDetailsFormGroup.invalid) return
+      if (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
 
       let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
@@ -701,10 +729,13 @@ export class CandidateDetailsComponent implements OnInit {
             detail: data?.message,
             life: 3000
           });
-          this.loadingService.hideLoading()
-          this.activeSection = 2
           let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          this.loginData = userDetailObject
+          this.activeSection = 2
+          this.loadingService.hideLoading()
+          this.buildSecondPageData()
+
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -799,10 +830,12 @@ export class CandidateDetailsComponent implements OnInit {
           });
           this.loadingService.hideLoading()
           this.activeSection = this.activeSection + 1
-          let userDetailObject = { ...this.loginData, userDetail: { ...formObject } }
+          let userDetailObject = { ...this.loginData, educations: [...formObject.userEducation] }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          this.loginData = userDetailObject
           this.loadingService.hideLoading()
           this.activeSection = 3
+          this.buildThirdPageData()
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -842,13 +875,17 @@ export class CandidateDetailsComponent implements OnInit {
 
             this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
               next: (response: any) => {
-                this.router.navigateByUrl('/jobseeker/candidate-dashboard')
                 this.toastService.add({
                   severity: 'success',
                   summary: 'KYC verification',
                   detail: response?.message,
                   life: 3000
                 });
+                let userDetailObject = { ...this.loginData, isKYC: true }
+                localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+                this.loginData = userDetailObject
+                this.router.navigateByUrl('/jobseeker/candidate-dashboard')
+
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
                 this.loadingService.hideLoading()
@@ -902,16 +939,16 @@ export class CandidateDetailsComponent implements OnInit {
     this.isTelValid = e.validNumber
   }
 
-  setStates(countryId: number): void {
+  setStates(countryId: any): void {
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
   }
 
-  setCities(stateId: number | null): void {
+  setCities(stateId: any): void {
     this.cities = this.masterData?.cities
-      ?.filter(s => s.stateID === stateId)
+      ?.filter(s => s.stateID === stateId.value)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
 
@@ -1172,11 +1209,20 @@ export class CandidateDetailsComponent implements OnInit {
   handleFileUpload(event: any) {
     const file = event.target?.files[0];
     const imageSize = file?.size;
+    const mime = file?.type;
     if (imageSize && imageSize > 2 * 1024 * 1024) {
       this.toastService.add({
         summary: 'Upload photo',
         severity: 'error',
         detail: 'Image size should be less than 2MB',
+      });
+      this.isImageUploaded = null
+    }
+    else if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(mime)) {
+      this.toastService.add({
+        summary: 'ImageUpload',
+        severity: 'error',
+        detail: 'The file format is not supported',
       });
       this.isImageUploaded = null
     } else {
@@ -1189,6 +1235,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.verificationFromGroup.get('document').setValue('photo uploaded')
         this.isImageUploaded = null
       };
+      event.target.value = null
       // console.log(file)
       // this.uploadedImage = file
     }

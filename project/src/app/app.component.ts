@@ -129,12 +129,13 @@ export class AppComponent implements OnInit {
 
     let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
       '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword']
-
     let checkCreditRoutes = [
       '/company/jobs/post-job',
       '/company/jobs/edit-jobs',
       '/company/jobs/clone-jobs',
     ];
+
+    let candidateRestrictedRoutes = ['/home']
 
     if (loginData) {
       console.log(loginData.userType[0]);
@@ -147,21 +148,31 @@ export class AppComponent implements OnInit {
           switch (true) {
             case !loginData.userDetail:
               console.log('case1', true)
-              this.navigateTo('/jobseeker/jobseeker-registration');
+              this.navigateTo('/jobseeker/jobseeker-registration/1');
               break;
 
-            case !loginData?.userDetail?.userEducation: //!loginData.userEducation:
+            case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
-            case !loginData.iskyc:
+            case !loginData.isKYC || loginData.isKYC == false :
+              console.log('case 3');
+              
               this.navigateTo('/jobseeker/jobseeker-registration/3');
               break;
 
             default:
-              console.log('deafult', true)
-              console.log(data)
-              this.navigateTo(data);
+              if (
+                candidateRestrictedRoutes.some((route) => data.startsWith(route))
+              ) {
+                console.log('form default if')
+                this.navigateTo('/jobseeker/candidate-dashboard');
+              }
+              else{
+                console.log('form default else')
+
+                this.navigateTo(data);
+              }
               break;
           }
           break;
