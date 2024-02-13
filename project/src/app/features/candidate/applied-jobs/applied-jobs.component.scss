@@ -1,0 +1,41 @@
+.details {
+    font-size: 1.1em;
+ }
+ .job-title {
+    font-size: 1.5em;
+ } 
+
+.bold {
+    font-weight: bold;
+ }
+ 
+ .orange {
+    color: orange;
+ }
+ 
+ .green {
+    color: #1ba80f;
+ }
+
+ .pagination {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 10px;
+    transition: background-color .3s, color .3s;
+    width: 40px;
+    text-align: center;
+    display: block;
+ }
+ 
+ .green-button {
+    background-color: #1BA80F;
+    color: white;
+ }
+ 
+ .white-button {
+    background-color: white;
+    color: black;
+ }
+ 

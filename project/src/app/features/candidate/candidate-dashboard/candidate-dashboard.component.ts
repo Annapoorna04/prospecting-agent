@@ -1,13 +1,10 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
-import { IAppState } from '../../../core/store/core.state';
-import { Store } from '@ngrx/store';
-import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
-import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
-import { FormControl, FormGroup } from '@angular/forms';
-import { UserService } from '../../../shared/services/user.service';
-import { Panel } from 'primeng/panel';
+import { Component, OnInit } from '@angular/core';
+import { CandidateService } from '../candidate.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { JobSearcher, SearchJobResponse } from '../candidate';
+import { ICity } from '../../../shared/models/master-data.model';
+// import { IMasterData } from '../../../shared/models/master-data.model';
+// import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -15,353 +12,136 @@ import { Panel } from 'primeng/panel';
   styleUrl: './candidate-dashboard.component.scss'
 })
 export class CandidateDashboardComponent implements OnInit {
+  userCountryID: any;
+  jobs: any;
+  userState!: number;
+  cities!: ICity[];
+  displayMinSalary: any;
+  displayMaxSalary: any;
+  displayMinExperience: any;
+  displayMaxExperience: any;
+  jobSearcherPayload: JobSearcher = {
+    jobTitle: "java",
+    cityID: [],
+    countryID: 101,
+    minSalary: 0,
+    maxSalary: null,
+    maxExp: null,
+    minExp: 1,
+    modeOfWork: [],
+    jobTypeID: [],
+    pageOffSet: 1,
+    sortByNew: true,
+    userID: 411
+  };
   selectedStatus: any;
-  salaryRange: [number, number] = [30, 70];
-  selectedCity: any;
-  selectedJob: any;
-
-  thau = [
-    {name: 'New York', code: 'NY'},
-    {name: 'Rome', code: 'RM'},
-    {name: 'London', code: 'LDN'},
-    {name: 'Istanbul', code: 'IST'},
-    {name: 'Paris', code: 'PRS'}
-];
-jagir = [
-  {name: 'Angular', code: 'NG'},
-  {name: 'React', code: 'RE'},
-  {name: 'DotNet', code: 'C#'},
-  {name: 'Java', code: 'jv'},
-  {name: 'Python', code: 'py'}
-];
-  //utkrista code starts
-
-
-  @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
-  @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
-  @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
-  @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
-
-
-  pageSizeOption: any[] = [
-    { name: 20, value: 20 },
-    { name: 30, value: 30 },
-    { name: 40, value: 40 },
-  ]
-
-
-  sortByOption: any[] = [
-    { name: 'Posted Date', value: 'posted_date' },
-    { name: 'Active', value: 'active' },
-    { name: 'Inactive', value: 'inactive' },
-  ]
-
-  filterFormGroup: any
-
-
-
-  jobStatus: any[] = [{
-    title: 'Draft',
-    value: 30
-  }, {
-    title: 'Open',
-    value: 30
-  }, {
-    title: 'Onhold',
-    value: 30
-  }, {
-    title: 'Closed',
-    value: 30
-  }, {
-    title: 'Cancelled',
-    value: 30
-  }]
-
-  jobType: any[] = [{
-    title: 'Full Time',
-    value: 30
-  }, {
-    title: 'Part Time',
-    value: 30
-  }]
-
-  jobPostedBy: any[] = [{
-    title: 'Me',
-    value: 30
-  },
-  {
-    title: 'rathiba@scadea.com',
-    value: 30
-  }, {
-    title: 'narendra@scadea.com',
-    value: 30
-  }, {
-    title: 'ashish@scadea.com',
-    value: 30
-  }, {
-    title: 'suresh@scadea.com',
-    value: 30
-  }]
-
-  sampleJd = {
-    "name": "Web Developer",
-    "job_code": "HBJ001",
-    "candidates_Applied": 200,
-    "open_position": 3,
-    "status": "open",
-    "location": "Hyderabad, India",
-    "posted_by": "Rathibha",
-    "postedOn": "19-01-2024",
-    "jobStatus": "Reopen"
-  }
-
-  jobDescription = [
-    {
-      "name": "Web Developer",
-      "job_code": "HBJ001",
-      "candidates_Applied": 200,
-      "open_position": 3,
-      "status": "open",
-      "location": "Hyderabad, India",
-      "posted_by": "Rathibha",
-      "postedOn": "19-01-2024",
-      "jobStatus": "Reopen"
-    },
-    {
-      "name": "Software Engineer",
-      "job_code": "SE002",
-      "candidates_Applied": 150,
-      "open_position": 2,
-      "status": "closed",
-      "location": "Bangalore, India",
-      "posted_by": "Karthik",
-      "postedOn": "21-01-2024",
-      "jobStatus": "Repost"
-    },
-    {
-      "name": "Data Analyst",
-      "job_code": "DA003",
-      "candidates_Applied": 180,
-      "open_position": 5,
-      "status": "cancelled",
-      "location": "Mumbai, India",
-      "posted_by": "Shreya",
-      "postedOn": "22-01-2024",
-      "jobStatus": "New"
-    },
-    {
-      "name": "UI/UX Designer",
-      "job_code": "UXD004",
-      "candidates_Applied": 120,
-      "open_position": 4,
-      "status": "onhold",
-      "location": "Chennai, India",
-      "posted_by": "Nandini",
-      "postedOn": "23-01-2024",
-      "jobStatus": "Reopen"
-    },
-    {
-      "name": "Network Administrator",
-      "job_code": "NA005",
-      "candidates_Applied": 220,
-      "open_position": 1,
-      "status": "open",
-      "location": "Delhi, India",
-      "posted_by": "Vikram",
-      "postedOn": "24-01-2024",
-      "jobStatus": "Repost"
-    },
-    {
-      "name": "Java Developer",
-      "job_code": "JD006",
-      "candidates_Applied": 170,
-      "open_position": 2,
-      "status": "closed",
-      "location": "Pune, India",
-      "posted_by": "Arun",
-      "postedOn": "25-01-2024",
-      "jobStatus": "New"
-    },
-    {
-      "name": "Mobile App Developer",
-      "job_code": "MAD007",
-      "candidates_Applied": 130,
-      "open_position": 3,
-      "status": "open",
-      "location": "Jaipur, India",
-      "posted_by": "Meera",
-      "postedOn": "26-01-2024",
-      "jobStatus": "Reopen"
-    },
-    {
-      "name": "Database Administrator",
-      "job_code": "DBA008",
-      "candidates_Applied": 190,
-      "open_position": 1,
-      "status": "cancelled",
-      "location": "Kolkata, India",
-      "posted_by": "Sujit",
-      "postedOn": "27-01-2024",
-      "jobStatus": "Repost"
-    },
-    {
-      "name": "Frontend Developer",
-      "job_code": "FED009",
-      "candidates_Applied": 110,
-      "open_position": 4,
-      "status": "onhold",
-      "location": "Ahmedabad, India",
-      "posted_by": "Preeti",
-      "postedOn": "28-01-2024",
-      "jobStatus": "New"
-    },
-    {
-      "name": "System Analyst",
-      "job_code": "SA010",
-      "candidates_Applied": 250,
-      "open_position": 2,
-      "status": "open",
-      "location": "Lucknow, India",
-      "posted_by": "Rajat",
-      "postedOn": "29-01-2024",
-      "jobStatus": "Reopen"
-    }
-  ]
-
-  items = [{
-    label: 'Edit',
-    command: () => {
-    }
-  },
-  {
-    label: 'On Hold',
-    command: () => {
-    },
-  },
-  {
-    label: 'Close',
-    command: () => {
-    },
-  },
-  {
-    label: 'Cancel',
-    command: () => {
-    }
-  }
-  ]
-
-  getColorBasedOnStatus(value: any): string {
-    switch (value) {
-      case 'open':
-        return 'green';
-      case 'closed':
-        return 'red';
-      case 'cancelled':
-        return 'orange';
-      case 'onhold':
-        return 'blue';
-      default:
-        return 'black'; // Default color if status doesn't match any condition
-    }
-  }
-
-  getColorBasedOnJobStatus(value: any): string {
-    switch (value) {
-      case 'Reopen':
-        return '#1BA80F';
-      case 'New':
-        return '';
-      case 'Repost':
-        return '#17A1FA';
-      default:
-        return ''; // Default color if status doesn't match any condition
-    }
-  }
-
-  /// utkrista code ends
-
-
-
-  masterData: IMasterData | IMasterDataState | null = getDefaultMasterData();
-  currentCompany: ICompany | null = getDefaultCompany();
-
-  states?: IState[] = [];
-  cities?: ICity[] = [];
-  filter = true
-  candidateFormGroup: any
-
-  jobs = [
-    { name: 'Angular Developer', value: 'Angular Developer' },
-    { name: 'Dotnet Developer', value: 'Dotnet Developer' },
-    { name: 'Java Developer', value: 'Java Developer' },
-    { name: 'PHP Developer', value: 'PHP Developer' }
-  ]
-
-  loginData: any
-  constructor(
-    private store: Store<IAppState>,
-    private userService: UserService
-  ) {
-
+  salaryRange: [number, number] = [0, 100];
+  experienceRange: [number, number] = [0, 100];
+  selectedCity: Array<number> = [1];
+  selectedJob = 'Java';
+  searchJobResponse!: SearchJobResponse;
+  // masterData: IMasterData | IMasterDataState | null=null;
+  constructor(private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
   }
 
   ngOnInit(): void {
+    this.userCountryID = this.candidateService.getCountryID();
+    this.jobs = this.candidateService.getSkills();
+    this.userState = this.candidateService.getUserState();
+    this.cities = this.candidateService.getCities();
+    this.cities = this.cities
+      .filter(s => s.stateID === this.userState)
+      .sort((a, b) => a.cityName.localeCompare(b.cityName));
+    console.log('cities', this.cities)
+    this.configureSalaryRange();
+    this.configureExperienceRange();
+    this.onSearch();
+
+    console.log('this.userCountryID', this.userCountryID)
+    console.log('skills', this.jobs)
 
 
-    // from utkrista
-    this.filterFormGroup = new FormGroup({
-      pageSize: new FormControl(20),
-      sortBy: new FormControl('posted_date')
-    })
+    // this.masterData = getDefaultMasterData();
+    // console.log('masterData',this.masterData)
 
-    // utkrista code ends
+  }
+  configureSalaryRange() {
+    const maxSalary = 1000000;
+    this.displayMinSalary = this.salaryRange[0] / 100 * maxSalary;
+    this.displayMaxSalary = this.salaryRange[1] / 100 * maxSalary;
+    if (this.salaryRange[1] === 100) {
+      this.jobSearcherPayload.maxSalary = null;
+    } else {
+      this.jobSearcherPayload.maxSalary = this.displayMaxSalary[1];
+    }
+    this.jobSearcherPayload.minSalary = this.displayMinSalary;
+    console.log('this.salaryRange', this.salaryRange);
+  }
+  configureExperienceRange() {
+    const maxExperience = 15;
+    this.displayMinExperience = this.experienceRange[0] / 100 * maxExperience;
+    this.displayMaxExperience = this.experienceRange[1] / 100 * maxExperience;
+    if (this.experienceRange[1] === 100) {
+      this.jobSearcherPayload.maxExp = null;
+    } else {
+      this.jobSearcherPayload.maxExp = this.displayMaxExperience[1];
+    }
+    this.jobSearcherPayload.minExp = this.displayMinExperience;
+    console.log('this.experienceRange', this.experienceRange);
+  }
+  workPlaceChanged(value: any, ev: any) {
+    const isChecked = ev.target.checked;
+    if (!isChecked) {
+      const index = this.jobSearcherPayload.modeOfWork.indexOf(value);
+      if (index !== -1) {
+        this.jobSearcherPayload.modeOfWork.splice(index, 1);
+      }
+    } else {
+      this.jobSearcherPayload.modeOfWork.push(value);
+    }
+    console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
+  }
 
+  jobTypeChanged(value: any, ev: any) {
+    const isChecked = ev.target.checked;
+    if (!isChecked) {
+      const index = this.jobSearcherPayload.jobTypeID.indexOf(value);
+      if (index !== -1) {
+        this.jobSearcherPayload.jobTypeID.splice(index, 1);
+      }
+    } else {
+      this.jobSearcherPayload.jobTypeID.push(value);
+    }
+    console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
+  }
+  convertToArr(value: any): Array<string> {
+    if (Array.isArray(value)) {
+      value = value;
+    } else {
+      value = [value];
+    }
+    return value
+  }
 
-
-    this.loginData = this.userService.getLoginData()
-
-    this.store.select(selectMasterData).subscribe(masterData => {
-      this.masterData = masterData
+  onSearch() {
+    this.loaderService.showLoading()
+    this.jobSearcherPayload = {
+      ...this.jobSearcherPayload,
+      jobTitle: String(this.selectedJob),
+      cityID: this.convertToArr(this.selectedCity),
+      countryID: this.userCountryID,
+      userID: this.candidateService.getUserID()
+    };
+    console.log('final payload', this.jobSearcherPayload);
+    this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.searchJobResponse = res;
+        this.loaderService.hideLoading();
+        console.log('the response', this.searchJobResponse);
+      },
+      error: (err) => {
+        this.loaderService.hideLoading()
+      }
     });
-
-    this.candidateFormGroup = new FormGroup({
-      countryID: new FormControl(this.loginData?.user.countryID),
-      stateID: new FormControl(),
-      jobId: new FormControl(),
-    })
-    this.setStates(this.candidateFormGroup.value.countryID)
   }
-
-  setStates(countryId: number): void {
-    this.states = this.masterData?.states
-      ?.filter(s => s.countryID === countryId)
-      .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
-  }
-
-  setCities(stateId: number | null): void {
-    this.cities = this.masterData?.cities
-      ?.filter(s => s.stateID === stateId)
-      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

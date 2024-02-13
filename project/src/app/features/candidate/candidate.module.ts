@@ -5,6 +5,8 @@ import { CandidateComponent } from "./candidate.component";
 import { CandidateRoutingModule } from "./candidate.routing";
 import { CandidateDashboardComponent } from "./candidate-dashboard/candidate-dashboard.component";
 import { CandidateProfileComponent } from "./candidate-profile/candidate-profile.component";
+import { AppliedJobsComponent } from "./applied-jobs/applied-jobs.component";
+import { SavedJobsComponent } from "./saved-jobs/saved-jobs.component";
 
 
 @NgModule({
@@ -12,7 +14,9 @@ import { CandidateProfileComponent } from "./candidate-profile/candidate-profile
         CandidateDetailsComponent,
         CandidateComponent,
         CandidateDashboardComponent,
-        CandidateProfileComponent
+        CandidateProfileComponent,
+        AppliedJobsComponent,
+        SavedJobsComponent
     ],
     imports: [
         CandidateRoutingModule,

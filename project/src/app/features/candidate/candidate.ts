@@ -1,3 +1,50 @@
+export interface JobSearcher {
+    jobTitle: string;
+    cityID: string[];
+    countryID: number;
+    minSalary: number;
+    maxSalary: number | null;
+    maxExp: number | null;
+    minExp: number;
+    modeOfWork: string[];
+    jobTypeID: string[];
+    pageOffSet: number;
+    sortByNew: boolean;
+    userID: number;
+}
+export interface SearchJobResponse {
+    data: SearchJobResponseData;
+    message: string;
+    statusCode: number;
+    success: boolean;
+}
+export interface SearchJobResponseData {
+    searchJobDataList: SearchJobDataList[];
+    totalApplied: number;
+    totalSaved: number;
+}
+export interface SearchJobDataList {
+    aboutCompany: string;
+    companyName: string;
+    compensation: number;
+    days: number;
+    description: string;
+    isApplied: boolean;
+    isSaved: boolean;
+    jobPostID: number;
+    jobPostLocations: Array<string>;
+    jobPostSkills: Array<string>;
+    jobPostSpecializations: string[];
+    jobType: string;
+    location: Array<string>;
+    maxPay: number | null;
+    minPay: number;
+    modeOfWork: string;
+    payScalePeriod: number;
+    status: string;
+    title: string;
+}
+
 export interface CandidatePayload {
     success: boolean;
     statusCode: number;

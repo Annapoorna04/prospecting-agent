@@ -117,7 +117,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         console.log('from app init');
 
-       this.handleRoute(this.router.url);
+    //   this.handleRoute(this.router.url);
       }
     });
   }
