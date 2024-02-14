@@ -100,7 +100,7 @@ export class SignupComponent implements OnInit {
         break;
     }
 
-    this.signupForm.get('countryID')?.valueChanges.subscribe((newValue: any) => {
+    this.signupForm.get('countryID')?.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe((newValue: any) => {
       if (this.pageType == 'candidate') {
         console.log(newValue);
         let temp = [...this.countries]

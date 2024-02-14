@@ -7,23 +7,26 @@ import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class CandidateService {
-
+    masterData: any;
     loginData: any;
     countryID: any;
     skills: any;
     cities: any;
+    countries: any;
 
     constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
         if (isPlatformBrowser(this.platformId)) {
             let data = localStorage.getItem('loginData');
             if (data) {
                 this.loginData = JSON.parse(data);
-                this.countryID = JSON.parse(data).user.countryID;
+                this.countryID = this.loginData.user.countryID;
             }
             let initial = localStorage.getItem('hiperbrains-state');
             if (initial) {
-                this.skills = JSON.parse(initial).core.masterData.skills;
-                this.cities = JSON.parse(initial).core.masterData.cities;
+                this.masterData = JSON.parse(initial).core.masterData;
+                this.skills = this.masterData.skills;
+                this.cities = this.masterData.cities;
+                this.countries = this.masterData.countries;
             }
         }
     }
@@ -42,6 +45,9 @@ export class CandidateService {
     }
     getCities(): any {
         return this.cities;
+    }
+    getCountries(): any {
+        return this.countries;
     }
     getUserID(): any {
         return this.loginData.user.userID;

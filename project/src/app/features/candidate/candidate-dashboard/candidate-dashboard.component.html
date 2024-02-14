@@ -9,20 +9,24 @@
                <span class="_subtitle">Look through millions of job postings and apply online.</span>
 
                <div class="row search-bar">
-                  <div class="col-lg-5">
+                  <div class="col-lg-4">
                      <label>Job</label>
                      <p-dropdown [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job"
                         optionLabel="skillName" optionValue="skillName" [showClear]="true"></p-dropdown>
-                     <!-- <p-multiSelect [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job" optionLabel="skillName"  optionValue="skillName" display="chip"></p-multiSelect> -->
                   </div>
-                  <div class="col-lg-4">
-                     <label>Location<!-- <span class="mandatory">*</span> --></label>
-                     <p-dropdown [options]="cities" [(ngModel)]="selectedCity" placeholder="Select Location"
-                        optionLabel="cityName" optionValue="cityID" [showClear]="true"></p-dropdown>
-                  </div>
+                  <!-- <div class="col-lg-3">
+                     <label>State</label>
+                     <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select State"
+                       optionLabel="stateName" optionValue="stateID" [showClear]="true" [scrollHeight]="'200px'"></p-multiSelect>
+                   </div> -->
+                  <div class="col-lg-5">
+                     <label>Cities</label>
+                     <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select Location"
+                       optionLabel="cityName" optionValue="cityID" [showClear]="true" [scrollHeight]="'200px'"></p-multiSelect>
+                   </div>                                                     
                   <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
                      style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
-                     <button (click)="onSearch()" pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
+                     <button (click)="onSearch(true)" pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
                         [label]="'Search Jobs'"></button>
                   </div>
                </div>
@@ -90,7 +94,7 @@
                   <div class="salary-range">
                      <div class="mb-2 bold d-flex justify-content-between">
                         <span>Salary Range</span>
-                        <span>${{displayMinSalary/100||0}}K - ${{displayMaxSalary/100||10000}}K</span>
+                        <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||10000}}K</span>
                      </div>
                      <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
                   </div>
@@ -108,7 +112,7 @@
                      <div class="form-check">
                         <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
                            id="defaultCheck1">
-                        <label class="form-check-label" for="defaultCheck1">
+                        <label class="mt-1 form-check-label" for="defaultCheck1">
                            Onsite
                         </label>
                      </div>
@@ -174,11 +178,11 @@
                   </div>
                   <div class="mt-4 mb-5 job-location">
                      <span class="mb-2 bold">Job Location</span>
-                     <p-dropdown [options]="cities" [(ngModel)]="selectedCity" placeholder="Select a City"
-                        optionLabel="cityName" optionValue="cityID" [showClear]="true"></p-dropdown>
+                     <p-dropdown [options]="countries" [(ngModel)]="selectedCountry" placeholder="Select a country"
+                        optionLabel="countryName" optionValue="countryID" [showClear]="true"></p-dropdown>
                   </div>
                   <div class="mt-auto">
-                     <button (click)="onSearch()" pButton pRipple type="button"
+                     <button (click)="onSearch(true)" pButton pRipple type="button"
                         class="p-button-outlined p-button-success">
                         <svg width="23" height="25" viewBox="0 0 23 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                            <path

@@ -1,5 +1,5 @@
 export interface JobSearcher {
-    jobTitle: string;
+    jobTitle: string | null;
     cityID: string[];
     countryID: number;
     minSalary: number;

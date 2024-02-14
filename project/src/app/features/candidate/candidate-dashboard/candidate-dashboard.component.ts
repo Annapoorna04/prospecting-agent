@@ -2,9 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
-import { ICity } from '../../../shared/models/master-data.model';
-// import { IMasterData } from '../../../shared/models/master-data.model';
-// import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { ICity, ICountry } from '../../../shared/models/master-data.model';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { Store } from '@ngrx/store';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -14,55 +17,62 @@ import { ICity } from '../../../shared/models/master-data.model';
 export class CandidateDashboardComponent implements OnInit {
   userCountryID: any;
   jobs: any;
-  userState!: number;
+  // userState!: number;
   cities!: ICity[];
+  countries!: ICountry[];
   displayMinSalary: any;
   displayMaxSalary: any;
   displayMinExperience: any;
   displayMaxExperience: any;
-  jobSearcherPayload: JobSearcher = {
-    jobTitle: "java",
-    cityID: [],
-    countryID: 101,
-    minSalary: 0,
-    maxSalary: null,
-    maxExp: null,
-    minExp: 1,
-    modeOfWork: [],
-    jobTypeID: [],
-    pageOffSet: 1,
-    sortByNew: true,
-    userID: 411
-  };
+  jobSearcherPayload!: JobSearcher
   selectedStatus: any;
   salaryRange: [number, number] = [0, 100];
   experienceRange: [number, number] = [0, 100];
-  selectedCity: Array<number> = [1];
-  selectedJob = 'Java';
+  selectedCity: Array<number> = [];
+  selectedCountry!: number;
+  selectedJob: string | null = null;
   searchJobResponse!: SearchJobResponse;
-  // masterData: IMasterData | IMasterDataState | null=null;
-  constructor(private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
+  masterData: IMasterData | IMasterDataState | null = null;
+  pageOffset: number = 1;
+  constructor(private toastService: MessageService,
+    private store: Store, private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
   }
-
   ngOnInit(): void {
-    this.userCountryID = this.candidateService.getCountryID();
+    this.selectedCountry = this.candidateService.getCountryID();
+    this.jobSearcherPayload = {
+      jobTitle: null,
+      cityID: [],
+      countryID: this.selectedCountry,
+      minSalary: 0,
+      maxSalary: null,
+      maxExp: null,
+      minExp: 1,
+      modeOfWork: [],
+      jobTypeID: [],
+      pageOffSet: 1,
+      sortByNew: true,
+      userID: this.candidateService.getUserID()
+    };
+    this.countries = this.candidateService.getCountries();
     this.jobs = this.candidateService.getSkills();
-    this.userState = this.candidateService.getUserState();
+    // this.userState = this.candidateService.getUserState();
     this.cities = this.candidateService.getCities();
-    this.cities = this.cities
-      .filter(s => s.stateID === this.userState)
-      .sort((a, b) => a.cityName.localeCompare(b.cityName));
+    // this.cities = this.cities
+    //.filter(s => s.stateID === this.userState)
+    //.sort((a, b) => a.cityName.localeCompare(b.cityName));
     console.log('cities', this.cities)
     this.configureSalaryRange();
     this.configureExperienceRange();
-    this.onSearch();
+    this.onSearch(false);
 
     console.log('this.userCountryID', this.userCountryID)
     console.log('skills', this.jobs)
 
 
-    // this.masterData = getDefaultMasterData();
-    // console.log('masterData',this.masterData)
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+    });
+    console.log('masterData', this.masterData)
 
   }
   configureSalaryRange() {
@@ -123,14 +133,18 @@ export class CandidateDashboardComponent implements OnInit {
     return value
   }
 
-  onSearch() {
+  onSearch(isManual: boolean) {
+    if (isManual) {
+      if (this.validateParams() === 'invalid') {
+        return;
+      }
+    }
     this.loaderService.showLoading()
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,
-      jobTitle: String(this.selectedJob),
-      cityID: this.convertToArr(this.selectedCity),
-      countryID: this.userCountryID,
-      userID: this.candidateService.getUserID()
+      jobTitle: this.selectedJob,
+      cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
+      countryID: this.selectedCountry,
     };
     console.log('final payload', this.jobSearcherPayload);
     this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
@@ -140,8 +154,34 @@ export class CandidateDashboardComponent implements OnInit {
         console.log('the response', this.searchJobResponse);
       },
       error: (err) => {
-        this.loaderService.hideLoading()
+        this.loaderService.hideLoading();
+        let errorSummary = 'Error Occurred';
+        let errorDetail = 'An unexpected error occurred. Please try again later.';
+        if (err && err.error && err.error.message) {
+          errorSummary = 'Error';
+          errorDetail = err.error.message;
+        }
+        this.toastService.add({
+          severity: 'error',
+          summary: errorSummary,
+          detail: errorDetail,
+          life: 2500
+        });
       }
     });
+
+  }
+  validateParams(): string {
+    console.log('countryID', this.selectedCountry)
+    if (!this.selectedCountry) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Select Country',
+        detail: 'Please choose one country',
+        life: 2500
+      });
+      return 'invalid';
+    }
+    return 'valid';
   }
 }
