@@ -32,7 +32,7 @@ const routes: Routes = [
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
   { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
   { path: 'payment-checkout', component:PaymentCheckoutComponent },
-  { path: 'jobs', component: JobPostDashboardComponent},
+  { path: 'jobs', component: JobPostComponent},
   { path: 'jobs/post-job', component:PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent},
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
