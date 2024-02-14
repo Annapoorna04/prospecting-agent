@@ -546,9 +546,9 @@ export class PostJobComponent implements OnInit {
   }
 
   changedEditor(e: any) {
-    setTimeout(() => {
-      this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
-    }, 0);
+    // setTimeout(() => {
+    //   this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
+    // }, 0);
   }
   addInterviewDetails(isFromAddMore = false) {
     const data =
