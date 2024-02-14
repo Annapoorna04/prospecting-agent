@@ -31,6 +31,7 @@ export function getDefaultMasterData(): IMasterData {
         qualifications: [],
         specializations: [],
         skills: [],
+        languages: [],
         interviewTypes: [],
         interviewRoundTypes: [],
         interviewerDesignations: [], 

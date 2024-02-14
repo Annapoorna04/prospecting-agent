@@ -21,6 +21,7 @@ import { CandidateSharedService } from '../../../shared/services/candidate.servi
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Menu } from 'primeng/menu';
+import { QuillEditorComponent } from 'ngx-quill';
 
 
 @Component({
@@ -44,26 +45,22 @@ export class CandidateDetailsComponent implements OnInit {
   @ViewChild('mymenu') mymenu!: Menu;
   @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
 
+  @ViewChild(QuillEditorComponent) editorComponent!: QuillEditorComponent;
 
   quillConfig = {
     toolbar: {
       container: [
-        ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+        ['bold', 'italic', 'underline', 'strike'], // toggled buttons
         ['code-block'],
-        [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+        [{ 'header': 1 }, { 'header': 2 }], // custom button values
         [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        //[{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
-        //[{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
-        //[{ 'direction': 'rtl' }],                         // text direction
-        //[{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
-        //[{ 'header': [1, 2, 3, 4, 5, 6, false] }],
-        //[{ 'font': [] }],
-        //[{ 'align': [] }],
-        ['clean'],                                         // remove formatting button
+        ['clean'], // remove formatting button
+        [{ 'color': ['#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466'] }], // dropdown with color picker
       ],
-    },
+    }
+  };
 
-  }
+  
 
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
@@ -103,13 +100,7 @@ export class CandidateDetailsComponent implements OnInit {
     { name: 'Divorced', value: 'divorced' },
   ]
 
-  languages: any[] = [
-    { name: 'Hindi' },
-    { name: 'Marathi' },
-    { name: 'English' },
-    { name: 'Kanadda' },
-    { name: 'Telugu' },
-  ]
+  languages: any[] = []
 
   employmentType: any[] = [
     { name: 'Part Time', value: 'Part Time' },
@@ -245,11 +236,11 @@ export class CandidateDetailsComponent implements OnInit {
   ngOnInit() {
 
 
-
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
+      this.languages = this.masterData.languages
       this.industry = masterData.industries
       this.masterData.cities.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
@@ -279,7 +270,13 @@ export class CandidateDetailsComponent implements OnInit {
         }
       }
     })
+
+      if (this.editorComponent && this.editorComponent.quillEditor) {
+      this.editorComponent.quillEditor.format('color', '#000000');
+    }
   }
+
+  
   ////////////////////// first page group list///////////////////
   buildFristPageData() {
 
@@ -963,21 +960,28 @@ export class CandidateDetailsComponent implements OnInit {
 
   selectedItems: any[] | undefined;
 
-  Languageitemss: any[] = [];
+  Languageitemss: any;
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
+    console.log(temp);
+    
     this.Languageitemss = []
     let matchFound = 0
 
     temp.forEach((data: any) => {
-      if (data.name.toLowerCase().startsWith(event.query.toLowerCase())) {
+      if (data.toLowerCase().startsWith(event.query.toLowerCase())) {
         matchFound++
-        this.Languageitemss.push(data.name)
+        this.Languageitemss.push(data)
       }
     })
     if (matchFound == 0) {
-      this.Languageitemss = [`${event.query}`]
+      this.Languageitemss = null
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Input error',
+        detail: `Language not available`
+      });
     }
   }
 

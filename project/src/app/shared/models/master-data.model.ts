@@ -99,6 +99,7 @@ export interface IDegree {
     degreeName: string;
 }
 
+
 export interface IMasterData {
     [x: string]: any;
     countries: ICountry[];
@@ -115,6 +116,7 @@ export interface IMasterData {
     qualifications: IQualification[];
     specializations: ISpecialization[];
     skills: ISkill[];
+    languages: String[];
     interviewTypes: IInterviewType[];
     interviewRoundTypes: InterviewRoundTypes[];
     interviewerDesignations: InterviewerDesignations[]; 

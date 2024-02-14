@@ -49,6 +49,13 @@ p {
   font-weight: 300;
 }
 
+.ql-editor p{
+  color: black !important;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 300;
+}
+
 a {
   font-size: 15px;
   text-decoration: none;
@@ -1084,4 +1091,8 @@ button {
 /* Style the arrow */
 .ui-tooltip-arrow {
   border-color: #333 transparent transparent transparent;
+}
+
+.p-autocomplete .p-autocomplete-loader{
+  display: none !important;
 }
