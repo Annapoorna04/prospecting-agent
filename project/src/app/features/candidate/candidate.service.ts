@@ -15,6 +15,9 @@ export class CandidateService {
     countries: any;
 
     constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
+        this.initializeVariables();
+    }
+    initializeVariables() {
         if (isPlatformBrowser(this.platformId)) {
             let data = localStorage.getItem('loginData');
             if (data) {
@@ -29,6 +32,7 @@ export class CandidateService {
                 this.countries = this.masterData.countries;
             }
         }
+        console.log('constructed candidate service', this.masterData);
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData.user.userID}`;

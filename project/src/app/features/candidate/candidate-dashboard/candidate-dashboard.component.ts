@@ -15,7 +15,6 @@ import { MessageService } from 'primeng/api';
   styleUrl: './candidate-dashboard.component.scss'
 })
 export class CandidateDashboardComponent implements OnInit {
-  userCountryID: any;
   jobs: any;
   // userState!: number;
   cities!: ICity[];
@@ -34,10 +33,10 @@ export class CandidateDashboardComponent implements OnInit {
   searchJobResponse!: SearchJobResponse;
   masterData: IMasterData | IMasterDataState | null = null;
   pageOffset: number = 1;
-  constructor(private toastService: MessageService,
-    private store: Store, private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
+  constructor(private toastService: MessageService, private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
   }
   ngOnInit(): void {
+    this.candidateService.initializeVariables();
     this.selectedCountry = this.candidateService.getCountryID();
     this.jobSearcherPayload = {
       jobTitle: null,
@@ -64,16 +63,7 @@ export class CandidateDashboardComponent implements OnInit {
     this.configureSalaryRange();
     this.configureExperienceRange();
     this.onSearch(false);
-
-    console.log('this.userCountryID', this.userCountryID)
     console.log('skills', this.jobs)
-
-
-    this.store.select(selectMasterData).subscribe(masterData => {
-      this.masterData = masterData
-    });
-    console.log('masterData', this.masterData)
-
   }
   configureSalaryRange() {
     const maxSalary = 1000000;
@@ -89,12 +79,12 @@ export class CandidateDashboardComponent implements OnInit {
   }
   configureExperienceRange() {
     const maxExperience = 15;
-    this.displayMinExperience = this.experienceRange[0] / 100 * maxExperience;
-    this.displayMaxExperience = this.experienceRange[1] / 100 * maxExperience;
+    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
+    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
     if (this.experienceRange[1] === 100) {
       this.jobSearcherPayload.maxExp = null;
     } else {
-      this.jobSearcherPayload.maxExp = this.displayMaxExperience[1];
+      this.jobSearcherPayload.maxExp = this.displayMaxExperience;
     }
     this.jobSearcherPayload.minExp = this.displayMinExperience;
     console.log('this.experienceRange', this.experienceRange);
@@ -134,6 +124,7 @@ export class CandidateDashboardComponent implements OnInit {
   }
 
   onSearch(isManual: boolean) {
+    console.log(this.jobSearcherPayload)
     if (isManual) {
       if (this.validateParams() === 'invalid') {
         return;
@@ -155,6 +146,7 @@ export class CandidateDashboardComponent implements OnInit {
       },
       error: (err) => {
         this.loaderService.hideLoading();
+        console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
         if (err && err.error && err.error.message) {
@@ -183,5 +175,11 @@ export class CandidateDashboardComponent implements OnInit {
       return 'invalid';
     }
     return 'valid';
+  }
+  filterAppliedJobs() {
+    console.log('applied jobs will be filtered here');
+  }
+  filterSavedJobs() {
+    console.log('saved jobs will be filtered here');
   }
 }

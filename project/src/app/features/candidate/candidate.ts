@@ -43,6 +43,7 @@ export interface SearchJobDataList {
     payScalePeriod: number;
     status: string;
     title: string;
+    postedDate: string;
 }
 
 export interface CandidatePayload {

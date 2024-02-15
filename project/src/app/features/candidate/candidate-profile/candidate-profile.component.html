@@ -3,7 +3,7 @@
     <div *ngIf="user" class="color-bg">
 
         <div class="container-fluid">
-            <div class=" pt-3">
+            <div class="pt-3">
                 <div class="company-breadcrum company__breadcrum row">
                     <div class="col-lg-3 col-12">
                         <h3 class="inner-title company__title mb-1">View & Edit your profile</h3>
@@ -15,7 +15,7 @@
                 </div>
             </div>
 
-            <div class="row mt-3">
+            <div class="row mt-3 ms-md-3 me-md-3">
                 <div class="col-lg-12 head-banner">
                     <div class="d-flex justify-content-center flex-wrap">
                         <div style="padding: 10px;display: flex; align-items: center;">
@@ -55,7 +55,7 @@
                                                 d="M23.3125 4.5H18.625V3.5625C18.6219 2.81753 18.3246 2.10395 17.7978 1.57717C17.2711 1.05039 16.5575 0.753085 15.8125 0.75H10.1875C9.44253 0.753085 8.72895 1.05039 8.20217 1.57717C7.67539 2.10395 7.37808 2.81753 7.375 3.5625V4.5H2.6875C2.19022 4.5 1.71331 4.69754 1.36167 5.04918C1.01004 5.40081 0.8125 5.87772 0.8125 6.375V21.375C0.8125 21.8723 1.01004 22.3492 1.36167 22.7008C1.71331 23.0525 2.19022 23.25 2.6875 23.25H23.3125C23.8098 23.25 24.2867 23.0525 24.6383 22.7008C24.99 22.3492 25.1875 21.8723 25.1875 21.375V6.375C25.1875 5.87772 24.99 5.40081 24.6383 5.04918C24.2867 4.69754 23.8098 4.5 23.3125 4.5ZM9.25 3.5625C9.25 3.31386 9.34877 3.0754 9.52459 2.89959C9.7004 2.72377 9.93886 2.625 10.1875 2.625H15.8125C16.0611 2.625 16.2996 2.72377 16.4754 2.89959C16.6512 3.0754 16.75 3.31386 16.75 3.5625V4.5H9.25V3.5625ZM23.3125 6.375V11.25C20.149 12.9747 16.6031 13.8773 13 13.875C9.39693 13.8773 5.85098 12.9747 2.6875 11.25V6.375H23.3125ZM23.3125 21.375H2.6875V13.3594C5.89728 14.9335 9.42502 15.7513 13 15.75C16.5751 15.7525 20.1031 14.9347 23.3125 13.3594V21.375ZM10.6562 11.0625C10.6562 10.8139 10.755 10.5754 10.9308 10.3996C11.1067 10.2238 11.3451 10.125 11.5938 10.125H14.4062C14.6549 10.125 14.8933 10.2238 15.0692 10.3996C15.245 10.5754 15.3438 10.8139 15.3438 11.0625C15.3438 11.3111 15.245 11.5496 15.0692 11.7254C14.8933 11.9012 14.6549 12 14.4062 12H11.5938C11.3451 12 11.1067 11.9012 10.9308 11.7254C10.755 11.5496 10.6562 11.3111 10.6562 11.0625Z"
                                                 fill="#FFCE31" />
                                         </svg></div>
-                                    <div>{{userEmployments[0].jobTitle || 'No designation'}}</div>
+                                    <div>{{userEmployments[0]?.jobTitle || ''}}</div>
                                 </div>
                                 <div class="mt-2 d-flex gap-2">
                                     <div>
@@ -103,7 +103,7 @@
                 </div>
 
                 <!-- Basic Details -->
-                <div *ngIf="userDetails" class="row pt-2 pb-3" style="background: white;">
+                <div *ngIf="userDetails" class="pt-2 pb-3" style="background: white;">
                     <div class="d-flex justify-content-end">
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
@@ -135,7 +135,7 @@
                 </div>
 
                 <!-- Skills -->
-                <div *ngIf="userQualifications" class="row mt-4 pb-2" style="background: white;">
+                <div *ngIf="userQualifications" class="mt-4 pb-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="mr-auto d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/skills.png">
@@ -182,7 +182,7 @@
                 </div>
 
                 <!-- Employment -->
-                <div *ngIf="currentCompanies" class="row mt-4 pb-3" style="background: white;">
+                <div *ngIf="currentCompanies" class="mt-4 pb-3" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/employment.png">
@@ -224,7 +224,7 @@
                 </div>
 
                 <!-- Job Preference -->
-                <div *ngIf="userJobPreferences" class="row mt-4 pb-3" style="background: white;">
+                <div *ngIf="userJobPreferences" class="mt-4 pb-3" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/employment.png">
@@ -242,7 +242,7 @@
                         </div>
                         <div class="grid-title">Preferred Job Type</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span><!-- {{userJobPreferences.preferredJobType}} -->
+                            <span class="colon">:</span>{{userJobPreferences.preferredJobType}}
                         </div>
                         <div class="grid-title">Preferred Employment Type</div>
                         <div class="grid-desc">
@@ -252,14 +252,15 @@
                         <div class="grid-desc">
                             <span class="colon">:</span>
                             <ng-container *ngFor="let userLocationPreference of userLocationPreferences">
-                                <p class="me-4 black">{{ userLocationPreference.locationPreferenceID }}</p>
+                                <p class="me-4 black">{{ userLocationPreference.cityID | idToNamePipe : "cityID" |
+                                    async}}</p>
                             </ng-container>
                         </div>
                     </div>
                 </div>
 
                 <!-- Education -->
-                <div *ngIf="userEducations" class="row mt-4 pb-3" style="background: white;">
+                <div *ngIf="userEducations" class="mt-4 pb-3" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img height="70%" src="assets/images/qualificationicon.png">

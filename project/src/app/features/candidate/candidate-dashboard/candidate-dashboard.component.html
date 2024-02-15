@@ -22,8 +22,9 @@
                   <div class="col-lg-5">
                      <label>Cities</label>
                      <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select Location"
-                       optionLabel="cityName" optionValue="cityID" [showClear]="true" [scrollHeight]="'200px'"></p-multiSelect>
-                   </div>                                                     
+                        optionLabel="cityName" optionValue="cityID" [showClear]="true"
+                        [scrollHeight]="'200px'"></p-multiSelect>
+                  </div>
                   <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
                      style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
                      <button (click)="onSearch(true)" pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
@@ -59,9 +60,8 @@
          <div class="row">
             <div class="col-md-4 col-lg-3">
                <div class="tile bold">
-                  <div style="cursor: pointer;" [routerLink]="'/jobseeker/applied-jobs'"
+                  <div style="cursor: pointer;" (click)="filterAppliedJobs()" [routerLink]="'/jobseeker/applied-jobs'"
                      class="d-flex justify-content-between">
-
                      <span class="mb-2">
                         <svg class="me-2" width="24" height="23" viewBox="0 0 24 23" fill="none"
                            xmlns="http://www.w3.org/2000/svg">
@@ -74,7 +74,7 @@
                         {{searchJobResponse.data.totalApplied}}
                      </span>
                   </div>
-                  <div style="cursor: pointer;" [routerLink]="'/jobseeker/saved-jobs'"
+                  <div style="cursor: pointer;" (click)="filterSavedJobs()" [routerLink]="'/jobseeker/saved-jobs'"
                      class="d-flex justify-content-between">
                      <span>
                         <svg class="me-2" width="23" height="22" viewBox="0 0 23 22" fill="none"
@@ -101,7 +101,7 @@
                   <div class="experience">
                      <div class="mt-5 mb-2 bold d-flex justify-content-between">
                         <span>Experience</span>
-                        <span>{{displayMinExperience?.toFixed(1)||0}} Yrs - {{displayMaxExperience?.toFixed(1)||15}}
+                        <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
                            Yrs</span>
                      </div>
                      <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
