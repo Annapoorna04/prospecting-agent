@@ -94,7 +94,7 @@
                   <div class="salary-range">
                      <div class="mb-2 bold d-flex justify-content-between">
                         <span>Salary Range</span>
-                        <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||10000}}K</span>
+                        <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||1000}}K</span>
                      </div>
                      <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
                   </div>
