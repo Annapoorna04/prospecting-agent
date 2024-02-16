@@ -1,22 +1,66 @@
 <div class="page-container">
-    <hb-spinner></hb-spinner>
-    <div *ngIf="user" class="color-bg">
+    <div style="width:100%">
+        <div *ngIf="user" class="color-bg">
 
-        <div class="container-fluid">
-            <div class="pt-3">
-                <div class="company-breadcrum company__breadcrum row">
-                    <div class="col-lg-3 col-12">
-                        <h3 class="inner-title company__title mb-1">View & Edit your profile</h3>
-                    </div>
-                    <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
-                        <a class="list-interview-backbtn" routerLink="/jobseeker/candidate-dashboard"><i
-                                class="pi pi-home pe-2"></i>Dashboard</a>
+<!-- basic details modal================================================================================ -->
+<!-- <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
+[style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
+[contentStyle]="{'overflow':'auto'}">
+<div [formGroup]="basicDetailsForm">
+    <div class="grid-comp-resp">
+        <div>
+            <label>Phone<span class="mandatory">*</span></label>
+            <hb-dropdown [control]="basicDetailsForm.controls.phone" [options]="skills"
+                optionLabel="phoneNumber" optionValue="phone" [showClear]="false"
+                [required]="true"></hb-dropdown>
+        </div>
+        <div>
+            <hb-numeric [control]="basicDetailsForm.controls.userID" [label]="'Zip code'"
+                [showIncrementButtons]="true" [minValue]="1"
+                [allowDecimals]="false"></hb-numeric>
+        </div>
+        <div>
+            <hb-numeric [control]="basicDetailsForm.controls.stateID" [label]="'Address'"
+                [showIncrementButtons]="true" [minValue]="1" [required]="true">
+            </hb-numeric>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <label>About Company<span class="mandatory">*</span></label>
+            <hb-textarea [control]="basicDetailsForm.controls['professionalSummary']">
+                <ng-container errorMessages>
+                    <small class="block text-danger"
+                        *ngIf="basicDetailsForm.controls['professionalSummary'].errors?.['required']">This
+                        field cannot be left blank.</small>
+                </ng-container>
+            </hb-textarea>
+        </div>
+    </div>
+</div>
+<ng-template pTemplate="footer">
+    <button pButton class="p-button-primary mx-2" type="submit" label="Update"
+        (click)="onSaveBasicDetails()" [disabled]="shouldBasicDetailsDisable()"></button>
+    <button pButton type="button" label="Cancel" class="p-button-danger"
+        (click)="resetBasicDetailsForm()"></button>
+</ng-template>
+</p-dialog> -->
+
+
+            <div class="text-md-end text-start me-md-3 pt-2">
+                <a class="list-interview-backbtn" routerLink="/jobseeker/candidate-dashboard"><i
+                        class="pi pi-home pe-2"></i>Dashboard</a>
+            </div>
+            <div class="ms-md-5 me-md-5">
+                <div class="pt-3">
+                    <div class="company-breadcrum company__breadcrum row">
+                        <div class="col-lg-3 col-12">
+                            <h3 class="inner-title company__title mb-1">View & Edit your profile</h3>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="row mt-3 ms-md-3 me-md-3">
-                <div class="col-lg-12 head-banner">
+                <div class="head-banner">
                     <div class="d-flex justify-content-center flex-wrap">
                         <div style="padding: 10px;display: flex; align-items: center;">
                             <div style="width: 100%;">
@@ -26,7 +70,7 @@
                         </div>
                         <div class="d-flex flex-column justify-content-center">
                             <div class="mb-3 d-flex">
-                                <div class="me-2" style="font-size: 24px;color: yellow;">
+                                <div class="me-2" style="font-size: 24px;color: yellow;margin-top: 8px;">
                                     {{user.firstName | titlecase}}&nbsp;&nbsp;{{user.lastname | titlecase}}
                                 </div>
                                 <div style="width: fit-content;padding:6px 6px; border-radius: 20px;"
@@ -96,14 +140,14 @@
                         </div>
 
                     </div>
-                    <div class="resume-button">
+                    <div class="resume-button pe-3">
                         <button pButton pRipple type="button" label="View Resume"
                             class="p-button-raised p-button-warning"></button>
                     </div>
                 </div>
 
                 <!-- Basic Details -->
-                <div *ngIf="userDetails" class="pt-2 pb-3" style="background: white;">
+                <div *ngIf="userDetails" class="p-2" style="background: white;">
                     <div class="d-flex justify-content-end">
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
@@ -121,7 +165,8 @@
                         </div>
                         <div class="grid-title">State</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span> {{ userDetails.stateID | idToNamePipe : "stateID" | async }},
+                            <span class="colon">:</span> {{ userDetails.stateID | idToNamePipe : "stateID" | async
+                            }},
                         </div>
                         <div class="grid-title">Zip code / Postal Code</div>
                         <div class="grid-desc">
@@ -135,7 +180,7 @@
                 </div>
 
                 <!-- Skills -->
-                <div *ngIf="userQualifications" class="mt-4 pb-2" style="background: white;">
+                <div *ngIf="userQualifications" class="p-2 mt-4" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="mr-auto d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/skills.png">
@@ -170,7 +215,8 @@
                                         <button pButton type="button" icon="pi pi-check" iconPos="left"
                                             class="p-button-primary p-button-rounded skills-btn-check"> </button>
                                         <p class="fw-bold"><span style="color:black;">
-                                                {{userSkill.skillID | idToNamePipe : "skillID" | async }}</span>&nbsp;<i
+                                                {{userSkill.skillID | idToNamePipe : "skillID" | async
+                                                }}</span>&nbsp;<i
                                                 class="fw-small">({{userSkill.yearsOfExperience}}&nbsp; years of
                                                 Experience)</i>
                                         </p>
@@ -182,7 +228,7 @@
                 </div>
 
                 <!-- Employment -->
-                <div *ngIf="currentCompanies" class="mt-4 pb-3" style="background: white;">
+                <div *ngIf="currentCompanies" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/employment.png">
@@ -208,7 +254,8 @@
                         </div>
                         <div class="grid-title">Location</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span> {{ currentCompany.cityID | idToNamePipe : "cityID" | async }},
+                            <span class="colon">:</span> {{ currentCompany.cityID | idToNamePipe : "cityID" | async
+                            }},
                         </div>
                         <div class="grid-title">Start date</div>
                         <div class="grid-desc">
@@ -224,7 +271,7 @@
                 </div>
 
                 <!-- Job Preference -->
-                <div *ngIf="userJobPreferences" class="mt-4 pb-3" style="background: white;">
+                <div *ngIf="userJobPreferences" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/employment.png">
@@ -260,7 +307,7 @@
                 </div>
 
                 <!-- Education -->
-                <div *ngIf="userEducations" class="mt-4 pb-3" style="background: white;">
+                <div *ngIf="userEducations" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img height="70%" src="assets/images/qualificationicon.png">
@@ -278,7 +325,8 @@
                         </div>
                         <div class="grid-title">Degree</div>
                         <div class="grid-desc">
-                            <span class="colon">:</span>{{userEducation.degreeID | idToNamePipe : "degreeID" | async}}
+                            <span class="colon">:</span>{{userEducation.degreeID | idToNamePipe : "degreeID" |
+                            async}}
                         </div>
                         <div class="grid-title">Field of study</div>
                         <div class="grid-desc">
@@ -307,123 +355,79 @@
                         </div>
                         <p-divider *ngIf="userEducations.length>1" type="solid" align="center"></p-divider>
                     </div>
+                </div>
+               
 
-                    <!-- Personal details -->
-                    <div class="row mt-4 pb-3" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
-                                <img class="mt-1" height="45%" src="assets/images/person.png">
-                                <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
-                            </div>
-                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                class="p-button-primary p-button-rounded view-details-rounded"
-                                (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
-                            </button>
+                <!-- Personal details -->
+                <div class="mt-4 p-2" style="background: white;">
+                    <div class="d-flex justify-content-between" style="background: #EDF6FF;">
+                        <div class="d-flex flex-row">
+                            <img class="mt-1" height="45%" src="assets/images/person.png">
+                            <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
                         </div>
-                        <div class="mt-3 basic-details-part">
-                            <div class="grid-title">Gender</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userDetails.gender}}
-                            </div>
-                            <div class="grid-title">Marital Status</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userDetails.maritalStatus}}
-                            </div>
-                            <div class="grid-title">Date of Birth</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.dateOfBirth | date:'dd MMMM yyyy' }}
-                            </div>
-                            <div class="grid-title">Language</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.language }}
-                            </div>
-
-                        </div>
+                        <button pButton type="button" icon="pi pi-pencil" iconPos="left"
+                            class="p-button-primary p-button-rounded view-details-rounded"
+                            (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
+                        </button>
                     </div>
+                    <div class="mt-3 basic-details-part">
+                        <div class="grid-title">Gender</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span> {{userDetails.gender}}
+                        </div>
+                        <div class="grid-title">Marital Status</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span>{{userDetails.maritalStatus}}
+                        </div>
+                        <div class="grid-title">Date of Birth</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span> {{ userDetails.dateOfBirth | date:'dd MMMM yyyy' }}
+                        </div>
+                        <div class="grid-title">Language</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span> {{ userDetails.language }}
+                        </div>
 
-                    <!-- Work Permits -->
-                    <div class="row mt-4 pb-3" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
-                                <img class="mt-1" height="45%" src="assets/images/person.png">
-                                <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
-                            </div>
-                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                class="p-button-primary p-button-rounded view-details-rounded"
-                                (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
-                            </button>
-                        </div>
-                        <div *ngFor="let userWorkPermit of userWorkPermits" class="mt-3 basic-details-part">
-                            <div class="grid-title">Work permit type</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userWorkPermit.workPermitType}}
-                            </div>
-                            <div class="grid-title">Country</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userWorkPermit.countryID | idToNamePipe : "countryID" |
-                                async }}
-                            </div>
-                            <div class="grid-title">Expiry date</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userWorkPermit.expiryDate | date:'dd MMMM yyyy'}}
-                            </div>
-                            <div class="grid-title">Description</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>
-                                <div [innerHTML]="userWorkPermit.description"></div>
-                            </div>
-                            <p-divider *ngIf="userWorkPermits.length>1" type="solid" align="center"></p-divider>
-                        </div>
                     </div>
+                </div>
 
-
-
-                    <!-- basic details modal================================================================================ -->
-                    <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
-                        [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
-                        [contentStyle]="{'overflow':'auto'}">
-                        <div [formGroup]="basicDetailsForm">
-                            <div class="grid-comp-resp">
-                                <div>
-                                    <label>Phone<span class="mandatory">*</span></label>
-                                    <hb-dropdown [control]="basicDetailsForm.controls.phone" [options]="skills"
-                                        optionLabel="phoneNumber" optionValue="phone" [showClear]="false"
-                                        [required]="true"></hb-dropdown>
-                                </div>
-                                <div>
-                                    <hb-numeric [control]="basicDetailsForm.controls.userID" [label]="'Zip code'"
-                                        [showIncrementButtons]="true" [minValue]="1"
-                                        [allowDecimals]="false"></hb-numeric>
-                                </div>
-                                <div>
-                                    <hb-numeric [control]="basicDetailsForm.controls.stateID" [label]="'Address'"
-                                        [showIncrementButtons]="true" [minValue]="1" [required]="true">
-                                    </hb-numeric>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12">
-                                    <label>About Company<span class="mandatory">*</span></label>
-                                    <hb-textarea [control]="basicDetailsForm.controls['professionalSummary']">
-                                        <ng-container errorMessages>
-                                            <small class="block text-danger"
-                                                *ngIf="basicDetailsForm.controls['professionalSummary'].errors?.['required']">This
-                                                field cannot be left blank.</small>
-                                        </ng-container>
-                                    </hb-textarea>
-                                </div>
-                            </div>
+                <!-- Work Permits -->
+                <div class="mt-4 p-2" style="background: white;">
+                    <div class="d-flex justify-content-between" style="background: #EDF6FF;">
+                        <div class="d-flex flex-row">
+                            <img class="mt-1" height="45%" src="assets/images/person.png">
+                            <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
                         </div>
-                        <ng-template pTemplate="footer">
-                            <button pButton class="p-button-primary mx-2" type="submit" label="Update"
-                                (click)="onSaveBasicDetails()" [disabled]="shouldBasicDetailsDisable()"></button>
-                            <button pButton type="button" label="Cancel" class="p-button-danger"
-                                (click)="resetBasicDetailsForm()"></button>
-                        </ng-template>
-                    </p-dialog>
-
+                        <button pButton type="button" icon="pi pi-pencil" iconPos="left"
+                            class="p-button-primary p-button-rounded view-details-rounded"
+                            (click)="editBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
+                        </button>
+                    </div>
+                    <div *ngFor="let userWorkPermit of userWorkPermits" class="mt-3 basic-details-part">
+                        <div class="grid-title">Work permit type</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span> {{userWorkPermit.workPermitType}}
+                        </div>
+                        <div class="grid-title">Country</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span>{{userWorkPermit.countryID | idToNamePipe : "countryID"
+                            |
+                            async }}
+                        </div>
+                        <div class="grid-title">Expiry date</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span> {{userWorkPermit.expiryDate | date:'dd MMMM yyyy'}}
+                        </div>
+                        <div class="grid-title">Description</div>
+                        <div class="grid-desc">
+                            <span class="colon">:</span>
+                            <div [innerHTML]="userWorkPermit.description"></div>
+                        </div>
+                        <p-divider *ngIf="userWorkPermits.length>1" type="solid" align="center"></p-divider>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+    <hb-spinner></hb-spinner>
 </div>

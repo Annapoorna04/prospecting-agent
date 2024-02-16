@@ -72,7 +72,7 @@ export class CandidateDashboardComponent implements OnInit {
     if (this.salaryRange[1] === 100) {
       this.jobSearcherPayload.maxSalary = null;
     } else {
-      this.jobSearcherPayload.maxSalary = this.displayMaxSalary[1];
+      this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     }
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
     console.log('this.salaryRange', this.salaryRange);
