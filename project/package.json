@@ -46,6 +46,7 @@
     "html2pdf.js": "^0.10.1",
     "intl-input-phone": "^0.0.9",
     "ngx-quill": "^24.0.4",
+    "ngx-toastr": "^18.0.0",
     "primeflex": "^3.3.1",
     "primeicons": "^6.0.1",
     "primeng": "^17.0.0-beta.1",

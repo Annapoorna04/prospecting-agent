@@ -26,6 +26,7 @@ import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { FormsModule } from '@angular/forms';
 import { ChangeTempPasswordComponent } from './components/change-temp-password/change-temp-password.component';
+import { ToastrModule } from 'ngx-toastr';
 
 
 @NgModule({
@@ -45,7 +46,9 @@ import { ChangeTempPasswordComponent } from './components/change-temp-password/c
   imports: [
     SharedModule,
     RouterModule,
-    FormsModule
+    FormsModule,
+    ToastrModule.forRoot(),
+
     // BrowserModule,
     // BrowserAnimationsModule,
     // HttpClientModule,

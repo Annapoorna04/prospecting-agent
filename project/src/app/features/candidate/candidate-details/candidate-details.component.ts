@@ -60,7 +60,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
   };
 
-  
+
 
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
@@ -232,6 +232,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
   selectedCountry: any
   formattedCity: any[] = []
+  filteredFormatedCity: any[] = []
+  filteredFormatedCityForCareerBreak: any[] = []
+  filteredFormatedCityForJobPreferance: any[] = []
 
   ngOnInit() {
 
@@ -250,6 +253,9 @@ export class CandidateDetailsComponent implements OnInit {
           return countryData.countryID == stateTemp[0].countryID
         })
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
+        // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
+        // this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
+        // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
       })
     });
     this.generateYears()
@@ -271,12 +277,12 @@ export class CandidateDetailsComponent implements OnInit {
       }
     })
 
-      if (this.editorComponent && this.editorComponent.quillEditor) {
+    if (this.editorComponent && this.editorComponent.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
   }
 
-  
+
   ////////////////////// first page group list///////////////////
   buildFristPageData() {
 
@@ -412,9 +418,9 @@ export class CandidateDetailsComponent implements OnInit {
     return new FormGroup({
       skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       userSkillID: new FormControl(0),
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
-      yearsOfExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isPrimary: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      isPrimary: new FormControl(true),
     })
   }
 
@@ -444,7 +450,6 @@ export class CandidateDetailsComponent implements OnInit {
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isBuyoutAvailable: new FormControl(true),
-      noticePeriod: new FormControl(''),
       jobDescription: new FormControl(''),
       cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
@@ -455,7 +460,8 @@ export class CandidateDetailsComponent implements OnInit {
       jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       employmentType: new FormControl(''),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isWorkingCurrently: new FormControl(true, { nonNullable: true, validators: [Validators.required] }),
+      isWorkingCurrently: new FormControl(true),
+      noticePeriod: new FormControl(''),
       media: new FormControl(''),
       userProjects: new FormArray([this.createProjectArray()])
     })
@@ -463,11 +469,25 @@ export class CandidateDetailsComponent implements OnInit {
 
   addexperience() {
     this.experienceFormArray.push(this.createxperienceFormArray())
+    this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.disable()
+  }
+
+  experienceWorkingToggled(event: any, index: any) {
+    console.log(event, index);
+    if (event.checked) {
+      this.experienceFormArray.controls[index].get('endDate')?.disable()
+      this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+    } else {
+      this.experienceFormArray.controls[index].get('endDate')?.enable()
+      this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+    }
+
   }
 
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
   }
+
 
   ///////////////////////////////////////////// Employment Form Group functions ends  //////////////////////////////////////////////////////////
 
@@ -595,6 +615,10 @@ export class CandidateDetailsComponent implements OnInit {
     this.careerBreakFormArray.controls[index].get('isCurrentlyONBreak')?.setValue(this.compareDate(this.careerBreakFormArray.controls[index].get('endDate')?.value))
   }
 
+  employmentDateChanged(index: any) {
+    this.experienceFormArray.controls[index].get('isWorkingCurrently')?.setValue(this.compareDate(this.experienceFormArray.controls[index].get('endDate')?.value))
+  }
+
   compareDate(date: any) {
     if (date) {
       const today = new Date();
@@ -623,12 +647,12 @@ export class CandidateDetailsComponent implements OnInit {
 
   createWorkPermitArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
       userWorkPermitID: new FormControl(0),
       workPermitType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       expiryDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl(''),
     })
   }
 
@@ -965,7 +989,7 @@ export class CandidateDetailsComponent implements OnInit {
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
     console.log(temp);
-    
+
     this.Languageitemss = []
     let matchFound = 0
 
@@ -1260,6 +1284,36 @@ export class CandidateDetailsComponent implements OnInit {
     return city.name.split('-')[0];
   }
 
+  searchCity(e: any, isCareerBreak: boolean) {
+    // console.log(e);
+
+    // if(isCareerBreak)
+    // {
+    //   this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity));
+    //   this.filteredFormatedCityForCareerBreak = this.formattedCity.filter((item: any, index: number) => {
+    //     return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
+    //   }).slice(0, 100);  
+    // }
+    // else{
+    // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity));
+    // this.filteredFormatedCity = this.formattedCity.filter((item: any, index: number) => {
+    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
+    // }).slice(0, 100);  
+    // }
+
+
+  }
+
+  flterPreferedLocation(e: any) {
+    // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity));
+    // this.filteredFormatedCityForJobPreferance = this.formattedCity.filter((item: any, index: number) => {
+    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
+    // }).slice(0, 100);  
+  }
+
+
+
+
   //////// Used Only when month and year in dropdown value //////////////////////
   // dateConversion(month: any, year: any) {
   //   const monthNames = [
@@ -1284,6 +1338,12 @@ export class CandidateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.closeFaceCamera()
     this.closeIdCamera()
+  }
+
+  skipVerification(){
+    let userDetailObject = { ...this.loginData, isKYC: true }
+    localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+    this.router.navigate(['/jobseeker/candidate-dashboard'])
   }
 
 

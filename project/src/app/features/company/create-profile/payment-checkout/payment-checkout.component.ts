@@ -10,6 +10,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { MessageService } from 'primeng/api';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../../../shared/services/user.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -69,6 +70,7 @@ export class PaymentCheckoutComponent implements OnInit {
     private toastService: MessageService,
     private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private toastr: ToastrService,
     private render: Renderer2) {
 
 
@@ -89,12 +91,15 @@ export class PaymentCheckoutComponent implements OnInit {
         this.count = temp
         if (this.count > 3) {
           setTimeout(() => {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Payment Error',
-              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
-              life: 3000
-            })
+            this.toastr.error( `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,'Payment Error',{
+              timeOut: 8000
+          })
+            // this.toastService.add({
+            //   severity: 'error',
+            //   summary: 'Payment Error',
+            //   detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
+            //   life: 3000
+            // })
             setTimeout(() => {
               this.userService.clearLoginUser()
             }, 500)
@@ -133,12 +138,17 @@ export class PaymentCheckoutComponent implements OnInit {
             this.userService.setTimer(this.currentUser)
           }
           setTimeout(() => {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Payment Error',
-              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
-              life: 3000
-            })
+
+            this.toastr.error( `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,'Payment Error',{
+              timeOut: 8000
+          })
+
+            // this.toastService.add({
+            //   severity: 'error',
+            //   summary: 'Payment Error',
+            //   detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
+            //   life: 3000
+            // })
             setTimeout(() => {
               this.userService.clearLoginUser()
             }, 500)

@@ -10,6 +10,7 @@ import { metaReducer } from './core/store';
 import { environment } from '../environments/environment';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
+import { provideToastr } from 'ngx-toastr';
 
 export default class CustomUrlSerializer implements UrlSerializer {
   private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
@@ -28,6 +29,7 @@ export default class CustomUrlSerializer implements UrlSerializer {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideToastr(),
     provideRouter(routes), 
     provideClientHydration(withHttpTransferCacheOptions({includePostRequests: true})), 
     provideStore({[coreFeatureKey]: coreReducer, error: errorReducer}, { metaReducers: metaReducer }), 

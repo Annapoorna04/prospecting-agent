@@ -48,6 +48,8 @@ import { QuillModule } from 'ngx-quill';
 import { CustomDatePipe } from './pipes/customdate.pipe';
 import { TextColorDirective } from './directives/text-color.directive';
 import { DateToTextPipe } from './pipes/dateToText.pipe';
+import { NumberRangeDirective } from './directives/renge.directive';
+
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -86,7 +88,8 @@ import { DateToTextPipe } from './pipes/dateToText.pipe';
     ZipCodeValidatorDirective,
     CustomDatePipe,
     TextColorDirective,
-    DateToTextPipe
+    DateToTextPipe,
+    NumberRangeDirective
   ],
   imports: [
     NgSelectModule,
@@ -98,7 +101,7 @@ import { DateToTextPipe } from './pipes/dateToText.pipe';
     ReactiveFormsModule,
     IntlInputPhoneModule,
     PaginatorModule,
-    QuillModule.forRoot()
+    QuillModule.forRoot(),
   ],
   exports: [
     PaginatorModule,
@@ -109,6 +112,7 @@ import { DateToTextPipe } from './pipes/dateToText.pipe';
     CommonModule,
     RouterModule,
     PrimeNgModule,
+    NumberRangeDirective,
     //  HttpClientModule,
     ReactiveFormsModule,
     MainLayoutComponent,

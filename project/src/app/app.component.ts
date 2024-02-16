@@ -75,7 +75,7 @@ export class AppComponent implements OnInit {
             });
 
             alert(
-              'Successfully saved your transaction detalis in hyperbrain server.'
+              `Successfully saved ${paymentObject.createdBy} transaction detalis in hyperbrain server.`
             );
             localStorage.removeItem('errorPaymentApi');
             localStorage.removeItem('payment-transaction-detils');
@@ -126,19 +126,21 @@ export class AppComponent implements OnInit {
     let logdata: any = localStorage.getItem('loginData');
     let loginData: any = JSON.parse(logdata)
     console.log('from app');
+    console.log(loginData);
+    console.log(loginData?.userType[0]);
+
 
     let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
-      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword']
+      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword','/jobseeker']
     let checkCreditRoutes = [
       '/company/jobs/post-job',
       '/company/jobs/edit-jobs',
       '/company/jobs/clone-jobs',
     ];
 
-    let candidateRestrictedRoutes = ['/home']
+    let candidateRestrictedRoutes = ['/home','/jobseeker/jobseeker-registration/1','/jobseeker/jobseeker-registration/2','/jobseeker/jobseeker-registration/3','/company']
 
     if (loginData) {
-      console.log(loginData.userType[0]);
 
       switch (true) {
 
@@ -146,17 +148,21 @@ export class AppComponent implements OnInit {
 
         case loginData?.userType[0] == 'CANDIDATE':
           switch (true) {
+
             case !loginData.userDetail:
-              console.log('case1', true)
+              console.log('CANDIDATE case1', true)
               this.navigateTo('/jobseeker/jobseeker-registration/1');
               break;
 
             case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
+              console.log('CANDIDATE case2', true)
+
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
             case !loginData.isKYC || loginData.isKYC == false :
-              console.log('case 3');
+              console.log('CANDIDATE case3', true)
+
               
               this.navigateTo('/jobseeker/jobseeker-registration/3');
               break;
@@ -170,7 +176,6 @@ export class AppComponent implements OnInit {
               }
               else{
                 console.log('form default else')
-
                 this.navigateTo(data);
               }
               break;
