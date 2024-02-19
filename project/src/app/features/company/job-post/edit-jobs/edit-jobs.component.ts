@@ -407,7 +407,6 @@ export class EditJobsComponent implements OnInit {
                 ])
               );
               this.updatedBasicDetailParts = JSON.parse(JSON.stringify(this.clonedBasicDetailParts));
-              this.setJobDataObtained();
               this.bindMasterDataToMap(
                 resp.masterData.countries,
                 'countries',
@@ -496,6 +495,10 @@ export class EditJobsComponent implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.setJobDataObtained();
+          this.jobPostFormGroup.patchValue({
+            jobBenefits: this.jobPostData?.jobPostBenefits
+          })
           this.loadingService.hideLoading();
         },
         error: (err) => {
@@ -943,7 +946,7 @@ export class EditJobsComponent implements OnInit {
       jobDescription: this.jobPostData ? this.jobPostData?.description : '',
       workPlace: this.jobPostData ? this.jobPostData?.modeOfWork : null,
       pointOfContact: this.jobPostData ? this.jobPostData?.poc : 0,
-      jobBenefits: this.jobPostData?.jobPostBenefits,
+      // jobBenefits: this.jobPostData?.jobPostBenefits,
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
       status: this.jobPostData ? this.jobPostData.status : null,
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
@@ -1495,6 +1498,7 @@ export class EditJobsComponent implements OnInit {
   }
 
   onSaveAsDraft() {
+    this.setJobDataObtained();
     let err = '';
     if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
       err += 'Location, '
@@ -1966,28 +1970,6 @@ export class EditJobsComponent implements OnInit {
     }
   }
 
-  addCompanyBenefit(isFromAddMore = false) {
-    const data = this.companyBenefitFormGroup.getRawValue();
-    if (!this.isEditing) {
-      this.companyBenefits.push(data);
-      this.toastService.add({
-        summary: 'Benefit',
-        severity: 'success',
-        detail: 'Benefit has been added successfully. Please click on Update button to save changes.',
-      });
-    } else {
-      this.companyBenefits[this.selectedDataIndexWhileEditing] = data;
-      this.toastService.add({
-        summary: 'Benefit',
-        severity: 'success',
-        detail: 'Benefit has been edited successfully. Please click on Update button to save changes.',
-      });
-    }
-    this.companyBenefitFormGroup.reset();
-    if (!isFromAddMore) {
-      this.showBenefitsModal = false;
-    }
-  }
   cancel(particularFormGroup: FormGroup) {
     particularFormGroup.reset();
     this.isEditing = false;

@@ -359,7 +359,7 @@
                
 
                 <!-- Personal details -->
-                <div class="mt-4 p-2" style="background: white;">
+                <div *ngIf="userDetails" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/person.png">
@@ -392,7 +392,7 @@
                 </div>
 
                 <!-- Work Permits -->
-                <div class="mt-4 p-2" style="background: white;">
+                <div  *ngIf="userWorkPermits" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/person.png">
