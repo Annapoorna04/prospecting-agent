@@ -1,5 +1,5 @@
-<ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length; else noJobs">
-   <div class="mb-3 tile tile-right" *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
+<ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
+   <div class="mb-3 tile tile-right" *ngFor="let searchJobData of appliedJob.data.searchJobDataList | sortJobsByDate;">
       <!--  *ngFor="let searchJobData of searchJobDataList" -->
       <div class="d-flex justify-content-between align-items-center">
          <div class="d-flex flex-column">
@@ -7,17 +7,17 @@
             <h1 class="job-title">{{searchJobData.title}}</h1>
          </div>
          <div class="me-2">
-            <svg (click)="saveJob()" class="save-job mb-2 me-2" width="26" height="24" viewBox="0 0 26 24" fill="none"
+            <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'" (click)="saveJob(searchJobData.isSaved, searchJobData.jobPostID)" class="save-job mb-2 me-2" width="26" height="24" viewBox="0 0 26 24"
                xmlns="http://www.w3.org/2000/svg">
                <path
                   d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z"
                   stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
 
-
-
-            <button (click)="applyJob()" type="button" pButton class="p-button-primary rounded-button me-2 ms-2"
+            <button *ngIf="!searchJobData.isApplied" (click)="applyJob(searchJobData.jobPostID)" type="button" pButton class="p-button-primary rounded-button me-2 ms-2"
                [label]="'Apply'"></button>
+               <button *ngIf="searchJobData.isApplied" disabled="true" type="button" pButton class="rounded-button me-2 ms-2"
+               [label]="'Applied'"></button>
          </div>
       </div>
 
@@ -39,7 +39,13 @@
                stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
          </svg>
 
-         <span class="ms-2 me-5">{{searchJobData.location[0]}}, India</span>
+         <span class="ms-2 me-5">
+            <!-- {{searchJobData.location[0]}}, India -->
+            <ng-container *ngFor="let jobLocation of searchJobData.location">
+               <span class="me-4">{{jobLocation}}
+               </span>
+           </ng-container>
+         </span>
 
          <svg width="22" height="19" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
@@ -67,7 +73,7 @@
    </div>
 </ng-container>
 <ng-template #noJobs>
-   <p>No Jobs Found</p>
+   <p class="text-center">No Jobs Found</p>
 </ng-template>
 
 <div class="mt-auto mb-5">

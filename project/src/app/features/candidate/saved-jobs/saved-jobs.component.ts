@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { SearchJobResponse } from '../candidate';
 
 @Component({
@@ -6,6 +6,9 @@ import { SearchJobResponse } from '../candidate';
   templateUrl: './saved-jobs.component.html',
   styleUrl: './saved-jobs.component.scss'
 })
-export class SavedJobsComponent {
-  @Input() savedJob!:SearchJobResponse;
+export class SavedJobsComponent implements OnInit {
+  @Input() savedJob!: SearchJobResponse;
+  ngOnInit(): void {
+    console.log('this.savedJob', this.savedJob);
+  }
 }

@@ -299,7 +299,7 @@
                         <div class="grid-desc">
                             <span class="colon">:</span>
                             <ng-container *ngFor="let userLocationPreference of userLocationPreferences">
-                                <p class="me-4 black">{{ userLocationPreference.cityID | idToNamePipe : "cityID" |
+                                <p class="me-4">{{ userLocationPreference.cityID | idToNamePipe : "cityID" |
                                     async}}</p>
                             </ng-container>
                         </div>

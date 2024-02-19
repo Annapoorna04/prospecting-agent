@@ -49,6 +49,7 @@ import { CustomDatePipe } from './pipes/customdate.pipe';
 import { TextColorDirective } from './directives/text-color.directive';
 import { DateToTextPipe } from './pipes/dateToText.pipe';
 import { NumberRangeDirective } from './directives/renge.directive';
+import { SortJobsByDatePipe } from './pipes/sortJobsByDate.pipe';
 
 @NgModule({
   declarations: [
@@ -89,7 +90,8 @@ import { NumberRangeDirective } from './directives/renge.directive';
     CustomDatePipe,
     TextColorDirective,
     DateToTextPipe,
-    NumberRangeDirective
+    NumberRangeDirective,
+    SortJobsByDatePipe
   ],
   imports: [
     NgSelectModule,
@@ -151,6 +153,7 @@ import { NumberRangeDirective } from './directives/renge.directive';
     CustomDatePipe,
     TextColorDirective,
     DateToTextPipe,
+    SortJobsByDatePipe
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

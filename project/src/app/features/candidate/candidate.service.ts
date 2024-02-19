@@ -62,4 +62,15 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/searchjobs`;
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
+    getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
+        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/getcandidateappliedjobs?userID=1&pageSize=1&pageNumber=1
+        const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
+        return this.http.get<SearchJobResponse>(url);
+    }
+
+    getSavedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
+        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/getcandidatesavedjobs?userID=1&pageSize=1&pageNumber=1
+        const url = `${environment.aggBaseUrl}/Candidate/getcandidatesavedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
+        return this.http.get<SearchJobResponse>(url);
+    }
 }

@@ -4,10 +4,10 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { IMasterData } from '../../../shared/models/master-data.model';
-import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
-import { Store } from '@ngrx/store';
+import { IMasterDataState } from '../../../core/store/master-data/master-data.state';
 import { MessageService } from 'primeng/api';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -33,7 +33,10 @@ export class CandidateDashboardComponent implements OnInit {
   searchJobResponse!: SearchJobResponse;
   masterData: IMasterData | IMasterDataState | null = null;
   pageOffset: number = 1;
-  constructor(private toastService: MessageService, private candidateService: CandidateService, private loaderService: LoadingSpinnerService) {
+  constructor(private toastService: MessageService,
+    private candidateService: CandidateService,
+    private loaderService: LoadingSpinnerService,
+    private router:Router) {
   }
   ngOnInit(): void {
     this.candidateService.initializeVariables();
@@ -145,7 +148,13 @@ export class CandidateDashboardComponent implements OnInit {
         console.log('the response', this.searchJobResponse);
       },
       error: (err) => {
-        this.loaderService.hideLoading();
+        this.onerror(err);
+      }
+    });
+
+  }
+  onerror(err:any):void {
+    this.loaderService.hideLoading();
         console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
@@ -159,9 +168,6 @@ export class CandidateDashboardComponent implements OnInit {
           detail: errorDetail,
           life: 2500
         });
-      }
-    });
-
   }
   validateParams(): string {
     console.log('countryID', this.selectedCountry)
@@ -176,10 +182,31 @@ export class CandidateDashboardComponent implements OnInit {
     }
     return 'valid';
   }
+
   filterAppliedJobs() {
-    console.log('applied jobs will be filtered here');
+    this.loaderService.showLoading();
+    this.candidateService.getAppliedJobs(this.candidateService.getUserID(),1).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.searchJobResponse = res;
+        this.router.navigateByUrl('/jobseeker/applied-jobs');
+        this.loaderService.hideLoading();    
+      },
+      error:(err)=>{
+        this.onerror(err);
+      }
+    })
   }
   filterSavedJobs() {
-    console.log('saved jobs will be filtered here');
+    this.loaderService.showLoading();
+    this.candidateService.getSavedJobs(this.candidateService.getUserID(),1).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.searchJobResponse = res;
+        this.router.navigateByUrl('/jobseeker/saved-jobs');
+        this.loaderService.hideLoading();    
+      },
+      error:(err)=>{
+        this.onerror(err);
+      }
+    })
   }
 }
