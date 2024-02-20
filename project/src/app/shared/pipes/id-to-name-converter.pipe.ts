@@ -51,6 +51,9 @@ export class IDtoNameConverterPipe implements PipeTransform {
                         case masterIDFields.degreeID:
                             transformedValue = masterData?.degrees?.find(c => c.degreeID === value)?.degreeName ?? '';
                             break;
+                        case masterIDFields.interviewTypeID:
+                            transformedValue = masterData?.interviewTypes?.find(c => c.interviewTypeID === value)?.interviewTypeName ?? '';
+                            break;
                         default:
                             break;
                     }
@@ -74,5 +77,6 @@ export const masterIDFields = {
     companyRevenueID: 'companyRevenueID',
     payScalePeriod: 'payScalePeriod',
     skillID: 'skillID',
-    degreeID: 'degreeID'
+    degreeID: 'degreeID',
+    interviewTypeID: 'interviewTypeID'
 }

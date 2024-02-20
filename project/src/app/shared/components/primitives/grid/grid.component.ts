@@ -77,4 +77,8 @@ export class GridComponent {
       index: i
     });
   }
+
+  formatExperience(experience: number): string {
+    return `${experience} yrs`;
+}
 }

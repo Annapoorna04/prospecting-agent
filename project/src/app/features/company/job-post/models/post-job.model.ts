@@ -17,7 +17,7 @@ export interface IJobPostFormGroup {
     compensation: FormControl<number | null>;
     expiryDate: FormControl<Date | null>;
     isDraftJob: FormControl<boolean>;
-    isAutomatic: FormControl<boolean>;
+    // isAutomatic: FormControl<boolean>;
     requirement: FormControl<number | null>;
     workPlace: FormControl<number | null>;
     companyCode: FormControl<string | null>;
@@ -255,27 +255,30 @@ export interface IUpdateJobPostParams {
 }
 
 export interface IJobPostInterviewDetails{
-    jobPostInterviewDetailID: number,
-    jobPostID: number,
+    jobPostInterviewDetailID?: number,
+    jobPostID?: number,
     round: number,
     interviewType: number,
-    interviewingType: string,
+    interviewingType: string | null,
     interviewingRole: number,
-    interviewerCount: number,
-    interviewerExperence: number,
-    includeExternalInterviewer: boolean,
+    // interviewerCount: number,
+    interviewerExperence: number | null,
+    includeExternalInterviewer: boolean | null,
+    isAutomatic: boolean | null,
 
-    botInterviewTopic: number,
-    botInterviewLevel: number,
-    botInterviewOptions: number,
-    botInterviewTotalQuestion: number,
-    botInterviewQualifyingMarks: number,
+    // botInterviewTopic: number,
+    // botInterviewLevel: number,
+    // botInterviewOptions: number,
+    // botInterviewTotalQuestion: number,
+    // botInterviewQualifyingMarks: number,
 
-    communication: number,
-    technicalAbilty: number,
-    attitude: number,
-    appearance: number,
-    presentation: number
+    communication: number | null,
+    technicalAbilty: number | null,
+    attitude: number | null,
+    appearance: number | null,
+    presentation: number | null,
+
+    interviewRoundSkills: IJobPostInterviewerSkills[]
 }
 
 export interface IJobPostInterviewDetailsControls{
@@ -286,6 +289,7 @@ export interface IJobPostInterviewDetailsControls{
     // interviewerCount: FormControl<number | null>,
     interviewerExperence: FormControl<number | null>,
     includeExternalInterviewer: FormControl<boolean | null>,
+    isAutomatic?: FormControl<boolean | null>;
 
     // botInterviewTopic: FormControl<number | null>,
     // botInterviewLevel: FormControl<number | null>,
@@ -297,12 +301,14 @@ export interface IJobPostInterviewDetailsControls{
     technicalAbilty: FormControl<number | null>,
     attitude: FormControl<number | null>,
     appearance: FormControl<number | null>,
-    presentation: FormControl<number | null>
+    presentation: FormControl<number | null>,
+
+    interviewRoundSkills: any,
 }
 
 export interface IInterviewType {
-    InterviewTypeID: number;
-    InterviewTypeName: string;
+    interviewTypeID: number;
+    interviewTypeName: string;
 }
 
 export interface InterviewRoundTypes {
@@ -358,4 +364,14 @@ export interface IJobPostIntTable{
     attitude: number,
     appearance: number,
     presentation: number
+}
+
+export interface IJobPostInterviewerSkills {
+    jobPostInterviewerSkillID?: number,
+    jobPostInterviewDetailID?: number,
+    skillID: number,
+    skillName: string,
+    candRelExperience: number,
+    intRelExp: number,
+    isMandatory: boolean
 }

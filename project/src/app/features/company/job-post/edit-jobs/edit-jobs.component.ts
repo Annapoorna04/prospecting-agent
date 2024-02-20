@@ -691,7 +691,7 @@ export class EditJobsComponent implements OnInit {
   addInterviewDetails(isFromAddMore = false) {
     this.isNotUpdating = false;
     let obtainInterviewDetailsFormGroupValue =
-      this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
+      this.jobPostInterviewFormGroup.getRawValue() as any;
     let data = {
       ...obtainInterviewDetailsFormGroupValue,
       round: +obtainInterviewDetailsFormGroupValue.round || 0,
@@ -878,6 +878,9 @@ export class EditJobsComponent implements OnInit {
           disabled: false,
         },
         { nonNullable: false }
+      ),
+      interviewRoundSkills: new FormGroup(
+        {}
       ),
     });
   }
@@ -1777,7 +1780,7 @@ export class EditJobsComponent implements OnInit {
   }
 
   checkInterviewUpdating(): boolean {
-    let obtainInterviewDetailsFormGroupValue = this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
+    let obtainInterviewDetailsFormGroupValue = this.jobPostInterviewFormGroup.getRawValue() as any;
     let data = {
       ...obtainInterviewDetailsFormGroupValue,
       round: +obtainInterviewDetailsFormGroupValue.round,

@@ -99,7 +99,21 @@
                     <p-tableCheckbox [value]="item"></p-tableCheckbox>
                 </td>
                 <ng-container *ngFor="let cell of headerColumns">
-                    <td>{{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}</td>
+                    <td>
+                        @if (cell.field === 'interviewerExperence') {
+                            {{ formatExperience(item[cell.field]) }}
+                        } @else if (cell.field === 'skills') {
+                            <ng-container *ngFor="let skill of item[cell.field]; let last=last">
+                                {{ skill | idToNamePipe: 'skillID' | async  }}<span *ngIf="!last">,</span>
+                            </ng-container>
+                        } @else if (cell.field === 'interviewType') {
+                                {{ item[cell.field] | idToNamePipe: 'interviewTypeID' | async  }}
+                        } @else {
+                            {{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}
+                        }
+                       
+                        
+                    </td>
                 </ng-container>
                 <td class="action-column">
                     <ng-container *ngIf="customActions.length === 0; else customActionsContainer">

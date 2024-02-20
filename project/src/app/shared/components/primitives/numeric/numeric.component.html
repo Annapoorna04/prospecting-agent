@@ -1,16 +1,23 @@
-<div class="field">
-  <label class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
-  <p-inputNumber *ngIf="!allowDecimals" class="w-100"
-    [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" [formControl]="control"
-    [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" [(ngModel)]="value" (onKeyDown)="fun()"  (onInput)="onInputChange($event.value)" [placeholder]="placeholder">
-  </p-inputNumber>
-
-  <p-inputNumber *ngIf="allowDecimals" class="w-100"
-    [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" [formControl]="control"
-    [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" mode="decimal" [minFractionDigits]="2"
-    [maxFractionDigits]="2" (onInput)="onInputChange($event.value)" [placeholder]="placeholder"></p-inputNumber>
-  <ng-container *ngIf="control.touched">
-    <small class="block text-danger" *ngIf="control.errors && (control.value === 0 || !control.value)">{{
-      requiredErrorMessage }}</small>
-  </ng-container>
-</div>
+@if(isNgModel){
+  <p-inputNumber [(ngModel)]="value2.relativeIntExp" mode="decimal" [showButtons]="true" inputId="minmax-buttons" [min]="0" [max]="100" (ngModelChange)="onInputChange2($event.value)" [ngModelOptions]="{standalone: true}"> </p-inputNumber>    
+  }
+  @else{
+  <div class="field">
+      <label class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+      <p-inputNumber *ngIf="!allowDecimals" class="w-100"
+        [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" [formControl]="control"
+        [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" [(ngModel)]="value" (onKeyDown)="fun()"  (onInput)="onInputChange($event.value)" [placeholder]="placeholder">
+      </p-inputNumber>
+    
+      <p-inputNumber *ngIf="allowDecimals" class="w-100"
+        [ngClass]="{'ng-dirty ng-invalid': control.invalid && control.touched}" [formControl]="control"
+        [showButtons]="showIncrementButtons" [min]="minValue" [max]="maxValue" mode="decimal" [minFractionDigits]="2"
+        [maxFractionDigits]="2" (onInput)="onInputChange($event.value)" [placeholder]="placeholder"></p-inputNumber>
+      
+      <ng-container *ngIf="control.touched">
+        <small class="block text-danger" *ngIf="control.errors && (control.value === 0 || !control.value)">{{
+          requiredErrorMessage }}</small>
+      </ng-container>
+     
+    </div>
+  }
