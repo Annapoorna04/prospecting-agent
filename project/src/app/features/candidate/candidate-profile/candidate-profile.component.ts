@@ -31,6 +31,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.candidateService.initializeVariables();
     this.spinnerService.showLoading();
     this.candidateService.getCandidateData().subscribe({
       next: (candidatePayload: CandidatePayload) => {

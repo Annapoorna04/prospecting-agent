@@ -3,11 +3,8 @@ import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
-import { IMasterData } from '../../../shared/models/master-data.model';
-import { IMasterDataState } from '../../../core/store/master-data/master-data.state';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -24,19 +21,17 @@ export class CandidateDashboardComponent implements OnInit {
   displayMinExperience: any;
   displayMaxExperience: any;
   jobSearcherPayload!: JobSearcher
-  selectedStatus: any;
   salaryRange: [number, number] = [0, 100];
   experienceRange: [number, number] = [0, 100];
   selectedCity: Array<number> = [];
   selectedCountry!: number;
   selectedJob: string | null = null;
   searchJobResponse!: SearchJobResponse;
-  masterData: IMasterData | IMasterDataState | null = null;
   pageOffset: number = 1;
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
-    private router:Router) {
+    private router: Router) {
   }
   ngOnInit(): void {
     this.candidateService.initializeVariables();
@@ -153,21 +148,21 @@ export class CandidateDashboardComponent implements OnInit {
     });
 
   }
-  onerror(err:any):void {
+  onerror(err: any): void {
     this.loaderService.hideLoading();
-        console.log('on error', err)
-        let errorSummary = 'Error Occurred';
-        let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err && err.error && err.error.message) {
-          errorSummary = 'Error';
-          errorDetail = err.error.message;
-        }
-        this.toastService.add({
-          severity: 'error',
-          summary: errorSummary,
-          detail: errorDetail,
-          life: 2500
-        });
+    console.log('on error', err)
+    let errorSummary = 'Error Occurred';
+    let errorDetail = 'An unexpected error occurred. Please try again later.';
+    if (err && err.error && err.error.message) {
+      errorSummary = 'Error';
+      errorDetail = err.error.message;
+    }
+    this.toastService.add({
+      severity: 'error',
+      summary: errorSummary,
+      detail: errorDetail,
+      life: 2500
+    });
   }
   validateParams(): string {
     console.log('countryID', this.selectedCountry)
@@ -185,28 +180,10 @@ export class CandidateDashboardComponent implements OnInit {
 
   filterAppliedJobs() {
     this.loaderService.showLoading();
-    this.candidateService.getAppliedJobs(this.candidateService.getUserID(),1).subscribe({
-      next: (res: SearchJobResponse) => {
-        this.searchJobResponse = res;
-        this.router.navigateByUrl('/jobseeker/applied-jobs');
-        this.loaderService.hideLoading();    
-      },
-      error:(err)=>{
-        this.onerror(err);
-      }
-    })
+    this.router.navigateByUrl('/jobseeker/applied-jobs');
   }
   filterSavedJobs() {
     this.loaderService.showLoading();
-    this.candidateService.getSavedJobs(this.candidateService.getUserID(),1).subscribe({
-      next: (res: SearchJobResponse) => {
-        this.searchJobResponse = res;
-        this.router.navigateByUrl('/jobseeker/saved-jobs');
-        this.loaderService.hideLoading();    
-      },
-      error:(err)=>{
-        this.onerror(err);
-      }
-    })
+    this.router.navigateByUrl('/jobseeker/saved-jobs');
   }
 }

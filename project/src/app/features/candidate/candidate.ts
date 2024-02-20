@@ -1,3 +1,14 @@
+export interface JobStatus {
+    userID: number;
+    jobPostID: number;
+    createdBy: string;
+    createdDate: string;
+    isActive: boolean;
+    status?: string;
+    jobAppliedID?: number;
+    userSavedJobPostID?: number;
+    isDeleted?: boolean;
+}
 export interface JobSearcher {
     jobTitle: string | null;
     cityID: string[];
@@ -39,11 +50,13 @@ export interface SearchJobDataList {
     location: Array<string>;
     maxPay: number | null;
     minPay: number;
-    modeOfWork: string;
+    modeOfWork: number;
     payScalePeriod: number;
     status: string;
     title: string;
     postedDate: string;
+    userSavedJobPostID?: number;
+    jobAppliedID?: number;
 }
 
 export interface CandidatePayload {
