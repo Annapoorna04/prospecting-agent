@@ -13,7 +13,6 @@ import { Router } from '@angular/router';
 })
 export class CandidateDashboardComponent implements OnInit {
   jobs: any;
-  // userState!: number;
   cities!: ICity[];
   countries!: ICountry[];
   displayMinSalary: any;
@@ -27,13 +26,28 @@ export class CandidateDashboardComponent implements OnInit {
   selectedCountry!: number;
   selectedJob: string | null = null;
   searchJobResponse!: SearchJobResponse;
-  pageOffset: number = 1;
+  pageOffSet: number = 1;
+  toggleNewest = {
+    items: [
+      {
+        label: 'Newest',
+        command: () => {
+          this.sortJobs('Newest');
+        },
+      },
+      {
+        label: 'Oldest',
+        command: () => {
+          this.sortJobs('Oldest');
+        },
+      },
+    ],
+    default: 'Newest'
+  }
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private router: Router) {
-  }
-  ngOnInit(): void {
     this.candidateService.initializeVariables();
     this.selectedCountry = this.candidateService.getCountryID();
     this.jobSearcherPayload = {
@@ -50,6 +64,9 @@ export class CandidateDashboardComponent implements OnInit {
       sortByNew: true,
       userID: this.candidateService.getUserID()
     };
+  }
+  ngOnInit(): void {
+    console.log('dashboard initialized')
     this.countries = this.candidateService.getCountries();
     this.jobs = this.candidateService.getSkills();
     // this.userState = this.candidateService.getUserState();
@@ -134,6 +151,7 @@ export class CandidateDashboardComponent implements OnInit {
       jobTitle: this.selectedJob,
       cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
       countryID: this.selectedCountry,
+      pageOffSet: this.pageOffSet
     };
     console.log('final payload', this.jobSearcherPayload);
     this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
@@ -146,7 +164,6 @@ export class CandidateDashboardComponent implements OnInit {
         this.onerror(err);
       }
     });
-
   }
   onerror(err: any): void {
     this.loaderService.hideLoading();
@@ -185,5 +202,14 @@ export class CandidateDashboardComponent implements OnInit {
   filterSavedJobs() {
     this.loaderService.showLoading();
     this.router.navigateByUrl('/jobseeker/saved-jobs');
+  }
+  sortJobs(option: string) {
+    if (option !== this.toggleNewest.default) {
+      this.toggleNewest.default = option;
+    }
+  }
+  newPage(pageNumber:number){
+    this.pageOffSet = pageNumber;
+    this.onSearch(true);
   }
 }

@@ -14,11 +14,6 @@
                      <p-dropdown [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job"
                         optionLabel="skillName" optionValue="skillName" [showClear]="true"></p-dropdown>
                   </div>
-                  <!-- <div class="col-lg-3">
-                     <label>State</label>
-                     <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select State"
-                       optionLabel="stateName" optionValue="stateID" [showClear]="true" [scrollHeight]="'200px'"></p-multiSelect>
-                   </div> -->
                   <div class="col-lg-5">
                      <label>Cities</label>
                      <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select Location"
@@ -27,8 +22,8 @@
                   </div>
                   <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
                      style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
-                     <button (click)="onSearch(true)" pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
-                        [label]="'Search Jobs'"></button>
+                     <button (click)="onSearch(true)" pButton class="p-button-primary me-2"
+                        [icon]="'pi pi-search'" [label]="'Search Jobs'"></button>
                   </div>
                </div>
 
@@ -39,29 +34,23 @@
          <div class="d-flex justify-content-between">
             <p>Showing: <span class="green">{{ searchJobResponse.data.searchJobDataList.length| number:'1.0-0' }}
                   Filtered Jobs</span></p>
-            <div class="bold">Sort By:
-               <button type="button" class="btn rounded-button mb-2 ms-2" style="background: black;">Newest
+            <div class="bold mb-2">Sort By:
+               <p-splitButton class="DashItem" [model]="toggleNewest.items" label="{{toggleNewest.default}}">
+               </p-splitButton>
+               <!-- <button type="button" class="btn rounded-button mb-2 ms-2" style="background: black;">Newest
                   <svg class="ms-1" width="12" height="7" viewBox="0 0 12 7" fill="none"
                      xmlns="http://www.w3.org/2000/svg">
                      <path
                         d="M5.99687 6.97505C5.86354 6.97505 5.73454 6.95005 5.60987 6.90005C5.48454 6.85005 5.38021 6.78338 5.29688 6.70005L0.696875 2.10005C0.513541 1.91672 0.421875 1.68338 0.421875 1.40005C0.421875 1.11671 0.513541 0.883382 0.696875 0.700048C0.880208 0.516715 1.11354 0.425049 1.39687 0.425049C1.68021 0.425049 1.91354 0.516715 2.09688 0.700048L5.99687 4.60005L9.89687 0.700048C10.0802 0.516715 10.3135 0.425049 10.5969 0.425049C10.8802 0.425049 11.1135 0.516715 11.2969 0.700048C11.4802 0.883382 11.5719 1.11671 11.5719 1.40005C11.5719 1.68338 11.4802 1.91672 11.2969 2.10005L6.69687 6.70005C6.59687 6.80005 6.48854 6.87072 6.37187 6.91205C6.25521 6.95405 6.13021 6.97505 5.99687 6.97505Z"
                         fill="white" />
                   </svg>
-               </button>
-               <!-- <p-dropdown pButton class="" [options]="jobStatus" [(ngModel)]="selectedStatus" placeholder="Select a City" optionLabel="title"
-[showClear]="true" optionValue="value"></p-dropdown>
-                  <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                     <a class="dropdown-item" href="#">Action</a>
-                     <a class="dropdown-item" href="#">Another action</a>
-                     <a class="dropdown-item" href="#">Something else here</a>
-                  </div> -->
+               </button> -->
             </div>
          </div>
          <div class="row">
             <div class="col-md-4 col-lg-3">
                <div class="tile bold">
-                  <div style="cursor: pointer;" (click)="filterAppliedJobs()"
-                     class="d-flex justify-content-between">
+                  <div style="cursor: pointer;" (click)="filterAppliedJobs()" class="d-flex justify-content-between">
                      <span class="mb-2">
                         <svg class="me-2" width="24" height="23" viewBox="0 0 24 23" fill="none"
                            xmlns="http://www.w3.org/2000/svg">
@@ -194,7 +183,7 @@
                </div>
             </div>
             <div class="col-md-8 col-lg-9 d-flex flex-column">
-               <hb-applied-jobs [appliedJob]="searchJobResponse"></hb-applied-jobs>
+               <hb-applied-jobs (pageNumber)="newPage($event)" [appliedJob]="searchJobResponse" [order]="toggleNewest.default"></hb-applied-jobs>
             </div>
          </div>
       </div>

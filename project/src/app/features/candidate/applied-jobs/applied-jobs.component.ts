@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { JobStatus, SearchJobDataList, SearchJobResponse } from '../candidate';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -14,7 +14,11 @@ import { JobPostService } from '../../company/job-post/job-post.service';
 })
 export class AppliedJobsComponent implements OnInit, OnDestroy {
     @Input() appliedJob!: SearchJobResponse;
+    @Input() order = 'Newest';
+    @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     page = '';
+    pageOffSet = 1;
+    pageArray = Array.from({length: 5}, (_, i) => i + 1);
     private routeSubscription!: Subscription;
 
     constructor(private toastService: MessageService,
@@ -24,12 +28,15 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
         private jobPostService: JobPostService) { }
 
     ngOnInit(): void {
+        console.log('applied-job initialized')
+        this.loaderService.hideLoading();
         this.routeSubscription = this.route.url.subscribe(urlSegments => {
             if (urlSegments.length > 0) {
                 this.page = urlSegments[0].path; //'candidate-dashboard', 'applied-jobs', 'saved-jobs'
             }
             if (this.page === 'applied-jobs') {
-                this.candidateService.getAppliedJobs(this.candidateService.getUserID(), 1).subscribe({
+                this.order = "Newest"
+                this.candidateService.getAppliedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
                     next: (res: SearchJobResponse) => {
                         this.appliedJob = res;
                         this.loaderService.hideLoading();
@@ -40,6 +47,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
                     }
                 })
             }
+
         });
     }
 
@@ -104,9 +112,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
             createdDate: new Date().toISOString(),
             isActive: true,
         };
+        this.loaderService.showLoading();
         if (searchJobData.isSaved) {
             // delete from saved job (api)
-            this.loaderService.showLoading();
             this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
                 next: (res: any) => {
                     console.log('deleted job response', res);
@@ -119,7 +127,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
             })
         } else {
             // add to saved job (api)
-            this.loaderService.showLoading();
             this.candidateService.saveJob(jobStatus).subscribe({
                 next: (res: any) => {
                     console.log('saved job response', res);
@@ -129,7 +136,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
                     if (foundJob) {
                         foundJob.isSaved = true;
                         foundJob.userSavedJobPostID = res.userSavedJobPostID;;
-                        console.log('saved job successfully', foundJob);
                     }
                     this.loaderService.hideLoading();
                     // TODO increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
@@ -142,7 +148,25 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
     }
     modeOfWorkIDToValue(id: number): string {
         return this.jobPostService.getWorkPlaceMasterData().find(c => c.workplaceCode === id)?.workplaceType || '';
-
     }
-
+    newPage(i: number) {
+        if (i !== this.pageOffSet) {
+            this.pageOffSet = i;
+            if (this.page === 'applied-jobs') {
+                this.ngOnInit();
+            }else if(this.page === 'saved-jobs'){
+                this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
+                    next: (res: SearchJobResponse) => {
+                      this.appliedJob = res;
+                      this.loaderService.hideLoading();
+                    },
+                    error: (err) => {
+                      this.onerror(err);
+                    }
+                  })
+            }else if(this.page==='candidate-dashboard'){
+                this.pageNumber.emit(this.pageOffSet);
+            }
+        }
+    }
 }

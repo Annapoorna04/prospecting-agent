@@ -59,35 +59,29 @@ export class CandidateService {
     }
 
     searchJobs(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
-        //        `https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/searchjobs`
         const url = `${environment.aggBaseUrl}/Candidate/searchjobs`;
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
     getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
-        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/getcandidateappliedjobs?userID=1&pageSize=1&pageNumber=1
         const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
         return this.http.get<SearchJobResponse>(url);
     }
 
     getSavedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
-        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/getcandidatesavedjobs?userID=1&pageSize=1&pageNumber=1
         const url = `${environment.aggBaseUrl}/Candidate/getcandidatesavedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
         return this.http.get<SearchJobResponse>(url);
     }
     deleteSavedJob(userSavedJobPostID: number | undefined): Observable<SearchJobResponse> {
-        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/deletecandidatesavedjobs?usersavedjobpostID=1
         const url = `${environment.aggBaseUrl}/Candidate/deletecandidatesavedjobs?usersavedjobpostID=${userSavedJobPostID}`;
         return this.http.delete<SearchJobResponse>(url);
     }
     applyJob(jobStatus: JobStatus): Observable<JobStatus> {
-        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/createcandidatejobapplied
         const url = `${environment.aggBaseUrl}/Candidate/createcandidatejobapplied`;
         return this.http.post<any>(url, jobStatus).pipe(
             map(res => res.data)
         );
     }
     saveJob(jobStatus: JobStatus): Observable<any> {
-        // https://hiperbrains-aggregator-dev.azurewebsites.net/api/Candidate/createcandidatesavedjob
         const url = `${environment.aggBaseUrl}/Candidate/createcandidatesavedjob`;
         return this.http.post<any>(url, jobStatus).pipe(
             map(res => res.data)

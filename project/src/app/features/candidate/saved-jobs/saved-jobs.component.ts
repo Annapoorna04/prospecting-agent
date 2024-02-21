@@ -11,12 +11,14 @@ import { MessageService } from 'primeng/api';
 })
 export class SavedJobsComponent implements OnInit {
   @Input() savedJob!: SearchJobResponse;
+  pageOffSet = 1;
   constructor(private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private toastService: MessageService) { }
   ngOnInit(): void {
+    console.log('saved-job initialized')
     this.loaderService.showLoading();
-    this.candidateService.getSavedJobs(this.candidateService.getUserID(), 1).subscribe({
+    this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
       next: (res: SearchJobResponse) => {
         this.savedJob = res;
         this.loaderService.hideLoading();

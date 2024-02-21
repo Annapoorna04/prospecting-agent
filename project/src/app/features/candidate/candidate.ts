@@ -33,6 +33,8 @@ export interface SearchJobResponseData {
     searchJobDataList: SearchJobDataList[];
     totalApplied: number;
     totalSaved: number;
+    totalRecords: number;
+    totalPages: number;
 }
 export interface SearchJobDataList {
     aboutCompany: string;

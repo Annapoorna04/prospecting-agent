@@ -38,13 +38,19 @@
    color: #1ba80f;
 }
 
-.rounded-button {
+::ng-deep .p-splitbutton-defaultbutton {
+   background: black;
    padding: 10px 40px;
    border: none;
    color: white;
    border-radius: 40px;
    cursor: pointer;
    font-size: 16px;
+}
+
+::ng-deep .p-splitbutton-menubutton {
+   background: black;
+   border-radius: 40px;
 }
 
 .pagination {
@@ -86,7 +92,7 @@
       font-size: 20px;
    }
 
-   .rounded-button {
+   ::ng-deep .p-splitbutton-defaultbutton {
       padding: 5px 20px;
       font-size: 14px;
    }
@@ -123,12 +129,15 @@
       position: relative;
       top: 6rem;
    }
+
    ._title {
       padding-top: 0rem;
    }
+
    .search-button {
       justify-content: flex-start;
    }
+
    .search-button-group {
       display: flex;
       align-items: flex-start !important;
@@ -152,12 +161,12 @@ p-multiselect {
    color: black;
 }
 
-p-slider{
-   ::ng-deep .p-slider-range{
+p-slider {
+   ::ng-deep .p-slider-range {
       background-color: #1BA80F;
    }
 
-   ::ng-deep .p-slider-handle{
+   ::ng-deep .p-slider-handle {
       background-color: #1BA80F;
    }
 }

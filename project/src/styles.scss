@@ -777,6 +777,19 @@ p-inputnumber,
   color: #627e9a;
 }
 
+.DashItem .p-menuitem-link {
+  left: 0% !important;
+  top: unset !important;
+}
+
+.DashItem .p-menu-list ol, ul {
+  padding-left :10px !important
+}
+
+.DashItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
+  padding: 0.75rem 0rem !important ;
+}
+
 .pop-calendar {
   max-width: 50% !important;
 }
