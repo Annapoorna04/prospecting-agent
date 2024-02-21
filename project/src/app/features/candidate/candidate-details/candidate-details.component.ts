@@ -197,6 +197,13 @@ export class CandidateDetailsComponent implements OnInit {
     { name: 'One Year', value: '12' }
   ]
 
+  gradingSystemList: any[] = [
+    { name: 'Scale 10 Grading System', value: '1' },
+    { name: 'Scale 4 Grading System', value: '2' },
+    { name: '% Marks of 100 Maximun', value: '3' },
+    { name: 'Corse Requires a Pass', value: '4' },
+  ]
+
   RefrenceVerificationFromGroup: any
 
 
@@ -562,6 +569,7 @@ export class CandidateDetailsComponent implements OnInit {
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       grade: new FormControl(''),
+      gradingSystem: new FormControl('1'),
       activities: new FormControl(''),
       description: new FormControl(''),
     })
@@ -1346,7 +1354,30 @@ export class CandidateDetailsComponent implements OnInit {
     this.router.navigate(['/jobseeker/candidate-dashboard'])
   }
 
-
+  verifyExperience(e:any,formGrading?:any,index?:any){
+    
+    if(e.target.value.endsWith('.0')  )
+    {
+      if(formGrading)
+      {
+        this.EducationalQualificationArray.controls[index].get('grade')?.setValue(e.target.value.split('.')[0])
+      }
+      else{
+        this.candidateFormGroup.get('overallExperience')?.setValue(e.target.value.split('.')[0])
+      }
+    }
+    else if( e.target.value.split('.')[1]?.endsWith('0'))
+    {
+      if(formGrading)
+      {
+        this.EducationalQualificationArray.controls[index].get('grade')?.setValue(Number(e.target.value).toFixed(1))
+      }
+      else{
+        this.candidateFormGroup.get('overallExperience')?.setValue(Number(e.target.value).toFixed(1))
+      }
+     
+    }
+  }
 
 }
 
