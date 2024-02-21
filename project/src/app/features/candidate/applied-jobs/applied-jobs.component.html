@@ -14,7 +14,7 @@
             <h1 class="job-title">{{searchJobData.title}}</h1>
          </div>
          <div class="me-2">
-            <svg *ngIf="page!=='saved-jobs'" [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
+            <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
                (click)="saveJob(searchJobData)" class="save-job mb-2 me-2" width="26" height="24" viewBox="0 0 26 24"
                xmlns="http://www.w3.org/2000/svg">
                <path

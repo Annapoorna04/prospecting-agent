@@ -789,6 +789,14 @@ p-inputnumber,
 .DashItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
   padding: 0.75rem 0rem !important ;
 }
+.DashItem .p-splitbutton-defaultbutton {
+background: black !important;
+border-radius: 40px 0 0 40px;
+}
+.DashItem .p-splitbutton-menubutton {
+background: black !important;
+border-radius: 0 40px 40px 0;
+}
 
 .pop-calendar {
   max-width: 50% !important;
