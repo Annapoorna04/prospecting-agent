@@ -1,4 +1,4 @@
-import { switchMap, take } from 'rxjs';
+import { Subscription, switchMap, take } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, takeWhile } from 'rxjs';
@@ -23,6 +23,7 @@ import { IMasterDataState, getDefaultMasterData } from '../../../core/store/mast
 import { removeCompanyBenefit, setCurrentCompanyAction, updateCompanyBenefit } from '../../../core/store/company/company.actions';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
+import { Event, NavigationExtras, NavigationStart, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -30,6 +31,7 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrls: ['./view-company-profile.component.scss']
 })
 export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
+  private routerSubscription?: Subscription;
   display: boolean = false;
   basicDetailsModalDisplay: boolean = false;
   accountDetailsModalDisplay: boolean = false;
@@ -107,6 +109,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if(isPlatformBrowser(this.platformId)){
@@ -198,6 +201,20 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     } else {
       this.editOnly = false;
     }
+
+    this.routerSubscription = this.router.events.subscribe((event: Event) => {
+      if (event instanceof NavigationStart) {
+        // Handle navigation start event
+        console.log('Navigation started');
+        if (!this.disableSaveButton()) {
+          alert('Unsaved changes detected! Please save changes before proceeding.');
+          const extras: NavigationExtras = {
+            skipLocationChange: true // Prevents the URL from updating
+          };
+          this.router.navigate([], extras);
+        }
+      }
+    })
   }
 
   setPhoneNumber(){
@@ -817,8 +834,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     });
   }
 
+  
+
   ngOnDestroy(): void {
     this.isAlive = false;
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
   }
 
   updateUserData() {

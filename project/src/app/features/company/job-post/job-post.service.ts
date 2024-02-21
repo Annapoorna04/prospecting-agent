@@ -769,6 +769,9 @@ export class JobPostService {
     return this.http.get<any>(url);
   } 
 
+  getjobsdashboard(filterParams: any){
+    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsdashboard`, filterParams);
+  }
 
 }
 

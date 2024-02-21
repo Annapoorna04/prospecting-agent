@@ -8,7 +8,7 @@
       <hb-header-navbar feature="company"></hb-header-navbar>
       <div class="container-fluid row mt-4">
          <div class="col-md-3">
-            <h2>Jobs</h2>
+            <h2 class="mb-4">Jobs</h2>
             <div class="tile">
                <div class="d-flex">
                   <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
@@ -28,19 +28,19 @@
                <div class="p-input-icon-right w-100">
                   <i class="pi pi-search"></i>
                   <input pInputText type="text" placeholder="Search by Title / Job ID / Location"
-                     style="padding-right: 35px;" />
+                     style="padding-right: 35px;" [(ngModel)]="filterParams.searchParameter" />
                </div>
                <hr>
                <p-panel #toggleablePanel [toggleable]="true">
                   <ng-template pTemplate="header">
                      <span class="mb-2">Select Date</span>
                   </ng-template>
-                  <p-dropdown></p-dropdown>
+                  <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
                   <div class="mt-2">
                      <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                      <div class="d-flex">
-                        <hb-calendar-input class="me-2" placeholder="Start Date"></hb-calendar-input>
-                        <hb-calendar-input placeholder="End Date"></hb-calendar-input>
+                        <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate" [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                        <p-calendar placeholder="End Date" [maxDate]="currentDate" [(ngModel)]="filterParams.maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
                      </div>
                   </div>
                </p-panel>
@@ -51,10 +51,10 @@
                   </ng-template>
                   <ul>
                      <ng-container *ngFor="let jobStatus of jobStatus">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobStatus(jobStatus, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
-                              <span>{{jobStatus.title}}</span>
-                              <span>{{jobStatus.value}}</span>
+                              <span>{{jobStatus?.jobStatus}}</span>
+                              <span>{{jobStatus?.count}}</span>
                            </div>
                         </li>
                      </ng-container>
@@ -67,10 +67,10 @@
                   </ng-template>
                   <ul>
                      <ng-container *ngFor="let jobType of jobType">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobType(jobType, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
-                              <span>{{jobType.title}}</span>
-                              <span>{{jobType.value}}</span>
+                              <span>{{jobType?.jobTypeID | idToNamePipe: 'jobTypeID' | async}}</span>
+                              <span>{{jobType?.count}}</span>
                            </div>
                         </li>
                      </ng-container>
@@ -87,23 +87,23 @@
                   </div>
                   <ul>
                      <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
-                              <span>{{jobPostedBy.title}}</span>
-                              <span>{{jobPostedBy.value}}</span>
+                              <span>{{jobPostedBy?.createdBy}}</span>
+                              <span>{{jobPostedBy?.count}}</span>
                            </div>
                         </li>
                      </ng-container>
                   </ul>
                </p-panel>
                <div class="d-flex justify-content-center">
-                  <button pButton class="p-button-outlined" label="Apply Filter" icon="pi pi-filter"></button>
+                  <button pButton class="p-button-outlined" label="Apply Filter" icon="pi pi-filter" (click)="onApplyFilterClick()"></button>
                </div>
             </div>
          </div>
          <div class="col-md-9">
-            <div class="d-flex justify-content-between">
-               <h2>All Jobs(50)</h2>
+            <div class="d-flex justify-content-between mb-2">
+               <h2>All Jobs</h2>
                <div class="d-flex justify-items-center align-items-center" style="gap: 20px;">
 
 
@@ -133,7 +133,7 @@
                         <span>Show</span>
                         <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'"
                            [control]="filterFormGroup.controls.pageSize" [optionValue]="'value'" [showClear]="false"
-                           style="width: 100px;"></hb-dropdown>
+                           style="width: 100px;" (onChange)="onPageSizeChange($event)"></hb-dropdown>
                      </div>
                      <div class="d-flex flex-row  align-items-center" style="gap: 10px;">
                         <span>Sort By</span>
@@ -144,15 +144,21 @@
                   </div>
                </div>
             </div>
-            <div *ngFor="let data of jobDescription" class="tile" style="position:relative;margin: 10px 0px;">
+            <div *ngFor="let data of jobList;" class="tile" style="position:relative;margin: 10px 0px;">
 
-               <div [ngStyle]="{'background': getColorBasedOnJobStatus(data.jobStatus)}" style="position: absolute;top: 10%; right: 12%;color: white; border-radius: 40px;padding: 4px 10px;">
-                  {{data.jobStatus | titlecase}}
+               <div [ngStyle]="{'background': getColorBasedOnJobStatus(data?.status)}" style="position: absolute;top: 10%; right: 12%;color: white; border-radius: 40px;padding: 4px 10px;">
+                  {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div>
                
                <div style="position: absolute; top: 10%; right: 2%;">
-                  <p-menu #menu [model]="items" [popup]="true"></p-menu>
-                  <svg   (click)="menu.toggle($event)" width="5" height="21" viewBox="0 0 5 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <p-menu #menu [model]="items" [popup]="true">
+                     <ng-template pTemplate="item" let-item>
+                        <div style="padding: 10px" (click)="onActionClick(item.label, data?.jobPostID)">
+                           <span> {{ item?.label }}</span>
+                        </div>
+                        </ng-template>
+                  </p-menu>
+                  <svg   (click)="menu.toggle($event)" width="5" height="21" viewBox="0 0 5 21" fill="none" xmlns="http://www.w3.org/2000/svg" style="cursor: pointer;">
                      <circle cx="2.5" cy="2.5" r="2.5" fill="#5F5C5C" />
                      <circle cx="2.5" cy="10.5" r="2.5" fill="#5F5C5C" />
                      <circle cx="2.5" cy="18.5" r="2.5" fill="#5F5C5C" />
@@ -164,31 +170,31 @@
                      <div class="col-lg-3">
                         <div class="d-flex flex-row" style="gap: 10px;">
                            <input type="checkbox" style="width: 16px; height: 16px;" />
-                           <span style="font-size: 18px;font-weight: 600;">{{data.name}}</span>
+                           <span style="font-size: 18px;font-weight: 600; cursor: pointer;" (click)="onJobTitleClick(data?.jobPostID)">{{data?.title}}</span>
                         </div>
                      </div>
                      <div class="col-lg-3">
                         <span style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
-                           {{data.job_code}})</span>
+                           {{data?.jobPostCode}})</span>
                      </div>
                      <div class="col-lg-3">
                         <span style="color: #92929D;">Candidate Applied: <span
                               style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;">
-                              {{data.candidates_Applied}}</span></span>
+                              {{data?.candidatesAppliedCount}}</span></span>
                      </div>
                   </div>
                   <div class="row" style="margin: 5px 20px;color: #92929D;;margin-top: 10px;">
                      <div class="col-lg-3">
-                        <span>Open Position: {{data.open_position}}</span>
+                        <span>Open Position: {{data?.open_position}}</span>
                      </div>
                      <div class="col-lg-3">
-                       <span style="color: black;"> Status:  <span [ngStyle]="{'color': getColorBasedOnStatus(data.status)}" >{{data.status | titlecase}}</span>
+                       <span style="color: black;"> Status:  <span [ngStyle]="{'color': getColorBasedOnStatus(data?.status)}" ><i><b>{{data?.status | titlecase}}</b></i></span>
                        </span>
                      </div>
                   </div>
                   <div class="row" style="margin: 5px 20px;">
                      <div class="col-lg-11 d-flex" style="flex-direction: row;color: #92929D;">
-                        <div class="col-lg-3" style="border-right: 1px solid black;">
+                        <div class="col-lg-3" style="border-right: 1px solid #92929D;">
                            <span>
                               <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                  xmlns="http://www.w3.org/2000/svg">
@@ -200,15 +206,17 @@
                                     stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                               </svg>
                            </span>
-                           <span>{{data.location}}</span>
+                           <ng-container *ngFor="let location of data.jobPostLocations; let last = last">
+                           <span>{{location}}</span><span *ngIf="!last">, </span>
+                           </ng-container>
 
                         </div>
-                        <div class="col-lg-3" style="border-right: 1px solid black;padding: 0px 20px;">
-                           <span>Posted By: {{data.posted_by}}</span>
+                        <div class="col-lg-3" style="border-right: 1px solid #92929D; padding: 0px 20px;">
+                           <span>Posted By: {{data?.postedBY}}</span>
 
                         </div>
                         <div class="col-lg-3" style="padding: 0px 20px;">
-                           <span>Posted On: {{data.postedOn |customDate | date:'mediumDate' }}</span>
+                           <span>Posted On: {{data?.postedDate | date:'mediumDate' }}</span>
 
                         </div>
                      </div>
@@ -227,8 +235,17 @@
 
                </div>
             </div>
+            <div class="d-flex justify-content-center mb-2">
+               <button (click)="newPage(i)" *ngFor="let i of pageArray" class="me-2 pagination"
+                  [ngClass]="{ 'white-button': i !== filterParams.pageOffSet, 'green-button': i === filterParams.pageOffSet }">
+                  {{i}}
+               </button>
+            </div>
          </div>
       </div>
+      <hb-email-footer></hb-email-footer>
    </div>
 </div>
+
+<hb-spinner></hb-spinner>
 

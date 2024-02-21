@@ -1,12 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  AfterViewInit,
   Component,
   Inject,
   OnInit,
   PLATFORM_ID,
   ViewChild,
-  ViewChildren,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Panel } from 'primeng/panel';
@@ -14,7 +12,23 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { JobPostService } from '../job-post.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../../shared/services/user.service';
-import { MessageService } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
+import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
+import { IAppState } from '../../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+
+interface FilterParametersJobDashboard {
+  searchParameter: string;
+  minDate: Date | any;
+  maxDate: Date | any;
+  status: string[];
+  jobTypeID: string[];
+  jobPostedby: string[];
+  pageOffSet: number;
+  pageSize: number;
+  sortByNew: boolean;
+  companyID: number;
+}
 
 @Component({
   selector: 'hb-job-post-dashboard',
@@ -26,11 +40,19 @@ export class JobPostDashboardComponent implements OnInit {
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
-
+  jobList: any[] = [];
   pageSizeOption: any[] = [
+    { name: 10, value: 10 },
     { name: 20, value: 20 },
     { name: 30, value: 30 },
     { name: 40, value: 40 },
+  ];
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
   ];
 
   sortByOption: any[] = [
@@ -39,196 +61,22 @@ export class JobPostDashboardComponent implements OnInit {
     { name: 'Inactive', value: 'inactive' },
   ];
 
+  currentDate: Date = new Date();
+
   isSufficientCreditJobModal = false;
   filterFormGroup: any;
   loginData: any = '';
+  selectDate: string = 'Last 12 months';
+  jobStatus: any[] = [];
 
-  jobStatus: any[] = [
-    {
-      title: 'Draft',
-      value: 30,
-    },
-    {
-      title: 'Open',
-      value: 30,
-    },
-    {
-      title: 'Onhold',
-      value: 30,
-    },
-    {
-      title: 'Closed',
-      value: 30,
-    },
-    {
-      title: 'Cancelled',
-      value: 30,
-    },
-  ];
+  jobType: any;
 
-  jobType: any[] = [
-    {
-      title: 'Full Time',
-      value: 30,
-    },
-    {
-      title: 'Part Time',
-      value: 30,
-    },
-  ];
-
-  jobPostedBy: any[] = [
-    {
-      title: 'Me',
-      value: 30,
-    },
-    {
-      title: 'rathiba@scadea.com',
-      value: 30,
-    },
-    {
-      title: 'narendra@scadea.com',
-      value: 30,
-    },
-    {
-      title: 'ashish@scadea.com',
-      value: 30,
-    },
-    {
-      title: 'suresh@scadea.com',
-      value: 30,
-    },
-  ];
-
-  sampleJd = {
-    name: 'Web Developer',
-    job_code: 'HBJ001',
-    candidates_Applied: 200,
-    open_position: 3,
-    status: 'open',
-    location: 'Hyderabad, India',
-    posted_by: 'Rathibha',
-    postedOn: '19-01-2024',
-    jobStatus: 'Reopen',
-  };
-
-  jobDescription = [
-    {
-      name: 'Web Developer',
-      job_code: 'HBJ001',
-      candidates_Applied: 200,
-      open_position: 3,
-      status: 'open',
-      location: 'Hyderabad, India',
-      posted_by: 'Rathibha',
-      postedOn: '19-01-2024',
-      jobStatus: 'Reopen',
-    },
-    {
-      name: 'Software Engineer',
-      job_code: 'SE002',
-      candidates_Applied: 150,
-      open_position: 2,
-      status: 'closed',
-      location: 'Bangalore, India',
-      posted_by: 'Karthik',
-      postedOn: '21-01-2024',
-      jobStatus: 'Repost',
-    },
-    {
-      name: 'Data Analyst',
-      job_code: 'DA003',
-      candidates_Applied: 180,
-      open_position: 5,
-      status: 'cancelled',
-      location: 'Mumbai, India',
-      posted_by: 'Shreya',
-      postedOn: '22-01-2024',
-      jobStatus: 'New',
-    },
-    {
-      name: 'UI/UX Designer',
-      job_code: 'UXD004',
-      candidates_Applied: 120,
-      open_position: 4,
-      status: 'onhold',
-      location: 'Chennai, India',
-      posted_by: 'Nandini',
-      postedOn: '23-01-2024',
-      jobStatus: 'Reopen',
-    },
-    {
-      name: 'Network Administrator',
-      job_code: 'NA005',
-      candidates_Applied: 220,
-      open_position: 1,
-      status: 'open',
-      location: 'Delhi, India',
-      posted_by: 'Vikram',
-      postedOn: '24-01-2024',
-      jobStatus: 'Repost',
-    },
-    {
-      name: 'Java Developer',
-      job_code: 'JD006',
-      candidates_Applied: 170,
-      open_position: 2,
-      status: 'closed',
-      location: 'Pune, India',
-      posted_by: 'Arun',
-      postedOn: '25-01-2024',
-      jobStatus: 'New',
-    },
-    {
-      name: 'Mobile App Developer',
-      job_code: 'MAD007',
-      candidates_Applied: 130,
-      open_position: 3,
-      status: 'open',
-      location: 'Jaipur, India',
-      posted_by: 'Meera',
-      postedOn: '26-01-2024',
-      jobStatus: 'Reopen',
-    },
-    {
-      name: 'Database Administrator',
-      job_code: 'DBA008',
-      candidates_Applied: 190,
-      open_position: 1,
-      status: 'cancelled',
-      location: 'Kolkata, India',
-      posted_by: 'Sujit',
-      postedOn: '27-01-2024',
-      jobStatus: 'Repost',
-    },
-    {
-      name: 'Frontend Developer',
-      job_code: 'FED009',
-      candidates_Applied: 110,
-      open_position: 4,
-      status: 'onhold',
-      location: 'Ahmedabad, India',
-      posted_by: 'Preeti',
-      postedOn: '28-01-2024',
-      jobStatus: 'New',
-    },
-    {
-      name: 'System Analyst',
-      job_code: 'SA010',
-      candidates_Applied: 250,
-      open_position: 2,
-      status: 'open',
-      location: 'Lucknow, India',
-      posted_by: 'Rajat',
-      postedOn: '29-01-2024',
-      jobStatus: 'Reopen',
-    },
-  ];
+  jobPostedBy: any[] = [];
 
   items = [
     {
       label: 'Edit',
-      command: () => {},
+      command: (data: any) => {},
     },
     {
       label: 'On Hold',
@@ -244,6 +92,9 @@ export class JobPostDashboardComponent implements OnInit {
     },
   ];
 
+  filterParams!: FilterParametersJobDashboard;
+  pageArray: Array<number> = [1];
+
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
@@ -251,7 +102,8 @@ export class JobPostDashboardComponent implements OnInit {
     private route: ActivatedRoute,
     private jobPostService: JobPostService,
     private toastService: MessageService,
-    private userService: UserService
+    private userService: UserService,
+    private store: Store<IAppState>
   ) {
     if (isPlatformBrowser(this.platformId)) {
       if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
@@ -260,9 +112,23 @@ export class JobPostDashboardComponent implements OnInit {
     }
   }
 
+  onActionClick(mode: string, jobPostID: number) {
+    if (mode === 'Edit') {
+      this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
+    }
+  }
+
   ngOnInit(): void {
+    this.loadingService.showLoading();
+    this.store.select(selectMasterData).subscribe((masterData) => {
+      this.jobType = JSON.parse(JSON.stringify(masterData.jobTypes));
+      this.jobType.forEach((job: any) => {
+        job.count = 0;
+      });
+    });
+
     this.filterFormGroup = new FormGroup({
-      pageSize: new FormControl(20),
+      pageSize: new FormControl(10),
       sortBy: new FormControl('posted_date'),
     });
 
@@ -272,6 +138,64 @@ export class JobPostDashboardComponent implements OnInit {
         this.loginData = JSON.parse(data);
       }
     }
+
+    this.filterParams = {
+      searchParameter: '',
+      minDate: new Date(),
+      maxDate: new Date(),
+      status: [],
+      jobTypeID: [],
+      jobPostedby: [],
+      pageOffSet: 1,
+      pageSize: 10,
+      sortByNew: true,
+      companyID: this.loginData.companyID,
+    };
+    this.filterParams.minDate.setFullYear(
+      this.filterParams.minDate.getFullYear() - 1
+    );
+    this.getJobs();
+  }
+
+  getJobs() {
+    this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
+      next: (response: any) => {
+        console.log('job dashboard', response);
+        if (response.success) {
+          this.loadingService.hideLoading();
+          this.jobType.forEach((job: any) => {
+            let selectedJob = response.data.jobTypeCount.find(
+              (jobs: any) => jobs.jobType === job.jobTypeID
+            );
+            if (selectedJob) {
+              job.count = selectedJob.count;
+            }
+          });
+          this.jobStatus = response.data.jobStatusCount;
+          this.jobPostedBy = response.data.createdByCount;
+          this.jobList = response.data.companySearchJobDatas;
+          this.pageArray = Array.from(
+            { length: response?.data?.totalPages },
+            (_, i) => i + 1
+          );
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Error - Jobs Dashboard',
+            severity: 'error',
+            detail: response.message,
+          });
+        }
+      },
+      error: (response: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - Jobs Dashboard',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      },
+    });
   }
 
   ngAfterViewInit(): void {
@@ -285,9 +209,14 @@ export class JobPostDashboardComponent implements OnInit {
     this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
   }
 
+  onApplyFilterClick() {
+    this.loadingService.showLoading();
+    this.getJobs();
+  }
+
   getColorBasedOnStatus(value: any): string {
     switch (value) {
-      case 'open':
+      case 'Active':
         return 'green';
       case 'closed':
         return 'red';
@@ -296,7 +225,7 @@ export class JobPostDashboardComponent implements OnInit {
       case 'onhold':
         return 'blue';
       default:
-        return 'black'; // Default color if status doesn't match any condition
+        return 'black';
     }
   }
 
@@ -342,5 +271,75 @@ export class JobPostDashboardComponent implements OnInit {
           });
         }
       );
+  }
+
+  onChangeJobStatus(jobStatus: any, event: Event) {
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.status.push(jobStatus.jobStatus);
+    } else {
+      this.filterParams.status = this.filterParams.status.filter(
+        (status) => status !== jobStatus.jobStatus
+      );
+    }
+  }
+
+  onChangeJobType(jobType: any, event: Event) {
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.jobTypeID.push(jobType.jobTypeID);
+    } else {
+      this.filterParams.jobTypeID = this.filterParams.jobTypeID.filter(
+        (type) => type !== jobType.jobTypeID
+      );
+    }
+  }
+
+  onChangeJobPostedBy(jobPostedBy: any, event: Event) {
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.jobPostedby.push(jobPostedBy.createdBy);
+    } else {
+      this.filterParams.jobPostedby = this.filterParams.jobPostedby.filter(
+        (postedBy) => postedBy !== jobPostedBy.createdBy
+      );
+    }
+    console.log('filter', this.filterParams);
+  }
+
+  onJobTitleClick(jobPostID: number) {
+    this.router.navigate(['company', 'jobs', 'view-jobs', jobPostID]);
+  }
+
+  onPageSizeChange(event: any) {
+    this.loadingService.showLoading();
+    this.filterParams.pageSize = event.value;
+    this.getJobs();
+  }
+
+  onChangeSelectDate(event: any) {
+    this.filterParams.maxDate = new Date();
+    this.filterParams.minDate = new Date();
+    if (event.value === 'Last 7 days') {
+      this.filterParams.minDate.setDate(new Date().getDate() - 6);
+    } else if (event.value === 'Last 30 days') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 1);
+    } else if (event.value === 'Last 3 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 3);
+    } else if (event.value === 'Last 6 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 6);
+    } else if (event.value === 'Last 12 months') {
+      this.filterParams.minDate.setFullYear(new Date().getFullYear() - 1);
+    }
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  newPage(i: number) {
+    if (i !== this.filterParams.pageOffSet) 
+    {
+      this.loadingService.showLoading();
+      this.filterParams.pageOffSet = i;
+      this.getJobs();
+    }
   }
 }

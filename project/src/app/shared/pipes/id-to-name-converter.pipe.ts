@@ -7,15 +7,15 @@ import { selectMasterData } from '../../core/store/master-data/master-data.selec
 
 
 @Pipe({
-	name: 'idToNamePipe',
+    name: 'idToNamePipe',
 })
 export class IDtoNameConverterPipe implements PipeTransform {
-	constructor(public store: Store<IAppState>) {}
-	transform(value: number | null | undefined, idType: string): Observable<string> {
+    constructor(public store: Store<IAppState>) { }
+    transform(value: number | null | undefined, idType: string): Observable<string> {
         let transformedValue = '';
-		return this.store.pipe(
-			select(selectMasterData),
-			map(masterData => {
+        return this.store.pipe(
+            select(selectMasterData),
+            map(masterData => {
                 if (value) {
                     switch (idType) {
                         case masterIDFields.countryID:
@@ -54,15 +54,18 @@ export class IDtoNameConverterPipe implements PipeTransform {
                         case masterIDFields.interviewTypeID:
                             transformedValue = masterData?.interviewTypes?.find(c => c.interviewTypeID === value)?.interviewTypeName ?? '';
                             break;
+                        case masterIDFields.jobTypeID:
+                            transformedValue = masterData?.jobTypes?.find(c => c.jobTypeID === value)?.jobTypeName ?? '';
+                            break;
                         default:
                             break;
                     }
-                }                
-				return transformedValue;
-			}),
-			take(1)
-		);
-	}
+                }
+                return transformedValue;
+            }),
+            take(1)
+        );
+    }
 }
 
 export const masterIDFields = {
@@ -78,5 +81,6 @@ export const masterIDFields = {
     payScalePeriod: 'payScalePeriod',
     skillID: 'skillID',
     degreeID: 'degreeID',
-    interviewTypeID: 'interviewTypeID'
+    interviewTypeID: 'interviewTypeID',
+    jobTypeID: 'jobTypeID'
 }
