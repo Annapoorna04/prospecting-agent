@@ -181,7 +181,8 @@ export class CandidateDetailsComponent implements OnInit {
   IdType: any[] = [
     { name: 'Driving License', value: 'Driving License' },
     { name: 'Citizenship', value: 'Citizenship' },
-    { name: 'Passport', value: 'Passport' }
+    { name: 'Passport', value: 'Passport' },
+    { name: 'Aadhar Card', value: 'Aadhar Card' },
   ]
 
   permitType: any[] = [
@@ -397,7 +398,7 @@ export class CandidateDetailsComponent implements OnInit {
       kycDetailID: new FormControl(0),
       status: new FormControl('pending'),
       documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required,Validators.pattern(/^[a-zA-Z0-9-]{5,30}$/)] }),
       photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
