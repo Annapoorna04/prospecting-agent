@@ -27,6 +27,7 @@ export class CandidateDashboardComponent implements OnInit {
   selectedJob: string | null = null;
   searchJobResponse!: SearchJobResponse;
   pageOffSet: number = 1;
+  isSortByNew = true;
   toggleNewest = {
     items: [
       {
@@ -61,7 +62,7 @@ export class CandidateDashboardComponent implements OnInit {
       modeOfWork: [],
       jobTypeID: [],
       pageOffSet: 1,
-      sortByNew: true,
+      sortByNew: this.isSortByNew,
       userID: this.candidateService.getUserID()
     };
   }
@@ -79,6 +80,12 @@ export class CandidateDashboardComponent implements OnInit {
     this.configureExperienceRange();
     this.onSearch(false);
     console.log('skills', this.jobs)
+  }
+  increaseAppliedJobCount(count: number) {
+    this.searchJobResponse.data.totalApplied = count;
+  }
+  increaseSavedJobCount(count: number) {
+    this.searchJobResponse.data.totalSaved = count;
   }
   configureSalaryRange() {
     const maxSalary = 1000000;
@@ -151,7 +158,8 @@ export class CandidateDashboardComponent implements OnInit {
       jobTitle: this.selectedJob,
       cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
       countryID: this.selectedCountry,
-      pageOffSet: this.pageOffSet
+      pageOffSet: this.pageOffSet,
+      sortByNew: this.isSortByNew,
     };
     console.log('final payload', this.jobSearcherPayload);
     this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
@@ -206,9 +214,11 @@ export class CandidateDashboardComponent implements OnInit {
   sortJobs(option: string) {
     if (option !== this.toggleNewest.default) {
       this.toggleNewest.default = option;
+      this.isSortByNew = option === 'Newest';
+      this.onSearch(true);
     }
   }
-  newPage(pageNumber:number){
+  newPage(pageNumber: number) {
     this.pageOffSet = pageNumber;
     this.onSearch(true);
   }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { JobStatus, SearchJobDataList, SearchJobResponse } from '../candidate';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -12,13 +12,15 @@ import { JobPostService } from '../../company/job-post/job-post.service';
     templateUrl: './applied-jobs.component.html',
     styleUrls: ['./applied-jobs.component.scss']
 })
-export class AppliedJobsComponent implements OnInit, OnDestroy {
+export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() appliedJob!: SearchJobResponse;
     @Input() order = 'Newest';
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
+    @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
+    @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();    
     page = '';
     pageOffSet = 1;
-    pageArray = Array.from({length: 5}, (_, i) => i + 1);
+    pageArray!: Array<number>;
     private routeSubscription!: Subscription;
 
     constructor(private toastService: MessageService,
@@ -29,16 +31,20 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         console.log('applied-job initialized')
-        this.loaderService.hideLoading();
+        if (this.appliedJob?.data?.totalPages) {
+            this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
+        }
         this.routeSubscription = this.route.url.subscribe(urlSegments => {
             if (urlSegments.length > 0) {
                 this.page = urlSegments[0].path; //'candidate-dashboard', 'applied-jobs', 'saved-jobs'
             }
             if (this.page === 'applied-jobs') {
                 this.order = "Newest"
+                this.loaderService.showLoading();
                 this.candidateService.getAppliedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
                     next: (res: SearchJobResponse) => {
                         this.appliedJob = res;
+                        this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                         this.loaderService.hideLoading();
                         console.log('this.appliedJob', this.appliedJob);
                     },
@@ -49,6 +55,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
             }
 
         });
+    }
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['appliedJob'].currentValue?.data?.totalPages) {
+            this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
+        }
     }
 
     ngOnDestroy(): void {
@@ -96,6 +107,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
                     foundJob.jobAppliedID = res.jobAppliedID;
                     console.log('found job', foundJob);
                     // TODO increase {{searchJobResponse.data.totalApplied}} value in candidate dashboard by 1
+                    this.totalAppliedEmitter.emit(this.appliedJob.data.totalApplied+1);
                 }
             },
             error: (err: any) => {
@@ -118,8 +130,10 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
             this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
                 next: (res: any) => {
                     console.log('deleted job response', res);
+                    this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
                     // TODO decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
+                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved-1);
                 },
                 error: (err: any) => {
                     this.onerror(err);
@@ -139,6 +153,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
                     }
                     this.loaderService.hideLoading();
                     // TODO increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
+                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved+1);
                 },
                 error: (err: any) => {
                     this.onerror(err);
@@ -154,17 +169,19 @@ export class AppliedJobsComponent implements OnInit, OnDestroy {
             this.pageOffSet = i;
             if (this.page === 'applied-jobs') {
                 this.ngOnInit();
-            }else if(this.page === 'saved-jobs'){
+            } else if (this.page === 'saved-jobs') {
+                this.loaderService.showLoading()
                 this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
                     next: (res: SearchJobResponse) => {
-                      this.appliedJob = res;
-                      this.loaderService.hideLoading();
+                        this.appliedJob = res;
+                        this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
+                        this.loaderService.hideLoading();
                     },
                     error: (err) => {
-                      this.onerror(err);
+                        this.onerror(err);
                     }
-                  })
-            }else if(this.page==='candidate-dashboard'){
+                })
+            } else if (this.page === 'candidate-dashboard') {
                 this.pageNumber.emit(this.pageOffSet);
             }
         }

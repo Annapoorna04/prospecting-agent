@@ -183,7 +183,8 @@
                </div>
             </div>
             <div class="col-md-8 col-lg-9 d-flex flex-column">
-               <hb-applied-jobs (pageNumber)="newPage($event)" [appliedJob]="searchJobResponse" [order]="toggleNewest.default"></hb-applied-jobs>
+               <hb-applied-jobs (totalSavedEmitter)="increaseSavedJobCount($event)"
+               (totalAppliedEmitter)="increaseAppliedJobCount($event)" (pageNumber)="newPage($event)" [appliedJob]="searchJobResponse" [order]="toggleNewest.default"></hb-applied-jobs>
             </div>
          </div>
       </div>
