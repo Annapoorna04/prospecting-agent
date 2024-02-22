@@ -80,6 +80,26 @@
                             <div class="grid-desc">
                                 <span class="colon">:</span> {{ jobDataMap['joiningPeriodsMap'][jobPostData?.joiningPeriod] }}
                             </div>
+                            <div class="grid-title">Workplace</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ getWorkPlace(jobPostData?.modeOfWork) }}
+                            </div>
+                            <div class="grid-title">Point of Contact</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ getUser(jobPostData?.poc) }}
+                            </div>
+                            <div class="grid-title">Department</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ jobPostData?.departmentID | idToNamePipe: 'departmentID' | async }}
+                            </div>
+                            <div class="grid-title">Valid Till</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ jobPostData?.expiryDate | date: 'medium' }}
+                            </div>
+                            <div class="grid-title">Open Positions</div>
+                            <div class="grid-desc">
+                                <span class="colon">:</span>  {{ jobPostData?.requirement }}
+                            </div>
                             <div class="grid-title">About Company</div>
                             <div class="grid-desc">
                                 <span class="colon">:</span> 

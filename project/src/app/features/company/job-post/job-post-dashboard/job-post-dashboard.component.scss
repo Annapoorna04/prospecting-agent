@@ -103,3 +103,7 @@ ul {
   background-color: white;
   color: black;
 }
+
+::ng-deep .pi-plus-circle{
+  rotate: 45deg;
+}

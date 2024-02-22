@@ -70,9 +70,12 @@ export class JobPostDashboardComponent implements OnInit {
   jobStatus: any[] = [];
 
   jobType: any;
+  checkedJobStatus: { [key: string]: boolean } = {};
+  checkedJobType: { [key: string]: boolean } = {};
+  checkedJobPosted: { [key: string]: boolean } = {};
 
   jobPostedBy: any[] = [];
-
+  jobDashboardResponse: any;
   items = [
     {
       label: 'Edit',
@@ -94,6 +97,7 @@ export class JobPostDashboardComponent implements OnInit {
 
   filterParams!: FilterParametersJobDashboard;
   pageArray: Array<number> = [1];
+  searchPostedBy: string = '';
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -139,6 +143,11 @@ export class JobPostDashboardComponent implements OnInit {
       }
     }
 
+    this.resetFilterParams();
+    this.getJobs();
+  }
+
+  resetFilterParams(){
     this.filterParams = {
       searchParameter: '',
       minDate: new Date(),
@@ -154,7 +163,8 @@ export class JobPostDashboardComponent implements OnInit {
     this.filterParams.minDate.setFullYear(
       this.filterParams.minDate.getFullYear() - 1
     );
-    this.getJobs();
+    this.selectDate = 'Last 12 months';
+    this.searchPostedBy = '';
   }
 
   getJobs() {
@@ -162,6 +172,7 @@ export class JobPostDashboardComponent implements OnInit {
       next: (response: any) => {
         console.log('job dashboard', response);
         if (response.success) {
+          this.jobDashboardResponse = response.data;
           this.loadingService.hideLoading();
           this.jobType.forEach((job: any) => {
             let selectedJob = response.data.jobTypeCount.find(
@@ -274,6 +285,7 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {
+    this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.status.push(jobStatus.jobStatus);
     } else {
@@ -284,6 +296,7 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   onChangeJobType(jobType: any, event: Event) {
+    this.checkedJobType[jobType.jobTypeID] = (event.target as HTMLInputElement).checked;
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.jobTypeID.push(jobType.jobTypeID);
     } else {
@@ -294,6 +307,7 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   onChangeJobPostedBy(jobPostedBy: any, event: Event) {
+    this.checkedJobPosted[jobPostedBy.createdBy] = (event.target as HTMLInputElement).checked;
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.jobPostedby.push(jobPostedBy.createdBy);
     } else {
@@ -341,5 +355,20 @@ export class JobPostDashboardComponent implements OnInit {
       this.filterParams.pageOffSet = i;
       this.getJobs();
     }
+  }
+
+  onClearFilterClick(){
+    this.loadingService.showLoading();
+    for (const jobType of this.jobType) {
+      this.checkedJobType[jobType.jobTypeID] = false;
+    }
+    for (const jobPostedBy of this.jobPostedBy) {
+      this.checkedJobPosted[jobPostedBy.createdBy] = false;
+    }
+    for (const jobStatus of this.jobStatus) {
+      this.checkedJobStatus[jobStatus.jobStatus] = false;
+    }
+    this.resetFilterParams();
+    this.getJobs();
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,6 +24,10 @@ import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
 import Quill from 'quill';
 import { an } from '@fullcalendar/core/internal-common';
+import { IWorkplace } from '../models/post-job.model';
+import { ICompanyUser } from '../../models/company.model';
+import { CompanyService } from '../../services/company.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -55,7 +59,7 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
       3:'1 month',
       4:'2 month',
       5:'3 month'
-  }
+  },
 }
   editSections = EditJobModalTypes;
   statusList = [
@@ -142,6 +146,9 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   }
   htmlText:any;
   jobDescription:any;
+  workPlaceTypes: IWorkplace[] = [];
+  companyUsers: ICompanyUser[] = [];
+  loginData: any
 
   constructor(
     private store: Store<IAppState>,
@@ -150,12 +157,23 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     private toastService: MessageService,
     private router: Router,
     private userService: UserService,
-    private loadingService: LoadingSpinnerService
-  ) {}
+    private loadingService: LoadingSpinnerService,
+    private companyService: CompanyService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+    this.fetchCompanyUsers(this.loginData.companyID);
+  }
 
   ngOnInit() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
+    this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
@@ -298,5 +316,31 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
 
   changeActiveState() {
     const status = this.isAutomatic;
+  }
+
+  getWorkPlace(workID: number){
+    return this.workPlaceTypes?.find(w => w.workplaceCode === workID)?.workplaceType ?? '';
+  }
+
+  fetchCompanyUsers(companyID: number | null = null): void {
+    this.companyService.getCompanyUsersByID(companyID).subscribe({
+      next: (res) => {
+        this.companyUsers = res.data;
+        console.log('Company Users ', this.companyUsers);
+      },
+      error: (err) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Get Company Users',
+          detail: 'Get CompanyUsers failed...',
+          life: 3000,
+        });
+        console.log(err);
+      }
+    });
+  }
+
+  getUser(userId: number){
+    return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
 }

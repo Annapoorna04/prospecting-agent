@@ -644,7 +644,7 @@ export class PostJobComponent implements OnInit {
         if (response.success) {
           this.currentCompany = response.data
           // this.aboutCompanyy = response.data.aboutCompany;
-          this.aboutCompanyy = this.currentCompany.aboutCompany;
+          this.aboutCompanyy = this.currentCompany.aboutCompany == '' ? this.currentCompany.companyWebsiteUrl : this.currentCompany.aboutCompany ;
           this.jobPostFormGroup.patchValue({
             aboutCompany: this.aboutCompanyy,
           });
@@ -672,6 +672,7 @@ export class PostJobComponent implements OnInit {
   addInterviewDetailsModel() {
     this.isEditing = false;
     this.interviewModelDisplay = true;
+    this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     // this.ExternalInterviewer = false;
     // this.jobPostInterviewFormGroup.reset();
     // this.jobPostInterviewerSkillsData.forEach((product: any) => {

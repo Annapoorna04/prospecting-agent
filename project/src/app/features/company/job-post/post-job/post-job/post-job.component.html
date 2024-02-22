@@ -393,9 +393,9 @@
                   </hb-dropdown>
                 </div> -->
               <div class="col-lg-4 col-md-6">
-                <hb-numeric [label]="'Interviewer Overall Experience'" [control]="
+                <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerExperence
-                    " placeholder="Select Interviewer Experience">
+                    " placeholder="Select Interviewer Experience" [minValue]="1">
                   <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerExperence?.errors?.['required']">This field
@@ -504,8 +504,8 @@
                       <thead>
                         <tr>
                           <th style="padding: 10px;">Skill</th>
-                          <th style="padding: 10px;">Candidate Relevant Experience</th>
-                          <th style="padding: 10px;text-align: center;">Interviewer Relevant Experience</th>
+                          <th style="padding: 10px;">Candidate Relevant Experience (Yr)</th>
+                          <th style="padding: 10px;text-align: center;">Interviewer Relevant Experience (Yr)</th>
                           <th style="padding: 10px;text-align: center;">Mandatory</th>
                         </tr>
                       </thead>
@@ -522,8 +522,8 @@
                               {{interviewRoundFromArray.value[pointIndex].candRelExperience}}
                             </td>
                             <td style="padding: 10px;" scope="row">
-                              <p-inputNumber  class="w-50" [showButtons]="true" [min]="0"
-                                [max]="100" formControlName="intRelExp">
+                              <p-inputNumber  class="w-50" [showButtons]="true" [min]="1"
+                                [max]="100" formControlName="intRelExp" [min]="1">
                               </p-inputNumber>
                             </td>
                             <td style="padding: 10px;" scope="row">

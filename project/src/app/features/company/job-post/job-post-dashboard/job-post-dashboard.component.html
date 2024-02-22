@@ -51,7 +51,7 @@
                   </ng-template>
                   <ul>
                      <ng-container *ngFor="let jobStatus of jobStatus">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobStatus(jobStatus, $event)">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" [checked]="checkedJobStatus[jobStatus.jobStatus]"  class="me-2 checkbox" (change)="onChangeJobStatus(jobStatus, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
                               <span>{{jobStatus?.jobStatus}}</span>
                               <span>{{jobStatus?.count}}</span>
@@ -67,7 +67,7 @@
                   </ng-template>
                   <ul>
                      <ng-container *ngFor="let jobType of jobType">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobType(jobType, $event)">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" [checked]="checkedJobType[jobType.jobTypeID]" class="me-2 checkbox" (change)="onChangeJobType(jobType, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
                               <span>{{jobType?.jobTypeID | idToNamePipe: 'jobTypeID' | async}}</span>
                               <span>{{jobType?.count}}</span>
@@ -83,11 +83,11 @@
                   </ng-template>
                   <div class="p-input-icon-right w-100 mb-2">
                      <i class="pi pi-search"></i>
-                     <input pInputText type="text" placeholder="Search by Username" style="padding-right: 35px;" />
+                     <input pInputText type="text" placeholder="Search by Username" style="padding-right: 35px;" [(ngModel)]="searchPostedBy" />
                   </div>
                   <ul>
                      <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox" class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
+                        <li class="d-flex align-items-center mb-1"><input type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]"  class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
                               <span>{{jobPostedBy?.createdBy}}</span>
                               <span>{{jobPostedBy?.count}}</span>
@@ -97,13 +97,14 @@
                   </ul>
                </p-panel>
                <div class="d-flex justify-content-center">
-                  <button pButton class="p-button-outlined" label="Apply Filter" icon="pi pi-filter" (click)="onApplyFilterClick()"></button>
+                  <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter" (click)="onApplyFilterClick()"></button>
+                  <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button>
                </div>
             </div>
          </div>
          <div class="col-md-9">
             <div class="d-flex justify-content-between mb-2">
-               <h2>All Jobs</h2>
+               <h2>All Jobs ({{jobDashboardResponse?.totalRecords}})</h2>
                <div class="d-flex justify-items-center align-items-center" style="gap: 20px;">
 
 
