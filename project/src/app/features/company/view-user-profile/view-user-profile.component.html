@@ -1,0 +1,225 @@
+<div class="page-container">
+   <!-- SIDEBAR SECTION -->
+   <hb-sidebar></hb-sidebar>
+   <!-- END OF SIDE BAR SECTION -->
+
+   <!-- PAGE CONTENT SECTION -->
+   <div class="page-content color-bg">
+      <hb-header-navbar feature="company"></hb-header-navbar>
+      <!-- END OF DASHBOARD HEADER -->
+      <div class="container-fluid">
+         <div class=" pt-3">
+            <div class="company-breadcrum company__breadcrum row">
+               <div class="col-lg-3 col-12">
+                  <h3 class="inner-title company__title mb-1">View/Edit your profile</h3>
+               </div>
+               <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
+                  <a class="list-interview-backbtn " routerLink="/company/dashboard"><i class="pi pi-home pe-2
+                            "></i>Go to Dashboard</a>
+               </div>
+            </div>
+         </div>
+
+
+         <div class="row mt-3">
+            <div class="col-lg-12">
+
+               <div class="tile p-button-primary candidate-view-tile">
+                  <div class="row align-items-center">
+                     <div class="col-lg-2">
+                        <div class="cand-img">
+                           <img [src]=" validImage ? fetchedData?.profilePhoto: images.user">
+                        </div>
+                     </div>
+                     <div class="col-lg-10">
+                        <div class="row">
+                           <div class="col-lg-12">
+                              <h5 class="inner-subtitle can-name">{{loginData.firstName | titlecase}}
+                                 {{loginData.lastName | titlecase}}</h5>
+                              <div class="profile-detail">
+                                 <p class="d-flex align-items-center"><i class="pi pi-envelope"></i>{{loginData.email}}
+                                 </p>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+
+            </div>
+            <div class="col-lg-12 detail-content">
+               <div class="tile your-basic-detail mt-3 tab-tile">
+                  <div class="d-flex justify-content-between align-items-center basic-detail-title">
+                     <h2>Your Basic Details</h2>
+                     <button (click)="showDialog()" pButton type="button" icon="pi pi-pencil" iconPos="left"
+                        class="float-right p-button-primary p-button-rounded"></button>
+                  </div>
+                  <div class="row">
+                     <div class="col-md-12 mb-3">
+
+                        <div class="company-view-edit-outer p-component">
+
+                           <div class="row mt-2">
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Role</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">
+                                          : {{ !fetchedData?.industryRoleID || fetchedData?.industryRoleID == 0 ? "N/A":
+                                          fetchedData?.industryRoleID |
+                                          idToNamePipe :'industryRoleID' | async}}
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Department</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{!fetchedData?.departmentID ||
+                                          fetchedData?.departmentID == 0 ? "N/A":
+                                          fetchedData?.departmentID | idToNamePipe :'departmentID' | async}}</div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Contact Number</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{fetchedData?.mobile || fetchedData?.mobile == 0 ?
+                                          fetchedData?.mobile : 'N/A'}}
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Location</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{ !fetchedData?.cityID || fetchedData?.cityID ==0 ?
+                                          "N.A" : fetchedData?.cityID |
+                                          idToNamePipe :'cityID' |
+                                          async}}, {{ fetchedData?.stateID == 0 || !fetchedData?.stateID ? 'N/A' :
+                                          fetchedData?.stateID |
+                                          idToNamePipe :'stateID' | async}},
+                                          {{ !fetchedData?.countryID || fetchedData?.countryID == 0 ? 'N/A' :
+                                          fetchedData?.countryID | idToNamePipe
+                                          :'countryID' | async}}</div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Gender</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{fetchedData?.gender || fetchedData?.gender == 0 ?
+                                          fetchedData?.gender : 'N/A'}}
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">DOB</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{ !fetchedData?.dateOfBirth || fetchedData?.dateOfBirth
+                                          == 0 ? 'N/A'
+                                          : fetchedData?.dateOfBirth | date:'mediumDate'}} </div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                              <div class="col-lg-12 mt-2">
+                                 <div class="row">
+                                    <div class="col-lg-3 col-md-6">
+                                       <div class="grid-title">Skills [Experience]</div>
+                                    </div>
+                                    <div class="col-lg-9 col-md-6">
+                                       <div class="grid-item">: {{ fetchedData?.userSkills.length > 0 ?
+                                          getSkills(fetchedData?.userSkills) : 'N/A'}} </div>
+                                    </div>
+                                 </div>
+                              </div>
+
+                           </div>
+                        </div>
+
+                     </div>
+                  </div>
+
+               </div>
+               <div class="col-lg-12 mt-3">
+                  <button pButton type="submit" class="p-button-primary me-2" label="Save"></button>
+               </div>
+
+            </div>
+         </div>
+      </div>
+      <p-toast></p-toast>
+
+      <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '50vw'}">
+         <form [formGroup]="basicDetailsFormGroup">
+            <div class="row">
+               <div class="col-lg-6 col-md-6">
+                  <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
+                     [control]="basicDetailsFormGroup.controls.role" [showClear]="false" label="Role" [required]="true"
+                     [options]="masterData?.industryRoles ?? []" requiredErrorMessage="Please select Designation">
+                  </hb-dropdown>
+               </div>
+               <div class="col-lg-6 col-md-6">
+                  <hb-dropdown optionLabel="departmentName" optionValue="departmentID" placeholder="Select"
+                     [control]="basicDetailsFormGroup.controls.department" [showClear]="false" label="Department"
+                     [required]="true" [options]="masterData?.departments ?? []"
+                     requiredErrorMessage="Please select Department.">
+                  </hb-dropdown>
+               </div>
+
+               <div class="col-lg-6 col-md-6">
+                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
+                     [showClear]="false" [control]="basicDetailsFormGroup.controls.gender" [required]="true"
+                     label="Gender" [options]="gender" requiredErrorMessage="Please select Gender.">
+                  </hb-dropdown>
+               </div>
+
+               <div class="col-lg-6 col-md-6">
+                  <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
+                     [maxDate]="maxDate" [control]="basicDetailsFormGroup.controls.dob">
+                     <ng-container errorMessages>
+                        <small class="block text-danger"
+                           *ngIf="basicDetailsFormGroup.controls.dob?.errors?.['required']">Please
+                           select DOB.</small>
+                     </ng-container>
+                  </hb-calendar-input>
+               </div>
+               <div class="col-lg-12 mb-2 companyprofile-location-popup">
+                  <button pButton type="submit" class="p-button-primary me-2" (click)="closeModal()"
+                     label="Update"></button>
+
+               </div>
+            </div>
+         </form>
+      </p-dialog>
+
+      <hb-spinner></hb-spinner>
+      <hb-email-footer></hb-email-footer>
+   </div>
+</div>

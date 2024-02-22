@@ -33,6 +33,10 @@ export class CompanyService {
     this.currentCompany = getDefaultCompany();
   }
 
+  getCompanyUser(userId:any){
+    return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`)
+}
+
   createCompanyForm(): Observable<{
     companyFormGroup: FormGroup<ICompanyProfileFormGroup>,
     currentCompany: ICompany | null
