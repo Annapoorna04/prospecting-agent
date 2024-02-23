@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
@@ -19,37 +19,48 @@ export class CandidateDashboardComponent implements OnInit {
   displayMaxSalary: any;
   displayMinExperience: any;
   displayMaxExperience: any;
-  jobSearcherPayload!: JobSearcher
-  salaryRange: [number, number] = [0, 100];
-  experienceRange: [number, number] = [0, 100];
-  selectedCity: Array<number> = [];
+  jobSearcherPayload!: JobSearcher;
+  salaryRange!: [number, number];
+  experienceRange!: [number, number];
+  selectedCity!: Array<number>;
   selectedCountry!: number;
-  selectedJob: string | null = null;
+  selectedJob!: string | null;
   searchJobResponse!: SearchJobResponse;
-  pageOffSet: number = 1;
-  isSortByNew = true;
+  pageOffSet!: number;
+  isSortByNew!: boolean;
   toggleNewest = {
     items: [
       {
-        label: 'Newest',
+        label: "Newest",
         command: () => {
           this.sortJobs('Newest');
-        },
+        }
       },
       {
-        label: 'Oldest',
+        label: "Oldest",
         command: () => {
           this.sortJobs('Oldest');
-        },
+        }
       },
     ],
-    default: 'Newest'
+    default: "Newest"
   }
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
-    private router: Router) {
+    private router: Router,
+    private element: ElementRef) {
     this.candidateService.initializeVariables();
+  }
+  ngOnInit(): void {
+    this.pageOffSet = 1;
+    this.isSortByNew = true;
+    this.selectedCity = [];
+    this.selectedJob = null;
+    this.salaryRange = [0, 100];
+    this.experienceRange = [0, 100];
+    this.countries = this.candidateService.getCountries();
+    console.log('dashboard initialized', this.countries);
     this.selectedCountry = this.candidateService.getCountryID();
     this.jobSearcherPayload = {
       jobTitle: null,
@@ -65,10 +76,6 @@ export class CandidateDashboardComponent implements OnInit {
       sortByNew: this.isSortByNew,
       userID: this.candidateService.getUserID()
     };
-  }
-  ngOnInit(): void {
-    console.log('dashboard initialized')
-    this.countries = this.candidateService.getCountries();
     this.jobs = this.candidateService.getSkills();
     // this.userState = this.candidateService.getUserState();
     this.cities = this.candidateService.getCities();
@@ -218,6 +225,22 @@ export class CandidateDashboardComponent implements OnInit {
       this.onSearch(true);
     }
   }
+
+  clearFilter() {
+    const checkboxes = this.element.nativeElement.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach((checkbox: HTMLInputElement) => {
+      checkbox.checked = false;
+    });
+    this.ngOnInit();
+    this.toastService.add({
+      severity: 'success',
+      summary: 'Clear Filter',
+      detail: 'Filters are cleared.',
+      life: 2000
+    });
+    this.toggleNewest.default = 'Newest';
+  }
+
   newPage(pageNumber: number) {
     this.pageOffSet = pageNumber;
     this.onSearch(true);

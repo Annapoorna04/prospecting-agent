@@ -1022,7 +1022,7 @@ export class PostJobComponent implements OnInit {
       );
     } else {
       skillID = this.jobPostFormGroup.controls.desiredSkills.value;
-      experience = this.jobPostFormGroup.controls.desiredExperience.value;
+      experience = Number(this.jobPostFormGroup.controls.desiredExperience.value);
     }
 
     if (skillID === null || Number.isNaN(experience)) return;
@@ -1196,23 +1196,19 @@ export class PostJobComponent implements OnInit {
 
   setValidators(): void {
     const dynamicAndOptionalControls = [
-      'jobBenefits',
-      'joiningPeriod',
-      'requiredSkills',
-      'requiredExperience',
-      'desiredSkills',
-      'desiredExperience',
+      'jobTitle',
+      'jobType',
+      'payScalePeriod',
+      'industry',
+      'workPlace',
+      'pointOfContact',
+      'departmentID',
+      'jobDescription',
+      'requirement'
     ];
 
-    Object.keys(this.jobPostFormGroup.controls).forEach(key => {
-      if (!dynamicAndOptionalControls.some(controlname => controlname === key)) {
-        const value =
-          this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].value;
-        const num_validators = [Validators.required];
-        this.jobPostFormGroup.controls[
-          key as keyof IJobPostFormGroup
-        ].setValidators(value === 0 ? num_validators : [Validators.required]);
-      }
+    dynamicAndOptionalControls.forEach(key => {
+        this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators([Validators.required]);
     });
   }
 

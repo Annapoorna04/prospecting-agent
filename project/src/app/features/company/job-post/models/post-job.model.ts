@@ -2,8 +2,8 @@ import { Form, FormControl, FormGroup } from "@angular/forms";
 import { IState, ICity, ICountry, IQualification, ISpecialization } from "../../../../shared/models/master-data.model";
 
 export interface IJobPostFormGroup {
-    jobDescription: FormControl<string>;
-    payScalePeriod: FormControl<number>;
+    jobDescription: FormControl<string | null>;
+    payScalePeriod: FormControl<number | null>;
     joiningPeriod: FormControl<number | null>;
     industry: FormControl<number | null>;
     jobType: FormControl<number | null>;
@@ -11,7 +11,7 @@ export interface IJobPostFormGroup {
     aboutCompany: FormControl<string | null>;
     jobTitle: FormControl<string | null>;
     modeOfWork: FormControl<number | null>;
-    pointOfContact: FormControl<number>;
+    pointOfContact: FormControl<number | null>;
     interviewRound: FormControl<number | null>;
     departmentID: FormControl<number | null>;
     compensation: FormControl<number | null>;
@@ -23,8 +23,8 @@ export interface IJobPostFormGroup {
     companyCode: FormControl<string | null>;
     jobBenefits: FormControl<number[] | null>;
     requiredSkills: FormControl<number | null>;
-    requiredExperience: FormControl<number>;
-    desiredExperience: FormControl<number>;
+    requiredExperience: FormControl<number | null>;
+    desiredExperience: FormControl<number | null>;
     desiredSkills: FormControl<number | null>;
 }
 

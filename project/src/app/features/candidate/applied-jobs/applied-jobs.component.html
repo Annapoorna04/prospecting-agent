@@ -1,11 +1,15 @@
+<div *ngIf="page!=='candidate-dashboard'" class="text-md-end text-start me-md-3 pt-2">
+   <a class="green" routerLink="/jobseeker/candidate-dashboard"><i
+           class="pi pi-home pe-2"></i>Dashboard</a>
+</div>
 <ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
    <div class="mb-4" *ngIf="page==='saved-jobs'">
-      <h1 class="text-center">Saved Jobs</h1>
+      <p class="_title">Saved Jobs</p>
    </div>
    <div class="mb-4" *ngIf="page==='applied-jobs'">
-      <h1 class="text-center">Applied Jobs</h1>
+      <p class="_title">Applied Jobs</p>
    </div>
-   <div class="mb-3 tile tile-right"
+   <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
       *ngFor="let searchJobData of appliedJob.data.searchJobDataList | sortJobsByDate:order">
       <!--  *ngFor="let searchJobData of searchJobDataList" -->
       <div class="d-flex justify-content-between align-items-center">
@@ -24,7 +28,7 @@
 
             <button *ngIf="!searchJobData.isApplied" (click)="applyJob(searchJobData.jobPostID)" type="button" pButton
                class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
-            <button *ngIf="searchJobData.isApplied" type="button" pButton class="rounded-button me-2 ms-2"
+            <button *ngIf="searchJobData.isApplied" type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                [label]="'Applied'"></button>
          </div>
       </div>
@@ -38,7 +42,7 @@
 
          <span class="ms-2 me-5">{{searchJobData.maxPay}}</span>
 
-         <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+         <svg *ngIf="searchJobData.modeOfWork!==2" width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
                d="M9 12C10.6569 12 12 10.6569 12 9C12 7.34315 10.6569 6 9 6C7.34315 6 6 7.34315 6 9C6 10.6569 7.34315 12 9 12Z"
                stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -47,7 +51,7 @@
                stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
          </svg>
 
-         <span class="ms-2 me-5">
+         <span *ngIf="searchJobData.modeOfWork!==2" class="ms-2 me-5">
             <!-- {{searchJobData.location[0]}}, India -->
             <ng-container *ngFor="let jobLocation of searchJobData.location">
                <span class="me-4">{{jobLocation}}

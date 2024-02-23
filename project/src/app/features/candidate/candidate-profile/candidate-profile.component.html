@@ -2,8 +2,8 @@
     <div style="width:100%">
         <div *ngIf="user" class="color-bg">
 
-<!-- basic details modal================================================================================ -->
-<!-- <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
+            <!-- basic details modal================================================================================ -->
+            <!-- <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
 [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true"
 [contentStyle]="{'overflow':'auto'}">
 <div [formGroup]="basicDetailsForm">
@@ -48,7 +48,7 @@
 
 
             <div class="text-md-end text-start me-md-3 pt-2">
-                <a class="list-interview-backbtn" routerLink="/jobseeker/candidate-dashboard"><i
+                <a style="color: #1BA80F !important;" routerLink="/jobseeker/candidate-dashboard"><i
                         class="pi pi-home pe-2"></i>Dashboard</a>
             </div>
             <div class="ms-md-5 me-md-5">
@@ -356,7 +356,7 @@
                         <p-divider *ngIf="userEducations.length>1" type="solid" align="center"></p-divider>
                     </div>
                 </div>
-               
+
 
                 <!-- Personal details -->
                 <div *ngIf="userDetails" class="mt-4 p-2" style="background: white;">
@@ -392,7 +392,7 @@
                 </div>
 
                 <!-- Work Permits -->
-                <div  *ngIf="userWorkPermits" class="mt-4 p-2" style="background: white;">
+                <div *ngIf="userWorkPermits" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/person.png">

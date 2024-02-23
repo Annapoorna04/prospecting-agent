@@ -25,9 +25,11 @@ export class CandidateService {
             let initial = localStorage.getItem('hiperbrains-state');
             if (initial) {
                 this.masterData = JSON.parse(initial).core.masterData;
+                if(this.masterData){
                 this.skills = this.masterData.skills;
                 this.cities = this.masterData.cities;
                 this.countries = this.masterData.countries;
+                }
             }
         }
         console.log('constructed candidate service', this.masterData);

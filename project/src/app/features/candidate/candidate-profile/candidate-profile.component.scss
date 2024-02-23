@@ -17,6 +17,10 @@
     grid-template-columns: repeat(2, 200px);
 }
 
+.dashboard-btn {
+    color: #1BA80F !important;
+}
+
 @media screen and (max-width: 550px) {
     .grid-contents {
         grid-template-columns: repeat(1, 200px);
@@ -31,7 +35,6 @@
     }
 
 }
-
 
 .company__title {
     color: black;

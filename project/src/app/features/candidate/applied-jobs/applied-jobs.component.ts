@@ -57,7 +57,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         });
     }
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['appliedJob'].currentValue?.data?.totalPages) {
+        if (changes['appliedJob']?.currentValue?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
         }
     }

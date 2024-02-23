@@ -76,11 +76,6 @@
    ._subtitle {
       font-size: 20px;
    }
-
-   ::ng-deep .p-splitbutton-defaultbutton {
-      padding: 5px 20px;
-      font-size: 14px;
-   }
 }
 
 @media screen and (min-width: 750px) and (max-width: 1150px) {
@@ -88,12 +83,6 @@
       width: 70vw;
    }
 }
-
-// @media screen and (min-width: 768px) {
-//    .left-panel {
-//      height: 100%;
-//    }
-//  }
 
 @media screen and (max-width: 991px) {
    ._title {

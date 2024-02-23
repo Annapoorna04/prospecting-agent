@@ -144,7 +144,7 @@
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
-              <hb-numeric [label]="'Open Positions'" [control]="jobPostFormGroup.controls.requirement" [value]="0">
+              <hb-numeric [required]="true" [label]="'Open Positions'" [control]="jobPostFormGroup.controls.requirement" [value]="0">
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This field cannot be left
