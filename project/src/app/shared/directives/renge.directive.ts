@@ -5,7 +5,7 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
 })
 export class NumberRangeDirective {
 
-  @Input() range: 'normal' | 'extended' | 'percentage' | 'sacle10' | 'scale4' = 'normal';
+  @Input() range: 'normal' | 'extended' | 'percentage' | 'sacle10' | 'scale4' | 'salary' = 'normal';
  
   constructor(private el: ElementRef) { }
 
@@ -14,7 +14,7 @@ export class NumberRangeDirective {
     const cursorPosition = this.el.nativeElement.selectionStart;
 
     if ((inputValue === '.' && this.el.nativeElement.value.includes('.') && cursorPosition > this.el.nativeElement.value.indexOf('.')) || 
-        ((this.range === 'extended' || this.range === 'percentage') && inputValue === '.')) {
+        ((this.range === 'extended' || this.range === 'percentage' ||this.range === 'salary' ) && inputValue === '.')) {
       event.preventDefault();
     } else if (inputValue === '0' && cursorPosition === this.el.nativeElement.value.indexOf('.') + 1) {
       event.preventDefault();
@@ -42,6 +42,10 @@ export class NumberRangeDirective {
 
     if (this.range === 'scale4') {
       max = 4;
+    }
+
+    if (this.range === 'salary') {
+      max = 10000000;
     }
 
     if (isNaN(parsedVal) || parsedVal < min || parsedVal > max) {

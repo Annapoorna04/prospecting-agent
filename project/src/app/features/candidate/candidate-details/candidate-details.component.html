@@ -74,8 +74,9 @@
                                     <div class="col-lg-4">
                                         <label>Overall experience (In years) <span class="mandatory">*</span></label>
 
-                                        <input type="number" formControlName="overallExperience" pInputText [min]="0" [max]="100"
-                                            [range]="'normal'" appNumberRange (keyup)="verifyExperience($event)" />
+                                        <input type="number" formControlName="overallExperience" pInputText [min]="0"
+                                            [max]="100" [range]="'normal'" appNumberRange
+                                            (keyup)="verifyExperience($event)" />
 
 
                                         <ng-container
@@ -524,8 +525,8 @@
                                                     </p-dropdown>
                                                 </div>
 
- 
-                                            
+
+
 
 
 
@@ -538,8 +539,8 @@
                                                     <label>Grade</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <input [type]="'number'" [min]="0"
-                                                     [max]="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '1' ? 10 : 4"
-                                                      class="w-100" appNumberRange
+                                                        [max]="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '1' ? 10 : 4"
+                                                        class="w-100" appNumberRange
                                                         [range]=" EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '3'? 'percentage' :  EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '1' ? 'sacle10' : 'scale4'"
                                                         formControlName="grade" pInputText
                                                         (keyup)="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value != '3' ? verifyExperience($event,true,pointIndex) : ''"
@@ -1194,8 +1195,9 @@
                                                                 <div class="col-lg-4">
                                                                     <label>Team Size </label>
                                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('teamSize')?.invalid && getProjectsFormArray(pointIndex).get('teamSize')?.touched }" -->
-                                                                    <input [type]="'number'" [min]="0" [max]="1000" class="w-100"
-                                                                        [range]="'extended'" appNumberRange pInputText
+                                                                    <input [type]="'number'" [min]="0" [max]="1000"
+                                                                        class="w-100" [range]="'extended'"
+                                                                        appNumberRange pInputText
                                                                         formControlName="teamSize"
                                                                         [placeholder]="'Team size'" />
                                                                 </div>
@@ -1203,8 +1205,9 @@
                                                                 <div class="col-lg-4">
                                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('duration')?.invalid && getProjectsFormArray(pointIndex).get('duration')?.touched }" -->
                                                                     <label>Duration (In months) </label>
-                                                                    <input [type]="'number'" [min]="0" [max]="1000" class="w-100"
-                                                                        [range]="'extended'" appNumberRange pInputText
+                                                                    <input [type]="'number'" [min]="0" [max]="1000"
+                                                                        class="w-100" [range]="'extended'"
+                                                                        appNumberRange pInputText
                                                                         formControlName="duration"
                                                                         [placeholder]="'Duration'" />
                                                                 </div>
@@ -1610,9 +1613,10 @@
                                                 <div class="col-lg-4">
                                                     <label>Expected Salary (per Annum)<span
                                                             class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100" appNumbersOnly
+                                                    <input class="w-100" type="number" pInputText appNumberRange [min]="0" [max]="10000000"
+                                                        [range]="'salary'"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched }"
-                                                        pInputText formControlName="expectedSalary"
+                                                        formControlName="expectedSalary"
                                                         [placeholder]="'Expected Salary'" />
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
