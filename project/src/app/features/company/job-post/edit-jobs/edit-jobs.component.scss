@@ -663,3 +663,53 @@ input:checked+.slider .off {
   color: var(--gray);
   font-family: "inter", sans-serif;
 }
+
+.interview-rounds, .table{
+  td, th{
+    text-align: center;
+  }
+}
+
+.hb-action-icon {
+  background: none;
+  color: var(--gray);
+  padding: 5px !important;
+  width: auto !important;
+
+  &:hover,
+  &:focus {
+    background: none !important;
+    color: var(--gray) !important;
+  }
+
+  .pi {
+    font-size: 1.3rem;
+  }
+}
+
+.hb-view-action {
+  color: #fd9702 !important;
+
+  &:hover,
+  &:focus {
+    color: #fd9702 !important;
+  }
+}
+
+.hb-edit-action {
+  color: #1ba80f !important;
+
+  &:hover,
+  &:focus {
+    color: #1ba80f !important;
+  }
+}
+
+.hb-danger-action {
+  color: red !important;
+
+  &:hover,
+  &:focus {
+    color: red !important;
+  }
+}

@@ -250,3 +250,18 @@
 
 <hb-spinner></hb-spinner>
 
+<p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobPostModal" [modal]="true"
+[style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+<ng-template pTemplate="body">
+    <h4>Are you sure?</h4>
+    <p>Do you really want to delete this job post? This action cannot be undone.</p>
+</ng-template>
+
+<ng-template pTemplate="footer">
+    <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
+        (click)="onJobPostDelete()"></button>
+    <button pButton type="button" label="Cancel" (click)="deleteJobPostModal = false;"
+        class="p-button-outlined p-button-tertiary"></button>
+</ng-template>
+</p-dialog>
+

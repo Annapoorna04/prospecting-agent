@@ -257,9 +257,9 @@ export class PostJobComponent implements OnInit {
           if (data?.jobPostQualifications.length > 0) {
             this.qualifications = [];
             data?.jobPostQualifications.map((qualification: any, i: number) => {
-              const newFormControlData: any = {
-                qualification: new FormControl<number | null>(qualification?.qualificationID || 0),
-                specialization: new FormControl<number | null>(qualification?.specializationID || 0),
+              const newFormControlData: any =   {
+                qualification: new FormControl(qualification?.qualificationID || null, Validators.required),
+                specialization: new FormControl<number | null>(qualification?.specializationID || null, Validators.required),
                 qualificationOptions: this.masterData?.qualifications ?? [],
                 specializationOptions: this.masterData?.specializations ?? [],
               };
@@ -475,7 +475,12 @@ export class PostJobComponent implements OnInit {
     //   this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
     // }, 0);
   }
-  handleActionEvents(event: any): void {
+  handleActionEvents(type: string, data: any, i: number): void {
+    let event = {
+      action: type,
+      data,
+      index: i
+    }
     if (event.action.toLowerCase() === 'edit') {
       this.interviewModelDisplay = true;
       this.editParticularData(
@@ -1230,6 +1235,9 @@ export class PostJobComponent implements OnInit {
         );
       });
     }
+    if(this.qualifications.find(qualification => !qualification.qualification.value || !qualification.specialization.value)){
+      return false
+    }
 
     if (!this.jobPostFormGroup.valid) return false;
 
@@ -1450,5 +1458,38 @@ export class PostJobComponent implements OnInit {
     this.locationDisplay = false;
   }
 
+  getMandatorySkills(skills:any, mandatory: any, exp:any){
+    let temp: any[] = [];
+    skills.forEach((skill: any, index: number) => {
+      if(mandatory[index]){
+        let skillName = this.masterData?.skills?.find(c => c.skillID === skills[index])?.skillName ?? '';
+        temp.push(` ${skillName}(${exp[index]})`)
+      }
+    })
+    return temp.toString();
+  }
+
+  checkskill(skillArray: any){
+    if(this.jobPostInterviewFormGroup.invalid){
+      return true
+    } else if(this.jobPostInterviewFormGroup.valid && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'){
+      if(skillArray.find((skill: any) => !skill.intRelExp)){
+        return true
+      } else {
+        return false
+      }
+    } else {
+      return false
+    }
+  }
+
+  onChangeInterviewRound(event: any){
+    if(event.value !== 'Technical'){
+      this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
+        this.interviewRoundFromArray.controls[index].get('intRelExp')?.setValue(null);
+        this.interviewRoundFromArray.controls[index].get('isMandatory')?.setValue(false);
+      })
+    }
+  }
 
 }

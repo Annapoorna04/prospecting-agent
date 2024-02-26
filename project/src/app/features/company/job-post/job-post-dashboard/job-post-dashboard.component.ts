@@ -60,9 +60,9 @@ export class JobPostDashboardComponent implements OnInit {
     { name: 'Active', value: 'active' },
     { name: 'Inactive', value: 'inactive' },
   ];
-
+  currentJobPostID = 0;
   currentDate: Date = new Date();
-
+  deleteJobPostModal: boolean = false;
   isSufficientCreditJobModal = false;
   filterFormGroup: any;
   loginData: any = '';
@@ -81,6 +81,14 @@ export class JobPostDashboardComponent implements OnInit {
       label: 'Edit',
       command: (data: any) => {},
     },
+    {
+      label: 'Clone',
+      command: (data: any) => {},
+    },
+    {
+      label: 'Delete',
+      command: (data: any) => {},
+    },    
     {
       label: 'On Hold',
       command: () => {},
@@ -119,11 +127,15 @@ export class JobPostDashboardComponent implements OnInit {
   onActionClick(mode: string, jobPostID: number) {
     if (mode === 'Edit') {
       this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
+    } else if(mode === 'Clone') {
+      this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
+    } else if(mode === 'Delete') {
+      this.currentJobPostID = jobPostID
+      this.deleteJobPostModal = true;
     }
   }
 
   ngOnInit(): void {
-    this.loadingService.showLoading();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.jobType = JSON.parse(JSON.stringify(masterData.jobTypes));
       this.jobType.forEach((job: any) => {
@@ -168,6 +180,7 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   getJobs() {
+    this.loadingService.showLoading();
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
         console.log('job dashboard', response);
@@ -221,7 +234,6 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   onApplyFilterClick() {
-    this.loadingService.showLoading();
     this.getJobs();
   }
 
@@ -323,7 +335,6 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   onPageSizeChange(event: any) {
-    this.loadingService.showLoading();
     this.filterParams.pageSize = event.value;
     this.getJobs();
   }
@@ -351,12 +362,47 @@ export class JobPostDashboardComponent implements OnInit {
   newPage(i: number) {
     if (i !== this.filterParams.pageOffSet) 
     {
-      this.loadingService.showLoading();
       this.filterParams.pageOffSet = i;
       this.getJobs();
     }
   }
 
+  onJobPostDelete(): void {
+    this.loadingService.showLoading();
+    this.deleteJobPostModal = false;
+    this.jobPostService.deleteJobPost(this.currentJobPostID)
+      .subscribe({
+        next: (response: any) => {
+          if (response.statusCode === 200) {
+            this.loadingService.hideLoading();
+            this.getJobs();
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'success',
+              detail: 'Jobpost deleted successfully..'
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'error',
+              detail: 'Jobpost deletion failed..'
+            });
+          }
+          this.deleteJobPostModal = false;
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Delete JobPost',
+            severity: 'error',
+            detail: 'Jobpost deletion failed..'
+          });
+          this.deleteJobPostModal = false;
+        }
+      });
+    }
+    
   onClearFilterClick(){
     this.loadingService.showLoading();
     for (const jobType of this.jobType) {
