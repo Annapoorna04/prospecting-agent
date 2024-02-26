@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,7 +10,7 @@ import {
   IJobPostSkill,
   ISkill
 } from '../models/job-post.model';
-import { forkJoin, map, take, switchMap } from 'rxjs';
+import { forkJoin, map, take, switchMap, mergeMap, of, Observable, EMPTY } from 'rxjs';
 import { ICity, IMasterData, IQualification, ISpecialization, IState } from '../../../../shared/models/master-data.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
@@ -28,6 +28,8 @@ import { IWorkplace } from '../models/post-job.model';
 import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
+import { JobStatus } from '../../../candidate/candidate';
+import { CandidateService } from '../../../candidate/candidate.service';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -36,31 +38,31 @@ import { isPlatformBrowser } from '@angular/common';
   // encapsulation : ViewEncapsulation.None,
 })
 export class ViewJobsComponent implements OnInit {
-  
+  @Input() user: string = 'company';
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
   masterMapData: any = {};
   masterData!: IMasterData;
   isAutomatic: boolean = true
-  
-
-jobDataMap : {[key:string]:{[key:number]:string}} = {
-  payScalePeriodsMap: {
-    1:'Daily',
-    2:'Hourly',
-    3:'Weekly',
-    4:'Monthly',
-    5:'Annually'
-  },
-  joiningPeriodsMap: {
-      1:'Immediate',
-      2:'15 days',
-      3:'1 month',
-      4:'2 month',
-      5:'3 month'
-  },
-}
+  companyId: number | undefined;
+  isApplied = false;
+  jobDataMap: { [key: string]: { [key: number]: string } } = {
+    payScalePeriodsMap: {
+      1: 'Daily',
+      2: 'Hourly',
+      3: 'Weekly',
+      4: 'Monthly',
+      5: 'Annually'
+    },
+    joiningPeriodsMap: {
+      1: 'Immediate',
+      2: '15 days',
+      3: '1 month',
+      4: '2 month',
+      5: '3 month'
+    },
+  }
   editSections = EditJobModalTypes;
   statusList = [
     {
@@ -115,22 +117,22 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
   countryId: number = 0;
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
-  
 
-  
+
+
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
 
-  quillConfig={
+  quillConfig = {
     //toolbar: '.toolbar',
     toolbar: {
       container: [
-        ['bold', 'italic', 'underline', 'strike'],    
-        ['blockquote','code-block'],
-        [{ 'header': [1, 2, 3, 4] }],            
-        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        ['bold', 'italic', 'underline', 'strike'],
+        ['blockquote', 'code-block'],
+        [{ 'header': [1, 2, 3, 4] }],
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
         [{ 'script': 'sub' }, { 'script': 'super' }],
         [{ 'indent': '-1' }, { 'indent': '+1' }],
         [{ 'direction': 'rtl' }],
@@ -138,14 +140,14 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         [{ 'color': [] }, { 'background': [] }],
         [{ 'font': [] }],
         [{ 'align': [] }],
-        ['clean'],                                        
+        ['clean'],
         ['link'],
         ['image']
       ],
     }
   }
-  htmlText:any;
-  jobDescription:any;
+  htmlText: any;
+  jobDescription: any;
   workPlaceTypes: IWorkplace[] = [];
   companyUsers: ICompanyUser[] = [];
   loginData: any
@@ -159,21 +161,15 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
-    @Inject(PLATFORM_ID) private platformId: Object,
+    private candidateService: CandidateService
   ) {
-    if (isPlatformBrowser(this.platformId)) {
-      let data = localStorage.getItem('loginData');
-      if (data) {
-        this.loginData = JSON.parse(data);
-      }
-    }
-    this.fetchCompanyUsers(this.loginData.companyID);
   }
 
   ngOnInit() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
+    console.log('here', this.activatedRoute.snapshot.paramMap);
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
@@ -186,14 +182,14 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
             map((resp) => {
               this.jobPostData = resp.jobPosts.data;
               this.jobDescription = resp.jobPosts.data.description;
-              if(this.hasExpiryTimePassed(this.jobPostData?.expiryDate))
-              {
+              this.companyId = resp.jobPosts.data.companyID;
+              if (this.hasExpiryTimePassed(this.jobPostData?.expiryDate)) {
                 this.isAutomatic = false;
               }
 
               this.masterData = resp.masterData;
               this.companyLocations = this.jobPostData.jobPostLocations;
-              this.companyBenefits = this.jobPostData.jobPostBenefits.map((benefitData:any)=>{
+              this.companyBenefits = this.jobPostData.jobPostBenefits.map((benefitData: any) => {
                 return benefitData.companyBenefit;
               });
               this.currentCompany = resp.companyData;
@@ -269,25 +265,64 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
+              this.fetchCompanyUsers(this.companyId);
             })
           );
         })
       )
-      .subscribe(()=>{
-        this.loadingService.hideLoading();
-      },
-      (err)=>{
-        const errorMessage = this.userService.getErrorMassage();
-        const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'View Jobs',
-          severity: 'error',
-          detail: `Error ${result}`,
-        });
+      .subscribe({
+        next: () => {
+          this.loadingService.hideLoading();
+        },
+        error: (err) => {
+          const errorMessage = this.userService.getErrorMassage();
+          const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'View Jobs',
+            severity: 'error',
+            detail: `Error ${result}`,
+          });
+        }
       }
       );
   }
+
+  applyJob() {
+    const jobStatus: JobStatus = {
+        userID: this.candidateService.getUserID(),
+        jobPostID: this.jobPostData.jobPostID,
+        createdBy: this.candidateService.getUserEmail(),
+        createdDate: new Date().toISOString(),
+        isActive: true,
+        status: ''
+    };
+    this.loadingService.showLoading();
+    // add to applied job (api)
+    this.candidateService.applyJob(jobStatus).subscribe({
+        next: (res: any) => {
+            console.log('applied job response', res);
+            this.isApplied = true;
+            this.loadingService.hideLoading();
+        },
+        error: (err: any) => {
+          this.loadingService.hideLoading();
+          console.log('on error', err)
+          let errorSummary = 'Error Occurred';
+          let errorDetail = 'An unexpected error occurred. Please try again later.';
+          if (err && err.error && err.error.message) {
+              errorSummary = 'Error';
+              errorDetail = err.error.message;
+          }
+          this.toastService.add({
+              severity: 'error',
+              summary: errorSummary,
+              detail: errorDetail,
+              life: 2500
+          });
+        }
+    })
+}
 
   bindMasterDataToMap(
     mData: any[],
@@ -318,11 +353,11 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
     const status = this.isAutomatic;
   }
 
-  getWorkPlace(workID: number){
+  getWorkPlace(workID: number) {
     return this.workPlaceTypes?.find(w => w.workplaceCode === workID)?.workplaceType ?? '';
   }
 
-  fetchCompanyUsers(companyID: number | null = null): void {
+  fetchCompanyUsers(companyID: number | null = null): Observable<void> {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
@@ -338,9 +373,10 @@ jobDataMap : {[key:string]:{[key:number]:string}} = {
         console.log(err);
       }
     });
+    return EMPTY;
   }
 
-  getUser(userId: number){
+  getUser(userId: number) {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
 }

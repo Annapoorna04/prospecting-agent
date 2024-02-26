@@ -41,6 +41,9 @@ export class CandidateService {
     getCountryID(): any {
         return this.loginData.user.countryID;
     }
+    getUserCity():any{
+        return this.loginData.userDetail.address;
+    }
     getSkills(): any {
         return this.skills;
     }
@@ -50,6 +53,13 @@ export class CandidateService {
     getCities(): any {
         return this.cities;
     }
+    getUserMobile():any {
+        return this.loginData.user.mobile;
+    }
+    getFullName(): any{
+        return this.loginData.user.firstName +' ' + this.loginData.user.lastname;
+    }
+
     getCountries(): any {
         return this.countries;
     }

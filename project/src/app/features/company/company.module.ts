@@ -63,7 +63,8 @@ import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.
     SearchPipe,
     JobPostComponent,
     EditJobsComponent,
-    JobPostDashboardComponent
+    JobPostDashboardComponent,
+    ViewJobsComponent
   ],
   providers: [CompanyService, CountryService],
 })

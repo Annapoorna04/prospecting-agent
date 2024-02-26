@@ -1,10 +1,10 @@
 <div class="page-container">
     <!-- SIDEBAR SECTION -->
-    <hb-sidebar></hb-sidebar>
+    <hb-sidebar *ngIf="user==='company'"></hb-sidebar>
     <!-- END OF SIDE BAR SECTION -->
     <!-- PAGE CONTENT SECTION -->
-    <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
+    <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
+        <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
             <div class="d-flex justify-content-end">
@@ -36,7 +36,7 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="row">
-                            <div class="col-11">
+                            <div class="col-10">
                                 <p class="mt-3 overflow-wrap" [innerHTML]="jobPostData?.description"></p>
                                 <!-- <p class="mt-3 overflow-wrap">
                                     {{jobPostData?.description}}
@@ -44,6 +44,13 @@
                                 <!-- <quill-editor [disabled]="true" style="width: 300px;" [(ngModel)]="jobDescription" [style]="{width: '100%'}"
                                     placeholder="Job Description"
                                     [modules]="quillConfig"  [ngModelOptions]="{standalone: true}"></quill-editor> -->
+                           
+                                </div>
+                            <div class="col-2" *ngIf="user==='candidate'">
+                                <!-- <div class="offset-md-10 col-md-2"> -->
+                                    <!-- <button (click)="applyJob()" type="button" pButton class="p-button-primary rounded-button me-2 ms-2 ml-4"
+                            [label]="'Apply'"></button> -->
+                                <!-- </div> -->
                             </div>
 
                         </div>
@@ -54,6 +61,7 @@
             <div class="tile mt-3 tab-tile">
                 <!-- Job details============================================================================ -->
                 <p-tabView>
+                    
                     <p-tabPanel header="Job Details">
                         <div class="mt-4 job-details-part">
                             <div class="grid-title">Industry</div>
@@ -225,20 +233,26 @@
                             </div>
                         </div>
                     </p-tabPanel>
+                    <ng-container *ngIf="user!=='candidate'">
                     <p-tabPanel header="Job Seekers Applied">
                     </p-tabPanel>
                     <p-tabPanel header="Interviews">
                     </p-tabPanel>
+                </ng-container>
                 </p-tabView>
             </div>
 
 
 
             <div class="row mt-2">
-                <div class="col-12">
+                <div class="col-6">
                     <hb-spinner></hb-spinner>
                     <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>
                 </div>
+                <!-- <div class="offset-5 col-1" *ngIf="user==='candidate'">
+                    <button (click)="applyJob()" type="button" pButton
+               class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
+                </div> -->
             </div>
         </div>
         <hb-email-footer></hb-email-footer>

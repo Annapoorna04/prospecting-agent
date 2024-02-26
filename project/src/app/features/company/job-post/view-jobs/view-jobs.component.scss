@@ -435,3 +435,8 @@ input:checked + .slider .off
     color: #1ba80f;
   }
 }
+
+.rounded-button {
+  border-radius: 40px !important;
+  cursor: pointer;
+}

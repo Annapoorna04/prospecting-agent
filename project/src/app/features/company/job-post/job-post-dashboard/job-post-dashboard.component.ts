@@ -137,7 +137,7 @@ export class JobPostDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.select(selectMasterData).subscribe((masterData) => {
-      this.jobType = JSON.parse(JSON.stringify(masterData.jobTypes));
+      this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
       this.jobType.forEach((job: any) => {
         job.count = 0;
       });

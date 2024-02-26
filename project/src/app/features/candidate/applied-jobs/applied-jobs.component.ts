@@ -1,11 +1,13 @@
 import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { JobStatus, SearchJobDataList, SearchJobResponse } from '../candidate';
+import { JobStatus, SearchJobDataList, SearchJobResponse, SearchJobResponseData } from '../candidate';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { JobPostService } from '../../company/job-post/job-post.service';
+import { Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 
 @Component({
     selector: 'hb-applied-jobs',
@@ -17,7 +19,20 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() order = 'Newest';
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
-    @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();    
+    @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();
+    applyForm: any;
+    modalOptions = {
+        show: false,
+        title: 'Company Name',
+        jobPostID: 0
+    }
+    candidateInfo = {
+        name: '',
+        email: '',
+        city: '',
+        country: 0,
+        mobile: []
+    }
     page = '';
     pageOffSet = 1;
     pageArray!: Array<number>;
@@ -27,7 +42,8 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
         private candidateService: CandidateService,
-        private jobPostService: JobPostService) { }
+        private jobPostService: JobPostService,
+        private router: Router) { }
 
     ngOnInit(): void {
         console.log('applied-job initialized')
@@ -55,6 +71,21 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             }
 
         });
+        this.candidateInfo = {
+            name: this.candidateService.getFullName(),
+            email: this.candidateService.getUserEmail(),
+            city: this.candidateService.getUserCity(),
+            country: this.candidateService.getCountryID(),
+            mobile: this.candidateService.getUserMobile().split('-')
+        }
+        this.setupApplyForm();
+    }
+    private setupApplyForm(): void {
+        this.applyForm = new FormGroup({
+            email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
+            mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+        });
+        this.applyForm.disable();
     }
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['appliedJob']?.currentValue?.data?.totalPages) {
@@ -83,11 +114,16 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             life: 2500
         });
     }
+    openApplyJobModal(jobData: SearchJobDataList) {
+        this.modalOptions.show = true;
+        this.modalOptions.title = jobData.companyName;
+        this.modalOptions.jobPostID = jobData.jobPostID;
+    }
 
-    applyJob(jobPostID: number) {
+    applyJob() {
         const jobStatus: JobStatus = {
             userID: this.candidateService.getUserID(),
-            jobPostID: jobPostID,
+            jobPostID: this.modalOptions.jobPostID,
             createdBy: this.candidateService.getUserEmail(),
             createdDate: new Date().toISOString(),
             isActive: true,
@@ -101,13 +137,13 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 this.loaderService.hideLoading();
                 // set flag in frontend manually
                 const appliedJobDataList = this.appliedJob.data.searchJobDataList;
-                const foundJob = appliedJobDataList.find((job: any) => job.jobPostID === jobPostID);
+                const foundJob = appliedJobDataList.find((job: any) => job.jobPostID === this.modalOptions.jobPostID);
                 if (foundJob) {
                     foundJob.isApplied = true;
                     foundJob.jobAppliedID = res.jobAppliedID;
                     console.log('found job', foundJob);
                     // TODO increase {{searchJobResponse.data.totalApplied}} value in candidate dashboard by 1
-                    this.totalAppliedEmitter.emit(this.appliedJob.data.totalApplied+1);
+                    this.totalAppliedEmitter.emit(this.appliedJob.data.totalApplied + 1);
                 }
             },
             error: (err: any) => {
@@ -133,7 +169,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
                     // TODO decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
-                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved-1);
+                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
                 },
                 error: (err: any) => {
                     this.onerror(err);
@@ -153,7 +189,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     }
                     this.loaderService.hideLoading();
                     // TODO increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
-                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved+1);
+                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved + 1);
                 },
                 error: (err: any) => {
                     this.onerror(err);
@@ -185,5 +221,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 this.pageNumber.emit(this.pageOffSet);
             }
         }
+    }
+
+    viewjobDetails(jobdata: SearchJobDataList) {
+        this.router.navigateByUrl(`jobseeker/view-job-details/${jobdata.jobPostID}`);
     }
 }
