@@ -39,6 +39,7 @@ import { CandidateService } from '../../../candidate/candidate.service';
 })
 export class ViewJobsComponent implements OnInit {
   @Input() user: string = 'company';
+  @Input() isApplied: boolean = false;
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
@@ -46,7 +47,6 @@ export class ViewJobsComponent implements OnInit {
   masterData!: IMasterData;
   isAutomatic: boolean = true
   companyId: number | undefined;
-  isApplied = false;
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -118,7 +118,19 @@ export class ViewJobsComponent implements OnInit {
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
 
-
+  applyForm: any;
+  modalOptions = {
+    show: false,
+    title: 'Company Name',
+    jobPostID: 0
+  }
+  candidateInfo = {
+    name: '',
+    email: '',
+    city: '',
+    country: 0,
+    mobile: []
+  }
 
   images = {
     nodata: `${environment.imageSrc}/nodata.png`,
@@ -169,7 +181,6 @@ export class ViewJobsComponent implements OnInit {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
-    console.log('here', this.activatedRoute.snapshot.paramMap);
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
@@ -286,43 +297,58 @@ export class ViewJobsComponent implements OnInit {
         }
       }
       );
+    this.candidateInfo = {
+      name: this.candidateService.getFullName(),
+      email: this.candidateService.getUserEmail(),
+      city: this.candidateService.getUserCity(),
+      country: this.candidateService.getCountryID(),
+      mobile: this.candidateService.getUserMobile().split('-')
+    }
+    this.setupApplyForm();
   }
-
+  private setupApplyForm(): void {
+    this.applyForm = new FormGroup({
+      email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
+      mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+    });
+    this.applyForm.disable();
+  }
   applyJob() {
+    this.modalOptions.show = false;
     const jobStatus: JobStatus = {
-        userID: this.candidateService.getUserID(),
-        jobPostID: this.jobPostData.jobPostID,
-        createdBy: this.candidateService.getUserEmail(),
-        createdDate: new Date().toISOString(),
-        isActive: true,
-        status: ''
+      userID: this.candidateService.getUserID(),
+      jobPostID: this.jobPostData.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true,
+      status: ''
     };
     this.loadingService.showLoading();
     // add to applied job (api)
     this.candidateService.applyJob(jobStatus).subscribe({
-        next: (res: any) => {
-            console.log('applied job response', res);
-            this.isApplied = true;
-            this.loadingService.hideLoading();
-        },
-        error: (err: any) => {
-          this.loadingService.hideLoading();
-          console.log('on error', err)
-          let errorSummary = 'Error Occurred';
-          let errorDetail = 'An unexpected error occurred. Please try again later.';
-          if (err && err.error && err.error.message) {
-              errorSummary = 'Error';
-              errorDetail = err.error.message;
-          }
-          this.toastService.add({
-              severity: 'error',
-              summary: errorSummary,
-              detail: errorDetail,
-              life: 2500
-          });
+      next: (res: any) => {
+        console.log('applied job response', res);
+        this.isApplied = true;
+        this.loadingService.hideLoading();
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+        console.log('on error', err)
+        let errorSummary = 'Error Occurred';
+        let errorDetail = 'An unexpected error occurred. Please try again later.';
+        if (err && err.error && err.error.message) {
+          errorSummary = 'Error';
+          errorDetail = err.error.message;
         }
+        this.toastService.add({
+          severity: 'error',
+          summary: errorSummary,
+          detail: errorDetail,
+          life: 2500
+        });
+      }
     })
-}
+  }
 
   bindMasterDataToMap(
     mData: any[],
@@ -374,6 +400,11 @@ export class ViewJobsComponent implements OnInit {
       }
     });
     return EMPTY;
+  }
+  openApplyJobModal() {
+    this.modalOptions.show = true;
+    this.modalOptions.title = this.jobPostData.companyName;
+    this.modalOptions.jobPostID = this.jobPostData.jobPostID;
   }
 
   getUser(userId: number) {

@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -74,12 +74,12 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/searchjobs`;
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
-    getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
+    getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
         const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
         return this.http.get<SearchJobResponse>(url);
     }
 
-    getSavedJobs(userID: number, pageNumber: number, pageSize: number = 1): Observable<SearchJobResponse> {
+    getSavedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
         const url = `${environment.aggBaseUrl}/Candidate/getcandidatesavedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
         return this.http.get<SearchJobResponse>(url);
     }

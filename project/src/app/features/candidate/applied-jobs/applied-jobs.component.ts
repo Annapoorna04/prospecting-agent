@@ -121,6 +121,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     applyJob() {
+        this.modalOptions.show = false;
         const jobStatus: JobStatus = {
             userID: this.candidateService.getUserID(),
             jobPostID: this.modalOptions.jobPostID,
