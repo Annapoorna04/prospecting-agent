@@ -1,4 +1,4 @@
-<p-dialog header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
+<p-dialog *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
     [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true">
     <div style="width: 100%;" class="d-flex mb-3">
         <img src="assets/images/dummy-user.png"

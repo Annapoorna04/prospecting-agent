@@ -297,14 +297,16 @@ export class ViewJobsComponent implements OnInit {
         }
       }
       );
-    this.candidateInfo = {
-      name: this.candidateService.getFullName(),
-      email: this.candidateService.getUserEmail(),
-      city: this.candidateService.getUserCity(),
-      country: this.candidateService.getCountryID(),
-      mobile: this.candidateService.getUserMobile().split('-')
+    if (this.user === 'candidate') {
+      this.candidateInfo = {
+        name: this.candidateService.getFullName(),
+        email: this.candidateService.getUserEmail(),
+        city: this.candidateService.getUserCity(),
+        country: this.candidateService.getCountryID(),
+        mobile: this.candidateService.getUserMobile().split('-')
+      }
+      this.setupApplyForm();
     }
-    this.setupApplyForm();
   }
   private setupApplyForm(): void {
     this.applyForm = new FormGroup({
