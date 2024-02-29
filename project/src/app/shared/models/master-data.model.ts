@@ -99,6 +99,11 @@ export interface IDegree {
     degreeName: string;
 }
 
+export interface IgradingSystem {
+    gradingSystemID: number;
+    gradingSystemName: string;
+}
+
 
 export interface IMasterData {
     [x: string]: any;
@@ -120,4 +125,5 @@ export interface IMasterData {
     interviewTypes: IInterviewType[];
     interviewRoundTypes: InterviewRoundTypes[];
     interviewerDesignations: InterviewerDesignations[]; 
+    gradingSystem: IgradingSystem[]; 
 }

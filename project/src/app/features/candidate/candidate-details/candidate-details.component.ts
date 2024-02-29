@@ -199,10 +199,10 @@ export class CandidateDetailsComponent implements OnInit {
   ]
 
   gradingSystemList: any[] = [
-    { name: 'Scale 10 Grading System', value: '1' },
-    { name: 'Scale 4 Grading System', value: '2' },
-    { name: '% Marks of 100 Maximun', value: '3' },
-    { name: 'Corse Requires a Pass', value: '4' },
+    { gradingSystemName: 'Scale 10 Grading System', gradingSystemID: 1 },
+    { gradingSystemName: 'Scale 4 Grading System', gradingSystemID: 2 },
+    { gradingSystemName: '% Marks of 100 Maximun', gradingSystemID: 3 },
+    { gradingSystemName: 'Corse Requires a Pass', gradingSystemID: 4 },
   ]
 
   RefrenceVerificationFromGroup: any
@@ -457,7 +457,7 @@ export class CandidateDetailsComponent implements OnInit {
       userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      isBuyoutAvailable: new FormControl(true),
+      // isBuyoutAvailable: new FormControl(true),
       jobDescription: new FormControl(''),
       cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
@@ -570,7 +570,7 @@ export class CandidateDetailsComponent implements OnInit {
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       grade: new FormControl(''),
-      gradingSystem: new FormControl('1'),
+      gradingsystemID: new FormControl('1'),
       activities: new FormControl(''),
       description: new FormControl(''),
     })

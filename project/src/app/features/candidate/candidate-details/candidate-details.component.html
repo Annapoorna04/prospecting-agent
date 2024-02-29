@@ -517,10 +517,10 @@
                                                 <div class="col-lg-4">
                                                     <label>Grading System</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
-                                                    <p-dropdown [options]="gradingSystemList"
+                                                    <p-dropdown [options]="masterData?.gradingSystem ?? []"
                                                         (onChange)="EducationalQualificationArray.controls[pointIndex].get('grade')?.reset()"
-                                                        formControlName="gradingSystem" [optionLabel]="'name'"
-                                                        [optionValue]="'value'" [placeholder]="'Grading System'"
+                                                        formControlName="gradingsystemID" [optionLabel]="'gradingSystemName'"
+                                                        [optionValue]="'gradingSystemID'" [placeholder]="'Grading System'"
                                                         [resetFilterOnHide]="true" [filter]="filter">
                                                     </p-dropdown>
                                                 </div>
@@ -535,15 +535,15 @@
                                             <div class="row" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4"
-                                                    *ngIf="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value != '4'">
+                                                    *ngIf="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '4'">
                                                     <label>Grade</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <input [type]="'number'" [min]="0"
-                                                        [max]="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '1' ? 10 : 4"
-                                                        class="w-100" appNumberRange
-                                                        [range]=" EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '3'? 'percentage' :  EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value == '1' ? 'sacle10' : 'scale4'"
+                                                     [max]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 10 : 4"
+                                                      class="w-100" appNumberRange
+                                                        [range]=" EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 'percentage' :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 'sacle10' : 'scale4'"
                                                         formControlName="grade" pInputText
-                                                        (keyup)="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value != '3' ? verifyExperience($event,true,pointIndex) : ''"
+                                                        (keyup)="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '3' ? verifyExperience($event,true,pointIndex) : ''"
                                                         [placeholder]="'Grade'" />
                                                 </div>
 
@@ -1035,7 +1035,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <!-- <div class="row" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4"
                                                     style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
@@ -1045,7 +1045,7 @@
                                                         available?</label>
                                                 </div>
 
-                                            </div>
+                                            </div> -->
 
                                             <div class="row" style="padding: 10px 0px;">
                                                 <div class="col-lg-12"

@@ -35,5 +35,7 @@ export function getDefaultMasterData(): IMasterData {
         interviewTypes: [],
         interviewRoundTypes: [],
         interviewerDesignations: [], 
+        gradingSystem:[]
+
     }
 }
