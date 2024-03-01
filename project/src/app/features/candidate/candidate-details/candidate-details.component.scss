@@ -24,13 +24,13 @@
 
 
 .canvas-container {
-  width: 100%; /* Set container width to 100% */
+  width: 80%; /* Set container width to 100% */
   max-width: 600px; /* Optionally set a max-width */
 }
 
 canvas {
-  width: 100%; /* Set canvas width to 100% of its parent container */
-  // height: 50vh; /* Set canvas height to 50vh */
+  width: 70%; /* Set canvas width to 100% of its parent container */
+  height: 50vh; /* Set canvas height to 50vh */
 }
 
 h3{

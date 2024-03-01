@@ -616,6 +616,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   closeModal(){
+    this.states = []
+    this.cities = []
     this.locationFormGroup.reset();
   }
 
