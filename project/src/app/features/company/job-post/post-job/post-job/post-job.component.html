@@ -120,7 +120,7 @@
             <div class="col-lg-4 col-md-6">
               <hb-dropdown [label]="'Department'" [required]="true" [control]="jobPostFormGroup.controls.departmentID"
                 optionValue="departmentID" optionLabel="departmentName" [options]="masterData.departments"
-                placeholder="Select Industry" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                placeholder="Select Department" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
               <!-- <ng-container errorMessages>
                   <small
@@ -136,7 +136,7 @@
                 <label class="block">Valid Till</label>
                 <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
                   dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
-                  [placeholder]="'Select Valid Till'" [minDate]="minDate"></hb-calendar-input>
+                  [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false"></hb-calendar-input>
               </div>
             </div>
             <!--  -->
@@ -177,7 +177,7 @@
                 class="float-right p-button-primary p-button-rounded" (click)="addLocation()"></button>
             </div>
           </div>
-          <div class="row mt-3" *ngFor="let location of locations; let i = index">
+          <div class="row mt-1" *ngFor="let location of locations; let i = index">
             <div class="col-lg-2 col-md-6">
               <hb-dropdown [label]="'Country'" [required]="true" [control]="location.country" optionValue="countryID"
                 optionLabel="countryName" [options]="location.countryOptions" [filter]="filter"
@@ -202,7 +202,7 @@
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [placeholder]="'Enter Zipcode'" [zipCodeValidator]="true">
+              <hb-textinput [label]="'Location Zipcode'" [required]="true" [control]="location.zipCode" [placeholder]="'Enter Zipcode'" [zipCodeValidator]="true">
                 <!-- <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container> -->
@@ -230,7 +230,7 @@
                 class="float-right p-button-primary p-button-rounded" (click)="addQualification()"></button>
             </div>
           </div>
-          <div class="row mt-3" *ngFor="let qual_ctrl of qualifications; let i = index">
+          <div class="row mt-1" *ngFor="let qual_ctrl of qualifications; let i = index">
             <div class="col-lg-4 col-md-6">
               <hb-dropdown [label]="'Qualification'" [control]="qual_ctrl.qualification" optionValue="qualificationID"
                 optionLabel="qualificationName" [options]="qual_ctrl.qualificationOptions" [required]="true"
@@ -274,7 +274,7 @@
               </ul>
             </div>
           </div>
-          <div class="row mt-3">
+          <div class="row mt-1">
             <div class="col-lg-4">
               <hb-dropdown [label]="'Skill'" [required]="true" [control]="jobPostFormGroup.controls.requiredSkills"
                 optionValue="skillID" optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill"
@@ -316,7 +316,7 @@
               </ul>
             </div>
           </div>
-          <div class="row mt-3">
+          <div class="row mt-1">
             <div class="col-lg-4">
               <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" [required]="true"
                 optionValue="skillID" optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill"

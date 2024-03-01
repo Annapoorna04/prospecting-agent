@@ -9,7 +9,7 @@
       <div class="container-fluid row mt-4">
          <div class="col-md-3">
             <h2 class="mb-4">Jobs</h2>
-            <div class="tile">
+            <div class="tile filter-panel">
                <div class="d-flex">
                   <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
                      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -38,7 +38,7 @@
                   <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
                   <div class="mt-2">
                      <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
-                     <div class="d-flex">
+                     <div class="d-flex mt-1">
                         <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate" [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
                         <p-calendar placeholder="End Date" [maxDate]="currentDate" [(ngModel)]="filterParams.maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
                      </div>
@@ -137,13 +137,16 @@
                            style="width: 100px;" (onChange)="onPageSizeChange($event)"></hb-dropdown>
                      </div>
                      <div class="d-flex flex-row  align-items-center" style="gap: 10px;">
-                        <span>Sort By</span>
-                        <hb-dropdown [options]="sortByOption" [optionLabel]="'name'"
-                           [control]="filterFormGroup.controls.sortBy" [optionValue]="'value'"
+                        <span>Sort by Posted Date</span>
+                        <hb-dropdown [options]="sortByOption" [optionLabel]="'name'" [showClear]="false"
+                           [control]="filterFormGroup.controls.sortBy" [optionValue]="'value'" (onChange)="onChangeSortBy($event)"
                            style="width: 200px;"></hb-dropdown>
                      </div>
                   </div>
                </div>
+            </div>
+            <div *ngIf="!jobList?.length" class="mb-3 mt-3 nodata">
+               No Data Found.
             </div>
             <div *ngFor="let data of jobList;" class="tile" style="position:relative;margin: 10px 0px;">
 
@@ -166,24 +169,19 @@
                   </svg>
                </div>
                <div class="d-flex" style="flex-direction: column;">
-
-                  <div class="row">
-                     <div class="col-lg-3">
-                        <div class="d-flex flex-row" style="gap: 10px;">
-                           <input type="checkbox" style="width: 16px; height: 16px;" />
-                           <span style="font-size: 18px;font-weight: 600; cursor: pointer;" (click)="onJobTitleClick(data?.jobPostID)">{{data?.title}}</span>
-                        </div>
+                  <div style="display: flex;gap: 15px;">
+                     <div class="d-flex flex-row" style="gap: 10px;">
+                        <input type="checkbox" style="width: 16px; height: 16px;" />
+                        <div style="max-width: 200px;font-size: 18px;font-weight: 600; cursor: pointer;white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;" (click)="onJobTitleClick(data?.jobPostID)">{{data?.title}}</div>
                      </div>
-                     <div class="col-lg-3">
-                        <span style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
-                           {{data?.jobPostCode}})</span>
-                     </div>
-                     <div class="col-lg-3">
-                        <span style="color: #92929D;">Candidate Applied: <span
-                              style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;">
-                              {{data?.candidatesAppliedCount}}</span></span>
-                     </div>
-                  </div>
+                     <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
+                        {{data?.jobPostCode}})</div>
+                     <div style="color: #92929D;">Candidate Applied: <span
+                           style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;">
+                           {{data?.candidatesAppliedCount}}</span></div>
+               </div>
                   <div class="row" style="margin: 5px 20px;color: #92929D;;margin-top: 10px;">
                      <div class="col-lg-3">
                         <span>Open Position: {{data?.requirement}}</span>
@@ -196,6 +194,12 @@
                   <div class="row" style="margin: 5px 20px;">
                      <div class="col-lg-11 d-flex" style="flex-direction: row;color: #92929D;">
                         <div class="col-lg-3" style="border-right: 1px solid #92929D;">
+                           <div class="minLength">Posted By: {{data?.postedBY}}</div>
+                        </div>
+                        <div class="col-lg-3" style="border-right: 1px solid #92929D; padding: 0px 20px;">
+                           <span>Posted On: {{data?.postedDate | date:'mediumDate' }}</span>
+                        </div>
+                        <div class="col-lg-3" style="padding: 0px 20px;">
                            <span>
                               <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                  xmlns="http://www.w3.org/2000/svg">
@@ -210,26 +214,17 @@
                            <ng-container *ngFor="let location of data.jobPostLocations; let last = last">
                            <span>{{location}}</span><span *ngIf="!last">, </span>
                            </ng-container>
-
-                        </div>
-                        <div class="col-lg-3" style="border-right: 1px solid #92929D; padding: 0px 20px;">
-                           <span>Posted By: {{data?.postedBY}}</span>
-
-                        </div>
-                        <div class="col-lg-3" style="padding: 0px 20px;">
-                           <span>Posted On: {{data?.postedDate | date:'mediumDate' }}</span>
-
                         </div>
                      </div>
                      <div class="col-lg-1 d-flex flex-row gap-2">
                         <div style="cursor: pointer;">
-                           <img src="assets/icons/facebook.png" />
+                           <img style="width: 22px;" src="assets/icons/facebook.png" />
                         </div>
                         <div style="cursor: pointer;">
-                           <img src="assets/icons/linkedin.png" />
+                           <img style="width: 22px;" src="assets/icons/linkedin.png" />
                         </div>
                         <div style="cursor: pointer;">
-                           <img src="assets/icons/twitter.png" />
+                           <img style="width: 25px;" src="assets/icons/twitter.png" />
                         </div>
                      </div>
                   </div>

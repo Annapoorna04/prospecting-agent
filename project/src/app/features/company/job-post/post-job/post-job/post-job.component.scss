@@ -257,3 +257,9 @@
       color: red !important;
     }
   }
+
+  .field{
+    ::ng-deep .p-icon{
+      color: white;
+    }
+  }

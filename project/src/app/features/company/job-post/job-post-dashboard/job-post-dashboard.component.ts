@@ -56,9 +56,8 @@ export class JobPostDashboardComponent implements OnInit {
   ];
 
   sortByOption: any[] = [
-    { name: 'Posted Date', value: 'posted_date' },
-    { name: 'Active', value: 'active' },
-    { name: 'Inactive', value: 'inactive' },
+    { name: 'Asc', value: 'asc' },
+    { name: 'Desc', value: 'desc' },
   ];
   currentJobPostID = 0;
   currentDate: Date = new Date();
@@ -145,7 +144,7 @@ export class JobPostDashboardComponent implements OnInit {
 
     this.filterFormGroup = new FormGroup({
       pageSize: new FormControl(10),
-      sortBy: new FormControl('posted_date'),
+      sortBy: new FormControl('desc'),
     });
 
     if (isPlatformBrowser(this.platformId)) {
@@ -415,6 +414,11 @@ export class JobPostDashboardComponent implements OnInit {
       this.checkedJobStatus[jobStatus.jobStatus] = false;
     }
     this.resetFilterParams();
+    this.getJobs();
+  }
+
+  onChangeSortBy(event: any) {
+    this.filterParams.sortByNew = event.value == 'asc' ? false : true;
     this.getJobs();
   }
 }

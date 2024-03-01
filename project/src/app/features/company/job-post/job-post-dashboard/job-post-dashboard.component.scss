@@ -107,3 +107,26 @@ ul {
 ::ng-deep .pi-plus-circle{
   rotate: 45deg;
 }
+
+.minLength {
+  white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.filter-panel{
+  ::ng-deep .p-panel-toggler{
+    width: inherit;
+    height: inherit;
+  }
+
+  ::ng-deep .p-panel-header{
+    margin-bottom: 6px;
+  }
+}
+
+.nodata{
+  text-align: center;
+  font-size: 18px;
+  color: #666666;
+}

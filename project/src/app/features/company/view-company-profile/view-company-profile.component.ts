@@ -203,7 +203,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     }
 
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
-      if (event instanceof NavigationStart) {
+      if ((event as any).url != '/company/view-profile' && event instanceof NavigationStart) {
         // Handle navigation start event
         console.log('Navigation started');
         if (!this.disableSaveButton()) {
