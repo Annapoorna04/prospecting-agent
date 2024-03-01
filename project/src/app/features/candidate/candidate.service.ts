@@ -84,7 +84,7 @@ export class CandidateService {
         return this.http.get<SearchJobResponse>(url);
     }
     deleteSavedJob(userSavedJobPostID: number | undefined): Observable<SearchJobResponse> {
-        const url = `${environment.aggBaseUrl}/Candidate/deletecandidatesavedjobs?usersavedjobpostID=${userSavedJobPostID}`;
+        const url = `${environment.aggBaseUrl}/Candidate/deletecandidatesavedjobs?usersavedjobpostD=${userSavedJobPostID}`;
         return this.http.delete<SearchJobResponse>(url);
     }
     applyJob(jobStatus: JobStatus): Observable<JobStatus> {

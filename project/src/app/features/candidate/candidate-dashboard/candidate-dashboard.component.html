@@ -3,8 +3,7 @@
    <div class="color-bg">
       <div class="container-fluid">
          <div class="row">
-            <div
-               style="background-color: #1BA80F;height: 40vh;width: 100vw;display: flex;flex-direction: column;justify-content: center;align-items: center;color: white;gap: 20px;">
+            <div class="col banner">
                <div class="_title">Explore Job Opportunities</div>
                <span class="_subtitle">Look through millions of job postings and apply online.</span>
 
@@ -22,8 +21,8 @@
                   </div>
                   <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
                      style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
-                     <button (click)="onSearch(true)" pButton class="p-button-primary me-2" [icon]="'pi pi-search'"
-                        [label]="'Search Jobs'"></button>
+                     <button (click)="onSearch(true)" pButton class="search-button p-button-primary me-2"
+                        [icon]="'pi pi-search'" [label]="'Search Jobs'"></button>
                   </div>
                </div>
 
@@ -34,19 +33,24 @@
          <div class="d-flex justify-content-between">
             <p>Showing: <span class="green">{{ searchJobResponse.data.searchJobDataList.length| number:'1.0-0' }}
                   Filtered Jobs</span></p>
-            <div class="bold mb-2">Sort By:
-               <!-- <p-splitButton class="DashItem" [model]="toggleNewest.items" label="{{toggleNewest.default}}">
+            <div class="bold mb-2">
+               <div class="d-flex align-items-center">
+                  <div class="me-2">Sort By:</div>
+                  <!-- <p-splitButton class="DashItem" [model]="toggleNewest.items" label="{{toggleNewest.default}}">
                </p-splitButton> -->
-               <p-menu class="dash-menu" #sortOptions [model]="toggleNewest.items" [popup]="true"></p-menu>
-               <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"
-                  label="{{toggleNewest.default}}" (click)="sortOptions.toggle($event)"></p-button>
+                  <div>
+                     <p-menu class="dash-menu" #sortOptions [model]="toggleNewest.items" [popup]="true"></p-menu>
+                     <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"
+                        label="{{toggleNewest.default}}" (click)="sortOptions.toggle($event)"></p-button>
+                  </div>
+               </div>
             </div>
          </div>
          <div class="row">
             <div class="col-md-4 col-lg-3">
                <div class="tile bold">
                   <div style="cursor: pointer;" (click)="filterAppliedJobs()" class="d-flex justify-content-between">
-                     <span class="mb-2">
+                     <span class="mb-3">
                         <svg class="me-2" width="24" height="23" viewBox="0 0 24 23" fill="none"
                            xmlns="http://www.w3.org/2000/svg">
                            <path
@@ -76,14 +80,14 @@
 
                <div class="mt-3 tile d-flex flex-column left-panel">
                   <div class="salary-range">
-                     <div class="mb-2 bold d-flex justify-content-between">
+                     <div class="mb-3 bold d-flex justify-content-between">
                         <span>Salary Range</span>
                         <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||1000}}K</span>
                      </div>
                      <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
                   </div>
                   <div class="experience">
-                     <div class="mt-5 mb-2 bold d-flex justify-content-between">
+                     <div class="mt-5 mb-3 bold d-flex justify-content-between">
                         <span>Experience</span>
                         <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
                            Yrs</span>
@@ -93,7 +97,7 @@
                   </div>
                   <div class="mt-4 work-place">
                      <span class="bold">Workplace</span>
-                     <div class="form-check">
+                     <div class="mt-2 form-check">
                         <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
                            id="defaultCheck1">
                         <label class="mt-1 form-check-label" for="defaultCheck1">
@@ -124,7 +128,7 @@
                   </div>
                   <div class="mt-4 job-type">
                      <span class="bold">Job Type</span>
-                     <div class="mt-1 form-check">
+                     <div class="mt-2 form-check">
                         <input (change)="jobTypeChanged(1, $event)" class="form-check-input" type="checkbox" value=""
                            id="defaultCheck5">
                         <label class="form-check-label" for="defaultCheck5">
@@ -166,17 +170,13 @@
                         optionLabel="countryName" optionValue="countryID" [showClear]="true"></p-dropdown>
                   </div>
                   <div class="mt-auto">
-                     <button (click)="onSearch(true)" pButton pRipple type="button"
+                     <button (click)="onSearch(true)" icon="pi pi-filter" pButton pRipple type="button"
                         class="p-button-outlined p-button-success">
-                        <svg width="23" height="25" viewBox="0 0 23 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                           <path
-                              d="M10.6517 24.2188H8.375V12.3939L0.171875 2.62832V0.78125H22.4375V2.61777L14.625 12.3834V20.2455L10.6517 24.2188ZM9.9375 22.6562H10.0045L13.0625 19.5983V11.8354L20.6558 2.34375H1.97363L9.9375 11.8248V22.6562Z"
-                              fill="#1BA80F" />
-                        </svg>Apply Filter
+                        <span class="ms-1">Apply Filter</span>
                      </button>
-                     <button style="height: 45px;" icon="pi pi-filter-slash" (click)="clearFilter()" pButton pRipple
+                     <button style="height: 40px;" icon="pi pi-filter-slash" (click)="clearFilter()" pButton pRipple
                         type="button" class="ms-2 mt-2 p-button-outlined p-button-success">
-                        Clear Filter
+                        <span class="ms-1">Clear Filter</span>
                      </button>
                   </div>
                </div>

@@ -1,7 +1,7 @@
 .search-bar {
    display: flex;
    align-items: end;
-   width: 80%;
+   width: 60%;
    padding: 10px 0 35px 20px;
    // position: relative;
    // top: 7em;
@@ -9,14 +9,33 @@
    // padding: 20px 10px;
 }
 
-.search-button {
+.p-button-icon {
    display: flex;
-   flex-direction: row;
-   align-items: start;
+   flex-direction: column;
    justify-content: center;
 }
 
+.banner {
+   background-color: #1BA80F;
+   height: 200px;
+   width: 100vw;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   align-items: center;
+   color: white;
+   gap: 20px;
+}
+
+.search-button {
+   display: flex;
+   flex-direction: row;
+   justify-content: center;
+   height: 46px;
+}
+
 ._title {
+   margin-top: 28px;
    padding-top: 3rem;
    font-size: 45px;
    font-weight: 600;
@@ -76,11 +95,14 @@
    ._subtitle {
       font-size: 20px;
    }
+   .lower-section {
+      margin-top: 160px;
+   }
 }
 
 @media screen and (min-width: 750px) and (max-width: 1150px) {
    .search-bar {
-      width: 70vw;
+      width: 50vw;
    }
 }
 
@@ -98,14 +120,13 @@
 }
 
 @media screen and (min-width: 992px) {
-   .search-bar {
-      width: 70vw;
-      position: relative;
-      top: 6rem;
-   }
 
    ._title {
       padding-top: 0rem;
+   }
+
+   .lower-section {
+      margin-top: 1rem;
    }
 
    .search-button {

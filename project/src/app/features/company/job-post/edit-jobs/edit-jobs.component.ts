@@ -1592,11 +1592,13 @@ export class EditJobsComponent implements OnInit {
         this.updatedHeaderParts['modifiedDate'] = new Date();
         this.showHeaderModal = false;
         this.latestValueofParticularSection = this.updatedHeaderParts;
+        if(this.jobPostData.status !== 'Drafted'){
         this.toastService.add({
-          summary: 'JobPost Basic Details',
+          summary: 'JobPost Header',
           severity: 'success',
-          detail: 'JobPost Basic Details added successfully. Please click on Update button to save changes.',
+          detail: 'JobPost header updated. Please click on Update button to save changes.',
         });
+      }
         break;
       }
       case EditJobModalTypes.JobPostQualification: {
@@ -1842,7 +1844,15 @@ export class EditJobsComponent implements OnInit {
     return res;
   }
 
-
+  redraft() {
+    this.jobPostFormGroup.patchValue({
+      status: 'Drafted'
+    })
+    this.jobPostData.status = 'Drafted';
+    this.onSave('header', false);
+    this.onSaveAsDraft();
+  }
+ 
   onSaveAsDraft() {
     this.setJobDataObtained();
     let err = '';
@@ -1886,9 +1896,9 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostFormGroup.controls.compensation.value) {
       err += 'Compensation, ';
     }
-    if (!this.jobPostFormGroup.controls.interviewRound.value) {
-      err += 'Interview Round, ';
-    }
+    // if (!this.jobPostFormGroup.controls.interviewRound.value) {
+    //   err += 'Interview Round, ';
+    // }
     if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
       err += 'Payscale Period, ';
     }
@@ -1900,7 +1910,7 @@ export class EditJobsComponent implements OnInit {
       this.toastService.add({
         summary: 'JobPost Edit',
         severity: 'error',
-        detail: `${err} is missing!`,
+        detail: `Missing fields: ${err}`,
       });
       return;
     }
@@ -1931,18 +1941,12 @@ export class EditJobsComponent implements OnInit {
       delete val.interviewRoundSkills;
     })
 
-    console.log(finalPayload);
     console.log(this.clonedjobDetails);
 
     this.loadingService.showLoading();
     this.jobPostService.updateJobPost(finalPayload).subscribe({
       next: (data) => {
         this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'JobPost Update',
-          severity: 'success',
-          detail: 'JobPost updated successfully. Please click on Update button to save changes.',
-        });
         this.router.navigate(['/company/jobs']);
       },
       error: (err) => {

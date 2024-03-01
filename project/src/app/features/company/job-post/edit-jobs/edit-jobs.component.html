@@ -106,10 +106,11 @@
                                 <div class="grid-desc">
                                     <span class="colon">:</span> {{ jobPostData?.compensation }}
                                 </div>
-                                <div class="grid-title">Interview Round</div>
+                                <!-- <div class="grid-title">Interview Round</div>
                                 <div class="grid-desc">
-                                    <span class="colon">:</span> {{ jobPostData?.rounds }}
-                                </div>
+                                    <span class="colon">:</span> 
+                                    {{ jobPostData?.rounds }}
+                                </div> -->
                                 <div class="grid-title">Pay Scale Period</div>
                                 <div class="grid-desc">
                                     <span class="colon">:</span> {{
@@ -557,12 +558,12 @@
                                                     [allowDecimals]="false">
                                                 </hb-numeric>
                                             </div>
-                                            <div>
+                                            <!-- <div>
                                                 <hb-numeric [control]="jobPostFormGroup.controls.interviewRound"
                                                     [label]="'Interview Round'" [showIncrementButtons]="true"
                                                     [minValue]="1" [required]="true">
                                                 </hb-numeric>
-                                            </div>
+                                            </div> -->
                                             <div>
                                                 <label>Pay Scale Period<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
@@ -776,6 +777,8 @@
 
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
+                            <button pButton class="p-button-secondary me-2" label="Save as draft"
+                                (click)="redraft()"></button>
                             <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
                             <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>

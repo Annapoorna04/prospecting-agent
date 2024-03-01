@@ -169,7 +169,13 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     console.log('deleted job response', res);
                     this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
-                    // TODO decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
+                     // change the isSaved flag to false manually
+                     const savedJobDataList = this.appliedJob.data.searchJobDataList;
+                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
+                     if (foundJob) {
+                         foundJob.isSaved = false;
+                     }
+                    // decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
                 },
                 error: (err: any) => {
@@ -186,10 +192,10 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
                     if (foundJob) {
                         foundJob.isSaved = true;
-                        foundJob.userSavedJobPostID = res.userSavedJobPostID;;
+                        foundJob.userSavedJobPostID = res.userSavedJobPostID;
                     }
                     this.loaderService.hideLoading();
-                    // TODO increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
+                    // increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved + 1);
                 },
                 error: (err: any) => {
