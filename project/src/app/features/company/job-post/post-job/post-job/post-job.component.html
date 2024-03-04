@@ -141,7 +141,8 @@
             </div>
             <!--  -->
             <div class="col-lg-4 col-md-6">
-              <hb-numeric [required]="true" [label]="'Open Positions'" [control]="jobPostFormGroup.controls.requirement" [value]="0">
+              <hb-numeric [required]="true" [label]="'Open Positions'" [control]="jobPostFormGroup.controls.requirement"
+                [value]="0">
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This field cannot be left
@@ -202,7 +203,8 @@
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [required]="true" [control]="location.zipCode" [placeholder]="'Enter Zipcode'" [zipCodeValidator]="true">
+              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [placeholder]="'Enter Zipcode'"
+                [zipCodeValidator]="true">
                 <!-- <ng-container>
                   <ng-content select="[errorMessages]"></ng-content>
                 </ng-container> -->
@@ -277,8 +279,8 @@
           <div class="row mt-1">
             <div class="col-lg-4">
               <hb-dropdown [label]="'Skill'" [required]="true" [control]="jobPostFormGroup.controls.requiredSkills"
-                optionValue="skillID" optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill"
-                [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired"
+                placeholder="Select Skill" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
             </div>
             <div class="col-lg-2">
@@ -319,8 +321,8 @@
           <div class="row mt-1">
             <div class="col-lg-4">
               <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" [required]="true"
-                optionValue="skillID" optionLabel="skillName" [options]="skillOptions" placeholder="Select Skill"
-                [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
+                placeholder="Select Skill" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
               </hb-dropdown>
             </div>
             <div class="col-lg-2">
@@ -338,8 +340,7 @@
         <div class="tile mt-3">
           <div class="row">
             <div class="col-lg-3 col-md-3">
-              <button pButton type="button" label="Add Interview Round +"
-                class="p-button-primary"
+              <button pButton type="button" label="Add Interview Round +" class="p-button-primary"
                 (click)="addInterviewDetailsModel()"></button>
               <span style="color: red; margin-left: 10px; font-size: 15px;"><strong>*</strong></span>
             </div>
@@ -358,35 +359,39 @@
         <!-- <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns" [paginator]="false"
           [rows]="jobInterviewRounds.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
           (actionEvents)="handleActionEvents($event)"></hb-grid> -->
-          <p-table [value]="jobInterviewRounds" [tableStyle]="{ 'min-width': '50rem' }" class="interview-rounds">
-            <ng-template pTemplate="header">
-                <tr>
-                    <th>Round</th>
-                    <th>Interview Type</th>
-                    <th>Interview Round Type</th>
-                    <th>Interviewer Overall Experience</th>
-                    <th>Mandatory(Interviewer Relevant Experience)</th>
-                    <th>External Interviewer</th>
-                    <th>Automatic Schedule</th>
-                    <th>Actions</th>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
-                <tr>
-                    <td>{{ jobInterviewRounds.round }}</td>
-                    <td>{{ jobInterviewRounds.interviewType | idToNamePipe: 'interviewTypeID' | async }}</td>
-                    <td>{{ jobInterviewRounds.interviewingType }}</td>
-                    <td>{{ jobInterviewRounds.interviewerExperence }}</td>
-                    <td>{{ getMandatorySkills(jobInterviewRounds.skills, jobInterviewRounds.Mandatory, jobInterviewRounds.interviewerRelevantExperience
-                      ) }}</td>
-                    <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No' }}</td>
-                    <td>{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
-                    <td class="d-flex"><button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
-                      (click)="handleActionEvents('EDIT', jobInterviewRounds, rowIndex)"></button>
-                  <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
-                      (click)="handleActionEvents('DELETE', jobInterviewRounds, rowIndex)"></button></td>
-                </tr>
-            </ng-template>
+        <p-table [value]="jobInterviewRounds" [tableStyle]="{ 'min-width': '50rem' }" class="interview-rounds">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Round</th>
+              <th>Interview Type</th>
+              <th>Interview Round Type</th>
+              <th>Interviewer Overall Experience</th>
+              <th>Mandatory(Interviewer Relevant Experience)</th>
+              <th>External Interviewer</th>
+              <th>Automatic Schedule</th>
+              <th>Actions</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
+            <tr>
+              <td>{{ jobInterviewRounds.round }}</td>
+              <td>{{ jobInterviewRounds.interviewType | idToNamePipe: 'interviewTypeID' | async }}</td>
+              <td>{{ jobInterviewRounds.interviewingType }}</td>
+              <td>{{ jobInterviewRounds.interviewerExperence }}</td>
+              <td>
+                {{ getMandatorySkills(jobInterviewRounds.skills, jobInterviewRounds.Mandatory,
+                jobInterviewRounds.interviewerRelevantExperience
+                ) }}
+              </td>
+              <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No' }}</td>
+              <td>{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
+              <td class="d-flex"><button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
+                  (click)="handleActionEvents('EDIT', jobInterviewRounds, rowIndex)"></button>
+                <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
+                  (click)="handleActionEvents('DELETE', jobInterviewRounds, rowIndex)"></button>
+              </td>
+            </tr>
+          </ng-template>
         </p-table>
 
         <!-- Job Post interview details Pop-up -->
@@ -394,8 +399,8 @@
         <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}" [header]="
               isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
-            " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '60vw', height: '25vw' }" [contentStyle]="{'overflow':'auto'}"
-          (onHide)="cancel(jobPostInterviewFormGroup)">
+            " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '60vw', height: '25vw' }"
+          [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
           <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
             <div class="row py-4">
               <div class="col-lg-4 col-md-6">
@@ -408,8 +413,9 @@
               <div class="col-lg-4 col-md-6">
                 <hb-dropdown [label]="'Interview Round Type'"
                   [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
-                  optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true" (onChange)="onChangeInterviewRound($event)"
-                  placeholder="Select Interview Round Type" requiredErrorMessage="This field cannot be left blank.">
+                  optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true"
+                  (onChange)="onChangeInterviewRound($event)" placeholder="Select Interview Round Type"
+                  requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
               <!-- <div class="col-lg-4 col-md-6">
@@ -422,7 +428,7 @@
               <div class="col-lg-4 col-md-6">
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerExperence
-                    " placeholder="Select Interviewer Experience" [minValue]="1">
+                    " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true" >
                   <!-- <ng-container errorMessages>
                       <small class="block text-danger"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewerExperence?.errors?.['required']">This field
@@ -469,7 +475,8 @@
                       field cannot be left blank.</small>
                   </ng-container> -->
               </div>
-              <div class="row py-6 mb-3" style="margin-top:30px" *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
+              <div class="row py-6 mb-3" style="margin-top:30px"
+                *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
                 <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
                 <div class="tile mt-3">
                   <div [formGroup]="jobPostInterviewFormGroup">
@@ -479,7 +486,8 @@
                           <th style="padding: 10px;">Skill</th>
                           <th style="padding: 10px;">Candidate Relevant Experience (Yr)</th>
                           <th style="padding: 10px;text-align: center;">Interviewer Relevant Experience (Yr)</th>
-                          <th style="padding: 10px;text-align: center;">Mandatory</th>
+                          <th style="padding: 10px;text-align: center;">Required</th>
+                          <!-- <th style="padding: 10px;text-align: center;">Mandatory</th> -->
                         </tr>
                       </thead>
                       <tbody formArrayName="interviewRoundSkills">
@@ -495,14 +503,24 @@
                               {{interviewRoundFromArray.value[pointIndex].candRelExperience}}
                             </td>
                             <td style="padding: 10px;" scope="row">
-                              <p-inputNumber  class="w-50" [showButtons]="true" [min]="1"
-                                [max]="100" formControlName="intRelExp">
+                              <p-inputNumber class="w-50" [showButtons]="true" [min]="1" [max]="100"
+                                formControlName="intRelExp">
                               </p-inputNumber>
                             </td>
+                            <!-- <td style="padding: 10px;" scope="row">
+                              <label class="switch">
+                                <input type="checkbox" pInputText id="togBtn" formControlName="isRequired"
+                                  (ngModelChange)="addInterviewerMandatory($event)">
+                                <div class="slider round">
+                                  <span class="on">YES</span>
+                                  <span class="off">NO</span>
+                                </div>
+                              </label>
+                            </td> -->
                             <td style="padding: 10px;" scope="row">
                               <label class="switch">
                                 <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
-                                  (ngModelChange)="addInterviewerMandatory($event)" >
+                                  (ngModelChange)="addInterviewerMandatory($event)">
                                 <div class="slider round">
                                   <span class="on">YES</span>
                                   <span class="off">NO</span>
@@ -531,15 +549,15 @@
               </div>
               <div class="row py-6">
                 <div class="col-lg-7 col-md-7 radio-row">
-                    <label class="radio-label">Technical Ability</label>
-                    <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
-                        <p-radioButton [value]="category.catagoriesCode" [required]="true"
-                            formControlName="technicalAbilty"></p-radioButton>
-                        <label class="radioLabel" [for]="category.catagoriesCode">{{
-                            category.catagoriesCode}}</label>
-                    </div>
+                  <label class="radio-label">Technical Ability</label>
+                  <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    <p-radioButton [value]="category.catagoriesCode" [required]="true"
+                      formControlName="technicalAbilty"></p-radioButton>
+                    <label class="radioLabel" [for]="category.catagoriesCode">{{
+                      category.catagoriesCode}}</label>
+                  </div>
                 </div>
-            </div>
+              </div>
               <div class="row py-6">
                 <div class="col-lg-7 col-md-7 radio-row">
                   <label class="radio-label">Attitude</label>

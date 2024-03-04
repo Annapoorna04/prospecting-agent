@@ -706,7 +706,7 @@
                                         <div>
                                             <hb-dropdown [label]="'Skill'" [required]="true"
                                                 [control]="jobPostFormGroup.controls.requiredSkills"
-                                                optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
+                                                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired"
                                                 placeholder="Select Skill">
                                             </hb-dropdown>
                                         </div>
@@ -745,7 +745,7 @@
                                         <div class="col-lg-6 col-md-6">
                                             <hb-dropdown [label]="'Skill'"
                                                 [control]="jobPostFormGroup.controls.desiredSkills"
-                                                optionValue="skillID" optionLabel="skillName" [options]="skillOptions"
+                                                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
                                                 placeholder="Select Skill">
                                             </hb-dropdown>
                                         </div>
@@ -800,8 +800,8 @@
                     undone.
                 </p>
             </ng-template>
-            <pre>{{selectedCategoryToBeDeleted | json}}</pre>
-            <pre>{{selectedDataToBeDeleted | json}}</pre>
+            <!-- <pre>{{selectedCategoryToBeDeleted | json}}</pre>
+            <pre>{{selectedDataToBeDeleted | json}}</pre> -->
             <ng-template pTemplate="footer">
                 <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
                     (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)"></button>
@@ -902,7 +902,7 @@
                                             <th style="padding: 10px;">Candidate Relevant Experience</th>
                                             <th style="padding: 10px;text-align: center;">Interviewer Relevant
                                                 Experience</th>
-                                            <th style="padding: 10px;text-align: center;">Mandatory</th>
+                                            <th style="padding: 10px;text-align: center;">Required</th>
                                         </tr>
                                     </thead>
                                     <tbody formArrayName="interviewRoundSkills">
@@ -924,6 +924,16 @@
                                                         [max]="100" formControlName="intRelExp">
                                                     </p-inputNumber>
                                                 </td>
+                                                <!-- <td style="padding: 10px;" scope="row">
+                                                    <label class="switch">
+                                                        <input type="checkbox" pInputText id="togBtn"
+                                                            formControlName="isRequired">
+                                                        <div class="slider round">
+                                                            <span class="on">YES</span>
+                                                            <span class="off">NO</span>
+                                                        </div>
+                                                    </label>
+                                                </td> -->
                                                 <td style="padding: 10px;" scope="row">
                                                     <label class="switch">
                                                         <input type="checkbox" pInputText id="togBtn"

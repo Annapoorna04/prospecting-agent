@@ -373,5 +373,6 @@ export interface IJobPostInterviewerSkills {
     skillName: string,
     candRelExperience: number,
     intRelExp: number,
-    isMandatory: boolean
+    isMandatory: boolean,
+    isRequired: boolean,
 }

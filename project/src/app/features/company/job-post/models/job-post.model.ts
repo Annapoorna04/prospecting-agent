@@ -121,6 +121,7 @@ export interface IJobPostInterviewDetails {
   attitude: number;
   appearance: number;
   presentation: number;
+  isAutomatic: boolean;
 }
 
 export interface IJobPostDetailView {

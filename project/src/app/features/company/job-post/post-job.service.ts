@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { filter, take, Observable, map } from 'rxjs';
+import { filter, take, Observable, map, of } from 'rxjs';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { interviewType, interviewingRole, interviewingType, joiningPeriod, payScalePeriod, skills, workPlace } from './enums/job-masters-enum';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
@@ -120,6 +120,7 @@ export class PostJobService {
             skill.interviewerRelativeExperience = skill.intRelExp;
             skill.isActive = true;
             skill.isDeleted = false;
+            // skill.isRequired = skill.isRequired;
             skill.jobPostInterviewRoundSkillDetailsID = 0;
             skill.jobPostInterviewDetailID = 0;
             delete skill.jobPostInterviewerSkillID;
@@ -429,7 +430,8 @@ export class PostJobService {
                 skillID: x.skillID,
                 candRelExperience: x.candRelExperience,
                 intRelExp: x.intRelExp,
-                isMandatory: x.isMandatory
+                isMandatory: x.isMandatory,
+                isRequired: x.isRequired
               }
             })
         } as IJobPostInterviewDetails;
@@ -547,7 +549,7 @@ export class PostJobService {
   }
 
   createJobPost(requestPayload: any) {
-    
+   
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
     return this.http.post<any>(url, requestPayload);
   }
