@@ -1,6 +1,7 @@
 .cand-img img{
-   width: 80%;
-   border-radius: 8px;
+   width: 100%;
+   height: 170px;
+   border-radius: 0px 0px 8px 8px;
  }
  .user-img{
      background:url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/profile-bg.jpg);
@@ -284,7 +285,6 @@
  }
  
  .companyprofile-location-popup {
-     margin-top: 69px;
      display: flex;
      justify-content: right;
  }
@@ -338,3 +338,15 @@
    margin-right: 10px;
    font-size: 16px;
  }
+
+ .skills-body-heading {
+  color: black;
+  font-weight: 500;
+  font-size: 18px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #627e9a;
+  }
+}

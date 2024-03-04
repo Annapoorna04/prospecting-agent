@@ -37,6 +37,7 @@ export class CompanyService {
     return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`)
 }
 
+
   createCompanyForm(): Observable<{
     companyFormGroup: FormGroup<ICompanyProfileFormGroup>,
     currentCompany: ICompany | null
@@ -266,6 +267,17 @@ export class CompanyService {
 
   updateCompanyUser(user: any): Observable<any> {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/updateuser`, user);
+  }
+
+  updateCompanyUserNew(user: any): Observable<any> {
+    return this.http.put<any>(`${environment.aggBaseUrl}/Company/updateuserprofileview`, user);
+  }
+
+  updateCompanyUserProfile(user: any,userId:any): Observable<any> {
+
+    const formData = new FormData();
+    formData.append('file', user[0]);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userId}`, formData);
   }
 
   deleteCompanyUser(userID: number | undefined): Observable<any> {

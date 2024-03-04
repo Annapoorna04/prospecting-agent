@@ -8,6 +8,8 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { ICity, IState } from '../../../shared/models/master-data.model';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -30,72 +32,166 @@ export class ViewUserProfileComponent {
     role: new FormControl(null, [Validators.required]),
     department: new FormControl(null, [Validators.required]),
     gender: new FormControl(null, [Validators.required]),
-    dob: new FormControl('', [Validators.required]),
-  })
-  loginData: any
+    dob: new FormControl<Date | null>(null, [Validators.required]),
+    countryID: new FormControl(null, [Validators.required]),
+    stateID: new FormControl(null, [Validators.required]),
+    cityID: new FormControl(null, [Validators.required]),
+    address: new FormControl('', [Validators.required]),
+    zipCode: new FormControl(''),
+    postalCode: new FormControl('', [
+      Validators.required,
+      Validators.minLength(5),
+      Validators.maxLength(10),
+    ]),
+    userSkills: new FormControl(''),
+    yearsOfExperience: new FormControl(0, [Validators.required]),
+    phoneNumber: new FormControl(''),
+    phoneISDCode: new FormControl(''),
+  });
+  number: string = '';
+  isPhoneValid = false;
+  loginData: any;
+  filter: boolean = true;
 
+  states?: IState[] = [];
+  cities?: ICity[] = [];
+  fetchedData: any;
+  userSkills: any[] = [];
+  validImage = false;
+  initialSkillsArray: any[] = []
+
+  userImageUrl: any;
+  userProfile = {
+    userProfile: "dGVzdA==",
+    userProfileFileType: "png",
+  }
   images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `${environment.imageSrc}/nodata.png`,
     user: `${environment.imageSrc}/userimage-new.png`,
   };
 
-  fetchedData:any
 
-  constructor(private store: Store<IAppState>,
+  constructor(
+    private store: Store<IAppState>,
     private service: CompanyService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
-  ) { }
+    private toastService: MessageService
+  ) {
+    this.userImageUrl = this.images.dummy;
+  }
 
   ngOnInit() {
-
-
-    this.loginData = this.userService.getLoginData()
+    this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
     });
 
-    this.fetchUserData()
-
+    this.fetchUserData();
   }
-
-  validImage = false
 
   fetchUserData() {
-    this.loadingService.showLoading()
+    this.loadingService.showLoading();
     this.service.getCompanyUser(this.loginData.userID).subscribe({
       next: (data: any) => {
-        console.log(data)
-        this.loadingService.hideLoading()
-        this.fetchedData = data.data
-        this.isImageValid(`${this.fetchedData.profilePhoto}`).then((e:any)=>{
-          this.validImage = e
-        })
-      }, 
-      error: (err: any) => {
-        this.loadingService.hideLoading()
-      }
-    })
-  }
+        console.log(data);
+        this.loadingService.hideLoading();
+        this.fetchedData = data.data;
+        this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
- 
+        this.userProfile = this.fetchedData.profilePhoto
+        this.isImageValid(`${this.fetchedData.profilePhoto}`).then((e: any) => {
+          this.validImage = e;
+        });
+        this.userImageUrl = this.userProfile
+
+        this.basicDetailsFormGroup.patchValue({
+          role: this.fetchedData?.industryRoleID,
+          department: this.fetchedData?.departmentID,
+          gender: this.fetchedData?.gender,
+          dob: new Date(this.fetchedData.dateOfBirth),
+          countryID: this.fetchedData?.countryID,
+          stateID: this.fetchedData?.stateID,
+          cityID: this.fetchedData?.cityID,
+          address: this.fetchedData?.address,
+          postalCode: this.fetchedData?.postalCode,
+        });
+        this.userSkills = this.fetchedData?.userSkills;
+        this.setStates(this.fetchedData?.countryID);
+        this.setCities(this.fetchedData?.stateID);
+        this.setPhoneNumber();
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+      },
+    });
+  }
 
   showDialog() {
     this.visible = true;
   }
-  closeModal() {
-    this.visible = false;
+
+  onUpdate() {
+    // this.visible = false;
+    this.basicDetailsFormGroup.markAllAsTouched()
+    if (this.basicDetailsFormGroup.invalid) {
+      return
+    }
+    this.fetchedData.departmentID = this.basicDetailsFormGroup.get('department')?.value;
+    this.fetchedData.mobile = this.number;
+    this.fetchedData.cityID = this.basicDetailsFormGroup.get('cityID')?.value;
+    this.fetchedData.stateID = this.basicDetailsFormGroup.get('stateID')?.value;
+    this.fetchedData.countryID = this.basicDetailsFormGroup.get('countryID')?.value;
+    this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
+    this.fetchedData.userSkills = this.userSkills;
+    this.visible = false
+  }
+  imageData: any
+
+  updateUserProfile() {
+    this.loadingService.showLoading()
+    let temp = this.preparePayload()
+    this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
+      temp.profilePhoto = environment.companyProfileImg + this.loginData.companyCode + '/' + data.data
+
+      this.service.updateCompanyUserNew(temp).subscribe({
+        next: (data: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Company user update',
+            detail: data?.message,
+            life: 3000
+          });
+          this.loadingService.hideLoading()
+        },
+        error: (err: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Company user update',
+            detail: err?.message,
+          });
+          this.loadingService.hideLoading()
+        }
+      })
+
+    })
+
+
   }
 
-  getSkills(data:any){;
-    let temp:any = []
-      if(data?.length >= 1){
-        data.forEach((dat:any)=>{
-          let transformedValue = this.masterData?.skills?.find((c:any) => c.skillID === dat.skillID)?.skillName ?? '';
-          temp.push(` ${transformedValue} [${dat.yearsOfExperience} Yrs]`)
-        })
-      }
-      return temp.toString()
-  } 
+  getSkills(data: any) {
+    let temp: any = [];
+    if (data?.length >= 1) {
+      data.forEach((dat: any) => {
+        let transformedValue =
+          this.masterData?.skills?.find((c: any) => c.skillID === dat.skillID)
+            ?.skillName ?? '';
+        temp.push(` ${transformedValue} [${dat.yearsOfExperience} Yrs]`);
+      });
+    }
+    return temp.toString();
+  }
 
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
@@ -110,4 +206,178 @@ export class ViewUserProfileComponent {
     });
   }
 
+  setStates(countryId: number): void {
+    this.states = this.masterData?.states
+      ?.filter((s: any) => s.countryID === countryId)
+      .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
+    this.setCities(this.basicDetailsFormGroup.controls.stateID.value);
+  }
+
+  setCities(stateId: number | null): void {
+    this.cities = this.masterData?.cities
+      ?.filter((s: any) => s.stateID === stateId)
+      ?.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
+  }
+
+  addSkills() {
+    let skills: any = [];
+    const index = this.userSkills.findIndex(
+      (skill) =>
+        skill.skillID === this.basicDetailsFormGroup.controls.userSkills.value
+    );
+    if (index !== -1) {
+      this.userSkills[index].yearsOfExperience =
+        this.basicDetailsFormGroup.controls.yearsOfExperience.value;
+    } else {
+      skills = {
+        userProfileID: this.fetchedData.userprofileID,
+        userSkillID: 0,
+        skillID: this.basicDetailsFormGroup.controls.userSkills.value,
+        yearsOfExperience:
+          this.basicDetailsFormGroup.controls.yearsOfExperience.value,
+        modifiedBy: null,
+        modifiedDate: null,
+        isActive: true,
+      };
+      this.userSkills.push(skills);
+    }
+    this.basicDetailsFormGroup.controls.userSkills.reset();
+    this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
+  }
+
+  removeSkill(skill: any) {
+    this.userSkills = this.userSkills.filter(
+      (skills) => skills.skillID !== skill.skillID
+    );
+  }
+
+  updateValue(e: any) {
+    this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
+    this.basicDetailsFormGroup
+      ?.get('phoneISDCode')
+      ?.setValue(e.countryCode.substring(1));
+    this.number = e.countryCode + '-' + e.number;
+    this.isPhoneValid = e.validNumber;
+  }
+
+  preparePayload() {
+    console.log(this.fetchedData);
+    console.log(this.basicDetailsFormGroup.value);
+    let formObject = {
+      ...this.fetchedData,
+      ...{
+        gender: this.basicDetailsFormGroup.value.gender,
+        maritalStatus: null,
+        dateOfBirth: this.basicDetailsFormGroup.controls.dob.value,
+        language: null,
+        address: this.basicDetailsFormGroup.controls.address.value,
+        stateID: this.basicDetailsFormGroup.controls.stateID.value,
+        cityID: this.basicDetailsFormGroup.controls.cityID.value,
+        postalCode: this.basicDetailsFormGroup.controls.postalCode.value,
+        professionalSummary: '',
+        executiveSummary: null,
+        industryRoleID: this.basicDetailsFormGroup.controls.role.value,
+        departmentID: this.basicDetailsFormGroup.controls.department.value,
+        userID: this.loginData.userID,
+        phone: '',
+        profilePhoto: this.userProfile,
+        mobile: this.number,
+        countryID: this.basicDetailsFormGroup.controls.countryID.value,
+        userSkills: this.updateSkillPayload(),
+        createdBy: null,
+        createdDate: new Date(),
+        modifiedBy: null,
+        modifiedDate: new Date(),
+        isActive: true,
+        detailID: this.fetchedData.detailID,
+        userprofileID: this.fetchedData.userprofileID,
+      }
+    }
+    return formObject
+  }
+
+  updateSkillPayload() {
+    let initialTemp = [...JSON.parse(JSON.stringify(this.initialSkillsArray))]
+    let currentTemp = [...JSON.parse(JSON.stringify(this.userSkills))]
+    let newArray: any[] = []
+    currentTemp.forEach((initialData: any) => {
+      let findTemp = initialTemp.find((dat: any) => dat.skillID == initialData.skillID)
+      let formObject = { ...initialData }
+
+      if (findTemp && (findTemp.yearsOfExperience != initialData.yearsOfExperience)) {
+        formObject.action = 'UPDATE'
+        newArray.push(formObject)
+      }
+      else if (!findTemp && initialData.userSkillID == 0) {
+        formObject.action = 'CREATE'
+        newArray.push(formObject)
+      }
+    })
+
+    initialTemp.forEach((currentData: any) => {
+      let findTemp = currentTemp.find((dat: any) => dat.skillID == currentData.skillID)
+      if (!findTemp) {
+        let formObject = { ...currentData }
+        formObject.action = 'DELETE'
+        newArray.push(formObject)
+      }
+    })
+    return newArray
+  }
+
+
+  setPhoneNumber() {
+    var match = this.fetchedData.mobile.match(/\+(\d+)-(\d+)/);
+    if (match) {
+      const currentCountryIsd = match[1];
+      const remainingNumbers = match[2];
+      this.basicDetailsFormGroup
+        .get('phoneISDCode')
+        ?.setValue(currentCountryIsd);
+      this.basicDetailsFormGroup.get('phoneNumber')?.setValue(remainingNumbers);
+    }
+  }
+  handleFileUpload(event: any) {
+    console.log('Test File Upload Event:', event);
+    const mime = event.target?.files[0]?.type;
+    const imageSize = event.target?.files[0]?.size;
+    if (imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload Logo',
+        severity: 'error',
+        detail: 'Image size should be less than 2MB',
+      });
+    } else {
+      let reader = new FileReader();
+      reader.readAsDataURL(event.target.files[0]); // read file as data url
+
+      this.imageData = event.target.files
+      reader.onload = (e) => {
+        this.userImageUrl = e.target?.result as string;
+        this.userProfile = {
+          userProfile: this.userImageUrl.split(',')[1],
+          userProfileFileType: mime.split('/')[1],
+        }
+        console.log("company logo", this.userProfile)
+        this.toastService.add({
+          summary: 'Upload Logo',
+          severity: 'success',
+          detail: 'Image updated successfully. Please click on Save button to update changes.',
+        });
+        this.validImage = true;
+      };
+    }
+  }
+
+  createProfileDisplayUrl(file: any) {
+    let reader = new FileReader();
+    reader.readAsDataURL(file); // read file as data url
+    reader.onload = (event) => { // called once readAsDataURL is completed
+      this.userImageUrl = event.target?.result;
+    }
+  }
+
+  handleFileSelect(event: any) {
+    console.log('Test File Select Event:', event);
+  }
 }
