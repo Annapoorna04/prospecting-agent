@@ -37,8 +37,8 @@
 ._title {
    margin-top: 28px;
    padding-top: 3rem;
-   font-size: 45px;
-   font-weight: 600;
+   font-size: 38px;
+   font-weight: 500;
 }
 
 ._subtitle {
@@ -108,7 +108,7 @@
 
 @media screen and (max-width: 991px) {
    ._title {
-      padding-top: 8rem;
+      padding-top: 10rem;
    }
 
    .search-button {
@@ -120,10 +120,6 @@
 }
 
 @media screen and (min-width: 992px) {
-
-   ._title {
-      padding-top: 0rem;
-   }
 
    .lower-section {
       margin-top: 1rem;
