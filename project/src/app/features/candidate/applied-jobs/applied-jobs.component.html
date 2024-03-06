@@ -35,14 +35,14 @@
 
 
 
-<div *ngIf="page!=='candidate-dashboard'" class="text-md-end text-start me-md-3 pt-2">
+<div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2">
    <a class="green" routerLink="/jobseeker/candidate-dashboard"><i class="pi pi-home pe-2"></i>Dashboard</a>
 </div>
 <ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
-   <div class="mb-4" *ngIf="page==='saved-jobs'">
+   <div class="mb-4 ms-sm-4" *ngIf="page==='saved-jobs'">
       <p class="_title">Saved Jobs</p>
    </div>
-   <div class="mb-4" *ngIf="page==='applied-jobs'">
+   <div class="mb-4 ms-sm-4" *ngIf="page==='applied-jobs'">
       <p class="_title">Applied Jobs</p>
    </div>
    <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
@@ -119,7 +119,15 @@
          </div>
       </a>
       <div class="orange mt-4">
+         <ng-container *ngIf="page==='candidate-dashboard'">
          Posted: {{searchJobData.postedDate | dateToText}}
+         </ng-container>
+         <ng-container *ngIf="page==='applied-jobs'">
+         Applied: {{searchJobData.appliedDate | dateToText}}
+         </ng-container>
+         <ng-container *ngIf="page==='saved-jobs'">
+         Saved: {{searchJobData.savedDate | dateToText}}
+         </ng-container>
       </div>
    </div>
 </ng-container>

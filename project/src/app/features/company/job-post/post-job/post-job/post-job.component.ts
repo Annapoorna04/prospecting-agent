@@ -1254,7 +1254,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators([Validators.required]);
     });
   }
-
+  
   isValidFormData(): boolean {
     var isValid = true;
     // this.jobPostFormGroup.markAllAsTouched();
@@ -1264,6 +1264,7 @@ export class PostJobComponent implements OnInit {
         locationControl.country.markAsTouched();
         locationControl.state.markAsTouched();
         locationControl.city.markAsTouched();
+        locationControl.streetAddress.markAsTouched();
         locationControl.zipCode.markAsTouched();
         isValid = !(
           locationControl.country.invalid ||

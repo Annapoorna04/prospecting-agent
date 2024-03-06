@@ -56,9 +56,11 @@ export interface SearchJobDataList {
     payScalePeriod: number;
     status: string;
     title: string;
-    postedDate: string;
     userSavedJobPostID?: number;
     jobAppliedID?: number;
+    postedDate?: string;
+    savedDate?: string;
+    appliedDate?: string;
 }
 
 export interface CandidatePayload {

@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, take } from 'rxjs';
@@ -12,7 +12,6 @@ import { userRoleConstants } from '../../../../shared/constants/shared.constants
 import { ISignUpFormGroup } from '../../../../shared/models/signup-model';
 import { CommonService } from '../../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { UserService } from '../../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
 
@@ -23,17 +22,23 @@ import { CandidateSharedService } from '../../../../shared/services/candidate.se
 })
 export class CompanyUserComponent implements OnInit {
   addUserFormGroup!: FormGroup<ISignUpFormGroup>;
+  showRoleError = false;
   userTypes = [
     { userType: userRoleConstants.companyAdmin, role: 'Admin' },
     { userType: userRoleConstants.companyUser, role: 'User' }
   ];
+  roleList = [
+    { name: 'Company Admin', value: 'COMPANY_ADMIN', checked: false },
+    { name: 'HR Manager', value: 'HIRING_MANAGER', checked: false },
+    { name: 'Internal Interviewer', value: 'INTERVIEWER_INTERNAL', checked: false },
+  ]
   currentCompany!: ICompany | null;
   currentUser!: ICurrentUser | null;
 
   inviteUserForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email,this.mailboxInUaValidator()]
+      validators: [Validators.required, Validators.email, this.mailboxInUaValidator()]
     }),
     firstName: new FormControl('', {
       nonNullable: true,
@@ -65,16 +70,32 @@ export class CompanyUserComponent implements OnInit {
     })
 
   })
-  mailFormat:any = ''
-  constructor(private userService: UserService,
-    private commonService: CommonService,
+  mailFormat: any = ''
+  constructor(private commonService: CommonService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private fb: FormBuilder,
-    private candidateservice:CandidateSharedService,
+    private candidateservice: CandidateSharedService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) { }
 
+  roleChanged(roleValue: string, ev: any) {
+    this.roleList.forEach(role => {
+      if (role.value !== roleValue) {
+        role.checked = false;
+      } else {
+        role.checked = ev.target.checked;
+        console.log('here', role)
+        if(role.checked!==true) {
+          this.showRoleError = true;
+        } else {
+          this.showRoleError = false;
+          this.inviteUserForm.patchValue({
+            userType: roleValue
+          })
+        }
+      }
+    });
+  }
   ngOnInit() {
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
@@ -82,10 +103,10 @@ export class CompanyUserComponent implements OnInit {
       temp = JSON.parse(temp)
       this.mailFormat = temp.email.split('@')
       console.log(this.mailFormat);
-      if(this.mailFormat?.length >1){
-        this.mailFormat = this.mailFormat[this.mailFormat.length -1]
+      if (this.mailFormat?.length > 1) {
+        this.mailFormat = this.mailFormat[this.mailFormat.length - 1]
       }
-      
+
       this.inviteUserForm.get('countryID')?.setValue(temp.countryID)
       this.inviteUserForm.get('companyName')?.setValue(temp.companyName)
       this.inviteUserForm.get('companyID')?.setValue(temp.companyID)
@@ -102,7 +123,7 @@ export class CompanyUserComponent implements OnInit {
     this.addUserFormGroup = this.commonService.createSignUpForm();
   }
 
-   mailboxInUaValidator(): ValidatorFn {
+  mailboxInUaValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const email: string = control.value;
       const isValidEmail = Validators.email(control);
@@ -118,7 +139,7 @@ export class CompanyUserComponent implements OnInit {
 
     console.log('Add User Form check:', this.inviteUserForm.value);
     this.inviteUserForm.markAllAsTouched()
-    if(this.inviteUserForm.invalid) return
+    if (this.inviteUserForm.invalid) return
 
     this.loadingService.showLoading();
     this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({

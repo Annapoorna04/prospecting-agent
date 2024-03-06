@@ -53,14 +53,11 @@ export class CompanyUsersComponent {
   rowPerpage: any = 10
 
   roleList = [
-    { name: 'User', value: 'COMPANY_USER' },
-    { name: 'Company Admin', value: 'COMPANY_ADMIN' },
-    // { name: 'Hiring Manager', value: 'Hiring_Manager' },
-    // { name: 'Scheduling', value: 'Scheduling' },
-    // { name: 'Interviewer', value: 'Interviewer' },
-    // { name: 'Recruitment', value: 'Recruitment' }
+    { name: 'Company Admin', value: 'COMPANY_ADMIN', checked: false },
+    { name: 'HR Manager', value: 'HIRING_MANAGER', checked: false },
+    { name: 'Internal Interviewer', value: 'INTERVIEWER_INTERNAL', checked: false },
   ]
-
+  showRoleError = false;
   displayActionModal: boolean = false;
 
   // Edit User
@@ -120,6 +117,28 @@ export class CompanyUsersComponent {
 
         this.getCompanyUsers()
       });
+  }
+
+  roleChanged(roleValue: string, ev: any) {
+    this.roleList.forEach(role => {
+      if (role.value !== roleValue) {
+        role.checked = false;
+      } else {
+        role.checked = ev.target.checked;
+        console.log('here', role)
+        if(role.checked!==true) {
+          this.showRoleError = true;
+        } else {
+          this.showRoleError = false;
+          this.toastService.add({
+            severity: 'error',
+            detail: 'No API endpoint',
+            summary: 'Cannot update role',
+            life: 3000
+          });
+        }
+      }
+    });
   }
 
   getCompanyUsers() {

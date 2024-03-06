@@ -17,7 +17,7 @@
 
         <div class="tile mt-3">
           <div class="row">
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-textinput [label]="'Job Title'" [required]="true" [control]="jobPostFormGroup.controls.jobTitle"
                 requiredErrorMessage="This field cannot be left blank." [placeholder]="'Job title'">
                 <ng-container errorMessages>
@@ -26,7 +26,7 @@
                 </ng-container>
               </hb-textinput>
             </div>
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Job type'" [required]="true" optionValue="jobTypeID"
                 [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName" [options]="masterData.jobTypes"
                 placeholder="Select Job Type" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
@@ -37,13 +37,13 @@
               </hb-dropdown>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true"
                 [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"
                 [placeholder]="'Enter compensation'"></hb-numeric>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Pay Cycle'" [required]="true" [control]="jobPostFormGroup.controls.payScalePeriod"
                 optionValue="payscaleCode" optionLabel="payscaleType" [options]="payScalePeriods"
                 placeholder="Select Pay Scale" [filter]="filter"
@@ -54,7 +54,7 @@
                 </ng-container>
               </hb-dropdown>
             </div>
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Joining Period'" [control]="jobPostFormGroup.controls.joiningPeriod"
                 optionValue="joiningCode" optionLabel="joiningType" [options]="joiningPeriods" [filter]="filter"
                 placeholder="Select Joining Period"></hb-dropdown>
@@ -81,7 +81,7 @@
               </div>
             </div> -->
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Industry'" [required]="true" [control]="jobPostFormGroup.controls.industry"
                 optionValue="industryID" optionLabel="industryName" [options]="masterData.industries" [filter]="filter"
                 placeholder="Select Industry" requiredErrorMessage="This field cannot be left blank.">
@@ -92,7 +92,7 @@
               </hb-dropdown>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Workplace'" [required]="true" [control]="jobPostFormGroup.controls.workPlace"
                 optionValue="workplaceCode" optionLabel="workplaceType" [options]="workPlaceTypes"
                 placeholder="Select Work Place" [filter]="filter"
@@ -104,7 +104,7 @@
               </hb-dropdown>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Point of Contact'" [required]="true"
                 [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
                 [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
@@ -117,7 +117,7 @@
               </hb-dropdown>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-dropdown [label]="'Department'" [required]="true" [control]="jobPostFormGroup.controls.departmentID"
                 optionValue="departmentID" optionLabel="departmentName" [options]="masterData.departments"
                 placeholder="Select Department" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
@@ -131,7 +131,7 @@
                 </ng-container> -->
             </div>
             <!-- Expiry Date -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <div class="field">
                 <label class="block">Valid Till</label>
                 <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
@@ -140,9 +140,9 @@
               </div>
             </div>
             <!--  -->
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6 mt-2">
               <hb-numeric [required]="true" [label]="'Open Positions'" [control]="jobPostFormGroup.controls.requirement"
-                [value]="0">
+                [value]="1">
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This field cannot be left
@@ -151,7 +151,7 @@
               </hb-numeric>
             </div>
             <!--  -->
-            <div class="col-lg-12">
+            <div class="col-lg-12 mt-2">
               <!-- <hb-textarea [label]="'Job Description'" [required]="false"
             [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
           </hb-textarea> -->
@@ -198,16 +198,17 @@
               </hb-dropdown>
             </div>
             <div class="col-lg-2 col-md-6">
-              <label>Street Address<span class="mandatory">*</span></label>
-              <hb-textinput [control]="location.streetAddress" [placeholder]="'Enter street address'">
+              <!-- <label>Street Address<span class="mandatory">*</span></label> -->
+              <hb-textinput [control]="location.streetAddress" [label]="'Street Address'" [required]="true" [placeholder]="'Enter street address'">
+                <ng-container errorMessages>
+                  <small class="block text-danger" *ngIf="location.streetAddress?.errors">This field is required.</small>
+                </ng-container>
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <hb-textinput [label]="'Location Zipcode'" [control]="location.zipCode" [placeholder]="'Enter Zipcode'"
+              <label>Location Zipcode<span class="mandatory">*</span></label>
+              <hb-textinput [control]="location.zipCode" [placeholder]="'Enter Zipcode'"
                 [zipCodeValidator]="true">
-                <!-- <ng-container>
-                  <ng-content select="[errorMessages]"></ng-content>
-                </ng-container> -->
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="location.zipCode?.errors && location.zipCode?.touched">Zipcode
                     length should be between 5 and 10 characters.</small>

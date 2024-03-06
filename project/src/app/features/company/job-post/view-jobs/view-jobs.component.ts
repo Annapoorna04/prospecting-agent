@@ -368,7 +368,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   onBack(): void {
-    this.router.navigate(['/company/jobs']);
+    window.history.back();
   }
 
   hasExpiryTimePassed(expiryTimestamp: string): boolean {

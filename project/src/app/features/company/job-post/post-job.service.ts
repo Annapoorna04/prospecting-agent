@@ -356,7 +356,7 @@ export class PostJobService {
       city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       streetAddress: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true, validators:[Validators.minLength(5),Validators.maxLength(10)], updateOn: 'change'}),
+      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true, updateOn: 'change'}),
       countryOptions: [...countries ?? []],
       stateOptions: [],
       cityOptions: []
@@ -364,7 +364,8 @@ export class PostJobService {
     loc_ctl.country.setValidators([Validators.required]);
     loc_ctl.city.setValidators([Validators.required]);    
     loc_ctl.state.setValidators([Validators.required]);
-    loc_ctl.zipCode.setValidators(Validators.compose([Validators.minLength(5),Validators.maxLength(10)]));
+    loc_ctl.streetAddress.setValidators([Validators.required]);
+    loc_ctl.zipCode.setValidators(Validators.compose([Validators.minLength(5),Validators.maxLength(10), Validators.required]));
     return loc_ctl;
   }
 

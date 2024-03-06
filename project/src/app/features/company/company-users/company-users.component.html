@@ -73,7 +73,7 @@
                                     </select> -->
                                     <ng-select placeholder="Bulk Action">
                                         <ng-option value="active">Delete</ng-option>
-                                     </ng-select>
+                                    </ng-select>
                                 </div>
                                 <div class="col-lg-4 col-md-6 col-12">
                                     <button class="p-button-primary p-button" style="height: 36px;">
@@ -82,10 +82,11 @@
                                 </div>
                             </div>
                         </div>
-                        <div
-                            class="col-lg-4 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row justify-content-center align-items-start align-items-lg-center align-items-md-center gap-3" style="margin-top: 24px;">
+                        <div class="col-lg-4 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row justify-content-center align-items-start align-items-lg-center align-items-md-center gap-3"
+                            style="margin-top: 24px;">
                             <label for="" class="m-0" style="color: black;"> Search:</label>
-                            <input type="text" [formControlName]="'searchStr'" placeholder="Ex: Name, Email..." class="search__input">
+                            <input type="text" [formControlName]="'searchStr'" placeholder="Ex: Name, Email..."
+                                class="search__input">
                         </div>
                         <div class="col-lg-4 col-md-6 col-12">
                             <div class="row g-4">
@@ -99,9 +100,10 @@
                                         </option>
                                     </select> -->
                                     <!-- (change)="getCompanyUsers()" -->
-                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Level" >
-                                        <ng-option  *ngFor="let role of roleList" [value]="role.value">{{role.name}}</ng-option>
-                                     </ng-select>
+                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Level">
+                                        <ng-option *ngFor="let role of roleList"
+                                            [value]="role.value">{{role.name}}</ng-option>
+                                    </ng-select>
                                 </div>
                                 <div class="col-lg-6 col-md-6 col-12">
                                     <!-- <select [formControlName]="'action'" (change)="getCompanyUsers()"
@@ -114,13 +116,14 @@
                                         <option value="delete">Deleted</option>
                                     </select> -->
 
-                                    <ng-select [formControlName]="'action'" placeholder="Action" (change)="getCompanyUsers()">
+                                    <ng-select [formControlName]="'action'" placeholder="Action"
+                                        (change)="getCompanyUsers()">
                                         <ng-option value="active">Active</ng-option>
                                         <ng-option value="inactive">Inactive</ng-option>
                                         <ng-option value="reject">Rejected</ng-option>
                                         <ng-option value="pending">Pending</ng-option>
                                         <ng-option value="deleted">Deleted</ng-option>
-                                     </ng-select>
+                                    </ng-select>
                                 </div>
                             </div>
                         </div>
@@ -239,13 +242,13 @@
                                 <td>{{user?.firstName}}</td>
                                 <td>{{user?.lastName}}</td>
                                 <td>{{user?.email}}</td>
-                                <td>
-                                    <ng-container *ngIf="!user?.roleName">
+                                <td (click)="showAssignRolePopup()" style="cursor: pointer;">
+                                    <!-- <ng-container *ngIf="!user?.roleName">
                                         <span style="color: #1BA80F;cursor: pointer;"
                                             (click)="showAssignRolePopup()">Assign Role</span>
-                                    </ng-container>
+                                    </ng-container> -->
                                     <ng-container *ngIf="user?.roleName">
-                                        {{user?.roleName}}
+                                        {{user?.roleName || 'Assign Role'}}
                                     </ng-container>
                                 </td>
                                 <td>
@@ -257,8 +260,10 @@
                                         <span [ngClass]="{
                                             'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
                                           }">
-                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' : !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' : 'Inactive' }}
-                                          </span>
+                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
+                                            !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' :
+                                            'Inactive' }}
+                                        </span>
                                     </span>
                                 </td>
                                 <td>
@@ -282,7 +287,8 @@
                                             </svg>
 
                                         </div>
-                                        <div style="cursor: pointer;" (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false )">
+                                        <div style="cursor: pointer;"
+                                            (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false )">
                                             <svg width="25" height="25" viewBox="0 0 25 25" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
@@ -377,11 +383,15 @@
     [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '30vw'}" [baseZIndex]="10000"
     [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
-        <div *ngFor="let role of roleList"
-            style="display: flex;flex-direction: row; gap: 6px;align-items: center;margin: 4px 0px;">
-            <p-checkbox value="New York" inputId="ny"></p-checkbox>
-            <span for="ny">{{role.name}}</span>
+        <label>Access Level<span class="mandatory">*</span></label>
+        <div class="form-check mt-3" *ngFor="let role of roleList; let i = index">
+            <input (change)="roleChanged(role.value, $event)" class="form-check-input" type="checkbox"
+                [id]="'defaultCheck'+i" [checked]="role.checked">
+            <label class="form-check-label ms-1" [for]="'defaultCheck'+i">
+                {{role.name}}
+            </label>
         </div>
+        <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
     </ng-template>
 
     <ng-template pTemplate="footer">

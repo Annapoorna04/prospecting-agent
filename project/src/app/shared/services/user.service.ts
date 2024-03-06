@@ -357,7 +357,7 @@ export class UserService {
         return userRoleConstants.candidate;
       case 'interviewer':
         // return userRoleConstants.interviewerInternal;
-        return userRoleConstants.internviewerExternal;
+        return userRoleConstants.interviewerExternal;
       case 'admin':
         return userRoleConstants.superAdmin;
       default:

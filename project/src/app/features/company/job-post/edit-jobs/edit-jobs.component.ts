@@ -107,6 +107,7 @@ export class EditJobsComponent implements OnInit {
   masterMapData: any = {};
   masterData!: IMasterData;
   loginData: any;
+  testDate = new Date();
   payScalePeriods: IPayscalePeriod[] = [
     { payscaleType: 'Daily', payscaleCode: 1 },
     { payscaleType: 'Hourly', payscaleCode: 2 },
@@ -288,11 +289,6 @@ export class EditJobsComponent implements OnInit {
           }).pipe(
             map((resp) => {
               this.jobPostData = resp?.jobPosts?.data || [];
-              this.jobPostData.departmentID = this.jobPostData?.departmentID;
-              this.jobPostData.jobTypeID = this.jobPostData?.jobTypeID;
-              this.jobPostData.requirement = this.jobPostData?.requirement;
-              this.jobPostData.poc = this.jobPostData?.poc;
-              this.jobPostData.expiryDate = this.jobPostData.expiryDate;
               this.masterData = resp?.masterData;
               this.jobPostData.jobPostBenefits.map((benefitData: any) => {
                 this.jobBenfitIDMappingWithBenefitId[
@@ -614,7 +610,6 @@ export class EditJobsComponent implements OnInit {
   dashOnly(event: any): void {
     const keyPressed = event.key;
     const keyCode = keyPressed.charCodeAt(0);
-
     setTimeout(() => {
       const zipCodeValue = this.locationFormGroup.controls.zipCode.value;
       if (zipCodeValue?.includes('-') && keyCode === 45) {
@@ -935,8 +930,6 @@ export class EditJobsComponent implements OnInit {
       });
     }
 
-    console.log()
-
     //   console.log('addInterviewDetails Raw Value: ', rawValue);
     // // const data =
     // //   this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
@@ -1225,12 +1218,13 @@ export class EditJobsComponent implements OnInit {
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
       status: this.jobPostData ? this.jobPostData.status : null,
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
-      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
+      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate: null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
     });
-    this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
+    // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
   }
   patchDate() {
+    this.jobPostData.expiryDate = this.testDate.toISOString();
     this.jobPostFormGroup.patchValue({
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
     })
@@ -2311,6 +2305,7 @@ export class EditJobsComponent implements OnInit {
   openBasicDetailsModal() {
     this.showBasicDetailsModal = true;
     this.setJobDataObtained();
+    this.testDate = new Date(this.jobPostData.expiryDate);
     this.latestValueofParticularSection = JSON.parse(JSON.stringify(this.jobPostFormGroup.getRawValue(),
       [
         'industry', 'jobTitle',

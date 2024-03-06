@@ -84,7 +84,7 @@
                                 </div>
                                 <div class="grid-title">Point of Contact</div>
                                 <div class="grid-desc">
-                                    <span class="colon">:</span>{{ getPOC(jobPostData.poc) }}
+                                    <span class="colon">:</span>{{ getPOC(jobPostData?.poc) }}
                                 </div>
                                 <div class="grid-title">Department</div>
                                 <div class="grid-desc">
@@ -93,11 +93,11 @@
                                 </div>
                                 <div class="grid-title">Valid Till</div>
                                 <div class="grid-desc">
-                                    <span class="colon">:</span>{{jobPostData.expiryDate | date: 'EEE MMM d yyyy' }}
+                                    <span class="colon">:</span>{{jobPostData?.expiryDate | date:'mediumDate'}}
                                 </div>
                                 <div class="grid-title">Open Positions</div>
                                 <div class="grid-desc">
-                                    <span class="colon">:</span>{{jobPostData.requirement}}
+                                    <span class="colon">:</span>{{jobPostData?.requirement}}
                                 </div>
 
 
@@ -525,7 +525,7 @@
                                             </div>
                                             <div>
                                                 <label class="block">Valid Till</label>
-                                                <p-calendar [required]="true" [(ngModel)]="jobPostData.expiryDate"
+                                                <p-calendar appendTo="body" [required]="true" [(ngModel)]="testDate"
                                                     view="date" dateFormat="dd/mm/yy" [readonlyInput]="true"
                                                     [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"
                                                     [minDate]="minDate" (ngModelChange)="patchDate()"
@@ -777,8 +777,8 @@
 
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
-                            <button pButton class="p-button-secondary me-2" label="Save as draft"
-                                (click)="redraft()"></button>
+                            <button pButton class="p-button-secondary me-2" label="Save draft"
+                                (click)="redraft()" style="border-radius: 5px;"></button>
                             <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
                             <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>

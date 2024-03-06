@@ -13,7 +13,7 @@ export class HomeGuard implements CanActivate {
         state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
         let loginData: any = sessionStorage.getItem('auth-token');
         if (!loginData) {
-                this.router.navigateByUrl("/home");
+                this.router.navigateByUrl("/login");
                 this.userService.clearLoginUser();
                 return false;
         }
