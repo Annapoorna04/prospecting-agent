@@ -1936,7 +1936,6 @@ export class EditJobsComponent implements OnInit {
         })
         delete val.interviewRoundSkills;
       }
-
     })
     console.log(this.clonedjobDetailsUpdatingForPayload);
 
@@ -2085,11 +2084,22 @@ export class EditJobsComponent implements OnInit {
   }
 
   isBasicDetailValid() {
+
+    console.log(
+      this.jobPostFormGroup.value 
+    );
+    
     if (
       this.jobPostFormGroup.get('industry')?.value === null ||
       this.jobPostFormGroup.get('industry')?.value === 0 ||
       this.jobPostFormGroup.get('jobType')?.value === null ||
       this.jobPostFormGroup.get('jobType')?.value === 0 ||
+      this.jobPostFormGroup.get('departmentID')?.value === null ||
+      this.jobPostFormGroup.get('departmentID')?.value === 0 ||
+      this.jobPostFormGroup.get('workPlace')?.value === null ||
+      this.jobPostFormGroup.get('workPlace')?.value === 0 ||
+      this.jobPostFormGroup.get('pointOfContact')?.value === null ||
+      this.jobPostFormGroup.get('pointOfContact')?.value === 0 ||
       this.jobPostFormGroup.get('compensation')?.value === null ||
       this.jobPostFormGroup.get('compensation')?.value === 0 ||
       this.jobPostFormGroup.get('interviewRound')?.value === null ||
@@ -2561,7 +2571,7 @@ export class EditJobsComponent implements OnInit {
 
     if (skills?.length > 0 && mandatory?.length > 0 && exp?.length > 0) {
       skills.forEach((skill: any, index: number) => {
-        if (mandatory[index] && exp[index] != 'null yrs') {
+        if (mandatory[index] && (exp[index] != 'null yrs' && exp[index] != 'undefined yrs')) {
           let skillName = this.masterData?.skills?.find(c => c.skillID === skills[index])?.skillName ?? '';
           temp.push(` ${skillName}(${exp[index]})`)
         }

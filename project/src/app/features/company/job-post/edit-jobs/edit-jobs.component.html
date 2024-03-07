@@ -513,8 +513,8 @@
                                                 </hb-dropdown>
                                             </div>
                                             <div>
-                                                <hb-numeric [label]="'Open Positions'"
-                                                    [control]="jobPostFormGroup.controls.requirement" [value]="0">
+                                                <hb-numeric [label]="'Open Positions'" [minValue]="1"
+                                                    [control]="jobPostFormGroup.controls.requirement" [value]="1">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
                                                             *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This
@@ -834,7 +834,7 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
-                    <div class="col-lg-4 col-md-6">
+                    <!-- <div class="col-lg-4 col-md-6">
                         <hb-dropdown [label]="'Interviewer Designation'"
                             [control]="jobPostInterviewFormGroup.controls.interviewingRole"
                             optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
@@ -842,10 +842,10 @@
                             placeholder="Select Interviewer Designation" [showClear]="false"
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
-                    </div>
+                    </div> -->
 
                     <div class="col-lg-4 col-md-6">
-                        <hb-numeric [label]="'Interviewer Experience'" [control]="
+                        <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [required]="true" [control]=" 
             jobPostInterviewFormGroup.controls.interviewerExperence
           " placeholder="Select Interviewer Experience">
                         </hb-numeric>
