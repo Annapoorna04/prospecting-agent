@@ -1254,7 +1254,11 @@ export class PostJobComponent implements OnInit {
       this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators([Validators.required]);
     });
   }
-  
+  checkZero(ev: number) {
+    if (ev === 0) {
+      this.jobPostFormGroup.patchValue({ requirement: 1 });
+    }
+  }
   isValidFormData(): boolean {
     var isValid = true;
     // this.jobPostFormGroup.markAllAsTouched();

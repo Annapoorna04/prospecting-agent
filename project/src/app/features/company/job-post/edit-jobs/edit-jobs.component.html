@@ -514,7 +514,7 @@
                                             </div>
                                             <div>
                                                 <hb-numeric [label]="'Open Positions'" [minValue]="1"
-                                                    [control]="jobPostFormGroup.controls.requirement" [value]="1">
+                                                    [control]="jobPostFormGroup.controls.requirement">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
                                                             *ngIf="jobPostFormGroup.controls.requirement?.errors?.['required']">This
@@ -595,8 +595,7 @@
 
                                     <ng-template pTemplate="footer">
                                         <button pButton class="p-button-primary mx-2" type="submit" label="Update"
-                                            (click)="onSave(editSections.JobPostBasicDetails,true)"
-                                            [disabled]="isBasicDetailValid() || checkBasicDetailUpdating()"></button>
+                                            (click)="onSave(editSections.JobPostBasicDetails,true)"></button>
                                         <button pButton type="button" label="Cancel" class="p-button-danger"
                                             (click)="showBasicDetailsModal=false && jobPostFormGroup.reset()"></button>
                                     </ng-template>

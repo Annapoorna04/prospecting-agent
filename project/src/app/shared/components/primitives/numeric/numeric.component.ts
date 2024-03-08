@@ -14,7 +14,7 @@ export class NumericComponent {
   @Input() showIncrementButtons = true;
   @Input() minValue = 0;
   @Input() maxValue: any;
-  @Input() value = 0;
+  @Input() value = 1;
   @Input() value2:any = {};
   //value2 = {relativeIntExp:product.relativeIntExp,index: rowIndex}
   @Input() isNgModel:boolean = false;
@@ -29,10 +29,6 @@ export class NumericComponent {
 
   onInputChange(input: any) {
     this.onInput.emit(input);
-  }
-
-  fun(){
-    this.onKeyDown.emit(true);
   }
 
   onInputChange2(input: any) {

@@ -122,6 +122,7 @@ export interface IJobPostInterviewDetails {
   appearance: number;
   presentation: number;
   isAutomatic: boolean;
+  isDeleted?: boolean;
 }
 
 export interface IJobPostDetailView {

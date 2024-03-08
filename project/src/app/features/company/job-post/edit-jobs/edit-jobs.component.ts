@@ -1218,7 +1218,7 @@ export class EditJobsComponent implements OnInit {
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
       status: this.jobPostData ? this.jobPostData.status : null,
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
-      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate: null,
+      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
     });
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
@@ -1591,13 +1591,13 @@ export class EditJobsComponent implements OnInit {
         this.updatedHeaderParts['modifiedDate'] = new Date();
         this.showHeaderModal = false;
         this.latestValueofParticularSection = this.updatedHeaderParts;
-        if(this.jobPostData.status !== 'Drafted'){
-        this.toastService.add({
-          summary: 'JobPost Header',
-          severity: 'success',
-          detail: 'JobPost header updated. Please click on Update button to save changes.',
-        });
-      }
+        if (this.jobPostData.status !== 'Drafted') {
+          this.toastService.add({
+            summary: 'JobPost Header',
+            severity: 'success',
+            detail: 'JobPost header updated. Please click on Update button to save changes.',
+          });
+        }
         break;
       }
       case EditJobModalTypes.JobPostQualification: {
@@ -1851,68 +1851,84 @@ export class EditJobsComponent implements OnInit {
     this.onSave('header', false);
     this.onSaveAsDraft();
   }
- 
+  checkIfNotDeletedInterview(jobPostInterviewModel:IJobPostInterviewDetails[]) {
+    for (let i = 0; i < jobPostInterviewModel.length; i++) {
+        if (!jobPostInterviewModel[i].isDeleted) {
+            return true;
+        }
+    }
+    return false;
+}
+
   onSaveAsDraft() {
     this.setJobDataObtained();
-    let err = '';
-    if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
-      err += 'Location, '
-    }
-    if ([this.jobPostData?.jobPostQualifications.length, this.requiredListSkills.length, this.desiredListSKills.length, this.jobPostInterviewModel.length].includes(0)) {
-      this.toastService.add({
-        summary: 'JobPost Edit',
-        severity: 'error',
-        detail: 'Please fill up all the required fields.',
-      });
-      return;
-    }
+    if (this.jobPostData.status !== 'Drafted') {
+      let err = '';
+      if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
+        err += 'Location, '
+      }
+      if ([this.jobPostData?.jobPostQualifications.length, this.requiredListSkills.length, this.desiredListSKills.length, this.jobPostInterviewModel.length].includes(0)) {
+        this.toastService.add({
+          summary: 'JobPost Edit',
+          severity: 'error',
+          detail: 'Please fill up all the required fields.',
+        });
+        return;
+      }
 
 
-    if (!this.jobPostFormGroup.value.aboutCompany?.length) {
-      err += 'About Company, ';
+      if (!this.jobPostFormGroup.value.aboutCompany?.length) {
+        err += 'About Company, ';
+      }
+      if (!this.jobPostFormGroup.controls.industry.value) {
+        err += 'Industry, ';
+      }
+      if (!this.jobPostFormGroup.controls.pointOfContact.value) {
+        err += 'Point of Contact, ';
+      }
+      if (!this.jobPostFormGroup.controls.workPlace.value) {
+        err += 'Work Place, ';
+      }
+      if (!this.jobPostFormGroup.controls.requirement.value || this.jobPostFormGroup.controls.requirement.value===0) {
+        err += 'Open Positions, ';
+      }
+      if (!this.jobPostData.expiryDate) {
+        err += 'Expiry Date, ';
+      }
+      if (!this.jobPostFormGroup.controls.departmentID.value) {
+        err += 'Department, ';
+      }
+      if (!this.jobPostFormGroup.controls.jobType.value) {
+        err += 'Job Type, ';
+      }
+      if (!this.jobPostFormGroup.controls.compensation.value) {
+        err += 'Compensation, ';
+      }
+      if(!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)){
+        err += 'Interview rounds, ';
+      }
+      // if (!this.jobPostFormGroup.controls.interviewRound.value) {
+      //   err += 'Interview Round, ';
+      // }
+      // console.log('here', this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+      // console.log(' this.jobPostInterviewModel.length',  this.jobPostInterviewModel)
+      if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
+        err += 'Payscale Period, ';
+      }
+      if (!this.jobPostFormGroup.controls.joiningPeriod) {
+        err += 'Joining Period, ';
+      }
+      err = err.slice(0, err.length - 2);
+      if (err.length) {
+        this.toastService.add({
+          summary: 'JobPost Edit',
+          severity: 'error',
+          detail: `Missing fields: ${err}`,
+        });
+        return;
+      }
     }
-    if (!this.jobPostFormGroup.controls.industry.value) {
-      err += 'Industry, ';
-    }
-    if (!this.jobPostFormGroup.controls.pointOfContact.value) {
-      err += 'Point of Contact, ';
-    }
-    if (!this.jobPostFormGroup.controls.workPlace.value) {
-      err += 'Work Place, ';
-    }
-    if (!this.jobPostFormGroup.controls.requirement.value) {
-      err += 'Open Positions, ';
-    }
-    if (!this.jobPostData.expiryDate) {
-      err += 'Expiry Date, ';
-    }
-    if (!this.jobPostFormGroup.controls.departmentID.value) {
-      err += 'Department, ';
-    }
-    if (!this.jobPostFormGroup.controls.jobType.value) {
-      err += 'Job Type, ';
-    }
-    if (!this.jobPostFormGroup.controls.compensation.value) {
-      err += 'Compensation, ';
-    }
-    // if (!this.jobPostFormGroup.controls.interviewRound.value) {
-    //   err += 'Interview Round, ';
-    // }
-    if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
-      err += 'Payscale Period, ';
-    }
-    if (!this.jobPostFormGroup.controls.joiningPeriod) {
-      err += 'Joining Period, ';
-    }
-    err = err.slice(0, err.length - 2);
-    if (err.length) {
-      this.toastService.add({
-        summary: 'JobPost Edit',
-        severity: 'error',
-        detail: `Missing fields: ${err}`,
-      });
-      return;
-    }
+
     let finalPayload: any = this.preparePayload(
       this.updatedBasicDetailParts,
       this.updatedHeaderParts,
@@ -2086,9 +2102,9 @@ export class EditJobsComponent implements OnInit {
   isBasicDetailValid() {
 
     console.log(
-      this.jobPostFormGroup.value 
+      this.jobPostFormGroup.value
     );
-    
+
     if (
       this.jobPostFormGroup.get('industry')?.value === null ||
       this.jobPostFormGroup.get('industry')?.value === 0 ||
