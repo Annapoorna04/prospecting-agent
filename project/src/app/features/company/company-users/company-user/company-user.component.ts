@@ -84,7 +84,6 @@ export class CompanyUserComponent implements OnInit {
         role.checked = false;
       } else {
         role.checked = ev.target.checked;
-        console.log('here', role)
         if(role.checked!==true) {
           this.showRoleError = true;
         } else {
@@ -136,11 +135,11 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
-
-    console.log('Add User Form check:', this.inviteUserForm.value);
     this.inviteUserForm.markAllAsTouched()
-    if (this.inviteUserForm.invalid) return
-
+    if (this.inviteUserForm.invalid) {
+      if (!this.inviteUserForm.value.userType?.length) this.showRoleError = true
+      return
+    }
     this.loadingService.showLoading();
     this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
       next: (response) => {
@@ -156,6 +155,7 @@ export class CompanyUserComponent implements OnInit {
           this.inviteUserForm.get('firstName')?.reset();
           this.inviteUserForm.get('lastName')?.reset();
           this.inviteUserForm.get('userType')?.reset();
+          window.history.back();
         } else {
           this.toastService.add({
             severity: 'error',

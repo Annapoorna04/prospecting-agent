@@ -4,7 +4,7 @@ import { FormControl } from '@angular/forms';
 @Component({
   selector: 'hb-numeric',
   templateUrl: './numeric.component.html',
-  styleUrls: ['./numeric.component.css']
+  styleUrls: ['./numeric.component.scss']
 })
 export class NumericComponent {
 

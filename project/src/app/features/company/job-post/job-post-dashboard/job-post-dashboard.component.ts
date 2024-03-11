@@ -12,7 +12,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { JobPostService } from '../job-post.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../../shared/services/user.service';
-import { MenuItem, MessageService } from 'primeng/api';
+import { MessageService } from 'primeng/api';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';

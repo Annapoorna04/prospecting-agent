@@ -1,0 +1,370 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  Inject,
+  OnInit,
+  PLATFORM_ID,
+  ViewChild,
+} from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { Panel } from 'primeng/panel';
+import { Store } from '@ngrx/store';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { JobPostService } from '../job-post/job-post.service';
+import { MessageService } from 'primeng/api';
+import { UserService } from '../../../shared/services/user.service';
+import { IAppState } from '../../../core/store/core.state';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+
+interface FilterParametersJobDashboard {
+  searchParameter: string;
+  minDate: Date | any;
+  maxDate: Date | any;
+  status: string[];
+  jobTypeID: string[];
+  pageOffSet: number;
+  pageSize: number;
+  sortByNew: boolean;
+  companyID: number;
+}
+
+@Component({
+  selector: 'hb-interviews',
+  templateUrl: './interviews.component.html',
+  styleUrl: './interviews.component.scss',
+})
+export class InterviewsComponent implements OnInit {
+  @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
+  @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
+  @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
+  jobList: any[] = [];
+  pageSizeOption: any[] = [
+    { name: 10, value: 10 },
+    { name: 20, value: 20 },
+    { name: 30, value: 30 },
+    { name: 40, value: 40 },
+  ];
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+  ];
+
+  sortByOption: any[] = [
+    { name: 'Asc', value: 'asc' },
+    { name: 'Desc', value: 'desc' },
+  ];
+  currentJobPostID = 0;
+  currentDate: Date = new Date();
+  deleteJobPostModal: boolean = false;
+  isSufficientCreditJobModal = false;
+  filterFormGroup: any;
+  loginData: any = '';
+  selectDate: string = 'Last 12 months';
+  jobStatus: any[] = [];
+
+  jobType: any;
+  checkedJobStatus: { [key: string]: boolean } = {};
+  checkedJobType: { [key: string]: boolean } = {};
+  checkedJobPosted: { [key: string]: boolean } = {};
+
+  jobDashboardResponse: any;
+  items = [
+    {
+      label: 'Edit',
+      command: (data: any) => {},
+    },
+    {
+      label: 'Clone',
+      command: (data: any) => {},
+    },
+    {
+      label: 'Delete',
+      command: (data: any) => {},
+    },    
+    {
+      label: 'On Hold',
+      command: () => {},
+    },
+    {
+      label: 'Close',
+      command: () => {},
+    },
+    {
+      label: 'Cancel',
+      command: () => {},
+    },
+  ];
+
+  filterParams!: FilterParametersJobDashboard;
+  pageArray: Array<number> = [1];
+  searchPostedBy: string = '';
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private loadingService: LoadingSpinnerService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private jobPostService: JobPostService,
+    private toastService: MessageService,
+    private userService: UserService,
+    private store: Store<IAppState>
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+      if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
+        this.isSufficientCreditJobModal = true;
+      }
+    }
+  }
+
+  onActionClick(mode: string, jobPostID: number) {
+    if (mode === 'Edit') {
+      this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
+    } else if(mode === 'Clone') {
+      this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
+    } else if(mode === 'Delete') {
+      this.currentJobPostID = jobPostID
+      this.deleteJobPostModal = true;
+    }
+  }
+
+  ngOnInit(): void {
+    this.store.select(selectMasterData).subscribe((masterData) => {
+      this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
+      this.jobType.forEach((job: any) => {
+        job.count = 0;
+      });
+    });
+
+    this.filterFormGroup = new FormGroup({
+      pageSize: new FormControl(10),
+      sortBy: new FormControl('desc'),
+    });
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+
+    this.resetFilterParams();
+    this.getJobs();
+  }
+
+  resetFilterParams(){
+    this.filterParams = {
+      searchParameter: '',
+      minDate: new Date(),
+      maxDate: new Date(),
+      status: [],
+      jobTypeID: [],
+      pageOffSet: 1,
+      pageSize: 10,
+      sortByNew: true,
+      companyID: this.loginData.companyID,
+    };
+    this.filterParams.minDate.setFullYear(
+      this.filterParams.minDate.getFullYear() - 1
+    );
+    this.selectDate = 'Last 12 months';
+    this.searchPostedBy = '';
+  }
+
+  getJobs() {
+    this.loadingService.showLoading();
+    this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
+      next: (response: any) => {
+        console.log('job dashboard', response);
+        if (response.success) {
+          this.jobDashboardResponse = response.data;
+          this.loadingService.hideLoading();
+          this.jobType.forEach((job: any) => {
+            let selectedJob = response.data.jobTypeCount.find(
+              (jobs: any) => jobs.jobType === job.jobTypeID
+            );
+            if (selectedJob) {
+              job.count = selectedJob.count;
+            }
+          });
+          this.jobStatus = response.data.jobStatusCount;
+          this.jobList = response.data.companySearchJobDatas;
+          this.pageArray = Array.from(
+            { length: response?.data?.totalPages },
+            (_, i) => i + 1
+          );
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Error - Jobs Dashboard',
+            severity: 'error',
+            detail: response.message,
+          });
+        }
+      },
+      error: (response: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - Jobs Dashboard',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      },
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel2.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel2.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onApplyFilterClick() {
+    this.getJobs();
+  }
+
+  getColorBasedOnStatus(value: any): string {
+    switch (value) {
+      case 'Active':
+        return 'green';
+      case 'closed':
+        return 'red';
+      case 'cancelled':
+        return 'orange';
+      case 'onhold':
+        return 'blue';
+      default:
+        return 'black';
+    }
+  }
+
+  getColorBasedOnJobStatus(value: any): string {
+    switch (value) {
+      case 'Reopen':
+        return '#1BA80F';
+      case 'New':
+        return '';
+      case 'Repost':
+        return '#17A1FA';
+      default:
+        return ''; // Default color if status doesn't match any condition
+    }
+  }
+  onChangeJobStatus(jobStatus: any, event: Event) {
+    this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.status.push(jobStatus.jobStatus);
+    } else {
+      this.filterParams.status = this.filterParams.status.filter(
+        (status) => status !== jobStatus.jobStatus
+      );
+    }
+  }
+
+  onChangeJobType(jobType: any, event: Event) {
+    this.checkedJobType[jobType.jobTypeID] = (event.target as HTMLInputElement).checked;
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.jobTypeID.push(jobType.jobTypeID);
+    } else {
+      this.filterParams.jobTypeID = this.filterParams.jobTypeID.filter(
+        (type) => type !== jobType.jobTypeID
+      );
+    }
+  }
+
+  onJobTitleClick(jobPostID: number) {
+    this.router.navigate(['company', 'jobs', 'view-jobs', jobPostID]);
+  }
+
+  onPageSizeChange(event: any) {
+    this.filterParams.pageSize = event.value;
+    this.getJobs();
+  }
+
+  onChangeSelectDate(event: any) {
+    this.filterParams.maxDate = new Date();
+    this.filterParams.minDate = new Date();
+    if (event.value === 'Last 7 days') {
+      this.filterParams.minDate.setDate(new Date().getDate() - 6);
+    } else if (event.value === 'Last 30 days') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 1);
+    } else if (event.value === 'Last 3 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 3);
+    } else if (event.value === 'Last 6 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 6);
+    } else if (event.value === 'Last 12 months') {
+      this.filterParams.minDate.setFullYear(new Date().getFullYear() - 1);
+    }
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  newPage(i: number) {
+    if (i !== this.filterParams.pageOffSet) 
+    {
+      this.filterParams.pageOffSet = i;
+      this.getJobs();
+    }
+  }
+
+  onJobPostDelete(): void {
+    this.loadingService.showLoading();
+    this.deleteJobPostModal = false;
+    this.jobPostService.deleteJobPost(this.currentJobPostID)
+      .subscribe({
+        next: (response: any) => {
+          if (response.statusCode === 200) {
+            this.loadingService.hideLoading();
+            this.getJobs();
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'success',
+              detail: 'Jobpost deleted successfully..'
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Delete JobPost',
+              severity: 'error',
+              detail: 'Jobpost deletion failed..'
+            });
+          }
+          this.deleteJobPostModal = false;
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Delete JobPost',
+            severity: 'error',
+            detail: 'Jobpost deletion failed..'
+          });
+          this.deleteJobPostModal = false;
+        }
+      });
+    }
+    
+  onClearFilterClick(){
+    this.loadingService.showLoading();
+    for (const jobType of this.jobType) {
+      this.checkedJobType[jobType.jobTypeID] = false;
+    }
+    for (const jobStatus of this.jobStatus) {
+      this.checkedJobStatus[jobStatus.jobStatus] = false;
+    }
+    this.resetFilterParams();
+    this.getJobs();
+  }
+
+  onChangeSortBy(event: any) {
+    this.filterParams.sortByNew = event.value == 'asc' ? false : true;
+    this.getJobs();
+  }
+}

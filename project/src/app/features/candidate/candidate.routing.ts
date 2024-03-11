@@ -16,12 +16,6 @@ const routes: Routes = [
         {
             path:'candidate-dashboard',
             component:CandidateDashboardComponent,
-            // children: [
-            //     {
-            //         path: '',
-            //         component: AppliedJobsComponent
-            //     },
-            // ]
         },
         {
             path: 'applied-jobs',

@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CompanyRoutingModule } from './company-routing.module';
-import { CompanyComponent } from './company.component';
 import { CompanyService } from './services/company.service';
 import { CompanyProfileComponent } from './create-profile/create-profile.component';
 import { ChoosePlanComponent } from './create-profile/choose-plan/choose-plan.component';
@@ -17,7 +16,6 @@ import { CountryService } from './services/country.service';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
 import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
-import { DashComponent } from './dash/dash.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
 import { ViewUserComponent } from './company-users/view-user/view-user.component';
@@ -27,26 +25,26 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
 import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
+import { InterviewsComponent } from './interviews/interviews.component';
 
 
 @NgModule({
   declarations: [
     PostJobComponent,
-    CompanyComponent,
     CompanyProfileComponent,
     ChoosePlanComponent,
     CompanyBasicDetailsComponent,
     CreateProfileSecondScreenComponent,
     PaymentsComponent,
     UpgradeSubscriptionComponent,
+    InterviewsComponent,
     InvoiceComponent,
     CompanyDashboardComponent,
     PaymentCheckoutComponent,
     ViewCompanyProfileComponent,
-    JobPostComponent,
+    JobPostComponent, // this component is currently not in use
     ViewJobsComponent,
     EditJobsComponent,
-    DashComponent,
     CompanyUserComponent,
     CompanyUsersComponent,
     ViewUserComponent,

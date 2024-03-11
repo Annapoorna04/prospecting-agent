@@ -242,7 +242,7 @@
                                 <td>{{user?.firstName}}</td>
                                 <td>{{user?.lastName}}</td>
                                 <td>{{user?.email}}</td>
-                                <td (click)="showAssignRolePopup()" style="cursor: pointer;">
+                                <td (click)="showAssignRolePopup(user)" style="cursor: pointer;">
                                     <!-- <ng-container *ngIf="!user?.roleName">
                                         <span style="color: #1BA80F;cursor: pointer;"
                                             (click)="showAssignRolePopup()">Assign Role</span>
@@ -379,11 +379,11 @@
     </ng-template>
 </p-dialog>
 
-<p-dialog header="Title" header="Assign Role" [(visible)]="assignRolePopup" [modal]="true"
-    [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '30vw'}" [baseZIndex]="10000"
+<p-dialog header="Title" header="{{assignRole.userId+'. ' + assignRole.userName}}" [(visible)]="assignRole.showPopup"
+    [modal]="true" [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '30vw'}" [baseZIndex]="10000"
     [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
-        <label>Access Level<span class="mandatory">*</span></label>
+        <label>Set Access Level<span class="mandatory">*</span></label>
         <div class="form-check mt-3" *ngFor="let role of roleList; let i = index">
             <input (change)="roleChanged(role.value, $event)" class="form-check-input" type="checkbox"
                 [id]="'defaultCheck'+i" [checked]="role.checked">

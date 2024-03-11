@@ -3,7 +3,6 @@ import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, takeWhile } from 'rxjs';
 import { IAppState } from '../../../core/store/core.state';
-import { ICompany } from '../../../core/interfaces/company';
 import { Component, OnInit, OnDestroy, PLATFORM_ID, Inject } from '@angular/core';
 import { CompanyService } from '../services/company.service';
 import { environment } from '../../../../environments/environment';
@@ -12,15 +11,13 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { CommonService } from '../../../shared/services/common.service';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
-import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
-import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
-import { setLoginUserAction, updateUserData } from '../../../core/store/core.actions';
+import { ILocation } from '../../../shared/models/shared.models';
+import { updateUserData } from '../../../core/store/core.actions';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ICity, ICountry, IMasterData, IState } from '../../../shared/models/master-data.model';
-import { IEditCompanyAdditionalDetailsFormGroup, IEditCompanyFormGroup } from '../models/company.model';
+import { IEditCompanyFormGroup } from '../models/company.model';
 import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { removeCompanyBenefit, setCurrentCompanyAction, updateCompanyBenefit } from '../../../core/store/company/company.actions';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Event, NavigationExtras, NavigationStart, Router } from '@angular/router';
@@ -105,7 +102,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
-    private commonService: CommonService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private userService: UserService,

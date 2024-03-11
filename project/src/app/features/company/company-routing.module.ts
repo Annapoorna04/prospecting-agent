@@ -1,16 +1,13 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { CompanyComponent } from './company.component';
 import { CompanyProfileComponent } from './create-profile/create-profile.component';
 import { CreateProfileSecondScreenComponent } from './create-profile/create-profile-second-screen/create-profile-second-screen.component';
 import { roles } from '../../shared/constants/shared.constants';
 import { AuthGuard } from '../../core/guards/auth.guard';
-import { PaymentsComponent } from './payments/payments.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
 import { ViewCompanyProfileComponent } from './view-company-profile/view-company-profile.component';
-import { JobPostComponent } from './job-post/job-post.component';
 import { ViewJobsComponent } from './job-post/view-jobs/view-jobs.component';
 import { CompanyUserComponent } from './company-users/company-user/company-user.component';
 import { CompanyUsersComponent } from './company-users/company-users.component';
@@ -20,26 +17,27 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
+import { InterviewsComponent } from './interviews/interviews.component';
 
 
 
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
-  { path: '', component: CompanyComponent },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'view-profile', component: ViewCompanyProfileComponent, data: { roles: roles.company } },
   { path: 'change-subscription', component: UpgradeSubscriptionComponent, data: { roles: roles.company } },
-  { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company }},
-  { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent},
-  { path: 'dashboard', component: CompanyDashboardComponent, data: { roles: roles.company } },
-  { path: 'payment-checkout', component:PaymentCheckoutComponent },
-  { path: 'jobs', component: JobPostDashboardComponent},
-  { path: 'jobs/post-job', component:PostJobComponent },
-  { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent},
-  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent},
-  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent},
-  { path: 'payment-checkout/:id', component:PaymentCheckoutComponent },
-  { path: 'paymentPlan', component:CompanyProfileComponent,data: { roles: roles.company }  },
+  { path: 'interviews', component: InterviewsComponent },
+  { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } },
+  { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent },
+  { path: 'payment-checkout', component: PaymentCheckoutComponent },
+  { path: 'jobs', component: JobPostDashboardComponent },
+  { path: 'jobs/post-job', component: PostJobComponent },
+  { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent },
+  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },
+  { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent },
+  { path: 'payment-checkout/:id', component: PaymentCheckoutComponent },
+  { path: 'paymentPlan', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/update-user/:id', component: UpdateUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

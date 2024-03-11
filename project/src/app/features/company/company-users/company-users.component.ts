@@ -66,7 +66,11 @@ export class CompanyUsersComponent {
   editUserModal: boolean = false;
   editUserForm!: FormGroup<IEditCompanyUserFormGroup>;
   isdCodes?: ICountry[] = [];
-  assignRolePopup = false
+  assignRole = {
+    showPopup: false,
+    userId: 0,
+    userName: ''
+  }
   userRoles = userRoles;
   searchForm: FormGroup = new FormGroup({})
 
@@ -126,23 +130,16 @@ export class CompanyUsersComponent {
       } else {
         role.checked = ev.target.checked;
         console.log('here', role)
-        if(role.checked!==true) {
+        if (role.checked !== true) {
           this.showRoleError = true;
         } else {
           this.showRoleError = false;
-          this.toastService.add({
-            severity: 'error',
-            detail: 'No API endpoint',
-            summary: 'Cannot update role',
-            life: 3000
-          });
         }
       }
     });
   }
 
   getCompanyUsers() {
-    console.log('funtion initiated')
     this.loadingService.showLoading()
 
     let formObject = <any>{}
@@ -356,16 +353,22 @@ export class CompanyUsersComponent {
     this.deleteUserModal = false;
   }
 
-  showAssignRolePopup() {
-    this.assignRolePopup = true
+  showAssignRolePopup(user: any) {
+    console.log('here', user)
+    this.assignRole = {
+      userId: user.userID,
+      userName: user.firstName + ' ' + user.lastName,
+      showPopup: true
+    }
   }
 
   toggleAssignRolePopup() {
-    this.assignRolePopup = false
+    this.assignRole.showPopup = false
   }
 
   updateRole() {
-    this.assignRolePopup = false
+    this.assignRole.showPopup = false
+    // TODO call api to update role here
   }
 
   deleteUser(index: any, isAdmin: any) {

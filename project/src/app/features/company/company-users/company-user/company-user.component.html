@@ -52,7 +52,8 @@
                                         ID.</small>
 
                                     <small class="block text-danger"
-                                        *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered must be related to this company.</small>
+                                        *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered must
+                                        be related to this company.</small>
                                 </ng-container>
                             </hb-email>
                         </div>
@@ -66,15 +67,16 @@
                         <div class="col-lg-6">
                             <div class="row">
                                 <label>Access Level<span class="mandatory">*</span></label>
-                                <div class="form-check col-lg-4 mt-3" *ngFor="let role of roleList; let i = index">
-                                    <input (change)="roleChanged(role.value, $event)" class="form-check-input"
-                                        type="checkbox" [id]="'defaultCheck'+i" [checked]="role.checked">
-                                    <label class="form-check-label ms-1" [for]="'defaultCheck'+i">
-                                        {{role.name}}
-                                    </label>
+                                <div class="d-flex mt-2">
+                                    <div class="form-check" *ngFor="let role of roleList; let i = index">
+                                        <input (change)="roleChanged(role.value, $event)" class="form-check-input"
+                                            type="checkbox" [id]="'defaultCheck'+i" [checked]="role.checked">
+                                        <label class="form-check-label ms-2" [for]="'defaultCheck'+i">
+                                            {{role.name}}
+                                        </label>
+                                    </div>
                                 </div>
-                                <small class="block text-danger"
-                                *ngIf="showRoleError">Select one access level</small>
+                                <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
                             </div>
                         </div>
                     </div>
