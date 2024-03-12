@@ -98,3 +98,15 @@
     justify-content: center;
     cursor: pointer;
 }
+
+::ng-deep .p-panel {
+    box-shadow: none;
+  
+    .p-panel-header {
+      padding: 0;
+    }
+  
+    .p-panel-content {
+      padding: 0;
+    }
+  }

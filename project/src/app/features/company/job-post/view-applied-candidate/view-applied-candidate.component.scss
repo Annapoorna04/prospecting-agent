@@ -62,17 +62,6 @@
     border-radius: 99px;
 }
 
-.filter-panel {
-    ::ng-deep .p-panel-toggler {
-        width: inherit;
-        height: inherit;
-    }
-
-    ::ng-deep .p-panel-header {
-        margin-bottom: 6px;
-    }
-}
-
 .home-breadcrum {
     padding-top: 2%;
     padding-bottom: 2%;
@@ -82,9 +71,21 @@
     }
 }
 
+::ng-deep .p-panel {
+    box-shadow: none;
+  
+    .p-panel-header {
+      padding: 0;
+    }
+  
+    .p-panel-content {
+      padding: 0;
+    }
+  }
+
 .pagination-button {
     padding: 10px;
-    width: 40px; 
+    width: 40px;
     height: 40px;
     border-radius: 50%;
     display: flex;
@@ -154,3 +155,21 @@
         margin-bottom: 6px;
     }
 }
+
+.divider {
+    border-bottom: 1px solid #cbcfcf;
+    margin: 18px 0px;
+}
+
+::ng-deep .applied-dropdown .p-dropdown, .p-inputnumber-input{
+    border: 1px solid #1BA80F !important;
+    background: #1ba80f !important;
+}
+::ng-deep .applied-dropdown  .p-dropdown .p-inputtext, .p-calendar-w-btn .p-inputtext{
+    color: white !important;
+}
+
+::ng-deep .applied-dropdown .p-icon{
+    color: white !important;
+}
+

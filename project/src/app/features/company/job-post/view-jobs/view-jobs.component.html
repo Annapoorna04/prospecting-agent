@@ -336,7 +336,7 @@
                     </p-tabPanel>
                     <ng-container *ngIf="user!=='candidate'">
                         <p-tabPanel header="Job Seekers Applied"  >
-                            <div class="tile job-tile" *ngIf="activeTabIndex == 1 ">
+                            <div *ngIf="activeTabIndex == 1">
                                 <hb-view-applied-candidate [jobId]="jobPostID" ></hb-view-applied-candidate>
                             </div>
                         </p-tabPanel>

@@ -1,4 +1,4 @@
-<div class="row" style="padding: 5px" [formGroup]="filterForm">
+<div class="row" [formGroup]="filterForm">
     <div class="col-lg-3 ">
         <div class="tile filter-panel">
             <div class="d-flex">
@@ -28,7 +28,7 @@
                     <span class="mb-2">Loction</span>
 
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search location" (keyup)="searchLocation($event)"
@@ -51,7 +51,7 @@
                     </ng-container>
                     <span style="font-size: 12px; color: #1BA80F;" *ngIf="getLocationCount() > 4">
                         +{{getLocationCount() - 4}} more location </span>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -60,7 +60,7 @@
                     <span class="mb-2">Skills</span>
 
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search skill" (keyup)="searchSkills($event)"
@@ -82,7 +82,7 @@
                     </ng-container>
                     <span style="font-size: 12px; color: #1BA80F;" *ngIf="skillsFilterList.length > 4">
                         +{{skillsFilterList.length - 4}} more skills </span>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -90,7 +90,7 @@
                 <ng-template pTemplate="header">
                     <span class="mb-2">Experience</span>
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="minExp"
@@ -105,7 +105,7 @@
                         </div>
                     </div>
 
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -113,7 +113,7 @@
                 <ng-template pTemplate="header">
                     <span class="mb-2">Salary (INR-Lacs)</span>
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="minSal"
@@ -128,7 +128,7 @@
                         </div>
                     </div>
 
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -136,13 +136,13 @@
                 <ng-template pTemplate="header">
                     <span class="mb-2">Current Company</span>
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" formControlName="currentCompany" placeholder="Search company"
                             style="padding-right: 35px;" />
                     </div>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -150,13 +150,13 @@
                 <ng-template pTemplate="header">
                     <span class="mb-2">Current Designation</span>
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" formControlName="currentDesignation"
                             placeholder="Search designation" style="padding-right: 35px;" />
                     </div>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -165,7 +165,7 @@
                     <span class="mb-2">Department and Role</span>
 
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search Department/role" style="padding-right: 35px;"
@@ -188,7 +188,7 @@
                     </ng-container>
                     <span style="font-size: 12px; color: #1BA80F;" *ngIf="getDepartmentCount() > 4">
                         +{{getDepartmentCount() - 4}} more departments </span>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -197,7 +197,7 @@
                     <span class="mb-2">Industries</span>
 
                 </ng-template>
-                <ul>
+                <div class="d-flex flex-column">
                     <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search Industries" style="padding-right: 35px;"
@@ -220,7 +220,7 @@
                     </ng-container>
                     <span style="font-size: 12px; color: #1BA80F;" *ngIf="getIndustryCount() > 4">
                         +{{getIndustryCount() - 4}} more skills </span>
-                </ul>
+                </div>
             </p-panel>
             <hr>
 
@@ -278,8 +278,8 @@
                 <span class="applied-jobs-body center-text">
                     <span>
                         Show
-                    </span>
-                    <span><p-dropdown [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
+                    </span> 
+                    <span><p-dropdown  [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
                             optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                 </span>
             </div>
@@ -316,12 +316,12 @@
                         </div>
                         <div class="applied-jobs-head-img">
                             <img [src]="appliedListData?.profilePhoto"
-                                style="width: 80px; height: 80px; object-fit: fill; border-radius:100px;" />
+                                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
                         </div>
                     </div>
-                    <div class="w-100 " style="border-bottom: 1px solid #cbcfcf;margin:8px 0px;"></div>
+                    <div class="w-100 divider"></div>
                     <div class="w-100 row">
-                        <div class="col-lg-6" style="display: flex;flex-direction: column;gap: 4px;">
+                        <div class="col-lg-6 " style="display: flex;flex-direction: column;gap: 4px;">
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body">Current Designation</span>
                                 <span class="applied-jobs-body">{{appliedListData?.employments[0]?.jobTitle}} </span>
@@ -410,7 +410,7 @@
                         </div>
 
                     </div>
-                    <div class="w-100 " style="border-bottom: 1px solid #cbcfcf;margin:8px 0px;"></div>
+                    <div class="w-100 divider"></div>
 
                     <div style="display: flex;flex-direction: row;justify-content: space-between;">
                         <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
@@ -418,7 +418,7 @@
                             <div> Current round : {{appliedListData?.currentRound }} </div>
                         </div>
 
-                        <div><p-dropdown [options]="jobStatus" optionLabel="name" optionValue="value"></p-dropdown>
+                        <div><p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name" optionValue="value"></p-dropdown>
                         </div>
                     </div>
 
