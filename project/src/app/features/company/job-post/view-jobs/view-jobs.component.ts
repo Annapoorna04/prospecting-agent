@@ -23,7 +23,6 @@ import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company
 import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
 import Quill from 'quill';
-import { an } from '@fullcalendar/core/internal-common';
 import { IWorkplace } from '../models/post-job.model';
 import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
@@ -47,6 +46,7 @@ export class ViewJobsComponent implements OnInit {
   masterData!: IMasterData;
   isAutomatic: boolean = true
   companyId: number | undefined;
+  activeTabIndex = 0
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -181,6 +181,13 @@ export class ViewJobsComponent implements OnInit {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
+
+    this.activatedRoute.queryParamMap.subscribe((params:any) => {
+      if(params?.params?.activeTab){
+        this.activeTabIndex = params?.params?.activeTab
+      }
+    })
+
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
@@ -412,4 +419,8 @@ export class ViewJobsComponent implements OnInit {
   getUser(userId: number) {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
-}
+
+  changeIndex(index:any){
+    this.activeTabIndex = index.index
+  }
+} 

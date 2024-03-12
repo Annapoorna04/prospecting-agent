@@ -34,6 +34,9 @@
                 <li class="nav-item">
                     <a class="nav-link" routerLink="/company/interviews">Interviews</a>
                 </li>
+                <li class="nav-item" *ngIf="loggedInUser?.userType !== 'CANDIDATE'">
+                    <a class="nav-link" aria-current="page" routerLink="/company/job-seeker">Job Seekers</a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" routerLink="/coming-soon">Library</a>
                 </li>

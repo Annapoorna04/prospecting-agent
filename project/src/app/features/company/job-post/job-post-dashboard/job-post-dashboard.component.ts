@@ -333,6 +333,12 @@ export class JobPostDashboardComponent implements OnInit {
     this.router.navigate(['company', 'jobs', 'view-jobs', jobPostID]);
   }
 
+  candidateAppliedClick(jobPostID: number) {
+    this.router.navigateByUrl(`company/jobs/view-jobs/${jobPostID}?activeTab=1`)
+  }
+
+  
+
   onPageSizeChange(event: any) {
     this.filterParams.pageSize = event.value;
     this.getJobs();

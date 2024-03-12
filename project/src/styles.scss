@@ -50,7 +50,7 @@ p {
   font-weight: 300;
 }
 
-.ql-editor p{
+.ql-editor p {
   color: black !important;
   font-size: 16px;
   line-height: 22px;
@@ -246,21 +246,22 @@ label {
 
 //p-tab small screen
 @media screen and (max-width: 600px) {
-  .p-tabview .p-tabview-nav .p-tabview-ink-bar{
+  .p-tabview .p-tabview-nav .p-tabview-ink-bar {
     display: none !important;
   }
 
-  .p-tabview .p-tabview-nav li{
+  .p-tabview .p-tabview-nav li {
     width: 100% !important;
   }
-  
-  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol, .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul{
-  display: flex !important;
-  flex-direction: column !important;
-  padding-left: 0px !important;
-  align-items: start !important;
+
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol,
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul {
+    display: flex !important;
+    flex-direction: column !important;
+    padding-left: 0px !important;
+    align-items: start !important;
   }
-  
+
   .p-tabview-title {
     font-size: 14px;
   }
@@ -420,7 +421,7 @@ textarea:focus,
   background-color: #1ba80f !important;
 }
 
-.p-datatable .p-datatable-thead > tr > th {
+.p-datatable .p-datatable-thead>tr>th {
   background: #627e9a;
   color: white;
 }
@@ -680,11 +681,14 @@ textarea:focus,
 }
 
 // :host ::ng-deep {
-  .lang-auto {
-    .p-inputtext, textarea {
-      height: unset !important;
-    }
+.lang-auto {
+
+  .p-inputtext,
+  textarea {
+    height: unset !important;
   }
+}
+
 // }
 
 .blk-clr {
@@ -699,7 +703,7 @@ textarea:focus,
   background: var(--blue) !important;
 }
 
-.p-splitbutton.p-button-success > .p-button {
+.p-splitbutton.p-button-success>.p-button {
   background: var(--blue) !important;
 }
 
@@ -748,6 +752,7 @@ p-inputnumber,
 }
 
 @media screen and (max-width: 768px) {
+
   .tab-box,
   .p-tabview-panels {
     margin-top: 30px;
@@ -787,12 +792,18 @@ p-inputnumber,
   top: unset !important;
 }
 
-.dash-menu .p-menu-list ol, ul {
+.dash-menu .p-menu-list ol,
+ul {
   padding-left: 10px !important
 }
 
-.dash-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
-  padding: 0.75rem 0rem !important ;
+.dash-menu .p-menuitem>.p-menuitem-content .p-menuitem-link {
+  padding: 0.75rem 0rem !important;
+}
+
+.candidate-menu .p-menuitem>.p-menuitem-content .p-menuitem-link {
+  left: 20% !important;
+  top: 2px !important;
 }
 
 .pop-calendar {
@@ -930,9 +941,7 @@ form.ng-valid .p-button-outlined .p-button-label {
   margin-left: 5px !important;
 }
 
-.select2-container--default
-  .select2-selection--single
-  .select2-selection__arrow {
+.select2-container--default .select2-selection--single .select2-selection__arrow {
   top: 8px !important;
 }
 
@@ -1025,7 +1034,8 @@ button {
   margin: 0 auto !important;
 }
 
-.p-button-primary, .p-button-danger {
+.p-button-primary,
+.p-button-danger {
   border-radius: 5px !important;
 }
 
@@ -1045,10 +1055,10 @@ button {
 }
 
 .p-datatable .p-sortable-column .p-sortable-column-icon {
-  color: white ;
+  color: white;
 }
 
-.p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon{
+.p-datatable .p-sortable-column:not(.p-highlight):hover .p-sortable-column-icon {
   color: rgb(13, 126, 3) !important;
 }
 
@@ -1061,8 +1071,9 @@ button {
   left: 0% !important;
   top: unset !important;
 }
-.sideMenuItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
-  padding: 0.75rem 0rem !important ;
+
+.sideMenuItem .p-menu .p-menuitem>.p-menuitem-content .p-menuitem-link {
+  padding: 0.75rem 0rem !important;
 }
 
 .sideCameraItem .p-menu {
@@ -1075,14 +1086,16 @@ button {
   top: unset !important;
 }
 
-.sideCameraItem .p-menu-list ol, ul {
-  padding-left :10px !important
-}
-.sideCameraItem .p-menu .p-menuitem > .p-menuitem-content .p-menuitem-link{
-  padding: 0.75rem 0rem !important ;
+.sideCameraItem .p-menu-list ol,
+ul {
+  padding-left: 10px !important
 }
 
-.disabled-email .p-inputtext{
+.sideCameraItem .p-menu .p-menuitem>.p-menuitem-content .p-menuitem-link {
+  padding: 0.75rem 0rem !important;
+}
+
+.disabled-email .p-inputtext {
   background: #EEEEEE !important;
 }
 
@@ -1092,7 +1105,7 @@ button {
 
 }
 
-.p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token{
+.p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token {
   background: #C6E3FF !important;
 }
 
@@ -1112,6 +1125,6 @@ button {
   border-color: #333 transparent transparent transparent;
 }
 
-.p-autocomplete .p-autocomplete-loader{
+.p-autocomplete .p-autocomplete-loader {
   display: none !important;
 }

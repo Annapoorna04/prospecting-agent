@@ -93,9 +93,9 @@
                 </div>
             </div>
 
-            <div class="tile mt-3 tab-tile">
+            <div class=" mt-3 ">
                 <!-- Job details============================================================================ -->
-                <p-tabView>
+                <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
 
                     <p-tabPanel header="Job Details">
                         <div class="mt-4 job-details-part">
@@ -161,126 +161,189 @@
                                 <div class="skills-head ">
                                     <div>Locations</div>
                                 </div>
-                                <div *ngIf="!companyLocations?.length">
-                                    <p class="pl-1">No Locations Added</p>
+                                <div class="grid-title">Job Type</div>
+                                <div class="grid-desc">
+                                    <span
+                                        class="colon">:</span>{{jobPostData?masterMapData['jobTypes'][jobPostData?.jobTypeID]:''}}
                                 </div>
-                                <div class="list-records" *ngIf="!!companyLocations?.length">
-                                    <ul class="locations">
-                                        <li *ngFor="let location of companyLocations">
-                                            <i class="pi pi-map-marker"></i>&nbsp;
-                                            <span>
-                                                {{ location.streetAddress && location.streetAddress + ", "
-                                                }}{{ location.cityID | idToNamePipe : "cityID" | async }},
-                                                {{ location.stateID | idToNamePipe : "stateID" | async }},
-                                                {{ location.countryID | idToNamePipe : "countryID" | async }}
-                                                {{ location.zipCode }}
-                                            </span>
+                                <div class="grid-title">Compensation</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ jobPostData?.compensation }}
+                                </div>
+                                <div class="grid-title">Interview Round</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ jobPostData?.rounds }}
+                                </div>
+                                <div class="grid-title">Pay Scale Period</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{
+                                    jobDataMap['payScalePeriodsMap'][jobPostData?.payScalePeriod] }}
+                                </div>
+                                <div class="grid-title">Joining Period</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{
+                                    jobDataMap['joiningPeriodsMap'][jobPostData?.joiningPeriod] }}
+                                </div>
+                                <div class="grid-title">Workplace</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ getWorkPlace(jobPostData?.modeOfWork) }}
+                                </div>
+                                <div class="grid-title">Point of Contact</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ getUser(jobPostData?.poc) }}
+                                </div>
+                                <div class="grid-title">Department</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ jobPostData?.departmentID | idToNamePipe:
+                                    'departmentID'
+                                    | async }}
+                                </div>
+                                <div class="grid-title">Valid Till</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ jobPostData?.expiryDate | date: 'medium' }}
+                                </div>
+                                <div class="grid-title">Open Positions</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span> {{ jobPostData?.requirement }}
+                                </div>
+                                <div class="grid-title">About Company</div>
+                                <div class="grid-desc">
+                                    <span class="colon">:</span>
+                                    <span lang="de">
+                                        {{ jobPostData?.aboutCompany }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="row mt-5">
+                                <div class="skills-section">
+                                    <div class="skills-head ">
+                                        <div>Locations</div>
+                                    </div>
+                                    <div *ngIf="!companyLocations?.length">
+                                        <p class="pl-1">No Locations Added</p>
+                                    </div>
+                                    <div class="list-records" *ngIf="!!companyLocations?.length">
+                                        <ul class="locations">
+                                            <li *ngFor="let location of companyLocations">
+                                                <i class="pi pi-map-marker"></i>&nbsp;
+                                                <span>
+                                                    {{ location.streetAddress && location.streetAddress + ", "
+                                                    }}{{ location.cityID | idToNamePipe : "cityID" | async }},
+                                                    {{ location.stateID | idToNamePipe : "stateID" | async }},
+                                                    {{ location.countryID | idToNamePipe : "countryID" | async }}
+                                                    {{ location.zipCode }}
+                                                </span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-5">
+                                <div class="skills-section">
+                                    <div class="skills-head ">
+                                        <div>Qualifications</div>
+                                    </div>
+                                    <div *ngIf="!jobPostData?.jobPostQualifications.length">
+                                        <p class="pl-1">No Qualifications Added</p>
+                                    </div>
+                                    <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
+                                        <ul class="qualifications">
+                                            <li *ngFor="let qualification of jobPostData?.jobPostQualifications;"><img
+                                                    src="./../../../../../assets/images/qualificationicon.png" alt="">
+                                                &nbsp; <span>
+                                                    {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
+                                                    {{masterMapData['specializations'][qualification.specializationID]}}</span>
+                                            </li>
+                                        </ul>
+                                    </ng-container>
+                                </div>
+                            </div>
+                            <div class="row mt-5">
+                                <div class="skills-section">
+                                    <div class="skills-head ">
+                                        <div>Skills</div>
+                                    </div>
+
+                                    <div class="skills-body-heading">
+                                        <h3>Required Skills</h3>
+                                    </div>
+                                    <div *ngIf="!requiredListSkills.length">
+                                        <p class="pl-1">No Required SKills Added</p>
+                                    </div>
+                                    <div class="row row-cols-6 gap-2 text-center" *ngIf="!!requiredListSkills.length">
+                                        <ng-container *ngFor="let reqSkill of requiredListSkills">
+                                            <div class="col py-2 px-2 border border-success rounded-pill">
+                                                <div class="d-flex flex-grow-4 justify-content-center">
+                                                    <strong>{{masterMapData['skills'][reqSkill.skillID]}}</strong>
+                                                    &nbsp;
+                                                    <span class="exp"
+                                                        style="color: green;">({{reqSkill.yearsOfExperience}}yrs)</span>
+                                                </div>
+                                                <!-- {{masterMapData['skills'][reqSkill.skillID]}} -->
+                                            </div>
+                                        </ng-container>
+                                    </div>
+
+
+                                    <div class="skills-body-heading">
+                                        <h3>Desired Skills</h3>
+                                    </div>
+                                    <div *ngIf="!desiredListSKills.length">
+                                        <p class="pl-1">No Required SKills Added</p>
+                                    </div>
+                                    <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length">
+                                        <ng-container *ngFor="let desSkill of desiredListSKills">
+                                            <div class="col py-2 px-2 border border-success rounded-pill">
+                                                <div class="d-flex flex-grow-4 justify-content-center">
+                                                    <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;
+                                                    <span class="exp"
+                                                        style="color: green;">({{desSkill.yearsOfExperience}}yrs)</span>
+                                                </div>
+                                                <!-- {{masterMapData['skills'][desSkill.skillID]}} -->
+                                            </div>
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-5">
+                                <div class="skills-section">
+                                    <div class="skills-head ">
+                                        <div>Benefits</div>
+                                    </div>
+                                    <div *ngIf="!companyBenefits?.length">
+                                        <p class="pl-1">No Benefit Added</p>
+                                    </div>
+                                    <ul class="benefits-section" *ngIf="!!companyBenefits?.length">
+                                        <li *ngFor="let benefit of companyBenefits; let i = index"
+                                            class="d-flex flex-column gap-1">
+                                            <div class="d-flex gap-1" style="flex-direction: column;">
+                                                <span class="d-flex" style="padding-left: 5px;">
+                                                    <button pButton type="button" icon="pi pi-check" iconPos="left"
+                                                        class="p-button-primary p-button-rounded   benefit-name benefit-btn-check">
+                                                    </button>
+                                                    <p class="fw-bold">{{ benefit.benefitName }}</p>
+                                                </span>
+                                                <p lang="de" class="description"
+                                                    style="padding-left: 20px;word-break: break-word; hyphens: auto;">{{
+                                                    benefit.description }}</p>
+                                            </div>
                                         </li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
-                        <div class="row mt-5">
-                            <div class="skills-section">
-                                <div class="skills-head ">
-                                    <div>Qualifications</div>
-                                </div>
-                                <div *ngIf="!jobPostData?.jobPostQualifications.length">
-                                    <p class="pl-1">No Qualifications Added</p>
-                                </div>
-                                <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
-                                    <ul class="qualifications">
-                                        <li *ngFor="let qualification of jobPostData?.jobPostQualifications;"><img
-                                                src="./../../../../../assets/images/qualificationicon.png" alt="">
-                                            &nbsp; <span>
-                                                {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
-                                                {{masterMapData['specializations'][qualification.specializationID]}}</span>
-                                        </li>
-                                    </ul>
-                                </ng-container>
-                            </div>
-                        </div>
-                        <div class="row mt-5">
-                            <div class="skills-section">
-                                <div class="skills-head ">
-                                    <div>Skills</div>
-                                </div>
 
-                                <div class="skills-body-heading">
-                                    <h3>Required Skills</h3>
-                                </div>
-                                <div *ngIf="!requiredListSkills.length">
-                                    <p class="pl-1">No Required SKills Added</p>
-                                </div>
-                                <div class="row row-cols-6 gap-2 text-center" *ngIf="!!requiredListSkills.length">
-                                    <ng-container *ngFor="let reqSkill of requiredListSkills">
-                                        <div class="col py-2 px-2 border border-success rounded-pill">
-                                            <div class="d-flex flex-grow-4 justify-content-center">
-                                                <strong>{{masterMapData['skills'][reqSkill.skillID]}}</strong> &nbsp;
-                                                <span class="exp"
-                                                    style="color: green;">({{reqSkill.yearsOfExperience}}yrs)</span>
-                                            </div>
-                                            <!-- {{masterMapData['skills'][reqSkill.skillID]}} -->
-                                        </div>
-                                    </ng-container>
-                                </div>
-
-
-                                <div class="skills-body-heading">
-                                    <h3>Desired Skills</h3>
-                                </div>
-                                <div *ngIf="!desiredListSKills.length">
-                                    <p class="pl-1">No Required SKills Added</p>
-                                </div>
-                                <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length">
-                                    <ng-container *ngFor="let desSkill of desiredListSKills">
-                                        <div class="col py-2 px-2 border border-success rounded-pill">
-                                            <div class="d-flex flex-grow-4 justify-content-center">
-                                                <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;
-                                                <span class="exp"
-                                                    style="color: green;">({{desSkill.yearsOfExperience}}yrs)</span>
-                                            </div>
-                                            <!-- {{masterMapData['skills'][desSkill.skillID]}} -->
-                                        </div>
-                                    </ng-container>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row mt-5">
-                            <div class="skills-section">
-                                <div class="skills-head ">
-                                    <div>Benefits</div>
-                                </div>
-                                <div *ngIf="!companyBenefits?.length">
-                                    <p class="pl-1">No Benefit Added</p>
-                                </div>
-                                <ul class="benefits-section" *ngIf="!!companyBenefits?.length">
-                                    <li *ngFor="let benefit of companyBenefits; let i = index"
-                                        class="d-flex flex-column gap-1">
-                                        <div class="d-flex gap-1" style="flex-direction: column;">
-                                            <span class="d-flex" style="padding-left: 5px;">
-                                                <button pButton type="button" icon="pi pi-check" iconPos="left"
-                                                    class="p-button-primary p-button-rounded   benefit-name benefit-btn-check">
-                                                </button>
-                                                <p class="fw-bold">{{ benefit.benefitName }}</p>
-                                            </span>
-                                            <p lang="de" class="description"
-                                                style="padding-left: 20px;word-break: break-word; hyphens: auto;">{{
-                                                benefit.description }}</p>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
                     </p-tabPanel>
                     <ng-container *ngIf="user!=='candidate'">
-                        <p-tabPanel header="Job Seekers Applied">
+                        <p-tabPanel header="Job Seekers Applied"  >
+                            <div class="tile job-tile" *ngIf="activeTabIndex == 1 ">
+                                <hb-view-applied-candidate [jobId]="jobPostID" ></hb-view-applied-candidate>
+                            </div>
                         </p-tabPanel>
                         <p-tabPanel header="Interviews">
                         </p-tabPanel>
-                    </ng-container>
-                </p-tabView>
+                    </ng-container> 
+                </p-tabView> 
             </div>
 
 

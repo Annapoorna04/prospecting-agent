@@ -17,6 +17,7 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
+import { JobSeekerListComponent } from './job-seeker-list/job-seeker-list.component';
 import { InterviewsComponent } from './interviews/interviews.component';
 
 
@@ -43,7 +44,9 @@ const routes: Routes = [
   { path: 'users/update-user/:id', component: UpdateUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
-  { path: 'view-user', component: ViewUserProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
+  { path: 'view-user', component: ViewUserProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
+ 
 ];
 
 @NgModule({

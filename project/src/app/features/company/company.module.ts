@@ -25,6 +25,8 @@ import { EditJobsComponent } from './job-post/edit-jobs/edit-jobs.component';
 import { PostJobComponent } from './job-post/post-job/post-job/post-job.component';
 import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
+import { ViewAppliedCandidateComponent } from './job-post/view-applied-candidate/view-applied-candidate.component';
+import { JobSeekerListComponent } from './job-seeker-list/job-seeker-list.component';
 import { InterviewsComponent } from './interviews/interviews.component';
 
 
@@ -51,7 +53,9 @@ import { InterviewsComponent } from './interviews/interviews.component';
     SearchPipe,
     UpdateUserComponent,
     JobPostDashboardComponent,
-    ViewUserProfileComponent
+    ViewUserProfileComponent,
+    ViewAppliedCandidateComponent,
+    JobSeekerListComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [

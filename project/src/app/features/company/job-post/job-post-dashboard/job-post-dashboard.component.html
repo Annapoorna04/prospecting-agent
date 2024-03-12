@@ -178,8 +178,8 @@
                      </div>
                      <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
                         {{data?.jobPostCode}})</div>
-                     <div style="color: #92929D;">Candidate Applied: <span
-                           style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;">
+                     <div style="color: #92929D;" (click)=" data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : ''">Candidate Applied: <span
+                           style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;" [ngStyle]="{'cursor': data?.candidatesAppliedCount > 0 ? 'pointer' : 'not-allowed'}">
                            {{data?.candidatesAppliedCount}}</span></div>
                </div>
                   <div class="row" style="margin: 5px 20px;color: #92929D;;margin-top: 10px;">

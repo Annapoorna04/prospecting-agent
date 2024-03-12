@@ -10,10 +10,10 @@ import { IAppState } from '../../../core/store/core.state';
 import { ICountry, IQualification } from '../../../shared/models/master-data.model';
 import { EditJobModalTypes, RemoteLocationId } from './job-post-constants';
 import {
-    ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
-    IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
-    IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewType, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
-  } from './models/post-job.model';
+  ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
+  IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
+  IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewType, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
+} from './models/post-job.model';
 import { environment } from '../../../../environments/environment';
 import { catagories } from './enum/job-masters-enum';
 
@@ -26,19 +26,19 @@ export class PostJobService {
 
   getJobPostFormGroup(jobPostData: IJobPost | null = null): FormGroup<IJobPostFormGroup> {
     return new FormGroup<IJobPostFormGroup>({
-      jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators:[Validators.required]}),
-      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators:[Validators.required]}),
+      jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : null, disabled: false }, { nonNullable: false }),
-      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
+      payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: false }),
       // isAutomatic: new FormControl({ value: jobPostData ? jobPostData.isAutomatic : false, disabled: false }, { nonNullable: true }),
-      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: false, validators:[Validators.required] }),
-      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: false, validators:[Validators.required] }),
-      pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
-      departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
-      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators:[] }),
-      requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true, validators:[Validators.required] }),
-      jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true,validators:[Validators.required] }),
+      industry: new FormControl({ value: jobPostData ? jobPostData.industryID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      pointOfContact: new FormControl({ value: jobPostData ? jobPostData.poc : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators: [] }),
+      requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
       aboutCompany: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
       companyCode: new FormControl({ value: jobPostData ? jobPostData.aboutCompany : null, disabled: false }, { nonNullable: false }),
@@ -54,28 +54,28 @@ export class PostJobService {
     });
   }
 
-  getJobPostInterviewDetailsFormGroup(jobPostIntData: IJobPostInterviewDetails | null = null): FormGroup<IJobPostInterviewDetailsControls>{
+  getJobPostInterviewDetailsFormGroup(jobPostIntData: IJobPostInterviewDetails | null = null): FormGroup<IJobPostInterviewDetailsControls> {
     return new FormGroup<IJobPostInterviewDetailsControls>({
-        round: new FormControl({value: jobPostIntData ? jobPostIntData.round : 1, disabled: false}, {nonNullable: true}),
-        interviewType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false}, {nonNullable: true, validators:[Validators.required]}),
-        interviewingType: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
-        interviewingRole: new FormControl({value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false}, {nonNullable: false}),
-        // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
-        interviewerExperence: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false}, {nonNullable: false, validators:[Validators.required]}),
-        includeExternalInterviewer: new FormControl({value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false}, {nonNullable: false}),
-        isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
-        // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
-        // botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
-        // botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
-        // botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
-        // botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
-        communication: new FormControl({value: jobPostIntData ? jobPostIntData.communication : null, disabled: false}, {nonNullable: false}),
-        technicalAbilty: new FormControl({value: jobPostIntData ? jobPostIntData.technicalAbilty : null, disabled: false}, {nonNullable: false}),
-        attitude: new FormControl({value: jobPostIntData ? jobPostIntData.attitude : null, disabled: false}, {nonNullable: false}),
-        appearance: new FormControl({value: jobPostIntData ? jobPostIntData.appearance : null, disabled: false}, {nonNullable: false}),
-        presentation: new FormControl({value: jobPostIntData ? jobPostIntData.presentation : null, disabled: false}, {nonNullable: false}),
-        interviewRoundSkills: new FormArray([]),
-      });
+      round: new FormControl({ value: jobPostIntData ? jobPostIntData.round : 1, disabled: false }, { nonNullable: true }),
+      interviewType: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
+      interviewingType: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      interviewingRole: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false }, { nonNullable: false }),
+      // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
+      interviewerExperence: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      includeExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false }, { nonNullable: false }),
+      isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
+      // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
+      // botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
+      // botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
+      // botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
+      // botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
+      communication: new FormControl({ value: jobPostIntData ? jobPostIntData.communication : null, disabled: false }, { nonNullable: false }),
+      technicalAbilty: new FormControl({ value: jobPostIntData ? jobPostIntData.technicalAbilty : null, disabled: false }, { nonNullable: false }),
+      attitude: new FormControl({ value: jobPostIntData ? jobPostIntData.attitude : null, disabled: false }, { nonNullable: false }),
+      appearance: new FormControl({ value: jobPostIntData ? jobPostIntData.appearance : null, disabled: false }, { nonNullable: false }),
+      presentation: new FormControl({ value: jobPostIntData ? jobPostIntData.presentation : null, disabled: false }, { nonNullable: false }),
+      interviewRoundSkills: new FormArray([]),
+    });
   }
 
   getCreateJobPostPayload(params: ICreateJobPostParams, CompanyID: number | null): Observable<IJobPost> {
@@ -95,12 +95,12 @@ export class PostJobService {
 
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
-        const jobPostLocations: IJobPostLocation[] =  params.formGroup.controls.workPlace.value === RemoteLocationId
-        ? [] : params.locations.filter(l => 
-              l.country.value ||
-              l.state.value ||
-              l.city.value
-              ).map(l => {
+        const jobPostLocations: IJobPostLocation[] = params.formGroup.controls.workPlace.value === RemoteLocationId
+          ? [] : params.locations.filter(l =>
+            l.country.value ||
+            l.state.value ||
+            l.city.value
+          ).map(l => {
             return {
               jobPostID: 0,
               countryID: l.country.value || null,
@@ -131,13 +131,13 @@ export class PostJobService {
         })
 
         const companyJobPosts = [{
-            companyJobPostID: 0,
-            companyID: CompanyID,
-            jobPostID: 0
+          companyJobPostID: 0,
+          companyID: CompanyID,
+          jobPostID: 0
         }];
-        
+
         const data = {
-        //   companyID: user?.companyID ?? 0,
+          //   companyID: user?.companyID ?? 0,
           companyID: CompanyID ?? 0,
           jobPostID: 0,
           description: params.formGroup.controls.jobDescription.value || null,
@@ -154,7 +154,7 @@ export class PostJobService {
           modeOfWork: Number(params.formGroup.controls.workPlace.value) ?? 0,
           poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
-          
+
           departmentID: Number(params.formGroup.controls.departmentID.value) || null,
           compensation: Number(params.formGroup.controls.compensation.value) || null,
           expiryDate: params.formGroup.controls.expiryDate.value || null,
@@ -163,7 +163,7 @@ export class PostJobService {
           requirement: Number(params.formGroup.controls.requirement.value) || 1,
           companyCode: params.formGroup.controls.companyCode.value ?? '',  //Need to handle in login
           // companyCode: "admin12543",
-          
+
           jobPostQualifications,
           jobPostBenefits,
           jobPostLocations,
@@ -362,7 +362,7 @@ export class PostJobService {
       cityOptions: []
     }
     loc_ctl.country.setValidators([Validators.required]);
-    loc_ctl.city.setValidators([Validators.required]);    
+    loc_ctl.city.setValidators([Validators.required]);
     loc_ctl.state.setValidators([Validators.required]);
     loc_ctl.streetAddress.setValidators([Validators.required]);
     loc_ctl.zipCode.setValidators(Validators.compose([Validators.minLength(5),Validators.maxLength(10), Validators.required]));
@@ -398,44 +398,44 @@ export class PostJobService {
       });
   }
 
-  getJobPostInterviewDetailsPayload(formGroup: IJobPostInterviewDetails[]){
+  getJobPostInterviewDetailsPayload(formGroup: IJobPostInterviewDetails[]) {
     return formGroup.map(j => {
-        return {
+      return {
+        jobPostInterviewDetailID: 0,
+        jobPostID: 0,
+        round: Number(j.round),
+        interviewType: Number(j.interviewType) ?? 0,
+        // interviewingRole: Number(j.interviewingRole) || null,
+        // interviewerCount: Number(j.interviewerCount) || 1,
+        interviewingType: String(j.interviewingType) ?? "",
+        interviewerExperence: Number(j.interviewerExperence) || 5,
+        includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
+        isAutomatic: Boolean(j.isAutomatic) || false,
+
+        // botInterviewLevel: Number(j.botInterviewLevel) || null,
+        // botInterviewTopic: Number(j.botInterviewTopic) || null,
+        // botInterviewOptions: Number(j.botInterviewOptions) || null,
+        // botInterviewTotalQuestion: Number(j.botInterviewTotalQuestion) || null,
+        // botInterviewQualifyingMarks: Number(j.botInterviewQualifyingMarks) || null,
+
+        communication: Number(j.communication) ?? 0,
+        technicalAbilty: Number(j.technicalAbilty) ?? 0,
+        attitude: Number(j.attitude) ?? 0,
+        appearance: Number(j.appearance) ?? 0,
+        presentation: Number(j.presentation) ?? 0,
+
+        interviewRoundSkills: j.interviewRoundSkills.map(x => {
+          return {
+            jobPostInterviewerSkillID: 0,
             jobPostInterviewDetailID: 0,
-            jobPostID: 0,
-            round: Number(j.round),
-            interviewType: Number(j.interviewType) ?? 0,
-            // interviewingRole: Number(j.interviewingRole) || null,
-            // interviewerCount: Number(j.interviewerCount) || 1,
-            interviewingType: String(j.interviewingType) ?? "",
-            interviewerExperence: Number(j.interviewerExperence) || 5,
-            includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
-            isAutomatic: Boolean(j.isAutomatic) || false,
-
-            // botInterviewLevel: Number(j.botInterviewLevel) || null,
-            // botInterviewTopic: Number(j.botInterviewTopic) || null,
-            // botInterviewOptions: Number(j.botInterviewOptions) || null,
-            // botInterviewTotalQuestion: Number(j.botInterviewTotalQuestion) || null,
-            // botInterviewQualifyingMarks: Number(j.botInterviewQualifyingMarks) || null,
-
-            communication: Number(j.communication) ?? 0,
-            technicalAbilty: Number(j.technicalAbilty) ?? 0,
-            attitude: Number(j.attitude) ?? 0,
-            appearance: Number(j.appearance) ?? 0,
-            presentation: Number(j.presentation) ?? 0,
-
-            interviewRoundSkills: j.interviewRoundSkills.map(x => {
-              return {
-                jobPostInterviewerSkillID: 0,
-                jobPostInterviewDetailID: 0,
-                skillID: x.skillID,
-                candRelExperience: x.candRelExperience,
-                intRelExp: x.intRelExp,
-                isMandatory: x.isMandatory,
-                isRequired: x.isRequired
-              }
-            })
-        } as IJobPostInterviewDetails;
+            skillID: x.skillID,
+            candRelExperience: x.candRelExperience,
+            intRelExp: x.intRelExp,
+            isMandatory: x.isMandatory,
+            isRequired: x.isRequired
+          }
+        })
+      } as IJobPostInterviewDetails;
     });
   }
 
@@ -511,46 +511,46 @@ export class PostJobService {
 
   getCatagoriesMasterData(): ICatagories[] {
     return Object.keys(catagories).filter(f => Number(f) || f === '0')
-    .map((index: any) => {
-      return {
-        catagoriesType: catagories[index],
-        catagoriesCode: index
-      } as ICatagories
-    });
+      .map((index: any) => {
+        return {
+          catagoriesType: catagories[index],
+          catagoriesCode: index
+        } as ICatagories
+      });
   }
 
-  getInterviewTypesMasterData(): IInterviewTypes[]{
+  getInterviewTypesMasterData(): IInterviewTypes[] {
     return Object.keys(interviewType).filter(f => Number(f) || f === '0')
       .map((index: any) => {
         return {
-            interviewType: interviewType[index],
-            interviewTypeCode: index
+          interviewType: interviewType[index],
+          interviewTypeCode: index
         } as IInterviewTypes
       });
   }
 
-  getInterviewingTypesMasterData(): IInterviewingType[]{
+  getInterviewingTypesMasterData(): IInterviewingType[] {
     return Object.keys(interviewingType).filter(f => Number(f) || f === '0')
       .map((index: any) => {
         return {
-            interviewingType: interviewingType[index],
-            interviewingTypeCode: index
+          interviewingType: interviewingType[index],
+          interviewingTypeCode: index
         } as IInterviewingType
       });
   }
 
   getInterviewingRolesMasterData(): IInterviewingRole[] {
     return Object.keys(interviewingRole).filter(f => Number(f) || f === '0')
-    .map((index: any) => {
-      return {
-        interviewingRoleType: interviewingRole[index],
-        interviewingRoleTypeCode: index
-      } as IInterviewingRole
-    });
+      .map((index: any) => {
+        return {
+          interviewingRoleType: interviewingRole[index],
+          interviewingRoleTypeCode: index
+        } as IInterviewingRole
+      });
   }
 
   createJobPost(requestPayload: any) {
-   
+
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
     return this.http.post<any>(url, requestPayload);
   }
@@ -597,5 +597,11 @@ export class PostJobService {
   deleteJobPost(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/delete?jobPostID=${jobPostID}`;
     return this.http.delete<boolean>(url);
+  }
+
+
+  getJobSeeker(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`;
+    return this.http.post<any>(url, requestPayload);
   }
 }

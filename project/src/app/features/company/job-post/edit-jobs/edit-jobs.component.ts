@@ -1218,7 +1218,7 @@ export class EditJobsComponent implements OnInit {
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
       status: this.jobPostData ? this.jobPostData.status : null,
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
-      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
+      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate: null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
     });
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
