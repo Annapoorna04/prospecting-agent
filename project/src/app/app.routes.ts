@@ -12,16 +12,17 @@ import { ChangePasswordComponent } from './core/components/change-password/chang
 import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
+import { A404PageComponent } from './core/components/a404-page/a404-page.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
   {
-    path: 'company', canActivate: [HomeGuard],  loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
+    path: 'company', canActivate: [HomeGuard], loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
     data: { roles: roles.company },
   },
   {
-    path: 'jobseeker',canActivate: [HomeGuard], loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
+    path: 'jobseeker', canActivate: [HomeGuard], loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
     data: { roles: roles.candidate },
   },
   {
@@ -64,10 +65,14 @@ export const routes: Routes = [
     path: 'resetpassword', component: ResetPasswordComponent,
     // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
-    { path: 'changetemppassword', component: ChangeTempPasswordComponent,
-   // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
-   },
   {
-    path: '**', redirectTo: 'home'
+    path: 'changetemppassword', component: ChangeTempPasswordComponent,
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: '404', component: A404PageComponent
+  },
+  {
+    path: '**', redirectTo: '404', pathMatch: 'full'
   }
 ];

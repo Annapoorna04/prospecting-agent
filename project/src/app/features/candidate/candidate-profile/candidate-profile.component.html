@@ -47,9 +47,11 @@
 </p-dialog> -->
 
 
-            <div class="text-md-end text-start me-md-3 pt-2">
-                <a style="color: #1BA80F !important;" routerLink="/jobseeker/candidate-dashboard"><i
-                        class="pi pi-home pe-2"></i>Dashboard</a>
+            <div class="text-md-end text-start me-md-3 mt-2">
+                <a routerLink="/jobseeker/candidate-dashboard" class="d-flex justify-content-end"><span
+                        class="material-symbols-outlined me-2" style="color: #1BA80F; font-size: 26px;">
+                        home
+                    </span><span class="mt-1" style="color: #1BA80F">Dashboard</span></a>
             </div>
             <div class="ms-md-5 me-md-5">
                 <div class="pt-3">
@@ -70,7 +72,7 @@
                         </div>
                         <div class="d-flex flex-column justify-content-center">
                             <div class="mb-3 d-flex">
-                                <div class="me-2" style="font-size: 24px;color: yellow;margin-top: 8px;">
+                                <div class="yellow me-2" style="font-size: 24px;margin-top: 8px;">
                                     {{user.firstName | titlecase}}&nbsp;&nbsp;{{user.lastname | titlecase}}
                                 </div>
                                 <div style="width: fit-content;padding:6px 6px; border-radius: 20px;"
@@ -93,47 +95,32 @@
                             </div>
                             <div class="grid-contents" style="color: white;font-size:16px;">
                                 <div class="mt-2 d-flex gap-2">
-                                    <div><svg width="26" height="24" viewBox="0 0 26 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M23.3125 4.5H18.625V3.5625C18.6219 2.81753 18.3246 2.10395 17.7978 1.57717C17.2711 1.05039 16.5575 0.753085 15.8125 0.75H10.1875C9.44253 0.753085 8.72895 1.05039 8.20217 1.57717C7.67539 2.10395 7.37808 2.81753 7.375 3.5625V4.5H2.6875C2.19022 4.5 1.71331 4.69754 1.36167 5.04918C1.01004 5.40081 0.8125 5.87772 0.8125 6.375V21.375C0.8125 21.8723 1.01004 22.3492 1.36167 22.7008C1.71331 23.0525 2.19022 23.25 2.6875 23.25H23.3125C23.8098 23.25 24.2867 23.0525 24.6383 22.7008C24.99 22.3492 25.1875 21.8723 25.1875 21.375V6.375C25.1875 5.87772 24.99 5.40081 24.6383 5.04918C24.2867 4.69754 23.8098 4.5 23.3125 4.5ZM9.25 3.5625C9.25 3.31386 9.34877 3.0754 9.52459 2.89959C9.7004 2.72377 9.93886 2.625 10.1875 2.625H15.8125C16.0611 2.625 16.2996 2.72377 16.4754 2.89959C16.6512 3.0754 16.75 3.31386 16.75 3.5625V4.5H9.25V3.5625ZM23.3125 6.375V11.25C20.149 12.9747 16.6031 13.8773 13 13.875C9.39693 13.8773 5.85098 12.9747 2.6875 11.25V6.375H23.3125ZM23.3125 21.375H2.6875V13.3594C5.89728 14.9335 9.42502 15.7513 13 15.75C16.5751 15.7525 20.1031 14.9347 23.3125 13.3594V21.375ZM10.6562 11.0625C10.6562 10.8139 10.755 10.5754 10.9308 10.3996C11.1067 10.2238 11.3451 10.125 11.5938 10.125H14.4062C14.6549 10.125 14.8933 10.2238 15.0692 10.3996C15.245 10.5754 15.3438 10.8139 15.3438 11.0625C15.3438 11.3111 15.245 11.5496 15.0692 11.7254C14.8933 11.9012 14.6549 12 14.4062 12H11.5938C11.3451 12 11.1067 11.9012 10.9308 11.7254C10.755 11.5496 10.6562 11.3111 10.6562 11.0625Z"
-                                                fill="#FFCE31" />
-                                        </svg></div>
+                                    <div><span class="material-symbols-outlined yellow">
+                                            business_center
+                                        </span></div>
                                     <div>{{userEmployments[0]?.jobTitle || ''}}</div>
                                 </div>
                                 <div class="mt-2 d-flex gap-2">
                                     <div>
-                                        <svg width="20" height="16" viewBox="0 0 20 16" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M20 2C20 0.9 19.1 0 18 0H2C0.9 0 0 0.9 0 2V14C0 15.1 0.9 16 2 16H18C19.1 16 20 15.1 20 14V2ZM18 2L10 7L2 2H18ZM18 14H2V4L10 9L18 4V14Z"
-                                                fill="#FFCE31" />
-                                        </svg>
+                                        <span class="material-symbols-outlined yellow">
+                                            mail
+                                        </span>
                                     </div>
                                     <div> {{user.email}}</div>
                                 </div>
 
                                 <div class="mt-2 d-flex gap-2">
                                     <div>
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M6.62 10.79C8.06 13.62 10.38 15.93 13.21 17.38L15.41 15.18C15.68 14.91 16.08 14.82 16.43 14.94C17.55 15.31 18.76 15.51 20 15.51C20.55 15.51 21 15.96 21 16.51V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z"
-                                                fill="#FFCE31" />
-                                        </svg>
+                                        <span class="material-symbols-outlined yellow">
+                                            call
+                                        </span>
                                     </div>
                                     {{user.mobile}}
                                 </div>
                                 <div class="mt-2 d-flex gap-2">
-                                    <div><svg width="14" height="20" viewBox="0 0 14 20" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M7 0C3.13 0 0 3.13 0 7C0 12.25 7 20 7 20C7 20 14 12.25 14 7C14 3.13 10.87 0 7 0ZM2 7C2 4.24 4.24 2 7 2C9.76 2 12 4.24 12 7C12 9.88 9.12 14.19 7 16.88C4.92 14.21 2 9.85 2 7Z"
-                                                fill="#FFE052" />
-                                            <path
-                                                d="M7 9.5C8.38071 9.5 9.5 8.38071 9.5 7C9.5 5.61929 8.38071 4.5 7 4.5C5.61929 4.5 4.5 5.61929 4.5 7C4.5 8.38071 5.61929 9.5 7 9.5Z"
-                                                fill="#FFE052" />
-                                        </svg> </div> {{userDetails.address}}
+                                    <div><span class="material-symbols-outlined yellow">
+                                            location_on
+                                        </span></div> {{userDetails.address}}
                                 </div>
 
                             </div>

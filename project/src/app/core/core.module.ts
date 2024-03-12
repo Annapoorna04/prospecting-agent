@@ -1,8 +1,6 @@
 import { NgModule } from '@angular/core';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../shared/shared.module';
-import { BrowserModule } from '@angular/platform-browser';
 import { StoreModule } from '@ngrx/store';
 //  import { CaptchaModule } from 'primeng/captcha';
 
@@ -12,21 +10,16 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
 import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
-import { HttpClientModule } from '@angular/common/http';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
-import { coreFeatureKey, coreReducer } from './store/core.reducer';
 import { authInterceptorProviders } from './helpers/auth.interceptor';
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 import { errorInterceptorProviders } from './helpers/error.interceptor';
-import { errorReducer } from './store/errors/error.reducer';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { environment } from '../../environments/environment';
-import { metaReducer } from './store';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { FormsModule } from '@angular/forms';
 import { ChangeTempPasswordComponent } from './components/change-temp-password/change-temp-password.component';
 import { ToastrModule } from 'ngx-toastr';
+import { A404PageComponent } from './components/a404-page/a404-page.component';
 
 
 @NgModule({
@@ -41,7 +34,8 @@ import { ToastrModule } from 'ngx-toastr';
     PermissionDeniedComponent,
     ConfirmEmailComponent,
     ResetPasswordComponent,
-    ChangeTempPasswordComponent
+    ChangeTempPasswordComponent,
+    A404PageComponent
   ],
   imports: [
     SharedModule,
