@@ -243,7 +243,7 @@ export class JobSeekerListComponent implements OnInit {
     var temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.departments.findIndex((department: any) => element.departmentID === department.departmentID)
+        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
           formObject[indexTemp].count = element.count

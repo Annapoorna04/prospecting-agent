@@ -29,12 +29,18 @@
     display: flex;
     flex-direction: row;
     gap: 4px;
-}
+} 
 
-.applied-jobs-body {
+.applied-jobs-body-head {
     display: flex;
     flex-direction: row;
-    width: 100%;
+    width: 30%;
+}
+
+.applied-jobs-body-value {
+    display: flex;
+    flex-direction: row;
+    width: 70%;
 }
 
 .center-text {

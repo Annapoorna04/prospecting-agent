@@ -1,4 +1,4 @@
-<div class="row" style="padding: 20px" [formGroup]="filterForm">
+<div class="row" style="padding: 5px" [formGroup]="filterForm">
     <div class="col-lg-3 ">
         <div class="tile filter-panel">
             <div class="d-flex">
@@ -225,10 +225,10 @@
             <hr>
 
             <div class="d-flex justify-content-center">
-                <button pButton class="p-button-primary me-2" label="Apply&nbsp;Filter" icon="pi pi-filter"
+                <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
                     (click)="onApplyFilterClick()"></button>
                 <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                <p-button label="Clear&nbsp;Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
+                <p-button label="Clear Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
                     (click)="onClearFilterClick()"></p-button>
 
             </div>
@@ -311,7 +311,7 @@
                                         currency_rupee
                                     </span>{{appliedListData?.expectedSalary}}</span>
                             </div>
-                            <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div>
+                            <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
                             <div>Applied on: {{appliedListData?.appliedDate | date:'mediumDate'}}</div>
                         </div>
                         <div class="applied-jobs-head-img">
@@ -373,9 +373,12 @@
                                 Key Skills
                             </div>
 
-                            <div *ngFor="let skillData of appliedListData?.skills;let last = last">
-                                {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
+                            <div style="display: flex;flex-direction: row;gap: 10px;">
+                                <div *ngFor="let skillData of appliedListData?.skills;let last = last">
+                                    {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
+                                </div>
                             </div>
+                         
 
                             <div style="font-weight: 500;color:#1BA80F ;">
                                 Educations
@@ -410,7 +413,7 @@
                     <div class="w-100 " style="border-bottom: 1px solid #cbcfcf;margin:8px 0px;"></div>
 
                     <div style="display: flex;flex-direction: row;justify-content: space-between;">
-                        <div style="display: flex;flex-direction: row;">
+                        <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
                             <div>Total rounds : {{appliedListData?.totalRounds }} | </div>
                             <div> Current round : {{appliedListData?.currentRound }} </div>
                         </div>

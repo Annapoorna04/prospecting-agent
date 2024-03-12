@@ -116,6 +116,9 @@ export class ViewAppliedCandidateComponent implements OnInit  {
         return temp
       })
 
+      console.log(this.IndustryFilterList);
+      
+
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
         let temp = { ...city }
@@ -123,6 +126,9 @@ export class ViewAppliedCandidateComponent implements OnInit  {
         temp.display = false
         return temp
       })
+
+      console.log(this.locationFilterList);
+
 
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
@@ -196,8 +202,8 @@ export class ViewAppliedCandidateComponent implements OnInit  {
 
   fetchAllCandidate() {
     this.loader.showLoading()
-    this.service.getJobSeeker(this.filterForm.value).subscribe({
-      next: (data: any) => {
+    this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
+      next: (data: any) => { 
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
             this.setValueCount(data.data[key])
@@ -205,7 +211,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
         })
         this.paginationArray = []
         this.candidateList = []
-        this.candidateList = data.data.searchCandidatesDTO
+        this.candidateList = data.data.appliedCandidates
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
           if (formObject?.container && formObject?.profilePhoto) {
@@ -242,7 +248,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
     var temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.departments.findIndex((department: any) => element.departmentID === department.departmentID)
+        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
           formObject[indexTemp].count = element.count

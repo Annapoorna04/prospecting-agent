@@ -604,4 +604,11 @@ export class PostJobService {
     const url = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`;
     return this.http.post<any>(url, requestPayload);
   }
+
+  getAppliedJobSeeker(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/Company/getappliedcandidatesbyfilter`;
+    return this.http.post<any>(url, requestPayload);
+  }
+
+  
 }

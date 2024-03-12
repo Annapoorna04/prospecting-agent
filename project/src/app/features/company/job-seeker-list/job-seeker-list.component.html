@@ -243,10 +243,10 @@
                         <hr>
 
                         <div class="d-flex justify-content-center">
-                            <button pButton class="p-button-primary me-2" label="Apply&nbsp;Filter" icon="pi pi-filter"
+                            <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
                                 (click)="onApplyFilterClick()"></button>
                             <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                            <p-button label="Clear&nbsp;Filter" [outlined]="true" severity="success"
+                            <p-button label="Clear Filter" [outlined]="true" severity="success"
                                 icon="pi pi-plus-circle" (click)="onClearFilterClick()"></p-button>
 
                         </div>
@@ -328,27 +328,27 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> 
 
                                         <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body">Current</span>
-                                            <span class="applied-jobs-body"
+                                            <span class="applied-jobs-body-head">Current</span>
+                                            <span class="applied-jobs-body-value"
                                                 *ngIf="appliedListData?.employments[0]?.jobTitle && appliedListData?.employments[0]?.companyName">{{appliedListData?.employments[0]?.jobTitle}}
                                                 at {{appliedListData?.employments[0]?.companyName}}
                                             </span>
                                         </div>
 
                                         <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body">Preferred Location</span>
-                                            <span class="applied-jobs-body center-text">
+                                            <span class="applied-jobs-body-head">Preferred Location</span>
+                                            <span class="applied-jobs-body-value center-text">
                                                 {{appliedListData?.preferedLocationCityID | idToNamePipe :'cityID'
                                                 |async}}
                                             </span>
                                         </div>
 
                                         <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body"> Key Skills</span>
-                                            <span class="applied-jobs-body">
+                                            <span class="applied-jobs-body-head"> Key Skills</span>
+                                            <span class="applied-jobs-body-value" style="gap: 10px;">
                                                 <div *ngFor="let skillData of appliedListData.skills;let last = last">
                                                     {{skillData?.skillName}} <ng-container
                                                         *ngIf="!last">|</ng-container>
@@ -357,8 +357,8 @@
                                         </div>
 
                                         <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body"> Educations</span>
-                                            <span class="applied-jobs-body">
+                                            <span class="applied-jobs-body-head"> Educations</span>
+                                            <span class="applied-jobs-body-value">
                                                 {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' |
                                                 async}}
                                                 {{appliedListData?.educations[0]?.school }}
@@ -371,8 +371,8 @@
                                         <img [src]="appliedListData?.profilePhoto"
                                             style="width: 80px; height: 80px; object-fit: fill; border-radius:100px;" />
 
-                                        <div style="color: #A6A6AF ;"
-                                            [innerHTML]="appliedListData?.professionalSummary"> </div>
+                                        <!-- <div style="color: #A6A6AF ;"
+                                            [innerHTML]="appliedListData?.professionalSummary"> </div> -->
 
                                         <div style="display: flex;flex-direction: column; gap: 6px;">
 
