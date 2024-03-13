@@ -134,6 +134,21 @@
     gap: 4px;
 }
 
+.applied-jobs-body-head {
+    display: flex;
+    flex-direction: row;
+    width: 35%;
+    font-weight: 600;
+    font-size: 14px;
+    color: #686b70;
+}
+
+.applied-jobs-body-value {
+    display: flex;
+    flex-direction: row;
+    width: 65%;
+}
+
 .material-symbols-outlined {
     color: #1BA80F;
 }

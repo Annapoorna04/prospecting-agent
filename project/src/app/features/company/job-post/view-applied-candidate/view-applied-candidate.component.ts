@@ -47,7 +47,10 @@ export class ViewAppliedCandidateComponent implements OnInit  {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Applied Date', value: 'appDate' },
+    { name: 'Applied date asc', value: 'AppliedDate_Asc' },
+    { name: 'Applied date aesc', value: 'AppliedDate_Dsc' },
+    { name: 'Total experience asc', value: 'Experience_Asc' },
+    { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]
 
   jobStatus = [
@@ -151,7 +154,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
       location: [[]],
       skills: [[]],
       minExp: [0],
-      maxExp: [null],
+      maxExp: [null], 
       minSal: [0],
       maxSal: [null],
       currentCompany: [null],
@@ -161,7 +164,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
       pageOffSet: [1],
       pageSize: [10],
       jobPostID: [this.jobId],
-      sortBy: ['appDate']
+      sortBy: ['AppliedDate_Asc']
     })
   }
 

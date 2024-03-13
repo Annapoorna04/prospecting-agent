@@ -111,14 +111,14 @@
                                 <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                                     <div class="p-input-icon-right w-100">
                                         <input pInputText type="number" [min]="0" formControlName="minExp"
-                                            style="padding-right: 35px;" />
+                                            placeholder="Min experience" />
                                     </div>
                                     <div>
                                         to
                                     </div>
                                     <div class="p-input-icon-right w-100">
                                         <input pInputText type="number" [min]="0" formControlName="maxExp"
-                                            style="padding-right: 35px;" />
+                                            placeholder="Max experience" />
                                     </div>
                                 </div>
 
@@ -134,14 +134,14 @@
                                 <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                                     <div class="p-input-icon-right w-100">
                                         <input pInputText type="number" [min]="0" formControlName="minSal"
-                                            style="padding-right: 35px;" />
+                                            placeholder="Min salary" />
                                     </div>
                                     <div>
                                         to
                                     </div>
                                     <div class="p-input-icon-right w-100">
                                         <input pInputText type="number" [min]="0" formControlName="maxSal"
-                                            style="padding-right: 35px;" />
+                                            placeholder="Max salary" />
                                     </div>
                                 </div>
 
@@ -269,7 +269,7 @@
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
                                             formControlName="pageSize" optionValue="value"
                                             (onChange)="fetchAllCandidate()"></p-dropdown></span>
-                                </span>
+                                </span> 
                             </div>
                             <div class="d-flex flex-row center-text">
                                 <span class="applied-jobs-body center-text">
@@ -277,7 +277,7 @@
                                         Sort By
                                     </span>
                                     <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                                            optionValue="value"></p-dropdown></span>
+                                            optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
 
@@ -307,13 +307,14 @@
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
                                                             business_center
-                                                        </span> {{appliedListData?.experience}} Yrs</span>
+                                                        </span> {{appliedListData?.experience | yearsAndMonths}} </span>
                                                 </div>
 
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
                                                             currency_rupee
-                                                        </span>{{appliedListData?.expectedSalary}}</span>
+                                                        </span>{{appliedListData?.expectedSalary |
+                                                        numberWithCommas}}</span>
                                                 </div>
 
                                                 <div class="d-flex flex-row">
@@ -327,7 +328,7 @@
                                                     </span>
                                                 </div>
                                             </div>
-                                        </div> 
+                                        </div>
 
                                         <div class="d-flex flex-row">
                                             <span class="applied-jobs-body-head">Current</span>
@@ -359,7 +360,7 @@
                                             <span class="applied-jobs-body-head"> Educations</span>
                                             <span class="applied-jobs-body-value">
                                                 {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' |
-                                                async}}
+                                                async}} -
                                                 {{appliedListData?.educations[0]?.school }}
                                             </span>
                                         </div>
@@ -376,7 +377,7 @@
                                         <div style="display: flex;flex-direction: column; gap: 6px;">
 
                                             <div class="phone-display-button-outline d-flex flex-row "
-                                                style="cursor: pointer;color: #1BA80F;">
+                                                style="cursor: pointer;color: #1BA80F;" (click)="numberModal = true" (click)="seletedNumber = {phoneNumber:appliedListData?.number ? appliedListData?.number : 'N/A',email:appliedListData?.email ? appliedListData?.email : 'N/A'}" >
                                                 <span class="applied-jobs-body center-text">
                                                     View&nbsp;Phone&nbsp;Number
                                                 </span>
@@ -459,5 +460,19 @@
             <hb-email-footer></hb-email-footer>
         </div>
         <hb-spinner></hb-spinner>
+
+
+        <p-dialog header="Title" header="Candidate Details" [(visible)]="numberModal" [modal]="true"
+            [style]="{width: '40vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+            <ng-template pTemplate="body">
+                <div style="display: flex;flex-direction: column;gap: 15px;">
+                    <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70; padding-right: 10px;">Phone Number:</span> {{seletedNumber.phoneNumber}}</span> 
+                    <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70;padding-right: 10px;">Email Id:</span> {{seletedNumber.email}}</span> 
+                </div>
+      
+            </ng-template>
+
+        </p-dialog>
+
 
     </div>

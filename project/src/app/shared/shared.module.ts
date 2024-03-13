@@ -50,6 +50,8 @@ import { TextColorDirective } from './directives/text-color.directive';
 import { DateToTextPipe } from './pipes/dateToText.pipe';
 import { NumberRangeDirective } from './directives/renge.directive';
 import { SortJobsByDatePipe } from './pipes/sortJobsByDate.pipe';
+import { NumberWithCommasPipe } from './pipes/custom-comma.pipe';
+import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
 
 @NgModule({
   declarations: [
@@ -91,7 +93,9 @@ import { SortJobsByDatePipe } from './pipes/sortJobsByDate.pipe';
     TextColorDirective,
     DateToTextPipe,
     NumberRangeDirective,
-    SortJobsByDatePipe
+    SortJobsByDatePipe,
+    NumberWithCommasPipe,
+    YearsAndMonthsPipe
   ],
   imports: [
     NgSelectModule,
@@ -106,6 +110,8 @@ import { SortJobsByDatePipe } from './pipes/sortJobsByDate.pipe';
     QuillModule.forRoot(),
   ],
   exports: [
+    YearsAndMonthsPipe,
+    NumberWithCommasPipe,
     PaginatorModule,
     NgSelectModule,
     NumbersOnlyDirective,

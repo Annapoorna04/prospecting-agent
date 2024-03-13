@@ -94,14 +94,14 @@
                     <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="minExp"
-                                style="padding-right: 35px;" />
+                                placeholder="Min experience" />
                         </div>
                         <div>
                             to
                         </div>
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="maxExp"
-                                style="padding-right: 35px;" />
+                                placeholder="Max experience" />
                         </div>
                     </div>
 
@@ -117,14 +117,14 @@
                     <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="minSal"
-                                style="padding-right: 35px;" />
+                                placeholder="Min salary" />
                         </div>
                         <div>
                             to
                         </div>
                         <div class="p-input-icon-right w-100">
                             <input pInputText type="number" [min]="0" formControlName="maxSal"
-                                style="padding-right: 35px;" />
+                                placeholder="Max salary" />
                         </div>
                     </div>
 
@@ -289,7 +289,7 @@
                         Sort By
                     </span>
                     <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                            optionValue="value"></p-dropdown></span>
+                            optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                 </span>
             </div>
         </div>
@@ -303,16 +303,19 @@
                     <div class="applied-jobs-head-group">
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
-                                <span style="font-weight: 600;font-size: 24px;"> {{appliedListData?.name  | titlecase}}</span>
+                                <span style="font-weight: 600;font-size: 24px;"> {{appliedListData?.name |
+                                    titlecase}}</span>
                                 <span class="center-text"><span class="material-symbols-outlined">
                                         business_center
-                                    </span> {{appliedListData?.experience}} Yrs</span>
+                                    </span> {{appliedListData?.experience | yearsAndMonths}} </span>
                                 <span class="center-text"><span class="material-symbols-outlined">
-                                        currency_rupee
-                                    </span>{{appliedListData?.expectedSalary}}</span>
+                                        currency_rupee 
+                                    </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
                             </div>
                             <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
-                            <div>Applied on: {{appliedListData?.appliedDate | date:'mediumDate'}}</div>
+                            <div style="font-size: 14px;"><span> Applied on:</span>
+                                {{appliedListData?.appliedDate |
+                                date:'mediumDate'}}</div>
                         </div>
                         <div class="applied-jobs-head-img">
                             <img [src]="appliedListData?.profilePhoto"
@@ -321,23 +324,28 @@
                     </div>
                     <div class="w-100 divider"></div>
                     <div class="w-100 row">
+                        <!-- border-right: 1px solid #cbcfcf; -->
                         <div class="col-lg-6 " style="display: flex;flex-direction: column;gap: 4px;">
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Current Designation</span>
-                                <span class="applied-jobs-body">{{appliedListData?.employments[0]?.jobTitle}} </span>
+                                <span class="applied-jobs-body-head">Current Designation</span>
+                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.jobTitle}}
+                                </span>
                             </div>
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Current Company</span>
-                                <span class="applied-jobs-body">{{appliedListData?.employments[0]?.companyName}} </span>
+                                <span class="applied-jobs-body-head">Current Company</span>
+                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.companyName}}
+                                </span>
                             </div>
 
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Previous Designation</span>
-                                <span class="applied-jobs-body">{{appliedListData?.employments[1]?.jobTitle}} </span>
+                                <span class="applied-jobs-body-head">Previous Designation</span>
+                                <span class="applied-jobs-body-value">{{appliedListData?.employments[1]?.jobTitle}}
+                                </span>
                             </div>
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Previous Company</span>
-                                <span class="applied-jobs-body">{{appliedListData?.employments[1]?.companyName}} </span>
+                                <span class="applied-jobs-body-head">Previous Company</span>
+                                <span class="applied-jobs-body-value">{{appliedListData?.employments[1]?.companyName}}
+                                </span>
                             </div>
 
                             <!-- <div class="d-flex flex-row">
@@ -346,50 +354,55 @@
                         </div> -->
 
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Industry</span>
-                                <span class="applied-jobs-body">{{appliedListData?.industryRoleID | idToNamePipe :
+                                <span class="applied-jobs-body-head">Industry</span>
+                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.industryRoleID | idToNamePipe :
                                     'industryID' | async}} </span>
                             </div>
 
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Current Location</span>
-                                <span class="applied-jobs-body center-text"><span class="material-symbols-outlined">
+                                <span class="applied-jobs-body-head">Current Location</span>
+                                <span class="applied-jobs-body-value center-text"><span
+                                        class="material-symbols-outlined">
                                         location_on
                                     </span> {{appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async}}
                                 </span>
                             </div>
 
                             <div class="d-flex flex-row">
-                                <span class="applied-jobs-body">Preferred Location</span>
-                                <span class="applied-jobs-body center-text"><span class="material-symbols-outlined">
+                                <span class="applied-jobs-body-head">Preferred Location</span>
+                                <span class="applied-jobs-body-value center-text"><span
+                                        class="material-symbols-outlined">
                                         location_on
                                     </span>{{appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async}}
                                 </span>
                             </div>
 
                         </div>
-                        <div class="col-lg-6 " style="gap: 4px;display: flex;flex-direction: column;">
-                            <div style="font-weight: 500;color:#1BA80F ;">
-                                Key Skills
-                            </div>
+                        <div class="col-lg-6 " style="gap: 12px;display: flex;flex-direction: column;">
+                            <div style="gap: 4px;display: flex;flex-direction: column;">
+                                <div style="font-weight: 500;color:#1BA80F ;">
+                                    Key Skills
+                                </div>
 
-                            <div style="display: flex;flex-direction: row;gap: 10px;">
-                                <div *ngFor="let skillData of appliedListData?.skills;let last = last">
-                                    {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
+                                <div style="display: flex;flex-direction: row;gap: 10px;">
+                                    <div *ngFor="let skillData of appliedListData?.skills;let last = last">
+                                        {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
+                                    </div>
                                 </div>
                             </div>
-                         
 
-                            <div style="font-weight: 500;color:#1BA80F ;">
-                                Educations
+                            <div style="gap: 4px;display: flex;flex-direction: column;">
+                                <div style="font-weight: 500;color:#1BA80F ;">
+                                    Educations
+                                </div>
+                                <div>
+                                    {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
+                                    {{appliedListData?.educations[0]?.school }}
+                                </div>
                             </div>
 
-                            <div>
-                                {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}}
-                                {{appliedListData?.educations[0]?.school }}
-                            </div>
-
-                            <div style="display: flex;flex-direction: row;justify-content: space-between;">
+                            <div
+                                style="display: flex;flex-direction: row;justify-content: space-between;height: 100%;align-items: end">
 
                                 <div class="d-flex flex-row">
                                     <span class="applied-jobs-body center-text"><span class="material-symbols-outlined">
@@ -398,7 +411,7 @@
                                     </span>
                                 </div>
 
-                                <div class="phone-display-button d-flex flex-row ">
+                                <div class="phone-display-button d-flex flex-row" style="height: fit-content;">
                                     <span class="applied-jobs-body center-text"><span class="material-symbols-outlined"
                                             style="color: white !important;">
                                             call
@@ -414,11 +427,14 @@
 
                     <div style="display: flex;flex-direction: row;justify-content: space-between;">
                         <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                            <div>Total rounds : {{appliedListData?.totalRounds }} | </div>
-                            <div> Current round : {{appliedListData?.currentRound }} </div>
+                            <div> <span style=" font-weight: 600;color: #686b70;"> Total rounds :</span>
+                                {{appliedListData?.totalRounds }} | </div>
+                            <div> <span style=" font-weight: 600;color: #686b70;"> Current round :</span>
+                                {{appliedListData?.currentRound }} </div>
                         </div>
 
-                        <div><p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name" optionValue="value"></p-dropdown>
+                        <div><p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
+                                optionValue="value"></p-dropdown>
                         </div>
                     </div>
 

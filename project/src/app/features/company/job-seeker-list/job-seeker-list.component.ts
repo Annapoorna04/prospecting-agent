@@ -49,7 +49,8 @@ export class JobSeekerListComponent implements OnInit {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Applied Date', value: 'appDate' },
+    { name: 'Total experience asc', value: 'Experience_Asc' },
+    { name: 'Total experience desc', value: 'Experience_Dsc' }
   ]
 
   jobStatus = [
@@ -84,6 +85,8 @@ export class JobSeekerListComponent implements OnInit {
   IndustryFilterListMaster: any = []
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
+  numberModal = false
+  seletedNumber :any
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
@@ -156,7 +159,7 @@ export class JobSeekerListComponent implements OnInit {
       industry: [[]],
       pageOffSet: [1],
       pageSize: [10],
-      sortBy: ['appDate']
+      sortBy: ['Experience_Asc']
     })
   }
 

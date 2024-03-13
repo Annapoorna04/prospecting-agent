@@ -34,13 +34,16 @@
 .applied-jobs-body-head {
     display: flex;
     flex-direction: row;
-    width: 30%;
+    width: 20%;
+    font-weight: 600;
+    font-size: 14px;
+    color: #686b70;
 }
 
 .applied-jobs-body-value {
     display: flex;
     flex-direction: row;
-    width: 70%;
+    width: 80%;
 }
 
 .center-text {
