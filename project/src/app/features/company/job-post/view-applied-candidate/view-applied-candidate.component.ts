@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -9,6 +9,7 @@ import { getDefaultMasterData } from '../../../../core/store/master-data/master-
 import { IMasterData } from '../../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
+import { isPlatformBrowser } from '@angular/common';
 
 
 @Component({
@@ -16,7 +17,7 @@ import { PostJobService } from '../post-job.service';
   templateUrl: './view-applied-candidate.component.html',
   styleUrl: './view-applied-candidate.component.scss'
 })
-export class ViewAppliedCandidateComponent implements OnInit  {
+export class ViewAppliedCandidateComponent implements OnInit {
 
   @Input() jobId!: any;
 
@@ -54,14 +55,13 @@ export class ViewAppliedCandidateComponent implements OnInit  {
   ]
 
   jobStatus = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
-    { name: 'Interview Scheduled', value: 'Interview_Scheduled' },
-    { name: 'Selected', value: 'Selected' },
-    { name: 'On Hold', value: 'On_Hold' },
-    { name: 'Rejected', value: 'Rejected' },
+    { name: 'Applied', value: 'Drafted' },
+    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Reject', value: 'REJECTED' },
+    { name: 'Shortlisted', value: 'SHORTLISTED' },
+    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
+
   selectedStatus: any
   checkboxValue: any
 
@@ -92,14 +92,23 @@ export class ViewAppliedCandidateComponent implements OnInit  {
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
-
+  loginData: any
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
 
   ngOnInit(): void {
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+
 
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -120,7 +129,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
       })
 
       console.log(this.IndustryFilterList);
-      
+
 
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
@@ -190,9 +199,9 @@ export class ViewAppliedCandidateComponent implements OnInit  {
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
-  } 
+  }
 
-  paginateList(i:any){
+  paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllCandidate()
   }
@@ -206,7 +215,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
   fetchAllCandidate() {
     this.loader.showLoading()
     this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
-      next: (data: any) => { 
+      next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
             this.setValueCount(data.data[key])
@@ -231,8 +240,11 @@ export class ViewAppliedCandidateComponent implements OnInit  {
           else {
             formObject['profilePhoto'] = this.images.dummy
           }
+          formObject['status'] = formObject['status'] == '' ? 'Drafted' : formObject['status']
           return formObject
         })
+
+
 
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
@@ -247,7 +259,7 @@ export class ViewAppliedCandidateComponent implements OnInit  {
   }
 
   setValueCount(data: any) {
-    if(data.length == 0) return
+    if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
@@ -499,6 +511,31 @@ export class ViewAppliedCandidateComponent implements OnInit  {
       };
       img.src = imageUrl;
     });
+  }
+
+  candiateAppliedStatusChanged(event: any, data: any) {
+    console.log(event);
+    console.log(data);
+
+    let formObject = <any>{}
+    formObject.jobPostID = this.jobId
+    formObject.userID = data.userID
+    formObject.currentRound = data.currentRound
+    formObject.status = event.value
+    formObject.modifiedBy = this.loginData.email
+    formObject.modifiedDate = new Date()
+    // this.loader.showLoading()
+    // this.service.appliedJobseekerChangeStatus(formObject).subscribe({
+    //   next: (data: any) => {
+    //     console.log(data);
+    //     this.loader.hideLoading()
+    //     this.fetchAllCandidate()
+    //   },
+    //   error: (err: any) => {
+    //     console.log(err);
+    //     this.loader.hideLoading()
+    //   }
+    // })
   }
 
 }

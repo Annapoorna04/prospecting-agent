@@ -610,5 +610,10 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  appliedJobseekerChangeStatus(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/changeapplicationstatus`;
+    return this.http.post<any>(url, requestPayload);
+  }
+
   
 }

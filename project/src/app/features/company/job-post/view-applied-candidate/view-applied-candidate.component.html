@@ -278,8 +278,8 @@
                 <span class="applied-jobs-body center-text">
                     <span>
                         Show
-                    </span> 
-                    <span><p-dropdown  [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
+                    </span>
+                    <span><p-dropdown [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
                             optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                 </span>
             </div>
@@ -309,7 +309,7 @@
                                         business_center
                                     </span> {{appliedListData?.experience | yearsAndMonths}} </span>
                                 <span class="center-text"><span class="material-symbols-outlined">
-                                        currency_rupee 
+                                        currency_rupee
                                     </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
                             </div>
                             <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
@@ -328,23 +328,27 @@
                         <div class="col-lg-6 " style="display: flex;flex-direction: column;gap: 4px;">
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Current Designation</span>
-                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.jobTitle}}
+                                <span class="applied-jobs-body-value">{{ !appliedListData?.employments[0]?.jobTitle ?
+                                    'Fresher' : appliedListData?.employments[0]?.jobTitle | titlecase}}
                                 </span>
                             </div>
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Current Company</span>
-                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.companyName}}
+                                <span class="applied-jobs-body-value">{{!appliedListData?.employments[0]?.companyName ?
+                                    'N/A' : appliedListData?.employments[0]?.companyName | titlecase}}
                                 </span>
                             </div>
 
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Previous Designation</span>
-                                <span class="applied-jobs-body-value">{{appliedListData?.employments[1]?.jobTitle}}
+                                <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.jobTitle ?
+                                    'N/A' : appliedListData?.employments[1]?.jobTitle | titlecase }}
                                 </span>
                             </div>
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Previous Company</span>
-                                <span class="applied-jobs-body-value">{{appliedListData?.employments[1]?.companyName}}
+                                <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.companyName ?
+                                    'N/A' : appliedListData?.employments[1]?.companyName | titlecase}}
                                 </span>
                             </div>
 
@@ -355,25 +359,37 @@
 
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Industry</span>
-                                <span class="applied-jobs-body-value">{{appliedListData?.employments[0]?.industryRoleID | idToNamePipe :
+                                <span class="applied-jobs-body-value">{{!appliedListData?.industryRoleID ? 'N/A':
+                                    appliedListData?.industryRoleID == 0 ? 'N/A' :
+                                    appliedListData?.industryRoleID | idToNamePipe :
                                     'industryID' | async}} </span>
                             </div>
 
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Current Location</span>
-                                <span class="applied-jobs-body-value center-text"><span
+                                <span class="applied-jobs-body-value center-text"
+                                    *ngIf="appliedListData?.currentLocationCityID"><span
                                         class="material-symbols-outlined">
                                         location_on
                                     </span> {{appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async}}
+                                </span>
+                                <span class="applied-jobs-body-value center-text"
+                                    *ngIf="!appliedListData?.currentLocationCityID">
+                                    N/A
                                 </span>
                             </div>
 
                             <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Preferred Location</span>
-                                <span class="applied-jobs-body-value center-text"><span
+                                <span class="applied-jobs-body-value center-text"
+                                    *ngIf="appliedListData?.preferedLocationCityID"><span
                                         class="material-symbols-outlined">
                                         location_on
                                     </span>{{appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async}}
+                                </span>
+                                <span class="applied-jobs-body-value center-text"
+                                    *ngIf="!appliedListData?.preferedLocationCityID">
+                                    N/A
                                 </span>
                             </div>
 
@@ -384,10 +400,15 @@
                                     Key Skills
                                 </div>
 
-                                <div style="display: flex;flex-direction: row;gap: 10px;">
+                                <div style="display: flex;flex-direction: row;gap: 10px;"
+                                    *ngIf="appliedListData?.skills.length > 0">
                                     <div *ngFor="let skillData of appliedListData?.skills;let last = last">
                                         {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
                                     </div>
+                                </div>
+                                <div style="display: flex;flex-direction: row;gap: 10px;"
+                                    *ngIf="appliedListData?.skills.length == 0">
+                                    N/A
                                 </div>
                             </div>
 
@@ -395,9 +416,14 @@
                                 <div style="font-weight: 500;color:#1BA80F ;">
                                     Educations
                                 </div>
-                                <div>
+                                <div
+                                    *ngIf="appliedListData?.educations[0]?.degreeID&&appliedListData?.educations[0]?.school">
                                     {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
                                     {{appliedListData?.educations[0]?.school }}
+                                </div>
+                                <div
+                                    *ngIf="!(appliedListData?.educations[0]?.degreeID&&appliedListData?.educations[0]?.school)">
+                                    N/A
                                 </div>
                             </div>
 
@@ -407,7 +433,7 @@
                                 <div class="d-flex flex-row">
                                     <span class="applied-jobs-body center-text"><span class="material-symbols-outlined">
                                             mail
-                                        </span>{{appliedListData?.email}}
+                                        </span>{{appliedListData?.email ? appliedListData?.email : 'N/A'}}
                                     </span>
                                 </div>
 
@@ -415,7 +441,7 @@
                                     <span class="applied-jobs-body center-text"><span class="material-symbols-outlined"
                                             style="color: white !important;">
                                             call
-                                        </span>{{appliedListData?.number }}
+                                        </span>{{appliedListData?.number ? appliedListData?.number : 'N//A' }}
                                     </span>
                                 </div>
 
@@ -433,8 +459,20 @@
                                 {{appliedListData?.currentRound }} </div>
                         </div>
 
-                        <div><p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                optionValue="value"></p-dropdown>
+                        <div style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;"> 
+                            <div *ngIf="appliedListData.status == 'SHORTLISTED' ">
+                                <button style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F">
+                                    Schedule Interview
+                                </button>
+                            </div>  
+                            <div>
+                                <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
+                                [(ngModel)]="appliedListData.status" [ngModelOptions]="{standalone: true}"
+                                optionValue="value"
+                                (onChange)="candiateAppliedStatusChanged($event,appliedListData)"></p-dropdown>
+                            </div>
+                            
+
                         </div>
                     </div>
 
