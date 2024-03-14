@@ -607,27 +607,6 @@ export class EditJobsComponent implements OnInit {
     ];
   }
 
-  dashOnly(event: any): void {
-    const keyPressed = event.key;
-    const keyCode = keyPressed.charCodeAt(0);
-    setTimeout(() => {
-      const zipCodeValue = this.locationFormGroup.controls.zipCode.value;
-      if (zipCodeValue?.includes('-') && keyCode === 45) {
-        const indexOfSecondDash = zipCodeValue.indexOf('-', zipCodeValue.indexOf('-') + 1);
-        if (indexOfSecondDash !== -1) {
-          const modifiedZipCode = zipCodeValue.slice(0, indexOfSecondDash) + zipCodeValue.slice(indexOfSecondDash + 1);
-          this.locationFormGroup.controls.zipCode.setValue(modifiedZipCode);
-        }
-      }
-    }, 0);
-    if (keyCode === 45 || keyCode === 65 || keyCode === 66 || keyCode === 68 || (keyCode >= 48 && keyCode <= 57)) {
-      return;
-    }
-    event.key = keyPressed.replace(/[^0-9-]/g, '');
-  }
-
-
-
   getPOC(userID: number): string | undefined {
     const user = this.companyUsers.find(u => u.userID === userID);
     return user ? user.poc : '';

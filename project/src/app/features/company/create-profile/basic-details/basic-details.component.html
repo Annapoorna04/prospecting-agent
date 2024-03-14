@@ -390,7 +390,7 @@
 
           <div class="col-lg-4 col-md-6">
             <label>Zip/Postal Code</label>
-            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [onlyNumbers]="true" [placeholder]="'Enter Zip/Postal Code'">
+            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [zipCodeValidator]="true" [placeholder]="'Enter Zip/Postal Code'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
                   enter Zip/Postal Code

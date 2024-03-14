@@ -50,7 +50,6 @@ export class CandidateDashboardComponent implements OnInit {
     private loaderService: LoadingSpinnerService,
     private router: Router,
     private element: ElementRef) {
-    this.candidateService.initializeVariables();
   }
   ngOnInit(): void {
     this.pageOffSet = 1;

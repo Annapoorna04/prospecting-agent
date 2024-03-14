@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
 import { combineLatest, lastValueFrom, take } from 'rxjs';
@@ -134,7 +134,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   careerBreakType: any[] = [
     { name: 'Medical Break', value: 'Medical Break' },
-    { name: 'Eductaional Break', value: 'Eductaional Break' }
+    { name: 'Educational Break', value: 'Educational Break' }
   ]
 
   projectStatus: any[] = [
@@ -311,6 +311,7 @@ export class CandidateDetailsComponent implements OnInit {
       countryID: new FormControl(this.loginData?.user.countryID),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
       phoneISDCode: new FormControl(''),
+      isFresher: new FormControl(false),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 
     })
@@ -398,7 +399,7 @@ export class CandidateDetailsComponent implements OnInit {
       kycDetailID: new FormControl(0),
       status: new FormControl('pending'),
       documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required,Validators.pattern(/^[a-zA-Z0-9-]{5,30}$/)] }),
+      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9-]{5,30}$/)] }),
       photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
@@ -570,7 +571,7 @@ export class CandidateDetailsComponent implements OnInit {
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       grade: new FormControl(''),
-      gradingsystemID: new FormControl('1'),
+      gradingsystemID: new FormControl(1),
       activities: new FormControl(''),
       description: new FormControl(''),
     })
@@ -868,6 +869,13 @@ export class CandidateDetailsComponent implements OnInit {
           this.buildThirdPageData()
         },
         error: (err: any) => {
+          let error: any = sessionStorage.getItem('errorMessage')
+          this.toastService.add({
+            severity: 'error',
+            summary: 'User details update error',
+            detail: error,
+            life: 3000
+          });
           this.loadingService.hideLoading()
           console.log(err);
         }
@@ -918,6 +926,13 @@ export class CandidateDetailsComponent implements OnInit {
 
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
+                let error: any = sessionStorage.getItem('errorMassage')
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'KYC verification error',
+                  detail: error,
+                  life: 3000
+                });
                 this.loadingService.hideLoading()
               }
             })
@@ -927,7 +942,7 @@ export class CandidateDetailsComponent implements OnInit {
         let error: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
-          summary: 'Error verifying KYC',
+          summary: 'Error uploading photo',
           detail: error,
           life: 3000
         });
@@ -1349,35 +1364,42 @@ export class CandidateDetailsComponent implements OnInit {
     this.closeIdCamera()
   }
 
-  skipVerification(){
+  skipVerification() {
     let userDetailObject = { ...this.loginData, isKYC: true }
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.router.navigate(['/jobseeker/candidate-dashboard'])
   }
 
-  verifyExperience(e:any,formGrading?:any,index?:any){
-    
-    if(e.target.value.endsWith('.0')  )
-    {
-      if(formGrading)
-      {
+  verifyExperience(e: any, formGrading?: any, index?: any) {
+
+    if (e.target.value.endsWith('.0')) {
+      if (formGrading) {
         this.EducationalQualificationArray.controls[index].get('grade')?.setValue(e.target.value.split('.')[0])
       }
-      else{
+      else {
+
         this.candidateFormGroup.get('overallExperience')?.setValue(e.target.value.split('.')[0])
       }
     }
-    else if( e.target.value.split('.')[1]?.endsWith('0'))
-    {
-      if(formGrading)
-      {
+    else if (e.target.value.split('.')[1]?.endsWith('0')) {
+      if (formGrading) {
         this.EducationalQualificationArray.controls[index].get('grade')?.setValue(Number(e.target.value).toFixed(1))
       }
-      else{
+      else {
         this.candidateFormGroup.get('overallExperience')?.setValue(Number(e.target.value).toFixed(1))
       }
-     
+
     }
+  }
+
+  toggleFresher(e: any) {
+    this.candidateFormGroup.get('overallExperience')?.setValue(0)
+  }
+
+  setValue(e: any, formControl: AbstractControl, index?: any) {
+    setTimeout(() => {
+      formControl?.setValue(e.target.valueAsNumber)
+    }, 100)
   }
 
 }

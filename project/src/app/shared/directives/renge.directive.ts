@@ -16,8 +16,11 @@ export class NumberRangeDirective {
     if ((inputValue === '.' && this.el.nativeElement.value.includes('.') && cursorPosition > this.el.nativeElement.value.indexOf('.')) || 
         ((this.range === 'extended' || this.range === 'percentage' ||this.range === 'salary' ) && inputValue === '.')) {
       event.preventDefault();
+      event.stopPropagation();
     } else if (inputValue === '0' && cursorPosition === this.el.nativeElement.value.indexOf('.') + 1) {
       event.preventDefault();
+      event.stopPropagation();
+
     }
   }
 

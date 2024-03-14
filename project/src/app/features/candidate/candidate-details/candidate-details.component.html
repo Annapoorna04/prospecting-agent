@@ -72,11 +72,29 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Overall experience (In years) <span class="mandatory">*</span></label>
+                                        <label>Telephone Number</label>
+                                        <div class="row">
+                                            <div class="panel-group" id="accordion">
+                                                <app-country-picker
+                                                    [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
+                                                    (updateValue)="updateTelValue($event)"></app-country-picker>
+                                            </div>
+                                        </div>
+                                    </div>
 
+                                    <div class="col-lg-2"
+                                        style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
+                                        <p-checkbox formControlName="isFresher" [binary]="true" inputId="binary"
+                                            (onChange)="toggleFresher($event)"></p-checkbox>
+                                        <label style="margin-bottom: 0px !important;">Is Fresher?</label>
+                                    </div>
+
+                                    <div class="col-lg-4" *ngIf="!candidateFormGroup.value.isFresher">
+                                        <label>Overall experience (In years) <span class="mandatory">*</span></label>
                                         <input type="number" formControlName="overallExperience" pInputText [min]="0"
                                             [max]="100" [range]="'normal'" appNumberRange
-                                            (keyup)="verifyExperience($event)" />
+                                            (keyup)="verifyExperience($event)"
+                                            (keypress)="setValue($event,candidateFormGroup.get('overallExperience'))" />
 
 
                                         <ng-container
@@ -519,9 +537,11 @@
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <p-dropdown [options]="masterData?.gradingSystem ?? []"
                                                         (onChange)="EducationalQualificationArray.controls[pointIndex].get('grade')?.reset()"
-                                                        formControlName="gradingsystemID" [optionLabel]="'gradingSystemName'"
-                                                        [optionValue]="'gradingSystemID'" [placeholder]="'Grading System'"
-                                                        [resetFilterOnHide]="true" [filter]="filter">
+                                                        formControlName="gradingsystemID"
+                                                        [optionLabel]="'gradingSystemName'"
+                                                        [optionValue]="'gradingSystemID'"
+                                                        [placeholder]="'Grading System'" [resetFilterOnHide]="true"
+                                                        [filter]="filter">
                                                     </p-dropdown>
                                                 </div>
 
@@ -534,17 +554,19 @@
 
                                             <div class="row" style="padding: 10px 0px;">
 
+
                                                 <div class="col-lg-4"
                                                     *ngIf="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '4'">
                                                     <label>Grade</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <input [type]="'number'" [min]="0"
-                                                     [max]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 10 : 4"
-                                                      class="w-100" appNumberRange
+                                                        [max]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 10 : 4"
+                                                        class="w-100" appNumberRange
                                                         [range]=" EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 'percentage' :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 'sacle10' : 'scale4'"
                                                         formControlName="grade" pInputText
                                                         (keyup)="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '3' ? verifyExperience($event,true,pointIndex) : ''"
-                                                        [placeholder]="'Grade'" />
+                                                        [placeholder]="'Grade'"
+                                                        (keypress)="setValue($event,educationalQualificationFormGroup.get('educationalArrayData').controls[pointIndex].get('grade'))" />
                                                 </div>
 
 
@@ -725,7 +747,8 @@
 
                                                 <td style="padding: 10px;" scope="row">
                                                     <input type="number" formControlName="yearsOfExperience" pInputText
-                                                        appNumberRange [range]="'extended'" [min]="0" [max]="1000" />
+                                                        appNumberRange [range]="'extended'" [min]="0" [max]="1000"
+                                                        (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('yearsOfExperience'))" />
                                                     <small
                                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"
                                                         class="block text-danger">
@@ -1199,7 +1222,8 @@
                                                                         class="w-100" [range]="'extended'"
                                                                         appNumberRange pInputText
                                                                         formControlName="teamSize"
-                                                                        [placeholder]="'Team size'" />
+                                                                        [placeholder]="'Team size'"
+                                                                        (keypress)="setValue($event,experienceFormGroup.get('experienceData').controls[pointIndex].get('userProjects').controls[nestedPointIndex].get('teamSize'))" />
                                                                 </div>
 
                                                                 <div class="col-lg-4">
@@ -1209,7 +1233,8 @@
                                                                         class="w-100" [range]="'extended'"
                                                                         appNumberRange pInputText
                                                                         formControlName="duration"
-                                                                        [placeholder]="'Duration'" />
+                                                                        [placeholder]="'Duration'"
+                                                                        (keypress)="setValue($event,experienceFormGroup.get('experienceData').controls[pointIndex].get('userProjects').controls[nestedPointIndex].get('duration'))" />
                                                                 </div>
 
 
@@ -1613,11 +1638,12 @@
                                                 <div class="col-lg-4">
                                                     <label>Expected Salary (per Annum)<span
                                                             class="mandatory">*</span></label>
-                                                    <input class="w-100" type="number" pInputText appNumberRange [min]="0" [max]="10000000"
-                                                        [range]="'salary'"
+                                                    <input class="w-100" type="number" pInputText appNumberRange
+                                                        [min]="0" [max]="10000000" [range]="'salary'"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched }"
                                                         formControlName="expectedSalary"
-                                                        [placeholder]="'Expected Salary'" />
+                                                        [placeholder]="'Expected Salary'"
+                                                        (keypress)="setValue($event,jobPreferanceFormGroup.get('jobPreferanceData').controls[pointIndex].get('expectedSalary'))" />
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
                                                             *ngIf="JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.errors?.['required']">Please
@@ -2209,7 +2235,7 @@
                                                             <div class="row" style="padding: 10px 0px;">
 
                                                                 <div class="col-lg-4">
-                                                                    <label>Refrence<span
+                                                                    <label>Reference<span
                                                                             class="mandatory">*</span></label>
                                                                     <input [type]="'text'" class="w-100" pInputText
                                                                         [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched }"
@@ -2218,7 +2244,7 @@
                                                                     <ng-container>
                                                                         <small class="block text-danger"
                                                                             *ngIf="RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched">Please
-                                                                            select refrence name.
+                                                                            select reference name.
                                                                         </small>
                                                                     </ng-container>
                                                                 </div>

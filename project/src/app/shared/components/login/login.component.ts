@@ -16,6 +16,7 @@ import { setCurrentCandidateAction } from '../../../core/store/candidate/candida
 import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
 import { RegisterValidators } from '../../validators/register-validators';
 import { CommonService } from '../../services/common.service';
+import {CandidateService} from "../../../features/candidate/candidate.service";
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -32,7 +33,8 @@ export class LoginComponent {
     private store: Store,
     private loadingService: LoadingSpinnerService,
     private commonService: CommonService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    private candidateService: CandidateService
   ) {
     // this.currentUser$ = this.store.pipe(select(errorReducer));
     afterRender(() => {
@@ -133,7 +135,8 @@ export class LoginComponent {
                   this.router.navigate([`/${this.pageType}/profile`]);
                 else this.router.navigate([`/page-not-found`]);
               }
-            } else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
+            }
+            else if (this.pageType.toUpperCase().includes('CANDIDATE')) {
               if (!response.data?.isEmailConfirmed) {
                 this.router.navigate(['/verify-email'], {
                   queryParams: { email },
@@ -156,10 +159,13 @@ export class LoginComponent {
               this.userService.storeCandidateUserProfile(response.data);
               this.store.dispatch(setCurrentCandidateAction({ candidate: currentCandidate }));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));
+
+              this.candidateService.initializeVariables();
               // (response.data.userDetail?.userProfileID > 0) ?
               //   this.router.navigate([`/${this.pageType}/dashboard`]) :
               //   this.router.navigate([`/${this.pageType}/profile`]);
-            } else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
+            }
+            else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
               const currentInterviewer = {
                 ...response.data.userDetail,
                 firstName: response.data.user.firstName,

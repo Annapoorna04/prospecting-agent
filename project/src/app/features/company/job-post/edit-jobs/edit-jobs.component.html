@@ -343,7 +343,7 @@
                                         </div>
                                         <div class="col-lg-4 col-md-6">
                                             <label>Zip/Postal Code<span class="mandatory">*</span></label>
-                                            <hb-textinput (keydown)="dashOnly($event)" ngDefaultControl
+                                            <hb-textinput [zipCodeValidator]="true" ngDefaultControl
                                                 [control]="locationFormGroup.controls.zipCode"
                                                 placeholder="Zip/Postal Code">
                                                 <ng-container nextErrorMessages>

@@ -159,7 +159,7 @@ export class UserService {
       if(!route)
       setTimeout(() => {
         this.router.navigateByUrl('/home');
-      }, 500);
+      }, 5);
     }
   }
 
