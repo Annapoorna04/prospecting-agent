@@ -18,3 +18,4 @@ export const environment = {
     companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/'
 };
 
+ 
