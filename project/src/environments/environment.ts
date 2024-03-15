@@ -1,7 +1,7 @@
 export const environment = {
     production: false,
-    apiUrl: 'https://hiperbrains-identity-dev.azurewebsites.net/api',
-    aggBaseUrl: 'https://hiperbrains-aggregator-dev.azurewebsites.net/api',
+    apiUrl: 'https://aggregatordev.hiperbraindemo.com/api',
+    aggBaseUrl: 'https://aggregatordev.hiperbraindemo.com/api',
     secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
     tokenHeaderKey: 'Authorization',
     tokenHeaderKeyNode: 'x-access-token',
@@ -11,11 +11,10 @@ export const environment = {
     imageSrc: "https://hiperbrainsdevstorage.blob.core.windows.net/app-images",
     companyLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/company-images/',
     candidateLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/user-images/',
-    captcha_site_key:{
-        localhost:'6LfLhkkpAAAAACM5ukT4H3WpLvRp5AD0H2qrmBJZ',
-        qa:'6Le6m0kpAAAAAEioOXxwkDr8eolb5MO_QYEnjZyl'
+    captcha_site_key: {
+        localhost: '6LfLhkkpAAAAACM5ukT4H3WpLvRp5AD0H2qrmBJZ',
+        qa: '6Le6m0kpAAAAAEioOXxwkDr8eolb5MO_QYEnjZyl'
     },
     companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/'
 };
 
- 
