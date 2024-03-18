@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, RouterOutlet } from '@angular/router';
@@ -52,6 +52,9 @@ import { NumberRangeDirective } from './directives/renge.directive';
 import { SortJobsByDatePipe } from './pipes/sortJobsByDate.pipe';
 import { NumberWithCommasPipe } from './pipes/custom-comma.pipe';
 import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
+import { CalendarViewComponent } from './components/calendar-view/calendar-view.component';
+import { WeeklyHoursComponent } from './components/weekly-hours/weekly-hours.component';
+import { MbscModule } from '@mobiscroll/angular-ivy';
 
 @NgModule({
   declarations: [
@@ -95,7 +98,9 @@ import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
     NumberRangeDirective,
     SortJobsByDatePipe,
     NumberWithCommasPipe,
-    YearsAndMonthsPipe
+    YearsAndMonthsPipe,
+    CalendarViewComponent,
+    WeeklyHoursComponent
   ],
   imports: [
     NgSelectModule,
@@ -108,7 +113,9 @@ import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
     IntlInputPhoneModule,
     PaginatorModule,
     QuillModule.forRoot(),
+    MbscModule
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
     YearsAndMonthsPipe,
     NumberWithCommasPipe,
@@ -159,7 +166,10 @@ import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
     CustomDatePipe,
     TextColorDirective,
     DateToTextPipe,
-    SortJobsByDatePipe
+    SortJobsByDatePipe,
+    CalendarViewComponent,
+    WeeklyHoursComponent,
+    MbscModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

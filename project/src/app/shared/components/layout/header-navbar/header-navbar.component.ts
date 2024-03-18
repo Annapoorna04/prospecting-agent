@@ -1,5 +1,5 @@
 import { Component, HostListener, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
-import { Router, ActivatedRoute, UrlSegment } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';

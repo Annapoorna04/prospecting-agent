@@ -19,6 +19,7 @@ import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-pos
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
 import { JobSeekerListComponent } from './job-seeker-list/job-seeker-list.component';
 import { InterviewsComponent } from './interviews/interviews.component';
+import { CompanySetAvailabilityComponent } from './company-set-availability/company-set-availability.component';
 import { CandidateProfileViewComponent } from './candidate-profile/candidate-profile.component';
 
 
@@ -47,10 +48,12 @@ const routes: Routes = [
   { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'view-user', component: ViewUserProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'set-availability', component: CompanySetAvailabilityComponent},
+  { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
 
-  
- 
+
+
 ];
 
 @NgModule({
