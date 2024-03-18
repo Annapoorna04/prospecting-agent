@@ -10,6 +10,7 @@ import { IMasterData } from '../../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -96,6 +97,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
+    private router:Router,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
@@ -537,5 +539,10 @@ export class ViewAppliedCandidateComponent implements OnInit {
     //   }
     // })
   }
+
+  redirectTo(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.id}`)
+  }
+
 
 }

@@ -11,6 +11,7 @@ import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { environment } from '../../../../environments/environment';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-job-seeker-list',
@@ -86,7 +87,7 @@ export class JobSeekerListComponent implements OnInit {
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
   numberModal = false
-  seletedNumber :any
+  seletedNumber: any
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
@@ -98,6 +99,7 @@ export class JobSeekerListComponent implements OnInit {
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
+    private router: Router,
     private store: Store<IAppState>) {
   }
 
@@ -185,9 +187,9 @@ export class JobSeekerListComponent implements OnInit {
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
-  } 
+  }
 
-  paginateList(i:any){
+  paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllCandidate()
   }
@@ -242,7 +244,7 @@ export class JobSeekerListComponent implements OnInit {
   }
 
   setValueCount(data: any) {
-    if(data.length == 0) return
+    if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
@@ -494,6 +496,10 @@ export class JobSeekerListComponent implements OnInit {
       };
       img.src = imageUrl;
     });
+  }
+
+  redirectTo(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.id}`)
   }
 
 }

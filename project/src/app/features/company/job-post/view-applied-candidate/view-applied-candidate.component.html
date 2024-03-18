@@ -303,7 +303,7 @@
                     <div class="applied-jobs-head-group">
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
-                                <span style="font-weight: 600;font-size: 24px;"> {{appliedListData?.name |
+                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)" > {{appliedListData?.name |
                                     titlecase}}</span>
                                 <span class="center-text"><span class="material-symbols-outlined">
                                         business_center
