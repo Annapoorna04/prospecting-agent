@@ -65,9 +65,9 @@ export class WeeklyHoursComponent implements OnInit {
     this.getFromarrayControls(data.name)?.push(this.createWeeklyHours())
   }
 
-  removeArrayData(data: any, index: any,code:any) {
+  removeArrayData(data: any, index: any, code: any) {
     this.getFromarrayControls(data)?.removeAt(index)
-    
+
     if (this.getFromarrayControls(data).value.length == 0) {
       this.dayVisibility[code] = false
     }
@@ -86,5 +86,30 @@ export class WeeklyHoursComponent implements OnInit {
         this.dayVisibility[day.code] = false;
       }
     });
+  }
+
+  selectedDate: any = new Date()
+
+  dateWiseTime:any[] = []
+
+  onChangeEndDate(e: any) {
+    this.selectedDate = e
+  }
+
+  saveDateWiseTime() {
+    let formObject = <any>{}
+    formObject.date = this.selectedDate
+    formObject.data = [this.getDateArray.value]
+    this.dateWiseTime.push(formObject)
+    this.selectedDate = new Date()
+    this.getDateArray.reset()
+    this.showCalendar = false
+  }
+
+  removeDatewiseData(data:any,index:any,innerIndex:any){
+    console.log(data);
+    console.log(index);
+    console.log(innerIndex);
+    
   }
 }

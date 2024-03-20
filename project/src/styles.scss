@@ -1128,3 +1128,43 @@ ul {
 .p-autocomplete .p-autocomplete-loader {
   display: none !important;
 }
+
+.weekPicker .p-datepicker table td > span.p-highlight{
+  border: 1px solid black !important;
+}
+
+.weekPicker .p-datepicker table td.p-datepicker-today>span {
+  background: #1BA80F !important;
+  color: white !important;
+  border: 1px solid #1ba80f !important;
+}
+
+.weekPicker .p-datepicker .p-datepicker-header{
+  background: #1BA80F !important;
+}
+
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
+  color:white !important
+}
+
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year,.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
+  color:white !important
+}
+
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-prev,.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-next{
+  color: white !important;
+}
+
+.weekPicker .p-datepicker-inline{
+  border: 1px solid black !important;
+}
+
+
+
+.setAvailabitily .p-tabview-nav-container{
+  background-color: white !important;
+}
+
+.setAvailabitily .p-tabview .p-tabview-nav-content {
+  padding: 20px 0px !important
+}
