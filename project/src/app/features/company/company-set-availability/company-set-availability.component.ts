@@ -28,5 +28,6 @@ export class CompanySetAvailabilityComponent {
   }
   ];
   selectedTimeZone: string = '';
+  index = 0
 
 }

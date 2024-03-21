@@ -1155,16 +1155,25 @@ ul {
   color: white !important;
 }
 
-.weekPicker .p-datepicker-inline{
-  border: 1px solid black !important;
-}
-
-
+.weekPicker .p-datepicker-inline {
+  border: 0px solid black !important;
+  box-shadow:0px 4px 4px #ccc;
+  margin-bottom: 10px;
+} 
 
 .setAvailabitily .p-tabview-nav-container{
   background-color: white !important;
 }
 
 .setAvailabitily .p-tabview .p-tabview-nav-content {
-  padding: 20px 0px !important
+  padding: 30px 0px !important
+}
+
+.setAvailabitily .p-tabview .p-tabview-nav li .p-tabview-nav-link{
+  padding: 0rem !important;
+}
+
+.setAvailabitily .p-dropdown{
+  height: 40px !important;
+  margin-top: 6px !important;
 }
