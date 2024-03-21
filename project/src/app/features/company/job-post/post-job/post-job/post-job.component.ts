@@ -515,15 +515,6 @@ export class PostJobComponent implements OnInit {
       {}
     );
   }
-
-  dashOnly(event: any): void {
-    const keyPressed = event.key;
-    const keyCode = keyPressed.charCodeAt(0);
-    if (keyCode === 45 || keyCode === 65 || keyCode === 66 || keyCode === 68 || (keyCode >= 48 && keyCode <= 57)) {
-      return;
-    }
-    event.key = keyPressed.replace(/[^0-9-]/g, '');
-  }
   addExternalInterviewer() {
     console.log('External Interviewer var:', this.ExternalInterviewer);
     this.jobPostInterviewFormGroup.patchValue({
@@ -979,7 +970,7 @@ export class PostJobComponent implements OnInit {
         switchMap((companyData: ICompany | null) => {
           return this.store.pipe(select(selectMasterData), take(1)).pipe(
             map((masterData) => {
-              this.jobPostFormGroup.controls.status.setValue('Active');
+              this.jobPostFormGroup.controls.status.setValue('Open');
               this.masterData = masterData;
               this.benefits = companyData?.benefits ?? [];
               this.addLocation();

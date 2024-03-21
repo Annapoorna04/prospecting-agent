@@ -2,7 +2,7 @@
   border-radius: 4px;
 }
 
-::ng-deep .p-splitbutton.p-button-success > .p-button {
+::ng-deep .p-splitbutton.p-button-success>.p-button {
   background: var(--blue) !important;
 }
 
@@ -16,8 +16,8 @@
     }
 
     .p-button.p-button-success,
-    .p-buttonset.p-button-success > .p-button,
-    .p-splitbutton.p-button-success > .p-button {
+    .p-buttonset.p-button-success>.p-button,
+    .p-splitbutton.p-button-success>.p-button {
       display: flex !important;
       align-items: center !important;
       color: #ffffff !important;
@@ -104,23 +104,23 @@ ul {
   color: black;
 }
 
-::ng-deep .pi-plus-circle{
+::ng-deep .pi-plus-circle {
   rotate: 45deg;
 }
 
 .minLength {
   white-space: nowrap;
- overflow: hidden;
- text-overflow: ellipsis;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.filter-panel{
-  ::ng-deep .p-panel-toggler{
+.filter-panel {
+  ::ng-deep .p-panel-toggler {
     width: inherit;
     height: inherit;
   }
 
-  ::ng-deep .p-panel-header{
+  ::ng-deep .p-panel-header {
     margin-bottom: 6px;
   }
 }
@@ -128,8 +128,18 @@ ul {
 .filter-icon {
   margin-top: 2px;
 }
-.nodata{
+
+.nodata {
   text-align: center;
   font-size: 18px;
   color: #666666;
+}
+
+.radio {
+  accent-color: #1ba80f;
+}
+
+.hover-div:hover {
+  color: #fff;
+  background-color: #aaa;
 }

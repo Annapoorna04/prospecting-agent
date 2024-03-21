@@ -143,12 +143,16 @@ export class EditJobsComponent implements OnInit {
   editSections = EditJobModalTypes;
   statusList = [
     {
-      name: 'Active',
-      code: 'Active',
+      name: 'Open',
+      code: 'Open',
     },
     {
-      name: 'Inactive',
-      code: 'Inactive',
+      name: 'Onhold',
+      code: 'Onhold',
+    },
+    {
+      name: 'Close',
+      code: 'Closed',
     }
   ];
   countRound: number = 0;
@@ -168,7 +172,6 @@ export class EditJobsComponent implements OnInit {
   showDesSkillsModal = false;
   showBenefitsModal = false;
   companyLocations: any[] = [];
-  minDate: Date = new Date();
   companyBenefits: {
     benefitID: number | null;
     benefitName: string | null;
@@ -523,6 +526,7 @@ export class EditJobsComponent implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.statusFix();
           this.setJobDataObtained();
           this.jobPostFormGroup.patchValue({
             jobBenefits: this.jobPostData?.jobPostBenefits
@@ -1170,16 +1174,20 @@ export class EditJobsComponent implements OnInit {
   }
   getStatusColor(status: string): string {
     switch (status) {
-      case 'Active':
-        return 'green';
-      case 'Inactive':
-        return 'red';
+      case 'Open':
+        return '#5cb85c'; // Green
+      case 'Closed':
+        return '#d9534f'; // Red
+      case 'Onhold':
+        return '#f0ad4e'; // Orange
       case 'Drafted':
-        return 'orange';
+        return '#5bc0de'; // Blue
       default:
-        return 'transparent';
+        return '#ffffff'; // Default to white
     }
   }
+
+
 
   setJobDataObtained() {
     this.jobPostFormGroup.patchValue({
@@ -1197,7 +1205,7 @@ export class EditJobsComponent implements OnInit {
       aboutCompany: this.jobPostData ? this.jobPostData.aboutCompany : '',
       status: this.jobPostData ? this.jobPostData.status : null,
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
-      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate: null,
+      expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
     });
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
@@ -1207,6 +1215,21 @@ export class EditJobsComponent implements OnInit {
     this.jobPostFormGroup.patchValue({
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
     })
+  }
+  statusFix() {
+    // Check if the status is 'Active'
+    if (this.jobPostData.status === 'Active') {
+      // Change the status to 'Open'
+      this.jobPostData.status = 'Open';
+    } else if (this.jobPostData.status === 'Inactive') {
+      // Change the status to 'Onhold'
+      const currentDate = new Date(); // Get the current date
+      const expiryDate = new Date(this.jobPostData.expiryDate);
+      if (expiryDate < currentDate) {
+        this.jobPostData.status = 'Closed';
+      }
+      this.jobPostData.status = 'Onhold';
+    }
   }
 
   deepValueEqual(obj1: any, obj2: any): boolean {
@@ -1830,14 +1853,14 @@ export class EditJobsComponent implements OnInit {
     this.onSave('header', false);
     this.onSaveAsDraft();
   }
-  checkIfNotDeletedInterview(jobPostInterviewModel:IJobPostInterviewDetails[]) {
+  checkIfNotDeletedInterview(jobPostInterviewModel: IJobPostInterviewDetails[]) {
     for (let i = 0; i < jobPostInterviewModel.length; i++) {
-        if (!jobPostInterviewModel[i].isDeleted) {
-            return true;
-        }
+      if (!jobPostInterviewModel[i].isDeleted) {
+        return true;
+      }
     }
     return false;
-}
+  }
 
   onSaveAsDraft() {
     this.setJobDataObtained();
@@ -1868,7 +1891,7 @@ export class EditJobsComponent implements OnInit {
       if (!this.jobPostFormGroup.controls.workPlace.value) {
         err += 'Work Place, ';
       }
-      if (!this.jobPostFormGroup.controls.requirement.value || this.jobPostFormGroup.controls.requirement.value===0) {
+      if (!this.jobPostFormGroup.controls.requirement.value || this.jobPostFormGroup.controls.requirement.value === 0) {
         err += 'Open Positions, ';
       }
       if (!this.jobPostData.expiryDate) {
@@ -1883,7 +1906,7 @@ export class EditJobsComponent implements OnInit {
       if (!this.jobPostFormGroup.controls.compensation.value) {
         err += 'Compensation, ';
       }
-      if(!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)){
+      if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
         err += 'Interview rounds, ';
       }
       // if (!this.jobPostFormGroup.controls.interviewRound.value) {
@@ -2310,7 +2333,9 @@ export class EditJobsComponent implements OnInit {
   openBasicDetailsModal() {
     this.showBasicDetailsModal = true;
     this.setJobDataObtained();
-    this.testDate = new Date(this.jobPostData.expiryDate);
+    if (this.jobPostData.expiryDate) {
+      this.testDate = new Date(this.jobPostData.expiryDate);
+    }
     this.latestValueofParticularSection = JSON.parse(JSON.stringify(this.jobPostFormGroup.getRawValue(),
       [
         'industry', 'jobTitle',

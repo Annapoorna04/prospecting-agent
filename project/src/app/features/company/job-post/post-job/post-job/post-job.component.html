@@ -657,10 +657,10 @@
         <hb-spinner></hb-spinner>
         <div class="row mt-4">
           <div class="col-md-12">
-            <button pButton class="p-button-primary me-2" label="Save Draft" (click)="saveDraft()"></button>
-            <button pButton class="p-button-primary me-2" label="Submit" [disabled]="!isValidFormData()"
+            <button pButton class="p-button-secondary me-3" style="border-radius: 5px;" label="Save Draft" (click)="saveDraft()"></button>
+            <button pButton class="p-button-primary me-3" label="Open" [disabled]="!isValidFormData()"
               (click)="save()"></button>
-            <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
+            <button type="button" pButton label="Cancel" style="border-radius: 5px;" class="p-button-outlined p-button-tertiary cancel-btn"
               (click)="onCancel()"></button>
           </div>
         </div>

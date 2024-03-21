@@ -324,3 +324,10 @@ export interface IUpdateJobPostParams {
   isRequiredSkill: boolean;
   currentUpdateData: any;
 }
+
+export interface IUpdateJobStatus {
+  jobPostID: number;
+  status: string;
+  modifiedBy: string;
+  modifiedDate: string;
+}

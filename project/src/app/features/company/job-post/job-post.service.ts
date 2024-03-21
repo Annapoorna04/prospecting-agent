@@ -44,6 +44,7 @@ import {
   IUpdateJobPostParams,
   IJobPostNewResponse,
   IJobPostDetailView,
+  IUpdateJobStatus,
 } from './models/job-post.model';
 
 @Injectable({
@@ -568,7 +569,10 @@ export class JobPostService {
     return this.http.put<any>(url, requestPayload);
   }
 
-  
+  changeJobStatus(newStatus: IUpdateJobStatus) {
+    const url = `${environment.aggBaseUrl}/JobPosting/changejobpoststatus`;
+    return this.http.post<any>(url, newStatus);
+  }
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');

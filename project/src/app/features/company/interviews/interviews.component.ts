@@ -229,20 +229,20 @@ export class InterviewsComponent implements OnInit {
     this.getJobs();
   }
 
-  getColorBasedOnStatus(value: any): string {
-    switch (value) {
-      case 'Active':
-        return 'green';
-      case 'closed':
-        return 'red';
-      case 'cancelled':
-        return 'orange';
-      case 'onhold':
-        return 'blue';
-      default:
-        return 'black';
+  getColorBasedOnStatus(status: string): string {
+    switch (status) {
+        case 'Open':
+            return '#5cb85c'; // Green
+        case 'Closed':
+            return '#d9534f'; // Red
+        case 'Onhold':
+            return '#f0ad4e'; // Orange
+        case 'Drafted':
+            return '#5bc0de'; // Blue
+        default:
+            return '#000'; // Default
     }
-  }
+}
 
   getColorBasedOnJobStatus(value: any): string {
     switch (value) {

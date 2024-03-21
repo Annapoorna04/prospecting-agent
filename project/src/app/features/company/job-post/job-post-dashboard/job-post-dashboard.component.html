@@ -88,11 +88,11 @@
                   </div>
                   <ul>
                      <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1"><input type="checkbox"
+                        <li class="d-flex align-items-center mb-1"><input id="-email" type="checkbox"
                               [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
                               (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100">
-                              <span>{{jobPostedBy?.createdBy}}</span>
+                              <span><label for="-email">{{jobPostedBy?.createdBy}}</label></span>
                               <span>{{jobPostedBy?.count}}</span>
                            </div>
                         </li>
@@ -163,38 +163,58 @@
             </div>
             <div *ngFor="let data of jobList;" class="tile" style="position:relative;margin: 10px 0px;">
 
-               <div [ngStyle]="{'background': getColorBasedOnJobStatus(data?.status)}"
+               <!-- <div [ngStyle]="{'background': getColorBasedOnJobStatus(data?.status)}"
                   style="position: absolute;top: 10%; right: 12%;color: white; border-radius: 40px;padding: 4px 10px;">
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
-               </div>
+               </div> -->
 
                <div style="position: absolute; top: 10%; right: 2%;">
-                  <p-menu #menu [model]="items" [popup]="true">
+                  <!-- <p-menu #menu [model]="items" [popup]="true">                     
+                  </p-menu> -->
+                  <p-menu #menu [model]="items[data.status]" [popup]="true">
                      <ng-template pTemplate="item" let-item>
-                        <div style="padding: 10px" (click)="onActionClick(item.label, data?.jobPostID)">
-                           <span> {{ item?.label }}</span>
+                        <div style="padding: 10px; cursor: pointer; background-color: #fff;"
+                           (click)="onActionClick(item.label, data?.jobPostID)">
+                           <div class="hover-div">
+                              <span> {{ item?.label }}</span>
+                           </div>
                         </div>
+
                      </ng-template>
                   </p-menu>
-                  <svg (click)="menu.toggle($event)" width="5" height="21" viewBox="0 0 5 21" fill="none"
-                     xmlns="http://www.w3.org/2000/svg" style="cursor: pointer;">
-                     <circle cx="2.5" cy="2.5" r="2.5" fill="#5F5C5C" />
-                     <circle cx="2.5" cy="10.5" r="2.5" fill="#5F5C5C" />
-                     <circle cx="2.5" cy="18.5" r="2.5" fill="#5F5C5C" />
-                  </svg>
+                  <div (click)="menu.toggle($event)" style="cursor: pointer;">
+                     <span class="material-symbols-outlined">
+                        more_vert
+                     </span>
+                  </div>
+
+
+
+                  <!-- <p-menu class="dash-menu" #menu [model]="items" [popup]="true"></p-menu>
+                     <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"
+                        label="{{toggleNewest.default}}" (click)="sortOptions.toggle($event)"></p-button>
+                -->
+
+
+
+
+
                </div>
                <div class="d-flex" style="flex-direction: column;">
                   <div style="display: flex;gap: 15px;">
                      <div class="d-flex flex-row" style="gap: 10px;">
-                        <input type="checkbox" style="width: 16px; height: 16px;" />
+                        <input id="-selection" type="checkbox" style="width: 16px; height: 16px;" />
                         <div style="max-width: 200px;font-size: 18px;font-weight: 600; cursor: pointer;white-space: nowrap;
                         overflow: hidden;
                         text-overflow: ellipsis;" (click)="onJobTitleClick(data?.jobPostID)">{{data?.title}}</div>
                      </div>
                      <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
                         {{data?.jobPostCode}})</div>
-                     <div style="color: #92929D;" (click)=" data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : ''">Candidate Applied: <span
-                           style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;" [ngStyle]="{'cursor': data?.candidatesAppliedCount > 0 ? 'pointer' : 'not-allowed'}">
+                     <div style="color: #92929D;"
+                        (click)=" data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : ''">
+                        Candidate Applied: <span
+                           style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;"
+                           [ngStyle]="{'cursor': data?.candidatesAppliedCount > 0 ? 'pointer' : 'not-allowed'}">
                            {{data?.candidatesAppliedCount}}</span></div>
                   </div>
                   <div class="row" style="margin: 5px 20px;color: #92929D;;margin-top: 10px;">
@@ -261,17 +281,22 @@
 
 <hb-spinner></hb-spinner>
 
-<p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobPostModal" [modal]="true"
-   [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
-   <ng-template pTemplate="body">
-      <h4>Are you sure?</h4>
-      <p>Do you really want to delete this job post? This action cannot be undone.</p>
-   </ng-template>
+<p-dialog header="Add reason for closing the job" [(visible)]="closeJobPostModal" [modal]="true"
+   [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
+   <form [formGroup]="closeJobForm" (ngSubmit)="onJobPostUpdateStatus()">
 
-   <ng-template pTemplate="footer">
-      <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
-         (click)="onJobPostDelete()"></button>
-      <button pButton type="button" label="Cancel" (click)="deleteJobPostModal = false;"
-         class="p-button-outlined p-button-tertiary"></button>
-   </ng-template>
+      <input class="radio" type="radio" id="first" name="xyz" [formControl]="closeJobForm.controls.radio" value="1">
+      <label class="ms-2" for="first">Positions fulfilled</label><br>
+      <input class="radio" type="radio" id="second" name="xyz" [formControl]="closeJobForm.controls.radio" value="2">
+      <label class="ms-2" for="second">Job no longer needed - cancelling</label><br>
+      <input class="radio" type="radio" id="third" name="xyz" [formControl]="closeJobForm.controls.radio" value="3">
+      <label class="ms-2" for="third">Other reasons</label><br>
+      <textarea [formControl]="closeJobForm.controls.reason" placeholder="Write a message here"></textarea>
+      <br>
+      <div class="mt-4">
+         <button pButton class="p-button-danger" style="margin-right: 10px;" label="Close Job"></button>
+         <button pButton type="button" label="Cancel" (click)="closeJobPostModal = false;"
+            class="p-button-outlined p-button-tertiary"></button>
+      </div>
+   </form>
 </p-dialog>

@@ -6,7 +6,7 @@ import {
   PLATFORM_ID,
   ViewChild,
 } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { JobPostService } from '../job-post.service';
@@ -40,6 +40,7 @@ export class JobPostDashboardComponent implements OnInit {
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
+  closeJobForm: any;
   jobList: any[] = [];
   pageSizeOption: any[] = [
     { name: 10, value: 10 },
@@ -61,7 +62,7 @@ export class JobPostDashboardComponent implements OnInit {
   ];
   currentJobPostID = 0;
   currentDate: Date = new Date();
-  deleteJobPostModal: boolean = false;
+  closeJobPostModal: boolean = false;
   isSufficientCreditJobModal = false;
   filterFormGroup: any;
   loginData: any = '';
@@ -75,32 +76,52 @@ export class JobPostDashboardComponent implements OnInit {
 
   jobPostedBy: any[] = [];
   jobDashboardResponse: any;
-  items = [
-    {
-      label: 'Edit',
-      command: (data: any) => {},
-    },
-    {
-      label: 'Clone',
-      command: (data: any) => {},
-    },
-    {
-      label: 'Delete',
-      command: (data: any) => {},
-    },    
-    {
-      label: 'On Hold',
-      command: () => {},
-    },
-    {
-      label: 'Close',
-      command: () => {},
-    },
-    {
-      label: 'Cancel',
-      command: () => {},
-    },
-  ];
+  items: any = {
+    Open: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => { console.log('here', data.item.label) },
+      },
+    ],
+    Closed: [
+      {
+        label: 'Clone',
+        command: () => { },
+      }],
+    Drafted: [
+      {
+        label: 'Edit',
+        command: () => { },
+      }
+    ],
+    Onhold: [
+      {
+        label: 'Clone',
+        command: () => { }
+      },
+      {
+        label: 'Edit',
+        command: () => { }
+      },
+      {
+        label: 'Reopen',
+        command: () => { }
+      },
+    ]
+  };
+  options: any;
 
   filterParams!: FilterParametersJobDashboard;
   pageArray: Array<number> = [1];
@@ -123,14 +144,19 @@ export class JobPostDashboardComponent implements OnInit {
     }
   }
 
+
   onActionClick(mode: string, jobPostID: number) {
+    this.currentJobPostID = jobPostID
     if (mode === 'Edit') {
       this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
-    } else if(mode === 'Clone') {
+    } else if (mode === 'Clone') {
       this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
-    } else if(mode === 'Delete') {
-      this.currentJobPostID = jobPostID
-      this.deleteJobPostModal = true;
+    } else if (mode === 'Close') {
+      this.closeJobPostModal = true;
+    } else if (mode === 'Onhold') {
+      this.onJobPostUpdateStatus(mode)
+    } else if (mode === 'Reopen') {
+      this.onJobPostUpdateStatus(mode)
     }
   }
 
@@ -156,9 +182,17 @@ export class JobPostDashboardComponent implements OnInit {
 
     this.resetFilterParams();
     this.getJobs();
+    this.setupCloseJobForm();
+  }
+  private setupCloseJobForm(): void {
+    this.closeJobForm = new FormGroup({
+      radio: new FormControl('', [Validators.required]),
+      reason: new FormControl('', [Validators.required]),
+    });
+    // this.closeJobForm.disable();
   }
 
-  resetFilterParams(){
+  resetFilterParams() {
     this.filterParams = {
       searchParameter: '',
       minDate: new Date(),
@@ -197,6 +231,32 @@ export class JobPostDashboardComponent implements OnInit {
           this.jobStatus = response.data.jobStatusCount;
           this.jobPostedBy = response.data.createdByCount;
           this.jobList = response.data.companySearchJobDatas;
+
+          // *** Backend sends Open Jobs as Active ***
+          // Iterate through the jobList array
+          for (let i = 0; i < this.jobList.length; i++) {
+            // Check if the status is 'Active'
+            if (this.jobList[i].status === 'Active') {
+              // Change the status to 'Open'
+              this.jobList[i].status = 'Open';
+            } else if (this.jobList[i].status === 'Inactive') {
+              // Change the status to 'Onhold'
+              this.jobList[i].status = 'Onhold';
+            }
+
+            // For displaying in UI
+            if (this.jobStatus[i]?.jobStatus === 'Active') {
+              this.jobStatus[i].jobstatus = 'Open';
+            } else if (this.jobStatus[i]?.jobStatus === 'Inactive') {
+              this.jobStatus[i].jobStatus = 'Onhold';
+            }
+
+          }
+
+
+
+
+
           this.pageArray = Array.from(
             { length: response?.data?.totalPages },
             (_, i) => i + 1
@@ -236,21 +296,22 @@ export class JobPostDashboardComponent implements OnInit {
     this.getJobs();
   }
 
-  getColorBasedOnStatus(value: any): string {
-    switch (value) {
-      case 'Active':
-        return 'green';
-      case 'closed':
-        return 'red';
-      case 'cancelled':
-        return 'orange';
-      case 'onhold':
-        return 'blue';
+  getColorBasedOnStatus(status: string): string {
+    switch (status) {
+      case 'Open':
+        return '#5cb85c'; // Green
+      case 'Closed':
+        return '#d9534f'; // Red
+      case 'Onhold':
+        return '#f0ad4e'; // Orange
+      case 'Drafted':
+        return '#5bc0de'; // Blue
       default:
-        return 'black';
+        return '#000'; // Default
     }
   }
 
+  // Discontinued
   getColorBasedOnJobStatus(value: any): string {
     switch (value) {
       case 'Reopen':
@@ -337,7 +398,7 @@ export class JobPostDashboardComponent implements OnInit {
     this.router.navigateByUrl(`company/jobs/view-jobs/${jobPostID}?activeTab=1`)
   }
 
-  
+
 
   onPageSizeChange(event: any) {
     this.filterParams.pageSize = event.value;
@@ -365,50 +426,69 @@ export class JobPostDashboardComponent implements OnInit {
   }
 
   newPage(i: number) {
-    if (i !== this.filterParams.pageOffSet) 
-    {
+    if (i !== this.filterParams.pageOffSet) {
       this.filterParams.pageOffSet = i;
       this.getJobs();
     }
   }
 
-  onJobPostDelete(): void {
+  onJobPostUpdateStatus(status = 'Closed'): void {
+    let summary: string;
+    let detail: Array<string>
+    if (status === 'Closed') {
+      summary = 'Close';
+      detail = ['closed', 'closing'];
+    } else if (status === 'Onhold') {
+      summary = 'Onhold';
+      detail = ['is put on hold', 'placement'];
+    } else if (status === 'Drafted') {
+      summary = 'Draft';
+      detail = ['drafted', 'drafting'];
+    } else if (status === 'Open') {
+      summary = 'Open';
+      detail = ['opened', 'opening'];
+    }
     this.loadingService.showLoading();
-    this.deleteJobPostModal = false;
-    this.jobPostService.deleteJobPost(this.currentJobPostID)
+    this.closeJobPostModal = false;
+    this.jobPostService.changeJobStatus({
+      jobPostID: this.currentJobPostID,
+      status: status,
+      modifiedBy: this.userService.getLoginUser(),
+      modifiedDate: new Date().toISOString()
+    })
       .subscribe({
         next: (response: any) => {
           if (response.statusCode === 200) {
             this.loadingService.hideLoading();
             this.getJobs();
             this.toastService.add({
-              summary: 'Delete JobPost',
+              summary: summary + ' JobPost',
               severity: 'success',
-              detail: 'Jobpost deleted successfully..'
+              detail: 'Jobpost ' + detail[0] + ' successfully..'
             });
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
-              summary: 'Delete JobPost',
+              summary: summary + ' JobPost',
               severity: 'error',
-              detail: 'Jobpost deletion failed..'
+              detail: 'Jobpost ' + detail[1] + ' failed..'
             });
           }
-          this.deleteJobPostModal = false;
+          this.closeJobPostModal = false;
         },
         error: (error) => {
           this.loadingService.hideLoading();
           this.toastService.add({
-            summary: 'Delete JobPost',
+            summary: summary + ' JobPost',
             severity: 'error',
-            detail: 'Jobpost deletion failed..'
+            detail: 'Jobpost ' + detail[1] + ' failed..'
           });
-          this.deleteJobPostModal = false;
+          this.closeJobPostModal = false;
         }
       });
-    }
-    
-  onClearFilterClick(){
+  }
+
+  onClearFilterClick() {
     this.loadingService.showLoading();
     for (const jobType of this.jobType) {
       this.checkedJobType[jobType.jobTypeID] = false;

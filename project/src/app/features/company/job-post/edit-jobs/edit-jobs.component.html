@@ -528,7 +528,7 @@
                                                 <p-calendar appendTo="body" [required]="true" [(ngModel)]="testDate"
                                                     view="date" dateFormat="dd/mm/yy" [readonlyInput]="true"
                                                     [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"
-                                                    [minDate]="minDate" (ngModelChange)="patchDate()"
+                                                    (ngModelChange)="patchDate()"
                                                     [ngModelOptions]="{standalone: true}"></p-calendar>
                                                 <ng-container>
                                                     <ng-content select="[errorMessages]"></ng-content>
@@ -780,7 +780,7 @@
                                 (click)="redraft()" style="border-radius: 5px;"></button>
                             <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
-                            <button pButton class="p-button-danger me-2" label="Cancel" (click)="onBack()"></button>
+                            <button pButton style="border-radius: 5px;" class="p-button-outlined p-button-tertiary cancel-btn me-2" label="Cancel" (click)="onBack()"></button>
                         </div>
                     </div>
                 </div>
