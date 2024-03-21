@@ -101,7 +101,8 @@ export class PostJobComponent implements OnInit {
   interviewTypesss: IInterviewType[] = [];
   interviewRoundTypes: InterviewRoundTypes[] = [];
   interviewerDesignations: InterviewerDesignations[] = [];
-
+  deleteModal: boolean = false;
+  message: string = ''
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
   companyyID: number | null;
@@ -474,7 +475,7 @@ export class PostJobComponent implements OnInit {
     this.intActions = [];
   }
 
-
+deleteRoundData: any
   changedEditor(ev: any) {
     // setTimeout(() => {
     //   this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
@@ -496,9 +497,18 @@ export class PostJobComponent implements OnInit {
       )
     }
     else if (event.action.toLowerCase() === 'delete') {
-      this.removeInterviewDetails(event.data);
+      this.deleteModal = true;
+      this.message = 'Do you really want to delete this interview round?'
+      this.deleteRoundData = event.data;
+      // this.removeInterviewDetails(event.data);
       console.log('Deleted Interview Rounds Data ** ', this.jobPostInterviewModel);
     }
+  }
+
+  onDelete(){
+    this.removeInterviewDetails(this.deleteRoundData);
+    this.deleteRoundData = '';
+    this.deleteModal = false;
   }
 
   bindMasterDataToMap(

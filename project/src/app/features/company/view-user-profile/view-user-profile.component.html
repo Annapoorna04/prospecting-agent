@@ -123,15 +123,15 @@
                                        <div class="grid-title">Location</div>
                                     </div>
                                     <div class="col-lg-9 col-md-6">
-                                       <div class="grid-item">: {{ !fetchedData?.cityID || fetchedData?.cityID ==0 ?
-                                          "N.A" : fetchedData?.cityID |
+                                       <div class="grid-item">: {{!fetchedData?.address || fetchedData?.address == '' ? '' : fetchedData?.address + ','}} {{ !fetchedData?.cityID || fetchedData?.cityID ==0 ?
+                                          "N/A" : fetchedData?.cityID |
                                           idToNamePipe :'cityID' |
                                           async}}, {{ fetchedData?.stateID == 0 || !fetchedData?.stateID ? 'N/A' :
                                           fetchedData?.stateID |
                                           idToNamePipe :'stateID' | async}},
                                           {{ !fetchedData?.countryID || fetchedData?.countryID == 0 ? 'N/A' :
                                           fetchedData?.countryID | idToNamePipe
-                                          :'countryID' | async}}</div>
+                                          :'countryID' | async}} {{fetchedData?.postalCode}}</div>
                                     </div>
                                  </div>
                               </div>

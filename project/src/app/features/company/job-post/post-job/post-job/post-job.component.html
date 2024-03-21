@@ -671,3 +671,17 @@
   </form>
   <!-- <p-toast></p-toast> -->
 </div>
+
+<p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteModal" [modal]="true" [style]="{width: '30vw'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <h4>Are you sure?</h4>
+        <p>{{message}}</p>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-danger mx-2" type="button" label="Delete" (click)="onDelete()"></button>
+        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"
+            (click)="deleteModal = false;"></button>
+    </ng-template>
+</p-dialog>

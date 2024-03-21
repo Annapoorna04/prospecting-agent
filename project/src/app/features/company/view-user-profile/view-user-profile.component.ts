@@ -140,6 +140,8 @@ export class ViewUserProfileComponent {
     }
     this.fetchedData.departmentID = this.basicDetailsFormGroup.get('department')?.value;
     this.fetchedData.mobile = this.number;
+    this.fetchedData.address = this.basicDetailsFormGroup.get('address')?.value;
+    this.fetchedData.postalCode = this.basicDetailsFormGroup.get('postalCode')?.value;
     this.fetchedData.cityID = this.basicDetailsFormGroup.get('cityID')?.value;
     this.fetchedData.stateID = this.basicDetailsFormGroup.get('stateID')?.value;
     this.fetchedData.countryID = this.basicDetailsFormGroup.get('countryID')?.value;
