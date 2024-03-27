@@ -66,13 +66,21 @@ export class ViewJobsComponent implements OnInit {
   editSections = EditJobModalTypes;
   statusList = [
     {
-      name: 'Active',
-      code: 'ACTIVE',
+      name: 'Open',
+      code: 'Open',
     },
     {
-      name: 'InActive',
-      code: 'INACTIVE',
+      name: 'Onhold',
+      code: 'Onhold',
     },
+    {
+      name: 'Closed',
+      code: 'Closed',
+    },
+    {
+      name: 'Drafted',
+      code: 'Drafted',
+    }
   ];
   isEditing: boolean = false;
   locationControls!: IJobPostLocationControls;

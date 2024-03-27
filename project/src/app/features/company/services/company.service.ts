@@ -17,7 +17,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { selectCountryById } from '../../../core/store/master-data/master-data.selectors';
 import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
-import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, IcompanyBasicDetailsFormGroup } from '../models/company.model';
+import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup } from '../models/company.model';
 
 @Injectable({
   providedIn: 'root'
@@ -33,9 +33,9 @@ export class CompanyService {
     this.currentCompany = getDefaultCompany();
   }
 
-  getCompanyUser(userId:any){
+  getCompanyUser(userId: any) {
     return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`)
-}
+  }
 
 
   createCompanyForm(): Observable<{
@@ -273,7 +273,7 @@ export class CompanyService {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/updateuserprofileview`, user);
   }
 
-  updateCompanyUserProfile(user: any,userId:any): Observable<any> {
+  updateCompanyUserProfile(user: any, userId: any): Observable<any> {
 
     const formData = new FormData();
     formData.append('file', user[0]);
@@ -348,16 +348,26 @@ export class CompanyService {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }
 
-  createuserprofileview(body: any){
+  createuserprofileview(body: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/createuserprofileview`, body);
   }
 
-  uploadUserProfilePhoto(userID: number,files: any){
+  uploadUserProfilePhoto(userID: number, files: any) {
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
   }
-  
+  getAvailability(userID: number) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${userID}`;
+    return this.http.get<any>(url).pipe(
+      map(res=>res.data)
+    );
+  }
+  setAvailability(payload: ISetAvailability) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
+    return this.http.post<any>(url, payload);
+  }
+
   getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
     return this.http.get<getCompanyUsersResponse>(url).pipe(

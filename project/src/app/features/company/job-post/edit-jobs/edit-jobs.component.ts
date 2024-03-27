@@ -144,16 +144,32 @@ export class EditJobsComponent implements OnInit {
   statusList = [
     {
       name: 'Open',
-      code: 'Open',
+      code: 'REOPEN',
     },
     {
       name: 'Onhold',
-      code: 'Onhold',
+      code: 'ONHOLD',
     },
     {
       name: 'Close',
-      code: 'Closed',
-    }
+      code: 'CLOSE',
+    },
+    {
+      name: 'Draft',
+      code: 'Drafted',
+    },
+    {
+      name: 'Active',
+      code: 'ACTIVE',
+    },
+    {
+      name: 'Inactive',
+      code: 'Inactive'
+    },
+    {
+      name: 'Cancelled',
+      code: 'CANCELLED',
+    },
   ];
   countRound: number = 0;
   isEditing: boolean = false;
@@ -1174,11 +1190,19 @@ export class EditJobsComponent implements OnInit {
   }
   getStatusColor(status: string): string {
     switch (status) {
-      case 'Open':
+      case 'OPEN':
         return '#5cb85c'; // Green
-      case 'Closed':
+      case 'REOPEN':
+        return '#5cb85c'; // Green
+      case 'ACTIVE':
+        return '#5cb85c'; // Green
+      case 'CLOSE':
+        return '#d9534f'; // Red
+      case 'CANCELLED':
         return '#d9534f'; // Red
       case 'Onhold':
+        return '#f0ad4e'; // Orange
+      case 'Inactive':
         return '#f0ad4e'; // Orange
       case 'Drafted':
         return '#5bc0de'; // Blue

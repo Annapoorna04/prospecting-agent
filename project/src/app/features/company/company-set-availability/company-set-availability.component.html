@@ -1,5 +1,6 @@
 <div class="page-container">
     <hb-sidebar></hb-sidebar>
+    <hb-spinner></hb-spinner>
     <div class="color-bg page-content">
         <hb-header-navbar feature="company"></hb-header-navbar>
         <div class="container-fluid">
@@ -36,7 +37,7 @@
                         </div>
 
                     </ng-template>
-                    <hb-calendar-view></hb-calendar-view>
+                    <hb-calendar-view (payload)="setAvailability($event)" [responseEvents]="events"></hb-calendar-view>
                 </p-tabPanel>
                 <div class="time-zone d-flex align-items-center">
                     <span class="me-2" style="margin-top:6px;">Time Zone</span>

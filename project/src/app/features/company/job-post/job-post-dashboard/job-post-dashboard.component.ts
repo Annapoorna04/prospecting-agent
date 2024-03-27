@@ -77,7 +77,7 @@ export class JobPostDashboardComponent implements OnInit {
   jobPostedBy: any[] = [];
   jobDashboardResponse: any;
   items: any = {
-    Open: [
+    OPEN: [
       {
         label: 'Edit',
         command: (data: any) => { },
@@ -87,15 +87,15 @@ export class JobPostDashboardComponent implements OnInit {
         command: (data: any) => { },
       },
       {
-        label: 'Onhold',
+        label: 'ONHOLD',
         command: () => { },
       },
       {
-        label: 'Close',
+        label: 'CLOSE',
         command: (data: any) => { console.log('here', data.item.label) },
       },
     ],
-    Closed: [
+    CLOSE: [
       {
         label: 'Clone',
         command: () => { },
@@ -106,7 +106,7 @@ export class JobPostDashboardComponent implements OnInit {
         command: () => { },
       }
     ],
-    Onhold: [
+    ONHOLD: [
       {
         label: 'Clone',
         command: () => { }
@@ -116,10 +116,16 @@ export class JobPostDashboardComponent implements OnInit {
         command: () => { }
       },
       {
-        label: 'Reopen',
+        label: 'REOPEN',
         command: () => { }
       },
-    ]
+    ],
+    CANCELLED: [
+      {
+        label: 'Edit',
+        command: () => { },
+      }
+    ],
   };
   options: any;
 
@@ -151,11 +157,9 @@ export class JobPostDashboardComponent implements OnInit {
       this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
     } else if (mode === 'Clone') {
       this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
-    } else if (mode === 'Close') {
+    } else if (mode === 'CLOSE') {
       this.closeJobPostModal = true;
-    } else if (mode === 'Onhold') {
-      this.onJobPostUpdateStatus(mode)
-    } else if (mode === 'Reopen') {
+    } else {
       this.onJobPostUpdateStatus(mode)
     }
   }
@@ -187,9 +191,9 @@ export class JobPostDashboardComponent implements OnInit {
   private setupCloseJobForm(): void {
     this.closeJobForm = new FormGroup({
       radio: new FormControl('', [Validators.required]),
-      reason: new FormControl('', [Validators.required]),
+      reason: new FormControl(''),
     });
-    // this.closeJobForm.disable();
+    this.closeJobForm.controls.reason.disable();
   }
 
   resetFilterParams() {
@@ -236,19 +240,19 @@ export class JobPostDashboardComponent implements OnInit {
           // Iterate through the jobList array
           for (let i = 0; i < this.jobList.length; i++) {
             // Check if the status is 'Active'
-            if (this.jobList[i].status === 'Active') {
+            if (this.jobList[i].status === 'ACTIVE' || this.jobList[i].status === 'REOPEN') {
               // Change the status to 'Open'
-              this.jobList[i].status = 'Open';
+              this.jobList[i].status = 'OPEN';
             } else if (this.jobList[i].status === 'Inactive') {
               // Change the status to 'Onhold'
-              this.jobList[i].status = 'Onhold';
+              this.jobList[i].status = 'ONHOLD';
             }
 
             // For displaying in UI
-            if (this.jobStatus[i]?.jobStatus === 'Active') {
-              this.jobStatus[i].jobstatus = 'Open';
+            if (this.jobStatus[i]?.jobStatus === 'Active' || this.jobStatus[i]?.jobStatus === 'REOPEN') {
+              this.jobStatus[i].jobstatus = 'OPEN';
             } else if (this.jobStatus[i]?.jobStatus === 'Inactive') {
-              this.jobStatus[i].jobStatus = 'Onhold';
+              this.jobStatus[i].jobStatus = 'ONHOLD';
             }
 
           }
@@ -298,11 +302,13 @@ export class JobPostDashboardComponent implements OnInit {
 
   getColorBasedOnStatus(status: string): string {
     switch (status) {
-      case 'Open':
+      case 'OPEN':
         return '#5cb85c'; // Green
-      case 'Closed':
+      case 'CLOSE':
         return '#d9534f'; // Red
-      case 'Onhold':
+      case 'CANCELLED':
+        return '#d9534f'; // Red
+      case 'ONHOLD':
         return '#f0ad4e'; // Orange
       case 'Drafted':
         return '#5bc0de'; // Blue
@@ -432,30 +438,33 @@ export class JobPostDashboardComponent implements OnInit {
     }
   }
 
-  onJobPostUpdateStatus(status = 'Closed'): void {
+  onJobPostUpdateStatus(status = 'CLOSE'): void {
+    const payload = {
+      jobPostID: this.currentJobPostID,
+      status: status,
+      modifiedBy: this.userService.getLoginUser(),
+      modifiedDate: new Date().toISOString(),
+      cancellationReason: '',
+    };
     let summary: string;
     let detail: Array<string>
-    if (status === 'Closed') {
+    if (status === 'CLOSE') {
+      payload.cancellationReason = 'TEST'
       summary = 'Close';
       detail = ['closed', 'closing'];
-    } else if (status === 'Onhold') {
+    } else if (status === 'ONHOLD') {
       summary = 'Onhold';
       detail = ['is put on hold', 'placement'];
     } else if (status === 'Drafted') {
       summary = 'Draft';
       detail = ['drafted', 'drafting'];
-    } else if (status === 'Open') {
+    } else if (status === 'REOPEN') {
       summary = 'Open';
       detail = ['opened', 'opening'];
     }
     this.loadingService.showLoading();
     this.closeJobPostModal = false;
-    this.jobPostService.changeJobStatus({
-      jobPostID: this.currentJobPostID,
-      status: status,
-      modifiedBy: this.userService.getLoginUser(),
-      modifiedDate: new Date().toISOString()
-    })
+    this.jobPostService.changeJobStatus(payload)
       .subscribe({
         next: (response: any) => {
           if (response.statusCode === 200) {

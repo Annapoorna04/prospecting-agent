@@ -42,7 +42,7 @@ export interface IEditCompanyAdditionalDetailsFormGroup extends IcompanyBasicDet
   webSiteUrl: FormControl<string>;
   stateId: FormControl<number>;
   cityId: FormControl<number>;
-} 
+}
 
 export interface IEditCompanyBasicDetailsFormGroup {
   phoneISDCode: FormControl<number>;
@@ -96,9 +96,9 @@ export interface ICompanyProfileCreateRequest {
   companyLocations: ILocation[];
   companyBenefits: ICompanyBenefit[];
   companySocialMediaLinks: ISocialMedia[];
-  companyLogo:string | null,
+  companyLogo: string | null,
   companyLogoFileType: string | null;
-  companyID?: number | null 
+  companyID?: number | null
 }
 
 export interface ICompanyProfileUpdateRequest {
@@ -107,10 +107,10 @@ export interface ICompanyProfileUpdateRequest {
   companyLocations: ILocation[];
   companyBenefits: ICompanyBenefit[];
   companySocialMediaLinks: ISocialMedia[];
-  companyLogo:string | null,
+  companyLogo: string | null,
   companyLogoFileType: string | null;
-  firstName?:string;
-  lastName?:string;
+  firstName?: string;
+  lastName?: string;
   countryID?: number;
 }
 
@@ -149,4 +149,55 @@ export interface ICompanyCandidate {
   mobile: string;
   email: string;
   status: string;
+}
+export interface ILoginData {
+  companyCode: string;
+  companyID: number;
+  companyName: string;
+  countryID: number;
+  email: string;
+  firstName: string;
+  isActive: boolean;
+  isApproved: boolean;
+  isDeletedUser: boolean;
+  isEmailConfirmed: boolean;
+  isSubscriptionExpired: boolean;
+  isTemporaryPassword: boolean;
+  isVerified: boolean;
+  lastName: string;
+  subscriptionExpiryDate: string;
+  subscriptionID: number;
+  subscriptionPlan: string;
+  token: string;
+  userID: number;
+  userProfileID: number;
+  userType: Array<string>;
+  walletPoints: number;
+}
+
+interface ITimeRange {
+  startTime: string;
+  endTime: string;
+}
+export interface IAddUserAvailabilityDayTime {
+  day: string;
+  availabilityTimeDTO: Array<ITimeRange>;
+}
+export interface IAddUserAvailabilityDateTime {
+  date: string;
+  availabilityTimeDTO: Array<ITimeRange>;
+  weeklyReset: boolean;
+}
+
+export interface ISetAvailability {
+  userID: number;
+  userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
+  userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
+  createdBy: string;
+  createdDate: string;
+}
+
+export interface IGetAvailability {
+  userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
+  userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
 }

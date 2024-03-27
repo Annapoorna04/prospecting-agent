@@ -23,6 +23,7 @@ import { FormGroup } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { PaymentService } from '../../features/company/services/payment.service';
 import { Router } from '@angular/router';
+import { ILoginData } from '../../features/company/models/company.model';
 
 /**
  * Key variables can be moved to environment files
@@ -113,7 +114,7 @@ export class UserService {
     } else return '';
   }
 
-  getLoginData(): string {
+  getLoginData(): string | ILoginData {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData')
       loginData = JSON.parse(loginData)

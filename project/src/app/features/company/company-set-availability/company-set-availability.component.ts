@@ -1,11 +1,18 @@
-import { Component, ElementRef, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { UserService } from '../../../shared/services/user.service';
+import { MbscCalendarEvent } from '@mobiscroll/angular-ivy';
+import { CompanyService } from '../services/company.service';
+import { MessageService } from 'primeng/api';
+import { IGetAvailability, ISetAvailability } from '../models/company.model';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-company-set-availability',
   templateUrl: './company-set-availability.component.html',
   styleUrl: './company-set-availability.component.scss'
 })
-export class CompanySetAvailabilityComponent {
+export class CompanySetAvailabilityComponent implements OnInit {
+  companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
     timeZoneValue: 1
@@ -28,6 +35,62 @@ export class CompanySetAvailabilityComponent {
   }
   ];
   selectedTimeZone: string = '';
-  index = 0
-
+  index = 0;
+  events: IGetAvailability | {} = {};
+  constructor(private loaderService: LoadingSpinnerService,
+    private userService: UserService,
+    private companyService: CompanyService,
+    private toastService: MessageService) { }
+  ngOnInit(): void {
+    // const getCompanyId = (): number => {
+    //   let loginData: any = localStorage.getItem('loginData');
+    //   loginData = JSON.parse(loginData);
+    //   return loginData?.companyID;
+    // }
+    // const companyId: number = getCompanyId();
+    // this.fetchCompanyUsers(companyId);
+    const loginData = this.userService.getLoginData()
+    if (typeof loginData === 'object') {
+      this.companyService.getAvailability(loginData.userID).subscribe({
+        next: (data: any) => {
+          this.events = data;
+        },
+        error: (error) => {
+          console.log(error);
+        }
+      })
+    }
+  }
+  setAvailability(ev: ISetAvailability) {
+    this.loaderService.showLoading();
+    this.companyService.setAvailability(ev).subscribe({
+      next: (data: any) => {
+        this.ngOnInit();
+        this.loaderService.hideLoading();
+        this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+      },
+      error: (error) => {
+        this.loaderService.hideLoading();
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: error.message });
+      }
+    });
+  }
+  // fetchCompanyUsers(companyID: number): Observable<void> {
+  //   this.companyService.getCompanyUsersByID(companyID).subscribe({
+  //     next: (res) => {
+  //       this.companyUsers = res.data;
+  //       console.log('Company Users ', this.companyUsers);
+  //     },
+  //     error: (err) => {
+  //       this.toastService.add({
+  //         severity: 'error',
+  //         summary: 'Get Company Users',
+  //         detail: 'Get CompanyUsers failed...',
+  //         life: 3000,
+  //       });
+  //       console.log(err);
+  //     }
+  //   });
+  //   return EMPTY;
+  // }
 }

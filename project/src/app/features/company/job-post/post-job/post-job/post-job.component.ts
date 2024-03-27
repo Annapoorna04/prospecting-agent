@@ -138,7 +138,7 @@ export class PostJobComponent implements OnInit {
   allowDecimals: boolean = false;
   noRecordsMessage: string = 'No matching records found'
   // jobPostInterviewSkillsFormGroup!: FormGroup<IJobPostInterviewDetailsControls>;
-  // 
+  //
   jobInterviewRounds: any[] = [];
   masterMapData: any = {};
   intData: any[] = [];
@@ -362,11 +362,11 @@ export class PostJobComponent implements OnInit {
             // isAutomatic: data?.isAutomatic,
             requirement: data?.requirement,
             workPlace: data?.modeOfWork,
-            // companyCode: 
+            // companyCode:
             jobBenefits: data?.jobPostBenefits,
             // requiredSkills: this.requiredListSkills,
-            // requiredExperience: 
-            // desiredExperience: 
+            // requiredExperience:
+            // desiredExperience:
             // desiredSkills:
           });
           this.updateFiterSkill()
@@ -612,7 +612,7 @@ deleteRoundData: any
   //     this.jobPostInterviewerSkillsData[index] = this.clonedProducts[product.jobPostInterviewerSkillID];
   //     delete this.clonedProducts[product.jobPostInterviewerSkillID];
   // }
-  // 
+  //
 
   fetchBenefits(companyID: number | null = null): void {
     this.companyService.getCompanyBenefits(companyID).subscribe({
@@ -980,7 +980,8 @@ deleteRoundData: any
         switchMap((companyData: ICompany | null) => {
           return this.store.pipe(select(selectMasterData), take(1)).pipe(
             map((masterData) => {
-              this.jobPostFormGroup.controls.status.setValue('Open');
+              console.log('here', this.checkurl)
+              this.jobPostFormGroup.controls.status.setValue('REOPEN');
               this.masterData = masterData;
               this.benefits = companyData?.benefits ?? [];
               this.addLocation();
@@ -1079,20 +1080,20 @@ deleteRoundData: any
 
       console.log('new skill update', newSkill)
 
-      // 
+      //
       const newIntSkill = {
         skillID,
         skillName: this.skillOptions.find((f: any) => f.skillID === skillID)
           ?.skillName,
         candRelExperience: experience,
       } as IJobPostInterviewerSkills;
-      // 
+      //
 
       if (isRequiredSkillType) {
         this.reqSkillSelectionList.push(newSkill);
 
         console.log(this.reqSkillSelectionList)
-        // 
+        //
         this.jobPostInterviewerSkillsData.push(newIntSkill);
         this.jobPostInterviewModel.map(x => x.interviewRoundSkills.push(newIntSkill));
         // this.jobPostInterviewModel.forEach(x => {
@@ -1102,11 +1103,11 @@ deleteRoundData: any
         //   x.interviewRoundSkills.push(newIntSkill);
         // });
         console.log('Job Post Int Round Skills Data : ', this.jobPostInterviewerSkillsData, newIntSkill);
-        // 
+        //
 
       } else {
         this.desSkillSelectionList.push(newSkill);
-        // 
+        //
         this.jobPostInterviewerSkillsData.push(newIntSkill);
         this.jobPostInterviewModel.find(x => x.interviewRoundSkills.push(newIntSkill));
         // this.jobPostInterviewModel.forEach(x => {
@@ -1339,6 +1340,7 @@ deleteRoundData: any
       this.isDraftJob = false;
       const draft = this.isDraftJob;
       this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
+      this.jobPostFormGroup.get('status')?.setValue('Active');
       this.jobPostFormGroup.get('interviewRound')?.setValue(this.countRound);
       this.jobPostFormGroup.patchValue({
         aboutCompany: this.aboutCompanyy,
@@ -1378,7 +1380,7 @@ deleteRoundData: any
             }
             return response.statusCode === 200;
           }),
-          delay(3000)
+          delay(1000)
         )
         .subscribe({
           next: (response: boolean) => {
@@ -1407,6 +1409,7 @@ deleteRoundData: any
     this.isDraftJob = true;
     const draft = this.isDraftJob;
     this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
+    this.jobPostFormGroup.get('status')?.setValue('Drafted');
     this.jobPostFormGroup.get('interviewRound')?.setValue(this.countRound);
     this.jobPostFormGroup.patchValue({
       aboutCompany: this.aboutCompanyy,

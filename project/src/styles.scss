@@ -6,7 +6,12 @@
 
 @import '../node_modules/quill/dist/quill.snow.css';
 @import 'ngx-toastr/toastr';
+
+$mbsc-ios-accent: #1ba80f;
+$mbsc-material-accent: #1ba80f;
+$mbsc-windows-accent: #1ba80f;
 @import './mobiscroll.scss';
+
 html,
 body {
   height: 100%;
