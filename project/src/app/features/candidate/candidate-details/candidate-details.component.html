@@ -60,7 +60,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <!-- <div class="col-lg-4">
                                         <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
@@ -69,7 +69,7 @@
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> -->
 
                                     <div class="col-lg-4">
                                         <label>Telephone Number</label>
@@ -764,8 +764,8 @@
                                                     </div>
                                                 </td>
                                                 <td style="padding: 10px;">
-                                                    <div
-                                                        style="display:flex; justify-content: center; align-items: center;height: 40px;">
+                                                    <div style="display:flex; justify-content: center; align-items: center;height: 40px;"
+                                                        *ngIf="(loginData?.userDetail?.overallExperience == 0) || ( loginData?.userDetail?.overallExperience > 0 &&keySkillsFormArray.length >1  )">
 
                                                         <svg pTooltip="Remove key skill" style="cursor:pointer"
                                                             (click)="removekeySkillData(pointIndex)" width="25"
@@ -825,7 +825,10 @@
                                         <div style="padding: 10px;">
 
                                             <div
-                                                style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
+                                                style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;"
+
+                                                *ngIf="(loginData?.userDetail?.overallExperience == 0) || ( loginData?.userDetail?.overallExperience > 0 &&experienceFormArray.length >1  )"
+                                                >
                                                 <svg pTooltip="Remove employment" style="cursor:pointer"
                                                     (click)="removexperienceData(pointIndex)" width="25" height="25"
                                                     viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">

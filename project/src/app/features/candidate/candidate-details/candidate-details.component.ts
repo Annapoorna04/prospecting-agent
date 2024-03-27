@@ -343,7 +343,7 @@ export class CandidateDetailsComponent implements OnInit {
   buildSecondPageData() {
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
-      keySkillData: new FormArray([])
+      keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
       // this.createKeySkillFormArray()
     })
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
@@ -351,7 +351,7 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
     this.experienceFormGroup = new FormGroup({
-      experienceData: new FormArray([])
+      experienceData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createxperienceFormArray()]) : new FormArray([])
     })
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
 
