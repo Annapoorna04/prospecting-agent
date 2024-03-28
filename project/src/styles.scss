@@ -1134,7 +1134,7 @@ ul {
   display: none !important;
 }
 
-.weekPicker .p-datepicker table td > span.p-highlight{
+.weekPicker .p-datepicker table td>span.p-highlight {
   border: 1px solid black !important;
 }
 
@@ -1144,29 +1144,31 @@ ul {
   border: 1px solid #1ba80f !important;
 }
 
-.weekPicker .p-datepicker .p-datepicker-header{
+.weekPicker .p-datepicker .p-datepicker-header {
   background: #1BA80F !important;
 }
 
-.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
-  color:white !important
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month {
+  color: white !important
 }
 
-.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year,.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month{
-  color:white !important
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year,
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month {
+  color: white !important
 }
 
-.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-prev,.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-next{
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-prev,
+.weekPicker .p-datepicker .p-datepicker-header .p-datepicker-next {
   color: white !important;
 }
 
 .weekPicker .p-datepicker-inline {
   border: 0px solid black !important;
-  box-shadow:0px 4px 4px #ccc;
+  box-shadow: 0px 4px 4px #ccc;
   margin-bottom: 10px;
-} 
+}
 
-.setAvailabitily .p-tabview-nav-container{
+.setAvailabitily .p-tabview-nav-container {
   background-color: white !important;
 }
 
@@ -1174,11 +1176,19 @@ ul {
   padding: 30px 0px !important
 }
 
-.setAvailabitily .p-tabview .p-tabview-nav li .p-tabview-nav-link{
+.setAvailabitily .p-tabview .p-tabview-nav li .p-tabview-nav-link {
   padding: 0rem !important;
 }
 
-.setAvailabitily .p-dropdown{
+.setAvailabitily .p-dropdown {
   height: 40px !important;
   margin-top: 6px !important;
+}
+
+
+.availabilityMenu {
+  width: 180px !important;
+  position: absolute !important;
+  z-index: 999 !important;
+  padding: 8px !important
 }

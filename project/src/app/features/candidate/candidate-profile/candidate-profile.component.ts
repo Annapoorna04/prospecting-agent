@@ -1,9 +1,16 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment, UserJobPreferences, UserLocationPreference, UserQualification, UserSkill, UserWorkPermit } from '../candidate';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
+import { UserService } from '../../../shared/services/user.service';
+import { IAppState } from '../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -26,12 +33,47 @@ export class CandidateProfileComponent implements OnInit {
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
+  loginData:any
+  languages: any[] = []
+  industry: any[] = []
+  formattedCity: any[] = []
+  filteredFormatedCity: any[] = []
+  filteredFormatedCityForCareerBreak: any[] = []
+  filteredFormatedCityForJobPreferance: any[] = []
+  filter = true
+  visible = false
+  masterData: IMasterData = getDefaultMasterData();
+  currentCompany: ICompany | null = getDefaultCompany();
 
-  constructor(private toastService: MessageService, private candidateService: CandidateService, private spinnerService: LoadingSpinnerService) {
+  constructor(private toastService: MessageService,
+    private userService: UserService, private candidateService: CandidateService,
+    private store: Store<IAppState>,
+     private spinnerService: LoadingSpinnerService) {
+      this.initializeKeySkillFormGroup()
   }
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
+    this.loginData = this.userService.getLoginData()
+
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+      this.languages = this.masterData.languages
+      this.industry = masterData.industries
+      this.masterData.cities.forEach((cityData: any) => {
+        let stateTemp: any = this.masterData.states.filter((stateData: any) => {
+          return stateData.stateID == cityData.stateID
+        })
+        let counterTemp: any = this.masterData.countries.filter((countryData: any) => {
+          return countryData.countryID == stateTemp[0].countryID
+        })
+        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
+        // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
+        // this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
+        // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
+      })
+    });
+
     this.candidateService.getCandidateData().subscribe({
       next: (candidatePayload: CandidatePayload) => {
         this.candidatePayload = candidatePayload
@@ -128,4 +170,48 @@ export class CandidateProfileComponent implements OnInit {
     this.showBasicDetailsModal = false;
     this.basicDetailsForm.reset()
   }
+
+  ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
+  keySkillsFormGroup: any
+
+
+  initializeKeySkillFormGroup() {
+    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
+    this.keySkillsFormGroup = new FormGroup({
+      keySkillData: new FormArray([])
+      // this.createKeySkillFormArray()
+    })
+    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
+  }
+
+  get keySkillsFormArray() {
+    return this.keySkillsFormGroup.get('keySkillData') as FormArray
+  }
+
+  createKeySkillFormArray() {
+    return new FormGroup({
+      skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      userSkillID: new FormControl(0),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      isPrimary: new FormControl(true),
+    })
+  }
+
+  addKeySkill() {
+    this.keySkillsFormArray.push(this.createKeySkillFormArray())
+  }
+
+  removekeySkillData(index: any) {
+    this.keySkillsFormArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
+
+  setValue(e: any, formControl: AbstractControl, index?: any) {
+    setTimeout(() => {
+      formControl?.setValue(e.target.valueAsNumber)
+    }, 100)
+  }
+
 }

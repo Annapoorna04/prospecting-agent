@@ -1,5 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CandidateService } from '../../../features/candidate/candidate.service';
+import { AvailabilityService } from './weekly-hour.service';
+import { MessageService } from 'primeng/api';
+import { ISetAvailability } from '../../../features/company/models/company.model';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-weekly-hours',
@@ -8,8 +13,11 @@ import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 })
 export class WeeklyHoursComponent implements OnInit {
 
-  weeklyHoursFormGroup: FormGroup = new FormGroup({})
+  @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
+  @Input() apiCallMade: boolean = false
 
+  selectedDateCalendar: Date[] = [];
+  weeklyHoursFormGroup: FormGroup = new FormGroup({})
   dayVisibility: { [key: string]: boolean } = {};
   showCalendar = false
   weekDays = [
@@ -22,8 +30,64 @@ export class WeeklyHoursComponent implements OnInit {
     { name: 'Sunday', code: 'SUN' }
   ]
 
-  ngOnInit(): void {
 
+  constructor(private availabilitySrvc: AvailabilityService,
+    private elementRef: ElementRef,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService
+  ) {
+  }
+  timeArray: any
+  checked = false
+  // @HostListener('document:click', ['$event'])
+  // onClick(event: any) {
+  //   if (!this.elementRef.nativeElement.contains(event.target)) {
+  //     this.closeMenu();
+  //   }
+  // }
+
+  daysItems = [
+    { index: 0, label: 'Monday', checked: false },
+    { index: 1, label: 'Tuesday', checked: false },
+    { index: 2, label: 'Wednesday', checked: false },
+    { index: 3, label: 'Thursday', checked: false },
+    { index: 4, label: 'Friday', checked: false },
+    { index: 5, label: 'Saturday', checked: false },
+    { index: 6, label: 'Sunday', checked: false },
+  ]
+
+  items = [{
+    label: 'Copy items to',
+    items: [
+      { index: 0, label: 'Monday' },
+      { index: 1, label: 'Tuesday' },
+      { index: 2, label: 'Wednesday' },
+      { index: 3, label: 'Thursday' },
+      { index: 4, label: 'Friday' },
+      { index: 5, label: 'Saturday' },
+      { index: 6, label: 'Sunday' },
+      { index: 7, label: 'Button' },
+    ]
+  }
+  ];
+  activeMenuIndex: number = -1;
+
+  weekDaysFormGroup = new FormGroup({
+    Sunday: new FormControl(),
+    Monday: new FormControl(),
+    Tuesday: new FormControl(),
+    Wednesday: new FormControl(),
+    Thursday: new FormControl(),
+    Friday: new FormControl(),
+    Saturday: new FormControl(),
+  })
+
+  fetchedDateWiseData: any
+  fetchedDayWiseDate: any
+
+
+  ngOnInit(): void {
+    this.timeArray = this.availabilitySrvc.generateTimeArray()
     this.weekDays.forEach(day => {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
     });
@@ -39,16 +103,163 @@ export class WeeklyHoursComponent implements OnInit {
       availDate: new FormControl([]),
       availTimeAllDate: new FormArray([this.createWeeklyHours()])
     })
+    this.fetchAvailability()
+  }
+
+  fetchAvailability() {
+    this.loadingService.showLoading()
+    this.availabilitySrvc.getAvailabilityByUser().subscribe({
+      next: (data: any) => {
+        console.log(data.data);
+
+        setTimeout(() => {
+
+          this.dateWiseTime = []
+
+          data.data.userAvailabilityDateTime.forEach((dat: any) => {
+            let formObject = <any>{}
+            formObject.date = dat.date
+            formObject.data = [...dat.availabilityTimeDTO]
+            this.dateWiseTime.push(formObject)
+          })
+          this.filterDatewiseData()
+          this.sortDatewiseTime()
+
+          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+            if (dataaa.day != '') {
+              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                this.addData(this.weekDays[index], innerData)
+              })
+            }
+          })
+
+          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+          this.loadingService.hideLoading()
+        }, 100)
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.loadingService.hideLoading()
+      }
+    })
+  }
+
+
+  filterDatewiseData() {
+
+    for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
+      const data = this.dateWiseTime[i].data;
+      let hasEqualStartEndTime = false;
+
+      for (let j = 0; j < data.length; j++) {
+        if (data[j].startTime === data[j].endTime) {
+          hasEqualStartEndTime = true;
+          break;
+        }
+      }
+
+      if (hasEqualStartEndTime) {
+        this.dateWiseTime.splice(i, 1);
+      }
+    }
+    console.log(this.dateWiseTime)
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    console.log(changes['apiCallMade'].currentValue);
+
+    if (changes['apiCallMade'].currentValue) {
+      this.fetchAvailability()
+    }
+  }
+
+
+
+  sortDatewiseTime() {
+    this.dateWiseTime.sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateA - dateB;
+    });
+  }
+
+  toggleMenu(index: number, day: any): void {
+    if (this.activeMenuIndex === index) {
+      this.activeMenuIndex = -1;
+    } else {
+      this.activeMenuIndex = index;
+    }
+    this.daysItems.forEach((day: any) => {
+      if (!day.label == day) {
+        day.checked = false;
+      } else day.checked = true
+    })
+
+    Object.keys(this.weekDaysFormGroup.controls).forEach(insideDay => {
+      if (insideDay === day) {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(true);
+        this.weekDaysFormGroup.get(insideDay)?.disable();
+      } else {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(false);
+        this.weekDaysFormGroup.get(insideDay)?.enable()
+      }
+    });
+  }
+
+  applyChanges(selectedDay: any): void {
+    this.activeMenuIndex = -1;
+
+    let newClonedData = JSON.parse(JSON.stringify(this.weekDaysFormGroup.value))
+
+    let dataToInsert = this.weeklyHoursFormGroup.value[selectedDay]
+    if (dataToInsert.length > 0) {
+      Object.keys(newClonedData).forEach((weekDays: any) => {
+        if (newClonedData[weekDays]) {
+
+          this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
+            this.getFromarrayControls(weekDays)?.removeAt(0)
+          })
+
+          let index = this.weekDays.findIndex(d => d.name === weekDays)
+          dataToInsert.forEach((innerData: any) => {
+            this.addData(this.weekDays[index], innerData)
+          })
+        }
+      })
+
+    }
+    else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Data copy error',
+        detail: 'Invalid time slots',
+        life: 2500
+      });
+    }
+
+
+  }
+
+  getDefaultChecked(day: any) {
+
+  }
+
+  lastItem(index: number): boolean {
+    return index === this.items.length - 1;
   }
 
   get getDateArray() {
     return this.weeklyHoursFormGroup.get('availTimeAllDate') as FormArray
   }
 
-  createWeeklyHours() {
+  createWeeklyHours(fetchedValue?: any) {
     return new FormGroup({
-      fromTime: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      toTime: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      startTime: new FormControl(fetchedValue?.startTime ? fetchedValue?.startTime : '', { nonNullable: true, validators: [Validators.required] }),
+      endTime: new FormControl(fetchedValue?.endTime ? fetchedValue?.endTime : '', { nonNullable: true, validators: [Validators.required] }),
     })
   }
 
@@ -60,9 +271,9 @@ export class WeeklyHoursComponent implements OnInit {
     return this.weeklyHoursFormGroup.get(data) as FormArray
   }
 
-  addData(data: any) {
+  addData(data: any, fetchedValue?: any) {
     this.dayVisibility[data.code] = true
-    this.getFromarrayControls(data.name)?.push(this.createWeeklyHours())
+    this.getFromarrayControls(data.name)?.push(this.createWeeklyHours(fetchedValue))
   }
 
   removeArrayData(data: any, index: any, code: any) {
@@ -90,26 +301,182 @@ export class WeeklyHoursComponent implements OnInit {
 
   selectedDate: any = new Date()
 
-  dateWiseTime:any[] = []
+  dateWiseTime: any[] = []
 
   onChangeEndDate(e: any) {
     this.selectedDate = e
   }
 
   saveDateWiseTime() {
-    let formObject = <any>{}
-    formObject.date = this.selectedDate
-    formObject.data = [this.getDateArray.value]
-    this.dateWiseTime.push(formObject)
+
+
+    if (this.dateWiseTime.length > 0) {
+      this.dateWiseTime.forEach((existingData: any, index: any) => {
+        this.selectedDateCalendar.forEach((newDate: any) => {
+
+          const existingDate = typeof existingData.date == 'string' ? new Date(existingData.date).getDate() : existingData.date.getDate()
+          const existingMonth = typeof existingData.date == 'string' ? new Date(existingData.date).getMonth() : existingData.date.getMonth()
+          const existingYear = typeof existingData.date == 'string' ? new Date(existingData.date).getFullYear() : existingData.date.getFullYear()
+          const newDateDay = newDate.getDate();
+          const newDateMonth = newDate.getMonth();
+          const newDateYear = newDate.getFullYear();
+          if (existingDate === newDateDay && existingMonth === newDateMonth && existingYear === newDateYear) {
+            this.dateWiseTime.splice(index, 1);
+          }
+        })
+      })
+    }
+
+    this.selectedDateCalendar.forEach((dat: any) => {
+      let formObject = <any>{}
+      formObject.date = dat
+      formObject.data = this.getDateArray.value
+      this.dateWiseTime.push(formObject)
+    })
+    this.sortDatewiseTime()
+
+    this.selectedDateCalendar = []
     this.selectedDate = new Date()
-    this.getDateArray.reset()
+    this.getDateArray.clear()
     this.showCalendar = false
   }
 
-  removeDatewiseData(data:any,index:any,innerIndex:any){
-    console.log(data);
-    console.log(index);
-    console.log(innerIndex);
-    
+  removeDatewiseData(data: any, index: any, innerIndex: any) {
+    if (this.dateWiseTime[index].data.length == 1) {
+      this.dateWiseTime.splice(index, 1)
+    }
+    else {
+      this.dateWiseTime[index].data.splice(innerIndex, 1)
+    }
+  }
+
+  getActualTime(time: any) {
+    let temp = this.timeArray.filter((e: any) => {
+      return e.value == time
+    })
+    return temp[0].name
+  }
+
+  getformControl(name: any) {
+    return name as FormControl
+  }
+
+  preparePayload() {
+
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = JSON.parse(logdata)
+
+    let formObject = <any>{}
+    formObject.userID = loginData.userID
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdBy = loginData.email
+    formObject.createdDate = new Date()
+
+    let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
+
+    filtereddateWiseTime.forEach((data: any) => {
+      let innerFormObject = <any>{}
+      innerFormObject.availabilityTimeDTO = data.data
+      innerFormObject.date = typeof data.date == 'string' ? new Date(data.date) : data.date
+      formObject.userAvailabilityDateTime.push(innerFormObject)
+    })
+
+    let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
+
+    console.log(filteredWeekDaysData);
+
+    Object.keys(filteredWeekDaysData).forEach((val: any) => {
+      if (!val.startsWith('avail')) {
+        let innerFormObject = <any>{}
+        innerFormObject.availabilityTimeDTO = filteredWeekDaysData[val]
+        innerFormObject.day = val
+        formObject.userAvailabilityDayTime.push(innerFormObject)
+      }
+    })
+
+    this.payload.emit(formObject);
+  }
+
+  adjustDeletedData(initialData: any[], currentData: any[], type: string): any[] {
+    let initialTemp: any[] = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any[] = JSON.parse(JSON.stringify(currentData));
+
+    let resultTemp: any[] = [];
+
+    if (type === 'dateWise') {
+      currentTemp.forEach((currentItem: any) => {
+        const initialIndex = initialTemp.findIndex((initialItem: any) => initialItem.date === currentItem.date);
+        if (initialIndex !== -1) {
+          const initialData = initialTemp[initialIndex].data;
+          const currentData = currentItem.data;
+          if (!this.compareData(initialData, currentData)) {
+            resultTemp.push({ date: currentItem.date, data: currentItem.data });
+          }
+          initialTemp.splice(initialIndex, 1);
+        } else {
+          resultTemp.push({ date: currentItem.date, data: currentItem.data });
+        }
+      });
+      resultTemp = resultTemp.concat(initialTemp.map((item: any) => ({ date: item.date, data: [] })));
+    }
+    return resultTemp;
+  }
+
+  adjustDeletedDataDaywise(initialData: any, currentData: any): any {
+    let initialTemp: any = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any = JSON.parse(JSON.stringify(currentData));
+
+    Object.keys(initialTemp).forEach(key => {
+      if (Array.isArray(initialTemp[key]) && initialTemp[key].length === 0) {
+        delete initialTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete initialTemp[key];
+      }
+    });
+
+    Object.keys(currentTemp).forEach(key => {
+      if (Array.isArray(currentTemp[key]) && currentTemp[key].length === 0) {
+        delete currentTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete currentTemp[key];
+      }
+    });
+
+    console.log('current', currentTemp);
+    console.log('initial', initialTemp);
+
+    let resultTemp: any = {};
+
+    Object.keys(currentTemp).forEach((key: string) => {
+      if (initialTemp.hasOwnProperty(key)) {
+        const initialData = initialTemp[key];
+        const currentData = currentTemp[key];
+        if (!this.compareData(initialData, currentData)) {
+          resultTemp[key] = currentData;
+        }
+        delete initialTemp[key];
+      } else {
+        resultTemp[key] = currentTemp[key];
+      }
+    });
+
+    Object.keys(initialTemp).forEach((key: string) => {
+      resultTemp[key] = [];
+    });
+
+    return resultTemp;
+  }
+
+  compareData(data1: any[], data2: any[]): boolean {
+    if (data1.length !== data2.length) {
+      return false;
+    }
+    for (let i = 0; i < data1.length; i++) {
+      if (data1[i].startTime !== data2[i].startTime || data1[i].endTime !== data2[i].endTime) {
+        return false;
+      }
+    }
+    return true;
   }
 }

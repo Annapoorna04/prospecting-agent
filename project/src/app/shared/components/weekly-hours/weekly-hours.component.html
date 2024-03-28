@@ -1,8 +1,8 @@
 <div class="d-flex flex-row gap-4" [formGroup]="weeklyHoursFormGroup">
     <div style="display: flex;flex-direction: column;gap: 20px;width: 100%;">
         <p>Set your weekly hours</p>
-        <div *ngFor="let data of weekDays">
-            <div style="padding: 12px; border: 1px solid #D4D7DB; border-radius: 10px;"
+        <div *ngFor="let data of weekDays; let pointIndex = index">
+            <div style="padding: 12px; border: 1px solid #D4D7DB; border-radius: 10px;position: relative;"
                 [ngStyle]="{ 'background-color': dayVisibility[data.code] ? '#F4F6F9' : 'white' }">
                 <div
                     style="font-weight: 500;font-size: 16px;padding: 10px 0px;display: flex;flex-direction: row;justify-content: space-between;gap: 20px;">
@@ -10,10 +10,11 @@
                     <div *ngIf="getFromarrayControls(data.name).value.length == 0" style="color: red;">{{'Unavailable' |
                         uppercase}}</div>
                     <div *ngIf="getFromarrayControls(data.name).value.length != 0"
-                        style="display: flex;flex-direction: row;gap:4px;width: 100%;justify-content: center; align-items: center;">
+                        style="display: flex;flex-direction: column;gap:4px;width: 100%;justify-content: center; align-items: center;">
                         <span *ngFor="let data of getFromarrayControls(data.name).value;let last = last">
-                            <ng-container *ngIf="(data.fromTime && data.toTime)">
-                                {{data.fromTime}} - {{data.toTime}} <span *ngIf="!last">&nbsp;,&nbsp;</span>
+                            <ng-container *ngIf="(data.startTime && data.endTime)">
+                                {{data.startTime}} - {{data.endTime}}
+                                <!-- <span *ngIf="!last">&nbsp;,&nbsp;</span> -->
                             </ng-container>
                         </span>
                     </div>
@@ -24,9 +25,25 @@
                                 add
                             </span> </div>
                         <div>
-                            <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;">
+                            <span class="material-symbols-outlined" style="color: #1BA80F !important; cursor: pointer;"
+                                (click)="toggleMenu(pointIndex,data.name)">
                                 content_copy
                             </span>
+                            <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items">
+                                <ng-template let-item let-i="index" pTemplate="item" [formGroup]="weekDaysFormGroup">
+                                    <div *ngIf="item.index != 7"
+                                        style="display: flex; flex-direction: row; gap: 10px; align-items: center;padding: 4px;">
+                                        <p-checkbox [formControlName]="item.label" [binary]="true"></p-checkbox>
+                                        <span>{{ item.label }}</span>
+                                    </div>
+                                    <div *ngIf="item.index == 7"
+                                        style="width: 100%;display: flex;justify-content: center;align-items: center;padding: 4px;">
+                                        <button style="width: 100%;height: 38px;" pButton type="submit"
+                                            class="p-button-primary " label="Apply"
+                                            (click)="applyChanges(data.name)"></button>
+                                    </div>
+                                </ng-template>
+                            </p-menu>
                         </div>
                         <div>
                             <span class="material-symbols-outlined" style="cursor: pointer;"
@@ -44,8 +61,12 @@
                         <div *ngFor="let dat of getFromarrayControls(data.name).controls; let pointIndex = index"
                             [formGroupName]="pointIndex">
                             <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
-                                <input type="time" formControlName="fromTime" style="width: 100%; padding: 4px;" />
-                                <input type="time" formControlName="toTime" style="width: 100%; padding: 4px;" />
+                                <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
+                                    placeholder="Select start time" optionLabel="name" optionValue="name"
+                                    [showClear]="false"></p-dropdown>
+                                <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime"
+                                    placeholder="Select end time" optionLabel="name" optionValue="name"
+                                    [showClear]="false"></p-dropdown>
                                 <svg pTooltip="Remove key skill"
                                     (click)="removeArrayData(data.name, pointIndex,data.code)"
                                     style="cursor:pointer;width: 50px !important;" width="25" height="25"
@@ -81,7 +102,7 @@
         </button>
 
         <div *ngIf="!showCalendar" style="display: flex;flex-direction: column;padding-top: 10px;">
-            <div *ngFor="let data of dateWiseTime;let ind= index" style="border-bottom: 1px solid black;width: 75%;display: flex;
+            <div *ngFor="let data of dateWiseTime;let ind= index" style="border-bottom: 1px solid black;width: 80%;display: flex;
             flex-direction: row;
             gap: 10px;">
 
@@ -95,9 +116,9 @@
                 gap: 10px;
                 width: 100%;
                 padding: 10px 0px;">
-                    <div *ngFor="let dat of data.data[0];let innerInd = index"
+                    <div *ngFor="let dat of data.data;let innerInd = index"
                         style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;">
-                        <span>{{dat.fromTime}} - {{dat.toTime}}</span>
+                        <span>{{dat.startTime}} - {{dat.endTime}}</span>
                         <span>
                             <svg (click)="removeDatewiseData(data,ind,innerInd)"
                                 style="cursor:pointer;width: 35px !important;" width="20" height="18"
@@ -112,9 +133,23 @@
 
             </div>
         </div>
+    </div>
+</div>
 
+<div class="pt-2">
+    <button pButton type="submit" class="p-button-primary " label="Save" (click)="preparePayload()"></button>
+</div>
+
+<p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"
+    [contentStyle]="{'overflow':'visible'}"  [formGroup]="weeklyHoursFormGroup">
+    <ng-template pTemplate="header">
+        <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    </ng-template>
+    <div style="width: 100%;" class="dialog-content">
         <div *ngIf="showCalendar" class=" flex justify-content-center p-2">
-            <p-calendar class="max-w-full weekPicker" [inline]="true" (onSelect)="onChangeEndDate($event)"></p-calendar>
+            <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple"
+                [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+                (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
         </div>
 
 
@@ -132,14 +167,20 @@
                 flex-direction: column;
                 gap: 10px;">
             <ng-container>
-                <div class="py-2">
+                <!-- <div class="py-2">
                     {{selectedDate | date:'fullDate'}}
-                </div>
+                </div> -->
                 <div *ngFor="let dat of getDateArray.controls; let pointIndex = index" [formGroupName]="pointIndex"
                     style="display: flex;gap: 10px;width: 100%;">
                     <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
-                        <input type="time" formControlName="fromTime" style="width: 100%; padding: 4px;" />
-                        <input type="time" formControlName="toTime" style="width: 100%; padding: 4px;" />
+                        <!-- <input type="time" formControlName="startTime" style="width: 100%; padding: 4px;" /> -->
+                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [appendTo]="'body'"
+                            placeholder="Select start time" optionLabel="name" optionValue="name"
+                            [showClear]="false"></p-dropdown>
+                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime" [appendTo]="'body'"
+                            placeholder="Select end time" optionLabel="name" optionValue="name"
+                            [showClear]="false"></p-dropdown>
+                        <!-- <input type="time" formControlName="endTime" style="width: 100%; padding: 4px;" /> -->
                         <svg *ngIf="getDateArray.value.length > 1" pTooltip="Remove key skill"
                             (click)="removeArrayData('availTimeAllDate', pointIndex,'availTimeAllDate')"
                             style="cursor:pointer;width: 50px !important;" width="25" height="25" viewBox="0 0 25 25"
@@ -153,15 +194,14 @@
             </ng-container>
 
         </div>
+    </div>
+
+    <ng-template pTemplate="footer">
         <div *ngIf="showCalendar" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
             <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
                 style="color: #1ba80f" (click)="showCalendar = false"></button>
-            <button [disabled]="getDateArray.invalid" pButton type="submit" class="p-button-primary " label="Apply" (click)="saveDateWiseTime()"></button>
+            <button [disabled]="getDateArray.invalid || selectedDateCalendar.length == 0" pButton type="submit"
+                class="p-button-primary " label="Apply" (click)="saveDateWiseTime()"></button>
         </div>
-
-    </div>
-</div>
-
-<div class="pt-2">
-    <button pButton type="submit" class="p-button-primary " label="Save"></button>
-</div>
+    </ng-template>
+</p-dialog>

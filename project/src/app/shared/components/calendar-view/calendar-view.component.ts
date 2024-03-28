@@ -1,17 +1,15 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import {
-  formatDate,
   MbscCalendarEvent,
-  MbscDatepickerOptions,
   MbscEventcalendarOptions,
-  MbscPopup,
-  MbscPopupOptions,
-  MbscRecurrenceRule,
   setOptions,
-  updateRecurringEvent,
 } from '@mobiscroll/angular-ivy';
 import { IAddUserAvailabilityDateTime, IAddUserAvailabilityDayTime, IGetAvailability, ISetAvailability } from '../../../features/company/models/company.model';
 import { UserService } from '../../services/user.service';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 setOptions({
   theme: 'material',
@@ -55,27 +53,6 @@ const days = [
     checked: false,
   },
 ];
-
-const ordinalList: any = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth' };
-
-function getWeekDayNum(date: Date): number {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const firstDayOfMonth = new Date(year, month, 1);
-  const lastDayOfMonth = new Date(year, month + 1, 0);
-  let count = 0;
-
-  for (let d = firstDayOfMonth; d < lastDayOfMonth; d.setDate(d.getDate() + 7)) {
-    if (date >= d) {
-      count++;
-    } else {
-      break;
-    }
-  }
-
-  return Math.max(1, count);
-}
-
 @Component({
   selector: 'hb-calendar-view',
   templateUrl: './calendar-view.component.html',
@@ -85,854 +62,125 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   @Input() responseEvents: IGetAvailability | {} = {};
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   events!: MbscCalendarEvent[];
-  @ViewChild('popup', { static: false })
-  popup!: MbscPopup;
-  popupEventTitle: string | undefined;
-  // popupEventDescription = '';
-  popupEventAllDay = false;
-  popupEventDates: any;
-  calendarSelectedDate: any = new Date();
-  repeatData = [
-    {
-      value: 'norepeat',
-      text: 'Does not repeat',
-    },
-    // {
-    //   value: 'daily',
-    //   text: 'Daily',
-    // },
-    {
-      value: 'weekly',
-      text: 'Weekly',
-    },
-    // {
-    //   value: 'monthly',
-    //   text: 'Monthly',
-    // },
-    // {
-    //   value: 'monthly-pos',
-    //   text: 'Monthly',
-    // },
-    // {
-    //   value: 'yearly',
-    //   text: 'Yearly',
-    // },
-    // {
-    //   value: 'yearly-pos',
-    //   text: 'Yearly',
-    // },
-    // {
-    //   value: 'weekday',
-    //   text: 'Every weekday (Monday to Friday)',
-    // },
-    // {
-    //   value: 'custom',
-    //   text: 'Custom',
-    // },
+  mainModal = false;
+  showCalendar = false;
+  showWeeklyHours = false;
+
+
+  daysItems = [
+    { index: 0, label: 'Monday', checked: false },
+    { index: 1, label: 'Tuesday', checked: false },
+    { index: 2, label: 'Wednesday', checked: false },
+    { index: 3, label: 'Thursday', checked: false },
+    { index: 4, label: 'Friday', checked: false },
+    { index: 5, label: 'Saturday', checked: false },
+    { index: 6, label: 'Sunday', checked: false },
+  ]
+
+  items = [{
+    label: 'Copy items to',
+    items: [
+      { index: 0, label: 'Monday' },
+      { index: 1, label: 'Tuesday' },
+      { index: 2, label: 'Wednesday' },
+      { index: 3, label: 'Thursday' },
+      { index: 4, label: 'Friday' },
+      { index: 5, label: 'Saturday' },
+      { index: 6, label: 'Sunday' },
+      { index: 7, label: 'Button' },
+    ]
+  }
   ];
-  selectedRepeat = 'norepeat';
-  selectResponsive = {
-    xsmall: {
-      touchUi: true,
-    },
-    small: {
-      touchUi: false,
-    },
-  };
-  weekDays = ['SU'];
-  showCustomRepeat = false;
-  repeatType = 'daily';
-  repeatNr = 1;
-  monthlyDays = [1];
-  monthlyDay = 1;
-  yearlyDays = [1];
-  yearlyDay = 1;
-  months = [
-    {
-      value: 1,
-      text: 'January',
-    },
-    {
-      value: 2,
-      text: 'February',
-    },
-    {
-      value: 3,
-      text: 'March',
-    },
-    {
-      value: 4,
-      text: 'April',
-    },
-    {
-      value: 5,
-      text: 'May',
-    },
-    {
-      value: 6,
-      text: 'June',
-    },
-    {
-      value: 7,
-      text: 'July',
-    },
-    {
-      value: 8,
-      text: 'August',
-    },
-    {
-      value: 9,
-      text: 'September',
-    },
-    {
-      value: 10,
-      text: 'October',
-    },
-    {
-      value: 11,
-      text: 'November',
-    },
-    {
-      value: 12,
-      text: 'December',
-    },
-  ];
-  selectedMonth = 1;
-  minDate = new Date();
-  maxDate = new Date();
-  untilDate: any;
-  occurrences = 10;
-  condition = 'never';
-  tempEvent: any;
-  @ViewChild('recurringEditModePopup', { static: false })
-  recurringEditModePopup!: MbscPopup;
-  recurringEditMode: any = 'current';
-  newEvent: MbscCalendarEvent = {};
-  originalRecurringEvent: any;
-  eventOccurrence: MbscCalendarEvent = {};
-  editFromPopup = false;
-  recurringDelete = false;
-  recurringActionText = 'Edit';
+  activeMenuIndex: number = -1;
+
+  weekDaysFormGroup = new FormGroup({
+    Sunday: new FormControl(),
+    Monday: new FormControl(),
+    Tuesday: new FormControl(),
+    Wednesday: new FormControl(),
+    Thursday: new FormControl(),
+    Friday: new FormControl(),
+    Saturday: new FormControl(),
+  })
+
+  fetchedDateWiseData: any
+  fetchedDayWiseDate: any
+
+
+
+  selectedDateCalendar: Date[] = [];
+  weeklyHoursFormGroup: FormGroup = new FormGroup({})
+  dayVisibility: { [key: string]: boolean } = {};
+  weekDays = [
+    { name: 'Monday', code: 'MON' },
+    { name: 'Tuesday', code: 'TUE' },
+    { name: 'Wednesday', code: 'WED' },
+    { name: 'Thursday', code: 'THU' },
+    { name: 'Friday', code: 'FRI' },
+    { name: 'Saturday', code: 'SAT' },
+    { name: 'Sunday', code: 'SUN' }
+  ]
+  timeArray: any
+  checked = false
+
+
   calendarOptions: MbscEventcalendarOptions = {
-    clickToCreate: 'double',
+    clickToCreate: false,
     dragToCreate: false,
     dragToMove: false,
     dragToResize: false,
+    eventDelete: false,
     view: {
-      calendar: { labels: true },
-    },
-    onEventClick: (args: any) => {
-      const event = args.event;
-      this.isEdit = true;
-      this.tempEvent = args.event;
-      // recurring event
-      if (event.recurring) {
-        this.originalRecurringEvent = event['original'];
-        this.eventOccurrence = { ...event };
-
-        // fill popup form with event data
-        this.loadPopupForm(event);
-      } else {
-        this.originalRecurringEvent = {};
-        // fill popup form with event data
-        this.loadPopupForm(event);
-      }
-
-      // set popup options
-      this.popupHeaderText = 'Edit Availability';
-      this.popupButtons = this.popupEditButtons;
-      this.popupAnchor = args.domEvent.currentTarget;
-      // open the popup
-      this.popup.open();
-    },
-    onEventUpdate: (args: any) => {
-      const event = args.event;
-      if (event.recurring) {
-        this.originalRecurringEvent = args.oldEvent;
-        // we need this on delete
-        this.tempEvent = event;
-        this.eventOccurrence = args.oldEventOccurrence;
-        if (args.domEvent.keyCode === 46) {
-          this.recurringActionText = 'Delete';
-          this.recurringDelete = true;
-          this.recurringEditModePopup.open();
-        } else {
-          this.recurringActionText = 'Edit';
-          this.recurringDelete = false;
-          this.recurringEditModePopup.open();
-        }
-        return false;
-      } else {
-        return true;
-      }
-    },
-    onEventCreate: (args: any) => {
-      const originEvent = args.originEvent;
-      if (originEvent && originEvent.recurring) {
-        this.newEvent = args.event;
-        return false;
-      } else {
-        return true;
-      }
-    },
-    onEventCreated: (args: any) => {
-      setTimeout(() => {
-        this.isEdit = false;
-        args.event.title = 'Available';
-        this.tempEvent = args.event;
-        // fill popup form with event data
-        this.loadPopupForm(args.event);
-        // set popup options
-        this.popupHeaderText = 'Set Availability';
-        this.popupButtons = this.popupAddButtons;
-        this.popupAnchor = args.target;
-        this.resetCustomValues();
-        // open the popup
-        this.popup.open();
-      });
-    },
-    onEventDeleted: (args: any) => {
-      setTimeout(() => {
-        this.deleteEvent(args.event);
-      });
-    },
-    onEventUpdated: () => {
-      console.log('never reach here', this.tempEvent);
-    },
-  };
-  popupHeaderText!: string;
-  popupAnchor: HTMLElement | undefined;
-  popupAddButtons = [
-    'cancel',
-    {
-      handler: () => {
-        this.saveEvent();
-      },
-      keyCode: 'enter',
-      text: 'Add',
-      cssClass: 'mbsc-popup-button-primary',
-    },
-  ];
-  popupEditButtons = [
-    'cancel',
-    {
-      handler: () => {
-        if (Object.keys(this.originalRecurringEvent).length !== 0) {
-          this.editFromPopup = true;
-          this.recurringActionText = 'Edit';
-          this.recurringDelete = false;
-          this.recurringEditModePopup.open();
-        } else {
-          this.saveEvent();
-        }
-      },
-      keyCode: 'enter',
-      text: 'Save',
-      cssClass: 'mbsc-popup-button-primary',
-    },
-  ];
-  popupButtons: any = [];
-  popupOptions: MbscPopupOptions = {
-    display: 'bottom',
-    contentPadding: false,
-    fullScreen: true,
-    scrollLock: false,
-    height: 500,
-    onClose: () => {
-      this.repeatData = this.repeatData.filter((item) => item.value !== 'custom-value');
-      if (!this.isEdit) {
-        // refresh the list, if add popup was canceled, to remove the temporary event
-        this.events = [...this.events];
-      }
-      this.editFromPopup = false;
-    },
-    responsive: {
-      medium: {
-        display: 'anchored',
-        width: 510,
-        fullScreen: false,
-        touchUi: false,
+      calendar: {
+        labels: true,
       },
     },
-    cssClass: 'md-recurring-event-editor-popup',
+    onCellDoubleClick:(args)=>{
+      this.showModal(1);
+      this.fetchAvailability()
+    }
   };
-  editModePopupOptions: MbscPopupOptions = {
-    display: 'bottom',
-    contentPadding: false,
-    buttons: [
-      'cancel',
-      {
-        text: 'Ok',
-        keyCode: 'enter',
-        handler: () => {
-          if (this.recurringDelete) {
-            this.deleteRecurringEvent();
-          } else {
-            if (this.editFromPopup) {
-              this.setTempEvent();
-            }
-            if (this.recurringEditMode === 'current') {
-              console.log('handle single day recurrent edit here', this.tempEvent)
-              this.deleteAllRecurrent()
-              setTimeout(() => this.nonrecurrentSet(), 500)
-              delete this.tempEvent.id;
-              delete this.tempEvent.recurring;
-              delete this.tempEvent.recurringException;
-            } else if (this.recurringEditMode === 'following') {
-              console.log('handle following days recurrent edit here')
-            } else if (this.recurringEditMode === 'all') {
-              console.log('handle all recurrent edit here')
-              this.deleteAllRecurrent();
-              setTimeout(() => this.setAvailabilities(), 500);
-            }
-
-            const events = updateRecurringEvent(
-              this.originalRecurringEvent,
-              this.eventOccurrence,
-              this.editFromPopup ? null : this.newEvent,
-              this.editFromPopup ? this.tempEvent : null,
-              this.recurringEditMode,
-            );
-
-            // update event
-            let newEventList = [...this.events];
-            const index = newEventList.findIndex((x) => x.id === events.updatedEvent.id);
-            newEventList[index] = events.updatedEvent;
-
-            // add new event
-            if (events.newEvent) {
-              newEventList = [...newEventList, events.newEvent];
-            }
-
-            this.events = newEventList;
-
-            this.popup.close();
-            this.recurringEditModePopup.close();
-          }
-        },
-        cssClass: 'mbsc-popup-button-primary',
-      },
-    ],
-    onClose: () => {
-      this.recurringEditMode = 'current';
-    },
-  };
-  datePickerControls = ['date'];
-  datePickerResponsive: any = {
-    medium: {
-      controls: ['calendar'],
-      touchUi: false,
-    },
-  };
-  datetimePickerControls = ['datetime'];
-  datetimePickerResponsive = {
-    medium: {
-      controls: ['calendar', 'time'],
-      touchUi: false,
-      buttons: ['cancel', 'set'],
-    },
-  };
-  datePickerOptions: MbscDatepickerOptions = {
-    select: 'range',
-    showRangeLabels: false,
-    touchUi: true,
-  };
-  isEdit = false;
-  constructor(private userService: UserService) { }
-  deleteRecurringEvent(): void {
-    switch (this.recurringEditMode) {
-      case 'following': {
-        console.log('delete following recurring event handle')
-        let followingExceptions = this.tempEvent.recurringException || [];
-        followingExceptions = [...followingExceptions, this.tempEvent.start];
-        this.originalRecurringEvent.recurringException = followingExceptions;
-        this.originalRecurringEvent.recurring.until = this.tempEvent.start;
-        this.events = [...this.events];
-        break;
-      }
-      case 'all':
-        console.log('delete all recurring event handle')
-        this.events = this.events.filter((item) => item.id !== this.tempEvent.id);
-        break;
-      case 'current':
-      default: {
-        this.deleteAllRecurrent();
-        console.log('single day delete on recurrent day comes here')
-        let currentExceptions = this.tempEvent.recurringException || [];
-        currentExceptions = [...currentExceptions, this.tempEvent.start];
-        this.originalRecurringEvent.recurringException = currentExceptions;
-        this.events = [...this.events];
-        break;
-      }
+  showModal(val: number=4) {
+    if (val === 1) {
+      this.mainModal = true;
+      this.showCalendar = false;
+      this.showWeeklyHours = false;
     }
-    this.popup.close();
-    this.recurringEditModePopup.close();
-  }
-  loadPopupForm(event: MbscCalendarEvent): void {
-    const startDate = new Date(event.start as any);
-    this.minDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 0, 0, 0);
-    this.maxDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 23, 59, 59);
-    this.popupEventTitle = event.title;
-    // this.popupEventDescription = event['description'];
-    this.popupEventDates = [startDate, event.end];
-    this.untilDate = formatDate('YYYY-MM-DD', new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 1));
-    this.popupEventAllDay = false; // event.allDay || 
-    this.updateCustomForm();
-  }
-  getCustomRule(): any {
-    let recurringRule: any;
-    const d = this.editFromPopup ? this.popupEventDates[0] : new Date(this.tempEvent.start);
-    const weekday = d.getDay();
-    const monthday = d.getDate();
-    const weekNr = getWeekDayNum(d);
-
-    if (this.editFromPopup && this.tempEvent.start && this.tempEvent.recurring) {
-      switch (this.selectedRepeat) {
-        default:
-        // case 'daily':
-        //   recurringRule = {
-        //     repeat: 'daily',
-        //   };
-        //   break;
-        case 'weekly':
-          recurringRule = {
-            repeat: 'weekly',
-            weekDays: days[weekday].short,
-          };
-          break;
-        // case 'monthly':
-        //   recurringRule = {
-        //     repeat: 'monthly',
-        //     day: monthday,
-        //   };
-        //   break;
-        // case 'monthly-pos':
-        //   recurringRule = {
-        //     repeat: 'monthly',
-        //     weekDays: days[weekday].short,
-        //     pos: weekNr,
-        //   };
-        //   break;
-        // case 'yearly':
-        //   recurringRule = {
-        //     repeat: 'yearly',
-        //     day: monthday,
-        //     month: d.getMonth() + 1,
-        //   };
-        //   break;
-        // case 'yearly-pos':
-        //   recurringRule = {
-        //     repeat: 'yearly',
-        //     month: d.getMonth() + 1,
-        //     weekDays: days[weekday].short,
-        //     pos: weekNr,
-        //   };
-        //   break;
-      }
+    else if (val === 2) {
+      this.mainModal = false;
+      this.showCalendar = true;
+      this.showWeeklyHours = false;
+    }
+    else if (val === 3) {
+      this.mainModal = false;
+      this.showCalendar = false;
+      this.showWeeklyHours = true;
     } else {
-      switch (this.selectedRepeat) {
-        // case 'daily':
-        //   recurringRule = { repeat: 'daily' };
-        //   break;
-        case 'weekly':
-          recurringRule = { repeat: 'weekly', weekDays: days[d.getDay()].short };
-          break;
-        // case 'monthly':
-        //   recurringRule = { repeat: 'monthly', day: d.getDate() };
-        //   break;
-        // case 'monthly-pos':
-        //   recurringRule = { repeat: 'monthly', weekDays: days[weekday].short, pos: weekNr };
-        //   break;
-        // case 'yearly':
-        //   recurringRule = { repeat: 'yearly', month: d.getMonth() + 1 };
-        //   break;
-        // case 'yearly-pos':
-        //   recurringRule = { repeat: 'yearly', month: d.getMonth() + 1, weekDays: days[weekday].short, pos: weekNr };
-        //   break;
-        // case 'weekday':
-        //   recurringRule = { repeat: 'weekly', weekDays: 'MO,TU,WE,TH,FR' };
-        //   break;
-        // case 'custom':
-        // case 'custom-value':
-        //   recurringRule = {
-        //     repeat: this.repeatType,
-        //     interval: this.repeatNr,
-        //   };
-        //   switch (this.repeatType) {
-        //     case 'weekly':
-        //       recurringRule.weekDays = this.weekDays.join(',');
-        //       break;
-        //     case 'monthly':
-        //       recurringRule.day = this.monthlyDay;
-        //       break;
-        //     case 'yearly':
-        //       recurringRule.day = this.yearlyDay;
-        //       recurringRule.month = this.selectedMonth;
-        //       break;
-        //   }
-
-        //   switch (this.condition) {
-        //     case 'until':
-        //       recurringRule.until = this.untilDate;
-        //       break;
-        //     case 'count':
-        //       recurringRule.count = this.occurrences;
-        //       break;
-        //   }
-        //   break;
-      }
-    }
-    return recurringRule;
-  }
-  setTempEvent(): void {
-    // this.tempEvent.description = this.popupEventDescription;
-    this.tempEvent.start = this.popupEventDates[0];
-    this.tempEvent.end = this.popupEventDates[1];
-    this.tempEvent.allDay = this.popupEventAllDay;
-    this.tempEvent.recurring = this.getCustomRule();
-    this.setTitle(this.tempEvent.start, this.tempEvent.end);
-    this.tempEvent.title = this.popupEventTitle;
-  }
-  saveEvent(): void {
-    this.setTempEvent();
-    if (this.isEdit) {
-      // update the event in the list
-      this.events = [...this.events];
-      // here you can update the event in your storage as well
-      // ***
-      let t = 0;
-      if (this.tempEvent.recurring) {
-        t = 500;
-        this.deleteAllRecurrent();
-        this.deleteNonRecurrent();
-      }
-      setTimeout(() => this.setAvailabilities(), t);
-      console.log('single event edit handle')
-    } else {
-      // add the new event to the list
-      this.events = [...this.events, this.tempEvent];
-      // here you can add the event to your storage as well
-      // ***
-      this.setAvailabilities(true);
-      console.log('single event save handle')
-      console.log('recurrent event save handle')
-    }
-    // navigate the calendar
-    this.navigateTo();
-    // close the popup
-    this.popup.close();
-  }
-  private setAvailabilities(shouldInclude: boolean = false) {
-    if (shouldInclude) {
-      const includeEvents = this.filterSameDayEvents();
-      console.log('included events', includeEvents);
-      console.log('this.tempEvent', this.tempEvent);
-      console.log('this.events', this.events);
-    }
-    let userAvailabilityDateTime: IAddUserAvailabilityDateTime[] | [] = [];
-    let userAvailabilityDayTime: IAddUserAvailabilityDayTime[] | [] = [];
-    if (this.tempEvent.recurring === undefined) {
-      // save non-recurring availability
-      const eventStart = new Date(this.tempEvent.start.toString());
-      const eventEnd = new Date(this.tempEvent.end.toString());
-      userAvailabilityDateTime = [{
-        weeklyReset: false,
-        availabilityTimeDTO: [{
-          startTime: eventStart.getHours() + ':' + eventStart.getMinutes(),
-          endTime: eventEnd.getHours() + ':' + eventEnd.getMinutes()
-        }],
-        date: eventStart.toISOString()
-      }];
-    } else {
-      // save recurring availabilities
-      const eventStart = new Date(this.tempEvent.start.toString());
-      const eventEnd = new Date(this.tempEvent.end.toString());
-
-      // Convert short abbreviation to full name of the day
-      const dayAbbreviation = this.tempEvent.recurring['weekDays'];
-      const day = days.find(day => day.short === dayAbbreviation)?.name || '';
-
-      userAvailabilityDayTime = [{
-        day: day,
-        availabilityTimeDTO: [{
-          startTime: eventStart.getHours() + ':' + eventStart.getMinutes(),
-          endTime: eventEnd.getHours() + ':' + eventEnd.getMinutes()
-        }]
-      }];
-
-    }
-    this.formatPayload(userAvailabilityDateTime, userAvailabilityDayTime)
-  }
-  formatPayload(userAvailabilityDateTime: IAddUserAvailabilityDateTime[], userAvailabilityDayTime: IAddUserAvailabilityDayTime[]) {
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
-      const formattedEvents: ISetAvailability = {
-        userID: loginData.userID,
-        userAvailabilityDayTime: userAvailabilityDayTime,
-        userAvailabilityDateTime: userAvailabilityDateTime,
-        createdBy: loginData.email,
-        createdDate: new Date().toISOString(),
-      };
-      this.payload.emit(formattedEvents);
+      this.mainModal = false;
+      this.showCalendar = false;
+      this.showWeeklyHours = false;
     }
   }
-  nonrecurrentSet() {
-    const includeEvents = this.filterSameDayEvents();
-    console.log('included events in non-recurrent set', includeEvents)
-    // It adds a non-recurrent availability in a particular date 
-    const eventStart = new Date(this.tempEvent.start.toString());
-    const eventEnd = new Date(this.tempEvent.end.toString());
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
-      const formattedEvents: ISetAvailability = {
-        userID: loginData.userID,
-        userAvailabilityDayTime: [],
-        userAvailabilityDateTime: [{
-          weeklyReset: false,
-          availabilityTimeDTO: [{
-            startTime: eventStart.getHours() + ':' + eventStart.getMinutes(),
-            endTime: eventEnd.getHours() + ':' + eventEnd.getMinutes()
-          }],
-          date: eventStart.toISOString()
-        }],
-        createdBy: loginData.email,
-        createdDate: new Date().toISOString(),
-      };
-      this.payload.emit(formattedEvents);
-    }
-  }
-  deleteAllRecurrent() {
-    const dayAbbreviation = this.tempEvent.recurring['weekDays'];
-    const day = days.find(day => day.short === dayAbbreviation)?.name || '';
-    const eventStart = new Date(this.tempEvent.start.toString());
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
-      const formattedEvents: ISetAvailability = {
-        userID: loginData.userID,
-        userAvailabilityDayTime: [{
-          day: day,
-          availabilityTimeDTO: []
-        }],
-        userAvailabilityDateTime: [],
-        // userAvailabilityDateTime: [{
-        //   weeklyReset: false,
-        //   availabilityTimeDTO: [],
-        //   date: eventStart.toISOString()
-        // }],
-        createdBy: loginData.email,
-        createdDate: new Date().toISOString(),
-      };
-      this.payload.emit(formattedEvents);
-    }
-  }
-  filterSameDayEvents(): MbscCalendarEvent[] {
-    const filteredEvents = this.events.filter(event => {
-
-      if (event.start && !event.recurring) {
-        const eventDate = (event.start as Date).toISOString().slice(0, 10);
-        const tempEventDate = this.tempEvent.start.toISOString().slice(0, 10);
-        return eventDate.toString() === tempEventDate.toString() && event.title !== this.tempEvent.title;
-      } else if (!this.tempEvent.recurring) {
-        return days[this.tempEvent.start.getDay()].short === (event.recurring as MbscRecurrenceRule).weekDays && event.title !== this.tempEvent.title;
-      } else {
-        return (event.recurring as MbscRecurrenceRule).weekDays === this.tempEvent.recurring.weekDays && event.title !== this.tempEvent.title;
-      }
-    });
-    return filteredEvents;
-  }
-  deleteNonRecurrent() {
-    // It removes all non-recurrent availability in a particular date 
-    const eventStart = new Date(this.tempEvent.start.toString());
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
-      const formattedEvents: ISetAvailability = {
-        userID: loginData.userID,
-        userAvailabilityDayTime: [],
-        userAvailabilityDateTime: [{
-          weeklyReset: false,
-          availabilityTimeDTO: [],
-          date: eventStart.toISOString()
-        }],
-        createdBy: loginData.email,
-        createdDate: new Date().toISOString(),
-      };
-      this.payload.emit(formattedEvents);
-    }
-  }
-  setTitle(es: any, ee: any) {
-    if (es && ee) {
-      const eventStart = new Date(es);
-      const eventEnd = new Date(ee);
-      this.popupEventTitle = eventStart.getHours().toString().padStart(2, '0') + ':' + eventStart.getMinutes().toString().padStart(2, '0') + ' to ' + eventEnd.getHours().toString().padStart(2, '0') + ':' + eventEnd.getMinutes().toString().padStart(2, '0');
-    }
-  }
-
-  deleteEvent(event: MbscCalendarEvent): void {
-    this.events = this.events.filter((item) => item.id !== event.id);
-  }
-  onDeleteClick(): void {
-    if (this.tempEvent.recurring) {
-      this.recurringActionText = 'Delete';
-      this.recurringDelete = true;
-      this.recurringEditModePopup.open();
-    } else {
-      this.deleteNonRecurrent();
-      console.log('handle deletion of a single day for non-recurrent event')
-      console.log('this.events', this.events)
-      this.deleteEvent(this.tempEvent);
-      this.popup.close();
-    }
-  }
-
-  // set custom values to default
-  resetCustomValues(): void {
-    this.repeatType = 'daily';
-    this.repeatNr = 1;
-    this.condition = 'never';
-    this.occurrences = 10;
-    this.selectedMonth = 1;
-    this.monthlyDay = 1;
-    this.yearlyDay = 1;
-    this.weekDays = ['SU'];
-    this.selectedRepeat = 'norepeat';
-    this.showCustomRepeat = false;
-    this.repeatData = this.repeatData.filter((item) => item.value !== 'custom-value');
-  }
-
-  updateCustomForm(): void {
-    const d = new Date(this.tempEvent.start);
-    const weekday = d.getDay();
-    const monthday = d.getDate();
-    const newData = [...this.repeatData];
-    const weekNr = getWeekDayNum(d);
-
-    // update select texts by selected date
-    for (const item of newData) {
-      switch (item.value) {
-        case 'weekly':
-          item.text = 'Weekly on ' + days[weekday].name;
-          break;
-        // case 'monthly':
-        //   item.text = 'Monthly on day ' + monthday;
-        //   break;
-        // case 'yearly':
-        //   item.text = 'Annually on ' + this.months[d.getMonth()].text + ' ' + monthday;
-        //   break;
-        // case 'monthly-pos':
-        //   item.text = 'Monthly on the ' + ordinalList[weekNr] + ' ' + days[weekday].name;
-        //   break;
-        // case 'yearly-pos':
-        //   item.text = 'Annually on the ' + ordinalList[weekNr] + ' ' + days[weekday].name + ' of ' + this.months[d.getMonth()].text;
-        //   break;
-        default:
-      }
-    }
-
-    this.repeatData = newData;
-
-    const rec = this.tempEvent.recurring;
-
-    if (rec) {
-      this.repeatType = rec.repeat;
-      this.weekDays = rec.repeat === 'weekly' ? rec.weekDays.split(',') : ['SU'];
-      if (rec.interval) {
-        // set custom text
-        let customText = '';
-
-        this.repeatNr = rec.interval;
-
-        switch (rec.repeat) {
-          // case 'daily':
-          //   customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' days' : 'Daily';
-          //   break;
-          case 'weekly':
-            customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' weeks' : 'Weekly';
-            customText += ' on ' + rec.weekDays;
-            break;
-          // case 'monthly':
-          //   this.monthlyDay = rec.day;
-          //   customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' months' : 'Monthly';
-          //   customText += ' on day ' + this.monthlyDay;
-          //   break;
-          // case 'yearly':
-          //   this.yearlyDay = rec.day;
-          //   this.selectedMonth = rec.month;
-          //   customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' years' : 'Annualy';
-          //   customText += ' on ' + this.months[this.selectedMonth - 1].text + ' ' + this.yearlyDay;
-          //   break;
-        }
-
-        // if (rec.until) {
-        //   this.condition = 'until';
-        //   this.untilDate = rec.until;
-        //   customText += ' until ' + formatDate('MMMM D, YYYY', new Date(this.untilDate));
-        // } else if (rec.count) {
-        //   this.condition = 'count';
-        //   this.occurrences = rec.count;
-        //   customText += ', ' + this.occurrences + ' times';
-        // } else {
-        //   this.condition = 'never';
-        // }
-
-        // add custom value
-        this.repeatData = [...this.repeatData, { value: 'custom-value', text: customText }];
-        // set custom value
-        this.selectedRepeat = 'custom-value';
-      }
-      //  else if (rec.weekDays === 'MO,TU,WE,TH,FR') {
-      //   this.selectedRepeat = 'weekday';
-      // } else {
-      //   this.selectedRepeat = rec.repeat;
-      // }
-    } else {
-      this.resetCustomValues();
-    }
-    this.showCustomRepeat = this.selectedRepeat === 'custom' || this.selectedRepeat === 'custom-value';
-  }
-
-  // popuplate data for months
-  populateMonthDays(month: number, type: string): void {
-    const day30 = [2, 4, 6, 9, 11];
-    const newValues = [];
-
-    for (let i = 1; i <= 31; i++) {
-      if (!(i === 31 && day30.includes(month)) && !(i === 30 && month === 2)) {
-        newValues.push(i);
-      }
-    }
-
-    if (type === 'monthly') {
-      this.monthlyDays = newValues;
-      this.monthlyDay = 1;
-    } else {
-      this.yearlyDays = newValues;
-      this.yearlyDay = 1;
-    }
-  }
-
-  monthChange(ev: any): void {
-    this.selectedMonth = ev.value;
-    this.yearlyDay = 1;
-    this.populateMonthDays(ev.value, 'yearly');
-  }
-
-  navigateTo(): void {
-    const rec = this.tempEvent.recurring;
-    const d = new Date(this.tempEvent.start);
-    let nextYear = 0;
-
-    // navigate the calendar to the correct view
-    if (rec && rec.repeat === 'yearly') {
-      if (d.getMonth() + 1 > +rec.month && d.getDay() > +rec.day) {
-        nextYear = 1;
-      }
-      this.calendarSelectedDate = new Date(d.getFullYear() + nextYear, rec.month - 1, rec.day);
-    } else {
-      this.calendarSelectedDate = d;
-    }
-  }
-
+  constructor(private availabilitySrvc: AvailabilityService,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService) { }
   ngOnInit(): void {
+    this.timeArray = this.availabilitySrvc.generateTimeArray()
+    this.weekDays.forEach(day => {
+      this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
+    });
+
+    this.weeklyHoursFormGroup = new FormGroup({
+      Sunday: new FormArray([]),
+      Monday: new FormArray([]),
+      Tuesday: new FormArray([]),
+      Wednesday: new FormArray([]),
+      Thursday: new FormArray([]),
+      Friday: new FormArray([]),
+      Saturday: new FormArray([]),
+      availDate: new FormControl([]),
+      availTimeAllDate: new FormArray([this.createWeeklyHours()])
+    })
     // this.events = [
     //   {
     //     id: 1,
@@ -978,10 +226,379 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     //     color: '#d00f0f',
     //   },
     // ];
-
-    this.populateMonthDays(1, 'monthly');
-    this.populateMonthDays(1, 'yearly');
   }
+
+
+  fetchAvailability() {
+    this.loadingService.showLoading()
+    this.availabilitySrvc.getAvailabilityByUser().subscribe({
+      next: (data: any) => {
+        console.log(data.data);
+
+        setTimeout(() => {
+
+          this.dateWiseTime = []
+
+          data.data.userAvailabilityDateTime.forEach((dat: any) => {
+            let formObject = <any>{}
+            formObject.date = dat.date
+            formObject.data = [...dat.availabilityTimeDTO]
+            this.dateWiseTime.push(formObject)
+          })
+          this.filterDatewiseData()
+          this.sortDatewiseTime()
+
+          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+            if (dataaa.day != '') {
+              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                this.addData(this.weekDays[index], innerData)
+              })
+            }
+          })
+
+          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+          this.loadingService.hideLoading()
+        }, 100)
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.loadingService.hideLoading()
+      }
+    })
+  }
+
+
+  filterDatewiseData() {
+
+    for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
+      const data = this.dateWiseTime[i].data;
+      let hasEqualStartEndTime = false;
+
+      for (let j = 0; j < data.length; j++) {
+        if (data[j].startTime === data[j].endTime) {
+          hasEqualStartEndTime = true;
+          break;
+        }
+      }
+
+      if (hasEqualStartEndTime) {
+        this.dateWiseTime.splice(i, 1);
+      }
+    }
+    console.log(this.dateWiseTime)
+  }
+  sortDatewiseTime() {
+    this.dateWiseTime.sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateA - dateB;
+    });
+  }
+
+  toggleMenu(index: number, day: any): void {
+    if (this.activeMenuIndex === index) {
+      this.activeMenuIndex = -1;
+    } else {
+      this.activeMenuIndex = index;
+    }
+    this.daysItems.forEach((day: any) => {
+      if (!day.label == day) {
+        day.checked = false;
+      } else day.checked = true
+    })
+
+    Object.keys(this.weekDaysFormGroup.controls).forEach(insideDay => {
+      if (insideDay === day) {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(true);
+        this.weekDaysFormGroup.get(insideDay)?.disable();
+      } else {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(false);
+        this.weekDaysFormGroup.get(insideDay)?.enable()
+      }
+    });
+  }
+
+  applyChanges(selectedDay: any): void {
+    this.activeMenuIndex = -1;
+
+    let newClonedData = JSON.parse(JSON.stringify(this.weekDaysFormGroup.value))
+
+    let dataToInsert = this.weeklyHoursFormGroup.value[selectedDay]
+    if (dataToInsert.length > 0) {
+      Object.keys(newClonedData).forEach((weekDays: any) => {
+        if (newClonedData[weekDays]) {
+
+          this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
+            this.getFromarrayControls(weekDays)?.removeAt(0)
+          })
+
+          let index = this.weekDays.findIndex(d => d.name === weekDays)
+          dataToInsert.forEach((innerData: any) => {
+            this.addData(this.weekDays[index], innerData)
+          })
+        }
+      })
+
+    }
+    else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Data copy error',
+        detail: 'Invalid time slots',
+        life: 2500
+      });
+    }
+
+
+  }
+
+  getDefaultChecked(day: any) {
+
+  }
+
+  lastItem(index: number): boolean {
+    return index === this.items.length - 1;
+  }
+
+  get getDateArray() {
+    return this.weeklyHoursFormGroup.get('availTimeAllDate') as FormArray
+  }
+
+  createWeeklyHours(fetchedValue?: any) {
+    return new FormGroup({
+      startTime: new FormControl(fetchedValue?.startTime ? fetchedValue?.startTime : '', { nonNullable: true, validators: [Validators.required] }),
+      endTime: new FormControl(fetchedValue?.endTime ? fetchedValue?.endTime : '', { nonNullable: true, validators: [Validators.required] }),
+    })
+  }
+
+  getFormArrayName(data: any) {
+    return data
+  }
+
+  getFromarrayControls(data: any) {
+    return this.weeklyHoursFormGroup.get(data) as FormArray
+  }
+
+  addData(data: any, fetchedValue?: any) {
+    this.dayVisibility[data.code] = true
+    this.getFromarrayControls(data.name)?.push(this.createWeeklyHours(fetchedValue))
+  }
+
+  removeArrayData(data: any, index: any, code: any) {
+    this.getFromarrayControls(data)?.removeAt(index)
+
+    if (this.getFromarrayControls(data).value.length == 0) {
+      this.dayVisibility[code] = false
+    }
+
+  }
+
+  toogleElment(data: any) {
+
+    if (this.getFromarrayControls(data.name).value.length == 0) {
+      return
+    }
+
+    this.dayVisibility[data.code] = !this.dayVisibility[data.code];
+    this.weekDays.forEach(day => {
+      if (day.code !== data.code) {
+        this.dayVisibility[day.code] = false;
+      }
+    });
+  }
+
+  selectedDate: any = new Date()
+
+  dateWiseTime: any[] = []
+
+  onChangeEndDate(e: any) {
+    this.selectedDate = e
+  }
+
+  saveDateWiseTime() {
+
+
+    if (this.dateWiseTime.length > 0) {
+      this.dateWiseTime.forEach((existingData: any, index: any) => {
+        this.selectedDateCalendar.forEach((newDate: any) => {
+
+          const existingDate = typeof existingData.date == 'string' ? new Date(existingData.date).getDate() : existingData.date.getDate()
+          const existingMonth = typeof existingData.date == 'string' ? new Date(existingData.date).getMonth() : existingData.date.getMonth()
+          const existingYear = typeof existingData.date == 'string' ? new Date(existingData.date).getFullYear() : existingData.date.getFullYear()
+          const newDateDay = newDate.getDate();
+          const newDateMonth = newDate.getMonth();
+          const newDateYear = newDate.getFullYear();
+          if (existingDate === newDateDay && existingMonth === newDateMonth && existingYear === newDateYear) {
+            this.dateWiseTime.splice(index, 1);
+          }
+        })
+      })
+    }
+
+    this.selectedDateCalendar.forEach((dat: any) => {
+      let formObject = <any>{}
+      formObject.date = dat
+      formObject.data = this.getDateArray.value
+      this.dateWiseTime.push(formObject)
+    })
+    this.sortDatewiseTime()
+
+    this.selectedDateCalendar = []
+    this.selectedDate = new Date()
+    this.getDateArray.clear()
+    this.showCalendar = false;
+    this.preparePayload();
+  }
+
+  removeDatewiseData(data: any, index: any, innerIndex: any) {
+    if (this.dateWiseTime[index].data.length == 1) {
+      this.dateWiseTime.splice(index, 1)
+    }
+    else {
+      this.dateWiseTime[index].data.splice(innerIndex, 1)
+    }
+  }
+
+  getActualTime(time: any) {
+    let temp = this.timeArray.filter((e: any) => {
+      return e.value == time
+    })
+    return temp[0].name
+  }
+
+  getformControl(name: any) {
+    return name as FormControl
+  }
+
+  preparePayload() {
+
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = JSON.parse(logdata)
+
+    let formObject = <any>{}
+    formObject.userID = loginData.userID
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdBy = loginData.email
+    formObject.createdDate = new Date()
+
+    let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
+
+    filtereddateWiseTime.forEach((data: any) => {
+      let innerFormObject = <any>{}
+      innerFormObject.availabilityTimeDTO = data.data
+      innerFormObject.date = typeof data.date == 'string' ? new Date(data.date) : data.date
+      formObject.userAvailabilityDateTime.push(innerFormObject)
+    })
+
+    let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
+
+    console.log(filteredWeekDaysData);
+
+    Object.keys(filteredWeekDaysData).forEach((val: any) => {
+      if (!val.startsWith('avail')) {
+        let innerFormObject = <any>{}
+        innerFormObject.availabilityTimeDTO = filteredWeekDaysData[val]
+        innerFormObject.day = val
+        formObject.userAvailabilityDayTime.push(innerFormObject)
+      }
+    })
+
+    this.payload.emit(formObject);
+    this.showModal();
+  }
+
+  adjustDeletedData(initialData: any[], currentData: any[], type: string): any[] {
+    let initialTemp: any[] = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any[] = JSON.parse(JSON.stringify(currentData));
+
+    let resultTemp: any[] = [];
+
+    if (type === 'dateWise') {
+      currentTemp.forEach((currentItem: any) => {
+        const initialIndex = initialTemp.findIndex((initialItem: any) => initialItem.date === currentItem.date);
+        if (initialIndex !== -1) {
+          const initialData = initialTemp[initialIndex].data;
+          const currentData = currentItem.data;
+          if (!this.compareData(initialData, currentData)) {
+            resultTemp.push({ date: currentItem.date, data: currentItem.data });
+          }
+          initialTemp.splice(initialIndex, 1);
+        } else {
+          resultTemp.push({ date: currentItem.date, data: currentItem.data });
+        }
+      });
+      resultTemp = resultTemp.concat(initialTemp.map((item: any) => ({ date: item.date, data: [] })));
+    }
+    return resultTemp;
+  }
+
+  adjustDeletedDataDaywise(initialData: any, currentData: any): any {
+    let initialTemp: any = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any = JSON.parse(JSON.stringify(currentData));
+
+    Object.keys(initialTemp).forEach(key => {
+      if (Array.isArray(initialTemp[key]) && initialTemp[key].length === 0) {
+        delete initialTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete initialTemp[key];
+      }
+    });
+
+    Object.keys(currentTemp).forEach(key => {
+      if (Array.isArray(currentTemp[key]) && currentTemp[key].length === 0) {
+        delete currentTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete currentTemp[key];
+      }
+    });
+
+    console.log('current', currentTemp);
+    console.log('initial', initialTemp);
+
+    let resultTemp: any = {};
+
+    Object.keys(currentTemp).forEach((key: string) => {
+      if (initialTemp.hasOwnProperty(key)) {
+        const initialData = initialTemp[key];
+        const currentData = currentTemp[key];
+        if (!this.compareData(initialData, currentData)) {
+          resultTemp[key] = currentData;
+        }
+        delete initialTemp[key];
+      } else {
+        resultTemp[key] = currentTemp[key];
+      }
+    });
+
+    Object.keys(initialTemp).forEach((key: string) => {
+      resultTemp[key] = [];
+    });
+
+    return resultTemp;
+  }
+
+  compareData(data1: any[], data2: any[]): boolean {
+    if (data1.length !== data2.length) {
+      return false;
+    }
+    for (let i = 0; i < data1.length; i++) {
+      if (data1[i].startTime !== data2[i].startTime || data1[i].endTime !== data2[i].endTime) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+
+
+
+
+
   ngOnChanges(changes: SimpleChanges): void {
     const userAvailabilityDateTime = changes['responseEvents'].currentValue.userAvailabilityDateTime;
     const userAvailabilityDayTime = changes['responseEvents'].currentValue.userAvailabilityDayTime;
@@ -1015,7 +632,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
             this.events.push({
               start: startHours.toString().padStart(2, '0') + ':' + parseInt(startMinutes).toString().padStart(2, '0'),
               end: endHours.toString().padStart(2, '0') + ':' + parseInt(endMinutes).toString().padStart(2, '0'),
-              title: startHours.toString().padStart(2, '0') + ':' + parseInt(startMinutes).toString().padStart(2, '0') + ' to ' + endHours.toString().padStart(2, '0') + ':' + parseInt(endMinutes).toString().padStart(2, '0'),
+              title: `* ${this.formatTime1(startHours, parseInt(startMinutes))} to ${this.formatTime1(endHours, parseInt(endMinutes))}`,
               allDay: false,
               recurring: {
                 repeat: 'weekly',
@@ -1053,7 +670,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
             this.events.push({
               start: start, // getHours().toString().padStart(2, '0') + ':' + start.getMinutes().toString().padStart(2, '0'),
               end: end, // .getHours().toString().padStart(2, '0') + ':' + end.getMinutes().toString().padStart(2, '0'),
-              title: start.getHours().toString().padStart(2, '0') + ':' + start.getMinutes().toString().padStart(2, '0') + ' to ' + end.getHours().toString().padStart(2, '0') + ':' + end.getMinutes().toString().padStart(2, '0'),
+              title: this.formatTime2(start) + ' to ' + this.formatTime2(end),
               allDay: false
             });
           }
@@ -1063,5 +680,19 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   }
   getShortDay(dayName: string) {
     return days.find(day => day.name === dayName)?.short;
+  }
+  formatTime1(hours: number, minutes: number) {
+    let ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // Handle midnight
+    return hours.toString().padStart(2, '0') + ':' + minutes.toString().padStart(2, '0') + ' ' + ampm;
+  }
+  formatTime2(date: Date) {
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    let ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // Handle midnight
+    return hours.toString().padStart(2, '0') + ':' + minutes.toString().padStart(2, '0') + ' ' + ampm;
   }
 }

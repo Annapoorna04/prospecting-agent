@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
-import { MbscCalendarEvent } from '@mobiscroll/angular-ivy';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
 import { IGetAvailability, ISetAvailability } from '../models/company.model';
@@ -61,11 +60,14 @@ export class CompanySetAvailabilityComponent implements OnInit {
       })
     }
   }
+  apiCallMade = false
+
   setAvailability(ev: ISetAvailability) {
     this.loaderService.showLoading();
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.ngOnInit();
+        this.apiCallMade = true
         this.loaderService.hideLoading();
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
       },

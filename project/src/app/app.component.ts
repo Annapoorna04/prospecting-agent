@@ -15,6 +15,7 @@ import { environment } from '../environments/environment';
 import { PostJobService } from './features/company/job-post/post-job.service';
 import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
 import { CandidateService } from './features/candidate/candidate.service';
+import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -28,6 +29,7 @@ import { CandidateService } from './features/candidate/candidate.service';
     CommonService,
     CompanyService,
     CandidateService,
+    AvailabilityService,
     CandidateSharedService,
     JobPostService,
     PostJobService,

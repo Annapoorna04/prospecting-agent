@@ -38,6 +38,11 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData.user.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
+    
+    getAvailabilityByUser(){
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.user.userID}`;
+        return this.http.get<CandidatePayload>(url);
+    }
 
     getCandidateDataById(candidateId: number): Observable<CandidatePayload> {
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;

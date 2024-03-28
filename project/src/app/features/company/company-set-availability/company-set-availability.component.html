@@ -25,7 +25,7 @@
                         </div>
 
                     </ng-template>
-                    <hb-weekly-hours></hb-weekly-hours>
+                    <hb-weekly-hours *ngIf="index == 0" (payload)="setAvailability($event)" [apiCallMade]="apiCallMade" ></hb-weekly-hours>
                 </p-tabPanel>
                 <p-tabPanel>
                     <ng-template pTemplate="header">
@@ -37,7 +37,7 @@
                         </div>
 
                     </ng-template>
-                    <hb-calendar-view (payload)="setAvailability($event)" [responseEvents]="events"></hb-calendar-view>
+                    <hb-calendar-view *ngIf="index == 1" (payload)="setAvailability($event)" [responseEvents]="events"></hb-calendar-view>
                 </p-tabPanel>
                 <div class="time-zone d-flex align-items-center">
                     <span class="me-2" style="margin-top:6px;">Time Zone</span>
