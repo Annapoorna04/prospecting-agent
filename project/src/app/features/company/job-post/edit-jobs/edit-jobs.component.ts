@@ -142,34 +142,34 @@ export class EditJobsComponent implements OnInit {
   };
   editSections = EditJobModalTypes;
   statusList = [
-    {
-      name: 'Open',
-      code: 'REOPEN',
-    },
+    // {
+    //   name: 'Open',
+    //   code: 'REOPEN',
+    // },
     {
       name: 'Onhold',
       code: 'ONHOLD',
     },
     {
       name: 'Close',
-      code: 'CLOSE',
+      code: 'CLOSED',
     },
-    {
-      name: 'Draft',
-      code: 'Drafted',
-    },
+    // {
+    //   name: 'Draft',
+    //   code: 'DRAFTED',
+    // },
     {
       name: 'Active',
       code: 'ACTIVE',
     },
-    {
-      name: 'Inactive',
-      code: 'Inactive'
-    },
-    {
-      name: 'Cancelled',
-      code: 'CANCELLED',
-    },
+    // {
+    //   name: 'Inactive',
+    //   code: 'Inactive'
+    // },
+    // {
+    //   name: 'Cancelled',
+    //   code: 'CANCELLED',
+    // },
   ];
   countRound: number = 0;
   isEditing: boolean = false;
@@ -542,7 +542,6 @@ export class EditJobsComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.statusFix();
           this.setJobDataObtained();
           this.jobPostFormGroup.patchValue({
             jobBenefits: this.jobPostData?.jobPostBenefits
@@ -1196,15 +1195,15 @@ export class EditJobsComponent implements OnInit {
         return '#5cb85c'; // Green
       case 'ACTIVE':
         return '#5cb85c'; // Green
-      case 'CLOSE':
+      case 'CLOSED':
         return '#d9534f'; // Red
       case 'CANCELLED':
         return '#d9534f'; // Red
-      case 'Onhold':
+      case 'ONHOLD':
         return '#f0ad4e'; // Orange
       case 'Inactive':
         return '#f0ad4e'; // Orange
-      case 'Drafted':
+      case 'DRAFTED':
         return '#5bc0de'; // Blue
       default:
         return '#ffffff'; // Default to white
@@ -1239,21 +1238,6 @@ export class EditJobsComponent implements OnInit {
     this.jobPostFormGroup.patchValue({
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
     })
-  }
-  statusFix() {
-    // Check if the status is 'Active'
-    if (this.jobPostData.status === 'Active') {
-      // Change the status to 'Open'
-      this.jobPostData.status = 'Open';
-    } else if (this.jobPostData.status === 'Inactive') {
-      // Change the status to 'Onhold'
-      const currentDate = new Date(); // Get the current date
-      const expiryDate = new Date(this.jobPostData.expiryDate);
-      if (expiryDate < currentDate) {
-        this.jobPostData.status = 'Closed';
-      }
-      this.jobPostData.status = 'Onhold';
-    }
   }
 
   deepValueEqual(obj1: any, obj2: any): boolean {
@@ -1871,9 +1855,9 @@ export class EditJobsComponent implements OnInit {
 
   redraft() {
     this.jobPostFormGroup.patchValue({
-      status: 'Drafted'
+      status: 'DRAFTED'
     })
-    this.jobPostData.status = 'Drafted';
+    this.jobPostData.status = 'DRAFTED';
     this.onSave('header', false);
     this.onSaveAsDraft();
   }

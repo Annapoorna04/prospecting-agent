@@ -1340,7 +1340,7 @@ deleteRoundData: any
       this.isDraftJob = false;
       const draft = this.isDraftJob;
       this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
-      this.jobPostFormGroup.get('status')?.setValue('Active');
+      this.jobPostFormGroup.get('status')?.setValue('ACTIVE');
       this.jobPostFormGroup.get('interviewRound')?.setValue(this.countRound);
       this.jobPostFormGroup.patchValue({
         aboutCompany: this.aboutCompanyy,

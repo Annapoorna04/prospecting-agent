@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   Component,
   Inject,
+  OnDestroy,
   OnInit,
   PLATFORM_ID,
   ViewChild,
@@ -16,6 +17,7 @@ import { MessageService } from 'primeng/api';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
+import { Subject, takeUntil } from 'rxjs';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -35,11 +37,12 @@ interface FilterParametersJobDashboard {
   templateUrl: './job-post-dashboard.component.html',
   styleUrl: './job-post-dashboard.component.scss',
 })
-export class JobPostDashboardComponent implements OnInit {
+export class JobPostDashboardComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
+  private destroy$: Subject<void> = new Subject<void>();
   closeJobForm: any;
   jobList: any[] = [];
   pageSizeOption: any[] = [
@@ -68,7 +71,7 @@ export class JobPostDashboardComponent implements OnInit {
   loginData: any = '';
   selectDate: string = 'Last 12 months';
   jobStatus: any[] = [];
-
+  isOtherReasons: boolean = false;
   jobType: any;
   checkedJobStatus: { [key: string]: boolean } = {};
   checkedJobType: { [key: string]: boolean } = {};
@@ -87,20 +90,38 @@ export class JobPostDashboardComponent implements OnInit {
         command: (data: any) => { },
       },
       {
-        label: 'ONHOLD',
+        label: 'Onhold',
         command: () => { },
       },
       {
-        label: 'CLOSE',
+        label: 'Close',
         command: (data: any) => { console.log('here', data.item.label) },
       },
     ],
-    CLOSE: [
+    ACTIVE: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => { console.log('here', data.item.label) },
+      },
+    ],
+    CLOSED: [
       {
         label: 'Clone',
         command: () => { },
       }],
-    Drafted: [
+    DRAFTED: [
       {
         label: 'Edit',
         command: () => { },
@@ -116,7 +137,7 @@ export class JobPostDashboardComponent implements OnInit {
         command: () => { }
       },
       {
-        label: 'REOPEN',
+        label: 'Reopen',
         command: () => { }
       },
     ],
@@ -157,9 +178,11 @@ export class JobPostDashboardComponent implements OnInit {
       this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
     } else if (mode === 'Clone') {
       this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
-    } else if (mode === 'CLOSE') {
+    } else if (mode === 'Close') {
       this.closeJobPostModal = true;
     } else {
+      if (mode === 'Reopen') mode = 'REOPEN';
+      if (mode === 'Onhold') mode = 'ONHOLD'
       this.onJobPostUpdateStatus(mode)
     }
   }
@@ -187,13 +210,24 @@ export class JobPostDashboardComponent implements OnInit {
     this.resetFilterParams();
     this.getJobs();
     this.setupCloseJobForm();
+    this.closeJobForm.controls.radio.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe((x: any) => {
+      if (x === "3") {
+        this.isOtherReasons = true;
+        this.closeJobForm.controls.reason.setValue('');
+      } else if (x === '1') {
+        this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
+      } else if (x === '2') {
+        this.closeJobForm.controls.reason.setValue('Positions fulfilled');
+      }
+    });
   }
   private setupCloseJobForm(): void {
     this.closeJobForm = new FormGroup({
       radio: new FormControl('', [Validators.required]),
       reason: new FormControl(''),
     });
-    this.closeJobForm.controls.reason.disable();
   }
 
   resetFilterParams() {
@@ -235,32 +269,6 @@ export class JobPostDashboardComponent implements OnInit {
           this.jobStatus = response.data.jobStatusCount;
           this.jobPostedBy = response.data.createdByCount;
           this.jobList = response.data.companySearchJobDatas;
-
-          // *** Backend sends Open Jobs as Active ***
-          // Iterate through the jobList array
-          for (let i = 0; i < this.jobList.length; i++) {
-            // Check if the status is 'Active'
-            if (this.jobList[i].status === 'ACTIVE' || this.jobList[i].status === 'REOPEN') {
-              // Change the status to 'Open'
-              this.jobList[i].status = 'OPEN';
-            } else if (this.jobList[i].status === 'Inactive') {
-              // Change the status to 'Onhold'
-              this.jobList[i].status = 'ONHOLD';
-            }
-
-            // For displaying in UI
-            if (this.jobStatus[i]?.jobStatus === 'Active' || this.jobStatus[i]?.jobStatus === 'REOPEN') {
-              this.jobStatus[i].jobstatus = 'OPEN';
-            } else if (this.jobStatus[i]?.jobStatus === 'Inactive') {
-              this.jobStatus[i].jobStatus = 'ONHOLD';
-            }
-
-          }
-
-
-
-
-
           this.pageArray = Array.from(
             { length: response?.data?.totalPages },
             (_, i) => i + 1
@@ -304,10 +312,12 @@ export class JobPostDashboardComponent implements OnInit {
     switch (status) {
       case 'OPEN':
         return '#5cb85c'; // Green
-      case 'CLOSE':
+      case 'ACTIVE':
+        return '#5cb85c'; // Green
+      case 'CLOSED':
         return '#d9534f'; // Red
-      case 'CANCELLED':
-        return '#d9534f'; // Red
+      // case 'CANCELLED':
+      //   return '#d9534f'; // Red
       case 'ONHOLD':
         return '#f0ad4e'; // Orange
       case 'Drafted':
@@ -438,7 +448,7 @@ export class JobPostDashboardComponent implements OnInit {
     }
   }
 
-  onJobPostUpdateStatus(status = 'CLOSE'): void {
+  onJobPostUpdateStatus(status = 'CLOSED'): void {
     const payload = {
       jobPostID: this.currentJobPostID,
       status: status,
@@ -448,14 +458,14 @@ export class JobPostDashboardComponent implements OnInit {
     };
     let summary: string;
     let detail: Array<string>
-    if (status === 'CLOSE') {
-      payload.cancellationReason = 'TEST'
+    if (status === 'CLOSED') {
+      payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
       detail = ['closed', 'closing'];
     } else if (status === 'ONHOLD') {
       summary = 'Onhold';
       detail = ['is put on hold', 'placement'];
-    } else if (status === 'Drafted') {
+    } else if (status === 'DRAFTED') {
       summary = 'Draft';
       detail = ['drafted', 'drafting'];
     } else if (status === 'REOPEN') {
@@ -515,5 +525,9 @@ export class JobPostDashboardComponent implements OnInit {
   onChangeSortBy(event: any) {
     this.filterParams.sortByNew = event.value == 'asc' ? false : true;
     this.getJobs();
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

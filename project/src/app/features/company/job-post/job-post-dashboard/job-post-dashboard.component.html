@@ -291,7 +291,7 @@
       <label class="ms-2" for="second">Job no longer needed - cancelling</label><br>
       <input class="radio" type="radio" id="third" name="xyz" [formControl]="closeJobForm.controls.radio" value="3">
       <label class="ms-2" for="third">Other reasons</label><br>
-      <textarea [formControl]="closeJobForm.controls.reason" placeholder="Write a message here"></textarea>
+      <textarea *ngIf="isOtherReasons" [formControl]="closeJobForm.controls.reason" placeholder="Write a message here"></textarea>
       <br>
       <div class="mt-4">
          <button pButton class="p-button-danger" style="margin-right: 10px;" label="Close Job"></button>
