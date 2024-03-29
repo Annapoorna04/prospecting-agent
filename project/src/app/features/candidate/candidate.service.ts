@@ -25,10 +25,10 @@ export class CandidateService {
             let initial = localStorage.getItem('hiperbrains-state');
             if (initial) {
                 this.masterData = JSON.parse(initial).core.masterData;
-                if(this.masterData){
-                this.skills = this.masterData.skills;
-                this.cities = this.masterData.cities;
-                this.countries = this.masterData.countries;
+                if (this.masterData) {
+                    this.skills = this.masterData.skills;
+                    this.cities = this.masterData.cities;
+                    this.countries = this.masterData.countries;
                 }
             }
         }
@@ -51,7 +51,7 @@ export class CandidateService {
     getCountryID(): any {
         return this.loginData.user.countryID;
     }
-    getUserCity():any{
+    getUserCity(): any {
         return this.loginData.userDetail.address;
     }
     getSkills(): any {
@@ -63,11 +63,11 @@ export class CandidateService {
     getCities(): any {
         return this.cities;
     }
-    getUserMobile():any {
+    getUserMobile(): any {
         return this.loginData.user.mobile;
     }
-    getFullName(): any{
-        return this.loginData.user.firstName +' ' + this.loginData.user.lastname;
+    getFullName(): any {
+        return this.loginData.user.firstName + ' ' + this.loginData.user.lastname;
     }
 
     getCountries(): any {
@@ -109,4 +109,100 @@ export class CandidateService {
             map(res => res.data)
         );
     }
+
+
+
+    postCandidateSkills(body: any) {
+        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
+        const url = `${environment.aggBaseUrl}/Candidate/createskills`;
+        return this.http.post(url, body);
+    }
+
+
+    postCandidateEmployment(body: any) {
+        console.log(body);
+
+        const url = `${environment.aggBaseUrl}/Candidate/createemployments`;
+        return this.http.post(url, body);
+    }
+
+    postCandidateEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/createeducations`;
+        return this.http.post(url, body);
+    }
+
+    postCandidateWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/createworkpermits`;
+        return this.http.post(url, body);
+    }
+
+    postCandidatejobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/createjobpreference`;
+        return this.http.post(url, body);
+    }
+
+
+    putCandidateSkills(body: any) {
+        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
+        const url = `${environment.aggBaseUrl}/Candidate/updateskills`;
+        return this.http.put(url, body);
+    }
+
+    putCandidatebasicDetails(body: any) {
+        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
+        const url = `${environment.aggBaseUrl}/Candidate/update`;
+        return this.http.put(url, body);
+    }
+
+
+
+    putCandidateEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/updateemployments`;
+        return this.http.put(url, body);
+    }
+
+    putCandidateEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/updateeducations`;
+        return this.http.put(url, body);
+    }
+
+    putCandidateWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/updateworkpermits`;
+        return this.http.put(url, body);
+    }
+
+    putCandidatejobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/updatejobpreference`;
+        return this.http.put(url, body);
+    }
+
+
+    deleteCandidateSkills(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/deleteskills?userSkillID=${body}`;
+        return this.http.delete(url);
+    }
+
+
+    deleteCandidateEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/deleteemployment?userEmploymentID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteCandidateEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/deleteeducation?userEducationID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteCandidateWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/deleteworkpermit?userEmploymentID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteCandidatejobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/deletejobpreference?userJobPreferenceID=${body}`;
+        return this.http.delete(url);
+    }
+
+
+
 }

@@ -26,6 +26,7 @@ import { CandidateJobDetailsComponent } from "./candidate-job-details/candidate-
         SharedModule,
         CompanyModule
     ],
+    providers:[]
 })
 
 export class CandidateModule { }

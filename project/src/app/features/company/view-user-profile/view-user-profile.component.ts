@@ -154,9 +154,33 @@ export class ViewUserProfileComponent {
   updateUserProfile() {
     this.loadingService.showLoading()
     let temp = this.preparePayload()
-    this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
-      temp.profilePhoto = environment.companyProfileImg + this.loginData.companyCode + '/' + data.data
 
+    if (this.imageData) {
+      this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
+        temp.profilePhoto = environment.companyProfileImg + this.loginData.companyCode + '/' + data.data
+        this.service.updateCompanyUserNew(temp).subscribe({
+          next: (data: any) => {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Company user update',
+              detail: data?.message,
+              life: 3000
+            });
+            this.loadingService.hideLoading()
+          },
+          error: (err: any) => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Company user update',
+              detail: err?.message,
+            });
+            this.loadingService.hideLoading()
+          }
+        })
+
+      })
+
+    } else {
       this.service.updateCompanyUserNew(temp).subscribe({
         next: (data: any) => {
           this.toastService.add({
@@ -177,7 +201,8 @@ export class ViewUserProfileComponent {
         }
       })
 
-    })
+    }
+
 
 
   }

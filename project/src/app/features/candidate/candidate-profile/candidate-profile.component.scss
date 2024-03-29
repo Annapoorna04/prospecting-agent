@@ -58,6 +58,7 @@
 .grid-desc {
     font-size: 17px !important;
     padding-left: 4px;
+    min-width: 400px;
     display: flex;
     row-gap: 2px;
     word-break: break-word;
@@ -103,7 +104,7 @@
 
 .basic-details-part {
     display: grid;
-    grid-template-columns: 1fr 4fr;
+    grid-template-columns: 1fr 2fr;
     row-gap: 1rem;
 }
 
@@ -135,3 +136,8 @@
 .fw-small {
     font-size: 14px;
 }
+
+.dialog-content {
+    max-height: 65vh; /* Adjust the max height as needed */
+    overflow-y: auto;
+  }

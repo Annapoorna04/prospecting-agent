@@ -7,10 +7,11 @@ import { MessageService } from 'primeng/api';
 import { UserService } from '../../../shared/services/user.service';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
-import { IMasterData } from '../../../shared/models/master-data.model';
+import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -20,12 +21,15 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 export class CandidateProfileComponent implements OnInit {
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
+  showModal = false
+  modalType: any = null
+  modalFunctionality: any = null
   user!: UserData;
-  userDetails!: UserDetails;
+  userDetails!: any;
   userSkills!: UserSkill[];
   userEmployments!: UserEmployment[];
   currentCompanies!: Array<UserEmployment>;
-  userJobPreferences!: UserJobPreferences;
+  userJobPreferences!: any;
   userEducations!: UserEducation[];
   userWorkPermits!: Array<UserWorkPermit>;
   userLocationPreferences!: UserLocationPreference[];
@@ -33,7 +37,7 @@ export class CandidateProfileComponent implements OnInit {
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
-  loginData:any
+  loginData: any
   languages: any[] = []
   industry: any[] = []
   formattedCity: any[] = []
@@ -45,16 +49,124 @@ export class CandidateProfileComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
 
+
+  keySkillsFormGroup: any
+  experienceFormGroup: any
+  ProjectFormGroup: any
+  todayDate = new Date()
+
+  employmentType: any[] = [
+    { name: 'Part Time', value: 'Part Time' },
+    { name: 'Full Time', value: 'Full Time' },
+    { name: 'Skill Rental', value: 'Skill Rental' }
+  ]
+
+  noticePeriod: any[] = [
+    { name: '1 Month', value: '1' },
+    { name: '3 Month', value: '3' },
+    { name: '6 Month', value: '6' },
+    { name: 'One Year', value: '12' }
+  ]
+
+
+  quillConfig = {
+    toolbar: {
+      container: [
+        ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+        ['code-block'],
+        [{ 'header': 1 }, { 'header': 2 }], // custom button values
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+        ['clean'], // remove formatting button
+        [{ 'color': ['#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466'] }], // dropdown with color picker
+      ],
+    }
+  };
+
+
+  projectStatus: any[] = [
+    { name: 'Completed', value: 'Completed' },
+    { name: 'Ongoing', value: 'Ongoing' }
+  ]
+
+
+  RoleType: any[] = [
+    { name: 'Team Lead', value: 'Team Lead' },
+    { name: 'Senior Developer', value: 'Senior Developer' },
+    { name: 'Junior Developer', value: 'Junior Developer' },
+    { name: 'Intern', value: 'Intern' },
+  ]
+
+
+  educationalQualificationFormGroup: any
+  jobPreferanceFormGroup: any
+  workPermitFromGroup: any
+
+  activity: any[] = [
+    { name: 'Singing', value: 'Singing' },
+    { name: 'Dancing', value: 'Dancing' },
+    { name: 'Reading', value: 'Reading' },
+    { name: 'Football', value: 'Football' },
+  ]
+
+  permitType: any[] = [
+    { name: 'Work Permit', value: 'Work Permit' },
+    { name: 'Permanent Residency', value: 'Permanent Residency' },
+    { name: 'Temporary Residency', value: 'Temporary Residency' }
+  ]
+
+  candidateFormGroup: any
+  professionalDetailsFormGroup: any
+  selectedCountry: any
+  isTelValid = false
+  states?: IState[] = [];
+  cities?: ICity[] = [];
+  gender: any[] = [
+    { name: 'Male', value: 'male' },
+    { name: 'Female', value: 'female' },
+    { name: 'Others', value: 'others' },
+  ]
+
+  maritialArray: any[] = [
+    { name: 'Single', value: 'single' },
+    { name: 'Married', value: 'married' },
+    { name: 'Divorced', value: 'divorced' },
+  ]
+
+
+
+  items = [
+
+    {
+      label: 'Add' + this.modalType,
+      command: () => {
+      },
+      disabled: false
+
+    },
+    {
+      label: 'Update' + this.modalType,
+      command: () => {
+      },
+      disabled: false
+    }
+  ];
+
+  dataToBeDeleted: any
+  deleteModal = false
+  message = "You wont't be able to revert this."
+
+
+
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
-     private spinnerService: LoadingSpinnerService) {
-      this.initializeKeySkillFormGroup()
+    private spinnerService: LoadingSpinnerService) {
   }
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData()
+    console.log('login data', this.loginData);
 
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -80,16 +192,18 @@ export class CandidateProfileComponent implements OnInit {
         console.log('candidate payload', this.candidatePayload);
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
+        this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
-        this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
+        this.userJobPreferences = this.candidatePayload.data.userJobPreferences ? [this.candidatePayload.data.userJobPreferences] : []
         this.userEducations = this.candidatePayload.data.userEducations;
         this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userQualifications = this.candidatePayload.data.userQualifications;
         console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
+        this.initializeDialogueFormGroups()
       },
       error: (error: any) => {
         console.error('An error occurred:', error);
@@ -105,10 +219,15 @@ export class CandidateProfileComponent implements OnInit {
 
     this.setupBasicDetailsForm();
   }
+
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     this.isScreenSizeGreaterThan500 = event.target.innerWidth > 500;
   }
+
+  ngAfterViewInit() {
+  }
+
   private setupBasicDetailsForm(): void {
     this.basicDetailsForm = new FormGroup({
       userID: new FormControl('', [Validators.required, Validators.minLength(4)]),
@@ -172,46 +291,990 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
-  keySkillsFormGroup: any
+
+  fetchState(): Promise<IState[]> { // Assuming State is the type of your state objects
+    return new Promise((resolve, reject) => {
+      if (!this.masterData?.states || !this.candidateFormGroup.value?.countryID) {
+        reject("Invalid data or country ID"); // Error handling for invalid data or country ID
+      } else {
+        const filteredStates = this.masterData.states
+          .filter(s => s.countryID === this.candidateFormGroup.value.countryID)
+          .sort((a, b) => a.stateName.localeCompare(b.stateName));
+        resolve(filteredStates); // Fulfill the promise with the filtered and sorted states
+      }
+    });
+  }
 
 
-  initializeKeySkillFormGroup() {
+  async initializeDialogueFormGroups() {
+
+
+    this.candidateFormGroup = new FormGroup({
+
+      userID: new FormControl(this.userDetails?.userID ? this.userDetails?.userID : this.loginData?.user.userID),
+      phone: new FormControl(this.userDetails?.phone ? this.userDetails?.phone : ''),
+      userProfileID: new FormControl(this.userDetails?.userProfileID ? this.userDetails?.userProfileID : 0),
+      detailID: new FormControl(this.userDetails?.detailID ? this.userDetails?.detailID : 0),
+      address: new FormControl(this.userDetails?.address ? this.userDetails?.address : '', { nonNullable: true, validators: [Validators.required] }),
+      cityID: new FormControl(this.userDetails?.cityID ? this.userDetails?.cityID : '', { nonNullable: true, validators: [Validators.required] }),
+      stateID: new FormControl(this.userDetails?.stateID ? this.userDetails?.stateID : '', { nonNullable: true, validators: [Validators.required] }),
+      postalCode: new FormControl(this.userDetails?.postalCode ? this.userDetails?.postalCode : '', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(10)] }),
+      professionalSummary: new FormControl(this.userDetails?.professionalSummary ? this.userDetails?.professionalSummary : '', { nonNullable: true, validators: [Validators.required] }),
+      executiveSummary: new FormControl(this.userDetails?.executiveSummary ? this.userDetails?.executiveSummary : ''),
+      email: new FormControl(this.userDetails?.email ? this.userDetails?.email : this.loginData?.user?.email),
+      countryID: new FormControl(this.userDetails?.countryID ? this.userDetails?.countryID : this.loginData?.user.countryID),
+      mobile: new FormControl(this.userDetails?.mobile ? this.userDetails?.mobile : this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
+      phoneISDCode: new FormControl(this.userDetails?.phoneISDCode ? this.userDetails?.phoneISDCode : ''),
+      isFresher: new FormControl(this.userDetails?.overallExperience > 0 ? false : true),
+      overallExperience: new FormControl(this.userDetails?.overallExperience ? this.userDetails?.overallExperience : '', { nonNullable: true, validators: [Validators.required] }),
+
+    })
+
+    this.states = await this.fetchState()
+    console.log('states', this.states);
+
+    this.cities = this.masterData?.cities
+      ?.filter(s => s.stateID === this.candidateFormGroup.value.stateID)
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+
+    this.masterData?.countries?.forEach((e: any) => {
+      if (e.countryID == this.loginData?.user.countryID) {
+        this.selectedCountry = e.isdCode
+      }
+    })
+
+
+    ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
+
+
+    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
+    this.professionalDetailsFormGroup = new FormGroup({
+      gender: new FormControl(this.userDetails?.gender ? this.userDetails?.gender : '', { nonNullable: true, validators: [Validators.required] }),
+      maritalStatus: new FormControl(this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''),
+      dateOfBirth: new FormControl(this.userDetails?.dateOfBirth ? new Date(this.userDetails?.dateOfBirth) : '', { nonNullable: true, validators: [Validators.required] }),
+      language: new FormControl(this.userDetails?.language ? this.userDetails?.language.split(',') : '', { nonNullable: true, validators: [Validators.required] }),
+
+    })
+
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
-      keySkillData: new FormArray([])
+      keySkillData: new FormArray([this.createKeySkillFormArray()])
       // this.createKeySkillFormArray()
     })
+
+    console.log(this.keySkillsFormGroup.value);
+
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
+
+    this.experienceFormGroup = new FormGroup({
+      experienceData: new FormArray([this.createxperienceFormArray()])
+    })
+
+    ///////////////////////////////////////////// User Project Form Group  //////////////////////////////////////////////////////////
+    this.ProjectFormGroup = new FormGroup({
+      projectData: new FormArray([this.createProjectArray()])
+    })
+    ///////////////////////////////////////////// User Project Form Group  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Educational qualification Form Group  //////////////////////////////////////////////////////////
+
+    this.educationalQualificationFormGroup = new FormGroup({
+      educationalArrayData: new FormArray([this.createEducationalQualificationArray()])
+    })
+
+    ///////////////////////////////////////////// Educational qualification Form Group  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
+    this.workPermitFromGroup = new FormGroup({
+      workPermitData: new FormArray([this.createWorkPermitArray()])
+    })
+    ///////////////////////////////////////////// Work Permit Form Group  //////////////////////////////////////////////////////////
+
+    /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
+    this.jobPreferanceFormGroup = new FormGroup({
+      jobPreferanceData: new FormArray([this.createJobPreferanceArray()])
+    })
+    /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
+
+
   }
+
+  updateTelValue(e: any) {
+    console.log(e);
+    this.candidateFormGroup?.get('phone')?.setValue(e.number)
+    this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
+    this.isTelValid = e.validNumber
+  }
+
+  setStates(countryId: any): void {
+    this.states = this.masterData?.states
+      ?.filter(s => s.countryID === countryId)
+      .sort((a, b) => a.stateName.localeCompare(b.stateName));
+    if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+  }
+
+  setCities(stateId: any): void {
+    this.cities = this.masterData?.cities
+      ?.filter(s => s.stateID === stateId.value)
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  }
+
+  toggleFresher(e: any) {
+    this.candidateFormGroup.get('overallExperience')?.setValue(0)
+  }
+
 
   get keySkillsFormArray() {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
   }
 
-  createKeySkillFormArray() {
+  createKeySkillFormArray(data?: any) {
     return new FormGroup({
-      skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      userSkillID: new FormControl(0),
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
-      yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
-      isPrimary: new FormControl(true),
+      skillID: new FormControl(data?.skillID ? data?.skillID : '', { nonNullable: true, validators: [Validators.required] }),
+      userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID),
+      yearsOfExperience: new FormControl(data?.yearsOfExperience ? data?.yearsOfExperience : null, { nonNullable: true, validators: [Validators.required] }),
+      isPrimary: new FormControl(data?.isPrimary ? data?.isPrimary : true),
     })
   }
 
-  addKeySkill() {
-    this.keySkillsFormArray.push(this.createKeySkillFormArray())
+  addKeySkill(data?: any) {
+    this.keySkillsFormArray.push(this.createKeySkillFormArray(data))
   }
 
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
-
   ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
+
+
+  ///////////////////////////////////////////// Employment Form Group functions  //////////////////////////////////////////////////////////
+
+  get experienceFormArray() {
+    return this.experienceFormGroup.get('experienceData') as FormArray
+  }
+
+  createxperienceFormArray(data?: any) {
+    return new FormGroup({
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userEmploymentID: new FormControl(data?.userEmploymentID ? data?.userEmploymentID : 0),
+      companyName: new FormControl(data?.companyName ? data?.companyName : '', { nonNullable: true, validators: [Validators.required] }),
+      industryID: new FormControl(data?.industryID ? data?.industryID : '', { nonNullable: true, validators: [Validators.required] }),
+      // isBuyoutAvailable: new FormControl(true),
+      jobDescription: new FormControl(data?.jobDescription ? data?.jobDescription : ''),
+      cityID: new FormControl(data?.cityID ? data?.cityID : ''),
+      startDateMonth: new FormControl(data?.startDateMonth ? data?.startDateMonth : '', { nonNullable: true, validators: [] }),
+      startDateYear: new FormControl(data?.startDateYear ? data?.startDateYear : '', { nonNullable: true, validators: [] }),
+      endDateMonth: new FormControl(data?.endDateMonth ? data?.endDateMonth : '', { nonNullable: true, validators: [] }),
+      endDateYear: new FormControl(data?.endDateYear ? data?.endDateYear : '', { nonNullable: true, validators: [] }),
+      endDate: new FormControl(data?.endDate ? new Date(data?.endDate) : ''),
+      jobTitle: new FormControl(data?.jobTitle ? data?.jobTitle : '', { nonNullable: true, validators: [Validators.required] }),
+      employmentType: new FormControl(data?.employmentType ? data?.employmentType : ''),
+      startDate: new FormControl(data?.startDate ? new Date(data?.startDate) : '', { nonNullable: true, validators: [Validators.required] }),
+      isWorkingCurrently: new FormControl(data?.isWorkingCurrently ? data?.isWorkingCurrently : true),
+      noticePeriod: new FormControl(data?.noticePeriod ? data?.noticePeriod : ''),
+      media: new FormControl(data?.media ? data?.media : ''),
+      userProjects: new FormArray([this.createProjectArray()])
+    })
+  }
+
+  addexperience(data?: any) {
+    this.experienceFormArray.push(this.createxperienceFormArray(data))
+    this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.disable()
+  }
+
+  experienceWorkingToggled(event: any, index: any) {
+    console.log(event, index);
+    if (event.checked) {
+      this.experienceFormArray.controls[index].get('endDate')?.disable()
+      this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+    } else {
+      this.experienceFormArray.controls[index].get('endDate')?.enable()
+      this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+    }
+  }
+
+  removexperienceData(index: any) {
+    this.experienceFormArray.removeAt(index)
+  }
+
+  employmentDateChanged(index: any) {
+    this.experienceFormArray.controls[index].get('isWorkingCurrently')?.setValue(this.compareDate(this.experienceFormArray.controls[index].get('endDate')?.value))
+  }
+
+  compareDate(date: any) {
+    if (date) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const compareDate = new Date(date);
+      const isGreaterOrEqual = compareDate >= today;
+      return isGreaterOrEqual
+    }
+    else {
+      return false
+    }
+
+  }
+
+
+  ///////////////////////////////////////////// Employment Form Group functions ends  //////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////// Project Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get ProjectArray() {
+    return this.ProjectFormGroup.get('projectData') as FormArray
+  }
+
+  // getProjectsFormArray(pointIndex: number): FormArray | null {
+  //   const userProjectsArray = this.experienceFormArray.controls[pointIndex]?.get('userProjects') as FormArray;
+  //   return userProjectsArray || null;
+  // }
+
+  getProjectsFormArray(index: number): FormArray {
+    return this.experienceFormArray
+      .at(index)
+      .get('userProjects') as FormArray;
+  }
+
+  createProjectArray(data?: any) {
+    return new FormGroup({
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProjectID: new FormControl(data?.userProjectID ? data?.userProjectID : 0),
+      userEmploymentID: new FormControl(data?.userEmploymentID ? data?.userEmploymentID : 0),
+      projectTitle: new FormControl(data?.projectTitle ? data?.projectTitle : '', { nonNullable: true, validators: [Validators.required] }),
+      status: new FormControl(data?.status ? data?.status : '', { nonNullable: true, validators: [Validators.required] }),
+      role: new FormControl(data?.role ? data?.role : '', { nonNullable: true, validators: [Validators.required] }),
+      teamSize: new FormControl(data?.teamSize ? data?.teamSize : ''),
+      duration: new FormControl(data?.duration ? data?.duration : ''),
+      skills: new FormControl(data?.skills ? data?.skills.split(',') : '', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl(data?.description ? data?.description : ''),
+    })
+  }
+
+  addProject(index: any, data?: any) {
+    // const userProjectsArray = this.experienceFormArray.controls[index]?.get('userProjects') as FormArray;
+    // userProjectsArray.push(this.createProjectArray());
+    this.getProjectsFormArray(index).push(this.createProjectArray(data));
+    // this.ProjectArray.push(this.createProjectArray())
+  }
+
+  removProjectData(index: any, nestedIndex: any) {
+    this.getProjectsFormArray(index).removeAt(nestedIndex)
+    // this.ProjectArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Project Form Group functions ends  //////////////////////////////////////////////////////////
+
+  ///////////////////////////////////////////// Educational Qualification Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get EducationalQualificationArray() {
+    return this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray
+  }
+
+  createEducationalQualificationArray(data?: any) {
+
+    return new FormGroup({
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID),
+      userEducationID: new FormControl(data?.userEducationID ? data?.userEducationID : 0),
+      school: new FormControl(data?.school ? data?.school : '', { nonNullable: true, validators: [Validators.required] }),
+      degreeID: new FormControl(data?.degreeID ? data?.degreeID : '', { validators: [Validators.required] }),
+      fieldOfStudy: new FormControl(data?.fieldOfStudy ? data?.fieldOfStudy : ''),
+      startDateMonth: new FormControl(data?.startDateMonth ? data?.startDateMonth : '', { nonNullable: true, validators: [] }),
+      startDateYear: new FormControl(data?.startDateYear ? data?.startDateYear : '', { nonNullable: true, validators: [] }),
+      endDateMonth: new FormControl(data?.endDateMonth ? data?.endDateMonth : '', { nonNullable: true, validators: [] }),
+      endDateYear: new FormControl(data?.endDateYear ? data?.endDateYear : '', { nonNullable: true, validators: [] }),
+      startDate: new FormControl(data?.startDate ? new Date(data?.startDate) : '', { nonNullable: true, validators: [Validators.required] }),
+      endDate: new FormControl(data?.endDate ? new Date(data?.endDate) : '', { nonNullable: true, validators: [Validators.required] }),
+      grade: new FormControl(data?.grade ? data?.grade : ''),
+      gradingsystemID: new FormControl(data?.gradingsystemID ? data?.gradingsystemID : 1),
+      activities: new FormControl(data?.activities ? data?.activities.split(',') : ''),
+      description: new FormControl(data?.description ? data?.description : ''),
+    })
+  }
+
+  addEducationalQualification(data?: any) {
+    this.EducationalQualificationArray.push(this.createEducationalQualificationArray(data))
+  }
+
+  removEducationalQualificationData(index: any) {
+    this.EducationalQualificationArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// Educational Qualification Form Group functions ends  //////////////////////////////////////////////////////////
+
+
+  ///////////////////////////////////////////// WrokPermit Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get WorkPermitArray() {
+    return this.workPermitFromGroup.get('workPermitData') as FormArray
+  }
+
+  createWorkPermitArray(data?: any) {
+    return new FormGroup({
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID),
+      userWorkPermitID: new FormControl(data?.userWorkPermitID ? data?.userWorkPermitID : 0),
+      workPermitType: new FormControl(data?.workPermitType ? data?.workPermitType : '', { nonNullable: true, validators: [Validators.required] }),
+      countryID: new FormControl(data?.countryID ? data?.countryID : '', { nonNullable: true, validators: [Validators.required] }),
+      expiryDate: new FormControl(data?.expiryDate ? new Date(data?.expiryDate) : '', { nonNullable: true, validators: [Validators.required] }),
+      description: new FormControl(data?.description ? data?.description : ''),
+    })
+  }
+
+  addWorkPermit(data?: any) {
+    this.WorkPermitArray.push(this.createWorkPermitArray(data))
+  }
+
+  removWorkPermitData(index: any) {
+    this.WorkPermitArray.removeAt(index)
+  }
+
+  ///////////////////////////////////////////// WrokPermit Form Group functions ends  //////////////////////////////////////////////////////////
+
+
+  ///////////////////////////////////////////// Job Preferance Form Group functions  //////////////////////////////////////////////////////////
+
+
+  get JobPreferanceArray() {
+    return this.jobPreferanceFormGroup.get('jobPreferanceData') as FormArray
+  }
+
+  createJobPreferanceArray(data?: any) {
+    return new FormGroup({
+      userProfileID: new FormControl(data?.userProfileID ? data?.userProfileID : this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userJobPreferenceID: new FormControl(data?.userJobPreferenceID ? data?.userJobPreferenceID : 0),
+      expectedSalary: new FormControl(data?.expectedSalary ? data?.expectedSalary : '', { nonNullable: true, validators: [Validators.required] }),
+      preferredJobType: new FormControl(data?.preferredJobType ? data?.preferredJobType : ''),
+      preferredEmploymentType: new FormControl(data?.preferredEmploymentType ? data?.preferredEmploymentType : ''),
+      cityIDs: new FormControl(data?.cityIDs ? data?.cityIDs : '', { nonNullable: true, validators: [Validators.required] }),
+      openToWork: new FormControl(data?.openToWork ? data?.openToWork : true),
+    })
+  }
+
+  addJobPreferance(data?: any) {
+    this.JobPreferanceArray.push(this.createJobPreferanceArray(data))
+  }
+
+  removJobPreferanceData(index: any) {
+    this.JobPreferanceArray.removeAt(index)
+  }
+
+
+
+
+  pSearch(e: any) {
+    console.log('from search', e)
+  }
+
+  pKeyup(e: any) {
+    console.log('from key up', e)
+  }
+
+  verifyExperience(e: any, formGrading?: any, index?: any) {
+    if (e.target.value.endsWith('.0')) {
+      this.EducationalQualificationArray.controls[index].get('grade')?.setValue(e.target.value.split('.')[0])
+    }
+    else if (e.target.value.split('.')[1]?.endsWith('0')) {
+      this.EducationalQualificationArray.controls[index].get('grade')?.setValue(Number(e.target.value).toFixed(1))
+    }
+  }
 
   setValue(e: any, formControl: AbstractControl, index?: any) {
     setTimeout(() => {
       formControl?.setValue(e.target.valueAsNumber)
     }, 100)
   }
+
+  saveData(type: any) {
+    this.spinnerService.showLoading();
+
+    if (type == 'skills') {
+
+      if (this.modalFunctionality == 'add') {
+        this.candidateService.postCandidateSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Skills added',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding skills',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+      else {
+        this.candidateService.putCandidateSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Skills update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error updating skills',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+
+    }
+
+    if (type == 'Employment') {
+      console.log(this.experienceFormGroup.value);
+
+      if (this.modalFunctionality == 'add') {
+        this.candidateService.postCandidateEmployment(this.experienceFormGroup.value.experienceData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Employment added',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding employment',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+      else {
+        this.candidateService.putCandidateEmployment(this.experienceFormGroup.value.educationalArrayData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Employment update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error updating employment',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+
+    }
+
+    if (type == 'Education Qualification') {
+      console.log(this.educationalQualificationFormGroup.value);
+
+      if (this.modalFunctionality == 'add') {
+        this.candidateService.postCandidateEducations(this.educationalQualificationFormGroup.value.educationalArrayData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Education added',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding education',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+      else {
+        this.candidateService.putCandidateEducations(this.educationalQualificationFormGroup.value.educationalArrayData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Education update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error updating education',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+
+    }
+
+    if (type == 'Work Permit') {
+      console.log(this.workPermitFromGroup.value);
+
+      if (this.modalFunctionality == 'add') {
+        this.candidateService.postCandidateWorkpermits(this.workPermitFromGroup.value.workPermitData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Permit added',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding permit',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+      else {
+        this.candidateService.putCandidateWorkpermits(this.workPermitFromGroup.value.workPermitData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Permit update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error updating permit',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+
+    }
+
+    if (type == 'Job Preferance') {
+      console.log(this.jobPreferanceFormGroup.value);
+
+      if (this.modalFunctionality == 'add') {
+        this.candidateService.postCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Job Preferance added',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding Job Preferance',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+      else {
+        this.candidateService.putCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Job Preferance update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error updating Job Preferance',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      }
+
+    }
+
+
+  }
+
+
+  deleteCanddiateData() {
+
+    this.spinnerService.showLoading();
+
+    if (this.modalType == 'skills') {
+      this.candidateService.deleteCandidateSkills(this.dataToBeDeleted.userSkillID).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Delete skills',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error deleting skills',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+    if (this.modalType == 'Employment') {
+      this.candidateService.deleteCandidateEmployment(this.dataToBeDeleted.userEmploymentID).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Delete employment',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error deleting employment',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+    if (this.modalType == 'Education Qualification') {
+      this.candidateService.deleteCandidateEducations(this.dataToBeDeleted.userEducationID).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Delete education',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error deleting education',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+    if (this.modalType == 'Work Permit') {
+      this.candidateService.deleteCandidateWorkpermits(this.dataToBeDeleted.userWorkPermitID).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Delete permit',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error deleting permit',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+    if (this.modalType == 'Job Preferance') {
+      console.log(this.dataToBeDeleted);
+      console.log(this.userJobPreferences);
+
+
+      this.candidateService.deleteCandidatejobpreference(this.dataToBeDeleted.userJobPreferenceID).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Delete Job Preferance',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error deleting Job Preferance',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+  }
+
+  updateMenuItems() {
+    this.items = [
+      {
+        label: 'Add ' + this.modalType,
+        command: () => {
+          this.modalFunctionality = 'add'
+          this.showModal = true
+        },
+        disabled: this.getAddDisability()
+      },
+      {
+        label: 'Update ' + this.modalType,
+        command: () => {
+          this.modalFunctionality = 'update'
+          this.setupUpdateFromGroup()
+          this.showModal = true
+        },
+        disabled: this.getList(this.modalType)
+      }
+    ];
+  }
+
+  getAddDisability() {
+
+    if (this.modalType == 'Job Preferance') {
+      if (this.userJobPreferences.length <= 1) return true
+    }
+    return false
+  }
+
+  getList(modalType: any) {
+    if (modalType == 'skills') {
+      if (this.userSkills.length == 0) return true
+    }
+
+    if (modalType == 'Employment') {
+      if (this.userEmployments.length == 0) return true
+    }
+
+    if (modalType == 'Education Qualification') {
+      if (this.userEducations.length == 0) return true
+    }
+
+    if (modalType == 'Work Permit') {
+      if (this.userWorkPermits.length == 0) return true
+    }
+
+    if (modalType == 'Job Preferance') {
+      if (this.userJobPreferences.length == 0) return true
+    }
+
+    return false
+  }
+
+  closeModal() {
+    this.initializeDialogueFormGroups()
+  }
+
+  userProjects: any
+
+  setupUpdateFromGroup() {
+
+    if (this.modalType == 'skills') {
+      this.removekeySkillData(0)
+      this.userSkills.forEach((skData: any) => {
+        this.addKeySkill(skData)
+      })
+    }
+
+    if (this.modalType == 'Employment') {
+      // this.experienceFormGroup = new FormGroup({
+      //   experienceData: new FormArray([this.createxperienceFormArray()])
+      // })
+      let projectTemp = []
+      this.removexperienceData(0)
+      this.userEmployments.forEach((skData: any, index: any) => {
+
+        projectTemp = this.userProjects.filter((project: any) => {
+          return project.userEmploymentID == skData.userEmploymentID
+        })
+        this.addexperience(skData)
+        this.removProjectData(index, 0)
+        projectTemp.forEach((insideProject: any, innerIndex: any) => {
+          this.addProject(index, insideProject)
+        })
+      })
+    }
+
+    if (this.modalType == 'Education Qualification') {
+      this.removEducationalQualificationData(0)
+      this.userEducations.forEach((skData: any) => {
+        this.addEducationalQualification(skData)
+      })
+    }
+
+    if (this.modalType == 'Work Permit') {
+      this.removWorkPermitData(0)
+      this.userWorkPermits.forEach((skData: any) => {
+        this.addWorkPermit(skData)
+      })
+    }
+
+    if (this.modalType == 'Job Preferance') {
+      this.removJobPreferanceData(0)
+      this.userJobPreferences.forEach((skData: any) => {
+        this.addJobPreferance(skData)
+      })
+    }
+
+  }
+
+
+  flterPreferedLocation(e: any) {
+    // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity));
+    // this.filteredFormatedCityForJobPreferance = this.formattedCity.filter((item: any, index: number) => {
+    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
+    // }).slice(0, 100);  
+  }
+
+  Languageitemss: any;
+
+  filterLanguage(event: AutoCompleteCompleteEvent) {
+    let temp: any = this.languages
+    console.log(temp);
+
+    this.Languageitemss = []
+    let matchFound = 0
+
+    temp.forEach((data: any) => {
+      if (data.toLowerCase().startsWith(event.query.toLowerCase())) {
+        matchFound++
+        this.Languageitemss.push(data)
+      }
+    })
+    if (matchFound == 0) {
+      this.Languageitemss = null
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Input error',
+        detail: `Language not available`
+      });
+    }
+  }
+
+  showBasicUpdateData = false
+
+  updateBasicDetails() {
+
+    this.spinnerService.showLoading()
+
+    let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
+    formObject.language = formObject?.language?.toString()
+    formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+
+    this.candidateService.putCandidatebasicDetails(formObject).subscribe({
+      next: (data: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Basic details update',
+          detail: data.message,
+          life: 2500
+        });
+        window.location.reload();
+      },
+      error: (error: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error basic details',
+          detail: error.error.message,
+          life: 2500
+        });
+        console.log(error);
+      }
+    })
+  }
+
 
 }

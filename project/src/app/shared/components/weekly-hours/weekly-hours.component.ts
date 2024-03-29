@@ -173,7 +173,8 @@ export class WeeklyHoursComponent implements OnInit {
     console.log(changes['apiCallMade'].currentValue);
 
     if (changes['apiCallMade'].currentValue) {
-      this.fetchAvailability()
+      // this.fetchAvailability()
+      this.ngOnInit()
     }
   }
 
