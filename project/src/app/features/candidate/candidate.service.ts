@@ -203,6 +203,13 @@ export class CandidateService {
         return this.http.delete(url);
     }
 
+    uploadCanddiateResume(userID: number, files: any) {
+        const formData = new FormData();
+        console.log(files);
+        
+        formData.append('file', files);
+        return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?userID=${userID}`, formData)
+      }
 
 
 }

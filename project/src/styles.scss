@@ -1186,6 +1186,19 @@ ul {
 }
 
 
+.candidate-update-menu .p-menuitem-link {
+  left: 0% !important;
+  top: unset !important;
+}
+
+.candidate-update-menu .p-menu .p-menuitem>.p-menuitem-content .p-menuitem-link {
+  padding: 0.75rem 0rem !important;
+}
+
+.candidate-update-menu .p-menu-overlay{
+  width: 300px !important;
+}
+
 .availabilityMenu {
   width: 180px !important;
   position: absolute !important;

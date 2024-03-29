@@ -8,6 +8,7 @@ import { MessageService } from 'primeng/api';
 import { JobPostService } from '../../company/job-post/job-post.service';
 import { Router } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
     selector: 'hb-applied-jobs',
@@ -26,6 +27,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         title: 'Company Name',
         jobPostID: 0
     }
+
+    uploadedFileName: any
+    uploadedFileType: any = 'application/pdf'
+
+    showResumePopup = false
     candidateInfo = {
         name: '',
         email: '',
@@ -37,15 +43,26 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     pageOffSet = 1;
     pageArray!: Array<number>;
     private routeSubscription!: Subscription;
+    isResumeUploaded = null
+    actualUploadedImage: any
+    uploadedImage: any
+    loginData: any
+
+    checkedCheckbox = false
 
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
         private candidateService: CandidateService,
         private jobPostService: JobPostService,
+        private userService: UserService,
         private router: Router) { }
 
     ngOnInit(): void {
+
+        this.loginData = this.userService.getLoginData()
+        console.log('login data', this.loginData);
+
         console.log('applied-job initialized')
         if (this.appliedJob?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
@@ -80,6 +97,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
         this.setupApplyForm();
     }
+
+    radioClicked(e:any){
+       this.checkedCheckbox = true
+    }
+
     private setupApplyForm(): void {
         this.applyForm = new FormGroup({
             email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
@@ -91,6 +113,74 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         if (changes['appliedJob']?.currentValue?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
         }
+    }
+
+
+    handleFileUpload(event: any) {
+        const file = event.target?.files[0];
+        const imageSize = file?.size;
+        const mime = file?.type;
+        this.loaderService.showLoading()
+
+        if (imageSize && imageSize > 2 * 1024 * 1024) {
+            this.toastService.add({
+                summary: 'Upload file',
+                severity: 'error',
+                detail: 'File size should be less than 2MB',
+            });
+            this.isResumeUploaded = null
+            this.loaderService.hideLoading()
+
+        }
+        else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+            this.toastService.add({
+                summary: 'File Upload',
+                severity: 'error',
+                detail: 'The file format is not supported',
+            });
+            this.isResumeUploaded = null
+            this.loaderService.hideLoading()
+
+        } else {
+            this.actualUploadedImage = file
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+                this.uploadedImage = reader.result;
+                this.isResumeUploaded = null
+            };
+            console.log(file);
+            
+            this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
+                next: (data: any) => {
+
+                    console.log(data);
+                    
+                    this.uploadedFileName = file.name
+                    this.uploadedFileType = mime
+
+                    this.toastService.add({
+                        summary: 'File Upload',
+                        severity: 'Success',
+                        detail: data.message,
+                    });
+
+                    this.loaderService.hideLoading()
+                }, error: (err: any) => {
+                    this.toastService.add({
+                        summary: 'File Upload',
+                        severity: 'error',
+                        detail: 'Error uploading resume',
+                    });
+                    this.loaderService.hideLoading()
+                }
+            })
+            event.target.value = null
+        }
+    }
+
+    getBackgroundColor() {
+        return this.uploadedFileType === 'application/pdf' ? '#FF281D' : '#47A8EF';
     }
 
     ngOnDestroy(): void {
@@ -122,6 +212,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     applyJob() {
         this.modalOptions.show = false;
+        this.showResumePopup = false;
         const jobStatus: JobStatus = {
             userID: this.candidateService.getUserID(),
             jobPostID: this.modalOptions.jobPostID,
@@ -169,12 +260,12 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     console.log('deleted job response', res);
                     this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
-                     // change the isSaved flag to false manually
-                     const savedJobDataList = this.appliedJob.data.searchJobDataList;
-                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
-                     if (foundJob) {
-                         foundJob.isSaved = false;
-                     }
+                    // change the isSaved flag to false manually
+                    const savedJobDataList = this.appliedJob.data.searchJobDataList;
+                    const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
+                    if (foundJob) {
+                        foundJob.isSaved = false;
+                    }
                     // decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
                 },

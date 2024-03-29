@@ -11,6 +11,7 @@
    </div>
    <div [formGroup]="applyForm">
       <div class="grid-comp-resp">
+
          <div>
             <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
                label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
@@ -28,12 +29,57 @@
             </hb-textinput>
          </div>
       </div>
-      <button pButton class="p-button-primary mx-2" type="submit" label="Apply" (click)="applyJob()"></button>
+      <button pButton class="p-button-primary mx-2" type="submit" label="Apply"
+         (click)="showResumePopup = true"></button>
       <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
    </div>
 </p-dialog>
 
+<p-dialog header="Upload Resume" [(visible)]="showResumePopup" [style]="{width: 'clamp(180px, 80%, 700px)'}"
+   [modal]="true">
 
+   <div class="grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
+
+      <div>
+         Be sure to include an updated resume
+      </div>
+
+
+      <div *ngIf="uploadedFileName" style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
+         <div
+            [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
+            {{uploadedFileType == 'application/pdf' ? 'PDF' : 'WORD'}}</div>
+         <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
+            <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
+            <span style="font-size: 12px;"> Updated on 29-03-2024</span>
+         </div>
+         <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
+            <p-radioButton  (click)="radioClicked($event)" ></p-radioButton>
+         </div>
+      </div>
+
+      <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
+      <div class="w-full d-flex justify-content-start flex-column">
+         <button pButton class=" p-button-outlined mx-2" type="submit"
+            style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+            (click)="userResume.click()">
+            <span class="material-symbols-outlined" style="color: #1BA80F;">
+               upload_file
+            </span>
+            Upload Resume</button>
+         <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
+      </div>
+
+
+      <div style="display: flex;flex-direction: row;gap: 10px;">
+         <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application"
+            (click)="applyJob()" [disabled]="!checkedCheckbox" ></button>
+         <button pButton type="button" label="Back" class="p-button-danger" (click)="showResumePopup = false"></button>
+      </div>
+
+
+   </div>
+</p-dialog>
 
 <div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2">
    <a class="green" routerLink="/jobseeker/candidate-dashboard"><i class="pi pi-home pe-2"></i>Dashboard</a>
@@ -105,13 +151,13 @@
       </a>
       <div class="orange mt-4">
          <ng-container *ngIf="page==='candidate-dashboard'">
-         Posted: {{searchJobData.postedDate | dateToText}}
+            Posted: {{searchJobData.postedDate | dateToText}}
          </ng-container>
          <ng-container *ngIf="page==='applied-jobs'">
-         Applied: {{searchJobData.appliedDate | dateToText}}
+            Applied: {{searchJobData.appliedDate | dateToText}}
          </ng-container>
          <ng-container *ngIf="page==='saved-jobs'">
-         Saved: {{searchJobData.savedDate | dateToText}}
+            Saved: {{searchJobData.savedDate | dateToText}}
          </ng-container>
       </div>
    </div>
@@ -128,3 +174,4 @@
       </button>
    </div>
 </div>
+<p-toast></p-toast>
