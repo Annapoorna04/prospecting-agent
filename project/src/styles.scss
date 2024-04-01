@@ -1139,9 +1139,9 @@ ul {
 }
 
 .weekPicker .p-datepicker table td.p-datepicker-today>span {
-  background: #1BA80F !important;
-  color: white !important;
-  border: 1px solid #1ba80f !important;
+  background: #1BA80F;
+  color: white;
+  border: 1px solid #1ba80f;
 }
 
 .weekPicker .p-datepicker .p-datepicker-header {
@@ -1195,7 +1195,7 @@ ul {
   padding: 0.75rem 0rem !important;
 }
 
-.candidate-update-menu .p-menu-overlay{
+.candidate-update-menu .p-menu-overlay {
   width: 300px !important;
 }
 
@@ -1204,4 +1204,8 @@ ul {
   position: absolute !important;
   z-index: 999 !important;
   padding: 8px !important
+}
+
+.ng-star-inserted.p-highlight {
+  color: black !important;
 }
