@@ -360,13 +360,26 @@ export class CompanyService {
   getAvailability(userID: number) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${userID}`;
     return this.http.get<any>(url).pipe(
-      map(res=>res.data)
+      map(res => res.data)
     );
   }
+
+  getAvailabilityRedirect(token?:any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
+    return this.http.get<any>(url)
+  }
+
   setAvailability(payload: ISetAvailability) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
     return this.http.post<any>(url, payload);
   }
+
+
+  setAvailabilityRedirect(payload: ISetAvailability) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
+    return this.http.post<any>(url, payload);
+  }
+
 
   getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;

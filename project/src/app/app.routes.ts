@@ -13,6 +13,7 @@ import { ResetPasswordComponent } from './core/components/reset-password/reset-p
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
 import { A404PageComponent } from './core/components/a404-page/a404-page.component';
+import { RedirectedSetAvailability } from './core/components/company-set-availability/company-set-availability.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -67,6 +68,10 @@ export const routes: Routes = [
   },
   {
     path: 'changetemppassword', component: ChangeTempPasswordComponent,
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'SetUserAvailability', component: RedirectedSetAvailability,
     // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {

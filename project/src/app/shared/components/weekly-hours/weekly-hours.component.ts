@@ -15,7 +15,8 @@ export class WeeklyHoursComponent implements OnInit {
 
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   @Input() apiCallMade: boolean = false
-
+  @Input() fromRedirection: boolean = false
+  @Input() token: any = null
   selectedDateCalendar: Date[] = [];
   weeklyHoursFormGroup: FormGroup = new FormGroup({})
   dayVisibility: { [key: string]: boolean } = {};
@@ -103,12 +104,60 @@ export class WeeklyHoursComponent implements OnInit {
       availDate: new FormControl([]),
       availTimeAllDate: new FormArray([this.createWeeklyHours()])
     })
-    this.fetchAvailability()
+
+    if (this.fromRedirection) {
+      console.log('get from redirection ')
+      this.fetchAvailabilityRedirect()
+    } else {
+      this.fetchAvailability()
+    }
   }
 
   fetchAvailability() {
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
+      next: (data: any) => {
+        console.log(data.data);
+
+        setTimeout(() => {
+
+          this.dateWiseTime = []
+
+          data.data.userAvailabilityDateTime.forEach((dat: any) => {
+            let formObject = <any>{}
+            formObject.date = dat.date
+            formObject.data = [...dat.availabilityTimeDTO]
+            this.dateWiseTime.push(formObject)
+          })
+          this.filterDatewiseData()
+          this.sortDatewiseTime()
+
+          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+            if (dataaa.day != '') {
+              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                this.addData(this.weekDays[index], innerData)
+              })
+            }
+          })
+
+          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+          this.loadingService.hideLoading()
+        }, 100)
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.loadingService.hideLoading()
+      }
+    })
+  }
+
+  fetchAvailabilityRedirect() {
+    this.loadingService.showLoading()
+    this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
         console.log(data.data);
 
@@ -363,16 +412,16 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   preparePayload() {
-
     let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = JSON.parse(logdata)
-
+    let loginData: any = logdata?JSON.parse(logdata):'';
     let formObject = <any>{}
-    formObject.userID = loginData.userID
     formObject.userAvailabilityDateTime = []
     formObject.userAvailabilityDayTime = []
-    formObject.createdBy = loginData.email
     formObject.createdDate = new Date()
+    formObject.createdBy = loginData.email
+    if(this.fromRedirection) {
+      formObject.token = this.token;
+    }
 
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 

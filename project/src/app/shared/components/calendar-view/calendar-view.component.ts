@@ -59,7 +59,9 @@ const days = [
   styleUrl: './calendar-view.component.scss',
 })
 export class CalendarViewComponent implements OnInit, OnChanges {
-  @Input() responseEvents: IGetAvailability | {} = {};
+  @Input() responseEvents: IGetAvailability = {};
+  @Input() fromRedirection: boolean = false
+  @Input() token: any = null
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   events!: MbscCalendarEvent[];
   mainModal = false;
@@ -135,12 +137,14 @@ export class CalendarViewComponent implements OnInit, OnChanges {
         labels: true,
       },
     },
-    onCellDoubleClick:(args)=>{
+    onCellDoubleClick: (args) => {
       this.showModal(1);
-      this.fetchAvailability()
+      if (!this.fromRedirection) {
+        this.fetchAvailability();
+      }
     }
   };
-  showModal(val: number=4) {
+  showModal(val: number = 4) {
     if (val === 1) {
       this.mainModal = true;
       this.showCalendar = false;
@@ -165,6 +169,9 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService) { }
   ngOnInit(): void {
+    if (this.fromRedirection) {
+      this.fetchAvailabilityRedirect();
+    }
     this.timeArray = this.availabilitySrvc.generateTimeArray()
     this.weekDays.forEach(day => {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
@@ -271,7 +278,47 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     })
   }
 
+  fetchAvailabilityRedirect() {
+    this.loadingService.showLoading()
+    this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
+      next: (data: any) => {
+        console.log(data.data)
 
+        setTimeout(() => {
+
+          this.dateWiseTime = []
+
+          data.data.userAvailabilityDateTime.forEach((dat: any) => {
+            let formObject = <any>{}
+            formObject.date = dat.date
+            formObject.data = [...dat.availabilityTimeDTO]
+            this.dateWiseTime.push(formObject)
+          })
+          this.filterDatewiseData()
+          this.sortDatewiseTime()
+
+          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+            if (dataaa.day != '') {
+              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                this.addData(this.weekDays[index], innerData)
+              })
+            }
+          })
+
+          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+          this.loadingService.hideLoading()
+        }, 100)
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.loadingService.hideLoading()
+      }
+    })
+  }
   filterDatewiseData() {
 
     for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
@@ -477,7 +524,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   preparePayload() {
 
     let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = JSON.parse(logdata)
+    let loginData: any = logdata ? JSON.parse(logdata) : '';
 
     let formObject = <any>{}
     formObject.userID = loginData.userID
@@ -485,7 +532,9 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     formObject.userAvailabilityDayTime = []
     formObject.createdBy = loginData.email
     formObject.createdDate = new Date()
-
+    if (this.fromRedirection) {
+      formObject.token = this.token;
+    }
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 
     filtereddateWiseTime.forEach((data: any) => {
@@ -595,15 +644,10 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   }
 
 
-
-
-
-
   ngOnChanges(changes: SimpleChanges): void {
     const userAvailabilityDateTime = changes['responseEvents'].currentValue.userAvailabilityDateTime;
     const userAvailabilityDayTime = changes['responseEvents'].currentValue.userAvailabilityDayTime;
     this.events = [];
-
     // Process userAvailabilityDayTime
     if (userAvailabilityDayTime) {
       userAvailabilityDayTime.forEach((dayAvailability: IAddUserAvailabilityDayTime) => {

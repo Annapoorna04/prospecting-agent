@@ -16,7 +16,7 @@ import { setCurrentCandidateAction } from '../../../core/store/candidate/candida
 import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
 import { RegisterValidators } from '../../validators/register-validators';
 import { CommonService } from '../../services/common.service';
-import {CandidateService} from "../../../features/candidate/candidate.service";
+import { CandidateService } from "../../../features/candidate/candidate.service";
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -143,7 +143,7 @@ export class LoginComponent {
                 });
                 return;
               }
-              localStorage.setItem('loginData',JSON.stringify(response.data))
+              localStorage.setItem('loginData', JSON.stringify(response.data))
               this.userService.saveToken(response?.data?.token);
               this.userService.setLoginUser(email);
               const currentCandidate = {
@@ -162,7 +162,7 @@ export class LoginComponent {
 
               this.candidateService.initializeVariables();
               // (response.data.userDetail?.userProfileID > 0) ?
-              //   this.router.navigate([`/${this.pageType}/dashboard`]) :
+              this.router.navigate([`/jobseeker/dashboard`]) 
               //   this.router.navigate([`/${this.pageType}/profile`]);
             }
             else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {

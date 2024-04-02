@@ -195,9 +195,10 @@ export interface ISetAvailability {
   userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
   createdBy: string;
   createdDate: string;
+  token: string;
 }
 
 export interface IGetAvailability {
-  userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
-  userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
+  userAvailabilityDayTime?: Array<IAddUserAvailabilityDayTime>;
+  userAvailabilityDateTime?: Array<IAddUserAvailabilityDateTime>;
 }
