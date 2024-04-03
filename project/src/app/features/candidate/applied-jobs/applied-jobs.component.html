@@ -45,16 +45,17 @@
       </div>
 
 
-      <div *ngIf="uploadedFileName" style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
+      <div *ngIf="uploadedFileName"
+         style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
          <div
             [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
             {{uploadedFileType == 'application/pdf' ? 'PDF' : 'WORD'}}</div>
          <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
             <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
-            <span style="font-size: 12px;"> Updated on 29-03-2024</span>
+            <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate' }}</span>
          </div>
          <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
-            <p-radioButton  (click)="radioClicked($event)" ></p-radioButton>
+            <p-radioButton (click)="radioClicked($event)"></p-radioButton>
          </div>
       </div>
 
@@ -72,8 +73,8 @@
 
 
       <div style="display: flex;flex-direction: row;gap: 10px;">
-         <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application"
-            (click)="applyJob()" [disabled]="!checkedCheckbox" ></button>
+         <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application" (click)="applyJob()"
+            [disabled]="!checkedCheckbox"></button>
          <button pButton type="button" label="Back" class="p-button-danger" (click)="showResumePopup = false"></button>
       </div>
 

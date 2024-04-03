@@ -45,6 +45,7 @@ export class ViewUserProfileComponent {
     ]),
     userSkills: new FormControl(''),
     yearsOfExperience: new FormControl(0, [Validators.required]),
+    isPrimary: new FormControl(false, [Validators.required]),
     phoneNumber: new FormControl(''),
     phoneISDCode: new FormControl(''),
   });
@@ -101,10 +102,10 @@ export class ViewUserProfileComponent {
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
         this.userProfile = this.fetchedData.profilePhoto
-        this.isImageValid(`${this.fetchedData.profilePhoto}`).then((e: any) => {
+        this.isImageValid(environment.companyProfileImg + this.loginData?.userContainerName + '/' + this.userProfile).then((e: any) => {
           this.validImage = e;
         });
-        this.userImageUrl = this.userProfile
+        this.userImageUrl = environment.companyProfileImg + this.loginData?.userContainerName + '/' + this.userProfile
 
         this.basicDetailsFormGroup.patchValue({
           role: this.fetchedData?.industryRoleID,
@@ -118,6 +119,11 @@ export class ViewUserProfileComponent {
           postalCode: this.fetchedData?.postalCode,
         });
         this.userSkills = this.fetchedData?.userSkills;
+        // this.userSkills = this.userSkills.map((skil: any) => {
+        //   let formObject = { ...skil }
+        //   formObject.userSkillID = 0
+        //   return formObject
+        // })
         this.setStates(this.fetchedData?.countryID);
         this.setCities(this.fetchedData?.stateID);
         this.setPhoneNumber();
@@ -155,9 +161,14 @@ export class ViewUserProfileComponent {
     this.loadingService.showLoading()
     let temp = this.preparePayload()
 
+
+    temp.userSkills.forEach((e: any, index: any) => {
+      temp.userSkills[index]['userProfileID'] = temp.userProfileID
+    })
+
     if (this.imageData) {
       this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
-        temp.profilePhoto = environment.companyProfileImg + this.loginData.companyCode + '/' + data.data
+        temp.profilePhoto = data.data
         this.service.updateCompanyUserNew(temp).subscribe({
           next: (data: any) => {
             this.toastService.add({
@@ -259,6 +270,7 @@ export class ViewUserProfileComponent {
       skills = {
         userProfileID: this.fetchedData.userprofileID,
         userSkillID: 0,
+        isPrimary: this.basicDetailsFormGroup.controls.isPrimary.value,
         skillID: this.basicDetailsFormGroup.controls.userSkills.value,
         yearsOfExperience:
           this.basicDetailsFormGroup.controls.yearsOfExperience.value,
@@ -267,7 +279,10 @@ export class ViewUserProfileComponent {
         isActive: true,
       };
       this.userSkills.push(skills);
+
     }
+    console.log(this.userSkills);
+
     this.basicDetailsFormGroup.controls.userSkills.reset();
     this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
   }
@@ -294,15 +309,15 @@ export class ViewUserProfileComponent {
       ...this.fetchedData,
       ...{
         gender: this.basicDetailsFormGroup.value.gender,
-        maritalStatus: null,
+        maritalStatus: '',
         dateOfBirth: this.basicDetailsFormGroup.controls.dob.value,
-        language: null,
+        language: '',
         address: this.basicDetailsFormGroup.controls.address.value,
         stateID: this.basicDetailsFormGroup.controls.stateID.value,
         cityID: this.basicDetailsFormGroup.controls.cityID.value,
         postalCode: this.basicDetailsFormGroup.controls.postalCode.value,
         professionalSummary: '',
-        executiveSummary: null,
+        executiveSummary: '',
         industryRoleID: this.basicDetailsFormGroup.controls.role.value,
         departmentID: this.basicDetailsFormGroup.controls.department.value,
         userID: this.loginData.userID,
@@ -311,6 +326,7 @@ export class ViewUserProfileComponent {
         mobile: this.number,
         countryID: this.basicDetailsFormGroup.controls.countryID.value,
         userSkills: this.updateSkillPayload(),
+        // userSkills: this.userSkills,
         createdBy: null,
         createdDate: new Date(),
         modifiedBy: null,

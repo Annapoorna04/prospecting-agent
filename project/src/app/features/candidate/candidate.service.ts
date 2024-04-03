@@ -167,7 +167,7 @@ export class CandidateService {
     }
 
     putCandidateWorkpermits(body: any) {
-        const url = `${environment.aggBaseUrl}/Candidate/updateworkpermits`;
+        const url = `${environment.aggBaseUrl}/Candidate/updateworkpermit`;
         return this.http.put(url, body);
     }
 
@@ -178,7 +178,7 @@ export class CandidateService {
 
 
     deleteCandidateSkills(body: any) {
-        const url = `${environment.aggBaseUrl}/Candidate/deleteskills?userSkillID=${body}`;
+        const url = `${environment.aggBaseUrl}/Candidate/deleteskill?userSkillID=${body}`;
         return this.http.delete(url);
     }
 
@@ -194,7 +194,7 @@ export class CandidateService {
     }
 
     deleteCandidateWorkpermits(body: any) {
-        const url = `${environment.aggBaseUrl}/Candidate/deleteworkpermit?userEmploymentID=${body}`;
+        const url = `${environment.aggBaseUrl}/Candidate/deleteworkpermit?userWorkPermitID=${body}`;
         return this.http.delete(url);
     }
 

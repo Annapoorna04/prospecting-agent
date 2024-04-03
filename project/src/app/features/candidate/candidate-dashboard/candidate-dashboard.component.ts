@@ -45,6 +45,7 @@ export class CandidateDashboardComponent implements OnInit {
     ],
     default: "Newest"
   }
+  loggedInCandidate:any
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,

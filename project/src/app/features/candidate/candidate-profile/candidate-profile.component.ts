@@ -12,6 +12,8 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
+import { environment } from '../../../../environments/environment';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -27,8 +29,8 @@ export class CandidateProfileComponent implements OnInit {
   user!: UserData;
   userDetails!: any;
   userSkills!: UserSkill[];
-  userEmployments!: UserEmployment[];
-  currentCompanies!: Array<UserEmployment>;
+  userEmployments!: any
+  currentCompanies!: any
   userJobPreferences!: any;
   userEducations!: UserEducation[];
   userWorkPermits!: Array<UserWorkPermit>;
@@ -160,6 +162,7 @@ export class CandidateProfileComponent implements OnInit {
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
+    private sanitizer: DomSanitizer,
     private spinnerService: LoadingSpinnerService) {
   }
 
@@ -195,12 +198,26 @@ export class CandidateProfileComponent implements OnInit {
         this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
-        this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
-        this.userJobPreferences = this.candidatePayload.data.userJobPreferences ? [this.candidatePayload.data.userJobPreferences] : []
+        this.currentCompanies = this.userEmployments.filter((employment: any) => employment.isWorkingCurrently);
+        this.userJobPreferences = this.candidatePayload.data?.userJobPreferences ? [this.candidatePayload.data?.userJobPreferences] : []
         this.userEducations = this.candidatePayload.data.userEducations;
         this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userQualifications = this.candidatePayload.data.userQualifications;
+
+        this.currentCompanies = this.currentCompanies.map((dat: any) => {
+          let formObject = <any>{ ...dat }
+          let projectArray: any[] = []
+          this.userProjects.forEach((proj: any) => {
+            if (proj?.userEmploymentID === dat?.userEmploymentID) {
+              projectArray.push(proj)
+            }
+          })
+          formObject['project'] = projectArray
+          return formObject
+        })
+        console.log(this.currentCompanies);
+
         console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups()
@@ -473,7 +490,7 @@ export class CandidateProfileComponent implements OnInit {
       startDate: new FormControl(data?.startDate ? new Date(data?.startDate) : '', { nonNullable: true, validators: [Validators.required] }),
       isWorkingCurrently: new FormControl(data?.isWorkingCurrently ? data?.isWorkingCurrently : true),
       noticePeriod: new FormControl(data?.noticePeriod ? data?.noticePeriod : ''),
-      media: new FormControl(data?.media ? data?.media : ''),
+      media: new FormControl(''),
       userProjects: new FormArray([this.createProjectArray()])
     })
   }
@@ -744,10 +761,20 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (type == 'Employment') {
-      console.log(this.experienceFormGroup.value);
+
+      let formObject: any = [...this.experienceFormGroup.value.experienceData]
+
+      formObject.forEach((e: any, ind: any) => {
+        if (e.userProjects.length > 0) {
+          e.userProjects.forEach((proj: any, index: any) => {
+            formObject[ind].userProjects[index].skills = formObject[ind].userProjects[index].skills.toString()
+          })
+        }
+        return e
+      })
 
       if (this.modalFunctionality == 'add') {
-        this.candidateService.postCandidateEmployment(this.experienceFormGroup.value.experienceData).subscribe({
+        this.candidateService.postCandidateEmployment(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -771,7 +798,9 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putCandidateEmployment(this.experienceFormGroup.value.educationalArrayData).subscribe({
+        console.log(formObject);
+
+        this.candidateService.putCandidateEmployment(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -798,10 +827,14 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (type == 'Education Qualification') {
-      console.log(this.educationalQualificationFormGroup.value);
+      let formObject: any = [...this.educationalQualificationFormGroup.value.educationalArrayData]
+
+      formObject.forEach((e: any, index: any) => {
+        formObject[index].activities = formObject[index].activities.toString()
+      })
 
       if (this.modalFunctionality == 'add') {
-        this.candidateService.postCandidateEducations(this.educationalQualificationFormGroup.value.educationalArrayData).subscribe({
+        this.candidateService.postCandidateEducations(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -825,7 +858,7 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putCandidateEducations(this.educationalQualificationFormGroup.value.educationalArrayData).subscribe({
+        this.candidateService.putCandidateEducations(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -909,7 +942,7 @@ export class CandidateProfileComponent implements OnInit {
       console.log(this.jobPreferanceFormGroup.value);
 
       if (this.modalFunctionality == 'add') {
-        this.candidateService.postCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData).subscribe({
+        this.candidateService.postCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData[0]).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -933,7 +966,7 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData).subscribe({
+        this.candidateService.putCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData[0]).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -1095,7 +1128,6 @@ export class CandidateProfileComponent implements OnInit {
         }
       })
     }
-
   }
 
   updateMenuItems() {
@@ -1121,9 +1153,11 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   getAddDisability() {
-
     if (this.modalType == 'Job Preferance') {
-      if (this.userJobPreferences.length <= 1) return true
+      console.log('here', this.userJobPreferences.length <= 1);
+      if (this.userJobPreferences.length >= 1) {
+        return true
+      }
     }
     return false
   }
@@ -1134,7 +1168,7 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (modalType == 'Employment') {
-      if (this.userEmployments.length == 0) return true
+      if (this.currentCompanies.length == 0) return true
     }
 
     if (modalType == 'Education Qualification') {
@@ -1173,7 +1207,7 @@ export class CandidateProfileComponent implements OnInit {
       // })
       let projectTemp = []
       this.removexperienceData(0)
-      this.userEmployments.forEach((skData: any, index: any) => {
+      this.currentCompanies.forEach((skData: any, index: any) => {
 
         projectTemp = this.userProjects.filter((project: any) => {
           return project.userEmploymentID == skData.userEmploymentID
@@ -1274,6 +1308,17 @@ export class CandidateProfileComponent implements OnInit {
         console.log(error);
       }
     })
+  }
+
+
+  pdfUrl!: any
+  viewResume() {
+    this.pdfUrl = JSON.parse(JSON.stringify(this.candidatePayload.data))
+    this.pdfUrl = this.pdfUrl.user.resume
+    console.log(this.loginData);
+    this.pdfUrl = environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl
+    window.open(this.pdfUrl, '_blank');
+    // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }
 
 

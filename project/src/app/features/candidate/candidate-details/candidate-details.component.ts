@@ -22,6 +22,7 @@ import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
+import { CandidateService } from '../candidate.service';
 
 
 @Component({
@@ -211,6 +212,7 @@ export class CandidateDetailsComponent implements OnInit {
   constructor(private userService: UserService,
     private commonService: CommonService,
     private candidateservice: CandidateSharedService,
+    private cs: CandidateService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private primengConfig: PrimeNGConfig,
@@ -922,6 +924,7 @@ export class CandidateDetailsComponent implements OnInit {
                 let userDetailObject = { ...this.loginData, isKYC: true }
                 localStorage.setItem('loginData', JSON.stringify(userDetailObject))
                 this.loginData = userDetailObject
+                this.cs.initializeVariables();
                 this.router.navigateByUrl('/jobseeker/candidate-dashboard')
 
                 this.loadingService.hideLoading()

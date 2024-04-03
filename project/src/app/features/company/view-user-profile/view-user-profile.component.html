@@ -323,6 +323,10 @@
                      <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1" [required]="true"
                         [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [minValue]="1"></hb-numeric>
                   </div>
+                  <div class="col-lg-1 d-flex align-items-center justify-content-center">
+                    <p-checkbox formControlName="isPrimary"  [binary]="true"
+                    inputId="binary" ></p-checkbox>
+                  </div>
                   <div class="col-lg-2 d-flex align-items-center">
                      <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
                         (click)="addSkills()"

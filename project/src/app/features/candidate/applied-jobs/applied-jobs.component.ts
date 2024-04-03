@@ -49,7 +49,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     loginData: any
 
     checkedCheckbox = false
-
+    loggedInCandidate: any
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
@@ -96,10 +96,22 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             mobile: this.candidateService.getUserMobile().split('-')
         }
         this.setupApplyForm();
+
+        this.candidateService.getCandidateData().subscribe({
+            next: (data: any) => {
+                this.loggedInCandidate = data.data
+                console.log('logged', this.loggedInCandidate);
+                this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+
+                if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+                    this.uploadedFileType = 'application/pdf'
+                }
+            }
+        })
     }
 
-    radioClicked(e:any){
-       this.checkedCheckbox = true
+    radioClicked(e: any) {
+        this.checkedCheckbox = true
     }
 
     private setupApplyForm(): void {
@@ -150,12 +162,12 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 this.isResumeUploaded = null
             };
             console.log(file);
-            
+
             this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
                 next: (data: any) => {
 
                     console.log(data);
-                    
+
                     this.uploadedFileName = file.name
                     this.uploadedFileType = mime
 
