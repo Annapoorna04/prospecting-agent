@@ -7,6 +7,7 @@ import { CandidateProfileComponent } from "./candidate-profile/candidate-profile
 import { AppliedJobsComponent } from "./applied-jobs/applied-jobs.component";
 import { SavedJobsComponent } from "./saved-jobs/saved-jobs.component";
 import { CandidateJobDetailsComponent } from "./candidate-job-details/candidate-job-details.component";
+import { CandidateSetAvailabilityComponent } from "./candidate-set-availability/candidate-set-availability.component";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -30,7 +31,8 @@ const routes: Routes = [
         },
         {
             path:'view-job-details/:jobpost_id',component:CandidateJobDetailsComponent
-        }
+        },
+        { path: 'set-availability', component: CandidateSetAvailabilityComponent},
     ] },
 ]
 

@@ -17,6 +17,7 @@ export class WeeklyHoursComponent implements OnInit {
   @Input() apiCallMade: boolean = false
   @Input() fromRedirection: boolean = false
   @Input() token: any = null
+  @Input() isCandidate: boolean = false
   selectedDateCalendar: Date[] = [];
   weeklyHoursFormGroup: FormGroup = new FormGroup({})
   dayVisibility: { [key: string]: boolean } = {};
@@ -35,7 +36,8 @@ export class WeeklyHoursComponent implements OnInit {
   constructor(private availabilitySrvc: AvailabilityService,
     private elementRef: ElementRef,
     private toastService: MessageService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private candidateService: CandidateService
   ) {
   }
   timeArray: any
@@ -85,13 +87,17 @@ export class WeeklyHoursComponent implements OnInit {
 
   fetchedDateWiseData: any
   fetchedDayWiseDate: any
-
+  // pageRefreshed = true
 
   ngOnInit(): void {
+    this.weekDaysFormGroup.reset()
     this.timeArray = this.availabilitySrvc.generateTimeArray()
     this.weekDays.forEach(day => {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
     });
+
+    console.log('Component initialized');
+
 
     this.weeklyHoursFormGroup = new FormGroup({
       Sunday: new FormArray([]),
@@ -115,44 +121,85 @@ export class WeeklyHoursComponent implements OnInit {
 
   fetchAvailability() {
     this.loadingService.showLoading()
-    this.availabilitySrvc.getAvailabilityByUser().subscribe({
-      next: (data: any) => {
-        console.log(data.data);
+    if (this.isCandidate) {
+      this.candidateService.getCandidateAvailability().subscribe({
+        next: (data: any) => {
+          console.log(data.data);
 
-        setTimeout(() => {
+          setTimeout(() => {
 
-          this.dateWiseTime = []
+            this.dateWiseTime = []
 
-          data.data.userAvailabilityDateTime.forEach((dat: any) => {
-            let formObject = <any>{}
-            formObject.date = dat.date
-            formObject.data = [...dat.availabilityTimeDTO]
-            this.dateWiseTime.push(formObject)
-          })
-          this.filterDatewiseData()
-          this.sortDatewiseTime()
+            data.data.userAvailabilityDateTime.forEach((dat: any) => {
+              let formObject = <any>{}
+              formObject.date = dat.date
+              formObject.data = [...dat.availabilityTimeDTO]
+              this.dateWiseTime.push(formObject)
+            })
+            this.filterDatewiseData()
+            this.sortDatewiseTime()
 
-          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+            this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
 
-          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
-            if (dataaa.day != '') {
-              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
-              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
-                this.addData(this.weekDays[index], innerData)
-              })
-            }
-          })
+            data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+              if (dataaa.day != '') {
+                let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+                dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                  this.addData(this.weekDays[index], innerData)
+                })
+              }
+            })
 
-          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+            this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
 
+            this.loadingService.hideLoading()
+          }, 100)
+        },
+        error: (err: any) => {
+          console.log(err);
           this.loadingService.hideLoading()
-        }, 100)
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.loadingService.hideLoading()
-      }
-    })
+        }
+      })
+    } else {
+      this.availabilitySrvc.getAvailabilityByUser().subscribe({
+        next: (data: any) => {
+          console.log(data.data);
+
+          setTimeout(() => {
+
+            this.dateWiseTime = []
+
+            data.data.userAvailabilityDateTime.forEach((dat: any) => {
+              let formObject = <any>{}
+              formObject.date = dat.date
+              formObject.data = [...dat.availabilityTimeDTO]
+              this.dateWiseTime.push(formObject)
+            })
+            this.filterDatewiseData()
+            this.sortDatewiseTime()
+
+            this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+            data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+              if (dataaa.day != '') {
+                let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+                dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                  this.addData(this.weekDays[index], innerData)
+                })
+              }
+            })
+
+            this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+            this.loadingService.hideLoading()
+          }, 100)
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.loadingService.hideLoading()
+        }
+      })
+    }
   }
 
   fetchAvailabilityRedirect() {
@@ -199,31 +246,33 @@ export class WeeklyHoursComponent implements OnInit {
 
 
   filterDatewiseData() {
-
+    let temp = JSON.parse(JSON.stringify(this.dateWiseTime))
     for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
       const data = this.dateWiseTime[i].data;
       let hasEqualStartEndTime = false;
-
       for (let j = 0; j < data.length; j++) {
         if (data[j].startTime === data[j].endTime) {
           hasEqualStartEndTime = true;
-          break;
+          this.dateWiseTime[i].data.splice(j, 1);
         }
       }
-
-      if (hasEqualStartEndTime) {
+    }
+    for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
+      if (this.dateWiseTime[i].data.length == 0) {
         this.dateWiseTime.splice(i, 1);
       }
     }
-    console.log(this.dateWiseTime)
   }
 
   ngOnChanges(changes: SimpleChanges) {
     console.log(changes['apiCallMade'].currentValue);
+    // console.log('page refreshed', this.pageRefreshed);
 
+    // if(!this.pageRefreshed) return
     if (changes['apiCallMade'].currentValue) {
-      // this.fetchAvailability()
-      this.ngOnInit()
+      // this.ngOnInit()
+      window.location.reload()
+      // this.pageRefreshed = false
     }
   }
 
@@ -391,6 +440,15 @@ export class WeeklyHoursComponent implements OnInit {
     this.showCalendar = false
   }
 
+  editDatewiseData(data: any, index: any) {
+    this.getDateArray.removeAt(0)
+    this.showCalendar = true
+    this.selectedDateCalendar = [new Date(data.date)]
+    data.data.forEach((d: any) => {
+      this.getDateArray.push(this.createWeeklyHours(d))
+    })
+  }
+
   removeDatewiseData(data: any, index: any, innerIndex: any) {
     if (this.dateWiseTime[index].data.length == 1) {
       this.dateWiseTime.splice(index, 1)
@@ -413,15 +471,20 @@ export class WeeklyHoursComponent implements OnInit {
 
   preparePayload() {
     let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = logdata?JSON.parse(logdata):'';
+    let loginData: any = logdata ? JSON.parse(logdata) : null;
+    if (this.isCandidate && loginData) {
+      loginData = loginData.user
+    }
     let formObject = <any>{}
     formObject.userAvailabilityDateTime = []
     formObject.userAvailabilityDayTime = []
     formObject.createdDate = new Date()
     formObject.createdBy = loginData.email
-    if(this.fromRedirection) {
+    if (this.fromRedirection) {
       formObject.token = this.token;
     }
+    formObject.userId = loginData?.userID;
+
 
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 

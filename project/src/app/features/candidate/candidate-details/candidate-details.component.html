@@ -544,12 +544,6 @@
                                                         [filter]="filter">
                                                     </p-dropdown>
                                                 </div>
-
-
-
-
-
-
                                             </div>
 
                                             <div class="row" style="padding: 10px 0px;">
@@ -557,7 +551,9 @@
 
                                                 <div class="col-lg-4"
                                                     *ngIf="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '4'">
-                                                    <label>Grade</label>
+                                                    <label>{{
+                                                        EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value
+                                                        == '3' ? 'Percentage' : 'Grade'}}</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('grade')?.invalid && EducationalQualificationArray.controls[pointIndex].get('grade')?.touched }" -->
                                                     <input [type]="'number'" [min]="0"
                                                         [max]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 10 : 4"
@@ -565,7 +561,7 @@
                                                         [range]=" EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 'percentage' :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 'sacle10' : 'scale4'"
                                                         formControlName="grade" pInputText
                                                         (keyup)="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '3' ? verifyExperience($event,true,pointIndex) : ''"
-                                                        [placeholder]="'Grade'"
+                                                        [placeholder]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3' ? 'Percentage' : 'Grade'"
                                                         (keypress)="setValue($event,educationalQualificationFormGroup.get('educationalArrayData').controls[pointIndex].get('grade'))" />
                                                 </div>
 
@@ -824,11 +820,8 @@
 
                                         <div style="padding: 10px;">
 
-                                            <div
-                                                style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;"
-
-                                                *ngIf="(loginData?.userDetail?.overallExperience == 0) || ( loginData?.userDetail?.overallExperience > 0 &&experienceFormArray.length >1  )"
-                                                >
+                                            <div style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;"
+                                                *ngIf="(loginData?.userDetail?.overallExperience == 0) || ( loginData?.userDetail?.overallExperience > 0 &&experienceFormArray.length >1  )">
                                                 <svg pTooltip="Remove employment" style="cursor:pointer"
                                                     (click)="removexperienceData(pointIndex)" width="25" height="25"
                                                     viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -190,7 +190,8 @@ export class CandidateProfileComponent implements OnInit {
     });
 
     this.candidateService.getCandidateData().subscribe({
-      next: (candidatePayload: CandidatePayload) => {
+      next: (candidatePayload: any) => {
+        this.pdfUrl = candidatePayload.data?.user?.resume
         this.candidatePayload = candidatePayload
         console.log('candidate payload', this.candidatePayload);
         this.user = this.candidatePayload.data.user;
@@ -1313,8 +1314,7 @@ export class CandidateProfileComponent implements OnInit {
 
   pdfUrl!: any
   viewResume() {
-    this.pdfUrl = JSON.parse(JSON.stringify(this.candidatePayload.data))
-    this.pdfUrl = this.pdfUrl.user.resume
+    if (!this.pdfUrl) return
     console.log(this.loginData);
     this.pdfUrl = environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl
     window.open(this.pdfUrl, '_blank');

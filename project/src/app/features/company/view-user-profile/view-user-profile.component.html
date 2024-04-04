@@ -142,8 +142,7 @@
                                        <div class="grid-title">Gender</div>
                                     </div>
                                     <div class="col-lg-9 col-md-6">
-                                       <div class="grid-item">: {{fetchedData?.gender || fetchedData?.gender == 0 ?
-                                          fetchedData?.gender : 'N/A'}}
+                                       <div class="grid-item">: {{basicDetailsFormGroup.value?.gender ? basicDetailsFormGroup.value?.gender  : 'N/A'  }}
                                        </div>
                                     </div>
                                  </div>

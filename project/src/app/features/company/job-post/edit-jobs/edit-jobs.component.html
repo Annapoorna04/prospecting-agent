@@ -670,8 +670,8 @@
                                             <hb-dropdown [label]="'Specialization'" [required]="true"
                                                 [control]="qualificationFormGroup.controls.specialization"
                                                 optionValue="specializationID" optionLabel="specializationName"
-                                                [options]="specializationList"
-                                                placeholder="Select Specialization"></hb-dropdown>
+                                                [options]="specializationList" placeholder="Select Specialization"
+                                                (onChange)="ckeckSpecializations(qualificationFormGroup.controls.specialization,$event)"></hb-dropdown>
                                         </div>
 
 
@@ -705,8 +705,8 @@
                                         <div>
                                             <hb-dropdown [label]="'Skill'" [required]="true"
                                                 [control]="jobPostFormGroup.controls.requiredSkills"
-                                                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired"
-                                                placeholder="Select Skill">
+                                                optionValue="skillID" optionLabel="skillName"
+                                                [options]="filteredSkillsRequired" placeholder="Select Skill">
                                             </hb-dropdown>
                                         </div>
                                         <div>
@@ -744,8 +744,8 @@
                                         <div class="col-lg-6 col-md-6">
                                             <hb-dropdown [label]="'Skill'"
                                                 [control]="jobPostFormGroup.controls.desiredSkills"
-                                                optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
-                                                placeholder="Select Skill">
+                                                optionValue="skillID" optionLabel="skillName"
+                                                [options]="filteredSkillsDesired" placeholder="Select Skill">
                                             </hb-dropdown>
                                         </div>
                                         <div class="col-lg-6 col-md-6">
@@ -776,11 +776,13 @@
 
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
-                            <button pButton class="p-button-secondary me-2" label="Save draft"
-                                (click)="redraft()" style="border-radius: 5px;"></button>
+                            <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
+                                style="border-radius: 5px;"></button>
                             <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
-                            <button pButton style="border-radius: 5px;" class="p-button-outlined p-button-tertiary cancel-btn me-2" label="Cancel" (click)="onBack()"></button>
+                            <button pButton style="border-radius: 5px;"
+                                class="p-button-outlined p-button-tertiary cancel-btn me-2" label="Cancel"
+                                (click)="onBack()"></button>
                         </div>
                     </div>
                 </div>

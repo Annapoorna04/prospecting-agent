@@ -119,7 +119,10 @@
                     <div *ngFor="let dat of data.data;let innerInd = index"
                         style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;">
                         <span>{{dat.startTime}} - {{dat.endTime}}</span>
-                        <span>
+                        <span style="display: flex;flex-direction: row;gap: 10px;">
+                            <!-- <span class="material-symbols-outlined" (click)="editDatewiseData(data,ind)">
+                                edit
+                            </span> -->
                             <svg (click)="removeDatewiseData(data,ind,innerInd)"
                                 style="cursor:pointer;width: 35px !important;" width="20" height="18"
                                 viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -141,7 +144,7 @@
 </div>
 
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"
-    [contentStyle]="{'overflow':'visible'}"  [formGroup]="weeklyHoursFormGroup">
+    [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
     <ng-template pTemplate="header">
         <h2>{{'Add date specifc hours' | titlecase}}</h2>
     </ng-template>
@@ -174,8 +177,8 @@
                     style="display: flex;gap: 10px;width: 100%;">
                     <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
                         <!-- <input type="time" formControlName="startTime" style="width: 100%; padding: 4px;" /> -->
-                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [appendTo]="'body'"
-                            placeholder="Select start time" optionLabel="name" optionValue="name"
+                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
+                            [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"
                             [showClear]="false"></p-dropdown>
                         <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime" [appendTo]="'body'"
                             placeholder="Select end time" optionLabel="name" optionValue="name"

@@ -241,7 +241,7 @@
                 requiredErrorMessage="This field cannot be left blank."></hb-dropdown>
             </div>
             <div class="col-lg-4 col-md-6">
-              <hb-dropdown [label]="'Specialization'" [control]="qual_ctrl.specialization"
+              <hb-dropdown [label]="'Specialization'" [control]="qual_ctrl.specialization"  (onChange)="ckeckSpecializations(i,qual_ctrl.specialization,$event)"
                 optionValue="specializationID" optionLabel="specializationName" [required]="true"
                 [options]="qual_ctrl.specializationOptions" placeholder="Select Specialization" [filter]="filter"
                 requiredErrorMessage="This field cannot be left blank.">
@@ -400,7 +400,7 @@
         <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}" [header]="
               isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
-            " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '60vw', height: '25vw' }"
+            " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '70vw', height: '25vw' }"
           [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
           <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
             <div class="row py-4">

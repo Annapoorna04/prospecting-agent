@@ -4,6 +4,7 @@ import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './c
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { ISetAvailability } from '../company/models/company.model';
 
 @Injectable()
 export class CandidateService {
@@ -210,6 +211,25 @@ export class CandidateService {
         formData.append('file', files);
         return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?userID=${userID}`, formData)
       }
-
-
+    
+      getAvailabilityRedirect(token?:any) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
+        return this.http.get<any>(url)
+      }
+    
+      setAvailability(payload: ISetAvailability) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
+        return this.http.post<any>(url, payload);
+      }
+    
+    
+      setAvailabilityRedirect(payload: ISetAvailability) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
+        return this.http.post<any>(url, payload);
+      }
+    
+      getCandidateAvailability() {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.user.userID}`;
+        return this.http.get(url);
+    }
 }

@@ -56,10 +56,10 @@ export class ViewAppliedCandidateComponent implements OnInit {
   ]
 
   jobStatus = [
-    { name: 'Applied', value: 'Drafted' },
+    { name: 'Applied', value: 'Applied' },
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'REJECTED' },
-    { name: 'Shortlisted', value: 'SHORTLISTED' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
 
@@ -242,7 +242,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
           else {
             formObject['profilePhoto'] = this.images.dummy
           }
-          formObject['status'] = formObject['status'] == '' ? 'Drafted' : formObject['status']
+          formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
           return formObject
         })
 

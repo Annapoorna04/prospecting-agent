@@ -186,7 +186,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       departmentID: this.createCompanyUserForm.controls.departmentID.value,
       userID: this.loggedInUser.userID,
       phone: "",
-      profilePhoto: environment.companyProfileImg + this.loggedInUser.companyCode + '/' + image,
+      profilePhoto: image,
       mobile: this.number,
       countryID: this.createCompanyUserForm.controls.countryID.value,
       userSkills: this.userSkills,
@@ -254,9 +254,9 @@ export class CreateProfileSecondScreenComponent implements OnInit {
 
   isValidFileExtension(fileName: string | undefined, allowedExtensions: string[]): boolean {
     if (!fileName) {
-      return false; 
+      return false;
     }
-  
+
     const fileExtension = fileName.split('.').pop()?.toLowerCase();
     return !!fileExtension && allowedExtensions.includes('.' + fileExtension);
   }

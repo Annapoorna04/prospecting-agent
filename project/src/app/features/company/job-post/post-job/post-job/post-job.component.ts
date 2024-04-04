@@ -475,7 +475,7 @@ export class PostJobComponent implements OnInit {
     this.intActions = [];
   }
 
-deleteRoundData: any
+  deleteRoundData: any
   changedEditor(ev: any) {
     // setTimeout(() => {
     //   this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
@@ -505,7 +505,7 @@ deleteRoundData: any
     }
   }
 
-  onDelete(){
+  onDelete() {
     this.removeInterviewDetails(this.deleteRoundData);
     this.deleteRoundData = '';
     this.deleteModal = false;
@@ -1041,6 +1041,23 @@ deleteRoundData: any
       'Specialization Options:',
       this.qualifications[index].specializationOptions
     );
+  }
+
+  ckeckSpecializations(index: any, control: FormControl, event: any) {
+    let temp = this.qualifications.map((e: any) => {
+      return e.qualification.value
+    })
+    let eventValue = event.value;
+    let count = temp.filter((value) => value === eventValue).length;
+
+    if (count > 1) {
+      control.setValue(null)
+      this.toastService.add({
+        summary: 'Add specialization ',
+        severity: 'error',
+        detail: 'Specialization already added.',
+      });
+    }
   }
 
   addSkill(skillType: string): void {

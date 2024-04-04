@@ -203,7 +203,7 @@ export class CandidateDetailsComponent implements OnInit {
     { gradingSystemName: 'Scale 10 Grading System', gradingSystemID: 1 },
     { gradingSystemName: 'Scale 4 Grading System', gradingSystemID: 2 },
     { gradingSystemName: '% Marks of 100 Maximun', gradingSystemID: 3 },
-    { gradingSystemName: 'Corse Requires a Pass', gradingSystemID: 4 },
+    { gradingSystemName: 'Course Requires a Pass', gradingSystemID: 4 },
   ]
 
   RefrenceVerificationFromGroup: any

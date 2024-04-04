@@ -2155,6 +2155,29 @@ export class EditJobsComponent implements OnInit {
     return false;
   }
 
+
+  ckeckSpecializations(control: FormControl, event: any) {
+    console.log(this.jobPostData?.jobPostQualifications);
+    let temp = this.jobPostData?.jobPostQualifications.map((e: any) => {
+      return e.specializationID
+    })
+    console.log(temp);
+
+
+    let eventValue = event.value;
+    let count = temp.filter((value: any) => value === eventValue).length;
+    console.log(count);
+    
+    if (count >= 1) {
+      control.setValue(null)
+      this.toastService.add({
+        summary: 'Add specialization ',
+        severity: 'error',
+        detail: 'Specialization already added.',
+      });
+    }
+  }
+
   updateQualification(
     mode: string,
     qualification: any = null,

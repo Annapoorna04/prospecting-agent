@@ -48,7 +48,8 @@
                     <a class="nav-link" routerLink="/company/users">Users</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" routerLink="/company/set-availability">Set Availability</a>
+                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'CANDIDATE'" routerLink="/jobseeker/set-availability">Set Availability</a>
+                    <a class="nav-link" *ngIf="loggedInUser?.userType !== 'CANDIDATE'" routerLink="/company/set-availability">Set Availability</a>
                 </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">

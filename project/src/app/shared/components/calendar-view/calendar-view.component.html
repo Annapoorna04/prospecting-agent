@@ -1,15 +1,19 @@
 <mbsc-eventcalendar [data]="events" [options]="calendarOptions"></mbsc-eventcalendar>
-<p-dialog [(visible)]="mainModal" header="Select options" [(visible)]="showCalendar" [style]="{width: '40vw'}"
+<p-dialog [(visible)]="mainModal" header="Select options" [(visible)]="showCalendar" [style]="{width: '30vw'}"
   [modal]="true" [contentStyle]="{'overflow':'visible'}">
   <div class="d-flex justify-content-between">
     <div class="pt-2">
-      <button pButton type="button" class="p-button-secondary " label="Set multiple" (click)="showModal(2)"></button>
+      <button pButton type="button" class="p-button-secondary " label="Add date specifc hours" (click)="showModal(2)"></button>
     </div>
     <div class="pt-2">
       <button pButton type="button" class="p-button-warning" label="Set weekly" (click)="showModal(3)"></button>
     </div>
   </div>
 </p-dialog>
+
+<p-menu #myMenu [model]="menuItems" [popup]="true"></p-menu>
+<!-- <button pButton type="button" (click)="menu.toggle($event)" icon="pi pi-bars" label="Show"></button> -->
+
 
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"
   [contentStyle]="{'overflow':'auto'}" [formGroup]="weeklyHoursFormGroup">

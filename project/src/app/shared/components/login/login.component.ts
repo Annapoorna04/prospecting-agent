@@ -162,7 +162,7 @@ export class LoginComponent {
 
               this.candidateService.initializeVariables();
               // (response.data.userDetail?.userProfileID > 0) ?
-              this.router.navigate([`/jobseeker/candidate-dashboard `]) 
+              this.router.navigate([`/jobseeker/candidate-dashboard`]) 
               //   this.router.navigate([`/${this.pageType}/profile`]);
             }
             else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
