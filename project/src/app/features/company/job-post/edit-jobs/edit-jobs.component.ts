@@ -159,7 +159,7 @@ export class EditJobsComponent implements OnInit {
     //   code: 'DRAFTED',
     // },
     {
-      name: 'Active',
+      name: 'Open',
       code: 'ACTIVE',
     },
     // {

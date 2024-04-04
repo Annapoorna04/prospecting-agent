@@ -267,8 +267,19 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
           });
           this.jobStatus = response.data.jobStatusCount;
+          this.jobStatus.forEach(item => {
+            if (item.jobStatus === "ACTIVE") {
+                item.jobStatus = "OPEN";
+            }
+        });
           this.jobPostedBy = response.data.createdByCount;
           this.jobList = response.data.companySearchJobDatas;
+          this.jobList.forEach(job => {
+            if (job.status === "ACTIVE") {
+                job.status = "OPEN";
+            }
+        });
+          console.log('there',this.jobList);
           this.pageArray = Array.from(
             { length: response?.data?.totalPages },
             (_, i) => i + 1
