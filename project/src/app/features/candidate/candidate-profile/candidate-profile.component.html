@@ -63,9 +63,23 @@
                 <div class="head-banner">
                     <div class="d-flex justify-content-center flex-wrap">
                         <div style="padding: 10px;display: flex; align-items: center;">
-                            <div style="width: 100%;">
-                                <img src="assets/images/dummy-user.png"
-                                    style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
+                            <div class="cand-img" style="width:250px; 
+                            ">
+                                <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
+                                <img class="img-fluid" style="border-radius: 399px;
+                                width: 200px;
+                                height: 200px;" [src]="validImage ? userImageUrl : images.dummy">
+                                <!-- <div class="upload">
+                                    <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
+                                        (change)="handleFileUpload($event)" />
+                                    <button type="button" href="#" class="btn upload-btn d-flex justify-content-center"
+                                        (click)="userProfileArea.click()">
+                                        <span class="material-symbols-outlined me-2">
+                                            add_a_photo
+                                        </span>
+                                        <span>Edit Image</span>
+                                    </button>
+                                </div> -->
                             </div>
                         </div>
                         <div class="d-flex flex-column justify-content-center">
@@ -127,7 +141,7 @@
                     </div>
                     <div *ngIf="pdfUrl" class="resume-button pe-3">
                         <button pButton pRipple type="button" label="View Resume" (click)="viewResume()"
-                            class="p-button-raised p-button-warning" >
+                            class="p-button-raised p-button-warning">
                         </button>
                     </div>
                 </div>
@@ -338,7 +352,7 @@
                                         <div class="grid-desc">
                                             <span class="colon">:</span> {{projectData.projectTitle}}
                                         </div>
-    
+
                                         <div class="grid-title">Project description</div>
                                         <div class="grid-desc">
                                             <span class="colon">:</span> {{projectData.description}}
@@ -351,7 +365,7 @@
                                 </div>
                             </div>
                         </div>
-                     
+
 
                         <p-divider *ngIf="currentCompanies.length>1" type="solid" align="center"></p-divider>
                     </div>
@@ -367,7 +381,7 @@
                             <h2 style="color: #1BA80F;">&nbsp;Job Preference</h2>
                         </div>
 
-                        <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
+                        <p-menu class="candidate-update-menu" #menu [model]="jobSeekerItems" [popup]="true"></p-menu>
 
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
@@ -590,7 +604,7 @@
                             <th style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
                             <th style="padding: 10px;">Month of Experience<span class="mandatory">*</span></th>
                             <th style="padding: 10px;text-align: center;">Is Primary</th>
-                            <th style="padding: 10px;text-align: center;">Actions</th>
+                            <th style="padding: 10px;text-align: center;"  *ngIf="keySkillsFormArray.value.length > 1  ">Actions</th>
                         </tr>
                     </thead>
                     <tbody formArrayName="keySkillData">
@@ -646,7 +660,7 @@
                     </tbody>
                 </table>
 
-                <div *ngIf="modalFunctionality == 'save' " style="display: flex;justify-content: end;width: 100%;">
+                <div style="display: flex;justify-content: end;width: 100%;">
                     <button pButton class="p-button-outlined p-button-success add-more-btn"
                         [label]=" keySkillsFormArray.value.length >= 1 ? ' Add more skill' : 'Add skill'"
                         (click)="addKeySkill()"></button>
@@ -1064,7 +1078,7 @@
                                 <div class="col-lg-4">
                                     <label>Field of Study</label>
 
-                                    <input [type]="'text'" class="w-100" pInputText formControlName="fieldOfStudy"
+                                    <input [type]="'text'" class="w-100" pInputText formControlName="fieldofStudy"
                                         [placeholder]="'Field of study'" />
                                 </div>
 
@@ -1437,6 +1451,23 @@
                         </div>
                     </div>
 
+                    <div class="cand-img col-md-12 flex justify-content-end" style="width:250px;
+                    ">
+                        <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
+                        <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy">
+                        <div class="upload">
+                            <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
+                                (change)="handleFileUpload($event)" />
+                            <button type="button" href="#" class="btn upload-btn d-flex justify-content-center"
+                                (click)="userProfileArea.click()">
+                                <span class="material-symbols-outlined me-2">
+                                    add_a_photo
+                                </span>
+                                <span>Edit Image</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="row" style="padding: 10px 0px;">
                         <div class="col-lg-4">
                             <hb-email class="disabled-email" [label]="'Email Address'"
@@ -1463,7 +1494,8 @@
                             <label>Mobile Number</label>
                             <div class="row">
                                 <div class="panel-group" id="accordion">
-                                    <app-country-picker [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
+                                    <app-country-picker
+                                        [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
                                         [defaultCountry]="selectedCountry"
                                         [defaultNumber]="candidateFormGroup.value.mobile"
                                         [disableBothField]="true"></app-country-picker>
@@ -1476,6 +1508,8 @@
                             <div class="row">
                                 <div class="panel-group" id="accordion">
                                     <app-country-picker [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
+                                        [defaultCountry]="candidateFormGroup.value.phoneISDCode"
+                                        [defaultNumber]="candidateFormGroup.value.phone"
                                         (updateValue)="updateTelValue($event)"></app-country-picker>
                                 </div>
                             </div>
@@ -1645,7 +1679,7 @@
                     </div>
 
 
-                    <div class="row" style="padding: 0rem 1.5rem;">
+                    <div class="row" >
 
                         <div class="col-lg-4">
                             <label>Gender<span class="mandatory">*</span></label>

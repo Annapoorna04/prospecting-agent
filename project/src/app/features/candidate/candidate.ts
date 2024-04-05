@@ -203,6 +203,8 @@ export interface UserDetails {
     modifiedDate: string;
     isActive: boolean;
     isDeleted: boolean;
+    mobile: string;
+    phone: string;
 }
 
 export interface UserEducation {

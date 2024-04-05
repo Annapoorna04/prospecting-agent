@@ -3,7 +3,8 @@
   [modal]="true" [contentStyle]="{'overflow':'visible'}">
   <div class="d-flex justify-content-between">
     <div class="pt-2">
-      <button pButton type="button" class="p-button-secondary " label="Add date specifc hours" (click)="showModal(2)"></button>
+      <button pButton type="button" class="p-button-secondary " label="Add date specifc hours"
+        (click)="showModal(2)"></button>
     </div>
     <div class="pt-2">
       <button pButton type="button" class="p-button-warning" label="Set weekly" (click)="showModal(3)"></button>
@@ -54,7 +55,7 @@
             <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime" [appendTo]="'body'"
               placeholder="Select end time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
             <!-- <input type="time" formControlName="endTime" style="width: 100%; padding: 4px;" /> -->
-            <svg *ngIf="getDateArray.value.length > 1" pTooltip="Remove key skill"
+            <svg *ngIf="editableMode || getDateArray.value.length > 1" pTooltip="Remove key skill"
               (click)="removeArrayData('availTimeAllDate', pointIndex,'availTimeAllDate')"
               style="cursor:pointer;width: 50px !important;" width="25" height="25" viewBox="0 0 25 25" fill="none"
               xmlns="http://www.w3.org/2000/svg">
@@ -67,7 +68,7 @@
       </ng-container>
     </div>
 
-    
+
   </div>
 
   <ng-template pTemplate="footer">
@@ -75,7 +76,7 @@
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
         style="color: #1ba80f" (click)="showCalendar = false"></button>
       <button [disabled]="getDateArray.invalid || selectedDateCalendar.length == 0" pButton type="submit"
-        class="p-button-primary " label="Add" (click)="saveDateWiseTime()"></button>
+        class="p-button-primary " [label]=" editableMode ? 'Update' :'Add' " (click)="saveDateWiseTime()"></button>
     </div>
   </ng-template>
 </p-dialog>
@@ -85,8 +86,8 @@
   <ng-template pTemplate="header">
     <h2>{{'Set weekly availability' | titlecase}}</h2>
   </ng-template>
-  <div style="width: 100%;" class="dialog-content">
-    <div *ngFor="let data of weekDays; let pointIndex = index">
+  <div style="width: 100%; padding : 10px 0px;" class="dialog-content">
+    <div *ngFor="let data of weekDays; let pointIndex = index" style="padding : 10px 0px;">
       <div style="padding: 12px; border: 1px solid #D4D7DB; border-radius: 10px;position: relative;"
         [ngStyle]="{ 'background-color': dayVisibility[data.code] ? '#F4F6F9' : 'white' }">
         <div

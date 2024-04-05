@@ -50,6 +50,18 @@ export class CandidateProfileComponent implements OnInit {
   visible = false
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
+  imageData: any
+  userProfile = {
+    userProfile: "dGVzdA==",
+    userProfileFileType: "png",
+  }
+  userImageUrl: any;
+  validImage = false;
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `${environment.imageSrc}/nodata.png`,
+    user: `${environment.imageSrc}/userimage-new.png`,
+  };
 
 
   keySkillsFormGroup: any
@@ -64,10 +76,10 @@ export class CandidateProfileComponent implements OnInit {
   ]
 
   noticePeriod: any[] = [
-    { name: '1 Month', value: '1' },
-    { name: '3 Month', value: '3' },
-    { name: '6 Month', value: '6' },
-    { name: 'One Year', value: '12' }
+    { name: '1 Month', value: 1 },
+    { name: '3 Month', value: 3 },
+    { name: '6 Month', value: 6 },
+    { name: 'One Year', value: 12 }
   ]
 
 
@@ -156,7 +168,8 @@ export class CandidateProfileComponent implements OnInit {
   dataToBeDeleted: any
   deleteModal = false
   message = "You wont't be able to revert this."
-
+  containerName: any
+  telephoneNumber: any
 
 
   constructor(private toastService: MessageService,
@@ -188,14 +201,21 @@ export class CandidateProfileComponent implements OnInit {
         // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
       })
     });
-
     this.candidateService.getCandidateData().subscribe({
       next: (candidatePayload: any) => {
+        this.telephoneNumber = candidatePayload.data.user.phone
+        this.userProfile = candidatePayload.data.user.profilePhoto
+        this.containerName = candidatePayload.data.user.containerName
+        this.isImageValid(environment.companyProfileImg + this.containerName + '/' + this.userProfile).then((e: any) => {
+          this.validImage = e;
+        });
+        this.userImageUrl = environment.companyProfileImg + this.containerName + '/' + this.userProfile
+
         this.pdfUrl = candidatePayload.data?.user?.resume
         this.candidatePayload = candidatePayload
-        console.log('candidate payload', this.candidatePayload);
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
+
         this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
@@ -241,6 +261,19 @@ export class CandidateProfileComponent implements OnInit {
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     this.isScreenSizeGreaterThan500 = event.target.innerWidth > 500;
+  }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
   }
 
   ngAfterViewInit() {
@@ -330,7 +363,6 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup = new FormGroup({
 
       userID: new FormControl(this.userDetails?.userID ? this.userDetails?.userID : this.loginData?.user.userID),
-      phone: new FormControl(this.userDetails?.phone ? this.userDetails?.phone : ''),
       userProfileID: new FormControl(this.userDetails?.userProfileID ? this.userDetails?.userProfileID : 0),
       detailID: new FormControl(this.userDetails?.detailID ? this.userDetails?.detailID : 0),
       address: new FormControl(this.userDetails?.address ? this.userDetails?.address : '', { nonNullable: true, validators: [Validators.required] }),
@@ -342,14 +374,18 @@ export class CandidateProfileComponent implements OnInit {
       email: new FormControl(this.userDetails?.email ? this.userDetails?.email : this.loginData?.user?.email),
       countryID: new FormControl(this.userDetails?.countryID ? this.userDetails?.countryID : this.loginData?.user.countryID),
       mobile: new FormControl(this.userDetails?.mobile ? this.userDetails?.mobile : this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
-      phoneISDCode: new FormControl(this.userDetails?.phoneISDCode ? this.userDetails?.phoneISDCode : ''),
+      phone: new FormControl(this.telephoneNumber ? this.telephoneNumber.startsWith('+') ? this.telephoneNumber.split('-')[1] : this.loginData?.user.phone : ''),
+      phoneISDCode: new FormControl(),
+      mobileISDCode: new FormControl(this.userDetails?.mobileISDCode ? this.userDetails?.mobileISDCode : ''),
       isFresher: new FormControl(this.userDetails?.overallExperience > 0 ? false : true),
       overallExperience: new FormControl(this.userDetails?.overallExperience ? this.userDetails?.overallExperience : '', { nonNullable: true, validators: [Validators.required] }),
-
     })
+    let temp = this.telephoneNumber.split('-')[0]
+    console.log(temp);
+    console.log(temp.substring(1));
 
-    this.states = await this.fetchState()
-    console.log('states', this.states);
+    this.candidateFormGroup.patchValue({ phoneISDCode: temp.substring(1) })
+    console.log(this.candidateFormGroup);
 
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === this.candidateFormGroup.value.stateID)
@@ -420,7 +456,7 @@ export class CandidateProfileComponent implements OnInit {
   updateTelValue(e: any) {
     console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number)
-    this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
+    this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode.substring(1))
     this.isTelValid = e.validNumber
   }
 
@@ -485,7 +521,7 @@ export class CandidateProfileComponent implements OnInit {
       startDateYear: new FormControl(data?.startDateYear ? data?.startDateYear : '', { nonNullable: true, validators: [] }),
       endDateMonth: new FormControl(data?.endDateMonth ? data?.endDateMonth : '', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl(data?.endDateYear ? data?.endDateYear : '', { nonNullable: true, validators: [] }),
-      endDate: new FormControl(data?.endDate ? new Date(data?.endDate) : ''),
+      endDate: new FormControl(data?.endDate && data?.endDate != '0001-01-01T00:00:00' ? new Date(data?.endDate) : ''),
       jobTitle: new FormControl(data?.jobTitle ? data?.jobTitle : '', { nonNullable: true, validators: [Validators.required] }),
       employmentType: new FormControl(data?.employmentType ? data?.employmentType : ''),
       startDate: new FormControl(data?.startDate ? new Date(data?.startDate) : '', { nonNullable: true, validators: [Validators.required] }),
@@ -598,13 +634,13 @@ export class CandidateProfileComponent implements OnInit {
       userEducationID: new FormControl(data?.userEducationID ? data?.userEducationID : 0),
       school: new FormControl(data?.school ? data?.school : '', { nonNullable: true, validators: [Validators.required] }),
       degreeID: new FormControl(data?.degreeID ? data?.degreeID : '', { validators: [Validators.required] }),
-      fieldOfStudy: new FormControl(data?.fieldOfStudy ? data?.fieldOfStudy : ''),
+      fieldofStudy: new FormControl(data?.fieldofStudy ? data?.fieldofStudy : ''),
       startDateMonth: new FormControl(data?.startDateMonth ? data?.startDateMonth : '', { nonNullable: true, validators: [] }),
       startDateYear: new FormControl(data?.startDateYear ? data?.startDateYear : '', { nonNullable: true, validators: [] }),
       endDateMonth: new FormControl(data?.endDateMonth ? data?.endDateMonth : '', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl(data?.endDateYear ? data?.endDateYear : '', { nonNullable: true, validators: [] }),
       startDate: new FormControl(data?.startDate ? new Date(data?.startDate) : '', { nonNullable: true, validators: [Validators.required] }),
-      endDate: new FormControl(data?.endDate ? new Date(data?.endDate) : '', { nonNullable: true, validators: [Validators.required] }),
+      endDate: new FormControl(data?.endDate && data?.endDate != '0001-01-01T00:00:00' ? new Date(data?.endDate) : '', { nonNullable: true, validators: [Validators.required] }),
       grade: new FormControl(data?.grade ? data?.grade : ''),
       gradingsystemID: new FormControl(data?.gradingsystemID ? data?.gradingsystemID : 1),
       activities: new FormControl(data?.activities ? data?.activities.split(',') : ''),
@@ -710,9 +746,22 @@ export class CandidateProfileComponent implements OnInit {
 
     if (type == 'skills') {
 
+      let updateObject: any = []
+      let createObject: any = []
+
+      this.keySkillsFormGroup.value.keySkillData.forEach((data: any) => {
+        if (data.userSkillID == 0) {
+          createObject.push(data)
+        }
+        else {
+          updateObject.push(data)
+        }
+      })
+
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
           next: (data: any) => {
+
             this.spinnerService.hideLoading();
             this.toastService.add({
               severity: 'success',
@@ -737,13 +786,41 @@ export class CandidateProfileComponent implements OnInit {
       else {
         this.candidateService.putCandidateSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
           next: (data: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Skills update',
-              detail: data.message,
-              life: 2500
-            });
+
+            if (createObject.length > 0) {
+              this.candidateService.postCandidateSkills(createObject).subscribe({
+                next: (data: any) => {
+
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Skills added',
+                    detail: data.message,
+                    life: 2500
+                  });
+                  window.location.reload();
+                },
+                error: (error: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error adding skills',
+                    detail: error.error.message,
+                    life: 2500
+                  });
+                  console.log(error);
+                }
+              })
+            } else {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Skills update',
+                detail: data.message,
+                life: 2500
+              });
+            }
+
             window.location.reload();
           },
           error: (error: any) => {
@@ -765,6 +842,19 @@ export class CandidateProfileComponent implements OnInit {
 
       let formObject: any = [...this.experienceFormGroup.value.experienceData]
 
+      let updateObject: any = []
+      let createObject: any = []
+
+      formObject.forEach((data: any) => {
+        if (data.userEmploymentID == 0) {
+          createObject.push(data)
+        }
+        else {
+          updateObject.push(data)
+        }
+      })
+
+
       formObject.forEach((e: any, ind: any) => {
         if (e.userProjects.length > 0) {
           e.userProjects.forEach((proj: any, index: any) => {
@@ -784,7 +874,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -799,18 +889,45 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        console.log(formObject);
 
-        this.candidateService.putCandidateEmployment(formObject).subscribe({
+        this.candidateService.putCandidateEmployment(updateObject).subscribe({
           next: (data: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Employment update',
-              detail: data.message,
-              life: 2500
-            });
-            window.location.reload();
+
+            if (createObject.length > 0) {
+              this.candidateService.postCandidateEmployment(createObject).subscribe({
+                next: (data: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Employment added',
+                    detail: data.message,
+                    life: 2500
+                  });
+                  // window.location.reload();
+                },
+                error: (error: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error adding employment',
+                    detail: error.error.message,
+                    life: 2500
+                  });
+                  console.log(error);
+                }
+              })
+            } else {
+
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Employment update',
+                detail: data.message,
+                life: 2500
+              });
+            }
+
+            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -834,6 +951,19 @@ export class CandidateProfileComponent implements OnInit {
         formObject[index].activities = formObject[index].activities.toString()
       })
 
+
+      let updateObject: any = []
+      let createObject: any = []
+
+      formObject.forEach((data: any) => {
+        if (data.userEducationID == 0) {
+          createObject.push(data)
+        }
+        else {
+          updateObject.push(data)
+        }
+      })
+
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateEducations(formObject).subscribe({
           next: (data: any) => {
@@ -844,7 +974,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -861,13 +991,42 @@ export class CandidateProfileComponent implements OnInit {
       else {
         this.candidateService.putCandidateEducations(formObject).subscribe({
           next: (data: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Education update',
-              detail: data.message,
-              life: 2500
-            });
+
+            if (createObject.length > 0) {
+              this.candidateService.postCandidateEducations(createObject).subscribe({
+                next: (data: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Education added',
+                    detail: data.message,
+                    life: 2500
+                  });
+                  // window.location.reload();
+                },
+                error: (error: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error adding education',
+                    detail: error.error.message,
+                    life: 2500
+                  });
+                  console.log(error);
+                }
+              })
+            }
+            else {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Education update',
+                detail: data.message,
+                life: 2500
+              });
+            }
+
+
             window.location.reload();
           },
           error: (error: any) => {
@@ -887,6 +1046,19 @@ export class CandidateProfileComponent implements OnInit {
 
     if (type == 'Work Permit') {
       console.log(this.workPermitFromGroup.value);
+
+
+      let updateObject: any = []
+      let createObject: any = []
+
+      this.workPermitFromGroup.value.workPermitData.forEach((data: any) => {
+        if (data.userWorkPermitID == 0) {
+          createObject.push(data)
+        }
+        else {
+          updateObject.push(data)
+        }
+      })
 
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateWorkpermits(this.workPermitFromGroup.value.workPermitData).subscribe({
@@ -913,15 +1085,43 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putCandidateWorkpermits(this.workPermitFromGroup.value.workPermitData).subscribe({
+        this.candidateService.putCandidateWorkpermits(updateObject).subscribe({
           next: (data: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Permit update',
-              detail: data.message,
-              life: 2500
-            });
+
+            if (createObject.length > 0) {
+              this.candidateService.postCandidateWorkpermits(createObject).subscribe({
+                next: (data: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Permit added',
+                    detail: data.message,
+                    life: 2500
+                  });
+                  window.location.reload();
+                },
+                error: (error: any) => {
+                  this.spinnerService.hideLoading();
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error adding permit',
+                    detail: error.error.message,
+                    life: 2500
+                  });
+                  console.log(error);
+                }
+              })
+            } else {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Permit update',
+                detail: data.message,
+                life: 2500
+              });
+            }
+
+
             window.location.reload();
           },
           error: (error: any) => {
@@ -941,6 +1141,18 @@ export class CandidateProfileComponent implements OnInit {
 
     if (type == 'Job Preferance') {
       console.log(this.jobPreferanceFormGroup.value);
+
+      let updateObject: any = []
+      let createObject: any = []
+
+      this.jobPreferanceFormGroup.value.jobPreferanceData.forEach((data: any) => {
+        if (data.userJobPreferenceID == 0) {
+          createObject.push(data)
+        }
+        else {
+          updateObject.push(data)
+        }
+      })
 
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData[0]).subscribe({
@@ -967,7 +1179,7 @@ export class CandidateProfileComponent implements OnInit {
         })
       }
       else {
-        this.candidateService.putCandidatejobpreference(this.jobPreferanceFormGroup.value.jobPreferanceData[0]).subscribe({
+        this.candidateService.putCandidatejobpreference(updateObject[0]).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.toastService.add({
@@ -1139,7 +1351,7 @@ export class CandidateProfileComponent implements OnInit {
           this.modalFunctionality = 'add'
           this.showModal = true
         },
-        disabled: this.getAddDisability()
+        disabled: false
       },
       {
         label: 'Update ' + this.modalType,
@@ -1151,17 +1363,30 @@ export class CandidateProfileComponent implements OnInit {
         disabled: this.getList(this.modalType)
       }
     ];
+    console.log(this.jobSeekerItems)
+
+    this.jobSeekerItems = [
+      {
+        label: this.userJobPreferences?.length >= 1 ? 'Update Job Preferance' : 'Add Job Preferance',
+        command: () => {
+          this.modalFunctionality = this.userJobPreferences?.length >= 1 ? 'update' : 'add'
+          if (this.userJobPreferences?.length >= 1) this.setupUpdateFromGroup()
+          this.showModal = true
+        },
+      }
+    ];
   }
 
-  getAddDisability() {
-    if (this.modalType == 'Job Preferance') {
-      console.log('here', this.userJobPreferences.length <= 1);
-      if (this.userJobPreferences.length >= 1) {
-        return true
-      }
+  jobSeekerItems: any = [
+    {
+      label: this.userJobPreferences?.length >= 1 ? 'Update Job Preferance' : 'Add Job Preferance',
+      command: () => {
+        this.modalFunctionality = this.userJobPreferences?.length >= 1 ? 'update' : 'add'
+        if (this.userJobPreferences?.length >= 1) this.setupUpdateFromGroup()
+        this.showModal = true
+      },
     }
-    return false
-  }
+  ];
 
   getList(modalType: any) {
     if (modalType == 'skills') {
@@ -1287,28 +1512,58 @@ export class CandidateProfileComponent implements OnInit {
     formObject.language = formObject?.language?.toString()
     formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
 
-    this.candidateService.putCandidatebasicDetails(formObject).subscribe({
-      next: (data: any) => {
-        this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Basic details update',
-          detail: data.message,
-          life: 2500
-        });
-        window.location.reload();
-      },
-      error: (error: any) => {
-        this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error basic details',
-          detail: error.error.message,
-          life: 2500
-        });
-        console.log(error);
-      }
-    })
+    if (this.imageData) {
+      this.candidateService.updateCompanyUserProfile(this.imageData, formObject.userID).subscribe((data: any) => {
+        formObject.profilePhoto = data.data
+        this.candidateService.putCandidatebasicDetails(formObject).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Basic details update',
+              detail: data.message,
+              life: 2500
+            });
+            window.location.reload();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error basic details',
+              detail: error.error.message,
+              life: 2500
+            });
+            console.log(error);
+          }
+        })
+      })
+    } else {
+      this.candidateService.putCandidatebasicDetails(formObject).subscribe({
+        next: (data: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Basic details update',
+            detail: data.message,
+            life: 2500
+          });
+          window.location.reload();
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error basic details',
+            detail: error.error.message,
+            life: 2500
+          });
+          console.log(error);
+        }
+      })
+    }
+
+
   }
 
 
@@ -1319,6 +1574,38 @@ export class CandidateProfileComponent implements OnInit {
     this.pdfUrl = environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
+  }
+
+  handleFileUpload(event: any) {
+    console.log('Test File Upload Event:', event);
+    const mime = event.target?.files[0]?.type;
+    const imageSize = event.target?.files[0]?.size;
+    if (imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload Logo',
+        severity: 'error',
+        detail: 'Image size should be less than 2MB',
+      });
+    } else {
+      let reader = new FileReader();
+      reader.readAsDataURL(event.target.files[0]); // read file as data url
+
+      this.imageData = event.target.files
+      reader.onload = (e) => {
+        this.userImageUrl = e.target?.result as string;
+        this.userProfile = {
+          userProfile: this.userImageUrl.split(',')[1],
+          userProfileFileType: mime.split('/')[1],
+        }
+        console.log("company logo", this.userProfile)
+        this.toastService.add({
+          summary: 'Upload Logo',
+          severity: 'success',
+          detail: 'Image updated successfully. Please click on Save button to update changes.',
+        });
+        this.validImage = true;
+      };
+    }
   }
 
 

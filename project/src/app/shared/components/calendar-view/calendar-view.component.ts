@@ -157,6 +157,8 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       },
     },
     onCellDoubleClick: (args) => {
+      console.log(args);
+      this.selectedDateCalendar = [args.date]
       this.showModal(1);
       if (!this.fromRedirection) {
         this.fetchAvailability();
@@ -181,7 +183,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       this.mainModal = true;
       this.showCalendar = false;
       this.showWeeklyHours = false;
-      this.selectedDateCalendar = []
+      // this.selectedDateCalendar = []
       this.buildWeeklyFormGroup()
     }
     else if (val === 2) {
@@ -584,6 +586,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     this.selectedDate = new Date()
     this.getDateArray.clear()
     this.showCalendar = false;
+    this.editableMode = false
     this.preparePayload();
   }
 
@@ -729,17 +732,17 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     }
     return true;
   }
-
+  editableMode = false
   editDatewiseData(event: any) {
     let date = event.date.toISOString()
     let temp = JSON.parse(JSON.stringify(this.fetchedDateWiseData))
-
+    this.editableMode = true
     if (event.event.recurring) {
       this.showWeeklyHours = true
     }
     else {
       this.showCalendar = true
-      temp = temp.filter((e: any) => {
+      temp = temp.filter((e: any) => { 
         if (new Date(e.date).getTime() === new Date(date).getTime())
           return e
       })

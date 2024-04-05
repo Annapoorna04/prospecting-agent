@@ -155,6 +155,14 @@ export class CandidateService {
         return this.http.put(url, body);
     }
 
+    updateCompanyUserProfile(user: any, userId: any): Observable<any> {
+
+        const formData = new FormData();
+        formData.append('file', user[0]);
+        return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userId}`, formData);
+      }
+    
+
 
 
     putCandidateEmployment(body: any) {
