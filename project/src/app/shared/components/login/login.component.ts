@@ -50,6 +50,12 @@ export class LoginComponent {
     this.route.params.subscribe(
       (params: Params) => (this.pageType = params['type'])
     );
+    if(this.pageType){
+      this.store.dispatch(
+        setCurrentSessionAction({ session: this.pageType })
+      );
+    }
+    
   }
 
   loginForm = new FormGroup({
