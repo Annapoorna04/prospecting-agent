@@ -1195,7 +1195,7 @@ ul {
   padding: 0.75rem 0rem !important;
 }
 
-.candidate-update-menu .p-menu-overlay{
+.candidate-update-menu .p-menu-overlay {
   width: 300px !important;
 }
 
@@ -1204,6 +1204,14 @@ ul {
   position: absolute !important;
   z-index: 999 !important;
   padding: 8px !important
+}
+
+.availabilityMenuPopup {
+  width: 180px !important;
+  position: absolute !important;
+  z-index: 999 !important;
+  padding: 8px !important;
+  right: 18% !important;
 }
 
 .ng-star-inserted.p-highlight {

@@ -50,9 +50,12 @@
           style="display: flex;gap: 10px;width: 100%;">
           <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
             <!-- <input type="time" formControlName="startTime" style="width: 100%; padding: 4px;" /> -->
-            <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [appendTo]="'body'"
+            <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
+              (onChange)="checkPreviousToTime('availTimeAllDate', pointIndex)" [appendTo]="'body'"
               placeholder="Select start time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
-            <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime" [appendTo]="'body'"
+            <p-dropdown class="dropdown" [options]="timeArray"
+              [readonly]="getFromarrayControls('availTimeAllDate').value[pointIndex].startTime == null"
+              (onChange)="checkFromTime('availTimeAllDate',pointIndex)" formControlName="endTime" [appendTo]="'body'"
               placeholder="Select end time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
             <!-- <input type="time" formControlName="endTime" style="width: 100%; padding: 4px;" /> -->
             <svg *ngIf="editableMode || getDateArray.value.length > 1" pTooltip="Remove key skill"
@@ -86,9 +89,9 @@
   <ng-template pTemplate="header">
     <h2>{{'Set weekly availability' | titlecase}}</h2>
   </ng-template>
-  <div style="width: 100%; padding : 10px 0px;" class="dialog-content">
-    <div *ngFor="let data of weekDays; let pointIndex = index" style="padding : 10px 0px;">
-      <div style="padding: 12px; border: 1px solid #D4D7DB; border-radius: 10px;position: relative;"
+  <div style="width: 100%;" class="dialog-content">
+    <div *ngFor="let data of weekDays; let pointIndex = index">
+      <div style="padding: 12px; border: 1px solid #D4D7DB; border-radius: 10px;position: relative;margin: 10px 0px;"
         [ngStyle]="{ 'background-color': dayVisibility[data.code] ? '#F4F6F9' : 'white' }">
         <div
           style="font-weight: 500;font-size: 16px;padding: 10px 0px;display: flex;flex-direction: row;justify-content: space-between;gap: 20px;">
@@ -115,7 +118,7 @@
                 (click)="toggleMenu(pointIndex,data.name)">
                 content_copy
               </span>
-              <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items">
+              <p-menu class="availabilityMenuPopup" *ngIf="activeMenuIndex === pointIndex" [model]="items">
                 <ng-template let-item let-i="index" pTemplate="item" [formGroup]="weekDaysFormGroup">
                   <div *ngIf="item.index != 7"
                     style="display: flex; flex-direction: row; gap: 10px; align-items: center;padding: 4px;">
@@ -137,6 +140,7 @@
             </div>
           </div>
         </div>
+
         <div [formArrayName]="getFormArrayName(data.name)" style="display: flex;
             flex-direction: column;
             gap: 10px;" [id]="data.code" [ngStyle]="{ 'height': dayVisibility[data.code] ? 'auto' : '0px' }"
@@ -146,9 +150,11 @@
               [formGroupName]="pointIndex">
               <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
                 <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
-                  placeholder="Select start time" optionLabel="name" optionValue="name"
-                  [showClear]="false"></p-dropdown>
-                <p-dropdown class="dropdown" [options]="timeArray" formControlName="endTime"
+                  (onChange)="checkPreviousToTime(data.name, pointIndex)" placeholder="Select start time"
+                  optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
+                <p-dropdown class="dropdown" [options]="timeArray"
+                  [readonly]="getFromarrayControls(data.name).value[pointIndex].startTime == null"
+                  formControlName="endTime" (onChange)="checkFromTime(data.name,pointIndex)"
                   placeholder="Select end time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
                 <svg pTooltip="Remove key skill" (click)="removeArrayData(data.name, pointIndex,data.code)"
                   style="cursor:pointer;width: 50px !important;" width="25" height="25" viewBox="0 0 25 25" fill="none"

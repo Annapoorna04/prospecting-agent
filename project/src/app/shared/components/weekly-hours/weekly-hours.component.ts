@@ -357,8 +357,8 @@ export class WeeklyHoursComponent implements OnInit {
 
   createWeeklyHours(fetchedValue?: any) {
     return new FormGroup({
-      startTime: new FormControl(fetchedValue?.startTime ? fetchedValue?.startTime : '', { nonNullable: true, validators: [Validators.required] }),
-      endTime: new FormControl(fetchedValue?.endTime ? fetchedValue?.endTime : '', { nonNullable: true, validators: [Validators.required] }),
+      startTime: new FormControl(fetchedValue?.startTime ? fetchedValue?.startTime : null, { nonNullable: true, validators: [Validators.required] }),
+      endTime: new FormControl(fetchedValue?.endTime ? fetchedValue?.endTime : null, { nonNullable: true, validators: [Validators.required] }),
     })
   }
 
@@ -592,4 +592,41 @@ export class WeeklyHoursComponent implements OnInit {
     }
     return true;
   }
+
+  checkPreviousToTime(data: any, index: any) {
+    let temp = this.getFromarrayControls(data).value
+    temp.forEach((val: any, ind: any) => {
+      if (ind == index - 1) {
+        if (this.isTimeGreaterThan(val.endTime, temp[index].startTime,)) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Invalid time error',
+            detail: `Please enter time greater than ${val.endTime}`,
+            life: 2500
+          });
+          this.getFromarrayControls(data).controls[index].get('startTime')?.setValue(null)
+        }
+      }
+    })
+  }
+
+  checkFromTime(data: any, index: any) {
+    let temp = this.getFromarrayControls(data).value
+    if (this.isTimeGreaterThan(temp[index].startTime, temp[index].endTime)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid time error',
+        detail: `Please enter time greater than ${temp[index].startTime}`,
+        life: 2500
+      });
+      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null)
+    }
+  }
+
+  isTimeGreaterThan(firstTime: any, secondTime: any) {
+    const firstDate = new Date('2000-01-01 ' + firstTime);
+    const secondDate = new Date('2000-01-01 ' + secondTime);
+    return firstDate.getTime() >= secondDate.getTime();
+  }
+
 }
