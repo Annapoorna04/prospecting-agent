@@ -20,7 +20,7 @@ import { FormsModule } from '@angular/forms';
 import { ChangeTempPasswordComponent } from './components/change-temp-password/change-temp-password.component';
 import { ToastrModule } from 'ngx-toastr';
 import { A404PageComponent } from './components/a404-page/a404-page.component';
-import { RedirectedSetAvailability } from './components/company-set-availability/company-set-availability.component';
+import { RedirectedSetAvailability } from './components/redirected-set-availability/redirected-availability.component';
 
 
 @NgModule({

@@ -8,9 +8,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
-  selector: 'hb-company-set-availability',
-  templateUrl: './company-set-availability.component.html',
-  styleUrl: './company-set-availability.component.scss'
+  selector: 'hb-redirected-set-availability',
+  templateUrl: './redirected-availability.component.html',
+  styleUrl: './redirected-availability.component.scss'
 })
 export class RedirectedSetAvailability implements OnInit {
   companyUsers: any;

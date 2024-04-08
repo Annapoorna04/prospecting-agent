@@ -16,6 +16,7 @@ import { PostJobService } from './features/company/job-post/post-job.service';
 import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
 import { CandidateService } from './features/candidate/candidate.service';
 import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
+import { InterviewerService } from './features/interviewer/interviewer.service';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -29,6 +30,7 @@ import { AvailabilityService } from './shared/components/weekly-hours/weekly-hou
     CommonService,
     CompanyService,
     CandidateService,
+    InterviewerService,
     AvailabilityService,
     CandidateSharedService,
     JobPostService,
@@ -119,7 +121,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         console.log('from app init');
 
-      this.handleRoute(this.router.url);
+        this.handleRoute(this.router.url);
       }
     });
   }
@@ -133,14 +135,14 @@ export class AppComponent implements OnInit {
 
 
     let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
-      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword','/jobseeker']
+      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
     let checkCreditRoutes = [
       '/company/jobs/post-job',
       '/company/jobs/edit-jobs',
       '/company/jobs/clone-jobs',
     ];
 
-    let candidateRestrictedRoutes = ['/home','/jobseeker/jobseeker-registration/1','/jobseeker/jobseeker-registration/2','/jobseeker/jobseeker-registration/3','/company']
+    let candidateRestrictedRoutes = ['/home', '/jobseeker/jobseeker-registration/1', '/jobseeker/jobseeker-registration/2', '/jobseeker/jobseeker-registration/3', '/company', '/interviewer']
 
     if (loginData) {
 
@@ -162,10 +164,10 @@ export class AppComponent implements OnInit {
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
-            case !loginData.isKYC || loginData.isKYC == false :
+            case !loginData.isKYC || loginData.isKYC == false:
               console.log('CANDIDATE case3', true)
 
-              
+
               this.navigateTo('/jobseeker/jobseeker-registration/3');
               break;
 
@@ -176,7 +178,7 @@ export class AppComponent implements OnInit {
                 console.log('form default if')
                 this.navigateTo('/jobseeker/candidate-dashboard');
               }
-              else{
+              else {
                 console.log('form default else')
                 this.navigateTo(data);
               }
@@ -185,6 +187,22 @@ export class AppComponent implements OnInit {
           break;
 
         ////////////////job seeker routes guard /////////////////////////////
+
+        //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
+        case loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
+          let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company']; 
+          if (
+            interviewerRestrictedRoutes.some((route) => data.startsWith(route))
+          ) {
+            console.log('form default if')
+            this.navigateTo('/interviewer/dashboard');
+          }
+          else {
+            console.log('form default else')
+            this.navigateTo(data);
+          }
+          break;
+        //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
 
 
         ////////////////Company routes guard /////////////////////////////

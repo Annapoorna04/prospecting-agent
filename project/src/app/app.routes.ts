@@ -13,7 +13,7 @@ import { ResetPasswordComponent } from './core/components/reset-password/reset-p
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
 import { A404PageComponent } from './core/components/a404-page/a404-page.component';
-import { RedirectedSetAvailability } from './core/components/company-set-availability/company-set-availability.component';
+import { RedirectedSetAvailability } from './core/components/redirected-set-availability/redirected-availability.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -25,6 +25,9 @@ export const routes: Routes = [
   {
     path: 'jobseeker', canActivate: [HomeGuard], loadChildren: () => import('./features/candidate/candidate.module').then(m => m.CandidateModule),
     data: { roles: roles.candidate },
+  },
+  {
+    path: 'interviewer', canActivate: [HomeGuard], loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule),
   },
   {
     path: 'signup/:type', component: AuthenticateComponent,

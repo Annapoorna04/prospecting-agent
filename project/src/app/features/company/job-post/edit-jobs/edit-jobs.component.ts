@@ -1601,7 +1601,7 @@ export class EditJobsComponent implements OnInit {
         this.updatedHeaderParts['modifiedDate'] = new Date();
         this.showHeaderModal = false;
         this.latestValueofParticularSection = this.updatedHeaderParts;
-        if (this.jobPostData.status !== 'Drafted') {
+        if (this.jobPostData.status !== 'DRAFTED') {
           this.toastService.add({
             summary: 'JobPost Header',
             severity: 'success',
@@ -1872,7 +1872,7 @@ export class EditJobsComponent implements OnInit {
 
   onSaveAsDraft() {
     this.setJobDataObtained();
-    if (this.jobPostData.status !== 'Drafted') {
+    if (this.jobPostData.status !== 'DRAFTED') {
       let err = '';
       if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
         err += 'Location, '

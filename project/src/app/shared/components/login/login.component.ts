@@ -39,7 +39,7 @@ export class LoginComponent {
     // this.currentUser$ = this.store.pipe(select(errorReducer));
     afterRender(() => {
       // Focus the first input element in this component.
-      elementRef.nativeElement.querySelector('hb-rich-text-editor')?.focus();
+      this.elementRef.nativeElement.querySelector('hb-rich-text-editor')?.focus();
     });
   }
 
@@ -48,7 +48,7 @@ export class LoginComponent {
 
   ngOnInit() {
     this.route.params.subscribe(
-      (params: Params) => (this.pageType = params['type'])
+      (params: Params) => { (this.pageType = params['type']); console.log('pageType ', this.pageType) }
     );
     if(this.pageType){
       this.store.dispatch(
@@ -168,33 +168,43 @@ export class LoginComponent {
 
               this.candidateService.initializeVariables();
               // (response.data.userDetail?.userProfileID > 0) ?
-              this.router.navigate([`/jobseeker/candidate-dashboard`]) 
+              this.router.navigate([`/jobseeker/candidate-dashboard`])
               //   this.router.navigate([`/${this.pageType}/profile`]);
             }
             else if (this.pageType.toUpperCase().includes('INTERVIEWER')) {
-              const currentInterviewer = {
-                ...response.data.userDetail,
-                firstName: response.data.user.firstName,
-                lastname: response.data.user.lastname,
-                email: response.data.user.email,
-                phone: response.data.user.phone,
-                mobile: response.data.user.mobile,
-                countryID: response.data.user.countryID,
-              };
 
-              console.log('Current Interviewer object:', currentInterviewer);
-              this.userService.storeInterviewerUserProfile(response.data);
-              this.store.dispatch(
-                setCurrentInterviewerAction({ interviewer: currentInterviewer })
+              if (!response.data?.isEmailConfirmed) {
+                this.router.navigate(['/verify-email'], {
+                  queryParams: { email },
+                });
+                return;
+              }
+              this.userService.saveToken(response?.data?.token);
+              this.userService.setLoginUser(email);
+              if (response['data']?.usersData?.isTemporaryPassword == true) {
+                localStorage.setItem('TempPassword', JSON.stringify(true));
+                // this.changePasswordForm.get('email')?.setValue(email);
+                // this.showChangePasswordModal = true;
+                this.router.navigate(['/changetemppassword'])
+                return;
+              }
+              localStorage.setItem(
+                'loginData',
+                JSON.stringify({ ...response?.data, userID: response?.data?.user?.userID })
               );
+              // this.userService.storeCompanyProfile(response?.data?.usersData);
+              // this.userService.storeCompanyUserProfile(
+              //   response?.data?.user
+              // );
               this.store.dispatch(
-                setCurrentSessionAction({
-                  session: pageTypeConstants.interviewer,
-                })
+                setCurrentSessionAction({ session: pageTypeConstants.interviewer })
               );
-              response.data.userDetail?.userProfileID > 0
-                ? this.router.navigate([`/${this.pageType}/dashboard`])
-                : this.router.navigate([`/${this.pageType}/profile`]);
+              if (
+                response?.data?.user?.userID > 0
+              ) {
+                this.router.navigate(['/interviewer/dashboard']);
+                console.log('final place..............')
+              }
             }
           } else {
             this.router.navigate(['verify-email'], {

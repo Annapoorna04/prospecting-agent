@@ -71,7 +71,8 @@ import { CandidateProfileViewComponent } from './candidate-profile/candidate-pro
     JobPostComponent,
     EditJobsComponent,
     JobPostDashboardComponent,
-    ViewJobsComponent
+    ViewJobsComponent,
+    CompanySetAvailabilityComponent
   ],
   providers: [CompanyService, CountryService],
 })

@@ -331,7 +331,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       //   return '#d9534f'; // Red
       case 'ONHOLD':
         return '#f0ad4e'; // Orange
-      case 'Drafted':
+      case 'DRAFTED':
         return '#5bc0de'; // Blue
       default:
         return '#000'; // Default

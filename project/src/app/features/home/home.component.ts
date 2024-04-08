@@ -42,41 +42,32 @@ export class HomeComponent implements OnInit {
   imagePath = environment.imageSrc;
   images = {
     banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
+    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,
+    jobDown: `${environment.imageSrc}/dwn-job-icon.png`,
+    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`,
   }
-  userData:any;
+  userData: any;
 
   constructor(
     private store: Store<IAppState>,
     private router: Router,
-    private userService:UserService,
+    private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object
-  ){
+  ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    // if(isPlatformBrowser(this.platformId)){
-    //   let loginData:any = localStorage.getItem('loginData')
-    //   loginData = JSON.parse(loginData)
-     
-    //    if(+loginData?.companyID == 0){
-    //     this.router.navigate(['/company/profile']);
-    //   }
-    //   else if(+loginData?.companyID > 0 && !this.userService.isPaymentDone() )
-    //   {
-    //     this.router.navigate(['/company/payment-profile']);
-    //   }
-    //   else if(+loginData?.companyID > 0 && this.userService.isPaymentDone() )
-    //   {
-    //     this.router.navigate(['/company/dashboard']);
-    //   }
-
-    // }
   }
 
   ngOnInit(): void {
     this.currentUser$.subscribe(userData => {
       this.userData = userData
+      if (!this.userData && isPlatformBrowser(this.platformId)) {
+        let loginData: any = localStorage.getItem('loginData')
+        loginData = JSON.parse(loginData)
+
+        if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+          this.userData = loginData
+        }
+      }
     })
   }
 
