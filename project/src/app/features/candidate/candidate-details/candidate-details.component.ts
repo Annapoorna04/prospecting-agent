@@ -290,6 +290,17 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.editorComponent && this.editorComponent.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
+
+    
+    this.experienceFormArray.controls.forEach((data, index)=> {
+      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+        this.experienceFormArray.controls[index].get('endDate')?.disable()
+        this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      } else {
+        this.experienceFormArray.controls[index].get('endDate')?.enable()
+        this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      }
+    })
   }
 
 

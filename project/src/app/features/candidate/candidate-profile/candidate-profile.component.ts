@@ -184,7 +184,7 @@ export class CandidateProfileComponent implements OnInit {
     this.loginData = this.userService.getLoginData()
     console.log('login data', this.loginData);
 
-    this.store.select(selectMasterData).subscribe(masterData => {
+    this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
@@ -1338,6 +1338,16 @@ export class CandidateProfileComponent implements OnInit {
         },
       }
     ];
+
+    this.experienceFormArray.controls.forEach((data, index)=> {
+      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+        this.experienceFormArray.controls[index].get('endDate')?.disable()
+        this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      } else {
+        this.experienceFormArray.controls[index].get('endDate')?.enable()
+        this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      }
+    })
   }
 
   jobSeekerItems: any = [

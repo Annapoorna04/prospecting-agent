@@ -10,6 +10,8 @@ import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ICity, IState } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
+import { NavigationExtras, NavigationStart, Router, Event } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -72,13 +74,17 @@ export class ViewUserProfileComponent {
     user: `${environment.imageSrc}/userimage-new.png`,
   };
 
+  clonedFetchedData: any;
+  private routerSubscription?: Subscription;
+
 
   constructor(
     private store: Store<IAppState>,
     private service: CompanyService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    private router: Router,
   ) {
     this.userImageUrl = this.images.dummy;
   }
@@ -90,6 +96,20 @@ export class ViewUserProfileComponent {
     });
 
     this.fetchUserData();
+
+    this.routerSubscription = this.router.events.subscribe((event: Event) => {
+      if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
+        // Handle navigation start event
+        console.log('Navigation started');
+        if (!this.disableSaveButton()) {
+          alert('Unsaved changes detected! Please save changes before proceeding.');
+          const extras: NavigationExtras = {
+            skipLocationChange: true // Prevents the URL from updating
+          };
+          this.router.navigate([], extras);
+        }
+      }
+    })
   }
 
   fetchUserData() {
@@ -99,6 +119,8 @@ export class ViewUserProfileComponent {
         console.log(data);
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
+        this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
+        this.clonedFetchedData = JSON.parse(JSON.stringify(this.fetchedData))
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
         this.userProfile = this.fetchedData.profilePhoto
@@ -136,6 +158,7 @@ export class ViewUserProfileComponent {
 
   showDialog() {
     this.visible = true;
+    this.setPhoneNumber();
   }
 
   onUpdate() {
@@ -154,6 +177,12 @@ export class ViewUserProfileComponent {
     this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
     this.fetchedData.userSkills = this.userSkills;
     this.visible = false
+
+    this.toastService.add({
+      summary: 'Basic Details',
+      severity: 'success',
+      detail: 'Details updated successfully. Please click on Save button to save changes.',
+    });     
   }
   imageData: any
 
@@ -174,9 +203,10 @@ export class ViewUserProfileComponent {
             this.toastService.add({
               severity: 'success',
               summary: 'Company user update',
-              detail: data?.message,
+              detail: 'Company details saved successfully.',
               life: 3000
             });
+            this.fetchUserData();
             this.loadingService.hideLoading()
           },
           error: (err: any) => {
@@ -197,9 +227,10 @@ export class ViewUserProfileComponent {
           this.toastService.add({
             severity: 'success',
             summary: 'Company user update',
-            detail: data?.message,
+            detail: 'Company details saved successfully.',
             life: 3000
           });
+          this.fetchUserData();
           this.loadingService.hideLoading()
         },
         error: (err: any) => {
@@ -422,5 +453,18 @@ export class ViewUserProfileComponent {
 
   handleFileSelect(event: any) {
     console.log('Test File Select Event:', event);
+  }
+
+  disableSaveButton(): boolean{
+    if(this.deepValueEqual(this.clonedFetchedData, this.fetchedData)){
+      return true;
+    } else return false
+  }
+
+  deepValueEqual(obj1: any, obj2: any): boolean {
+    const stringifiedObj1 = JSON.stringify(obj1);
+    const stringifiedObj2 = JSON.stringify(obj2);
+
+    return stringifiedObj1 === stringifiedObj2;
   }
 }

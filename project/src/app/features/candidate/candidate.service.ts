@@ -36,7 +36,7 @@ export class CandidateService {
         console.log('constructed candidate service', this.masterData);
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
-        const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData.user.userID}`;
+        const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
     
