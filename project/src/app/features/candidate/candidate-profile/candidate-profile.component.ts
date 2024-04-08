@@ -344,21 +344,21 @@ export class CandidateProfileComponent implements OnInit {
       overallExperience: new FormControl(this.userDetails?.overallExperience ? this.userDetails?.overallExperience : '', { nonNullable: true, validators: [Validators.required] }),
     })
     let temp = this.telephoneNumber.split('-')[0]
-    console.log(temp);
-    console.log(temp.substring(1));
 
     this.candidateFormGroup.patchValue({ phoneISDCode: temp.substring(1) })
-    console.log(this.candidateFormGroup);
+
+    this.setStates(this.candidateFormGroup.value.countryID)
 
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === this.candidateFormGroup.value.stateID)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
     this.masterData?.countries?.forEach((e: any) => {
-      if (e.countryID == this.loginData?.user.countryID) {
+      if (e.countryID == this.candidateFormGroup.value.countryID) {
         this.selectedCountry = e.isdCode
       }
     })
+
 
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
