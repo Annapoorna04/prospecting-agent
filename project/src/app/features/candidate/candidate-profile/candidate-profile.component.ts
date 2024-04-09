@@ -1339,8 +1339,8 @@ export class CandidateProfileComponent implements OnInit {
       }
     ];
 
-    this.experienceFormArray.controls.forEach((data, index) => {
-      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+    this.experienceFormArray.controls.forEach((data, index)=> {
+      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
         this.experienceFormArray.controls[index].get('endDate')?.disable()
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
       } else {

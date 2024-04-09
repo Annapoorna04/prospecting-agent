@@ -291,16 +291,18 @@ export class CandidateDetailsComponent implements OnInit {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
 
-    
-    this.experienceFormArray.controls.forEach((data, index)=> {
-      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
-        this.experienceFormArray.controls[index].get('endDate')?.disable()
-        this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-      } else {
-        this.experienceFormArray.controls[index].get('endDate')?.enable()
-        this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-      }
-    })
+    if(this.activeSection == 2){
+
+      this.experienceFormArray.controls.forEach((data, index)=> {
+        if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+          this.experienceFormArray.controls[index].get('endDate')?.disable()
+          this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+        } else {
+          this.experienceFormArray.controls[index].get('endDate')?.enable()
+          this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+        }
+      })
+    }
   }
 
 
@@ -462,7 +464,7 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   get experienceFormArray() {
-    return this.experienceFormGroup.get('experienceData') as FormArray
+    return this.experienceFormGroup?.get('experienceData') as FormArray
   }
 
   createxperienceFormArray() {
@@ -779,6 +781,15 @@ export class CandidateDetailsComponent implements OnInit {
           this.activeSection = 2
           this.loadingService.hideLoading()
           this.buildSecondPageData()
+          this.experienceFormArray.controls.forEach((data, index)=> {
+            if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+              this.experienceFormArray.controls[index].get('endDate')?.disable()
+              this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+            } else {
+              this.experienceFormArray.controls[index].get('endDate')?.enable()
+              this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+            }
+          })
 
         },
         error: (err: any) => {
