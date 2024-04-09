@@ -1339,8 +1339,8 @@ export class CandidateProfileComponent implements OnInit {
       }
     ];
 
-    this.experienceFormArray.controls.forEach((data, index)=> {
-      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+    this.experienceFormArray.controls.forEach((data, index) => {
+      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
         this.experienceFormArray.controls[index].get('endDate')?.disable()
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
       } else {
@@ -1392,6 +1392,7 @@ export class CandidateProfileComponent implements OnInit {
   userProjects: any
 
   setupUpdateFromGroup() {
+    console.log(this.modalType);
 
     if (this.modalType == 'skills') {
       this.removekeySkillData(0)
@@ -1401,9 +1402,6 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (this.modalType == 'Employment') {
-      // this.experienceFormGroup = new FormGroup({
-      //   experienceData: new FormArray([this.createxperienceFormArray()])
-      // })
       let projectTemp = []
       this.removexperienceData(0)
       this.currentCompanies.forEach((skData: any, index: any) => {
@@ -1435,9 +1433,14 @@ export class CandidateProfileComponent implements OnInit {
 
     if (this.modalType == 'Job Preferance') {
       this.removJobPreferanceData(0)
-      this.userJobPreferences.forEach((skData: any) => {
-        this.addJobPreferance(skData)
-      })
+      if (this.userJobPreferences.length > 0) {
+        this.userJobPreferences.forEach((skData: any) => {
+          this.addJobPreferance(skData)
+        })
+      } else {
+        this.addJobPreferance()
+      }
+
     }
 
   }

@@ -382,11 +382,13 @@
                         </div>
 
                         <p-menu class="candidate-update-menu" #menu [model]="jobSeekerItems" [popup]="true"></p-menu>
-
+                        {{userJobPreferences.length}}
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
-                            (click)="modalType = 'Job Preferance'" (click)="updateMenuItems()" pInputText
-                            pTooltip="Edit" tooltipPosition="bottom" (click)="menu.toggle($event)">
+                            (click)="modalType = 'Job Preferance'"
+                            (click)="modalFunctionality = userJobPreferences?.length == 0 ? 'add' : 'update' "
+                            (click)="showModal = true" (click)="setupUpdateFromGroup()"
+                            [pTooltip]=" userJobPreferences?.length == 0 ? 'Add' : 'Update'" tooltipPosition="bottom">
                         </button>
 
                     </div>
@@ -604,7 +606,8 @@
                             <th style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
                             <th style="padding: 10px;">Month of Experience<span class="mandatory">*</span></th>
                             <th style="padding: 10px;text-align: center;">Is Primary</th>
-                            <th style="padding: 10px;text-align: center;"  *ngIf="keySkillsFormArray.value.length > 1  ">Actions</th>
+                            <th style="padding: 10px;text-align: center;" *ngIf="keySkillsFormArray.value.length > 1  ">
+                                Actions</th>
                         </tr>
                     </thead>
                     <tbody formArrayName="keySkillData">
@@ -1679,7 +1682,7 @@
                     </div>
 
 
-                    <div class="row" >
+                    <div class="row">
 
                         <div class="col-lg-4">
                             <label>Gender<span class="mandatory">*</span></label>

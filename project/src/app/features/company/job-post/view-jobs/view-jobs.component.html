@@ -341,6 +341,9 @@
                             </div>
                         </p-tabPanel>
                         <p-tabPanel header="Interviews">
+                            <div *ngIf="activeTabIndex == 2">
+                                <hb-interviews  [jobId]="jobPostID"></hb-interviews>
+                            </div>
                         </p-tabPanel>
                     </ng-container> 
                 </p-tabView> 
