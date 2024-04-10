@@ -190,6 +190,7 @@ export class AppComponent implements OnInit {
 
         //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
         case loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
+          console.log('logindata', loginData);
           let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company']; 
           if (
             interviewerRestrictedRoutes.some((route) => data.startsWith(route))

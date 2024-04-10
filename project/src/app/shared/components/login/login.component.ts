@@ -8,15 +8,14 @@ import {
 } from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { validateEmailWithTwoDotsMax } from '../../validators/email-validators';
 import { setCurrentSessionAction } from '../../../core/store/core.actions';
 import { setCurrentCandidateAction } from '../../../core/store/candidate/candidate.actions';
-import { setCurrentInterviewerAction } from '../../../core/store/interviewer/interviewer.actions';
-import { RegisterValidators } from '../../validators/register-validators';
 import { CommonService } from '../../services/common.service';
 import { CandidateService } from "../../../features/candidate/candidate.service";
+import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -32,9 +31,9 @@ export class LoginComponent {
     private toastService: MessageService,
     private store: Store,
     private loadingService: LoadingSpinnerService,
-    private commonService: CommonService,
     private elementRef: ElementRef,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    private interviewerService: InterviewerService
   ) {
     // this.currentUser$ = this.store.pipe(select(errorReducer));
     afterRender(() => {
@@ -183,8 +182,6 @@ export class LoginComponent {
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
-                // this.changePasswordForm.get('email')?.setValue(email);
-                // this.showChangePasswordModal = true;
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
@@ -192,18 +189,14 @@ export class LoginComponent {
                 'loginData',
                 JSON.stringify({ ...response?.data, userID: response?.data?.user?.userID })
               );
-              // this.userService.storeCompanyProfile(response?.data?.usersData);
-              // this.userService.storeCompanyUserProfile(
-              //   response?.data?.user
-              // );
               this.store.dispatch(
                 setCurrentSessionAction({ session: pageTypeConstants.interviewer })
               );
+              this.interviewerService.initializeVariables();
               if (
                 response?.data?.user?.userID > 0
               ) {
                 this.router.navigate(['/interviewer/dashboard']);
-                console.log('final place..............')
               }
             }
           } else {
