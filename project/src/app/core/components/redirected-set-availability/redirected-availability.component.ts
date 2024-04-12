@@ -85,7 +85,7 @@ export class RedirectedSetAvailability implements OnInit {
         this.apiCallMade = true
         this.loaderService.hideLoading();
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        this.router.navigate(['/home'])
+        // this.router.navigate(['/home'])
       },
       error: (error) => {
         this.loaderService.hideLoading();

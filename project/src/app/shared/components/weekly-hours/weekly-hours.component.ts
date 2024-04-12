@@ -479,11 +479,12 @@ export class WeeklyHoursComponent implements OnInit {
     formObject.userAvailabilityDateTime = []
     formObject.userAvailabilityDayTime = []
     formObject.createdDate = new Date()
-    formObject.createdBy = loginData.email
     if (this.fromRedirection) {
       formObject.token = this.token;
     }
     formObject.userId = loginData?.userID;
+    formObject.createdBy = loginData?.email
+
 
 
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')

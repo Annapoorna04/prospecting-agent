@@ -621,13 +621,15 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       loginData = loginData.user
     }
     let formObject = <any>{}
-    formObject.userID = loginData.userID
     formObject.userAvailabilityDateTime = []
     formObject.userAvailabilityDayTime = []
-    formObject.createdBy = loginData.email
     formObject.createdDate = new Date()
     if (this.fromRedirection) {
       formObject.token = this.token;
+    }
+    else {
+      formObject.userID = loginData?.userID
+      formObject.createdBy = loginData?.email
     }
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 
@@ -640,7 +642,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
 
     let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
 
-    console.log(filteredWeekDaysData);
 
     Object.keys(filteredWeekDaysData).forEach((val: any) => {
       if (!val.startsWith('avail')) {
