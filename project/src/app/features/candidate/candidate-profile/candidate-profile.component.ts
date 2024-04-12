@@ -211,7 +211,7 @@ export class CandidateProfileComponent implements OnInit {
         });
         this.userImageUrl = environment.companyProfileImg + this.containerName + '/' + this.userProfile
 
-        this.pdfUrl = candidatePayload.data?.user?.resume
+        this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + this.loginData.user.containerName + '/' + candidatePayload.data?.user?.resume : null
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
@@ -1339,8 +1339,8 @@ export class CandidateProfileComponent implements OnInit {
       }
     ];
 
-    this.experienceFormArray.controls.forEach((data, index)=> {
-      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+    this.experienceFormArray.controls.forEach((data, index) => {
+      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
         this.experienceFormArray.controls[index].get('endDate')?.disable()
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
       } else {
@@ -1546,8 +1546,6 @@ export class CandidateProfileComponent implements OnInit {
   pdfUrl!: any
   viewResume() {
     if (!this.pdfUrl) return
-    console.log(this.loginData);
-    this.pdfUrl = environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }

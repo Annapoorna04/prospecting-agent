@@ -28,42 +28,70 @@
                 </hb-textinput>
             </div>
         </div>
-        <button pButton class="p-button-primary mx-2" type="submit" label="Apply" (click)="applyJob()"></button>
+        <button pButton class="p-button-primary mx-2" type="submit" label="Apply"   (click)="showResumePopup = true"></button>
         <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
     </div>
 </p-dialog>
 
+<p-dialog header="Upload Resume" [(visible)]="showResumePopup" [style]="{width: 'clamp(180px, 80%, 700px)'}"
+   [modal]="true">
+
+   <div class="grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
+
+      <div>
+         Be sure to include an updated resume
+      </div>
+
+
+      <div *ngIf="uploadedFileName"
+         style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
+         <div
+            [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
+            {{uploadedFileType == 'application/pdf' ? 'PDF' : 'WORD'}}</div>
+         <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
+            <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
+            <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate' }}</span>
+         </div>
+         <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
+            <p-radioButton (click)="radioClicked($event)"></p-radioButton>
+         </div>
+      </div>
+
+      <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
+      <div class="w-full d-flex justify-content-start flex-column">
+         <button pButton class=" p-button-outlined mx-2" type="submit"
+            style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+            (click)="userResume.click()">
+            <span class="material-symbols-outlined" style="color: #1BA80F;">
+               upload_file
+            </span>
+            Upload Resume</button>
+         <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
+      </div>
+
+
+      <div style="display: flex;flex-direction: row;gap: 10px;">
+         <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application" (click)="applyJob()"
+            [disabled]="!checkedCheckbox"></button>
+         <button pButton type="button" label="Back" class="p-button-danger" (click)="showResumePopup = false"></button>
+      </div>
+
+
+   </div>
+</p-dialog>
+
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar *ngIf="user==='company'"></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-    <!-- PAGE CONTENT SECTION -->
+
     <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
         <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
             <div class="d-flex justify-content-end mt-3">
                     <a class="green" routerLink="/"><i class="pi pi-home me-2"></i>DASHBOARD</a>
             </div>
             <div class="d-flex justify-content-between">
                 <h1 class="inner-title">{{jobPostData?.title | titlecase}}</h1>
-                <!-- <div class="d-flex">
-                    <label class="switch">
-                        <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="changeActiveState()"
-                            [ngModelOptions]="{standalone: true}">
-                        <div class="slider round">
-                            <span class="on">YES</span>
-                            <span class="off">NO</span>
-                        </div>
-                    </label>
-
-                    <span style="padding-top: 4px;
-                    font-size: 18px;
-                    font-weight: 500;
-                    padding-left: 3px;">
-                        Active
-                    </span>
-                </div> -->
+       
             </div>
             <div class="tile job-tile">
                 <div class="row">
@@ -342,7 +370,7 @@
                         </p-tabPanel>
                         <p-tabPanel header="Interviews">
                             <div *ngIf="activeTabIndex == 2">
-                                <hb-interviews  [jobId]="jobPostID"></hb-interviews>
+                                <hb-interviews  [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true" ></hb-interviews>
                             </div>
                         </p-tabPanel>
                     </ng-container> 

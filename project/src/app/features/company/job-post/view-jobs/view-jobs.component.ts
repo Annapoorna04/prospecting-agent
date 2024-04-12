@@ -39,6 +39,8 @@ import { CandidateService } from '../../../candidate/candidate.service';
 export class ViewJobsComponent implements OnInit {
   @Input() user: string = 'company';
   @Input() isApplied: boolean = false;
+  showResumePopup = false
+
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
@@ -86,7 +88,9 @@ export class ViewJobsComponent implements OnInit {
   locationControls!: IJobPostLocationControls;
   qualificationControls!: IJobPostQualificationControls;
   skillOptions: any = [];
-  jobPostID = 0;
+  jobPostID: any;
+  companyID: any;
+  userID: any;
   checkurl: string = '';
   showBasicDetailsModal: boolean = false;
   showHeaderModal: boolean = false;
@@ -183,6 +187,10 @@ export class ViewJobsComponent implements OnInit {
     private companyService: CompanyService,
     private candidateService: CandidateService
   ) {
+    this.companyID = this.userService.getLoginData()
+    this.companyID = this.companyID.companyID
+    this.loginData = this.userService.getLoginData()
+
   }
 
   ngOnInit() {
@@ -190,8 +198,8 @@ export class ViewJobsComponent implements OnInit {
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
 
-    this.activatedRoute.queryParamMap.subscribe((params:any) => {
-      if(params?.params?.activeTab){
+    this.activatedRoute.queryParamMap.subscribe((params: any) => {
+      if (params?.params?.activeTab) {
         this.activeTabIndex = params?.params?.activeTab
       }
     })
@@ -321,8 +329,100 @@ export class ViewJobsComponent implements OnInit {
         mobile: this.candidateService.getUserMobile().split('-')
       }
       this.setupApplyForm();
+
+      this.candidateService.getCandidateData().subscribe({
+        next: (data: any) => {
+          this.loggedInCandidate = data.data
+          console.log('logged', this.loggedInCandidate);
+          this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+
+          if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+            this.uploadedFileType = 'application/pdf'
+          }
+        }
+      })
+
     }
   }
+  uploadedFileName: any
+  uploadedFileType: any
+  loggedInCandidate: any
+  checkedCheckbox = false
+  actualUploadedImage: any
+  isResumeUploaded: any
+  uploadedImage: any
+  getBackgroundColor() {
+    return this.uploadedFileType === 'application/pdf' ? '#FF281D' : '#47A8EF';
+  }
+
+  radioClicked(e: any) {   
+    this.checkedCheckbox = true
+  }
+
+  handleFileUpload(event: any) {
+    const file = event.target?.files[0];
+    const imageSize = file?.size;
+    const mime = file?.type;
+    this.loadingService.showLoading()
+
+    if (imageSize && imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Upload file',
+        severity: 'error',
+        detail: 'File size should be less than 2MB',
+      });
+      this.isResumeUploaded = null
+      this.loadingService.hideLoading()
+
+    }
+    else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+      this.toastService.add({
+        summary: 'File Upload',
+        severity: 'error',
+        detail: 'The file format is not supported',
+      });
+      this.isResumeUploaded = null
+      this.loadingService.hideLoading()
+
+    } else {
+      this.actualUploadedImage = file
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        this.uploadedImage = reader.result;
+        this.isResumeUploaded = null
+      };
+      console.log(this.loginData);
+
+      this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
+        next: (data: any) => {
+
+          console.log(data);
+
+          this.uploadedFileName = file.name
+          this.uploadedFileType = mime
+
+          this.toastService.add({
+            summary: 'File Upload',
+            severity: 'Success',
+            detail: data.message,
+          });
+
+          this.loadingService.hideLoading()
+        }, error: (err: any) => {
+          this.toastService.add({
+            summary: 'File Upload',
+            severity: 'error',
+            detail: 'Error uploading resume',
+          });
+          this.loadingService.hideLoading()
+        }
+      })
+      event.target.value = null
+    }
+  }
+
+
   private setupApplyForm(): void {
     this.applyForm = new FormGroup({
       email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
@@ -347,6 +447,7 @@ export class ViewJobsComponent implements OnInit {
         console.log('applied job response', res);
         this.isApplied = true;
         this.loadingService.hideLoading();
+        this.showResumePopup= false
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -428,7 +529,8 @@ export class ViewJobsComponent implements OnInit {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
 
-  changeIndex(index:any){
+  changeIndex(index: any) {
     this.activeTabIndex = index.index
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
   }
-} 
+}

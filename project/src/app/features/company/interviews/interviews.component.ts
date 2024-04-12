@@ -18,15 +18,18 @@ import { Route, Router } from "@angular/router";
   styleUrl: './interviews.component.scss',
 })
 export class InterviewsComponent implements OnInit {
-  
-  @Input() jobId!: any;
+
+  @Input() jobPostID!: any;
+  @Input() companyID!: any;
+  @Input() userID!: any;
+  @Input() fromInnerTab = false
 
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
 
-  candidateList: any = []
+  interviewList: any = []
   paginationArray: any[] = []
 
   pageSize: any = 10
@@ -80,12 +83,23 @@ export class InterviewsComponent implements OnInit {
 
   ];
 
-  departmentFilterListMaster: any = []
-  departmentFilterList: any = []
-  locationFilterList: any = []
-  locationFilterListMaster: any = []
-  IndustryFilterList: any = []
-  IndustryFilterListMaster: any = []
+  interviewStatus = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Reject', value: 'REJECTED' },
+    { name: 'Scheduled', value: 'SCHEDULED' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+  ]
+
+
+  interviewTypesListMaster: any = []
+  interviewTypesList: any = []
+  interviewTypesFilteresList: any = []
+  interviewRoundList: any = []
+  interviewRoundListMaster: any = []
+  interviewStatusList: any = []
+  interviewStatusListMaster: any = []
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
 
@@ -99,7 +113,7 @@ export class InterviewsComponent implements OnInit {
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
-    private router:Router,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
@@ -110,71 +124,74 @@ export class InterviewsComponent implements OnInit {
       let data = localStorage.getItem('loginData');
       if (data) {
         this.loginData = JSON.parse(data);
+
+        if(!this.fromInnerTab){
+          this.companyID = this.loginData.companyID
+        }
       }
     }
 
 
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
-      this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
-      this.departmentFilterList = this.departmentFilterList.map((department: any) => {
-        let temp = { ...department }
-        temp.count = 0
-        temp.display = false
-        return temp
-      })
-
-      this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
-      this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
-        let temp = { ...industry }
+      this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+      this.interviewTypesFilteresList = this.interviewTypesList.map((interviewTypes: any) => {
+        let temp = { ...interviewTypes }
         temp.count = 0
         temp.display = false
         return temp
       })
 
 
-      this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
-      this.locationFilterList = this.locationFilterList.map((city: any) => {
-        let temp = { ...city }
+
+      this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
+      this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+        let temp = { ...interviewstatus }
         temp.count = 0
         temp.display = false
         return temp
       })
 
-      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
-      this.skillsFilterList = this.skillsFilterList.map((city: any) => {
-        let temp = { ...city }
+
+      this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
+      this.interviewRoundList = this.interviewRoundList.map((round: any) => {
+        let temp = { ...round }
         temp.count = 0
-        temp.display = true
+        temp.display = false
         return temp
       })
-      this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+
+
 
     })
 
     this.buildForm()
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
+  }
+
+  generateArray() {
+    let array = [];
+    for (let i = 0; i <= 10; i++) {
+      array.push({ interviewRound: i });
+    }
+    return array;
   }
 
   buildForm() {
     this.filterForm = this.fb.group({
-       searchParameter: [''],
-      location: [[]],
-      skills: [[]],
-      minExp: [0],
-      maxExp: [null], 
-      minSal: [0],
-      maxSal: [null],
-      currentCompany: [null],
-      currentDesignation: [null],
-      departmentAndRole: [[]],
-      industry: [[]],
+      searchParameter: [''],
       pageOffSet: [1],
       pageSize: [10],
-      jobPostID: [this.jobId],
-      sortBy: ['AppliedDate_Asc'],
-      bulkAction: ['Reschedule']
-      
+      jobPostID: [Number(this.jobPostID)],
+      sortBy: [true],
+      bulkAction: ['Reschedule'],
+      interviewType: [[]],
+      interviewStatus: [[]],
+      interviewRound: [[]],
+      minDate: [new Date(new Date().getFullYear() - 1)],
+      maxDate: [new Date()],
+      companyID: [Number(this.companyID)],
+      userID: [Number(this.userID)]
     })
   }
 
@@ -191,23 +208,23 @@ export class InterviewsComponent implements OnInit {
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
   }
 
   paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
   }
 
   onClearFilterClick() {
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
   }
 
-  fetchAllCandidate() {
+  fetchAllInterviews() {
     this.loader.showLoading()
-    this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
+    this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -215,30 +232,7 @@ export class InterviewsComponent implements OnInit {
           }
         })
         this.paginationArray = []
-        this.candidateList = []
-        this.candidateList = data.data.appliedCandidates
-        this.candidateList = this.candidateList.map((e: any) => {
-          let formObject = { ...e }
-          if (formObject?.container && formObject?.profilePhoto) {
-            this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              console.log(e);
-              if (e) {
-                formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-              }
-              else {
-                formObject['profilePhoto'] = this.images.dummy
-              }
-            })
-          }
-          else {
-            formObject['profilePhoto'] = this.images.dummy
-          }
-          formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
-          return formObject
-        })
-
-
-
+        this.interviewList = data.data.interviewSearchData
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
@@ -254,51 +248,61 @@ export class InterviewsComponent implements OnInit {
   setValueCount(data: any) {
     if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
-    if (temp.startsWith('department')) {
+
+    console.log(temp);
+    
+    if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
+        var indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
         if (indexTemp != -1) {
-          let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
-          this.departmentFilterList = formObject
-          this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
+          this.interviewRoundList = formObject
+          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
         }
       });
     }
 
-    if (temp.startsWith('industry')) {
+    if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
-        var indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        var indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
         if (indexTemp != -1) {
-          let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
-          this.IndustryFilterList = formObject
-          this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
+          this.interviewStatusList = formObject
+          this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
         }
       });
     }
 
-    if (temp.startsWith('location')) {
+    
+
+    if (temp.startsWith('interviewType')) {
       data.forEach((element: any) => {
-        var indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        var indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
         if (indexTemp != -1) {
-          let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
-          this.locationFilterList = formObject
-          this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
+          this.interviewTypesList = formObject
+          this.interviewTypesListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
         }
       });
     }
+
+  
+    console.log(this.interviewTypesList);
+    console.log(this.interviewTypesListMaster);
 
   }
+  
 
-  getLocationCount() {
+  getStatusCount() {
     let count = 0
-    if (this.locationFilterList.length > 0) {
-      this.locationFilterList.forEach((item: any) => {
+    if (this.interviewStatusList.length > 0) {
+      this.interviewStatusList.forEach((item: any) => {
         if (item.display) {
           count++
         }
@@ -307,50 +311,53 @@ export class InterviewsComponent implements OnInit {
     return count
   }
 
-  getCheckedLocation(id: any) {
-    let temp = this.filterForm.value.location
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewStatus
     let ind = 0
-    ind = temp.findIndex((element: any) => element === id)
+    ind = temp.findIndex((element: any) => element === id.toLowerCase())
     if (ind != -1) {
       return true
     }
     return false
   }
 
-  locationClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.location
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewStatus
     if (e.target.checked) {
-      temp.push(data.cityID)
-      this.filterForm.get('location')?.setValue(temp)
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewStatus')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) => element === data.cityID)
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
       temp.splice(ind, 1)
-      this.filterForm.get('location')?.setValue(temp)
+      this.filterForm.get('interviewStatus')?.setValue(temp)
     }
   }
 
-  searchLocation(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
         return formObject
       })
-      this.locationFilterList = temp
+      this.interviewStatusList = temp
     }
     else {
-      this.locationFilterList = this.locationFilterListMaster
+      this.interviewStatusList = this.interviewStatusListMaster
     }
   }
 
-  getDepartmentCount() {
+
+
+
+  getRoundCount() {
     let count = 0
-    if (this.departmentFilterList.length > 0) {
-      this.departmentFilterList.forEach((item: any) => {
+    if (this.interviewRoundList.length > 0) {
+      this.interviewRoundList.forEach((item: any) => {
         if (item.display) {
           count++
         }
@@ -359,8 +366,8 @@ export class InterviewsComponent implements OnInit {
     return count
   }
 
-  getCheckedDepartment(id: any) {
-    let temp = this.filterForm.value.departmentAndRole
+  getCheckedRound(id: any) {
+    let temp = this.filterForm.value.interviewRound
     let ind = 0
     ind = temp.findIndex((element: any) => element === id)
     if (ind != -1) {
@@ -369,40 +376,42 @@ export class InterviewsComponent implements OnInit {
     return false
   }
 
-  DepartmentClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.departmentAndRole
+  RoundChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewRound
     if (e.target.checked) {
-      temp.push(data.departmentName)
-      this.filterForm.get('departmentAndRole')?.setValue(temp)
+      temp.push(data.interviewRound)
+      this.filterForm.get('interviewRound')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) => element === data.departmentName)
+      ind = temp.findIndex((element: any) => element === data.interviewRound)
       temp.splice(ind, 1)
-      this.filterForm.get('departmentAndRole')?.setValue(temp)
+      this.filterForm.get('interviewRound')?.setValue(temp)
     }
   }
 
-  searchDepartment(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
+  searchRound(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.departmentName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
         return formObject
       })
-      this.departmentFilterList = temp
+      this.interviewRoundList = temp
     }
     else {
-      this.departmentFilterList = this.departmentFilterListMaster
+      this.interviewRoundList = this.interviewRoundListMaster
     }
   }
 
-  getIndustryCount() {
+
+
+  getTypeCount() {
     let count = 0
-    if (this.IndustryFilterList.length > 0) {
-      this.IndustryFilterList.forEach((item: any) => {
+    if (this.interviewTypesList.length > 0) {
+      this.interviewTypesList.forEach((item: any) => {
         if (item.display) {
           count++
         }
@@ -411,8 +420,8 @@ export class InterviewsComponent implements OnInit {
     return count
   }
 
-  getCheckedIndustry(id: any) {
-    let temp = this.filterForm.value.industry
+  getCheckedType(id: any) {
+    let temp = this.filterForm.value.interviewType
     let ind = 0
     ind = temp.findIndex((element: any) => element === id)
     if (ind != -1) {
@@ -421,77 +430,37 @@ export class InterviewsComponent implements OnInit {
     return false
   }
 
-  IndustryClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.industry
+  TypeClicked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewType
     if (e.target.checked) {
-      temp.push(data.industryID)
-      this.filterForm.get('industry')?.setValue(temp)
+      temp.push(data.interviewTypeID)
+      this.filterForm.get('interviewType')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) => element === data.industryID)
+      ind = temp.findIndex((element: any) => element === data.interviewTypeID)
       temp.splice(ind, 1)
-      this.filterForm.get('industry')?.setValue(temp)
+      this.filterForm.get('interviewType')?.setValue(temp)
     }
   }
 
-  searchIndustry(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
+  searchType(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.interviewRound.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
         return formObject
       })
-      this.IndustryFilterList = temp
+      this.interviewTypesList = temp
     }
     else {
-      this.IndustryFilterList = this.IndustryFilterListMaster
+      this.interviewTypesList = this.interviewTypesListMaster
     }
   }
 
 
-
-  SkillsClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.skills
-    if (e.target.checked) {
-      temp.push(data.skillID)
-      this.filterForm.get('skills')?.setValue(temp)
-    }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.skillID)
-      temp.splice(ind, 1)
-      this.filterForm.get('skills')?.setValue(temp)
-    }
-  }
-
-  searchSkills(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.skillName.toLowerCase().includes(e.target.value.toLowerCase()))
-      temp = temp.map((item: any) => {
-        let formObject = { ...item }
-        formObject.display = true
-        return formObject
-      })
-      this.skillsFilterList = temp
-    }
-    else {
-      this.skillsFilterList = this.skillsFilterListMaster
-    }
-  }
-
-  getCheckedSkills(id: any) {
-    let temp = this.filterForm.value.skills
-    let ind = 0
-    ind = temp.findIndex((element: any) => element === id)
-    if (ind != -1) {
-      return true
-    }
-    return false
-  }
 
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
@@ -511,28 +480,26 @@ export class InterviewsComponent implements OnInit {
     console.log(data);
 
     let formObject = <any>{}
-    formObject.jobPostID = this.jobId
+    formObject.jobPostID = this.jobPostID
     formObject.userID = data.userID
     formObject.currentRound = data.currentRound
     formObject.status = event.value
     formObject.modifiedBy = this.loginData.email
     formObject.modifiedDate = new Date()
-    // this.loader.showLoading()
-    // this.service.appliedJobseekerChangeStatus(formObject).subscribe({
-    //   next: (data: any) => {
-    //     console.log(data);
-    //     this.loader.hideLoading()
-    //     this.fetchAllCandidate()
-    //   },
-    //   error: (err: any) => {
-    //     console.log(err);
-    //     this.loader.hideLoading()
-    //   }
-    // })
+
   }
 
-  redirectTo(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.id}`)
+
+  redirectToCandidate(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+  }
+
+  redirectToJob(data: any) {
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
+  }
+
+  redirectToInterviewer(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.interviewerID}`)
   }
 
 

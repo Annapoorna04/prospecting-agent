@@ -1,0 +1,504 @@
+import { isPlatformBrowser } from "@angular/common";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID } from "@angular/core";
+import { FormGroup, FormBuilder } from "@angular/forms";
+import { Store } from "@ngrx/store";
+import { Panel } from "primeng/panel";
+import { environment } from "../../../../environments/environment";
+import { IAppState } from "../../../core/store/core.state";
+import { selectMasterData } from "../../../core/store/master-data/master-data.selectors";
+import { getDefaultMasterData } from "../../../core/store/master-data/master-data.state";
+import { IMasterData } from "../../../shared/models/master-data.model";
+import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
+import { Route, Router } from "@angular/router";
+import { PostJobService } from "../../company/job-post/post-job.service";
+
+@Component({
+  selector: 'hb-interviews-jobseeker',
+  templateUrl: './interviews.component.html',
+  styleUrl: './interviews.component.scss',
+})
+export class JobSeekerInterviewsComponent implements OnInit {
+
+  @Input() jobPostID!: any;
+  @Input() companyID!: any;
+  @Input() userID!: any;
+  @Input() fromInnerTab = false
+
+  @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
+  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
+  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+
+  interviewList: any = []
+  paginationArray: any[] = []
+
+  pageSize: any = 10
+  pageSizeList = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
+
+  dummyDropdown = [
+    { name: "some Filter name", value: 1, count: 1 },
+    { name: "Some filter name 2", value: 1, count: 2 },
+  ]
+
+  sortBy: any = 10
+  sortByList = [
+    { name: 'Posted date asc', value: 'PostedDate_Asc' },
+    { name: 'Posted date aesc', value: 'PostedDate_Dsc' },
+    // { name: 'Total experience asc', value: 'Experience_Asc' },
+    // { name: 'Total experience desc', value: 'Experience_Dsc' },
+  ]
+
+  bulkActionList = [
+    { name: 'Cancel', value: 'Cancel' },
+    { name: 'Schedule/Reschedule', value: 'Reschedule' },
+    // { name: 'Total experience asc', value: 'Experience_Asc' },
+    // { name: 'Total experience desc', value: 'Experience_Dsc' },
+  ]
+
+  jobStatus = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Reject', value: 'REJECTED' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+  ]
+
+  selectedStatus: any
+  checkboxValue: any
+
+  items = [
+    {
+      label: 'Send a job',
+      command: (data: any) => { },
+    },
+    {
+      label: 'Send email',
+      command: (data: any) => { },
+    },
+
+  ];
+
+  interviewStatus = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Reject', value: 'REJECTED' },
+    { name: 'Scheduled', value: 'SCHEDULED' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+  ]
+
+
+  interviewTypesListMaster: any = []
+  interviewTypesList: any = []
+  interviewTypesFilteresList: any = []
+  interviewRoundList: any = []
+  interviewRoundListMaster: any = []
+  interviewStatusList: any = []
+  interviewStatusListMaster: any = []
+  skillsFilterList: any = []
+  skillsFilterListMaster: any = []
+
+  filterForm: FormGroup = new FormGroup({})
+  masterData: IMasterData = getDefaultMasterData();
+
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
+  loginData: any
+  constructor(private loader: LoadingSpinnerService,
+    private service: PostJobService,
+    private fb: FormBuilder,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private store: Store<IAppState>) {
+  }
+
+  ngOnInit(): void {
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+        this.fromInnerTab = true
+        this.userID = this.loginData.user.userID
+      }
+    }
+
+
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+      this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+      this.interviewTypesFilteresList = this.interviewTypesList.map((interviewTypes: any) => {
+        let temp = { ...interviewTypes }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+
+
+      this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
+      this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+        let temp = { ...interviewstatus }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+
+      this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
+      this.interviewRoundList = this.interviewRoundList.map((round: any) => {
+        let temp = { ...round }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+
+
+    })
+
+    this.buildForm()
+    this.fetchAllInterviews()
+  }
+
+  generateArray() {
+    let array = [];
+    for (let i = 0; i <= 10; i++) {
+      array.push({ interviewRound: i });
+    }
+    return array;
+  }
+
+  buildForm() {
+    this.filterForm = this.fb.group({
+      searchParameter: [''],
+      pageOffSet: [1],
+      pageSize: [10],
+      jobPostID: [Number(this.jobPostID)],
+      sortBy: [true],
+      bulkAction: ['Reschedule'],
+      interviewType: [[]],
+      interviewStatus: [[]],
+      interviewRound: [[]],
+      minDate: [new Date(new Date().getFullYear() - 1)],
+      maxDate: [new Date()],
+      companyID: [Number(this.companyID)],
+      userID: [Number(this.userID)]
+    })
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onApplyFilterClick() {
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.fetchAllInterviews()
+  }
+
+  paginateList(i: any) {
+    this.filterForm.get('pageOffSet')?.setValue(i)
+    this.fetchAllInterviews()
+  }
+
+  onClearFilterClick() {
+    this.buildForm()
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.fetchAllInterviews()
+  }
+
+  fetchAllInterviews() {
+    this.loader.showLoading()
+    this.service.getInterviews(this.filterForm.value).subscribe({
+      next: (data: any) => {
+        Object.keys(data.data).forEach((key: any) => {
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
+          }
+        })
+        this.paginationArray = []
+        this.interviewList = data.data.interviewSearchData
+        for (let i = 1; i <= data.data.totalPages; i++) {
+          this.paginationArray.push(i)
+        }
+        this.loader.hideLoading()
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.loader.hideLoading()
+      }
+    })
+  }
+
+  setValueCount(data: any) {
+    if (data.length == 0) return
+    var temp = Object.keys(data[0])[0]
+
+    console.log(temp);
+
+    if (temp.startsWith('interviewRound')) {
+      data.forEach((element: any) => {
+        var indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewRoundList = formObject
+          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
+        }
+      });
+    }
+
+    if (temp.startsWith('interviewStatus')) {
+      data.forEach((element: any) => {
+        var indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewStatusList = formObject
+          this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+        }
+      });
+    }
+
+
+
+    if (temp.startsWith('interviewType')) {
+      data.forEach((element: any) => {
+        var indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewTypesList = formObject
+          this.interviewTypesListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
+        }
+      });
+    }
+
+
+    console.log(this.interviewTypesList);
+    console.log(this.interviewTypesListMaster);
+
+  }
+
+
+  getStatusCount() {
+    let count = 0
+    if (this.interviewStatusList.length > 0) {
+      this.interviewStatusList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewStatus
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id.toLowerCase())
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewStatus
+    if (e.target.checked) {
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+  }
+
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
+    if (e.target.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewStatusList = temp
+    }
+    else {
+      this.interviewStatusList = this.interviewStatusListMaster
+    }
+  }
+
+
+
+
+  getRoundCount() {
+    let count = 0
+    if (this.interviewRoundList.length > 0) {
+      this.interviewRoundList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedRound(id: any) {
+    let temp = this.filterForm.value.interviewRound
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  RoundChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewRound
+    if (e.target.checked) {
+      temp.push(data.interviewRound)
+      this.filterForm.get('interviewRound')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.interviewRound)
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewRound')?.setValue(temp)
+    }
+  }
+
+  searchRound(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
+    if (e.target.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewRoundList = temp
+    }
+    else {
+      this.interviewRoundList = this.interviewRoundListMaster
+    }
+  }
+
+
+
+  getTypeCount() {
+    let count = 0
+    if (this.interviewTypesList.length > 0) {
+      this.interviewTypesList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedType(id: any) {
+    let temp = this.filterForm.value.interviewType
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  TypeClicked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewType
+    if (e.target.checked) {
+      temp.push(data.interviewTypeID)
+      this.filterForm.get('interviewType')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.interviewTypeID)
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewType')?.setValue(temp)
+    }
+  }
+
+  searchType(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
+    if (e.target.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewRound.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewTypesList = temp
+    }
+    else {
+      this.interviewTypesList = this.interviewTypesListMaster
+    }
+  }
+
+
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
+
+  candiateAppliedStatusChanged(event: any, data: any) {
+    console.log(event);
+    console.log(data);
+
+    let formObject = <any>{}
+    formObject.jobPostID = this.jobPostID
+    formObject.userID = data.userID
+    formObject.currentRound = data.currentRound
+    formObject.status = event.value
+    formObject.modifiedBy = this.loginData.email
+    formObject.modifiedDate = new Date()
+
+  }
+
+
+  redirectToCandidate(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+  }
+
+  redirectToJob(data: any) {
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
+  }
+
+  redirectToInterviewer(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.interviewerID}`)
+  }
+
+
+}

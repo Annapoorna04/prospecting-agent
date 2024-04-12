@@ -541,7 +541,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
   }
 
   redirectTo(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.id}`)
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
   }
 
 

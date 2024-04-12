@@ -611,15 +611,30 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   checkFromTime(data: any, index: any) {
-    let temp = this.getFromarrayControls(data).value
+    let temp = this.getFromarrayControls(data).value;
+
     if (this.isTimeGreaterThan(temp[index].startTime, temp[index].endTime)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Invalid time error',
-        detail: `Please enter time greater than ${temp[index].startTime}`,
+        detail: `Please enter a time greater than ${temp[index].startTime}`,
         life: 2500
       });
-      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null)
+      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+    } else {
+      let sameTimeSlotIndex = temp.findIndex((slot: any, i: any) =>
+        i !== index && slot.startTime === temp[index].startTime && slot.endTime === temp[index].endTime
+      );
+
+      if (sameTimeSlotIndex !== -1) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid time error',
+          detail: `Selected time slot already exists.`,
+          life: 2500
+        });
+        this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+      }
     }
   }
 

@@ -39,8 +39,8 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
-    
-    getAvailabilityByUser(){
+
+    getAvailabilityByUser() {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.user.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
@@ -160,8 +160,8 @@ export class CandidateService {
         const formData = new FormData();
         formData.append('file', user[0]);
         return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userId}`, formData);
-      }
-    
+    }
+
 
 
 
@@ -215,29 +215,29 @@ export class CandidateService {
     uploadCanddiateResume(userID: number, files: any) {
         const formData = new FormData();
         console.log(files);
-        
+
         formData.append('file', files);
         return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadresume?userID=${userID}`, formData)
-      }
-    
-      getAvailabilityRedirect(token?:any) {
+    }
+
+    getAvailabilityRedirect(token?: any) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
         return this.http.get<any>(url)
-      }
-    
-      setAvailability(payload: ISetAvailability) {
+    }
+
+    setAvailability(payload: ISetAvailability) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         return this.http.post<any>(url, payload);
-      }
-    
-    
-      setAvailabilityRedirect(payload: ISetAvailability) {
+    }
+
+
+    setAvailabilityRedirect(payload: ISetAvailability) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
         return this.http.post<any>(url, payload);
-      }
-    
-      getCandidateAvailability() {
-        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.user.userID}`;
+    }
+
+    getCandidateAvailability() {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`;
         return this.http.get(url);
     }
 }

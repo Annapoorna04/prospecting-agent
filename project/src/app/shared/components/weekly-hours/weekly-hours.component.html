@@ -61,8 +61,9 @@
                         <div *ngFor="let dat of getFromarrayControls(data.name).controls; let pointIndex = index"
                             [formGroupName]="pointIndex">
                             <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
+                                <!-- (onChange)="checkPreviousToTime(data.name, pointIndex)" -->
                                 <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
-                                    (onChange)="checkPreviousToTime(data.name, pointIndex)"
+                                  
                                     placeholder="Select start time" optionLabel="name" optionValue="name"
                                     [showClear]="false"></p-dropdown>
                                 <p-dropdown class="dropdown" [options]="timeArray"
@@ -180,8 +181,9 @@
                     style="display: flex;gap: 10px;width: 100%;">
                     <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
                         <!-- <input type="time" formControlName="startTime" style="width: 100%; padding: 4px;" /> -->
+                        <!-- (onChange)="checkPreviousToTime('availTimeAllDate', pointIndex)" -->
                         <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
-                            (onChange)="checkPreviousToTime('availTimeAllDate', pointIndex)" [appendTo]="'body'"
+                          [appendTo]="'body'"
                             placeholder="Select start time" optionLabel="name" optionValue="name"
                             [showClear]="false"></p-dropdown>
                         <p-dropdown class="dropdown" [options]="timeArray"

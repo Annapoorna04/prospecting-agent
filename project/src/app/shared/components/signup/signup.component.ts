@@ -16,8 +16,8 @@ import { environment } from '../../../../environments/environment';
 import { IAppState } from '../../../core/store/core.state';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { selectCompanies } from '../../../core/store/company/company.selectors';
-import { isFreeEmailDomain } from '../../../../data/free-email-domains.constants';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
 declare var grecaptcha: any;
 @Component({
   selector: 'hb-signup',

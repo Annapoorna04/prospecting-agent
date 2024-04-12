@@ -1,0 +1,112 @@
+[
+    {
+        "id": 1,
+        "firstName": "Leanne",
+        "lastName": "Graham",
+        "email": "Sincere@april.biz",
+        "designation": "Backend Developer",
+        "department": "Full Stack Development",
+        "role": "Candidate",
+        "status": "Active",
+        "access": ["Candidate", "User"]
+    },
+    {
+        "id": 2,
+        "firstName": "Ervin",
+        "lastName": "Howell",
+        "email": "Shanna@melissa.tv",
+        "designation": "UI Designer",
+        "department": "Web Designing",
+        "role": "Candidate",
+        "status": "Pending",
+        "access": []
+    },
+    {
+        "id": 3,
+        "firstName": "Clementine",
+        "lastName": "Bauch",
+        "email": "Nathan@yesenia.net",
+        "designation": "HR Recruiter",
+        "department": "Recruitment",
+        "role": "Staff",
+        "status": "Active",
+        "access": ["Staff", "User"]
+    },
+    {
+        "id": 4,
+        "firstName": "Patricia",
+        "lastName": "Lebsack",
+        "email": "Julianne.OConner@kory.org",
+        "designation": "Director",
+        "department": "Management",
+        "role": "Staff",
+        "status": "Active",
+        "access": ["Admin"]
+    },
+    {
+        "id": 5,
+        "firstName": "Chelsey",
+        "lastName": "Dietrich",
+        "email": "Lucio_Hettinger@annie.ca",
+        "designation": "Manager",
+        "department": "Talent Acquisition",
+        "role": "Staff",
+        "status": "Active",
+        "access": ["Staff", "Admin", "User"]
+    },
+    {
+        "id": 6,
+        "firstName": "Mrs. Dennis",
+        "lastName": "Schulist",
+        "email": "Karley_Dach@jasper.info",
+        "designation": "Director",
+        "department": "Management",
+        "role": "Candidate",
+        "status": "Active",
+        "access": ["Admin"]
+    },
+    {
+        "id": 7,
+        "firstName": "Kurtis",
+        "lastName": "Weissnat",
+        "email": "Telly.Hoeger@billy.biz",
+        "designation": "Developer",
+        "department": "Full Stack Development",
+        "role": "Candidate",
+        "status": "InActive",
+        "access": ["Candidate", "User"]
+    },
+    {
+        "id": 8,
+        "firstName": "Nicholas",
+        "lastName": "Runolfsdottir V",
+        "email": "Sherwood@rosamond.me",
+        "designation": "Manager",
+        "department": "Full Stack Development",
+        "role": "Staff",
+        "status": "Active",
+        "access": ["Staff", "User"]
+    },
+    {
+        "id": 9,
+        "firstName": "Glenna",
+        "lastName": "Reichert",
+        "email": "Chaim_McDermott@dana.io",
+        "designation": "UI Developer",
+        "department": "Web Development",
+        "role": "Candidate",
+        "status": "Pending",
+        "access": []
+    },
+    {
+        "id": 10,
+        "firstName": "Clementina",
+        "lastName": "DuBuque",
+        "email": "Rey.Padberg@karina.biz",
+        "designation": "UI Developer",
+        "department": "Web Development",
+        "role": "Candidate",
+        "status": "Active",
+        "access": ["Candidate", "User"]
+    }
+]

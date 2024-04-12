@@ -159,18 +159,24 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     onCellDoubleClick: (args) => {
       console.log(args);
       this.selectedDateCalendar = [args.date]
-      this.showModal(1);
+      // this.showModal(1);
       if (!this.fromRedirection) {
         this.fetchAvailability();
       }
+      this.editDatewiseData(args)
     },
     onEventClick: (event: any) => {
       console.log(event);
       this.editDatewiseData(event)
     },
-    // onCellClick: (event: any,args:any) => {
-    //   this.openMenu(args)
-    // }
+    onLabelClick: (event: any, args: any) => {
+      console.log(event)
+      // console.log(args)
+      if (!this.fromRedirection) {
+        this.fetchAvailability();
+      }
+
+    }
   };
 
   openMenu(event: any) {
@@ -466,11 +472,9 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     if (dataToInsert.length > 0) {
       Object.keys(newClonedData).forEach((weekDays: any) => {
         if (newClonedData[weekDays]) {
-
-          this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
-            this.getFromarrayControls(weekDays)?.removeAt(0)
-          })
-
+          this.weeklyHoursFormGroup.value[weekDays].clear();
+          // this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
+          // })
           let index = this.weekDays.findIndex(d => d.name === weekDays)
           dataToInsert.forEach((innerData: any) => {
             this.addData(this.weekDays[index], innerData)
@@ -734,24 +738,61 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   }
   editableMode = false
   editDatewiseData(event: any) {
+
     let date = event.date.toISOString()
+    this.selectedDateCalendar = [new Date(date)]
+
     let temp = JSON.parse(JSON.stringify(this.fetchedDateWiseData))
     this.editableMode = true
-    if (event.event.recurring) {
-      this.showWeeklyHours = true
+    // if (event.event.recurring) {
+    //   this.showWeeklyHours = true
+    // }
+    // else {
+    this.showCalendar = true
+    temp = temp.filter((e: any) => {
+      if (new Date(e.date).getTime() === new Date(date).getTime())
+        return e
+    })
+
+    // this.buildWeeklyFormGroup()
+
+    while (this.getDateArray.length !== 0) {
+      this.getDateArray.removeAt(0);
     }
-    else {
-      this.showCalendar = true
-      temp = temp.filter((e: any) => { 
-        if (new Date(e.date).getTime() === new Date(date).getTime())
-          return e
-      })
-      this.getDateArray.removeAt(0)
-      this.selectedDateCalendar = [new Date(temp[0].date)]
+    console.log(this.getDateArray.value);
+
+
+    if (temp[0]?.data?.length > 0) {
+      this.editableMode = true
       temp[0].data.forEach((d: any) => {
         this.getDateArray.push(this.createWeeklyHours(d))
       })
+
+      // if (event?.event?.recurring) {
+      //   let daysTemp = []
+      //   daysTemp = days.filter((e: any) => {
+      //     if (e.short === event?.event?.recurring?.weekDays) {
+      //       return e
+      //     }
+
+      //   })
+      //   let val = null
+      //   val = this.getFromarrayControls(daysTemp[0].name).value
+      //   console.log(val);
+
+      //   val.forEach((daa: any) => {
+      //     this.getDateArray.push(this.createWeeklyHours(daa))
+      //   })
+      // }
     }
+    else {
+      this.getDateArray.push(this.createWeeklyHours())
+      this.editableMode = false
+    }
+
+
+
+    // }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -774,7 +815,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
             } else if (timeSlot.startTime.includes('PM') && startHours !== 12) {
               startHours += 12; // Convert to 24-hour format
             }
-            // const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), startHours, parseInt(startMinutes));
             [hours, endMinutes] = timeSlot.endTime.split(':');
             let endHours = parseInt(hours);
             if (endHours === 12 && timeSlot.endTime.includes('AM')) {
@@ -782,7 +822,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
             } else if (timeSlot.endTime.includes('PM') && endHours !== 12) {
               endHours += 12; // Convert to 24-hour format
             }
-            // const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), endHours, parseInt(endMinutes));
             this.events.push({
               start: startHours.toString().padStart(2, '0') + ':' + parseInt(startMinutes).toString().padStart(2, '0'),
               end: endHours.toString().padStart(2, '0') + ':' + parseInt(endMinutes).toString().padStart(2, '0'),
@@ -791,7 +830,8 @@ export class CalendarViewComponent implements OnInit, OnChanges {
               recurring: {
                 repeat: 'weekly',
                 weekDays: shortDay
-              }
+              },
+              // color: '#1877F2'
             });
             console.log(this.events)
           });
@@ -868,15 +908,30 @@ export class CalendarViewComponent implements OnInit, OnChanges {
   }
 
   checkFromTime(data: any, index: any) {
-    let temp = this.getFromarrayControls(data).value
+    let temp = this.getFromarrayControls(data).value;
+
     if (this.isTimeGreaterThan(temp[index].startTime, temp[index].endTime)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Invalid time error',
-        detail: `Please enter time greater than ${temp[index].startTime}`,
+        detail: `Please enter a time greater than ${temp[index].startTime}`,
         life: 2500
       });
-      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null)
+      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+    } else {
+      let sameTimeSlotIndex = temp.findIndex((slot: any, i: any) =>
+        i !== index && slot.startTime === temp[index].startTime && slot.endTime === temp[index].endTime
+      );
+
+      if (sameTimeSlotIndex !== -1) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid time error',
+          detail: `Selected time slot already exists.`,
+          life: 2500
+        });
+        this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+      }
     }
   }
 
