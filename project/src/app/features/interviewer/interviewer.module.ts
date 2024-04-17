@@ -6,18 +6,19 @@ import { InterviewerRoutingModule } from './interviewer-routing.module';
 import { InterviewerAvailabilityComponent } from './interviewer-availability/interviewer-availability.component';
 import { CompanyModule } from '../company/company.module';
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
+import { InterviewsComponent } from './interviews/interviews.component';
 
 
 @NgModule({
   declarations: [
     InterviewerDashboardComponent,
     InterviewerAvailabilityComponent,
-    InterviewerDetailsComponent
+    InterviewerDetailsComponent,
+    InterviewsComponent
   ],
   imports: [SharedModule,
     InterviewerRoutingModule,
-    FullCalendarModule,
-    CompanyModule
+    FullCalendarModule
   ],
   providers: [],
 })

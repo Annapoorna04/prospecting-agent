@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
@@ -11,10 +11,12 @@ import { ICity, IMasterData, IState } from '../../../shared/models/master-data.m
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
 import { InterviewerService } from '../interviewer.service';
+import { isPlatformBrowser } from '@angular/common';
+import { Subscription, lastValueFrom } from 'rxjs';
 
 
 @Component({
@@ -185,7 +187,8 @@ export class InterviewerDetailsComponent implements OnInit {
   ]
 
   RefrenceVerificationFromGroup: any
-
+  registrationRoute = false
+  subscription: Subscription | undefined
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -196,6 +199,7 @@ export class InterviewerDetailsComponent implements OnInit {
     private primengConfig: PrimeNGConfig,
     private router: Router,
     private route: ActivatedRoute,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -224,6 +228,20 @@ export class InterviewerDetailsComponent implements OnInit {
   filteredFormatedCityForinterviewPreferance: any[] = []
 
   ngOnInit() {
+
+    if (isPlatformBrowser(this.platformId)) {
+      this.registrationRoute = this.router.url.startsWith('/interviewer/registration') ? true : false
+      console.log(this.registrationRoute, this.router.url);
+
+      this.subscription = this.router.events.subscribe((event) => {
+        if (event instanceof NavigationEnd) {
+          this.registrationRoute = this.router.url.startsWith('/interviewer/registration') ? true : false
+          console.log(this.registrationRoute, this.router.url);
+
+        }
+      });
+
+    }
 
 
     this.primengConfig.ripple = true;
@@ -285,7 +303,8 @@ export class InterviewerDetailsComponent implements OnInit {
       countryID: new FormControl(this.loginData?.user.countryID),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
       phoneISDCode: new FormControl(''),
-      company: new FormControl(''),
+      mobileISDCode: new FormControl('')
+      // company: new FormControl(''),
 
     })
     this.setStates(this.interviewerFormGroup.value.countryID)
@@ -323,7 +342,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
     this.experienceFormGroup = new FormGroup({
-      experienceData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createxperienceFormArray()]) : new FormArray([])
+      experienceData: new FormArray([this.createxperienceFormArray()])
     })
     ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
 
@@ -336,6 +355,16 @@ export class InterviewerDetailsComponent implements OnInit {
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
     this.interviewPreferanceFormGroup = new FormGroup({
       interviewPreferanceData: new FormArray([])
+    })
+
+    this.experienceFormArray.controls.forEach((data, index) => {
+      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+        this.experienceFormArray.controls[index].get('endDate')?.disable()
+        this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      } else {
+        this.experienceFormArray.controls[index].get('endDate')?.enable()
+        this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      }
     })
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
   }
@@ -353,7 +382,7 @@ export class InterviewerDetailsComponent implements OnInit {
       documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9-]{5,30}$/)] }),
       photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
     })
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
 
@@ -378,7 +407,7 @@ export class InterviewerDetailsComponent implements OnInit {
     return new FormGroup({
       skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       userSkillID: new FormControl(0),
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
       yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       isPrimary: new FormControl(true),
     })
@@ -405,9 +434,9 @@ export class InterviewerDetailsComponent implements OnInit {
 
   createxperienceFormArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData.userDetail.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userEmploymentID: new FormControl(0),
-      companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      companyName: new FormControl(''),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       // isBuyoutAvailable: new FormControl(true),
       jobDescription: new FormControl(''),
@@ -480,14 +509,16 @@ export class InterviewerDetailsComponent implements OnInit {
 
   createbankDetailsArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
-      userbankDetailsID: new FormControl(0),
-      accountName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      userID: new FormControl(this.loginData.userID),
+      createdBy: new FormControl(this.loginData.userDetail.createdBy),
+      interviewerBankDetailID: new FormControl(0),
+      otherInformation: new FormControl(''),
+      accountHolderName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       accountNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      bankName: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
-      bankAddress: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
-      branch: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
-      ifscNumber: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
+      bankName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      bankAddress: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      branch: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      ifscCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     })
   }
 
@@ -510,11 +541,11 @@ export class InterviewerDetailsComponent implements OnInit {
 
   createinterviewPreferanceArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData.userDetail.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userinterviewPreferenceID: new FormControl(0),
       expectedSalary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       currency: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      preferredJobType: new FormControl(''),
+      interviewPreferenceType: new FormControl(''),
       openToWork: new FormControl(true),
     })
   }
@@ -540,7 +571,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   createRefrenceVerificationArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
       userReferenceId: new FormControl(0),
       supervisorName: new FormControl('', Validators.required),
       mobileNumber: new FormControl('', Validators.required),
@@ -567,8 +598,8 @@ export class InterviewerDetailsComponent implements OnInit {
 
   async submitinterviewerDetails() {
     if (this.activeSection == 1) {
-      this.markAllAsTouched(this.interviewerFormGroup)
-      this.markAllAsTouched(this.professionalDetailsFormGroup)
+      // this.markAllAsTouched(this.interviewerFormGroup)
+      // this.markAllAsTouched(this.professionalDetailsFormGroup)
 
       if (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
@@ -652,7 +683,7 @@ export class InterviewerDetailsComponent implements OnInit {
       }
 
       formObject.userDetailID = 0
-      formObject.userProfileID = this.loginData?.userDetail?.userProfileID
+      formObject.userProfileID = this.loginData.userDetail.userProfileID
       formObject.overalLExperience = 0
 
       console.log(formObject)
@@ -731,7 +762,7 @@ export class InterviewerDetailsComponent implements OnInit {
                 localStorage.setItem('loginData', JSON.stringify(userDetailObject))
                 this.loginData = userDetailObject
                 this.is.initializeVariables();
-                this.router.navigateByUrl('/jobseeker/interviewer-dashboard')
+                this.router.navigateByUrl('/interviewer/dashboard')
 
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
@@ -775,7 +806,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   updateMobileValue(e: any) {
     console.log(e);
-    this.interviewerFormGroup?.get('phone')?.setValue(e.number)
+    this.interviewerFormGroup?.get('mobile')?.setValue(e.number)
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
   }
@@ -792,6 +823,8 @@ export class InterviewerDetailsComponent implements OnInit {
     this.interviewerFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber
   }
+
+
 
   setStates(countryId: any): void {
     this.states = this.masterData?.states
@@ -1156,6 +1189,136 @@ export class InterviewerDetailsComponent implements OnInit {
     setTimeout(() => {
       formControl?.setValue(e.target.valueAsNumber)
     }, 100)
+  }
+
+  submitSkills() {
+    this.keySkillsFormGroup.markAllAsTouched()
+    if (this.keySkillsFormGroup.invalid) return
+
+    this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]).subscribe({
+      next: (data: any) => {
+        console.log(data);
+      },
+      error: (err: any) => {
+        console.log(err);
+      }
+    })
+  }
+
+  submitBankDetails() {
+    this.bankDetailsFromGroup.markAllAsTouched()
+    if (this.bankDetailsFromGroup.invalid) return
+
+    this.interviewerservice.interviewerBankDetailsSubmit({ ...this.bankDetailsArray.value[0] }).subscribe({
+      next: (data: any) => {
+        console.log(data);
+      },
+      error: (err: any) => {
+        console.log(err);
+      }
+    })
+  }
+
+
+  submitBasicDetails() {
+    this.interviewerFormGroup.markAllAsTouched()
+    this.professionalDetailsFormGroup.markAllAsTouched()
+    if (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
+    let formObject = { ...this.interviewerFormGroup.value, ...this.professionalDetailsFormGroup.value }
+    formObject.language = formObject?.language?.toString()
+    formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+    formObject.mobile = `${formObject.mobileISDCode}-${formObject.mobile}`
+    this.interviewerservice.interviewerBasicDetailsSubmit(formObject).subscribe({
+      next: (data: any) => {
+        console.log(data);
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Profile Creation',
+          detail: data?.message,
+          life: 3000
+        });
+        let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } }
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject
+        this.activeSection = 2
+        this.loadingService.hideLoading()
+        this.buildSecondPageData()
+      },
+      error: (err: any) => {
+        console.log(err);
+      }
+    })
+  }
+
+  async submitAdditionlaDetails() {
+    try {
+      this.loadingService.showLoading()
+
+      if (this.bankDetailsArray.value.length > 0) {
+        let bankApiTemp = await lastValueFrom(this.interviewerservice.interviewerBankDetailsSubmit({ ...this.bankDetailsArray.value[0] }))
+      }
+      if (this.interviewPreferanceArray.value.length > 0) {
+        let preferanceTemp = await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }))
+      }
+      if (this.keySkillsFormArray.value.length > 0) {
+        let skillsTemp = await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]))
+      }
+      if (this.experienceFormArray.value.length > 0) {
+        let employmenttemp = await lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value]))
+      }
+      let userDetailObject = { ...this.loginData, userEmployments: [...this.experienceFormArray.value] }
+      localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+      this.loginData = userDetailObject
+      this.activeSection = 3
+      this.loadingService.hideLoading()
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Saving additional details',
+        detail: 'Successfully saved additional details.',
+        life: 3000
+      });
+      this.buildThirdPageData()  
+    }
+    catch (e: any) {
+      this.loadingService.hideLoading()
+
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Error submiting details',
+        life: 3000
+      });
+    }
+
+  }
+
+
+  submitEmployments() {
+    this.experienceFormGroup.markAllAsTouched()
+    if (this.experienceFormGroup.invalid) return
+
+    this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value]).subscribe({
+      next: (data: any) => {
+        console.log(data);
+      },
+      error: (err: any) => {
+        console.log(err);
+      }
+    })
+  }
+
+  submitInterviewPreferance() {
+    this.interviewPreferanceFormGroup.markAllAsTouched()
+    if (this.interviewPreferanceFormGroup.invalid) return
+
+    this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }).subscribe({
+      next: (data: any) => {
+        console.log(data);
+      },
+      error: (err: any) => {
+        console.log(err);
+      }
+    })
   }
 
 }

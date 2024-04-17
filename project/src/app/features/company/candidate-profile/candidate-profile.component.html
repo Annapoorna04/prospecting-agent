@@ -135,9 +135,9 @@
                             </div>
 
                         </div>
-                        <div class="resume-button pe-3">
+                        <div *ngIf="pdfUrl"  class="resume-button pe-3">
                             <button pButton pRipple type="button" label="View Resume"
-                                class="p-button-raised p-button-warning"></button>
+                                class="p-button-raised p-button-warning" (click)="viewResume()" ></button>
                         </div>
                     </div>
 

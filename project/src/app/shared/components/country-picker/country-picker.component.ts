@@ -25,6 +25,7 @@ export class CountryPickerComponent implements OnInit {
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
   @Input() formControlTouched: any = true;
   @Input() defaultCountry: any;
+  @Input() placeHolder: any;
   @Input() defaultNumber: any;
   @Input() fromSignUp: boolean = false
   @Input() disableBothField: boolean = false

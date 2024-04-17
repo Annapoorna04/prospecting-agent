@@ -22,38 +22,79 @@ export class HeaderNavbarComponent implements OnInit {
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
-    let temp:any = localStorage.getItem(('hiperbrains-state'))
+    let temp: any = localStorage.getItem(('hiperbrains-state'))
     temp = JSON.parse(temp)
     temp = temp.core.showSidebar
-      if(temp == true && screenWidth < 768 )
-      {
-        if(localStorage.getItem('toggeledAutomatically') != 'true')
-        {
-          localStorage.setItem('toggeledAutomatically', 'true')
-          this.sidebarCollapse()
-        }
+    if (temp == true && screenWidth < 768) {
+      if (localStorage.getItem('toggeledAutomatically') != 'true') {
+        localStorage.setItem('toggeledAutomatically', 'true')
+        this.sidebarCollapse()
       }
+    }
+  }
+
+  RoleBasedMenu: any = {
+    COMPANY_USER: [
+      { name: 'Home', route: '/company/dashboard' },
+      { name: 'Jobs', route: '/company/jobs' },
+      { name: 'Interviews', route: '' },
+      { name: 'Interviewrs', route: '' },
+      { name: 'Job Seekers', route: '/company/job-seeker' },
+      // { name: 'Pricing', route: '' },
+      { name: 'Users', route: '/company/users' },
+      { name: 'Set Availability', route: '' }
+    ],
+    COMPANY_ADMIN: [
+      { name: 'Home', route: '/company/dashboard' },
+      { name: 'Jobs', route: '/company/jobs' },
+      { name: 'Interviews', route: '' },
+      { name: 'Interviewrs', route: '' },
+      { name: 'Job Seekers', route: '/company/job-seeker' },
+      { name: 'Pricing', route: '' },
+      { name: 'Users', route: '/company/users' },
+      { name: 'Set Availability', route: '' }
+    ],
+    CANDIDATE: [
+      { name: 'Home', route: '/jobseeker/candidate-dashboard' },
+      { name: 'Jobs', route: '/jobseeker/candidate-dashboard' },
+      { name: 'My Jobs', route: '' },
+      { name: 'Interviews', route: '/jobseeker/interviews' },
+      { name: 'Set Availability', route: '/jobseeker/set-availability' },
+    ],
+    INTERVIEWER_INTERNAL: [],
+    EXTERNAL_INTERVIEWER: [
+      { name: 'Home', route: '/interviewer/dashboard' },
+      { name: 'Interviews', route: '/interviewer/interviews' },
+      { name: 'Set Availability', route: '/interviewer/set-availability' },
+    ]
   }
 
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
 
-  loggedInUser: ICurrentUser | null = null;
+  loggedInUser: any;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
   Temppage?: string;
   constructor(public commonService: CommonService,
-      private userService: UserService,
-      private router: Router,
-      private store: Store<IAppState>,
-      private route: ActivatedRoute,
+    private userService: UserService,
+    private router: Router,
+    private store: Store<IAppState>,
+    private route: ActivatedRoute,
     private toastService: MessageService,
 
-      @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+
+    if (!this.loggedInUser) {
+      this.loggedInUser = this.userService.getLoginData()
+      this.loggedInUser.userType = this.loggedInUser?.userType[0]
+    }
+
+    console.log(this.loggedInUser);
     console.log(this.loggedInUser?.userType);
-   }
+  }
 
   images = {
     logo: `${environment.imageSrc}/logo.png`,
@@ -66,11 +107,11 @@ export class HeaderNavbarComponent implements OnInit {
 
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
-  @Input() userType:any = '';
+  @Input() userType: any = '';
 
   ngOnInit(): void {
     this.Temppage = this.router.url;
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
@@ -79,32 +120,29 @@ export class HeaderNavbarComponent implements OnInit {
     });
     // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
     this.page = this.router.url;
-    console.log(this.router.url,"=>>>>>>>");
+    console.log(this.router.url, "=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
   }
   sidebarCollapse() {
-    if(localStorage.getItem('toggeledAutomatically'))
-    {
+    if (localStorage.getItem('toggeledAutomatically')) {
       localStorage.removeItem('toggeledAutomatically')
     }
     this.store.dispatch(coreActions.showSidebar());
   }
 
-  handleInitialLoading(){
+  handleInitialLoading() {
     const screenWidth = window.innerWidth;
-    let temp:any = localStorage.getItem(('hiperbrains-state'))
+    let temp: any = localStorage.getItem(('hiperbrains-state'))
     temp = JSON.parse(temp)
     temp = temp.core.showSidebar
-      if(temp == true && screenWidth < 768 )
-      {
-        if(localStorage.getItem('toggeledAutomatically') != 'true')
-        {
-          localStorage.setItem('toggeledAutomatically', 'true')
-          this.sidebarCollapse()
-        }
+    if (temp == true && screenWidth < 768) {
+      if (localStorage.getItem('toggeledAutomatically') != 'true') {
+        localStorage.setItem('toggeledAutomatically', 'true')
+        this.sidebarCollapse()
       }
+    }
   }
 
 
@@ -112,9 +150,8 @@ export class HeaderNavbarComponent implements OnInit {
 
     let temp = localStorage.getItem('errorPaymentApi')
     console.log(temp);
-    
-    if(temp == 'true')
-    {
+
+    if (temp == 'true') {
       this.toastService.add({
         summary: 'Logout Error',
         severity: 'error',

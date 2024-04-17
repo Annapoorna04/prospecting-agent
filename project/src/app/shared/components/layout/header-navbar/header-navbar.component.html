@@ -20,9 +20,17 @@
             </div>
         </div>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'" style="display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;">
 
-                <li class="nav-item">
+                <li *ngFor="let data of RoleBasedMenu[loggedInUser?.userType]" class="nav-item">
+                    <a class="nav-link" aria-current="page" [routerLink]="data.route">{{data.name}}</a>
+                </li>
+
+
+                <!-- <li class="nav-item">
                     <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
                 </li>
                 <li class="nav-item" *ngIf="loggedInUser?.userType === 'CANDIDATE'">
@@ -43,11 +51,11 @@
                 <li class="nav-item">
                     <a class="nav-link" routerLink="/coming-soon">Library</a>
                 </li>
-                <li class="nav-item"
+                <li  class="nav-item"
                     *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
                     <a class="nav-link" routerLink="/coming-soon">Pricing</a>
                 </li>
-                <li class="nav-item">
+                <li *ngIf="feature !== 'interviewer'" class="nav-item">
                     <a class="nav-link" routerLink="/company/users">Users</a>
                 </li>
                 <li class="nav-item">
@@ -57,9 +65,11 @@
                         routerLink="/company/set-availability">Set Availability</a>
                     <a class="nav-link" *ngIf="feature === 'interviewer'" routerLink="/interviewer/set-availability">Set
                         Availability</a>
-                </li>
+                </li> -->
             </ul>
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0" style="display: flex;
+            align-items: center;    width: 50%;
+    justify-content: end;">
                 <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                     <a class="nav-link active" aria-current="page" href="#"></a>
                 </li>
@@ -108,8 +118,10 @@
                 </li>
                 <li class="nav-item">
                     <div class="navdropdown">
-                        <a class="usernav"><img [src]="images.dummy" class="user-img">
-                            <span>{{ currentUserName$ | async }}</span></a>
+                        <div class="usernav" style="display: flex;
+                        align-items: center;"><img [src]="images.dummy" class="user-img">
+                            <span>{{ currentUserName$ | async }}</span>
+                        </div>
                         <div class="navdropdown-content topbar-dropdown">
                             <div class="tbr-body">
                                 <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->

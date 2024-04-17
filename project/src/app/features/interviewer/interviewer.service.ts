@@ -46,16 +46,37 @@ registerThroughInvite(interviewer: any) {
   interviewerProfileAdditionalDetails(payload: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createinterviewerdetails`, payload);
   }
-
+  
   uploadinterviewerId(body:any,id:any){
-    return this.http.put<any>(`${environment.aggBaseUrl}/Interviewer/uploadkycdocument?userID=${id}`, body);
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycdocument?userID=${id}`, body);
   }
   
   uploadinterviewerPhoto(body:any,id:any){
-    return this.http.put<any>(`${environment.aggBaseUrl}/Interviewer/uploadkycphoto?userID=${id}`, body);
+    return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycphoto?userID=${id}`, body);
   }
 
   interviewerKycDetailsSubmit(payload: any) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createkycdetails`, payload);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createkycdetails`, payload);
   }
+
+  interviewerBasicDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/create`, payload);
+  }
+
+  interviewerSkillsDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createskills`, payload);
+  }
+
+  interviewerEmploymentDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createemployments`, payload);
+  }
+
+  interviewerBankDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createbankdetails`, payload);
+  }
+
+  interviewerPreferanceDetailsSubmit(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createpreference`, payload);
+  }
+
 }

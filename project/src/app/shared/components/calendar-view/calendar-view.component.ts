@@ -369,12 +369,13 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       })
     }
   }
-
+  disableSave = false
   fetchAvailabilityRedirect() {
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
         console.log(data.data)
+        this.disableSave = false
 
         setTimeout(() => {
 
@@ -407,6 +408,13 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       },
       error: (err: any) => {
         console.log(err);
+        this.disableSave = true
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Token error',
+          detail: 'Invalid token',
+          life: 2500
+        });
         this.loadingService.hideLoading()
       }
     })

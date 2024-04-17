@@ -141,10 +141,10 @@
             </div>
         </div>
     </div>
-</div>
+</div>   
 
 <div class="pt-2">
-    <button pButton type="submit" class="p-button-primary " label="Save" (click)="preparePayload()"></button>
+    <button pButton type="submit" class="p-button-primary " [disabled]="disableSave" label="Save" (click)="preparePayload()"></button>
 </div>
 
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"

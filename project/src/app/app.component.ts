@@ -191,17 +191,44 @@ export class AppComponent implements OnInit {
         //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
         case loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
           console.log('logindata', loginData);
-          let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company']; 
-          if (
-            interviewerRestrictedRoutes.some((route) => data.startsWith(route))
-          ) {
-            console.log('form default if')
-            this.navigateTo('/interviewer/dashboard');
+          let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
+
+
+          switch (true) {
+            case !loginData?.userDetail:
+              console.log('interviewer case1', true)
+              this.navigateTo('/interviewer/registration/1');
+              break;
+
+            case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
+              console.log(this.loginData);
+              
+              console.log('CANDIDATE case2', true)
+              this.navigateTo('/interviewer/registration/2');
+
+              break;
+
+            case !loginData.isKYC || loginData.isKYC == false:
+              console.log('CANDIDATE case3', true)
+
+              this.navigateTo('/interviewer/registration/3');
+              break;
+
+            default:
+
+              if (
+                interviewerRestrictedRoutes.some((route) => data.startsWith(route))
+              ) {
+                console.log('form default if')
+                this.navigateTo('/interviewer/dashboard');
+              }
+              else {
+                console.log('form default else')
+                this.navigateTo(data);
+              }
           }
-          else {
-            console.log('form default else')
-            this.navigateTo(data);
-          }
+
+
           break;
         //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
 

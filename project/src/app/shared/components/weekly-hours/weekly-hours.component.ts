@@ -201,13 +201,14 @@ export class WeeklyHoursComponent implements OnInit {
       })
     }
   }
+  disableSave = false
 
   fetchAvailabilityRedirect() {
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
         console.log(data.data);
-
+        this.disableSave = false
         setTimeout(() => {
 
           this.dateWiseTime = []
@@ -239,8 +240,15 @@ export class WeeklyHoursComponent implements OnInit {
       },
       error: (err: any) => {
         console.log(err);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Token error',
+          detail: 'Invalid token',
+          life: 2500
+        });
+        this.disableSave = true
         this.loadingService.hideLoading()
-      }
+      }   
     })
   }
 

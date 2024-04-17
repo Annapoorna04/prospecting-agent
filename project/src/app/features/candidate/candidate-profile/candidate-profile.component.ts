@@ -1544,8 +1544,12 @@ export class CandidateProfileComponent implements OnInit {
 
 
   pdfUrl!: any
+
+
   viewResume() {
     if (!this.pdfUrl) return
+    console.log(this.pdfUrl);
+    
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }

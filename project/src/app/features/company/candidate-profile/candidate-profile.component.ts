@@ -5,6 +5,7 @@ import { MessageService } from 'primeng/api';
 import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification, CandidatePayload } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -43,10 +44,13 @@ export class CandidateProfileViewComponent implements OnInit {
     })
 
     this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
-      next: (candidatePayload: CandidatePayload) => {
+      next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
+        this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
+        console.log(this.pdfUrl);
+        
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
@@ -130,6 +134,15 @@ export class CandidateProfileViewComponent implements OnInit {
 
   onSaveBasicDetails(): void {
 
+  }
+
+  pdfUrl!: any
+  viewResume() {
+    if (!this.pdfUrl) return
+    console.log(this.pdfUrl);
+    
+    window.open(this.pdfUrl, '_blank');
+    // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }
 
   resetBasicDetailsForm() {
