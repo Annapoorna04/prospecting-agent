@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, throwError } from 'rxjs';
 import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -239,5 +239,17 @@ export class CandidateService {
     getCandidateAvailability() {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`;
         return this.http.get(url);
+    }
+
+    validateAddress(street: string, city: string, country: string, postalCode: string): Observable<any> {
+        const query = `${encodeURIComponent(street)},${encodeURIComponent(city)},${encodeURIComponent(country)},${encodeURIComponent(postalCode)}`;
+        const url = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&addressdetails=1`;
+
+        return this.http.get<any[]>(url).pipe(
+            catchError(error => {
+                console.error('Error validating address:', error);
+                return throwError('Address validation failed');
+            })
+        );
     }
 }

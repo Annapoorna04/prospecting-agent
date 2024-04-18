@@ -89,11 +89,11 @@ export class PaymentCheckoutComponent implements OnInit {
         temp = JSON.parse(temp)
         temp = Number(temp)
         this.count = temp
-        if (this.count > 3) {
+        if (this.count > 10) {
           setTimeout(() => {
-            this.toastr.error( `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,'Payment Error',{
+            this.toastr.error(`Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`, 'Payment Error', {
               timeOut: 8000
-          })
+            })
             // this.toastService.add({
             //   severity: 'error',
             //   summary: 'Payment Error',
@@ -133,15 +133,15 @@ export class PaymentCheckoutComponent implements OnInit {
         // this.loadingService.showLoading();
         this.count++
         this.userService.setCount(this.currentUser, this.count)
-        if (this.count > 3) {
+        if (this.count > 10) {
           if (this.userService.getTimer(this.currentUser) == 'Timer expired') {
             this.userService.setTimer(this.currentUser)
           }
           setTimeout(() => {
 
-            this.toastr.error( `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,'Payment Error',{
+            this.toastr.error(`Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`, 'Payment Error', {
               timeOut: 8000
-          })
+            })
 
             // this.toastService.add({
             //   severity: 'error',
@@ -322,7 +322,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   submitPayment(payload: any) {
-
+    return
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();

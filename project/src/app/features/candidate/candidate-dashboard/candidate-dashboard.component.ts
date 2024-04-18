@@ -45,7 +45,7 @@ export class CandidateDashboardComponent implements OnInit {
     ],
     default: "Newest"
   }
-  loggedInCandidate:any
+  loggedInCandidate: any
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
@@ -60,6 +60,16 @@ export class CandidateDashboardComponent implements OnInit {
     this.salaryRange = [0, 100];
     this.experienceRange = [0, 100];
     this.countries = this.candidateService.getCountries();
+
+    // this.candidateService.validateAddress("Attariya", "Kailali", "NP", "123456").subscribe({
+    //   next: (data: any) => {
+    //     console.log(data);
+    //   },
+    //   error: (err: any) => {
+    //     console.log(err);
+    //   }
+    // })
+
     console.log('dashboard initialized', this.countries);
     this.selectedCountry = this.candidateService.getCountryID();
     this.jobSearcherPayload = {
