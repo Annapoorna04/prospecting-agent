@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { map, delay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-confirm-email',
@@ -14,6 +15,7 @@ export class ConfirmEmailComponent {
   token: string = '';
   email: string = '';
   userType: string = '';
+  isBrowser: boolean = false;
 
   error: boolean = false;
 
@@ -21,13 +23,15 @@ export class ConfirmEmailComponent {
     verify: `${environment.imageSrc}/verify-mail.png`,
   }
 
-  constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService) { 
+  constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService, @Inject(PLATFORM_ID) private platformId: Object) { 
     this.token = this.route.snapshot.queryParams['token'];
     this.email = this.route.snapshot.queryParams['email'];
     this.userType = this.route.snapshot.queryParams['User_Type'];
+    console.log(this.token)
     if (this.token) {
       this.token = this.token.replace(/ /g, '+');
     }
+    this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
   ngOnInit() {
@@ -52,7 +56,7 @@ export class ConfirmEmailComponent {
           // this.router.navigateByUrl('/');
         } else {
           this.toastService.add({
-            severity: 'failed',
+            severity: 'error',
             summary: 'Failed Email Verification',
             detail: `Email verification failed. Please try again.`
           });
@@ -60,13 +64,15 @@ export class ConfirmEmailComponent {
         }
       },
       error: error => {
-        this.toastService.add({
-          severity: 'failed',
-          summary: 'Failed Email Verification',
-          detail: `Email verification failed. Please try again.`
-        });
-        this.router.navigate(['/expired'], { queryParams: { email: this.email, token: this.token, userType: this.userType } });
-        this.error = true;
+        if(this.isBrowser){
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Failed Email Verification',
+            detail: `Email verification failed. Please try again.`
+          });
+          this.router.navigate(['/expired'], { queryParams: { email: this.email, token: this.token, userType: this.userType } });
+          this.error = true;
+        }
       }
     });
   }

@@ -20,3 +20,10 @@ body{
 .left-image img {
     max-width: 100%;
 }
+
+.verifying{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
