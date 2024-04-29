@@ -115,7 +115,7 @@ export class InterviewsComponent implements OnInit {
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
-
+  totalRecords: number = 0;
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
@@ -243,7 +243,8 @@ export class InterviewsComponent implements OnInit {
           }
         })
         this.paginationArray = []
-        this.interviewList = data.data.interviewSearchData
+        this.interviewList = data.data.interviewSearchData;
+        this.totalRecords = data.data.totalRecords;
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }

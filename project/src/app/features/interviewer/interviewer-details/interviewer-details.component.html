@@ -527,13 +527,15 @@
 
                         <div class="tile mt-3">
 
-                            <div [formGroup]="interviewPreferanceFormGroup">
+                            <div [formGroup]="interviewPreferanceFormGroup" style="position: relative">
 
                                 <div class="row pt-3">
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
                                             Interview Preference</h3>
+
+                                            
                                     </div>
                                 </div>
 
@@ -543,7 +545,7 @@
                                         [formGroupName]="pointIndex">
 
                                         <div
-                                            style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
+                                            style="display: flex; align-items: end; justify-content: end; top: 18px;width: 100%; position: absolute">
                                             <svg style="cursor:pointer"
                                                 (click)="removeInterviewPreferenceData(pointIndex)" width="25"
                                                 height="25" viewBox="0 0 25 25" fill="none"
@@ -628,7 +630,7 @@
 
                         <div class="tile mt-3">
 
-                            <div [formGroup]="bankDetailsFromGroup">
+                            <div [formGroup]="bankDetailsFromGroup" style="position: relative">
 
                                 <div class="row pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
@@ -645,7 +647,7 @@
                                         <div style="padding: 10px;">
 
                                             <div
-                                                style="display: flex; align-items: end; justify-content: end;margin-top: 20px;width: 100%;">
+                                                style="display: flex; align-items: end; justify-content: end; top: 18px;width: 100%; position: absolute">
                                                 <svg pTooltip="Remove Bank Detail" style="cursor:pointer"
                                                     (click)="removbankDetailsData(pointIndex)" width="25" height="25"
                                                     viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">

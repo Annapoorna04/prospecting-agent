@@ -10,6 +10,7 @@
          <div [ngClass]="fromInnerTab ? '' : 'page-content color-bg'">
             <div class="row" [formGroup]="filterForm">
                <div class="col-lg-3 ">
+                  <h2 class="mb-4">Interviews</h2>
                   <div class="tile filter-panel">
                      <div class="d-flex">
                         <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
@@ -171,6 +172,7 @@
                   </div>
                </div>
                <div class="col-lg-9">
+                  <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
                   <div class="d-flex flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
                      <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
                            [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
