@@ -535,7 +535,7 @@
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
                                             Interview Preference</h3>
 
-                                            
+
                                     </div>
                                 </div>
 
@@ -662,7 +662,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Account Holder Name<span class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100"
+                                                    <input [type]="'text'" class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('accountHolderName')?.invalid && bankDetailsArray.controls[pointIndex].get('accountHolderName')?.touched }"
                                                         pInputText formControlName="accountHolderName"
                                                         [placeholder]="'Enter Full Name'" />
@@ -671,11 +671,13 @@
                                                             *ngIf="bankDetailsArray.controls[pointIndex].get('accountHolderName')?.invalid && bankDetailsArray.controls[pointIndex].get('accountHolderName')?.touched">Please
                                                             enter account holder's name.
                                                         </small>
+                                                    
                                                     </ng-container>
+
                                                 </div>
                                                 <div class="col-lg-4">
                                                     <label>Account Number<span class="mandatory">*</span></label>
-                                                    <input [type]="'number'" class="w-100"
+                                                    <input class="w-100" appNumbersOnly
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('accountNumber')?.invalid && bankDetailsArray.controls[pointIndex].get('accountNumber')?.touched }"
                                                         pInputText formControlName="accountNumber"
                                                         [placeholder]="'Enter Account Number'" />
@@ -684,11 +686,19 @@
                                                             *ngIf="bankDetailsArray.controls[pointIndex].get('accountNumber')?.invalid && bankDetailsArray.controls[pointIndex].get('accountNumber')?.touched">Please
                                                             enter account number.
                                                         </small>
+                                                        <small class="block text-danger"
+                                                        *ngIf="bankDetailsArray.controls[pointIndex].get('accountNumber')?.errors?.['minlength'] && bankDetailsArray.controls[pointIndex].get('accountNumber')?.touched">
+                                                        Account number must have atleast 9 characters.
+                                                    </small>
+                                                    <small class="block text-danger"
+                                                        *ngIf="bankDetailsArray.controls[pointIndex].get('accountNumber')?.errors?.['maxlength'] && bankDetailsArray.controls[pointIndex].get('accountNumber')?.touched">
+                                                        Account number must have atmost 34 characters.
+                                                    </small>
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-4">
                                                     <label>Bank Name<span class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100"
+                                                    <input  class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('bankName')?.invalid && bankDetailsArray.controls[pointIndex].get('bankName')?.touched }"
                                                         pInputText formControlName="bankName"
                                                         [placeholder]="'Enter Bank Name'" />
@@ -701,7 +711,7 @@
                                                 </div>
                                                 <div class="col-lg-8 mt-3">
                                                     <label>Bank Address<span class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100"
+                                                    <input [type]="'text'" class="w-100" alphaNumeric
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('bankAddress')?.invalid && bankDetailsArray.controls[pointIndex].get('bankAddress')?.touched }"
                                                         pInputText formControlName="bankAddress"
                                                         [placeholder]="'Enter Bank Address'" />
@@ -711,10 +721,10 @@
                                                             enter bank address.
                                                         </small>
                                                     </ng-container>
-                                                </div>
+                                                </div>  
                                                 <div class="col-lg-4 mt-3">
                                                     <label>Branch<span class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100"
+                                                    <input [type]="'text'" class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('branch')?.invalid && bankDetailsArray.controls[pointIndex].get('branch')?.touched }"
                                                         pInputText formControlName="branch"
                                                         [placeholder]="'Enter Branch'" />
@@ -728,7 +738,7 @@
                                                 <div class="col-lg-4 mt-3">
                                                     <label>IFSC Code / Routing Number<span
                                                             class="mandatory">*</span></label>
-                                                    <input [type]="'text'" class="w-100"
+                                                    <input [type]="'text'" class="w-100" ifscValidation
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('ifscCode')?.invalid && bankDetailsArray.controls[pointIndex].get('ifscCode')?.touched }"
                                                         pInputText formControlName="ifscCode"
                                                         [placeholder]="'Enter IFSC Code / Routing Number'" />
@@ -737,6 +747,11 @@
                                                             *ngIf="bankDetailsArray.controls[pointIndex].get('ifscCode')?.invalid && bankDetailsArray.controls[pointIndex].get('ifscCode')?.touched">Please
                                                             enter IFSC Code / Routing Number.
                                                         </small>
+
+                                                        <small class="block text-danger"
+                                                        *ngIf="bankDetailsArray.controls[pointIndex].get('ifscCode')?.errors?.['minlength'] && bankDetailsArray.controls[pointIndex].get('ifscCode')?.touched">
+                                                        Account number must have atleast 9 characters.
+                                                    </small>
                                                     </ng-container>
                                                 </div>
                                             </div>

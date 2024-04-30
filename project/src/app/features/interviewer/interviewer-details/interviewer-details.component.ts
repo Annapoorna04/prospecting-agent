@@ -498,7 +498,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   }
 
-
+   
 
   ///////////////////////////////////////////// WrokPermit Form Group functions  //////////////////////////////////////////////////////////
 
@@ -513,12 +513,12 @@ export class InterviewerDetailsComponent implements OnInit {
       createdBy: new FormControl(this.loginData.userDetail.createdBy),
       interviewerBankDetailID: new FormControl(0),
       otherInformation: new FormControl(''),
-      accountHolderName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      accountHolderName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(9), Validators.maxLength(34)] }),
       accountNumber: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       bankName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       bankAddress: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       branch: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      ifscCode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      ifscCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(9)] }),
     })
   }
 
@@ -1277,7 +1277,7 @@ export class InterviewerDetailsComponent implements OnInit {
         detail: 'Successfully saved additional details.',
         life: 3000
       });
-      this.buildThirdPageData()  
+      this.buildThirdPageData()
     }
     catch (e: any) {
       this.loadingService.hideLoading()

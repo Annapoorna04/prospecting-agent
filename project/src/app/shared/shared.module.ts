@@ -55,6 +55,9 @@ import { YearsAndMonthsPipe } from './pipes/year-month.pipe';
 import { CalendarViewComponent } from './components/calendar-view/calendar-view.component';
 import { WeeklyHoursComponent } from './components/weekly-hours/weekly-hours.component';
 import { MbscModule } from '@mobiscroll/angular-ivy';
+import { OnlyAlphabetsDirective } from './directives/alphabetOnly.directive';
+import { AlphanumericDirective } from './directives/alphaNumeric.directive';
+import { IfscValidationDirective } from './directives/alphaNumericDisableSpace.directive';
 
 @NgModule({
   declarations: [
@@ -100,7 +103,10 @@ import { MbscModule } from '@mobiscroll/angular-ivy';
     NumberWithCommasPipe,
     YearsAndMonthsPipe,
     CalendarViewComponent,
-    WeeklyHoursComponent
+    WeeklyHoursComponent,
+    OnlyAlphabetsDirective,
+    AlphanumericDirective,
+    IfscValidationDirective
   ],
   imports: [
     NgSelectModule,
@@ -117,6 +123,9 @@ import { MbscModule } from '@mobiscroll/angular-ivy';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
+    IfscValidationDirective,
+    AlphanumericDirective,
+    OnlyAlphabetsDirective,
     YearsAndMonthsPipe,
     NumberWithCommasPipe,
     PaginatorModule,
