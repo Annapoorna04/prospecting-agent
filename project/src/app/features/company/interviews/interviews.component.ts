@@ -236,6 +236,9 @@ export class InterviewsComponent implements OnInit {
     this.typesTemp = ''
     this.statusTemp = ''
     this.roundTemp = ''
+    this.searchType('')
+    this.searchRound('')
+    this.searchStatus('')
     this.fetchAllInterviews()
   }
 
@@ -369,8 +372,8 @@ export class InterviewsComponent implements OnInit {
 
   searchStatus(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e.target.value.toLowerCase()))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
@@ -427,8 +430,8 @@ export class InterviewsComponent implements OnInit {
 
     console.log(temp);
 
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewRound.toString().includes(e.target.value.toString()))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
@@ -483,8 +486,8 @@ export class InterviewsComponent implements OnInit {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
     console.log(temp);
 
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true

@@ -29,7 +29,7 @@
                      <hr>
                      <div class="p-input-icon-right w-100">
                         <i class="pi pi-search"></i>
-                        <input pInputText type="text" formControlName="searchParameter" 
+                        <input pInputText type="text" formControlName="searchParameter"
                            placeholder="Search by Interviewer name / Job Code" style="padding-right: 35px;" />
                      </div>
                      <hr>
@@ -73,14 +73,15 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search status" style="padding-right: 35px;" [(ngModel)]="statusTemp" [ngModelOptions]="{standalone: true}"
+                              <input pInputText type="text" placeholder="Search status" style="padding-right: 35px;"
+                                 [(ngModel)]="statusTemp" [ngModelOptions]="{standalone: true}"
                                  (keyup)="searchStatus($event)" />
                            </div>
                            <ng-container *ngFor="let data of interviewStatusList;let i = index">
                               <ng-container *ngIf="i <= 4">
                                  <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
-                                       <input type="checkbox" class="me-2 checkbox"  
+                                       <input type="checkbox" class="me-2 checkbox"
                                           [checked]="getCheckedStatus(data.name)" (change)="statusChecked($event,data)">
                                        <div class="filter-fields d-flex justify-content-between w-100">
                                           <span>{{data?.name}}</span>
@@ -105,8 +106,9 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search round number" [(ngModel)]="roundTemp" [ngModelOptions]="{standalone: true}"
-                                 style="padding-right: 35px;" (keyup)="searchRound($event)" />
+                              <input pInputText type="text" placeholder="Search round number" [(ngModel)]="roundTemp"
+                                 [ngModelOptions]="{standalone: true}" style="padding-right: 35px;"
+                                 (keyup)="searchRound($event)" />
                            </div>
                            <ng-container *ngFor="let data of interviewRoundList;let i = index">
                               <ng-container *ngIf="i <= 4">
@@ -137,8 +139,9 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;" [(ngModel)]="typesTemp" [ngModelOptions]="{standalone: true}"
-                                 (keyup)="searchType($event)" /> 
+                              <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;"
+                                 [(ngModel)]="typesTemp" [ngModelOptions]="{standalone: true}"
+                                 (keyup)="searchType($event)" />
                            </div>
                            <ng-container *ngFor="let data of interviewTypesList;let i = index">
                               <ng-container *ngIf="i <= 4">
@@ -316,7 +319,7 @@
                      <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
                         <div *ngFor="let i of paginationArray" class="pagination-button"
                            (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                           [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#D8DFE7' : '#1BA80F','color': filterForm.value.pageOffSet == i ? 'black' : 'white'}">
+                           [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
                            {{i}}
                         </div>
                      </div>

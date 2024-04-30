@@ -47,7 +47,7 @@ export class HomeComponent implements OnInit {
     interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`,
   }
   userData: any;
-
+  isBrowser = false
   constructor(
     private store: Store<IAppState>,
     private router: Router,
@@ -55,6 +55,7 @@ export class HomeComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.isBrowser = isPlatformBrowser(this.platformId)
   }
 
   ngOnInit(): void {
