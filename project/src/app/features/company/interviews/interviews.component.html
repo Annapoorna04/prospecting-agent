@@ -29,7 +29,7 @@
                      <hr>
                      <div class="p-input-icon-right w-100">
                         <i class="pi pi-search"></i>
-                        <input pInputText type="text" formControlName="searchParameter"
+                        <input pInputText type="text" formControlName="searchParameter" 
                            placeholder="Search by Interviewer name / Job Code" style="padding-right: 35px;" />
                      </div>
                      <hr>
@@ -38,7 +38,8 @@
                         <ng-template pTemplate="header">
                            <span class="mb-2">Select Date</span>
                         </ng-template>
-                        <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
+                        <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                           [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                            (onChange)="onChangeSelectDate($event)"></p-dropdown>
                         <div class="mt-2">
                            <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
@@ -72,14 +73,14 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search status" style="padding-right: 35px;"
+                              <input pInputText type="text" placeholder="Search status" style="padding-right: 35px;" [(ngModel)]="statusTemp" [ngModelOptions]="{standalone: true}"
                                  (keyup)="searchStatus($event)" />
                            </div>
                            <ng-container *ngFor="let data of interviewStatusList;let i = index">
                               <ng-container *ngIf="i <= 4">
                                  <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
-                                       <input type="checkbox" class="me-2 checkbox"
+                                       <input type="checkbox" class="me-2 checkbox"  
                                           [checked]="getCheckedStatus(data.name)" (change)="statusChecked($event,data)">
                                        <div class="filter-fields d-flex justify-content-between w-100">
                                           <span>{{data?.name}}</span>
@@ -90,7 +91,7 @@
                               </ng-container>
                            </ng-container>
                            <span style="font-size: 12px; color: #1BA80F;" *ngIf="getStatusCount() > 4">
-                              +{{getStatusCount() - 4}} more rounds </span>
+                              +{{getStatusCount() - 4}} more status </span>
                         </div>
                      </p-panel>
                      <hr>
@@ -104,8 +105,8 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search rounds" style="padding-right: 35px;"
-                                 (keyup)="searchRound($event)" />
+                              <input pInputText type="text" placeholder="Search round number" [(ngModel)]="roundTemp" [ngModelOptions]="{standalone: true}"
+                                 style="padding-right: 35px;" (keyup)="searchRound($event)" />
                            </div>
                            <ng-container *ngFor="let data of interviewRoundList;let i = index">
                               <ng-container *ngIf="i <= 4">
@@ -136,8 +137,8 @@
                         <div class="d-flex flex-column">
                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                               <i class="pi pi-search"></i>
-                              <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;"
-                                 (keyup)="searchType($event)" />
+                              <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;" [(ngModel)]="typesTemp" [ngModelOptions]="{standalone: true}"
+                                 (keyup)="searchType($event)" /> 
                            </div>
                            <ng-container *ngFor="let data of interviewTypesList;let i = index">
                               <ng-container *ngIf="i <= 4">
@@ -253,7 +254,8 @@
 
                                     <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
                                           Status:</span>
-                                       {{interviewData?.status | titlecase}}
+                                       <span [style.color]="getColor(interviewData?.status)">{{interviewData?.status |
+                                          titlecase}}</span>
                                     </div>
 
                                     <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
@@ -271,12 +273,14 @@
                                     </span>
 
                                     <span class="material-symbols-outlined"
-                                       style="color: #1BA80F !important;cursor: pointer;">
+                                       [style.color]="interviewData?.status == 'Rejected' ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Rejected' ? 'disabled' : 'pointer'">
                                        cancel
                                     </span>
 
                                     <span class="material-symbols-outlined"
-                                       style="color: #1BA80F !important;cursor: pointer;">
+                                       [style.color]="interviewData?.status == 'Rejected' ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Rejected' ? 'disabled' : 'pointer'">
                                        event_available
                                     </span>
                                  </div>
@@ -324,3 +328,6 @@
       </div>
    </div>
 </div>
+
+<hb-spinner></hb-spinner>
+<p-toast></p-toast>

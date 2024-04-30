@@ -42,7 +42,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'Job Seekers', route: '/company/job-seeker' },
       // { name: 'Pricing', route: '' },
       { name: 'Users', route: '/company/users' },
-      { name: 'Set Availability', route: '' }
+      { name: 'Set Availability', route: '/company/set-availability' }
     ],
     COMPANY_ADMIN: [
       { name: 'Home', route: '/company/dashboard' },
@@ -52,7 +52,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'Job Seekers', route: '/company/job-seeker' },
       { name: 'Pricing', route: '' },
       { name: 'Users', route: '/company/users' },
-      { name: 'Set Availability', route: '' }
+      { name: 'Set Availability', route: '/company/set-availability' }
     ],
     CANDIDATE: [
       { name: 'Home', route: '/jobseeker/candidate-dashboard' },

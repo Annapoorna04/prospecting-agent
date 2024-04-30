@@ -186,7 +186,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       interviewType: [[]],
       interviewStatus: [[]],
       interviewRound: [[]],
-      minDate: [new Date(new Date().getFullYear() - 1)],
+      minDate: [new Date(new Date().setFullYear(new Date().getFullYear() - 1))],
       maxDate: [new Date()],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]

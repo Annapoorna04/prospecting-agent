@@ -26,11 +26,11 @@ export class CandidateSharedService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createcandidatedetails`, payload);
   }
 
-  uploadCandidateId(body:any,id:any){
+  uploadCandidateId(body: any, id: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycdocument?userID=${id}`, body);
   }
-  
-  uploadCandidatePhoto(body:any,id:any){
+
+  uploadCandidatePhoto(body: any, id: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Candidate/uploadkycphoto?userID=${id}`, body);
   }
 
@@ -38,8 +38,24 @@ export class CandidateSharedService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/createkycdetails`, payload);
   }
 
-  inviteUser(body:any) {
+  inviteUser(body: any) {
     const url = `${this.aggBaseUrl}/Company/invitecompanyuser`;
     return this.http.post<any>(url, body);
   }
+
+  createCupon(body: any) {
+    let url: any
+    if (body.couponID == 0) {
+      url = `${this.aggBaseUrl}/Admin/createcoupon`;
+    } else {
+      url = `${this.aggBaseUrl}/Admin/updatecoupon`;
+    }
+    return this.http.post<any>(url, body);
+  }
+
+  getAllCupon() {
+    const url = `${this.aggBaseUrl}/Admin/getallcoupons`;
+    return this.http.post<any>(url, {});
+  }
+
 }

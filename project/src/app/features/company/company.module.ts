@@ -30,6 +30,8 @@ import { JobSeekerListComponent } from './job-seeker-list/job-seeker-list.compon
 import { InterviewsComponent } from './interviews/interviews.component';
 import { CompanySetAvailabilityComponent } from './company-set-availability/company-set-availability.component';
 import { CandidateProfileViewComponent } from './candidate-profile/candidate-profile.component';
+import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
+import { CuponComponent } from './cupon/cupon.component';
 
 
 @NgModule({
@@ -60,7 +62,9 @@ import { CandidateProfileViewComponent } from './candidate-profile/candidate-pro
     JobSeekerListComponent,
     CompanySetAvailabilityComponent,
     JobSeekerListComponent,
-    CandidateProfileViewComponent
+    CandidateProfileViewComponent,
+    AddEditCuponComponent,
+    CuponComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [

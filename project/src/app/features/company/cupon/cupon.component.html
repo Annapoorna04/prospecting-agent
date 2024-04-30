@@ -1,0 +1,96 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+
+        <div class="container-fluid p-4">
+            <div class="row pt-3 mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h3 class="inner-page-title m-0">Cupon</h3>
+                        <div class="d-flex gap-2 align-items-center" style="cursor: pointer;"
+                            routerLink="/company/dashboard">
+                            <span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
+                                home
+                            </span>
+                            <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="companyUser__title mt-3 p-4 d-flex flex-column gap-4">
+
+                <form action="">
+                    <div class="row g-4 align-items-center justify-content-end">
+                        <div
+                            class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Cupon"
+                                class="p-button-primary " routerLink="/company/cupon/create"></button>
+                        </div>
+                    </div>
+                </form>
+
+
+                <div class="card">
+                    <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th pSortableColumn="couponCode" style="width:20%;text-align: center;">Cupon Code </th>
+                                <th pSortableColumn="limit" style="width:20%;text-align: center;">Redeem Limit
+                                </th>
+                                <th pSortableColumn="reuseIntervalDays" style="width:20%;text-align: center;">Reusable Interval Days
+                                </th>
+                                <th pSortableColumn="reuseLimit" style="width:20%;text-align: center;">Reusable Limit</th>
+                                <th pSortableColumn="expirationDate" style="width:20%;text-align: center;">Expiration Date
+                                    <!-- <p-sortIcon field="roleName"></p-sortIcon> -->
+                                </th>
+                                <th pSortableColumn="points" style="width:20%;text-align: center;">Points</th>
+                                <th style="width:20%;text-align: center;">Action </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-user let-i="rowIndex">
+                            <tr>
+                                <td>{{user?.couponCode}}</td>
+                                <td>{{user?.limit}}</td>
+                                <td>{{user?.reuseIntervalDays}} Days</td>
+                                <td>{{user?.reuseLimit}}</td>
+                                <td>{{user?.expirationDate | date:'medium'}}</td>
+                                <td>{{user?.points}}</td>
+                                <td>
+                                    <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
+                                        <div style="cursor: pointer;" (click)="updateUser(i)">
+                                            <span class="material-symbols-outlined">
+                                                edit_square
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <!-- <div style="    width: 100%;
+                    display: flex;
+                    justify-content: end;
+                    align-items: end;">
+                        <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
+                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10,20,30]"></p-paginator>
+                    </div> -->
+
+                </div>
+            </div>
+        </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+
+</div>
+
+
+<p-toast></p-toast>
+<hb-spinner></hb-spinner>

@@ -94,12 +94,12 @@ export class PaymentCheckoutComponent implements OnInit {
             this.toastr.error(`Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`, 'Payment Error', {
               timeOut: 8000
             })
-            // this.toastService.add({
-            //   severity: 'error',
-            //   summary: 'Payment Error',
-            //   detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
-            //   life: 3000
-            // })
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Payment Error',
+              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
+              life: 3000
+            })
             setTimeout(() => {
               this.userService.clearLoginUser()
             }, 500)
@@ -130,7 +130,7 @@ export class PaymentCheckoutComponent implements OnInit {
     window.paypal.Buttons({
 
       createOrder: (data: any, actions: any) => {
-        // this.loadingService.showLoading();
+        this.loadingService.showLoading();
         this.count++
         this.userService.setCount(this.currentUser, this.count)
         if (this.count > 10) {
@@ -143,12 +143,12 @@ export class PaymentCheckoutComponent implements OnInit {
               timeOut: 8000
             })
 
-            // this.toastService.add({
-            //   severity: 'error',
-            //   summary: 'Payment Error',
-            //   detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
-            //   life: 3000
-            // })
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Payment Error',
+              detail: `Due to multiple invalid transaction , we have blocked your action. Please try again after ${this.userService.getTimer(this.currentUser)}`,
+              life: 3000
+            })
             setTimeout(() => {
               this.userService.clearLoginUser()
             }, 500)
@@ -180,7 +180,7 @@ export class PaymentCheckoutComponent implements OnInit {
           this.capturedDetails = captureDetails;
           this.generateToken();
         } catch (err) {
-          // this.loadingService.hideLoading();
+          this.loadingService.hideLoading();
           this.handlePaymentError(this.paymentDetails)
         }
       },
@@ -322,7 +322,8 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   submitPayment(payload: any) {
-    return
+    this.loadingService.showLoading();
+
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();

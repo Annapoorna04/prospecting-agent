@@ -29,6 +29,10 @@ export class InterviewsComponent implements OnInit {
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
 
+  roundTemp: any = null
+  statusTemp: any = null
+  typesTemp: any = null
+
   interviewList: any = []
   paginationArray: any[] = []
 
@@ -45,19 +49,15 @@ export class InterviewsComponent implements OnInit {
     { name: "Some filter name 2", value: 1, count: 2 },
   ]
 
-  sortBy: any = 10
+  sortBy: any = 'PostedDate_Asc'
   sortByList = [
     { name: 'Posted date asc', value: 'PostedDate_Asc' },
-    { name: 'Posted date aesc', value: 'PostedDate_Dsc' },
-    // { name: 'Total experience asc', value: 'Experience_Asc' },
-    // { name: 'Total experience desc', value: 'Experience_Dsc' },
+    { name: 'Posted date asc', value: 'PostedDate_Dsc' },
   ]
 
   bulkActionList = [
     { name: 'Cancel', value: 'Cancel' },
     { name: 'Schedule/Reschedule', value: 'Reschedule' },
-    // { name: 'Total experience asc', value: 'Experience_Asc' },
-    // { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]
 
   jobStatus = [
@@ -135,7 +135,7 @@ export class InterviewsComponent implements OnInit {
       if (data) {
         this.loginData = JSON.parse(data);
 
-        if(!this.fromInnerTab){
+        if (!this.fromInnerTab) {
           this.companyID = this.loginData.companyID
         }
       }
@@ -214,6 +214,9 @@ export class InterviewsComponent implements OnInit {
     this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+
+    console.log(this.filterForm.value);
+
   }
 
   onApplyFilterClick() {
@@ -230,6 +233,9 @@ export class InterviewsComponent implements OnInit {
     this.selectDate = 'Last 12 months';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
+    this.typesTemp = ''
+    this.statusTemp = ''
+    this.roundTemp = ''
     this.fetchAllInterviews()
   }
 
@@ -262,7 +268,7 @@ export class InterviewsComponent implements OnInit {
     var temp = Object.keys(data[0])[0]
 
     console.log(temp);
-    
+
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
         var indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
@@ -271,7 +277,7 @@ export class InterviewsComponent implements OnInit {
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
           this.interviewRoundList = formObject
-          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
+          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewRoundList))
         }
       });
     }
@@ -289,7 +295,7 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-    
+
 
     if (temp.startsWith('interviewType')) {
       data.forEach((element: any) => {
@@ -304,12 +310,26 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-  
-    console.log(this.interviewTypesList);
-    console.log(this.interviewTypesListMaster);
-
   }
-  
+
+
+  getColor(text: string): string {
+    switch (text) {
+      case 'Scheduled':
+        return '#1BA80F';
+      case 'Cancelled':
+        return '#E0656B';
+      case 'Rejected':
+        return '#E0656B';
+      case 'Not Shortlisted':
+        return '#0465CB';
+      case 'Re-Scheduled':
+        return '#0465CB';
+      default:
+        return '#1BA80F';
+    }
+  }
+
 
   getStatusCount() {
     let count = 0
@@ -404,8 +424,11 @@ export class InterviewsComponent implements OnInit {
 
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
+
+    console.log(temp);
+
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.interviewRound.toString().includes(e.target.value.toString()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
@@ -458,8 +481,10 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
+    console.log(temp);
+
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewRound.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true

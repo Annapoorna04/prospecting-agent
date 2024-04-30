@@ -1,0 +1,110 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <form [formGroup]="inviteUserForm">
+                <div class="row pt-3">
+                    <div class="col-md-12">
+                        <h3 class="inner-title mb-1" style="font-size: 24px; font-weight: 600;">Create Cupon</h3>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-textinput [label]="'Cupon Code'" [control]="inviteUserForm.controls.couponCode"
+                                ngDefaultControl [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteUserForm.get('couponCode')?.errors?.['required']">Please enter
+                                        cupon code.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <label>Expiry Date<span class="mandatory">*</span></label>
+                            <p-calendar placeholder="Expiry date" formControlName="expirationDate"
+                                [minDate]="minimumDate"></p-calendar>
+                            <ng-container
+                                *ngIf="inviteUserForm.get('expirationDate')?.errors?.['required'] && inviteUserForm.get('expirationDate')?.touched">
+                                <small class="block text-danger"
+                                    *ngIf="inviteUserForm.get('expirationDate')?.errors?.['required']">Please enter
+                                    expiry date.</small>
+                            </ng-container>
+                        </div>
+
+
+                        <div class="col-lg-6">
+                            <label>Max limit <span class="mandatory">*</span></label>
+                            <input type="number" formControlName="limit" pInputText [min]="0" [max]="100" />
+                            <ng-container
+                                *ngIf="inviteUserForm.get('limit')?.errors?.['required'] && inviteUserForm.get('limit')?.touched ">
+                                <small class="block text-danger">Please
+                                    enter max limit.
+                                </small>
+                            </ng-container>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <label>Reusable Interval</label>
+                            <hb-dropdown optionLabel="countryName" class="select-company-location"
+                                optionValue="countryID" placeholder="Select interval" [optionLabel]="'name'"
+                                [optionValue]="'value'" [control]="inviteUserForm.controls.reuseIntervalDays"
+                                [options]="reusableIntervalList" [showClear]="false">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteUserForm.get('reuseIntervalDays')?.errors?.['required']">Please
+                                        reusable interval.
+                                    </small>
+                                </ng-container>
+                            </hb-dropdown>
+                        </div>
+
+
+                        <div class="col-lg-6">
+                            <label>Reusable limit <span class="mandatory">*</span></label>
+                            <input type="number" formControlName="reuseLimit" pInputText [min]="0" [max]="100" />
+                            <ng-container
+                                *ngIf="inviteUserForm.get('reuseLimit')?.errors?.['required'] && inviteUserForm.get('reuseLimit')?.touched ">
+                                <small class="block text-danger">Please
+                                    enter reusable limit.
+                                </small>
+                            </ng-container>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <label>Credit or points <span class="mandatory">*</span></label>
+                            <input type="number" formControlName="points" pInputText [min]="0" [max]="100" />
+                            <ng-container
+                                *ngIf="inviteUserForm.get('points')?.errors?.['required'] && inviteUserForm.get('points')?.touched ">
+                                <small class="block text-danger">Please
+                                    enter credits or points.
+                                </small>
+                            </ng-container>
+                        </div>
+
+                    </div>
+                    <div class="row mt-4 d-flex justify-content-end w-full">
+                        <div class=" d-flex justify-content-end w-full">
+                            <button pButton class="p-button-primary me-2" [label]="fetchedCupon ? 'Update' : 'Create' "
+                                (click)="addUser()"></button>
+                            <button type="button" pButton label="Back" class="p-button-outlined p-button-tertiary"
+                                routerLink="/company/cupon"></button>
+                        </div>
+                    </div>
+                </div>
+                <hb-spinner></hb-spinner>
+
+            </form>
+            <p-toast></p-toast>
+        </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>
