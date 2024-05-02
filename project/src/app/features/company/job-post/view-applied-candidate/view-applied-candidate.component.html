@@ -271,7 +271,7 @@
                     <span class="material-symbols-outlined">
                         delete
                     </span>
-                    <span>Delete</span>
+                    <span>Delete</span>  
                 </span>
             </div>
             <div class="d-flex flex-row center-text">
@@ -279,7 +279,7 @@
                     <span>
                         Show
                     </span>
-                    <span><p-dropdown [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
+                    <span><p-dropdown [options]="pageSizeList" optionLabel="value" (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
                             optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                 </span>
             </div>

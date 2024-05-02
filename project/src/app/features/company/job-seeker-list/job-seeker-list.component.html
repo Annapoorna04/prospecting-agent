@@ -269,7 +269,7 @@
                                         Show
                                     </span>
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
-                                            formControlName="pageSize" optionValue="value"
+                                            formControlName="pageSize" (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
                                             (onChange)="fetchAllCandidate()"></p-dropdown></span>
                                 </span>
                             </div>

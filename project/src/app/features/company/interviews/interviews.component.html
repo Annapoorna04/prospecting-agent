@@ -201,7 +201,8 @@
                                  Show
                               </span>
                               <span><p-dropdown [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
-                                    optionValue="value" (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                                    optionValue="value" (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
+                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
                            </span>
                         </div>
                         <div class="d-flex flex-row center-text">
@@ -301,10 +302,23 @@
                                     {{interviewData?.startTime}}</div> |
                                  <div
                                     style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
-                                    <span><span class="material-symbols-outlined" style="color: #1BA80F !important;">
+                                    <span>
+                                       <span *ngIf="interviewData?.interviewType == 3" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
                                           airplay
-                                       </span> </span>
-                                    {{'Virtual'}}
+                                       </span>
+                                       <span *ngIf="interviewData?.interviewType == 1" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
+                                          smart_toy
+                                       </span>
+
+                                       <span *ngIf="interviewData?.interviewType == 2" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
+                                          groups
+                                       </span>
+
+                                    </span>
+                                    {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" | async}}
                                  </div>
                               </div>
 
