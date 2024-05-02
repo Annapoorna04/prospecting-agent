@@ -57,7 +57,7 @@
                                                 <app-country-picker
                                                     [formControlTouched]="interviewerFormGroup?.get('mobile')?.touched"
                                                     [defaultCountry]="selectedCountry"
-                                                    [placeHolder]="'Enter mobile number'"
+                                                    [placeHolder]="'Enter mobile number'" [isCanada]="isCanada"
                                                     [defaultNumber]="interviewerFormGroup.value.mobile"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>

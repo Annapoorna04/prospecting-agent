@@ -11,6 +11,7 @@ import { loadMasterDataAction } from '../../../core/store/master-data/master-dat
 import { environment } from '../../../../environments/environment';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-authenticate',
@@ -33,6 +34,7 @@ export class AuthenticateComponent implements AfterViewInit {
     private companyService: CompanyService,
     private router: Router,
     private renderer2: Renderer2,
+    private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document,
   ) {
@@ -46,26 +48,24 @@ export class AuthenticateComponent implements AfterViewInit {
   ngOnInit(): void {
     // TODO: Move this call to master data effect.
     if (isPlatformBrowser(this.platformId)) {
-      this.commonService.getMasterData().subscribe(masterData => {
-        this.store.dispatch(loadMasterDataAction({ masterData }));
-        ///////////////// recaptcha v3 initilization
-        // this.script = this.renderer2.createElement('script');
-        // let sk = window.location.hostname == 'localhost' ? environment.captcha_site_key.localhost : environment.captcha_site_key.qa
-        // this.script.src = `https://www.google.com/recaptcha/api.js?render=${sk}`;
-        // this.script.type = 'text/javascript';
-        // this.renderer2.appendChild(this.document.body, this.script);
-        ///////////////// recaptcha v3 initilization
-      })
+
+      let data: any = localStorage.getItem('hiperbrains-state');
+      if (data) {
+        data = JSON.parse(data)
+      }
+
+      if (!data?.core?.masterData) {
+        this.loadingService.showLoading()
+        this.commonService.getMasterData().subscribe(masterData => {
+          this.loadingService.hideLoading()
+          this.store.dispatch(loadMasterDataAction({ masterData }));
+        })
+      }
     }
 
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })
-    // console.log('Route:', this.route.snapshot.routeConfig?.path);
-    // this.page = this.route.snapshot.routeConfig?.path ?? '';
-    // console.log('Page type rotue: ', this.route.snapshot.parent?.routeConfig?.path);
-    // this.pageType = this.route.snapshot.parent?.routeConfig?.path ?? '';
-    // console.log('Page type: ', this.pageType);
     this.switchTab();
   }
 

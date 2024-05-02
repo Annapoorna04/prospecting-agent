@@ -32,6 +32,7 @@ export class ResetPasswordComponent implements OnInit {
     email: string | null;
     token: string | null;
   }[] = [];
+  passVerified = false
 
   constructor(
     private commonService: CommonService,
@@ -40,7 +41,44 @@ export class ResetPasswordComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private route: ActivatedRoute,
     private userService: UserService
-  ) {}
+  ) {
+
+    this.route.queryParams.subscribe((params: any) => {
+      this.token = params['token'];
+      this.email = params['email'];
+      if (this.token) {
+        this.token = this.token.replace(/ /g, '+');
+
+        this.resetPasswordFormGroup.patchValue({
+          email: this.email,
+          token: this.token,
+        });
+
+        let formObject = <any>{ ...this.resetPasswordFormGroup.value }
+        formObject.password = null
+        formObject.confirmPassword = null
+
+        this.loadingService.showLoading()
+        this.commonService.resetPassword(formObject).subscribe({
+          next: (data: any) => {
+            this.loadingService.hideLoading()
+          },
+          error: (error: any) => {
+            let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
+            console.log(err);
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: "Link expired or already used. Please try again.",
+              life: 3000,
+            });
+            this.rotuer.navigate(['/forgot-password'])
+            this.loadingService.hideLoading()
+          }
+        })
+      }
+    });
+  }
 
   resetPasswordFormGroup = new FormGroup({
     password: new FormControl('', {
@@ -62,17 +100,7 @@ export class ResetPasswordComponent implements OnInit {
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
   ngOnInit() {
-    this.route.queryParams.subscribe((params: any) => {
-      this.token = params['token'];
-      this.email = params['email'];
-      if (this.token) {
-        this.token = this.token.replace(/ /g, '+');
-      }
-      this.resetPasswordFormGroup.patchValue({
-        email: this.email,
-        token: this.token,
-      });
-    });
+
   }
 
   togglePassword() {
@@ -92,7 +120,7 @@ export class ResetPasswordComponent implements OnInit {
       const payload = this.resetPasswordFormGroup.getRawValue();
       this.commonService.resetPassword(payload).subscribe({
         next: (response: { success: any; message: any }) => {
-          console.log('Change password response:', response);
+          console.log('Reset password response:', response);
           if (response.success) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -100,25 +128,27 @@ export class ResetPasswordComponent implements OnInit {
             }, 1000);
             this.toastService.add({
               severity: 'success',
-              summary: 'Change Password',
+              summary: 'Reset Password',
               detail: response?.message,
               life: 3000,
             });
-            this.rotuer.navigateByUrl(`/login`);
           } else {
             this.toastService.add({
               severity: 'error',
-              summary: 'Change Password',
+              summary: 'Reset Password',
               detail: response?.message,
               life: 3000,
             });
           }
         },
-        error: (error: { message: any }) => {
+        error: (error: any) => {
+          let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
+          console.log(err);
+
           this.toastService.add({
             severity: 'error',
-            summary: 'Change Password',
-            detail: error?.message,
+            summary: 'Reset Password',
+            detail: err,
             life: 3000,
           });
         },
@@ -129,6 +159,6 @@ export class ResetPasswordComponent implements OnInit {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
-    this.rotuer.navigateByUrl(`/home`);
+    this.rotuer.navigateByUrl(`/login/company`);
   }
 }

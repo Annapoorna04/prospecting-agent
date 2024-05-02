@@ -21,7 +21,7 @@ export class ForgotPasswordComponent {
     private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService
-  ) {}
+  ) { }
 
   images = {
     fp: `${environment.imageSrc}/forgot-password.png`,
@@ -38,8 +38,7 @@ export class ForgotPasswordComponent {
   });
 
   onSubmit(): void {
-    if (this.userEmailFormGroup.valid)
-     {
+    if (this.userEmailFormGroup.valid) {
       this.loadingService.showLoading();
       const payload = this.userEmailFormGroup.get('email')!.value;
       this.commonService.forgotPassword(payload).subscribe({
@@ -52,14 +51,14 @@ export class ForgotPasswordComponent {
             }, 1000);
             this.toastService.add({
               severity: 'success',
-              summary: 'Change Password',
+              summary: 'Forgot Password',
               detail: response?.message,
               life: 3000,
             });
           } else {
             this.toastService.add({
               severity: 'error',
-              summary: 'Change Password',
+              summary: 'Forgot Password',
               detail: response?.message,
               life: 3000,
             });
@@ -67,10 +66,15 @@ export class ForgotPasswordComponent {
           }
         },
         error: (error) => {
+          console.log(error);
+
+          let err:any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
+          console.log(err);
+
           this.toastService.add({
             severity: 'error',
-            summary: 'Change Password',
-            detail: error?.message,
+            summary: 'Reset Password',
+            detail:err ,
             life: 3000,
           });
           this.loadingService.hideLoading();
@@ -91,6 +95,6 @@ export class ForgotPasswordComponent {
   visible: boolean = false;
   showDialog() {
     this.visible = true;
-    this.router.navigateByUrl(`/home`);
+    this.router.navigateByUrl(`/login/company`);
   }
 }

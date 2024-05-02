@@ -100,7 +100,9 @@
                       (OnIsRequiredChange)="requiredFlagChange($event)"
                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                      <app-country-picker [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched"  (updateValue)="updateValue($event)" ></app-country-picker>
+                    <app-country-picker [defaultCountry]="selectedCountry" [isCanada]="isCanada"
+                      [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched"
+                      (updateValue)="updateValue($event)"></app-country-picker>
 
                   </div>
                 </div>
@@ -165,7 +167,8 @@
         <div class="row">
           <div class="col-lg-12 col-md-12 col-sm-12">
             <hb-textarea ngDefaultControl label="About Company"
-              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="false" [placeholder]="'Write your company description'">
+              [control]="additionalDetailsFormGroup.controls.aboutCompany" [rows]="'4'" [required]="false"
+              [placeholder]="'Write your company description'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="
                     requiredErrorCondition(
@@ -233,7 +236,7 @@
           </div>
 
           <!-- add benefits modal=========================================== -->
-          <p-dialog [header]="isEditing ? 'Edit Benefits' : 'Add Benefits'" [(visible)]="benefitsmodal" [modal]="true"
+          <p-dialog [header]="isEditing ? 'Edit Benefits' : 'Add Benefits'" [breakpoints]="{ '1100px': '55vw', '960px': '70vw', '640px' : '85vw' }" [(visible)]="benefitsmodal" [modal]="true"
             [style]="{ width: '60vw' }" (onHide)="cancel(companyBenefitFormGroup)">
             <form [formGroup]="companyBenefitFormGroup" (ngSubmit)="addCompanyBenefit()">
               <div class="row">
@@ -259,8 +262,8 @@
                   </hb-textinput>
                 </div>
                 <div class="col-lg-9 col-md-6">
-                  <hb-textinput ngDefaultControl label="Description" [required]="false" [placeholder]="'Enter description'"
-                    [control]="companyBenefitFormGroup.controls.description">
+                  <hb-textinput ngDefaultControl label="Description" [required]="false"
+                    [placeholder]="'Enter description'" [control]="companyBenefitFormGroup.controls.description">
                     <ng-container nextErrorMessages>
                       <small class="block text-danger" *ngIf="
                           requiredErrorCondition(
@@ -283,18 +286,17 @@
 
                 <div class="d-flex gap-2 justify-content-between" style="margin-top: 10px; flex-wrap:wrap">
                   <div class="d-flex flex-wrap:wrap">
-                      <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                          [disabled]="isBenefitValid()"></button>
-                      <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
-                          (click)="closePopup()"></button>
+                    <button pButton type="submit" class="p-button-primary me-2"
+                      [label]="isEditing ? 'Update' : 'Save' "></button>
+                    <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
+                      (click)="closePopup()"></button>
                   </div>
                   @if(!isEditing){
 
                   <button pButton type="button" label="Add more"
-                      class="p-button-outlined p-button-tertiary add-more-btn"
-                      [disabled]="isBenefitValid()" (click)="addCompanyBenefit(true)"></button>
+                    class="p-button-outlined p-button-tertiary add-more-btn" (click)="addCompanyBenefit(true)"></button>
                   }
-              </div>
+                </div>
               </div>
             </form>
           </p-dialog>
@@ -317,6 +319,11 @@
             <p>No Locations Added</p>
           </div>
           <div class="list-location" *ngIf="!!companyLocations.length">
+
+            <!-- <pre>
+            {{companyLocations | json}}
+           </pre> -->
+
             <ul>
               <li *ngFor="let location of companyLocations; let i = index">
                 <i class="pi pi-map-marker"></i>
@@ -346,10 +353,42 @@
       </div>
     </div>
     <!-- add location modal--------------------------------------- -->
-    <p-dialog [header]="isEditing ? 'Edit Location' : 'Add Location'" [(visible)]="locationDisplay" [modal]="true" [contentStyle]="{'overflow':'auto'}"
-      [style]="{ width: '60vw', height: '25vw' }" (onHide)="cancel(locationFormGroup)">
+    <p-dialog [header]="isEditing ? 'Edit Location' : 'Add Location'" [breakpoints]="{ '1100px': '55vw', '960px': '70vw', '640px' : '85vw' }" [(visible)]="locationDisplay" [modal]="true"
+      [contentStyle]="{'overflow':'auto'}" [style]="{ width: '60vw', height: '25vw' }"
+      (onHide)="cancel(locationFormGroup)">
       <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
         <div class="row py-4">
+
+          <div class="col-lg-12 col-md-12" style="position: relative;">
+            <label>Street Address</label>
+
+            <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
+              <input class="w-100" pInputText formControlName="streetAddress" (focus)="showSuggestionDropdown = true"
+                (blur)="hideDropdown()" />
+              <div style="height: 20px; display: flex;align-items: center;">
+                <small class="block text-danger"
+                  *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
+                  enter street address
+                </small>
+                <small class="block text-danger" *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
+                  StreetAddress must have atmost 250 characters.
+                </small>
+              </div>
+            </div>
+
+            <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
+              z-index: 99 !important;
+              background: whitesmoke;
+              overflow: auto;
+              border-radius: 8px;">
+              <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
+                (click)="getPlaceDetails(data)">
+                {{data?.description}}
+              </div>
+            </div>
+
+          </div>
+
           <div class="col-lg-4 col-md-6">
             <label>Country</label>
             <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
@@ -362,7 +401,7 @@
             <label>State</label>
             <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
               [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
-              [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select state.">
+              [filter]="filter" (onChange)="setCities($event.value)" [requiredErrorMessage]="'Please select state.' ">
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
@@ -372,25 +411,13 @@
               requiredErrorMessage="Please select a city.">
             </hb-dropdown>
           </div>
-          <div class="col-lg-4 col-md-6">
-            <label>Street Address</label>
-            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress" [placeholder]="'Enter Street Address'">
-              <ng-container nextErrorMessages>
-                <small class="block text-danger"
-                  *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
-                  enter street address
-                </small>
-                <small class="block text-danger" *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
-                  StreetAddress must have atmost 250 characters.
-                </small>
-              </ng-container>
-            </hb-textinput>
-          </div>
 
 
+   
           <div class="col-lg-4 col-md-6">
             <label>Zip/Postal Code</label>
-            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" [zipCodeValidator]="true" [placeholder]="'Enter Zip/Postal Code'">
+            <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" appAlphanumeric
+              [placeholder]="'Enter Zip/Postal Code'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
                   enter Zip/Postal Code
@@ -401,23 +428,25 @@
                 <small class="block text-danger" *ngIf="locationFormGroup.get('zipCode')?.errors?.['maxlength']">
                   ZipCode must have atmost 10 characters.
                 </small>
+                <small class="block text-danger"
+                  *ngIf="(locationFormGroup.get('zipCode')?.touched && locationFormGroup.get('zipCode')?.valid ) && validLocation == 'false'">
+                  Please enter valid ZipCode
+                </small>
               </ng-container>
             </hb-textinput>
           </div>
           <div class="d-flex gap-2 justify-content-between" style="margin-top: 10px; flex-wrap:wrap">
             <div class="d-flex flex-wrap:wrap">
-                <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                    [disabled]="isLocationValid()"></button>
-                <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
-                    (click)="closePopup()"></button>
+              <button pButton type="submit" class="p-button-primary me-2" [label]="isEditing?'Save':'Add'"></button>
+              <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
+                (click)="closePopup()"></button>
             </div>
             @if(!isEditing){
 
-            <button pButton type="button" label="Add more"
-                class="p-button-outlined p-button-tertiary add-more-btn"
-                [disabled]="isLocationValid()" (click)="addLocation(true)"></button>
+            <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn"
+              (click)="addLocation(true)"></button>
             }
-        </div>
+          </div>
         </div>
       </form>
     </p-dialog>
@@ -472,7 +501,7 @@
     </div>
 
     <!-- add social modal--------------------------------------- -->
-    <p-dialog [header]="isEditing ? 'Edit Social media' : 'Add Social media'" [(visible)]="socialMediaModel"
+    <p-dialog [header]="isEditing ? 'Edit Social media' : 'Add Social media'" [breakpoints]="{ '1100px': '55vw', '960px': '70vw', '640px' : '85vw' }" [(visible)]="socialMediaModel"
       [modal]="true" [style]="{ width: '60vw', height: '408px' }" (onHide)="cancel(socialMediaFormGroup)">
       <form [formGroup]="socialMediaFormGroup" (ngSubmit)="addSocialMedia()">
         <div class="row py-4">
@@ -480,12 +509,18 @@
             <label>Select</label>
             <hb-dropdown optionLabel="socialMediaName" optionValue="socialMediaID" placeholder="Select a social media"
               [control]="socialMediaFormGroup.controls.socialMediaID" [options]="socialMediaData" [showClear]="false"
-              [filter]="filter" (onChange)="onChange($event)">
+              [filter]="filter" (onChange)="onChange($event)"
+              requiredErrorMessage="Please select a social media platform.">
             </hb-dropdown>
+            <!-- <small class="block text-danger"
+              *ngIf="(socialMediaFormGroup.get('socialMediaID')?.touched && socialMediaFormGroup.get('socialMediaID')?.invalid)">
+              Please select social media.
+            </small> -->
           </div>
           <div class="col-lg-8 col-md-6">
             <label>URL</label>
-            <hb-textinput ngDefaultControl [control]="socialMediaFormGroup.controls.socialMediaLink" [placeholder]="'Enter your url'">
+            <hb-textinput ngDefaultControl [control]="socialMediaFormGroup.controls.socialMediaLink"
+              [placeholder]="'Enter your url'">
               <ng-container nextErrorMessages>
                 <small class="block text-danger" *ngIf="
                     requiredErrorCondition(
@@ -524,16 +559,15 @@
         <div class="row mt-2 mb-4">
           <div class="d-flex gap-2 justify-content-between" style="margin-top: 10px; flex-wrap:wrap">
             <div class="d-flex flex-wrap:wrap">
-                <button pButton type="submit" class="p-button-primary me-2" [label]="isEditing?'Save':'Add'"
-                    [disabled]="socialMediaFormGroup.invalid || !socialMediaFormGroup.controls.socialMediaID.value"></button>
-                <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
-                    (click)="closePopup()"></button>
+              <button pButton type="submit" class="p-button-primary me-2" [label]="isEditing?'Save':'Add'"></button>
+              <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
+                (click)="closePopup()"></button>
             </div>
             @if(!isEditing){
             <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn"
-                [disabled]="socialMediaFormGroup.invalid || !socialMediaFormGroup.controls.socialMediaID.value"  (click)="addSocialMedia(true)"></button>
+              (click)="addSocialMedia(true)"></button>
             }
-        </div>
+          </div>
         </div>
       </form>
     </p-dialog>
@@ -544,11 +578,11 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-12 mt-4">
-        <button pButton type="submit" class="p-button-primary"
-          [disabled]="(companyProfileForm.invalid ) || !isPhoneValid "
-          (click)="onSave()" label="Save & Continue"></button>
+        <!-- {{this.companyProfileForm.invalid }}
+        {{!this.isPhoneValid}} -->
+        <button pButton type="submit" class="p-button-primary" (click)="onSave()" label="Save & Continue"></button>
       </div>
     </div>
   </div>
 </form>
-<p-toast></p-toast>
+<p-toast [breakpoints]="{'920px': {width: '90%', 'font-size': '14px'}}"></p-toast>

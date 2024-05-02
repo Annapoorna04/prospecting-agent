@@ -44,8 +44,6 @@ export class SignupComponent implements OnInit {
   iid = null;
   cid = null;
   isPhoneValid: boolean = false;
-
-
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
@@ -53,20 +51,34 @@ export class SignupComponent implements OnInit {
     private store: Store<IAppState>,
     private toastService: MessageService,
     private commonService: CommonService,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService) {
     this.loadingService.hideLoading()
   }
 
   ngOnInit() {
-
-    combineLatest([
-      this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
-      this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
-    ]).subscribe((([countries, companies]) => {
-      this.countries = countries ?? [];
-      this.companies = companies.allCompanies;
-    }));
-    console.log(this.countries);
+    this.loadingService.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      let data: any = localStorage.getItem('hiperbrains-state');
+      if (data) {
+        data = JSON.parse(data)
+      }
+      
+      if (!data?.core?.masterData) {
+        combineLatest([
+          this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
+          this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
+        ]).subscribe((([countries, companies]) => {
+          this.countries = countries ?? [];
+          this.companies = companies.allCompanies;
+          this.loadingService.hideLoading()
+        }));
+        console.log(this.countries);
+      }
+      else {
+        this.countries = data?.core?.masterData?.countries;
+      }
+    }
 
     this.pageType = this.route.snapshot.params['type'];
 
@@ -76,7 +88,7 @@ export class SignupComponent implements OnInit {
     else {
       this.signupForm = this.commonService.createSignUpForm();
     }
-
+    // this.signupForm.reset()
     const userType = this.userService.getUserType(this.pageType ?? '');
     this.signupForm.controls.userType.setValue(userType);
 
@@ -112,6 +124,20 @@ export class SignupComponent implements OnInit {
 
       }
     })
+  }
+
+  ngAfterViewInit() {
+    this.loadingService.showLoading()
+    setTimeout(() => {
+      this.signupForm?.get('lastName')?.setValue(null)
+      this.signupForm?.get('password')?.setValue(null)
+      this.signupForm?.get('lastName')?.markAsUntouched();
+      this.signupForm?.get('password')?.markAsUntouched();
+      this.signupForm?.get('lastName')?.markAsPristine();
+      this.signupForm?.get('password')?.markAsPristine();
+      console.log("sign up value", this.signupForm.value);
+      this.loadingService.hideLoading()
+    }, 1000)
   }
 
   updateValue(e: any) {

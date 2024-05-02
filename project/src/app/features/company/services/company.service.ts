@@ -245,6 +245,22 @@ export class CompanyService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  validateAddress(payload: any) {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Common/validateaddress?address=${payload}`)
+  }
+
+  validateAddressLocal(payload: any) {
+    return this.http.get<any>(`http://192.168.1.193:9000/api/google/place-geocode/${payload}`)
+  }
+
+  searchLocationsLocal(payload: any) {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Common/autocompleteaddress?address=${payload}`)
+  }
+
+  getPlaceDetailLocal(payload: any) {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Common/placedetailsaddress?address=${payload}`)
+  }
+
   // updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
   //   const url = `${environment.aggBaseUrl}/Company/update`;
 
@@ -364,7 +380,7 @@ export class CompanyService {
     );
   }
 
-  getAvailabilityRedirect(token?:any) {
+  getAvailabilityRedirect(token?: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
     return this.http.get<any>(url)
   }
@@ -390,6 +406,10 @@ export class CompanyService {
         return Data;
       })
     );
+  }
+
+  redeemCoupon(body: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/redeemcoupon`, body)
   }
 }
 

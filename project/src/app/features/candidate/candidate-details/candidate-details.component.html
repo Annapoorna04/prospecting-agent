@@ -53,7 +53,7 @@
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
-                                                    [defaultCountry]="selectedCountry"
+                                                    [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
                                                     [disableBothField]="true"></app-country-picker>
                                             </div>
@@ -2245,13 +2245,13 @@
                                                                     </ng-container>
                                                                 </div>
 
-                                                                <div class="col-lg-4">
+                                                                <div class="col-lg-4">  
                                                                     <label>Mobile
                                                                         number<span class="mandatory">*</span></label>
                                                                     <div class="panel-group" id="accordion">
                                                                         <app-country-picker
                                                                             [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
-                                                                            (updateValue)="updateRefrenceValue($event,pointIndex)"></app-country-picker>
+                                                                            (updateValue)="updateRefrenceValue($event,pointIndex)" [isCanada]="isCanada" ></app-country-picker>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-4">

@@ -1,6 +1,6 @@
 <h4 style="font-size: 24px;">Login to your account</h4>
 <p>Please fill in the form to login to your account</p>
-<form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()">
+<form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
     <div class="field">
         <hb-email [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
             [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">

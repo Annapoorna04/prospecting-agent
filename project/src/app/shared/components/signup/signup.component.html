@@ -1,7 +1,8 @@
 <h4 style="font-size: 24px;">Create an account</h4>
 <p>Please fill in the form to create an account</p>
 
-<form *ngIf="pageType != 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()" autocomplete="off">
+<form *ngIf="pageType != 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()" autocomplete="off"
+  [attr.autocomplete]="'off'">
   <div class="row">
     <div class="col-md-6">
       <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
@@ -141,7 +142,8 @@
 
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2" formControlName="terms"></p-checkbox>
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
+        formControlName="terms"></p-checkbox>
       <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
@@ -316,7 +318,8 @@
 
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2" formControlName="terms"></p-checkbox>
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
+        formControlName="terms"></p-checkbox>
       <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
@@ -342,7 +345,8 @@
   <div style="padding: 15px 0px; position: relative;">
     <div class="line-through">
     </div>
-    <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect with</span>
+    <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect
+      with</span>
   </div>
 
   <div style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">
@@ -359,10 +363,10 @@
   </div>
 </form>
 
-<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [contentStyle]="{'overflow':'auto'}">
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">
   <div class="signup-tc mt-3">
     <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application
-      HiperBrains provided by Scadea Software Solutions. By using the Application, you agree to be bound by the terms
+      HiperBrains. By using the Application, you agree to be bound by the terms
       and conditions outlined below:</p>
 
     <h5>License Grant:</h5>
@@ -416,6 +420,6 @@
       <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
     </div>
 
-  </div>
+  </div>  
 </p-dialog>
 <!-- <p-toast></p-toast> -->

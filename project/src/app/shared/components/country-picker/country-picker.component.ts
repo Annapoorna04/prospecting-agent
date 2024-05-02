@@ -23,11 +23,12 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 export class CountryPickerComponent implements OnInit {
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
-  @Input() formControlTouched: any = true;
+  @Input() formControlTouched: any = false;
   @Input() defaultCountry: any;
-  @Input() placeHolder: any;
   @Input() defaultNumber: any;
+  @Input() placeHolder: any = 'Enter the phone number'
   @Input() fromSignUp: boolean = false
+  @Input() isCanada: boolean = false
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
@@ -1537,12 +1538,23 @@ export class CountryPickerComponent implements OnInit {
       if (this.defaultCountry) {
         this.defaultCountry = `+${this.defaultCountry}`;
         let temp = [...this.countryList];
+        console.log(temp);
 
-        temp = temp.filter((e: any) => {
-          if (e.dial_code == this.defaultCountry) {
-            return e;
-          }
-        });
+        if (this.isCanada) {
+          temp = temp.filter((e: any) => {
+            if (e.name.common == "Canada") {
+              return e;
+            }
+          });
+        }
+        else {
+          temp = temp.filter((e: any) => {
+            if (e.dial_code == this.defaultCountry) {
+              return e;
+            }
+          });
+        }
+
         this.selectedCountry = temp[0];
         if (this.defaultNumber) {
           this.textVal = this.defaultNumber;
@@ -1617,7 +1629,7 @@ export class CountryPickerComponent implements OnInit {
         // }
         // return tempp.includes(e.term);
         // let tempp = data.dial_code.slice(1);
-        return data.dial_code.includes("+"+e.term.replace('+', ''))
+        return data.dial_code.includes("+" + e.term.replace('+', ''))
       }
     });
     let sortedArray = [];
@@ -1656,7 +1668,7 @@ export class CountryPickerComponent implements OnInit {
 
   }
 
-  handleKeyDown(event: any){
+  handleKeyDown(event: any) {
     this.elementKeydownErrorShow = true;
   }
 

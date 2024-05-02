@@ -305,7 +305,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
 
-
+  isCanada = false
   ////////////////////// first page group list///////////////////
   buildFristPageData() {
 
@@ -334,6 +334,9 @@ export class CandidateDetailsComponent implements OnInit {
     this.masterData?.countries?.forEach((e: any) => {
       if (e.countryID == this.loginData?.user.countryID) {
         this.selectedCountry = e.isdCode
+        if (e.countryName == "Canada") {
+          this.isCanada = true
+        }
       }
     })
 

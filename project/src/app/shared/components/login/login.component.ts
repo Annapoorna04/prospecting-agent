@@ -49,12 +49,13 @@ export class LoginComponent {
     this.route.params.subscribe(
       (params: Params) => { (this.pageType = params['type']); console.log('pageType ', this.pageType) }
     );
-    if(this.pageType){
+    if (this.pageType) {
       this.store.dispatch(
         setCurrentSessionAction({ session: this.pageType })
       );
     }
-    
+    // this.loginForm.reset()
+
   }
 
   loginForm = new FormGroup({
@@ -71,6 +72,20 @@ export class LoginComponent {
     ]),
     rememberMe: new FormControl(false),
   });
+
+  ngAfterViewInit() {
+    this.loadingService.showLoading()
+    setTimeout(() => {
+      this.loginForm.get('email')?.setValue(null)
+      this.loginForm.get('password')?.setValue(null)
+      this.loginForm?.get('email')?.markAsUntouched();
+      this.loginForm?.get('password')?.markAsUntouched();
+      this.loginForm?.get('email')?.markAsPristine();
+      this.loginForm?.get('password')?.markAsPristine();
+      console.log("sign up value", this.loginForm.value);
+      this.loadingService.hideLoading()
+    }, 1000)
+  }
 
   login() {
     console.log('Login:', this.loginForm.value);
@@ -119,17 +134,21 @@ export class LoginComponent {
                 response?.data?.usersData?.companyID > 0 &&
                 response?.data?.usersData?.userType[0] == 'COMPANY_USER'
               ) {
-                if (response?.data?.usersData?.userProfileID > 0) {
-                  this.router.navigate(['/company/dashboard']);
-                } else {
-                  this.router.navigate(['/company/create-user']);
-                }
+
+                // test pahse uncomment
+
+                // if (response?.data?.usersData?.userProfileID > 0) {
+                this.router.navigate(['/company/dashboard']);
+                // } else {
+                //   this.router.navigate(['/company/create-user']);
+                // }
+                // test pahse uncomment
+
                 return;
               }
               if (response?.data?.usersData?.companyID > 0) {
                 if (
-                  response?.data?.usersData?.subscriptionID == 0 ||
-                  !response?.data?.usersData?.subscriptionID
+                  !response?.data?.usersData?.walletPoints || response?.data?.usersData?.walletPoints == 0
                 ) {
                   this.router.navigate(['/company/paymentPlan']);
                   return;

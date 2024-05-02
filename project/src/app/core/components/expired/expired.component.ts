@@ -1,10 +1,9 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-expired',
@@ -23,18 +22,8 @@ export class ExpiredComponent {
   email: string = '';
   token: string = '';
   userType: string= '';
-  isBrowser: boolean = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private commonService: CommonService, 
-    private router: Router, 
-    private loadingService: LoadingSpinnerService, 
-    private toastService: MessageService, 
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-  }
+  constructor(private route: ActivatedRoute, private commonService: CommonService, private router: Router, private loadingService: LoadingSpinnerService, private toastService: MessageService,) {}
 
   ngOnInit() {
     this.ciID = this.route.snapshot.queryParams['ciID'];

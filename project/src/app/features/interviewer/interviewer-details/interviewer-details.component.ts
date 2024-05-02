@@ -189,6 +189,7 @@ export class InterviewerDetailsComponent implements OnInit {
   RefrenceVerificationFromGroup: any
   registrationRoute = false
   subscription: Subscription | undefined
+  isCanada = false
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -197,7 +198,7 @@ export class InterviewerDetailsComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private primengConfig: PrimeNGConfig,
-    private router: Router,
+    private router: Router,  
     private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
@@ -284,7 +285,6 @@ export class InterviewerDetailsComponent implements OnInit {
     }
   }
 
-
   ////////////////////// first page group list///////////////////
   buildFristPageData() {
 
@@ -311,6 +311,9 @@ export class InterviewerDetailsComponent implements OnInit {
     this.masterData?.countries?.forEach((e: any) => {
       if (e.countryID == this.loginData?.user.countryID) {
         this.selectedCountry = e.isdCode
+        if (e.countryName == "Canada") {
+          this.isCanada = true
+        }
       }
     })
 
