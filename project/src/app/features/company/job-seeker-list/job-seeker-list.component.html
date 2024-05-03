@@ -51,6 +51,7 @@
                                 <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                     <i class="pi pi-search"></i>
                                     <input pInputText type="text" placeholder="Search location"
+                                        [(ngModel)]="locationTemp" [ngModelOptions]="{standalone: true}"
                                         (keyup)="searchLocation($event)" style="padding-right: 35px;" />
                                 </div>
                                 <ng-container *ngFor="let data of locationFilterList;let i = index">
@@ -82,8 +83,9 @@
                             <div class="d-flex flex-column">
                                 <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                     <i class="pi pi-search"></i>
-                                    <input pInputText type="text" placeholder="Search skill"
-                                        (keyup)="searchSkills($event)" style="padding-right: 35px;" />
+                                    <input pInputText type="text" placeholder="Search skill" [(ngModel)]="skillsTemp"
+                                        [ngModelOptions]="{standalone: true}" (keyup)="searchSkills($event)"
+                                        style="padding-right: 35px;" />
                                 </div>
                                 <ng-container *ngFor="let data of skillsFilterList;let i = index">
                                     <ng-container *ngIf="i <= 4">
@@ -188,6 +190,7 @@
                                 <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                     <i class="pi pi-search"></i>
                                     <input pInputText type="text" placeholder="Search Department/role"
+                                        [(ngModel)]="departmentTemp" [ngModelOptions]="{standalone: true}"
                                         style="padding-right: 35px;" (keyup)="searchDepartment($event)" />
                                 </div>
                                 <ng-container *ngFor="let data of departmentFilterList;let i = index">
@@ -220,6 +223,7 @@
                                 <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                     <i class="pi pi-search"></i>
                                     <input pInputText type="text" placeholder="Search Industries"
+                                        [(ngModel)]="industryTemp" [ngModelOptions]="{standalone: true}"
                                         style="padding-right: 35px;" (keyup)="searchIndustry($event)" />
                                 </div>
                                 <ng-container *ngFor="let data of IndustryFilterList;let i = index">
@@ -269,7 +273,8 @@
                                         Show
                                     </span>
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
-                                            formControlName="pageSize" (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
+                                            formControlName="pageSize"
+                                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
                                             (onChange)="fetchAllCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
@@ -489,11 +494,12 @@
                         <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
                             <div *ngFor="let i of paginationArray" class="pagination-button"
                                 (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                                [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#D8DFE7' : '#1BA80F','color': filterForm.value.pageOffSet == i ? 'black' : 'white'}">
+                                [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
                                 {{i}}
                             </div>
                         </div>
                     </ng-container>
+
 
                 </div>
             </div>

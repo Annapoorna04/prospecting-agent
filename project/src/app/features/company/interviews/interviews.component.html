@@ -50,18 +50,6 @@
                                  (ngModelChange)="onChangeDate()"></p-calendar>
                            </div>
                         </div>
-
-                        <!-- <ng-template pTemplate="header">
-                           <span class="mb-2">Date Range</span>
-                        </ng-template>
-                        <div class="d-flex flex-column">
-                           <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
-                              <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"></p-calendar>
-                              <p-calendar placeholder="End Date" formControlName="maxDate"></p-calendar>
-                           </div>
-
-                        </div> -->
-
                      </p-panel>
                      <hr>
 
@@ -277,14 +265,14 @@
                                     </span>
 
                                     <span class="material-symbols-outlined"
-                                       [style.color]="interviewData?.status == 'Rejected' ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Rejected' ? 'disabled' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? 'not-allowed' : 'pointer'">
                                        cancel
                                     </span>
 
                                     <span class="material-symbols-outlined"
-                                       [style.color]="interviewData?.status == 'Rejected' ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Rejected' ? 'disabled' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? 'not-allowed' : 'pointer'">
                                        event_available
                                     </span>
                                  </div>

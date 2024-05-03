@@ -29,7 +29,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     uploadedFileName: any
-    uploadedFileType: any = 'application/pdf'
+    uploadedFileType: any = 'application/doc'
 
     showResumePopup = false
     candidateInfo = {

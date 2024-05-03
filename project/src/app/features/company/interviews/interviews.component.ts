@@ -95,11 +95,13 @@ export class InterviewsComponent implements OnInit {
 
   interviewStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'ONHOLD' },
-    { name: 'Reject', value: 'REJECTED' },
-    { name: 'Scheduled', value: 'SCHEDULED' },
+    { name: 'Onhold', value: 'Onhold' },
+    { name: 'Reject', value: 'Reject' },
+    { name: 'Cancel', value: 'Cancel' },
+    { name: 'Scheduled', value: 'Scheduled' },
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
   ]
 
 
@@ -161,6 +163,9 @@ export class InterviewsComponent implements OnInit {
         temp.display = false
         return temp
       })
+
+      console.log('initial status', this.interviewStatusList);
+
 
 
       this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
@@ -266,11 +271,30 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
+
+
+  getColor(text: string): string {
+    switch (text) {
+      case 'Scheduled':
+        return '#1BA80F';
+      case 'Cancel':
+        return '#E0656B';
+      case 'Reject':
+        return '#E0656B';
+      case 'Not Shortlisted':
+        return '#0465CB';
+      case 'Re-Scheduled':
+        return '#0465CB';
+      default:
+        return '#1BA80F';
+    }
+  }
+
   setValueCount(data: any) {
     if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
 
-    console.log(temp);
+    
 
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
@@ -313,25 +337,12 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
+    this.interviewTypesList.sort((a:any, b:any) => b?.count - a?.count);
+    this.interviewStatusList.sort((a:any, b:any) => b?.count - a?.count);
+    this.interviewRoundList.sort((a:any, b:any) => b?.count - a?.count);
+
   }
 
-
-  getColor(text: string): string {
-    switch (text) {
-      case 'Scheduled':
-        return '#1BA80F';
-      case 'Cancelled':
-        return '#E0656B';
-      case 'Rejected':
-        return '#E0656B';
-      case 'Not Shortlisted':
-        return '#0465CB';
-      case 'Re-Scheduled':
-        return '#0465CB';
-      default:
-        return '#1BA80F';
-    }
-  }
 
 
   getStatusCount() {
@@ -387,8 +398,6 @@ export class InterviewsComponent implements OnInit {
   }
 
 
-
-
   getRoundCount() {
     let count = 0
     if (this.interviewRoundList.length > 0) {
@@ -427,8 +436,6 @@ export class InterviewsComponent implements OnInit {
 
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
-
-    console.log(temp);
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
@@ -484,7 +491,7 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    console.log(temp);
+    
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))

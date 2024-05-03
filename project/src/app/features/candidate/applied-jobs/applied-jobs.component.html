@@ -49,7 +49,7 @@
          style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
          <div
             [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
-            {{uploadedFileType == 'application/pdf' ? 'PDF' : 'WORD'}}</div>
+            {{uploadedFileType == 'application/pdf' ? 'PDF' : 'DOCX'}}</div>
          <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
             <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
             <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate' }}</span>

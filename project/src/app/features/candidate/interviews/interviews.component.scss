@@ -797,3 +797,47 @@ input:checked+.slider .off {
 .p-button-link:hover {
   text-decoration: underline;
 }
+
+.snap-container {
+  margin-top: 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.list-unstyled {
+  list-style: none;
+}
+
+.list-unstyled li {
+  display: inline-block;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.show {
+  display: block;
+}
+
+.hide {
+  display: none;
+}
+
+
+.canvas-container {
+  width: 80%; /* Set container width to 100% */
+  max-width: 600px; /* Optionally set a max-width */
+}
+
+canvas {
+  width: 74.1%; /* Set canvas width to 100% of its parent container */
+  height: 50vh; /* Set canvas height to 50vh */
+}
+
+h3{
+  display: flex;
+  align-items: end;
+}
+
+th {
+  color: var(--gray);
+}

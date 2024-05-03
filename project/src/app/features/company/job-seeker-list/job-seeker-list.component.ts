@@ -194,9 +194,22 @@ export class JobSeekerListComponent implements OnInit {
     this.fetchAllCandidate()
   }
 
+  locationTemp:any
+  skillsTemp:any
+  departmentTemp:any
+  industryTemp:any
+
   onClearFilterClick() {
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
+    this.locationTemp = ''
+    this.skillsTemp = ''
+    this.departmentTemp = ''
+    this.industryTemp = ''
+    this.searchLocation('')
+    this.searchSkills('')
+    this.searchDepartment('')
+    this.searchIndustry('')
     this.fetchAllCandidate()
   }
 
@@ -285,6 +298,10 @@ export class JobSeekerListComponent implements OnInit {
       });
     }
 
+    this.departmentFilterList.sort((a:any, b:any) => b?.count - a?.count);
+    this.locationFilterList.sort((a:any, b:any) => b?.count - a?.count);
+    this.IndustryFilterList.sort((a:any, b:any) => b?.count - a?.count);
+
   }
 
   getLocationCount() {
@@ -325,7 +342,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchLocation(e: any) {
     let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
-    if (e.target.value.length >= 1) {
+    if (e?.target?.value.length  >= 1) {
       temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -377,7 +394,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchDepartment(e: any) {
     let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
-    if (e.target.value.length >= 1) {
+    if (e?.target?.value.length  >= 1) {
       temp = temp.filter((item: any) => item.departmentName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -429,7 +446,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
-    if (e.target.value.length >= 1) {
+    if (e?.target?.value.length  >= 1) {
       temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -461,7 +478,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchSkills(e: any) {
     let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
-    if (e.target.value.length >= 1) {
+    if (e?.target?.value.length  >= 1) {
       temp = temp.filter((item: any) => item.skillName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }

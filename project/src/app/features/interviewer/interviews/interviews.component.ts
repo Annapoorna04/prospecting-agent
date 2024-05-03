@@ -84,12 +84,15 @@ export class InterviewsComponent implements OnInit {
 
   interviewStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'ONHOLD' },
-    { name: 'Reject', value: 'REJECTED' },
-    { name: 'Scheduled', value: 'SCHEDULED' },
+    { name: 'Onhold', value: 'Onhold' },
+    { name: 'Reject', value: 'Reject' },
+    { name: 'Cancel', value: 'Cancel' },
+    { name: 'Scheduled', value: 'Scheduled' },
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
   ]
+
 
 
   interviewTypesListMaster: any = []
@@ -101,6 +104,21 @@ export class InterviewsComponent implements OnInit {
   interviewStatusListMaster: any = []
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
+
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+  ];
+
+
+  selectDate: string = 'Last 12 months';
+  currentDate: Date = new Date();
+  typesTemp: any
+  roundTemp: any
+  statusTemp: any
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
@@ -168,6 +186,25 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
+
+  getColor(text: string): string {
+    switch (text) {
+      case 'Scheduled':
+        return '#1BA80F';
+      case 'Cancel':
+        return '#E0656B';
+      case 'Reject':
+        return '#E0656B';
+      case 'Not Shortlisted':
+        return '#0465CB';
+      case 'Re-Scheduled':
+        return '#0465CB';
+      default:
+        return '#1BA80F';
+    }
+  }
+
+
   generateArray() {
     let array = [];
     for (let i = 0; i <= 10; i++) {
@@ -193,7 +230,7 @@ export class InterviewsComponent implements OnInit {
       userID: [Number(this.userID)]
     })
   }
-  
+
   ngAfterViewInit(): void {
     this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
@@ -215,11 +252,49 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
+
+
   onClearFilterClick() {
+    this.selectDate = 'Last 12 months';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
+    this.typesTemp = ''
+    this.statusTemp = ''
+    this.roundTemp = ''
+    this.searchType('')
+    this.searchRound('')
+    this.searchStatus('')
     this.fetchAllInterviews()
   }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  onChangeSelectDate(event: any) {
+    if (event.value === 'Last 7 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 30 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 3 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 6 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 12 months') {
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+  }
+
 
   fetchAllInterviews() {
     this.loader.showLoading()
@@ -291,9 +366,9 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-
-    console.log(this.interviewTypesList);
-    console.log(this.interviewTypesListMaster);
+    this.interviewTypesList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
 
@@ -392,7 +467,7 @@ export class InterviewsComponent implements OnInit {
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
     if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
