@@ -125,6 +125,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       {
         label: 'Edit',
         command: () => { },
+      },
+      {
+        label: 'Delete',
+        command: () => { },
       }
     ],
     ONHOLD: [

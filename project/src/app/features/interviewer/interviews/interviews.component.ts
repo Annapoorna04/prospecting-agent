@@ -333,7 +333,7 @@ export class InterviewsComponent implements OnInit {
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
           this.interviewRoundList = formObject
-          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
+          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewRoundList))
         }
       });
     }
@@ -371,6 +371,7 @@ export class InterviewsComponent implements OnInit {
     this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
+
 
 
   getStatusCount() {
@@ -411,8 +412,8 @@ export class InterviewsComponent implements OnInit {
 
   searchStatus(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e.target.value.toLowerCase()))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
@@ -424,8 +425,6 @@ export class InterviewsComponent implements OnInit {
       this.interviewStatusList = this.interviewStatusListMaster
     }
   }
-
-
 
 
   getRoundCount() {
@@ -466,7 +465,10 @@ export class InterviewsComponent implements OnInit {
 
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
-    if (e.target.value.length >= 1) {
+
+    console.log(temp);
+
+    if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -520,8 +522,10 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.interviewRound.toLowerCase().includes(e.target.value.toLowerCase()))
+    console.log(temp);
+
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
         formObject.display = true
@@ -533,7 +537,6 @@ export class InterviewsComponent implements OnInit {
       this.interviewTypesList = this.interviewTypesListMaster
     }
   }
-
 
 
   isImageValid(imageUrl: string): Promise<boolean> {
