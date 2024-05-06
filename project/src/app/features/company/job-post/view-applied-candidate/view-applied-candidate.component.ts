@@ -50,7 +50,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
   sortBy: any = 10
   sortByList = [
     { name: 'Applied date asc', value: 'AppliedDate_Asc' },
-    { name: 'Applied date aesc', value: 'AppliedDate_Dsc' },
+    { name: 'Applied date desc', value: 'AppliedDate_Dsc' },
     { name: 'Total experience asc', value: 'Experience_Asc' },
     { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]

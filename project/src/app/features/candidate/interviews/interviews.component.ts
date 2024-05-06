@@ -47,8 +47,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Posted date asc', value: 'PostedDate_Asc' },
-    { name: 'Posted date aesc', value: 'PostedDate_Dsc' },
+    { name: 'Interview date asc', value: true },
+    { name: 'Interview date desc', value: false },
     // { name: 'Total experience asc', value: 'Experience_Asc' },
     // { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]
@@ -84,7 +84,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   ];
 
   interviewStatus = [
-    { name: 'Applied', value: 'Applied' },  
+    { name: 'Applied', value: 'Applied' },
     { name: 'Onhold', value: 'Onhold' },
     { name: 'Reject', value: 'Reject' },
     { name: 'Cancel', value: 'Cancel' },
@@ -119,10 +119,10 @@ export class JobSeekerInterviewsComponent implements OnInit {
   selectDate: string = 'Last 12 months';
   currentDate: Date = new Date();
 
-  
-  typesTemp:any
-  statusTemp:any
-  roundTemp:any
+
+  typesTemp: any
+  statusTemp: any
+  roundTemp: any
 
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`
@@ -363,9 +363,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
       });
     }
 
-    this.interviewTypesList.sort((a:any, b:any) => b?.count - a?.count);
-    this.interviewStatusList.sort((a:any, b:any) => b?.count - a?.count);
-    this.interviewRoundList.sort((a:any, b:any) => b?.count - a?.count);
+    this.interviewTypesList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
 

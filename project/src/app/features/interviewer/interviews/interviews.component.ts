@@ -46,10 +46,8 @@ export class InterviewsComponent implements OnInit {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Posted date asc', value: 'PostedDate_Asc' },
-    { name: 'Posted date aesc', value: 'PostedDate_Dsc' },
-    // { name: 'Total experience asc', value: 'Experience_Asc' },
-    // { name: 'Total experience desc', value: 'Experience_Dsc' },
+    { name: 'Interview date asc', value: true },
+    { name: 'Interview date desc', value: false },
   ]
 
   bulkActionList = [
