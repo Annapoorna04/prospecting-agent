@@ -7,7 +7,7 @@
          <div *ngIf="!fromInnerTab" feature="company" [ngClass]="fromInnerTab ? '' : 'd-flex justify-content-end mt-3'">
             <a class="green" routerLink="/"><i class="pi pi-home me-2 pb-2"></i>DASHBOARD</a>
          </div>
-         <div [ngClass]="fromInnerTab ? '' : 'page-content color-bg'">
+         <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
             <div class="row" [formGroup]="filterForm">
                <div class="col-lg-3 ">
                   <h2 class="mb-4">Interviews</h2>

@@ -932,12 +932,12 @@ export class CandidateDetailsComponent implements OnInit {
         formData.append('file', this.actualUploadedImage ? this.actualUploadedImage : this.capturesid[0]);
         this.candidateservice.uploadCandidateId(formData, this.loginData?.user?.userID).subscribe((response: any) => {
           this.verificationFromGroup.get('document').setValue(response?.data)
-
+          formObject.document = response.data
           const formData1 = new FormData();
           formData1.append('file', this.captures[0]);
           this.candidateservice.uploadCandidatePhoto(formData1, this.loginData?.user?.userID).subscribe((response: any) => {
             this.verificationFromGroup.get('photo').setValue(response?.data)
-
+            formObject.photo = response.data
             this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
               next: (response: any) => {
                 this.toastService.add({
@@ -1121,7 +1121,7 @@ export class CandidateDetailsComponent implements OnInit {
     const byteArray = new Uint8Array(byteNumbers);
     const blob = new Blob([byteArray], { type: 'image/png' });
 
-    const file: any = new File([blob], 'image.png', { type: 'image/png' });
+    const file: any = new File([blob], 'capturedDocument.png', { type: 'image/png' });
     this.captures.push(file);
     this.isCaptured = true;
     this.verificationFromGroup.get('photo').setValue('face captured')
@@ -1222,7 +1222,7 @@ export class CandidateDetailsComponent implements OnInit {
     const byteArray = new Uint8Array(byteNumbers);
     const blob = new Blob([byteArray], { type: 'image/png' });
 
-    const file: any = new File([blob], 'image.png', { type: 'image/png' });
+    const file: any = new File([blob], 'capturedId.png', { type: 'image/png' });
     this.capturesid.push(file);
     this.isCapturedid = true;
     this.verificationFromGroup.get('document').setValue('document captured')
