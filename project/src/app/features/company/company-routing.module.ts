@@ -23,6 +23,7 @@ import { CompanySetAvailabilityComponent } from './company-set-availability/comp
 import { CandidateProfileViewComponent } from './candidate-profile/candidate-profile.component';
 import { CuponComponent } from './cupon/cupon.component';
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
+import { InterviewersComponent } from './interviewers/interviewers.component';
 
 
 
@@ -33,6 +34,7 @@ const routes: Routes = [
   { path: 'view-profile', component: ViewCompanyProfileComponent, data: { roles: roles.company } },
   { path: 'change-subscription', component: UpgradeSubscriptionComponent, data: { roles: roles.company } },
   { path: 'interviews', component: InterviewsComponent },
+  { path: 'interviewers', component: InterviewersComponent },
   { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent },
   { path: 'payment-checkout', component: PaymentCheckoutComponent },

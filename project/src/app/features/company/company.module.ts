@@ -32,6 +32,7 @@ import { CompanySetAvailabilityComponent } from './company-set-availability/comp
 import { CandidateProfileViewComponent } from './candidate-profile/candidate-profile.component';
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
 import { CuponComponent } from './cupon/cupon.component';
+import { InterviewersComponent } from './interviewers/interviewers.component';
 
 
 @NgModule({
@@ -64,7 +65,8 @@ import { CuponComponent } from './cupon/cupon.component';
     JobSeekerListComponent,
     CandidateProfileViewComponent,
     AddEditCuponComponent,
-    CuponComponent
+    CuponComponent,
+    InterviewersComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [
