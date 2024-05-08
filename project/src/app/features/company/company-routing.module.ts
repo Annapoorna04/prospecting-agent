@@ -24,6 +24,7 @@ import { CandidateProfileViewComponent } from './candidate-profile/candidate-pro
 import { CuponComponent } from './cupon/cupon.component';
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
+import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 
 
 
@@ -43,7 +44,7 @@ const routes: Routes = [
   { path: 'cupon/create', component: AddEditCuponComponent },  
   { path: 'jobs/post-job', component: PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent },
-  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },
+  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },   
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent },
   { path: 'payment-checkout/:id', component: PaymentCheckoutComponent },
   { path: 'paymentPlan', component: CompanyProfileComponent, data: { roles: roles.company } },
@@ -56,7 +57,8 @@ const routes: Routes = [
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'set-availability', component: CompanySetAvailabilityComponent },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
-  { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
+  { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'interviewer-profile/:id', component: InterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
 
 
 

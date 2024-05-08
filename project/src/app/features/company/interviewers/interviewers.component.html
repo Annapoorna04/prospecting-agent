@@ -68,8 +68,8 @@
                                 <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
                                     Yrs</span>
                             </div>
-                            <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange" [ngModelOptions]="{standalone: true}"
-                                [range]="true"></p-slider>
+                            <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
+                                [ngModelOptions]="{standalone: true}" [range]="true"></p-slider>
                         </div>
                         <hr>
 
@@ -332,7 +332,8 @@
 
                                     </div> -->
 
-                                    <div class="text-lg" style="font-weight: 600;" (click)="redirectTo(appliedListData)" >
+                                    <div class="text-lg" style="font-weight: 600;font-size: 24px;cursor: pointer;"
+                                        (click)="redirectTo(appliedListData)">
                                         {{appliedListData?.name | titlecase}}
                                     </div>
 
