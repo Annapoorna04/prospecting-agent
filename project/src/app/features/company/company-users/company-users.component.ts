@@ -11,10 +11,11 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { roles, userRoles, userRoleConstants } from '../../../shared/constants/shared.constants';
 import { ICountry } from '../../../shared/models/master-data.model';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-company-users',
@@ -31,7 +32,9 @@ export class CompanyUsersComponent {
     private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private router: Router
+    private router: Router,
+    private confirmationService: ConfirmationService,
+    private userService: UserService
   ) {
     this.loginData = JSON.parse(this.loginData)
   }
@@ -371,18 +374,39 @@ export class CompanyUsersComponent {
     // TODO call api to update role here
   }
 
-  deleteUser(index: any, isAdmin: any) {
+  deleteUser(index: any, isAdmin: any, user: any) {
+    console.log(user)
+    let message: string = '';
+    let status: string = '';
     if (isAdmin) {
       this.toastService.add({
         severity: 'error',
-        detail: 'User Deletion',
-        summary: 'Cannot delete admin user',
+        detail: 'Cannot deactivate admin user',
+        summary: 'User status change',
         life: 3000
       });
       return
     }
-    this.toDeleteIndex = index
-    this.deleteUserModal = true
+    if(user.isActive){
+      message = 'Do you want to deactivate this user?'
+      status = 'inactive'
+    } else {
+      message = 'Do you want to activate this user?'
+      status = 'active'
+    }
+    this.confirmationService.confirm({
+      message: message,
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.loadingService.showLoading()
+        this.changeUserStatus(user, status);
+      },
+      reject: () => {
+      }
+    })
+    // this.toDeleteIndex = index
+    // this.deleteUserModal = true
   }
 
   onPageChange(e: any) {
@@ -390,5 +414,36 @@ export class CompanyUsersComponent {
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
     this.getCompanyUsers()
+  }
+
+  changeUserStatus(user: any, status: string) {
+    let formObject = <any>{}
+    formObject.email = user.email
+    formObject.userID = user.userID
+    formObject.action = status
+    formObject.modifiedBy = this.loginData.email
+
+    this.companyService.changeUserStatus(formObject).subscribe({
+      next: (data: any) => {
+        console.log(data)
+        if(data.success){
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            detail: 'User successfully ' + `${status === 'active' ? 'activated' : 'deactivated'}.`,
+            summary: 'User status change',
+          });
+          this.ngOnInit()
+        }
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+          summary: 'User status change',
+        });
+      }
+    })
   }
 }

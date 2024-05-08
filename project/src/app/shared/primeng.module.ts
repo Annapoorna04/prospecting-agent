@@ -4,7 +4,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { StepsModule } from 'primeng/steps';
 import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 // import { CaptchaModule } from 'primeng/captcha';
@@ -34,6 +34,8 @@ import { MenuModule } from 'primeng/menu';
 import { PanelModule } from 'primeng/panel';
 import { SliderModule } from 'primeng/slider';
 import { DividerModule } from 'primeng/divider';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+
 @NgModule({
   declarations: [],
   imports: [
@@ -70,7 +72,8 @@ import { DividerModule } from 'primeng/divider';
     MenuModule,
     PanelModule,
     SliderModule,
-    DividerModule
+    DividerModule,
+    ConfirmDialogModule
   ],
   exports: [
     InputTextModule,
@@ -105,8 +108,9 @@ import { DividerModule } from 'primeng/divider';
     MenuModule,
     PanelModule,
     SliderModule,
-    DividerModule
+    DividerModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService]
+  providers: [MessageService, ConfirmationService]
 })
 export class PrimeNgModule { }

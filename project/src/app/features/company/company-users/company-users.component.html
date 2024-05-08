@@ -268,13 +268,18 @@
                                                 edit_square
                                                 </span>
                                         </div>
-                                        <div style="cursor: pointer;"
-                                            (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false )">
-                                            <span class="material-symbols-outlined" style="color: #c72c2c">
+                                        <!-- <div style="cursor: pointer;"
+                                            (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"> -->
+                                            <!-- <span class="material-symbols-outlined" style="color: #c72c2c">
                                                 delete
-                                                </span>
-
-                                        </div>
+                                                </span> -->
+                                                @if(user.isActive){
+                                                    <button class="me-2 p-button-danger actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Deactivate"></button>
+                                                } @else {
+                                                    <button class="me-2 p-button-primary actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Activate"></button>
+                                                }
+                                                    
+                                        <!-- </div> -->
                                         <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted )"
                                             style="cursor: pointer;">
                                             <svg (click)="approveUser(i)" width="100" height="31" viewBox="0 0 100 31"
@@ -492,5 +497,14 @@
             class="p-button-outlined p-button-tertiary"></button>
     </ng-template>
 </p-dialog>
-<p-toast></p-toast>
+
+<p-confirmDialog #cd [style]="{width: '40vw'}">
+    <ng-template pTemplate="header">
+        <h2>Confirmation</h2>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No" (click)="cd.reject()"></button>
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="cd.accept()"></button>
+    </ng-template></p-confirmDialog>
+    
 <hb-spinner></hb-spinner>

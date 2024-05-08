@@ -222,7 +222,7 @@ export class InterviewsComponent implements OnInit {
       interviewType: [[]],
       interviewStatus: [[]],
       interviewRound: [[]],
-      minDate: [new Date(new Date().getFullYear() - 1)],
+      minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
       maxDate: [new Date()],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]
