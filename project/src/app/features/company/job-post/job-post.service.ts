@@ -765,7 +765,7 @@ export class JobPostService {
 
   deleteJobPost(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/delete?jobPostID=${jobPostID}`;
-    return this.http.delete<boolean>(url);
+    return this.http.delete<any>(url);
   }
 
   checkCreditSufficient(companyCode: string,featureCode: string = 'CREATEJOB' ) {

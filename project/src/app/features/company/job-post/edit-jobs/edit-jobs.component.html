@@ -615,7 +615,7 @@
                                                 </ng-container>
                                             </hb-textinput>
                                         </div>
-                                        <div>
+                                        <div *ngIf="this.jobStatus.toLowerCase() !== 'drafted'">
                                             <hb-dropdown [label]="'Status'" [required]="true" [showClear]="false"
                                                 [control]="jobPostFormGroup.controls.status" optionValue="code"
                                                 optionLabel="name" [options]="statusList"
@@ -776,9 +776,15 @@
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
                             <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
-                                style="border-radius: 5px;"></button>
-                            <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
+                                style="border-radius: 5px;"></button> 
+                                @if(this.jobPostData.status.toUpperCase() === 'DRAFTED'){
+                                    <button pButton style="border-radius: 5px;"
+                                    class="p-button-primary me-2" label="Submit"
+                                    (click)="onSubmit()"></button>
+                                } @else {
+                                    <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
+                                }
                             <button pButton style="border-radius: 5px;"
                                 class="p-button-outlined p-button-tertiary cancel-btn me-2" label="Cancel"
                                 (click)="onBack()"></button>

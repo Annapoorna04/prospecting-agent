@@ -1381,35 +1381,40 @@ export class PostJobComponent implements OnInit {
           }),
           map((response) => {
             if (response.statusCode === 200) {
-              this.toastService.add({
-                summary: 'Create JobPost',
-                severity: 'success',
-                detail: 'Jobpost created successfully..',
-              });
+              setTimeout(() => {
+                this.toastService.add({
+                  summary: 'Create JobPost',
+                  severity: 'success',
+                  detail: 'Jobpost created successfully..',
+                });
+              })
               this.loadingService.hideLoading();
             } else {
-              this.toastService.add({
-                summary: 'Create JobPost',
-                severity: 'error',
-                detail: 'Jobpost creation failed..',
-              });
+              setTimeout(() => {
+                this.toastService.add({
+                  summary: 'Create JobPost',
+                  severity: 'error',
+                  detail: 'Jobpost creation failed..',
+                });
+              })
               this.loadingService.hideLoading();
             }
             return response.statusCode === 200;
           }),
-          delay(1000)
         )
         .subscribe({
           next: (response: boolean) => {
             if (response) this.router.navigate(['/company/jobs']);
           },
           error: error => {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Create JobPost',
-              detail: error?.message,
-              life: 3000
-            });
+            setTimeout(() => {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Create JobPost',
+                detail: error?.message,
+                life: 3000
+              });
+            })
             this.loadingService.hideLoading();
           }
         });
@@ -1450,35 +1455,40 @@ export class PostJobComponent implements OnInit {
         }),
         map((response) => {
           if (response.statusCode === 200) {
-            this.toastService.add({
-              summary: 'JobPost in draft',
-              severity: 'success',
-              detail: 'Jobpost saved as draft..',
-            });
+            setTimeout(() => {
+              this.toastService.add({
+                summary: 'JobPost in draft',
+                severity: 'success',
+                detail: 'Jobpost saved as draft..',
+              });
+            })
             this.loadingService.hideLoading();
           } else {
-            this.toastService.add({
-              summary: 'JobPost in draft',
-              severity: 'error',
-              detail: 'Jobpost failed to save..',
-            });
+            setTimeout(() => {
+              this.toastService.add({
+                summary: 'JobPost in draft',
+                severity: 'error',
+                detail: 'Jobpost failed to save..',
+              });
+            })
             this.loadingService.hideLoading();
           }
           return response.statusCode === 200;
         }),
-        delay(3000)
       )
       .subscribe({
         next: (response: boolean) => {
           if (response) this.router.navigate(['/company/jobs']);
         },
         error: error => {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Create JobPost',
-            detail: error?.message,
-            life: 3000
-          });
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Create JobPost',
+              detail: error?.message,
+              life: 3000
+            });
+          })
           this.loadingService.hideLoading();
         }
       });

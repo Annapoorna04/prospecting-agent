@@ -13,7 +13,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { JobPostService } from '../job-post.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../../shared/services/user.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -166,7 +166,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     private jobPostService: JobPostService,
     private toastService: MessageService,
     private userService: UserService,
-    private store: Store<IAppState>
+    private store: Store<IAppState>,
+    private confirmationService: ConfirmationService,
   ) {
     if (isPlatformBrowser(this.platformId)) {
       if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
@@ -184,11 +185,44 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
     } else if (mode === 'Close') {
       this.closeJobPostModal = true;
+    } else if(mode === 'Delete'){
+      this.deleteJobPost(jobPostID);
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
       if (mode === 'Onhold') mode = 'ONHOLD'
       this.onJobPostUpdateStatus(mode)
     }
+  }
+
+  deleteJobPost(jobPostID: number) {
+    this.confirmationService.confirm({
+      message: "Are you sure you want to delete this Job?",
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.loadingService.showLoading();
+        this.jobPostService.deleteJobPost(jobPostID).subscribe(data => {
+          if(data.success) {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Jobs Dashboard',
+              severity: 'success',
+              detail: 'Job deleted successfully.',
+            });
+          }
+          this.ngOnInit();
+        }, error => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Jobs Dashboard',
+            severity: 'error',
+            detail: this.userService.getErrorMassage(),
+          });
+        })
+      },
+      reject: () => {
+      }
+    })
   }
 
   ngOnInit(): void {

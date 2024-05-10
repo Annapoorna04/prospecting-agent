@@ -107,7 +107,7 @@ export class EditJobsComponent implements OnInit {
   masterMapData: any = {};
   masterData!: IMasterData;
   loginData: any;
-  testDate = new Date();
+  testDate:Date | null = null;
   payScalePeriods: IPayscalePeriod[] = [
     { payscaleType: 'Daily', payscaleCode: 1 },
     { payscaleType: 'Hourly', payscaleCode: 2 },
@@ -115,6 +115,7 @@ export class EditJobsComponent implements OnInit {
     { payscaleType: 'Monthly', payscaleCode: 4 },
     { payscaleType: 'Annually', payscaleCode: 5 },
   ];
+  jobStatus: string = '';
 
   joiningPeriods: IJoiningPeriod[] = [
     { joiningType: 'Immediate', joiningCode: 1 },
@@ -308,6 +309,7 @@ export class EditJobsComponent implements OnInit {
           }).pipe(
             map((resp) => {
               this.jobPostData = resp?.jobPosts?.data || [];
+              this.jobStatus = this.jobPostData.status;
               this.masterData = resp?.masterData;
               this.jobPostData.jobPostBenefits.map((benefitData: any) => {
                 this.jobBenfitIDMappingWithBenefitId[
@@ -1234,7 +1236,7 @@ export class EditJobsComponent implements OnInit {
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
   }
   patchDate() {
-    this.jobPostData.expiryDate = this.testDate.toISOString();
+    this.jobPostData.expiryDate = this.testDate?.toISOString();
     this.jobPostFormGroup.patchValue({
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
     })
@@ -2742,6 +2744,139 @@ export class EditJobsComponent implements OnInit {
     }
     return true;
   }
+
+  onSubmit(){
+
+    this.setJobDataObtained();
+      let err = '';
+      if (this.jobPostFormGroup.controls.workPlace.value !== this.remoteLocationId && !this.companyLocations.length) {
+        err += 'Location, '
+      }
+      if ([this.jobPostData?.jobPostQualifications.length, this.requiredListSkills.length, this.desiredListSKills.length, this.jobPostInterviewModel.length].includes(0)) {
+        this.toastService.add({
+          summary: 'JobPost Edit',
+          severity: 'error',
+          detail: 'Please fill up all the required fields.',
+        });
+        return;
+      }
+
+
+      if (!this.jobPostFormGroup.value.aboutCompany?.length) {
+        err += 'About Company, ';
+      }
+      if (!this.jobPostFormGroup.controls.industry.value) {
+        err += 'Industry, ';
+      }
+      if (!this.jobPostFormGroup.controls.pointOfContact.value) {
+        err += 'Point of Contact, ';
+      }
+      if (!this.jobPostFormGroup.controls.workPlace.value) {
+        err += 'Work Place, ';
+      }
+      if (!this.jobPostFormGroup.controls.requirement.value || this.jobPostFormGroup.controls.requirement.value === 0) {
+        err += 'Open Positions, ';
+      }
+      if (!this.jobPostData.expiryDate) {
+        err += 'Expiry Date, ';
+      }
+      if (!this.jobPostFormGroup.controls.departmentID.value) {
+        err += 'Department, ';
+      }
+      if (!this.jobPostFormGroup.controls.jobType.value) {
+        err += 'Job Type, ';
+      }
+      if (!this.jobPostFormGroup.controls.compensation.value) {
+        err += 'Compensation, ';
+      }
+      if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
+        err += 'Interview rounds, ';
+      }
+      // if (!this.jobPostFormGroup.controls.interviewRound.value) {
+      //   err += 'Interview Round, ';
+      // }
+      // console.log('here', this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+      // console.log(' this.jobPostInterviewModel.length',  this.jobPostInterviewModel)
+      if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
+        err += 'Payscale Period, ';
+      }
+      if (!this.jobPostFormGroup.controls.joiningPeriod) {
+        err += 'Joining Period, ';
+      }
+      err = err.slice(0, err.length - 2);
+      if (err.length) {
+        this.toastService.add({
+          summary: 'JobPost Edit',
+          severity: 'error',
+          detail: `Missing fields: ${err}`,
+        });
+        return;
+      }
+      if(!this.jobPostData.description){
+        this.toastService.add({
+          summary: 'JobPost Edit',
+          severity: 'error',
+          detail: `Job description is missing!`,
+        });
+        return;
+      }   
+
+      this.jobPostFormGroup.patchValue({
+        status: 'ACTIVE'
+      })
+      this.jobPostData.status = 'ACTIVE';
+      this.onSave('header', false);
+
+    let finalPayload: any = this.preparePayload(
+      this.updatedBasicDetailParts,
+      this.updatedHeaderParts,
+      this.jobPostData.jobPostLocations,
+      this.jobPostData.jobPostQualifications
+    );
+
+
+
+    finalPayload.jobPostInterviewDetails = this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails
+
+    finalPayload.jobPostInterviewDetails.forEach((val: any) => {
+      val.jobPostInterviewRoundSkillDetails = val.interviewRoundSkills
+      if (val?.jobPostInterviewRoundSkillDetails?.length > 0) {
+        val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
+          skill.candidateRelativeExperience = skill.candRelExperience;
+          skill.interviewerRelativeExperience = skill.intRelExp;
+          delete skill.jobPostInterviewerSkillID;
+          delete skill.candRelExperience;
+          delete skill.intRelExp;
+        })
+        delete val.interviewRoundSkills;
+      }
+    })
+    console.log(this.clonedjobDetailsUpdatingForPayload);
+
+    console.log(finalPayload);
+    this.loadingService.showLoading();
+    this.jobPostService.updateJobPost(finalPayload).subscribe({
+      next: (data) => {
+        this.loadingService.hideLoading();
+        this.router.navigate(['/company/jobs']);
+      },
+      error: (err) => {
+        const errorMessage = this.userService.getErrorMassage();
+        const result = errorMessage === 'undefined' ? 'occurred.' : errorMessage;
+        this.loadingService.hideLoading();
+        this.jobPostFormGroup.patchValue({
+          status: 'DRAFTED'
+        })
+        this.jobPostData.status = 'DRAFTED';
+        this.toastService.add({
+          summary: 'Edit Jobs',
+          severity: 'error',
+          detail: `Error ${result}`,
+        });
+      }
+    });
+  }
+
 
 
 }

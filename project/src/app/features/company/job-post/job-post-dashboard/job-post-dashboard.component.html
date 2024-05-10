@@ -332,3 +332,13 @@
          (click)="isSufficientCreditJobModal=false"></button>
    </ng-template>
 </p-dialog>
+
+<p-confirmDialog #cd [style]="{width: '40vw'}">
+   <ng-template pTemplate="header">
+       <h2>Confirmation</h2>
+   </ng-template>
+   <ng-template pTemplate="footer">
+       <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No" (click)="cd.reject()"></button>
+       <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="cd.accept()"></button>
+   </ng-template>
+</p-confirmDialog>
