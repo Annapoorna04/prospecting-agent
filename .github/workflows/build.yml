@@ -1,0 +1,16 @@
+name: Build Hiperbrains UI
+on:
+  workflow_dispatch:
+  push:
+    branches:
+    - QA
+
+jobs:
+  build:
+    runs-on: develop
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build docker image and deploy container
+        run: |
+         docker-compose up -d --force-recreate --no-deps --build hiperbrains-ui
+         docker system prune -f
