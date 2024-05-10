@@ -127,7 +127,7 @@
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
                                             formControlName="pageSize"
                                             (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
-                                            (onChange)="fetchAllCandidate()"></p-dropdown></span>
+                                            (onChange)="fetchAllInterviewers()"></p-dropdown></span>
                                 </span>
                             </div>
                             <div class="d-flex flex-row center-text">
@@ -136,7 +136,7 @@
                                         Sort By
                                     </span>
                                     <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                                            optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
+                                            optionValue="value" (onChange)="fetchAllInterviewers()"></p-dropdown></span>
                                 </span>
                             </div>
 
@@ -340,17 +340,20 @@
                                     <div class="grid grid-cols-3 gap-4">
                                         <div class="flex flex-row gap-2">
                                             <div>Designation:</div>
-                                            <div style="color: #71C969; font-style: italic;">Product Manager</div>
+                                            <div style="color: #71C969; font-style: italic;">
+                                                {{appliedListData?.designation | titlecase}}</div>
                                         </div>
 
                                         <div class="flex flex-row gap-2">
                                             <div>Experience:</div>
-                                            <div style="color: #71C969; font-style: italic;">10 years</div>
+                                            <div style="color: #71C969; font-style: italic;">
+                                                {{appliedListData?.experience}} Yrs</div>
                                         </div>
 
                                         <div class="flex flex-row gap-2">
                                             <div>Email:</div>
-                                            <div style="color: #71C969; font-style: italic;">Rgmail.com</div>
+                                            <div style="color: #71C969; font-style: italic;">{{appliedListData?.email}}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -358,7 +361,7 @@
                                         <div class="flex flex-row gap-2">
                                             <div class="flex flex-row gap-2" style="width: 100%;">
                                                 <div>Interviewer Type:</div>
-                                                <div>Internal</div>
+                                                <div>{{appliedListData?.type | titlecase}}</div>
                                             </div>
                                             <div>
                                                 |
@@ -366,14 +369,26 @@
 
                                         </div>
 
+                                        <div class="flex flex-row gap-2">
+                                            <div class="flex flex-row gap-2" style="width: 100%;">
+                                                <div> <span class="material-symbols-outlined">
+                                                        location_on
+                                                    </span></div>
+                                                <div>{{appliedListData?.location | titlecase}}</div>
+                                            </div>
+                                            <div>
+                                                |
+                                            </div>
+
+                                        </div>
+
+
                                         <div class="flex flex-row items-center "
                                             style="align-items: flex-start !important;">
                                             <div>
-                                                <span class="material-symbols-outlined">
-                                                    location_on
-                                                </span>
+                                                Registration Date:
                                             </div>
-                                            <div>Chennai , India</div>
+                                            <div>{{appliedListData?.createdDate | date:"mediumDate"}}</div>
                                         </div>
 
 

@@ -193,6 +193,7 @@ export class PaymentCheckoutComponent implements OnInit {
   handlePaymentError(paymentDetails: any) {
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
+    this.loadingService.showLoading();
 
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
@@ -228,6 +229,8 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   generateToken() {
+    this.loadingService.showLoading();
+
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
         this.loginDetails = response
@@ -243,6 +246,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
   getOrderDetails() {
+    this.loadingService.showLoading();
+
     this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe(
       (response: any) => {
         this.fetchedOrderDetails = response
@@ -274,6 +279,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   updateSession(data?: any) {
+    this.loadingService.showLoading();
 
     let formObject = { ...this.loginData }
     formObject.subscriptionID = this.subscriptionId
@@ -299,9 +305,9 @@ export class PaymentCheckoutComponent implements OnInit {
         subscriptionExpiryDate: this.transactionDetail.expiryDate,
         transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
       }))
-
-
     }
+    this.loadingService.hideLoading();
+
   }
 
   toTitleCase(str: string) {
@@ -326,7 +332,6 @@ export class PaymentCheckoutComponent implements OnInit {
 
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
-        this.loadingService.hideLoading();
         let temp: any = localStorage.getItem('loginData')
         temp = JSON.parse(temp)
         let formObject = { ...temp }
@@ -340,6 +345,8 @@ export class PaymentCheckoutComponent implements OnInit {
         formObject2.subscriptionExpiryDate = this.transactionDetail.expiryDate
         localStorage.setItem('loginData', JSON.stringify(formObject2))
         this.visible = true
+        this.loadingService.hideLoading();
+
         // this.downloadAsPDF()
         localStorage.removeItem('payment-transaction-detils')
       },

@@ -183,7 +183,7 @@ export class InterviewersComponent implements OnInit {
     })
 
     this.buildForm()
-    this.fetchAllCandidate()
+    this.fetchAllInterviewers()
   }
 
   buildForm() {
@@ -209,12 +209,12 @@ export class InterviewersComponent implements OnInit {
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
-    this.fetchAllCandidate()
+    this.fetchAllInterviewers()
   }
 
   paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
-    this.fetchAllCandidate()
+    this.fetchAllInterviewers()
   }
 
   statusTemp: any
@@ -224,12 +224,12 @@ export class InterviewersComponent implements OnInit {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.statusTemp = ''
     this.searchStatus('')
-    this.fetchAllCandidate()
+    this.fetchAllInterviewers()
   }
 
-  fetchAllCandidate() {
+  fetchAllInterviewers() {
     this.loader.showLoading()
-    this.service.getJobSeeker(this.filterForm.value).subscribe({
+    this.service.getAllInterviewers(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -238,25 +238,25 @@ export class InterviewersComponent implements OnInit {
         })
         this.paginationArray = []
         this.candidateList = []
-        this.candidateList = data.data.searchCandidatesDTO
-        this.candidateList = this.candidateList.map((e: any) => {
-          let formObject = { ...e }
-          if (formObject?.container && formObject?.profilePhoto) {
-            this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              console.log(e);
-              if (e) {
-                formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-              }
-              else {
-                formObject['profilePhoto'] = this.images.dummy
-              }
-            })
-          }
-          else {
-            formObject['profilePhoto'] = this.images.dummy
-          }
-          return formObject
-        })
+        this.candidateList = data.data.searchInterviewersDTO
+        // this.candidateList = this.candidateList.map((e: any) => {
+        //   let formObject = { ...e }
+        //   if (formObject?.container && formObject?.profilePhoto) {
+        //     this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+        //       console.log(e);
+        //       if (e) {
+        //         formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
+        //       }
+        //       else {
+        //         formObject['profilePhoto'] = this.images.dummy
+        //       }
+        //     })
+        //   }
+        //   else {
+        //     formObject['profilePhoto'] = this.images.dummy
+        //   }
+        //   return formObject
+        // })
 
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
