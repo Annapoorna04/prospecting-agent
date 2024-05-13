@@ -221,7 +221,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   handleFileUpload(event: any) {
-    console.log('Test File Upload Event:', event);
+    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     const allowedExtensions = ['.png', '.jpg', '.jpeg', '.webp'];

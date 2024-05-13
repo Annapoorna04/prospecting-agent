@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { map, of, switchMap } from 'rxjs';
+import { map, of, switchMap, throwError } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
@@ -18,7 +18,8 @@ import { selectCountryById } from '../../../core/store/master-data/master-data.s
 import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
 import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup } from '../models/company.model';
-
+import { DateTime } from 'luxon';
+import moment from 'moment';
 @Injectable({
   providedIn: 'root'
 })
@@ -26,11 +27,25 @@ export class CompanyService {
   currentCompany: ICompany | null;
   currentUser?: ICurrentUser | null;
   currentCountry!: ICountry | undefined;
-
+  currentTiemZone: any
   val = { "success": true, "statusCode": 200, "data": { "totalRecords": 5, "pageoffSet": 1, "companyUsers": [{ "userID": 355, "firstName": "sharath", "lastName": "nandala", "email": "test@nscp.com", "mobile": "", "roleName": "COMPANY_ADMIN", "isActive": true, "isApproved": true, "designation": "" }, { "userID": 356, "firstName": "saceda", "lastName": "solutions", "email": "Test1@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "" }, { "userID": 357, "firstName": "saceda", "lastName": "solutions", "email": "Test2@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "DotNetTechLead" }, { "userID": 358, "firstName": "saceda", "lastName": "solutions", "email": "Test3@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "HrSeniorManager" }, { "userID": 359, "firstName": "saceda", "lastName": "solutions", "email": "Test4@nscp.com", "mobile": "", "roleName": "COMPANY_USER", "isActive": true, "isApproved": false, "designation": "HrJuniorManager" }] }, "message": "fetched Users response data !!" }
+
+
+  weekDays = [
+    { name: 'Monday', code: 'MON', value: 0 },
+    { name: 'Tuesday', code: 'TUE', value: 1 },
+    { name: 'Wednesday', code: 'WED', value: 2 },
+    { name: 'Thursday', code: 'THU', value: 3 },
+    { name: 'Friday', code: 'FRI', value: 4 },
+    { name: 'Saturday', code: 'SAT', value: 5 },
+    { name: 'Sunday', code: 'SUN', value: 6 }
+  ]
+
 
   constructor(private store: Store<IAppState>, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
+    this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   }
 
   getCompanyUser(userId: any) {
@@ -373,27 +388,48 @@ export class CompanyService {
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
   }
+
   getAvailability(userID: number) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${userID}`;
     return this.http.get<any>(url).pipe(
-      map(res => res.data)
-    );
+      map(response => {
+        let result = this.getCurrentTimezoneDateTime(response)
+        let finalResult = { data: result }
+        finalResult = { data: this.mergeSameDateData(finalResult) }
+        return finalResult;
+        return response;
+      }))
   }
 
   getAvailabilityRedirect(token?: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
-    return this.http.get<any>(url)
+    return this.http.get<any>(url).pipe(
+      map(response => {
+        let result = this.getCurrentTimezoneDateTime(response)
+        let finalResult = { data: result }
+        finalResult = { data: this.mergeSameDateData(finalResult) }
+        return finalResult;
+        return response;
+      }))
   }
 
   setAvailability(payload: ISetAvailability) {
+    let originalTemp = JSON.parse(JSON.stringify(payload))
+    let temp: any = this.ChangeToUTC(payload)
+    temp = { ...originalTemp, ...temp }
+    console.log(temp);
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-    return this.http.post<any>(url, payload);
+    return this.http.post<any>(url, temp);
   }
 
 
   setAvailabilityRedirect(payload: ISetAvailability) {
+    let originalTemp = JSON.parse(JSON.stringify(payload))
+    let temp: any = this.ChangeToUTC(payload)
+    temp = { ...originalTemp, ...temp }
+    console.log(temp);
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-    return this.http.post<any>(url, payload);
+    return this.http.post<any>(url, temp);
   }
 
 
@@ -411,7 +447,323 @@ export class CompanyService {
   redeemCoupon(body: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/redeemcoupon`, body)
   }
+
+  mergeSameDateData(data: any) {
+    let temp = { ...data?.data }
+
+    temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+      return fo
+    })
+
+    let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
+    temp.userAvailabilityDateTime = []
+    nedData.forEach((e: any) => {
+      let fo: any = {}
+      fo.date = e[0].date
+      fo.availabilityTimeDTO = []
+      e.forEach((ea: any) => {
+        fo.availabilityTimeDTO.push(...ea.availabilityTimeDTO)
+      })
+      temp.userAvailabilityDateTime.push(fo)
+    })
+
+    return temp
+  }
+
+  groupObjectsByDate(array: any) {
+    const grouped: any = {};
+    array.forEach((obj: any) => {
+      const date = obj.date.split('T')[0];
+      if (!grouped[date]) {
+        grouped[date] = [];
+      }
+      grouped[date].push(obj);
+    });
+
+    return Object.values(grouped);
+  }
+
+
+  getCurrentTimezoneDateTime(data: any) {
+    let temp = data.data
+
+    let result: any = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
+    }
+
+    temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
+      let fo: any = {}
+      fo.date = e.date
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+        let convertedStartTime = null
+        let convertedEndTime = null
+        if (te?.startTime !== te?.endTime) {
+          convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
+          convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
+
+          convertedStartTime = this.roundTime(convertedStartTime)
+          convertedEndTime = this.roundTime(convertedEndTime)
+
+          let innerFo: any = {}
+          innerFo.startTime = convertedStartTime
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = "12:00 PM"
+            let newFo: any = {}
+            const dateTime = DateTime.fromISO(e.date);
+            newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
+            newFo.availabilityTimeDTO = [
+              { startTime: "12:00 AM", endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDateTime.push(newFo)
+          } else {
+            innerFo.endTime = convertedEndTime
+          }
+          fo.availabilityTimeDTO.push(innerFo)
+        }
+      })
+      result.userAvailabilityDateTime.push(fo)
+    })
+
+    temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
+      let fo: any = {}
+      fo.day = e.day
+
+      let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
+      dayIndex = dayIndex == 6 ? 0 : dayIndex + 1
+
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+        if (te?.startTime !== te?.endTime) {
+          let convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
+          let convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
+
+          convertedStartTime = this.roundTime(convertedStartTime)
+          convertedEndTime = this.roundTime(convertedEndTime)
+
+
+          let innerFo: any = {}
+          innerFo.startTime = convertedStartTime
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = "12:00 AM"
+            let newFo: any = {}
+            newFo.day = this.weekDays[dayIndex].name
+            newFo.availabilityTimeDTO = [
+              { startTime: "12:00 AM", endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDayTime.push(newFo)
+          } else {
+            innerFo.endTime = convertedEndTime
+          }
+          fo.availabilityTimeDTO.push(innerFo)
+        }
+      })
+      result.userAvailabilityDayTime.push(fo)
+    })
+
+    return result
+
+  }
+
+  roundTime(time: string): string {
+    const momentTime = moment(time, 'hh:mm A');
+    const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
+    return roundedTime.format('hh:mm A');
+  }
+
+  convertToTargetTimeZone(time: string) {
+    const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+    let timeUTC: any;
+    for (const format of formats) {
+      timeUTC = DateTime.fromFormat(time, format, { zone: 'UTC' });
+      if (timeUTC.isValid) {
+        break;
+      }
+    }
+    if (!timeUTC.isValid) {
+      //console.log('Invalid time format');
+      return null;
+    }
+    let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
+    return convertedTime;
+  }
+
+  checkTime(start: any, end: any) {
+    const startTime = moment(start, 'HH:mm A');
+    const endTime = moment(end, 'HH:mm A');
+    const spansMidnight = startTime.isAfter(endTime);
+
+    //console.log(startTime.toString());
+    //console.log(endTime.toString());
+    //console.log(spansMidnight);
+
+
+    return spansMidnight;
+  }
+
+  generateTimeArray(): { name: string, value: string }[] {
+    const times: { name: string, value: string }[] = [];
+    const ampm = ['AM', 'PM'];
+
+    for (let h = 0; h < 24; h++) {
+      for (let m = 0; m < 60; m += 5) { // Increment minutes by 5
+        const hour24 = h;
+        const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+        const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
+        const minute = (m < 10) ? '0' + m : m;
+        const period = ampm[Math.floor(h / 12)];
+        times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
+      }
+    }
+    times.push({ name: `11:59 PM`, value: `23:59` });
+    return times;
+  }
+
+
+  ChangeToUTC(data: any) {
+    let temp = data
+
+    temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+      return fo
+    })
+    let result = this.getCurrentTimezoneDateTimeset(temp)
+    let finalResult: any = this.mergeSameDateDataSet(result)
+    return finalResult
+  }
+
+
+  mergeSameDateDataSet(data: any) {
+    let temp = { ...data }
+
+    temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+      return fo
+    })
+
+    let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
+    temp.userAvailabilityDateTime = []
+    nedData.forEach((e: any) => {
+      let fo: any = {}
+      fo.date = e[0].date
+      fo.availabilityTimeDTO = []
+      e.forEach((ea: any) => {
+        fo.availabilityTimeDTO.push(...ea.availabilityTimeDTO)
+      })
+      temp.userAvailabilityDateTime.push(fo)
+    })
+
+    return temp
+  }
+
+  getCurrentTimezoneDateTimeset(data: any) {
+    let temp = data
+
+    let result: any = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
+    }
+
+    temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
+      let fo: any = {}
+      fo.date = e.date
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+        let convertedStartTime = null
+        let convertedEndTime = null
+        if (te?.startTime !== te?.endTime) {
+          convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
+          convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+          convertedStartTime = this.roundTime(convertedStartTime)
+          convertedEndTime = this.roundTime(convertedEndTime)
+          let innerFo: any = {}
+          innerFo.startTime = convertedStartTime
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = "12:00 PM"
+            let newFo: any = {}
+            const dateTime = DateTime.fromISO(e.date);
+            newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+            newFo.availabilityTimeDTO = [
+              { startTime: "12:00 AM", endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDateTime.push(newFo)
+          } else {
+            innerFo.endTime = convertedEndTime
+          }
+          fo.availabilityTimeDTO.push(innerFo)
+        }
+      })
+      result.userAvailabilityDateTime.push(fo)
+    })
+
+    temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
+      let fo: any = {}
+      fo.day = e.day
+
+      let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
+      dayIndex = dayIndex == 0 ? 6 : dayIndex - 1
+
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+        if (te?.startTime !== te?.endTime) {
+          let convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
+          let convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+
+          convertedStartTime = this.roundTime(convertedStartTime)
+          convertedEndTime = this.roundTime(convertedEndTime)
+
+
+          let innerFo: any = {}
+          innerFo.startTime = convertedStartTime
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = "12:00 AM"
+            let newFo: any = {}
+            newFo.day = this.weekDays[dayIndex].name
+            newFo.availabilityTimeDTO = [
+              { startTime: "12:00 AM", endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDayTime.push(newFo)
+          } else {
+            innerFo.endTime = convertedEndTime
+          }
+          fo.availabilityTimeDTO.push(innerFo)
+        }
+      })
+      result.userAvailabilityDayTime.push(fo)
+    })
+
+    return result
+
+  }
+
+
+  convertToTargetTimeZoneSet(time: string) {
+    const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+    let timeUTC: any;
+    for (const format of formats) {
+      timeUTC = DateTime.fromFormat(time, format, { zone: this.currentTiemZone });
+      if (timeUTC.isValid) {
+        break;
+      }
+    }
+    if (!timeUTC.isValid) {
+      return null;
+    }
+    let convertedTime = timeUTC.setZone('UTC').toFormat('h:mm a');
+    return convertedTime;
+  }
+
+
 }
+
+
+
+
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
 export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>

@@ -164,7 +164,7 @@ export class InterviewsComponent implements OnInit {
         return temp
       })
 
-      console.log('initial status', this.interviewStatusList);
+      //console.log('initial status', this.interviewStatusList);
 
 
 
@@ -220,7 +220,7 @@ export class InterviewsComponent implements OnInit {
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
 
-    console.log(this.filterForm.value);
+    //console.log(this.filterForm.value);
 
   }
 
@@ -265,7 +265,7 @@ export class InterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -523,8 +523,8 @@ export class InterviewsComponent implements OnInit {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    console.log(event);
-    console.log(data);
+    //console.log(event);
+    //console.log(data);
 
     let formObject = <any>{}
     formObject.jobPostID = this.jobPostID

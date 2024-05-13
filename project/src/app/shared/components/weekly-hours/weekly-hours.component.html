@@ -62,11 +62,12 @@
                             [formGroupName]="pointIndex">
                             <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
                                 <!-- (onChange)="checkPreviousToTime(data.name, pointIndex)" -->
-                                <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
+                                <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
                                   
                                     placeholder="Select start time" optionLabel="name" optionValue="name"
                                     [showClear]="false"></p-dropdown>
-                                <p-dropdown class="dropdown" [options]="timeArray"
+                                    <!-- {{getFromarrayControls(data.name).value[pointIndex].endTime}} -->
+                                <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
                                     [readonly]="getFromarrayControls(data.name).value[pointIndex].startTime == null"
                                     formControlName="endTime" (onChange)="checkFromTime(data.name,pointIndex)"
                                     placeholder="Select end time" optionLabel="name" optionValue="name"
@@ -182,11 +183,11 @@
                     <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
                         <!-- <input type="time" formControlName="startTime" style="width: 100%; padding: 4px;" /> -->
                         <!-- (onChange)="checkPreviousToTime('availTimeAllDate', pointIndex)" -->
-                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
+                        <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
                           [appendTo]="'body'"
                             placeholder="Select start time" optionLabel="name" optionValue="name"
                             [showClear]="false"></p-dropdown>
-                        <p-dropdown class="dropdown" [options]="timeArray"
+                        <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
                             [readonly]="getFromarrayControls('availTimeAllDate').value[pointIndex].startTime == null"
                             (onChange)="checkFromTime('availTimeAllDate',pointIndex)" formControlName="endTime"
                             [appendTo]="'body'" placeholder="Select end time" optionLabel="name" optionValue="name"

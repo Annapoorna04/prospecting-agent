@@ -93,13 +93,13 @@ export class ChangeTempPasswordComponent {
   }
 
   updatePassword() {
-    console.log('Change Password Submit:', this.changePasswordForm.value);
+    //console.log('Change Password Submit:', this.changePasswordForm.value);
     if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
       this.commonService.changePassword(payload).subscribe({
         next: response => {
-          console.log('Change password response:', response);
+          //console.log('Change password response:', response);
           if ( response.success ) {
             setTimeout(() => {
               this.loadingService.hideLoading();

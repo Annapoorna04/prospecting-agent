@@ -182,7 +182,7 @@ export class CandidateProfileComponent implements OnInit {
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData()
-    console.log('login data', this.loginData);
+    //console.log('login data', this.loginData);
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
@@ -237,9 +237,9 @@ export class CandidateProfileComponent implements OnInit {
           formObject['project'] = projectArray
           return formObject
         })
-        console.log(this.currentCompanies);
+        //console.log(this.currentCompanies);
 
-        console.log('currentCompanies', this.currentCompanies);
+        //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups()
       },
@@ -379,7 +379,7 @@ export class CandidateProfileComponent implements OnInit {
       // this.createKeySkillFormArray()
     })
 
-    console.log(this.keySkillsFormGroup.value);
+    //console.log(this.keySkillsFormGroup.value);
 
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
 
@@ -417,7 +417,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   updateTelValue(e: any) {
-    console.log(e);
+    //console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number)
     this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode.substring(1))
     this.isTelValid = e.validNumber
@@ -501,7 +501,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   experienceWorkingToggled(event: any, index: any) {
-    console.log(event, index);
+    //console.log(event, index);
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
@@ -682,11 +682,11 @@ export class CandidateProfileComponent implements OnInit {
 
 
   pSearch(e: any) {
-    console.log('from search', e)
+    //console.log('from search', e)
   }
 
   pKeyup(e: any) {
-    console.log('from key up', e)
+    //console.log('from key up', e)
   }
 
   verifyExperience(e: any, formGrading?: any, index?: any) {
@@ -742,7 +742,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -771,7 +771,7 @@ export class CandidateProfileComponent implements OnInit {
                     detail: error.error.message,
                     life: 2500
                   });
-                  console.log(error);
+                  //console.log(error);
                 }
               })
             } else {
@@ -794,7 +794,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -847,7 +847,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -876,7 +876,7 @@ export class CandidateProfileComponent implements OnInit {
                     detail: error.error.message,
                     life: 2500
                   });
-                  console.log(error);
+                  //console.log(error);
                 }
               })
             } else {
@@ -900,7 +900,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -947,7 +947,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -975,7 +975,7 @@ export class CandidateProfileComponent implements OnInit {
                     detail: error.error.message,
                     life: 2500
                   });
-                  console.log(error);
+                  //console.log(error);
                 }
               })
             }
@@ -1000,7 +1000,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -1008,7 +1008,7 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (type == 'Work Permit') {
-      console.log(this.workPermitFromGroup.value);
+      //console.log(this.workPermitFromGroup.value);
 
 
       let updateObject: any = []
@@ -1043,7 +1043,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -1071,7 +1071,7 @@ export class CandidateProfileComponent implements OnInit {
                     detail: error.error.message,
                     life: 2500
                   });
-                  console.log(error);
+                  //console.log(error);
                 }
               })
             } else {
@@ -1095,7 +1095,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -1103,7 +1103,7 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (type == 'Job Preferance') {
-      console.log(this.jobPreferanceFormGroup.value);
+      //console.log(this.jobPreferanceFormGroup.value);
 
       let updateObject: any = []
       let createObject: any = []
@@ -1137,7 +1137,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -1161,7 +1161,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       }
@@ -1196,7 +1196,7 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -1221,7 +1221,7 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -1246,7 +1246,7 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -1271,14 +1271,14 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
 
     if (this.modalType == 'Job Preferance') {
-      console.log(this.dataToBeDeleted);
-      console.log(this.userJobPreferences);
+      //console.log(this.dataToBeDeleted);
+      //console.log(this.userJobPreferences);
 
 
       this.candidateService.deleteCandidatejobpreference(this.dataToBeDeleted.userJobPreferenceID).subscribe({
@@ -1300,7 +1300,7 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -1326,7 +1326,7 @@ export class CandidateProfileComponent implements OnInit {
         disabled: this.getList(this.modalType)
       }
     ];
-    console.log(this.jobSeekerItems)
+    //console.log(this.jobSeekerItems)
 
     this.jobSeekerItems = [
       {
@@ -1392,7 +1392,7 @@ export class CandidateProfileComponent implements OnInit {
   userProjects: any
 
   setupUpdateFromGroup() {
-    console.log(this.modalType);
+    //console.log(this.modalType);
 
     if (this.modalType == 'skills') {
       this.removekeySkillData(0)
@@ -1457,7 +1457,7 @@ export class CandidateProfileComponent implements OnInit {
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
-    console.log(temp);
+    //console.log(temp);
 
     this.Languageitemss = []
     let matchFound = 0
@@ -1510,7 +1510,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            console.log(error);
+            //console.log(error);
           }
         })
       })
@@ -1534,7 +1534,7 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -1548,14 +1548,14 @@ export class CandidateProfileComponent implements OnInit {
 
   viewResume() {
     if (!this.pdfUrl) return
-    console.log(this.pdfUrl);
+    //console.log(this.pdfUrl);
     
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }
 
   handleFileUpload(event: any) {
-    console.log('Test File Upload Event:', event);
+    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -1575,7 +1575,7 @@ export class CandidateProfileComponent implements OnInit {
           userProfile: this.userImageUrl.split(',')[1],
           userProfileFileType: mime.split('/')[1],
         }
-        console.log("company logo", this.userProfile)
+        //console.log("company logo", this.userProfile)
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',

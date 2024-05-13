@@ -441,7 +441,7 @@ export class PostJobService {
 
   getBenefitsPayload(formGroup: FormGroup<IJobPostFormGroup>): IJobPostBenefit[] {
     const selectedBenefits = formGroup.controls.jobBenefits.value;
-    console.log('Selected Benefits payload', selectedBenefits);
+    //console.log('Selected Benefits payload', selectedBenefits);
     return selectedBenefits?.map(benefitID => {
       return {
         companyBenefitID: Number(benefitID),

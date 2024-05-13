@@ -56,7 +56,7 @@ export class VerifyEmailComponent implements OnInit {
   }
 
   onCaptchaResponse(event: any) {
-    console.log(event);
+    //console.log(event);
     this.captchaChecked = true;
   }
 }

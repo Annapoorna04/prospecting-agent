@@ -120,7 +120,7 @@ export class CompanyUsersComponent {
     this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        console.log({ data: data });
+        //console.log({ data: data });
 
         this.getCompanyUsers()
       });
@@ -132,7 +132,7 @@ export class CompanyUsersComponent {
         role.checked = false;
       } else {
         role.checked = ev.target.checked;
-        console.log('here', role)
+        //console.log('here', role)
         if (role.checked !== true) {
           this.showRoleError = true;
         } else {
@@ -156,15 +156,15 @@ export class CompanyUsersComponent {
     formObject.pageOffSet = this.currentPage
     formObject.pageSize = this.rowPerpage
     this.companyService.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
-      console.log('Company Users Response:', response);
+      //console.log('Company Users Response:', response);
       this.users = response.data.companyUsers
       this.totalRecord = response.data.totalRecords
-      console.log(this.users)
+      //console.log(this.users)
       this.loadingService.hideLoading()
 
       // this.approvedUsers = response.filter((d: any) => d.isApproved);
       // this.pendingUsers = response.filter((d: any) => !d.isApproved);
-      // console.log('Pending Users List:', this.pendingUsers.length);
+      // //console.log('Pending Users List:', this.pendingUsers.length);
       // this.updatePendingUsersCount();
     });
   }
@@ -250,8 +250,8 @@ export class CompanyUsersComponent {
   }
 
   handleActionEvents(event: any) {
-    console.log('Action Event from grid:', event);
-    console.log('Current User:', this.currentUser);
+    //console.log('Action Event from grid:', event);
+    //console.log('Current User:', this.currentUser);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
@@ -300,7 +300,7 @@ export class CompanyUsersComponent {
     }
 
     this.companyService.updateCompanyUser(user).subscribe(response => {
-      console.log('Update user response:', response);
+      //console.log('Update user response:', response);
       if (response.status === 'Success') {
         this.toggleEditUserModal();
         this.getCompanyUsers();
@@ -342,7 +342,7 @@ export class CompanyUsersComponent {
     })
   }
   customSort(event: any) {
-    console.log(event);
+    //console.log(event);
   }
 
   toggleEditUserModal() {
@@ -357,7 +357,7 @@ export class CompanyUsersComponent {
   }
 
   showAssignRolePopup(user: any) {
-    console.log('here', user)
+    //console.log('here', user)
     this.assignRole = {
       userId: user.userID,
       userName: user.firstName + ' ' + user.lastName,
@@ -410,7 +410,7 @@ export class CompanyUsersComponent {
   }
 
   onPageChange(e: any) {
-    console.log(e)
+    //console.log(e)
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
     this.getCompanyUsers()

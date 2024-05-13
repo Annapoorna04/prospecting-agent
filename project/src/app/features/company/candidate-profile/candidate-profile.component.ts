@@ -49,7 +49,7 @@ export class CandidateProfileViewComponent implements OnInit {
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
-        console.log(this.pdfUrl);
+        //console.log(this.pdfUrl);
         
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
@@ -139,7 +139,7 @@ export class CandidateProfileViewComponent implements OnInit {
   pdfUrl!: any
   viewResume() {
     if (!this.pdfUrl) return
-    console.log(this.pdfUrl);
+    //console.log(this.pdfUrl);
     
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);

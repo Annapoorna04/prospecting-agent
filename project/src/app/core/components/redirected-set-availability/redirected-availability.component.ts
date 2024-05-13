@@ -56,7 +56,7 @@ export class RedirectedSetAvailability implements OnInit {
     // this.fetchCompanyUsers(companyId);
 
     this.route.queryParamMap.subscribe((params: any) => {
-      console.log(params);
+      //console.log(params);
       if (!params.params.token) {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Invalid url' });
         this.router.navigate(['/home']);
@@ -71,7 +71,7 @@ export class RedirectedSetAvailability implements OnInit {
         this.events = data.data;
       },
       error: (error) => {
-        console.log(error);
+        //console.log(error);
       }
     })
   }
@@ -97,7 +97,7 @@ export class RedirectedSetAvailability implements OnInit {
   //   this.companyService.getCompanyUsersByID(companyID).subscribe({
   //     next: (res) => {
   //       this.companyUsers = res.data;
-  //       console.log('Company Users ', this.companyUsers);
+  //       //console.log('Company Users ', this.companyUsers);
   //     },
   //     error: (err) => {
   //       this.toastService.add({
@@ -106,7 +106,7 @@ export class RedirectedSetAvailability implements OnInit {
   //         detail: 'Get CompanyUsers failed...',
   //         life: 3000,
   //       });
-  //       console.log(err);
+  //       //console.log(err);
   //     }
   //   });
   //   return EMPTY;

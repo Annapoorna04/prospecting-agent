@@ -65,7 +65,7 @@ export class ResetPasswordComponent implements OnInit {
           },
           error: (error: any) => {
             let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-            console.log(err);
+            //console.log(err);
             this.toastService.add({
               severity: 'error',
               summary: 'Error',
@@ -112,7 +112,7 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   resetPassword() {
-    console.log('Reset Password Submit:', this.resetPasswordFormGroup.value);
+    //console.log('Reset Password Submit:', this.resetPasswordFormGroup.value);
 
     // Check if the form is valid before proceeding
     if (this.resetPasswordFormGroup.valid) {
@@ -120,7 +120,7 @@ export class ResetPasswordComponent implements OnInit {
       const payload = this.resetPasswordFormGroup.getRawValue();
       this.commonService.resetPassword(payload).subscribe({
         next: (response: { success: any; message: any }) => {
-          console.log('Reset password response:', response);
+          //console.log('Reset password response:', response);
           if (response.success) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -143,7 +143,7 @@ export class ResetPasswordComponent implements OnInit {
         },
         error: (error: any) => {
           let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-          console.log(err);
+          //console.log(err);
 
           this.toastService.add({
             severity: 'error',

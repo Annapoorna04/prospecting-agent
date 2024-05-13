@@ -14,8 +14,8 @@ export class SocialMediaValidators {
     
 
     const selectedValidator = matchingControl?validators[matchingControl - 1]:null;
-    console.log('form custom media validator')
-    console.log(selectedValidator)
+    //console.log('form custom media validator')
+    //console.log(selectedValidator)
     return selectedValidator
       ? SocialMediaValidators.urlValidatorFactory(selectedValidator.pattern, selectedValidator.errorKey)
       : (() => null as any); // Return a dummy validator function that always returns null

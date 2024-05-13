@@ -61,9 +61,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     ngOnInit(): void {
 
         this.loginData = this.userService.getLoginData()
-        console.log('login data', this.loginData);
+        //console.log('login data', this.loginData);
 
-        console.log('applied-job initialized')
+        //console.log('applied-job initialized')
         if (this.appliedJob?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
         }
@@ -79,7 +79,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                         this.loaderService.hideLoading();
-                        console.log('this.appliedJob', this.appliedJob);
+                        //console.log('this.appliedJob', this.appliedJob);
                     },
                     error: (err) => {
                         this.onerror(err);
@@ -100,7 +100,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         this.candidateService.getCandidateData().subscribe({
             next: (data: any) => {
                 this.loggedInCandidate = data.data
-                console.log('logged', this.loggedInCandidate);
+                //console.log('logged', this.loggedInCandidate);
                 this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
                 if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
@@ -161,12 +161,12 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 this.uploadedImage = reader.result;
                 this.isResumeUploaded = null
             };
-            console.log(file);
+            //console.log(file);
 
             this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
                 next: (data: any) => {
 
-                    console.log(data);
+                    //console.log(data);
 
                     this.uploadedFileName = file.name
                     this.uploadedFileType = mime
@@ -202,7 +202,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
     onerror(err: any): void {
         this.loaderService.hideLoading();
-        console.log('on error', err)
+        //console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
         if (err && err.error && err.error.message) {
@@ -237,7 +237,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         // add to applied job (api)
         this.candidateService.applyJob(jobStatus).subscribe({
             next: (res: any) => {
-                console.log('applied job response', res);
+                //console.log('applied job response', res);
                 this.loaderService.hideLoading();
                 // set flag in frontend manually
                 const appliedJobDataList = this.appliedJob.data.searchJobDataList;
@@ -245,7 +245,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 if (foundJob) {
                     foundJob.isApplied = true;
                     foundJob.jobAppliedID = res.jobAppliedID;
-                    console.log('found job', foundJob);
+                    //console.log('found job', foundJob);
                     // TODO increase {{searchJobResponse.data.totalApplied}} value in candidate dashboard by 1
                     this.totalAppliedEmitter.emit(this.appliedJob.data.totalApplied + 1);
                 }
@@ -269,7 +269,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             // delete from saved job (api)
             this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
                 next: (res: any) => {
-                    console.log('deleted job response', res);
+                    //console.log('deleted job response', res);
                     this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
                     // change the isSaved flag to false manually
@@ -289,7 +289,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             // add to saved job (api)
             this.candidateService.saveJob(jobStatus).subscribe({
                 next: (res: any) => {
-                    console.log('saved job response', res);
+                    //console.log('saved job response', res);
                     // change the isSaved flag to true manually
                     const savedJobDataList = this.appliedJob.data.searchJobDataList;
                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);

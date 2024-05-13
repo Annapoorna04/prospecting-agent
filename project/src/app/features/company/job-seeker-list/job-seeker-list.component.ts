@@ -229,7 +229,7 @@ export class JobSeekerListComponent implements OnInit {
           let formObject = { ...e }
           if (formObject?.container && formObject?.profilePhoto) {
             this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              console.log(e);
+              //console.log(e);
               if (e) {
                 formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
               }
@@ -250,7 +250,7 @@ export class JobSeekerListComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.loader.hideLoading()
       }
     })

@@ -5,7 +5,8 @@ import { AvailabilityService } from './weekly-hour.service';
 import { MessageService } from 'primeng/api';
 import { ISetAvailability } from '../../../features/company/models/company.model';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
-
+import { DateTime } from 'luxon';
+import moment from 'moment';
 @Component({
   selector: 'hb-weekly-hours',
   templateUrl: './weekly-hours.component.html',
@@ -31,14 +32,14 @@ export class WeeklyHoursComponent implements OnInit {
     { name: 'Saturday', code: 'SAT' },
     { name: 'Sunday', code: 'SUN' }
   ]
-
-
+  currentTiemZone: any
   constructor(private availabilitySrvc: AvailabilityService,
     private elementRef: ElementRef,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private candidateService: CandidateService
   ) {
+    this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
   timeArray: any
   checked = false
@@ -96,7 +97,7 @@ export class WeeklyHoursComponent implements OnInit {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
     });
 
-    console.log('Component initialized');
+    //console.log('Component initialized');
 
 
     this.weeklyHoursFormGroup = new FormGroup({
@@ -112,7 +113,7 @@ export class WeeklyHoursComponent implements OnInit {
     })
 
     if (this.fromRedirection) {
-      console.log('get from redirection ')
+      //console.log('get from redirection ')
       this.fetchAvailabilityRedirect()
     } else {
       this.fetchAvailability()
@@ -124,9 +125,11 @@ export class WeeklyHoursComponent implements OnInit {
     if (this.isCandidate) {
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          console.log(data.data);
+          //console.log(data.data);
 
           setTimeout(() => {
+
+            let newDate = JSON.parse(JSON.stringify(data.data))
 
             this.dateWiseTime = []
 
@@ -156,14 +159,14 @@ export class WeeklyHoursComponent implements OnInit {
           }, 100)
         },
         error: (err: any) => {
-          console.log(err);
+          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
     } else {
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          console.log(data.data);
+          //console.log(data.data);
 
           setTimeout(() => {
 
@@ -195,7 +198,7 @@ export class WeeklyHoursComponent implements OnInit {
           }, 100)
         },
         error: (err: any) => {
-          console.log(err);
+          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
@@ -207,7 +210,7 @@ export class WeeklyHoursComponent implements OnInit {
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
-        console.log(data.data);
+        //console.log(data.data);
         this.disableSave = false
         setTimeout(() => {
 
@@ -239,7 +242,7 @@ export class WeeklyHoursComponent implements OnInit {
         }, 100)
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.toastService.add({
           severity: 'error',
           summary: 'Token error',
@@ -248,7 +251,7 @@ export class WeeklyHoursComponent implements OnInit {
         });
         this.disableSave = true
         this.loadingService.hideLoading()
-      }   
+      }
     })
   }
 
@@ -273,8 +276,8 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log(changes['apiCallMade'].currentValue);
-    // console.log('page refreshed', this.pageRefreshed);
+    //console.log(changes['apiCallMade'].currentValue);
+    // //console.log('page refreshed', this.pageRefreshed);
 
     // if(!this.pageRefreshed) return
     if (changes['apiCallMade'].currentValue) {
@@ -506,7 +509,7 @@ export class WeeklyHoursComponent implements OnInit {
 
     let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
 
-    console.log(filteredWeekDaysData);
+    //console.log(filteredWeekDaysData);
 
     Object.keys(filteredWeekDaysData).forEach((val: any) => {
       if (!val.startsWith('avail')) {
@@ -565,8 +568,8 @@ export class WeeklyHoursComponent implements OnInit {
       }
     });
 
-    console.log('current', currentTemp);
-    console.log('initial', initialTemp);
+    //console.log('current', currentTemp);
+    //console.log('initial', initialTemp);
 
     let resultTemp: any = {};
 

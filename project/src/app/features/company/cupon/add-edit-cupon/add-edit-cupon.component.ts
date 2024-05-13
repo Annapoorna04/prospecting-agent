@@ -83,7 +83,7 @@ export class AddEditCuponComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
       temp = JSON.parse(temp)
-      console.log(temp);
+      //console.log(temp);
       this.currentUser = temp
       this.inviteUserForm.get('createdBy')?.setValue(this.currentUser.email)
 
@@ -91,7 +91,7 @@ export class AddEditCuponComponent implements OnInit {
         if (params?.params?.data) {
           this.fetchedCupon = params?.params?.data
           this.fetchedCupon = JSON.parse(this.fetchedCupon)
-          console.log(this.fetchedCupon);
+          //console.log(this.fetchedCupon);
           this.fetchedCupon.expirationDate = new Date(this.fetchedCupon.expirationDate)
           this.inviteUserForm.patchValue(this.fetchedCupon)
         }
@@ -127,7 +127,7 @@ export class AddEditCuponComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.log(error);
+        //console.log(error);
         let errMessage = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',

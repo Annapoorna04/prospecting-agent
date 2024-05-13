@@ -22,7 +22,7 @@ export class InvitationVerificationComponent {
       iid: Number(this.route.snapshot.queryParams['iid']),
       cid: Number(this.route.snapshot.queryParams['cid'])
     }).subscribe(response => {
-      console.log('Validate Invitation Response:', response.invitation);
+      //console.log('Validate Invitation Response:', response.invitation);
       if ( response.invitation.status === invitationStatus.expired ) this.router.navigate(['expired'], { queryParams: {
         ciID: this.route.snapshot.queryParams['ciid'],
         iid: this.route.snapshot.queryParams['iid'],

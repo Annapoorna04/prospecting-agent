@@ -29,7 +29,7 @@ initializeVariables() {
             }
         }
     }
-    console.log('constructed interviewer service', this.masterData);
+    //console.log('constructed interviewer service', this.masterData);
 }
 registerThroughInvite(interviewer: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Account/interviewer-registration`, interviewer);

@@ -56,7 +56,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
           this.events = data;
         },
         error: (error) => {
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -82,7 +82,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
   //   this.companyService.getCompanyUsersByID(companyID).subscribe({
   //     next: (res) => {
   //       this.companyUsers = res.data;
-  //       console.log('Company Users ', this.companyUsers);
+  //       //console.log('Company Users ', this.companyUsers);
   //     },
   //     error: (err) => {
   //       this.toastService.add({
@@ -91,7 +91,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
   //         detail: 'Get CompanyUsers failed...',
   //         life: 3000,
   //       });
-  //       console.log(err);
+  //       //console.log(err);
   //     }
   //   });
   //   return EMPTY;

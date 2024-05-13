@@ -100,7 +100,7 @@ export class ViewUserProfileComponent {
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
         // Handle navigation start event
-        console.log('Navigation started');
+        //console.log('Navigation started');
         if (!this.disableSaveButton()) {
           alert('Unsaved changes detected! Please save changes before proceeding.');
           const extras: NavigationExtras = {
@@ -116,7 +116,7 @@ export class ViewUserProfileComponent {
     this.loadingService.showLoading();
     this.service.getCompanyUser(this.loginData.userID).subscribe({
       next: (data: any) => {
-        console.log(data);
+        //console.log(data);
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
         this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
@@ -312,7 +312,7 @@ export class ViewUserProfileComponent {
       this.userSkills.push(skills);
 
     }
-    console.log(this.userSkills);
+    //console.log(this.userSkills);
 
     this.basicDetailsFormGroup.controls.userSkills.reset();
     this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
@@ -334,8 +334,8 @@ export class ViewUserProfileComponent {
   }
 
   preparePayload() {
-    console.log(this.fetchedData);
-    console.log(this.basicDetailsFormGroup.value);
+    //console.log(this.fetchedData);
+    //console.log(this.basicDetailsFormGroup.value);
     let formObject = {
       ...this.fetchedData,
       ...{
@@ -412,7 +412,7 @@ export class ViewUserProfileComponent {
     }
   }
   handleFileUpload(event: any) {
-    console.log('Test File Upload Event:', event);
+    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -432,7 +432,7 @@ export class ViewUserProfileComponent {
           userProfile: this.userImageUrl.split(',')[1],
           userProfileFileType: mime.split('/')[1],
         }
-        console.log("company logo", this.userProfile)
+        //console.log("company logo", this.userProfile)
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -452,7 +452,7 @@ export class ViewUserProfileComponent {
   }
 
   handleFileSelect(event: any) {
-    console.log('Test File Select Event:', event);
+    //console.log('Test File Select Event:', event);
   }
 
   disableSaveButton(): boolean{

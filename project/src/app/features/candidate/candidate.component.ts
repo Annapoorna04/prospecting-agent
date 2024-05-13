@@ -21,12 +21,12 @@ export class CandidateComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration') ? true : false
-      console.log(this.registrationRoute,this.router.url);
+      //console.log(this.registrationRoute,this.router.url);
       
       this.subscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration') ? true : false
-          console.log(this.registrationRoute,this.router.url);
+          //console.log(this.registrationRoute,this.router.url);
           
         }
       });

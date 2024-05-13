@@ -17,7 +17,7 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private injector: Injector, private userService: UserService) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    console.log('Test Interceptor!');
+    //console.log('Test Interceptor!');
     let authReq = request;
     /**
      * Clone Request with adding Token

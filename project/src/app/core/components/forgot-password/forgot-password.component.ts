@@ -43,7 +43,7 @@ export class ForgotPasswordComponent {
       const payload = this.userEmailFormGroup.get('email')!.value;
       this.commonService.forgotPassword(payload).subscribe({
         next: (response) => {
-          console.log('Forgot Password Response:', response);
+          //console.log('Forgot Password Response:', response);
           if (response.success) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -66,10 +66,10 @@ export class ForgotPasswordComponent {
           }
         },
         error: (error) => {
-          console.log(error);
+          //console.log(error);
 
           let err:any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-          console.log(err);
+          //console.log(err);
 
           this.toastService.add({
             severity: 'error',

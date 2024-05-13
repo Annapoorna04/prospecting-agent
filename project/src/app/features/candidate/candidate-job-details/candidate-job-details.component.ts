@@ -19,7 +19,7 @@ export class CandidateJobDetailsComponent implements OnInit {
     let jobId: number;
     let allJobIds: Array<number>;
     this.routeSubscription = this.route.paramMap.subscribe(params => {
-      console.log(params);
+      //console.log(params);
       const jobIdParam = params.get('jobpost_id') || '0';
       jobId = parseInt(jobIdParam, 10);
     });

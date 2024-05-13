@@ -50,13 +50,13 @@ export class CandidateSetAvailabilityComponent implements OnInit {
     // this.fetchCompanyUsers(companyId);
     const loginData = this.userService.getLoginData()
     if (typeof loginData === 'object') {
-      console.log('change here', loginData)
+      //console.log('change here', loginData)
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
           this.events = data.data;
         },
         error: (error) => {
-          console.log(error);
+          //console.log(error);
         }
       })
     }
@@ -65,6 +65,7 @@ export class CandidateSetAvailabilityComponent implements OnInit {
 
   setAvailability(ev: ISetAvailability) {
     this.loaderService.showLoading();
+
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.ngOnInit();
@@ -82,7 +83,7 @@ export class CandidateSetAvailabilityComponent implements OnInit {
   //   this.companyService.getCompanyUsersByID(companyID).subscribe({
   //     next: (res) => {
   //       this.companyUsers = res.data;
-  //       console.log('Company Users ', this.companyUsers);
+  //       //console.log('Company Users ', this.companyUsers);
   //     },
   //     error: (err) => {
   //       this.toastService.add({
@@ -91,7 +92,7 @@ export class CandidateSetAvailabilityComponent implements OnInit {
   //         detail: 'Get CompanyUsers failed...',
   //         life: 3000,
   //       });
-  //       console.log(err);
+  //       //console.log(err);
   //     }
   //   });
   //   return EMPTY;

@@ -130,7 +130,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
         return temp
       })
 
-      console.log(this.IndustryFilterList);
+      //console.log(this.IndustryFilterList);
 
 
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
@@ -141,7 +141,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
         return temp
       })
 
-      console.log(this.locationFilterList);
+      //console.log(this.locationFilterList);
 
 
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
@@ -230,7 +230,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
           let formObject = { ...e }
           if (formObject?.container && formObject?.profilePhoto) {
             this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              console.log(e);
+              //console.log(e);
               if (e) {
                 formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
               }
@@ -254,7 +254,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -516,8 +516,8 @@ export class ViewAppliedCandidateComponent implements OnInit {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    console.log(event);
-    console.log(data);
+    //console.log(event);
+    //console.log(data);
 
     let formObject = <any>{}
     formObject.jobPostID = this.jobId
@@ -529,12 +529,12 @@ export class ViewAppliedCandidateComponent implements OnInit {
     // this.loader.showLoading()
     // this.service.appliedJobseekerChangeStatus(formObject).subscribe({
     //   next: (data: any) => {
-    //     console.log(data);
+    //     //console.log(data);
     //     this.loader.hideLoading()
     //     this.fetchAllCandidate()
     //   },
     //   error: (err: any) => {
-    //     console.log(err);
+    //     //console.log(err);
     //     this.loader.hideLoading()
     //   }
     // })

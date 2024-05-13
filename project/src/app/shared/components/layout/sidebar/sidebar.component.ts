@@ -33,7 +33,7 @@ export class SidebarComponent {
     
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
-      console.log('Current Session:', this.dashboardLink);
+      //console.log('Current Session:', this.dashboardLink);
     });
     if(isPlatformBrowser(this.platformId)){
       this.temporaryPass = localStorage.getItem("TempPassword");

@@ -311,7 +311,7 @@ export class InterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -321,7 +321,7 @@ export class InterviewsComponent implements OnInit {
     if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
 
-    console.log(temp);
+    //console.log(temp);
 
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
@@ -464,7 +464,7 @@ export class InterviewsComponent implements OnInit {
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
 
-    console.log(temp);
+    //console.log(temp);
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
@@ -520,7 +520,7 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    console.log(temp);
+    //console.log(temp);
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
@@ -551,8 +551,8 @@ export class InterviewsComponent implements OnInit {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    console.log(event);
-    console.log(data);
+    //console.log(event);
+    //console.log(data);
 
     let formObject = <any>{}
     formObject.jobPostID = this.jobPostID

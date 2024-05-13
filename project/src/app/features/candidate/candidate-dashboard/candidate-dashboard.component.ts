@@ -63,14 +63,14 @@ export class CandidateDashboardComponent implements OnInit {
 
     // this.candidateService.validateAddress("Attariya", "Kailali", "NP", "123456").subscribe({
     //   next: (data: any) => {
-    //     console.log(data);
+    //     //console.log(data);
     //   },
     //   error: (err: any) => {
-    //     console.log(err);
+    //     //console.log(err);
     //   }
     // })
 
-    console.log('dashboard initialized', this.countries);
+    //console.log('dashboard initialized', this.countries);
     this.selectedCountry = this.candidateService.getCountryID();
     this.jobSearcherPayload = {
       jobTitle: null,
@@ -92,11 +92,11 @@ export class CandidateDashboardComponent implements OnInit {
     // this.cities = this.cities
     //.filter(s => s.stateID === this.userState)
     //.sort((a, b) => a.cityName.localeCompare(b.cityName));
-    console.log('cities', this.cities)
+    //console.log('cities', this.cities)
     this.configureSalaryRange();
     this.configureExperienceRange();
     this.onSearch(false);
-    console.log('skills', this.jobs)
+    //console.log('skills', this.jobs)
   }
   increaseAppliedJobCount(count: number) {
     this.searchJobResponse.data.totalApplied = count;
@@ -114,7 +114,7 @@ export class CandidateDashboardComponent implements OnInit {
       this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     }
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
-    console.log('this.salaryRange', this.salaryRange);
+    //console.log('this.salaryRange', this.salaryRange);
   }
   configureExperienceRange() {
     const maxExperience = 15;
@@ -126,7 +126,7 @@ export class CandidateDashboardComponent implements OnInit {
       this.jobSearcherPayload.maxExp = this.displayMaxExperience;
     }
     this.jobSearcherPayload.minExp = this.displayMinExperience;
-    console.log('this.experienceRange', this.experienceRange);
+    //console.log('this.experienceRange', this.experienceRange);
   }
   workPlaceChanged(value: any, ev: any) {
     const isChecked = ev.target.checked;
@@ -138,7 +138,7 @@ export class CandidateDashboardComponent implements OnInit {
     } else {
       this.jobSearcherPayload.modeOfWork.push(value);
     }
-    console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
+    //console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
   }
 
   jobTypeChanged(value: any, ev: any) {
@@ -151,7 +151,7 @@ export class CandidateDashboardComponent implements OnInit {
     } else {
       this.jobSearcherPayload.jobTypeID.push(value);
     }
-    console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
+    //console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
   }
   convertToArr(value: any): Array<string> {
     if (Array.isArray(value)) {
@@ -163,7 +163,7 @@ export class CandidateDashboardComponent implements OnInit {
   }
 
   onSearch(isManual: boolean) {
-    console.log(this.jobSearcherPayload)
+    //console.log(this.jobSearcherPayload)
     if (isManual) {
       if (this.validateParams() === 'invalid') {
         return;
@@ -178,12 +178,12 @@ export class CandidateDashboardComponent implements OnInit {
       pageOffSet: this.pageOffSet,
       sortByNew: this.isSortByNew,
     };
-    console.log('final payload', this.jobSearcherPayload);
+    //console.log('final payload', this.jobSearcherPayload);
     this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
       next: (res: SearchJobResponse) => {
         this.searchJobResponse = res;
         this.loaderService.hideLoading();
-        console.log('the response', this.searchJobResponse);
+        //console.log('the response', this.searchJobResponse);
       },
       error: (err) => {
         this.onerror(err);
@@ -192,7 +192,7 @@ export class CandidateDashboardComponent implements OnInit {
   }
   onerror(err: any): void {
     this.loaderService.hideLoading();
-    console.log('on error', err)
+    //console.log('on error', err)
     let errorSummary = 'Error Occurred';
     let errorDetail = 'An unexpected error occurred. Please try again later.';
     if (err && err.error && err.error.message) {
@@ -207,7 +207,7 @@ export class CandidateDashboardComponent implements OnInit {
     });
   }
   validateParams(): string {
-    console.log('countryID', this.selectedCountry)
+    //console.log('countryID', this.selectedCountry)
     if (!this.selectedCountry) {
       this.toastService.add({
         severity: 'error',

@@ -23,7 +23,7 @@
                             </span>
                             <span [ngClass]="index == 1 ? 'green' :'' ">Weekly hours</span>
                         </div>
-
+   
                     </ng-template>
                     <hb-weekly-hours *ngIf="index == 0" (payload)="setAvailability($event)" [apiCallMade]="apiCallMade" ></hb-weekly-hours>
                 </p-tabPanel>
@@ -39,11 +39,11 @@
                     </ng-template>
                     <hb-calendar-view *ngIf="index == 1" (payload)="setAvailability($event)" [responseEvents]="events"></hb-calendar-view>
                 </p-tabPanel>
-                <div class="time-zone d-flex align-items-center">
+                <!-- <div class="time-zone d-flex align-items-center">
                     <span class="me-2" style="margin-top:6px;">Time Zone</span>
                     <p-dropdown class="setAvailability" [options]="timeZone" [(ngModel)]="selectedTimeZone" placeholder="Select Time Zone"
                         optionLabel="timeZoneName" optionValue="timeZoneValue" [showClear]="true"></p-dropdown>
-                </div>
+                </div> -->
             </p-tabView>
         </div>
     </div>

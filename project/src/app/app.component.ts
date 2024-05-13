@@ -119,7 +119,7 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        console.log('from app init');
+        //console.log('from app init');
 
         this.handleRoute(this.router.url);
       }
@@ -129,9 +129,9 @@ export class AppComponent implements OnInit {
   private handleRoute(data: any) {
     let logdata: any = localStorage.getItem('loginData');
     let loginData: any = JSON.parse(logdata)
-    console.log('from app');
-    console.log(loginData);
-    console.log(loginData?.userType[0]);
+    //console.log('from app');
+    //console.log(loginData);
+    //console.log(loginData?.userType[0]);
 
 
     let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
@@ -154,18 +154,18 @@ export class AppComponent implements OnInit {
           switch (true) {
 
             case !loginData.userDetail:
-              console.log('CANDIDATE case1', true)
+              //console.log('CANDIDATE case1', true)
               this.navigateTo('/jobseeker/jobseeker-registration/1');
               break;
 
             case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
-              console.log('CANDIDATE case2', true)
+              //console.log('CANDIDATE case2', true)
 
               this.navigateTo('/jobseeker/jobseeker-registration/2');
               break;
 
             case !loginData.isKYC || loginData.isKYC == false:
-              console.log('CANDIDATE case3', true)
+              //console.log('CANDIDATE case3', true)
 
 
               this.navigateTo('/jobseeker/jobseeker-registration/3');
@@ -175,11 +175,11 @@ export class AppComponent implements OnInit {
               if (
                 candidateRestrictedRoutes.some((route) => data.startsWith(route))
               ) {
-                console.log('form default if')
+                //console.log('form default if')
                 this.navigateTo('/jobseeker/candidate-dashboard');
               }
               else {
-                console.log('form default else')
+                //console.log('form default else')
                 this.navigateTo(data);
               }
               break;
@@ -190,26 +190,26 @@ export class AppComponent implements OnInit {
 
         //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
         case loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
-          console.log('logindata', loginData);
+          //console.log('logindata', loginData);
           let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
 
 
           switch (true) {
             case !loginData?.userDetail:
-              console.log('interviewer case1', true)
+              //console.log('interviewer case1', true)
               this.navigateTo('/interviewer/registration/1');
               break;
 
             case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
-              console.log(this.loginData);
+              //console.log(this.loginData);
               
-              console.log('CANDIDATE case2', true)
+              //console.log('CANDIDATE case2', true)
               this.navigateTo('/interviewer/registration/2');
 
               break;
 
             case !loginData.isKYC || loginData.isKYC == false:
-              console.log('CANDIDATE case3', true)
+              //console.log('CANDIDATE case3', true)
 
               this.navigateTo('/interviewer/registration/3');
               break;
@@ -219,11 +219,11 @@ export class AppComponent implements OnInit {
               if (
                 interviewerRestrictedRoutes.some((route) => data.startsWith(route))
               ) {
-                console.log('form default if')
+                //console.log('form default if')
                 this.navigateTo('/interviewer/dashboard');
               }
               else {
-                console.log('form default else')
+                //console.log('form default else')
                 this.navigateTo(data);
               }
           }

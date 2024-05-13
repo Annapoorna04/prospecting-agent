@@ -95,7 +95,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
       {
         label: 'Close',
-        command: (data: any) => { console.log('here', data.item.label) },
+        command: (data: any) => {
+          //console.log('here', data.item.label)
+        },
       },
     ],
     ACTIVE: [
@@ -113,7 +115,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
       {
         label: 'Close',
-        command: (data: any) => { console.log('here', data.item.label) },
+        command: (data: any) => {
+          //console.log('here', data.item.label) 
+        },
       },
     ],
     CLOSED: [
@@ -292,7 +296,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.loadingService.showLoading();
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
-        console.log('job dashboard', response);
+        //console.log('job dashboard', response);
         if (response.success) {
           this.jobDashboardResponse = response.data;
           this.loadingService.hideLoading();
@@ -307,17 +311,17 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           this.jobStatus = response.data.jobStatusCount;
           this.jobStatus.forEach(item => {
             if (item.jobStatus === "ACTIVE") {
-                item.jobStatus = "OPEN";
+              item.jobStatus = "OPEN";
             }
-        });
+          });
           this.jobPostedBy = response.data.createdByCount;
           this.jobList = response.data.companySearchJobDatas;
           this.jobList.forEach(job => {
             if (job.status === "ACTIVE") {
-                job.status = "OPEN";
+              job.status = "OPEN";
             }
-        });
-          console.log('there',this.jobList);
+          });
+          //console.log('there',this.jobList);
           this.pageArray = Array.from(
             { length: response?.data?.totalPages },
             (_, i) => i + 1
@@ -452,7 +456,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         (postedBy) => postedBy !== jobPostedBy.createdBy
       );
     }
-    console.log('filter', this.filterParams);
+    //console.log('filter', this.filterParams);
   }
 
   onJobTitleClick(jobPostID: number) {

@@ -51,9 +51,9 @@ export class ErrorInterceptor implements HttpInterceptor {
             this.store.dispatch(errorAction(newError));
             errorMessage = `Error: ${error.error.message}`;
             this.userService.setErrorMassage(errorMessage)
-            console.log("pkpkp",errorMessage);
+            //console.log("pkpkp",errorMessage);
           } else {
-            console.log('Error Obj:', error);
+            //console.log('Error Obj:', error);
             // server-side error
             const newError: IError = {
               name: error.name,
@@ -64,12 +64,12 @@ export class ErrorInterceptor implements HttpInterceptor {
               statusText: error.statusText,
               when: new Date()
             }
-            console.log(newError,"=>>>>>pkpkp");
+            //console.log(newError,"=>>>>>pkpkp");
             this.store.dispatch(errorAction(newError));
             this.userService.setErrorMassage(error.error.message)
             errorMessage = `Error Status: ${error.status}\nMessage: ${error.message}`;
           }
-          console.log(errorMessage);
+          //console.log(errorMessage);
           return throwError(errorMessage);
         })
       );

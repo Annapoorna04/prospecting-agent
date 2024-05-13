@@ -35,9 +35,9 @@ export class ConfirmEmailComponent {
     this.email = this.route.snapshot.queryParams['email'];
     this.userType = this.route.snapshot.queryParams['User_Type'];
     
-    console.log('Email token:', decodeURI(this.token));
-    console.log('Email:', this.email);
-    console.log('User type:', this.userType);
+    //console.log('Email token:', decodeURI(this.token));
+    //console.log('Email:', this.email);
+    //console.log('User type:', this.userType);
 
     if (this.token) {
       this.token = this.token.replace(/ /g, '+');
@@ -45,7 +45,7 @@ export class ConfirmEmailComponent {
 
     this.commonService.verifyEmail(this.email, this.token).subscribe({
       next: response => {
-        console.log('VerifyEmail response:', response);
+        //console.log('VerifyEmail response:', response);
         if ( response.statusCode === 200 ) {
           this.toastService.add({
             severity: 'success',

@@ -69,13 +69,13 @@ export class InterviewerProfileComponent implements OnInit {
       }
     })
 
-    this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
+    this.candidateService.getInterviewerDatabyId(this.receivedUserId).subscribe({
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
-        console.log(this.pdfUrl);
+        //console.log(this.pdfUrl);
 
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
@@ -191,7 +191,7 @@ export class InterviewerProfileComponent implements OnInit {
   pdfUrl!: any
   viewResume() {
     if (!this.pdfUrl) return
-    console.log(this.pdfUrl);
+    //console.log(this.pdfUrl);
 
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
@@ -237,7 +237,7 @@ export class InterviewerProfileComponent implements OnInit {
         //   let formObject = { ...e }
         //   if (formObject?.container && formObject?.profilePhoto) {
         //     this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-        //       console.log(e);
+        //       //console.log(e);
         //       if (e) {
         //         formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
         //       }
@@ -258,7 +258,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.spinnerService.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.spinnerService.hideLoading()
       }
     })

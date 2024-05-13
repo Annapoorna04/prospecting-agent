@@ -221,7 +221,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         switchMap((masterData) => {
 
           this.masterData = masterData;
-          // console.log('master data', this.masterData);
+          // //console.log('master data', this.masterData);
 
           return this.companyService.createCompanyForm();
         }),
@@ -263,10 +263,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           // this.isdCodes.map((country)=>{
           //   this.customCountryList1.push({ISOCode : country.countryShortCode,CountryPhoneCode:`+${country.isdCode}`});
           // })
-          // console.log(this.isdCodes,"isd  codes ")
+          // //console.log(this.isdCodes,"isd  codes ")
           // this.countryId === 101 ? this.vatEnabled = true : this.vatEnabled = false;
           this.vatEnabled = this.countryId === 101;
-          console.log('VAT enabled for this country:', this.vatEnabled);
+          //console.log('VAT enabled for this country:', this.vatEnabled);
 
           this.disableBasicInfo();
           this.setStates(this.countryId);
@@ -283,7 +283,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             }
           })
 
-          console.log("isCanada", this.isCanada);
+          //console.log("isCanada", this.isCanada);
 
 
           this.setValidators();
@@ -297,7 +297,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(
                 user?.phone ?? ''
               );
-              console.log('-------------------here inside oninit pipe');
+              //console.log('-------------------here inside oninit pipe');
 
             })
           );
@@ -308,8 +308,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        console.log("searched data", data);
-        console.log("existed selected data name", this.currentSelectedLocation?.name);
+        //console.log("searched data", data);
+        //console.log("existed selected data name", this.currentSelectedLocation?.name);
 
         if (this.isEditing && this.idEditLoadedFirst) {
           this.idEditLoadedFirst = false
@@ -331,9 +331,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   locationSuggestionList: any = []
   showSuggestionDropdown = false
   async serachLocations(data: any) {
-    console.log("location data", data);
+    //console.log("location data", data);
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log("location search result", result);
+    //console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -342,7 +342,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    console.log("currentSelectedLocation", data);
+    //console.log("currentSelectedLocation", data);
     this.locationFormGroup.get('countryID')?.setValue(null)
     this.locationFormGroup.get('stateID')?.setValue(null)
     this.locationFormGroup.get('cityID')?.setValue(null)
@@ -351,7 +351,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name)
-    console.log("place details data ", result);
+    //console.log("place details data ", result);
 
 
     let temp = result?.result
@@ -364,7 +364,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd country", selectedCountry);
+        //console.log("selectd country", selectedCountry);
 
         if (selectedCountry.length > 0) {
           this.locationFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
@@ -383,7 +383,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd selectedState", selectedState);
+        //console.log("selectd selectedState", selectedState);
 
         if (selectedState.length > 0) {
           this.locationFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
@@ -402,7 +402,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log("Selected city:", selectedCity);
+        //console.log("Selected city:", selectedCity);
         if (selectedCity.length > 0) {
           this.locationFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
           break; // Exit the loop once the condition is met
@@ -420,7 +420,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log(result);
+    //console.log(result);
   }
 
   hideDropdown() {
@@ -434,12 +434,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
-    console.log(e);
+    //console.log(e);
     this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.setValue(e.number)
     this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isPhoneValid = e.validNumber
 
-    console.log(this.companyProfileForm)
+    //console.log(this.companyProfileForm)
   }
 
   requiredFlagChange(isRequired: boolean) {
@@ -458,7 +458,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       phoneISDCode: event.CountryModel.CountryPhoneCode.replace(/\s/g, ''),
       phoneNumber: phoneno,
     });
-    console.log(this.companyProfileForm.value, 'number change');
+    //console.log(this.companyProfileForm.value, 'number change');
   }
 
   public getSocialMediaDatas(): void {
@@ -487,12 +487,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   public onSelect(event: any): void {
-    console.log(event, 'event selected onSelect');
+    //console.log(event, 'event selected onSelect');
   }
 
   setStates(countryId: number | null): void {
-    // console.log(this.masterData?.countries,"pkpkpkpkpk");
-    // this.masterData?.countries?.filter(c => console.log(c.countryName))?.sort() ?? [];
+    // //console.log(this.masterData?.countries,"pkpkpkpkpk");
+    // this.masterData?.countries?.filter(c => //console.log(c.countryName))?.sort() ?? [];
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
@@ -521,7 +521,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.companyProfileForm.controls.additionalDetails
       .get('colorTheme')
       ?.disable();
-    console.log(this.companyProfileForm.controls);
+    //console.log(this.companyProfileForm.controls);
   }
 
   setValidators(): void {
@@ -554,15 +554,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
     this.companyProfileForm.markAllAsTouched()
 
-    console.log(this.companyProfileForm.invalid);
-    console.log(this.isPhoneValid);
+    //console.log(this.companyProfileForm.invalid);
+    //console.log(this.isPhoneValid);
 
 
     if (this.companyProfileForm.invalid || !this.isPhoneValid) return
     if (this.companyProfileForm.valid) {
       // Show the loading spinner
       this.loadingService.showLoading();
-      console.log('companyBenefits : ', this.companyBenefits);
+      //console.log('companyBenefits : ', this.companyBenefits);
       const benefits = this.companyBenefits.map((f) => {
         return {
           benefitID: f.benefitID ?? 0,
@@ -597,7 +597,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         benefits,
         socialmedias
       );
-      console.log('Updated company: ', updatedCompany);
+      //console.log('Updated company: ', updatedCompany);
       if (updatedCompany.companyProfile?.companyID === 0) {
         this.companyService.createCompanyprofile(updatedCompany).subscribe({
           next: (response) => {
@@ -762,7 +762,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       userID: updatedCompany.userID,
       industryRoleID: 0,
     };
-    console.log('Set updated company profile info:', updatedCompany);
+    //console.log('Set updated company profile info:', updatedCompany);
     this.store.dispatch(setCurrentCompanyAction({ company }));
     this.store.dispatch(
       addCompanyBenefits({ benefits: updatedCompany.companyBenefits })
@@ -853,7 +853,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if (this.isLocationValid()) return
     let result: any = null
     // result = await this.validateAddress()
-    // console.log(result);
+    // //console.log(result);
 
     // if (!result) {
     //   this.validLocation = "false"
@@ -1176,7 +1176,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.populateFormForEdit(selectedFormGroup, selectedData);
 
 
-    console.log(selectedData);
+    //console.log(selectedData);
 
     this.states = this.masterData?.states?.filter((dat: any) => {
       return dat?.countryID == selectedData?.countryID
@@ -1201,7 +1201,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.socialMediaFormGroup.get('socialMediaLink')?.enable();
         let mapMediaId: number | null =
           this.socialMediaFormGroup.get('socialMediaID')?.value ?? null;
-        console.log(mapMediaId);
+        //console.log(mapMediaId);
         this.socialMediaFormGroup.clearValidators();
         this.socialMediaFormGroup
           .get('socialMediaLink')
@@ -1283,7 +1283,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       return e.stateID == this.locationFormGroup.get('stateID')?.value
     })
 
-    console.log(cityname, countyName, stateName);
+    //console.log(cityname, countyName, stateName);
     const Address = `${this.locationFormGroup.get('streetAddress')?.value},${this.locationFormGroup.get('zipCode')?.value},${countyName[0]?.countryName},${stateName[0]?.stateName},${cityname[0]?.cityName}`
     let result: any = null
     result = await lastValueFrom(this.companyService.validateAddress(Address.replace(/,/g, '%2c').replace(/ /g, '%20')))
@@ -1294,7 +1294,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     temp[0]?.address_components.forEach((e: any) => {
       if (e?.types && e?.types?.includes("postal_code")) {
         if (e?.long_name == this.locationFormGroup.get('zipCode')?.value) {
-          console.log("valid address");
+          //console.log("valid address");
           validAddress = true
           return
         }

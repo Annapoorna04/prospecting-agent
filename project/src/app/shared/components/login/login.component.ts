@@ -47,7 +47,9 @@ export class LoginComponent {
 
   ngOnInit() {
     this.route.params.subscribe(
-      (params: Params) => { (this.pageType = params['type']); console.log('pageType ', this.pageType) }
+      (params: Params) => { (this.pageType = params['type']); 
+      //console.log('pageType ', this.pageType)
+     }
     );
     if (this.pageType) {
       this.store.dispatch(
@@ -82,13 +84,13 @@ export class LoginComponent {
       this.loginForm?.get('password')?.markAsUntouched();
       this.loginForm?.get('email')?.markAsPristine();
       this.loginForm?.get('password')?.markAsPristine();
-      console.log("sign up value", this.loginForm.value);
+      //console.log("sign up value", this.loginForm.value);
       this.loadingService.hideLoading()
     }, 1000)
   }
 
   login() {
-    console.log('Login:', this.loginForm.value);
+    //console.log('Login:', this.loginForm.value);
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
@@ -101,7 +103,7 @@ export class LoginComponent {
         next: (response) => {
           this.loadingService.hideLoading();
 
-          console.log(response);
+          //console.log(response);
           if (response?.success && response.statusCode === 200) {
             if (this.pageType.toUpperCase().includes('COMPANY')) {
               if (!response.data?.usersData?.isEmailConfirmed) {
@@ -179,7 +181,7 @@ export class LoginComponent {
                 mobile: response.data.user.mobile,
                 countryID: response.data.user.countryID,
               };
-              console.log('Current Candidate object:', currentCandidate);
+              //console.log('Current Candidate object:', currentCandidate);
               this.userService.storeCandidateUserProfile(response.data);
               this.store.dispatch(setCurrentCandidateAction({ candidate: currentCandidate }));
               this.store.dispatch(setCurrentSessionAction({ session: pageTypeConstants.candidate }));

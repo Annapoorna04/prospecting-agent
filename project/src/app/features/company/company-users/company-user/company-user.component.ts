@@ -101,7 +101,7 @@ export class CompanyUserComponent implements OnInit {
       temp = localStorage.getItem('loginData')
       temp = JSON.parse(temp)
       this.mailFormat = temp.email.split('@')
-      console.log(this.mailFormat);
+      //console.log(this.mailFormat);
       if (this.mailFormat?.length > 1) {
         this.mailFormat = this.mailFormat[this.mailFormat.length - 1]
       }
@@ -166,7 +166,7 @@ export class CompanyUserComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.log(error);
+        //console.log(error);
         let errMessage = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',

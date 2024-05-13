@@ -73,7 +73,7 @@ export class SignupComponent implements OnInit {
           this.companies = companies.allCompanies;
           this.loadingService.hideLoading()
         }));
-        console.log(this.countries);
+        //console.log(this.countries);
       }
       else {
         this.countries = data?.core?.masterData?.countries;
@@ -114,12 +114,12 @@ export class SignupComponent implements OnInit {
 
     this.signupForm.get('countryID')?.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe((newValue: any) => {
       if (this.pageType == 'candidate') {
-        console.log(newValue);
+        //console.log(newValue);
         let temp = [...this.countries]
         temp = temp.filter((e: any) => {
           return e.countryID == newValue
         })
-        console.log(temp);
+        //console.log(temp);
         this.selectedCountry = temp[0].isdCode
 
       }
@@ -135,20 +135,20 @@ export class SignupComponent implements OnInit {
       this.signupForm?.get('password')?.markAsUntouched();
       this.signupForm?.get('lastName')?.markAsPristine();
       this.signupForm?.get('password')?.markAsPristine();
-      console.log("sign up value", this.signupForm.value);
+      //console.log("sign up value", this.signupForm.value);
       this.loadingService.hideLoading()
     }, 1000)
   }
 
   updateValue(e: any) {
-    console.log(e);
+    //console.log(e);
 
     this.signupForm?.get('mobile')?.setValue(e.number)
     this.signupForm?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isPhoneValid = e.validNumber
   }
   signUp(): void {
-    console.log('Signup', this.signupForm.value);
+    //console.log('Signup', this.signupForm.value);
     // Show the loading spinner
     this.loadingService.showLoading();
     if (this.signupForm.valid) {
@@ -158,15 +158,15 @@ export class SignupComponent implements OnInit {
       //     this.userService.verifyRecaptcha(token).subscribe((res: any) => {
       //       if (res?.success) {
       if (this.signupType === 'SIGNUP_THROUGH_INVITE') {
-        console.log('Signing-up through invite:', this.signupForm.value);
+        //console.log('Signing-up through invite:', this.signupForm.value);
         this.signupThroughInvite();
       } else {
-        console.log('Self-Signup:', this.pageType, this.signupForm.value);
+        //console.log('Self-Signup:', this.pageType, this.signupForm.value);
         if (this.pageType === 'interviewer') {
-          console.log('Interviewer Self-Signup:', this.signupForm.value);
+          //console.log('Interviewer Self-Signup:', this.signupForm.value);
           this.userService.interviewerSignUp(this.signupForm).subscribe({
             next: (response) => {
-              console.log('Interviewer Sign Up Response:', response);
+              //console.log('Interviewer Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -196,7 +196,7 @@ export class SignupComponent implements OnInit {
         } else if (this.pageType === 'candidate') {
           this.userService.candidatesignUp(this.signupForm.value).subscribe({
             next: (response) => {
-              console.log('Interviewer Sign Up Response:', response);
+              //console.log('Interviewer Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -226,7 +226,7 @@ export class SignupComponent implements OnInit {
         } else {
           this.userService.signUp(this.signupForm).subscribe({
             next: (response) => {
-              console.log('Sign Up Response:', response);
+              //console.log('Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -286,7 +286,7 @@ export class SignupComponent implements OnInit {
     };
 
     this.candidateService.registerThroughInvite(candidate).subscribe(response => {
-      console.log('Candidate Register Response', response);
+      //console.log('Candidate Register Response', response);
       if (response.statusCode === 200) {
         this.toastService.add({
           severity: 'success',
@@ -312,7 +312,7 @@ export class SignupComponent implements OnInit {
   }
 
   showResponse(event: any) {
-    console.log(event);
+    //console.log(event);
     this.captchaChecked = true;
 
 
@@ -349,12 +349,12 @@ export class SignupComponent implements OnInit {
       formObject.invitationFrom = 0
       formObject.mobile = `${formObject.phoneISDCode}-${formObject.mobile}`
 
-      console.log(formObject);
-      console.log(formObject);
+      //console.log(formObject);
+      //console.log(formObject);
 
       this.candidateService.registerThroughInvite(formObject).subscribe({
         next: (response: any) => {
-          console.log('Candidate Register Response', response);
+          //console.log('Candidate Register Response', response);
           if (response.statusCode === 200) {
             this.loadingService.hideLoading()
             this.toastService.add({

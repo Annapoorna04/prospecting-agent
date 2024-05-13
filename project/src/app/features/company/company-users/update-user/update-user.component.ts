@@ -45,7 +45,7 @@ export class UpdateUserComponent implements OnInit {
   ) {
     this.route.queryParams.subscribe((params: any) => {
       this.fetchedData = JSON.parse(params.data)
-      console.log(this.fetchedData);
+      //console.log(this.fetchedData);
 
     })
 
@@ -56,7 +56,7 @@ export class UpdateUserComponent implements OnInit {
 
   ngOnInit(): void {
     this.userUpdateForm.patchValue(this.fetchedData)
-    console.log(this.userUpdateForm)
+    //console.log(this.userUpdateForm)
   }
 
 }

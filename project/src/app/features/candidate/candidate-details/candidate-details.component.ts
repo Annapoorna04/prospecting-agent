@@ -500,7 +500,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   experienceWorkingToggled(event: any, index: any) {
-    console.log(event, index);
+    //console.log(event, index);
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
@@ -797,7 +797,7 @@ export class CandidateDetailsComponent implements OnInit {
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
-          console.log(err);
+          //console.log(err);
         }
       })
 
@@ -824,13 +824,13 @@ export class CandidateDetailsComponent implements OnInit {
           if (temp?.length >= 1) {
             ////// Used Only when month and year in dropdown value //////////////////////
             // temp.forEach((keyValue: any, index: any) => {
-            //   console.log(keyValue, index)
+            //   //console.log(keyValue, index)
             //   Object.keys(keyValue).forEach((childKeyValues: any) => {
             //     if (childKeyValues == 'startDate' || childKeyValues == 'endDate') {
             //       if (childKeyValues == 'startDate') {
-            //         console.log(formObject[key])
-            //         console.log(formObject[key][index])
-            //         console.log(formObject[key][index].startDateMonth)
+            //         //console.log(formObject[key])
+            //         //console.log(formObject[key][index])
+            //         //console.log(formObject[key][index].startDateMonth)
             //         formObject[key][index].startDate = this.dateConversion(formObject[key][index].startDateMonth, formObject[key][index].startDateYear)
             //       } else {
             //         formObject[key][index].endDate = this.dateConversion(formObject[key][index].endDateMonth, formObject[key][index].endDateYear)
@@ -874,7 +874,7 @@ export class CandidateDetailsComponent implements OnInit {
       formObject.userProfileID = this.loginData?.userDetail?.userProfileID
       formObject.overalLExperience = 0
 
-      console.log(formObject)
+      //console.log(formObject)
 
       // return
 
@@ -904,7 +904,7 @@ export class CandidateDetailsComponent implements OnInit {
             life: 3000
           });
           this.loadingService.hideLoading()
-          console.log(err);
+          //console.log(err);
         }
       })
 
@@ -993,7 +993,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   updateMobileValue(e: any) {
-    console.log(e);
+    //console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number)
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
@@ -1006,7 +1006,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   updateTelValue(e: any) {
-    console.log(e);
+    //console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number)
     this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber
@@ -1026,11 +1026,11 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   pSearch(e: any) {
-    console.log('from search', e)
+    //console.log('from search', e)
   }
 
   pKeyup(e: any) {
-    console.log('from key up', e)
+    //console.log('from key up', e)
   }
 
 
@@ -1040,7 +1040,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
-    console.log(temp);
+    //console.log(temp);
 
     this.Languageitemss = []
     let matchFound = 0
@@ -1066,7 +1066,7 @@ export class CandidateDetailsComponent implements OnInit {
     for (let year = 1990; year <= 2030; year++) {
       years.push({ name: year, value: year });
     }
-    console.log(years);
+    //console.log(years);
 
     this.years = years
   }
@@ -1311,12 +1311,12 @@ export class CandidateDetailsComponent implements OnInit {
       reader.readAsDataURL(file); // Read file as data URL
       reader.onload = () => {
         this.uploadedImage = reader.result; // Store data URL in uploadedImage
-        // console.log(this.uploadedImage);
+        // //console.log(this.uploadedImage);
         this.verificationFromGroup.get('document').setValue('photo uploaded')
         this.isImageUploaded = null
       };
       event.target.value = null
-      // console.log(file)
+      // //console.log(file)
       // this.uploadedImage = file
     }
   }
@@ -1337,7 +1337,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   searchCity(e: any, isCareerBreak: boolean) {
-    // console.log(e);
+    // //console.log(e);
 
     // if(isCareerBreak)
     // {

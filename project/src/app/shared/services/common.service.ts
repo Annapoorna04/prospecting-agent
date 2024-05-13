@@ -28,7 +28,7 @@ export class CommonService {
 
   constructor(private http: HttpClient, private store: Store<IAppState>,private userService: UserService,) {
     this.tempEmail = this.userService.getLoginUser()
-    console.log('email',this.tempEmail)
+    //console.log('email',this.tempEmail)
    }
 
   handleSidebarCollpase() {
@@ -93,7 +93,7 @@ export class CommonService {
     const data = { token: decodeURI(token), email: email };
     return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data).pipe(
       map((response: any) => {
-        console.log(response)
+        //console.log(response)
         return response;
       })
     );

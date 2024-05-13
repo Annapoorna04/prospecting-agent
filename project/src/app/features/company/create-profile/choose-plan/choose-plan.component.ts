@@ -61,7 +61,7 @@ export class ChoosePlanComponent implements OnInit {
 
   test(){
     this.paymentService.createPaymentIntent({}).subscribe((e:any)=>{
-      console.log(e);
+      //console.log(e);
       
     })
   }
@@ -76,7 +76,7 @@ export class ChoosePlanComponent implements OnInit {
   {
     this.paymentService.fetchSubscriptionPlan().subscribe({
       next: (response: any) => {
-        console.log(response)
+        //console.log(response)
         let formObject = <any>{}
         for (let i = 0; i < response.data.length; i++) {
           formObject[response.data[i].subscriptionPlanName] = [...response.data[i].subscriptions]

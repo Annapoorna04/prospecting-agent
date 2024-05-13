@@ -157,7 +157,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       },
     },
     onCellDoubleClick: (args) => {
-      console.log(args);
+      //console.log(args);
       this.selectedDateCalendar = [args.date]
       // this.showModal(1);
       if (!this.fromRedirection) {
@@ -166,12 +166,12 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       this.editDatewiseData(args)
     },
     onEventClick: (event: any) => {
-      console.log(event);
+      //console.log(event);
       this.editDatewiseData(event)
     },
     onLabelClick: (event: any, args: any) => {
-      console.log(event)
-      // console.log(args)
+      //console.log(event)
+      // //console.log(args)
       if (!this.fromRedirection) {
         this.fetchAvailability();
       }
@@ -292,7 +292,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     if (this.isCandidate) {
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          console.log(data.data);
+          //console.log(data.data);
 
           setTimeout(() => {
 
@@ -324,14 +324,14 @@ export class CalendarViewComponent implements OnInit, OnChanges {
           }, 100)
         },
         error: (err: any) => {
-          console.log(err);
+          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
     } else {
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          console.log(data.data);
+          //console.log(data.data);
 
           setTimeout(() => {
 
@@ -363,7 +363,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
           }, 100)
         },
         error: (err: any) => {
-          console.log(err);
+          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
@@ -374,7 +374,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
-        console.log(data.data)
+        //console.log(data.data)
         this.disableSave = false
 
         setTimeout(() => {
@@ -407,7 +407,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
         }, 100)
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.disableSave = true
         this.toastService.add({
           severity: 'error',
@@ -709,8 +709,8 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       }
     });
 
-    console.log('current', currentTemp);
-    console.log('initial', initialTemp);
+    //console.log('current', currentTemp);
+    //console.log('initial', initialTemp);
 
     let resultTemp: any = {};
 
@@ -768,7 +768,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     while (this.getDateArray.length !== 0) {
       this.getDateArray.removeAt(0);
     }
-    console.log(this.getDateArray.value);
+    //console.log(this.getDateArray.value);
 
 
     if (temp[0]?.data?.length > 0) {
@@ -787,7 +787,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       //   })
       //   let val = null
       //   val = this.getFromarrayControls(daysTemp[0].name).value
-      //   console.log(val);
+      //   //console.log(val);
 
       //   val.forEach((daa: any) => {
       //     this.getDateArray.push(this.createWeeklyHours(daa))
@@ -842,7 +842,7 @@ export class CalendarViewComponent implements OnInit, OnChanges {
               },
               // color: '#1877F2'
             });
-            console.log(this.events)
+            //console.log(this.events)
           });
         }
       });

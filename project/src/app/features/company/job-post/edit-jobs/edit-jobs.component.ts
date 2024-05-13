@@ -384,7 +384,7 @@ export class EditJobsComponent implements OnInit {
 
               })
 
-              console.log(this.jobInterviewRounds)
+              //console.log(this.jobInterviewRounds)
               this.pureCloneJobInterviewRounds = JSON.parse(JSON.stringify(this.jobPostInterviewModel));
               this.clonedJobInterviewRounds = JSON.parse(JSON.stringify(this.jobInterviewRounds));
               // this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup(
@@ -670,15 +670,15 @@ export class EditJobsComponent implements OnInit {
 
   removeInterviewDetails(data: any, index: any): void {
     this.jobInterviewRounds[index].isDeleted = true
-    console.log(this.jobInterviewRounds)
-    console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+    //console.log(this.jobInterviewRounds)
+    //console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
 
     this.isNotUpdating = false
 
     this.getFilteredInterviewRoundes()
-    // console.log(data);
-    // console.log(this.jobInterviewRounds)
-    // console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+    // //console.log(data);
+    // //console.log(this.jobInterviewRounds)
+    // //console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
 
     // let clonedJobTemp: any = JSON.parse(JSON.stringify(this.jobInterviewRounds))
 
@@ -696,7 +696,7 @@ export class EditJobsComponent implements OnInit {
     //   }
     // })
 
-    // console.log(setIndexCloneUPdateOneForPayloadToo);
+    // //console.log(setIndexCloneUPdateOneForPayloadToo);
 
 
     // if (setIndexCloneUPdateOneForPayloadToo != -1) {
@@ -706,12 +706,12 @@ export class EditJobsComponent implements OnInit {
     // }
 
 
-    // console.log(index);
-    // console.log(clonedJobTemp);
+    // //console.log(index);
+    // //console.log(clonedJobTemp);
     // this.jobInterviewRounds = clonedJobTemp
     // this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails = clonedJobTemp
 
-    // console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
+    // //console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
 
 
     // let interviewRoundtemp: any = JSON.parse(JSON.stringify(this.jobInterviewRounds))
@@ -725,7 +725,7 @@ export class EditJobsComponent implements OnInit {
 
     // this.jobInterviewRounds = interviewRoundtemp
     // this.jobPostInterviewModel = jobPostInterviewModeltemp
-    // console.log(this.jobInterviewRounds);dtemp.forEach((element: any, i: any) => {
+    // //console.log(this.jobInterviewRounds);dtemp.forEach((element: any, i: any) => {
     //     element.round = i + 1;
     //   });
     //   jobPostInterviewModeltemp.forEach((element: any, i: any) => {
@@ -864,7 +864,7 @@ export class EditJobsComponent implements OnInit {
 
     const rawValue: any = this.jobPostInterviewFormGroup.getRawValue();
 
-    console.log('rawValue', rawValue);
+    //console.log('rawValue', rawValue);
 
 
     const data: any = {
@@ -908,7 +908,7 @@ export class EditJobsComponent implements OnInit {
 
 
       let formObject = { ...this.jobInterviewRounds[this.selectedDataIndexWhileEditing], ...rawValue, isDeleted: false, isActive: true, }
-      console.log(formObject);
+      //console.log(formObject);
 
       formObject['interviewRoundSkills'] = this.interviewRoundFromArray.value
       formObject.Mandatory = formObject.interviewRoundSkills.map((val: any) => val.isMandatory)
@@ -930,7 +930,7 @@ export class EditJobsComponent implements OnInit {
       });
     }
 
-    //   console.log('addInterviewDetails Raw Value: ', rawValue);
+    //   //console.log('addInterviewDetails Raw Value: ', rawValue);
     // // const data =
     // //   this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
     // if (!this.isEditing) {
@@ -957,7 +957,7 @@ export class EditJobsComponent implements OnInit {
     //   //   'interviewerDesignationName'
     //   // );
 
-    //   console.log('master map data : ', this.masterMapData)
+    //   //console.log('master map data : ', this.masterMapData)
     //   this.intData = this.jobPostInterviewModel.map((prop) => {
     //     return {
     //       ...prop,
@@ -972,10 +972,10 @@ export class EditJobsComponent implements OnInit {
     //     }
     //   })
     //   this.jobInterviewRounds = this.intData;
-    //   console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
+    //   //console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
     //   this.countRound = this.jobPostInterviewModel.length;
     //   this.interviewRoundsLength = this.jobPostInterviewModel.length;
-    //   console.log('Added Interview Details : ', this.jobPostInterviewModel);
+    //   //console.log('Added Interview Details : ', this.jobPostInterviewModel);
     //   // this.jobPostInterviewFormGroup.reset();
     //   if (isFromAddMore) {
     //     this.toastService.add({
@@ -992,7 +992,7 @@ export class EditJobsComponent implements OnInit {
     //   }
     // } else {
     //   this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = data;
-    //   console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
+    //   //console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
     //   this.intData = this.jobPostInterviewModel.map((prop) => {
     //     return {
     //       ...prop,
@@ -1026,19 +1026,19 @@ export class EditJobsComponent implements OnInit {
     this.getFilteredInterviewRoundes()
 
 
-    console.log(this.jobInterviewRounds)
-    console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+    //console.log(this.jobInterviewRounds)
+    //console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
   }
 
   checkAutomatic() {
-    console.log('Interview ROund Automatic var:', this.isAutomatic);
+    //console.log('Interview ROund Automatic var:', this.isAutomatic);
     this.jobPostInterviewFormGroup.patchValue({
       isAutomatic: this.isAutomatic,
     });
-    console.log(
-      'External Interviewer prop:',
-      this.jobPostInterviewFormGroup.controls.isAutomatic?.value
-    );
+    //console.log(
+    //   'External Interviewer prop:',
+    //   this.jobPostInterviewFormGroup.controls.isAutomatic?.value
+    // );
   }
 
 
@@ -1683,14 +1683,14 @@ export class EditJobsComponent implements OnInit {
         let skills: any;
         if (isRequiredSkill) {
 
-          console.log(skills)
+          //console.log(skills)
 
           const index = this.requiredListSkills.findIndex(
             (skill) =>
               skill.skillID ===
               this.jobPostFormGroup.controls.requiredSkills.value
           );
-          console.log(index);
+          //console.log(index);
 
           if (index !== -1) {  //if already present -> update
 
@@ -1710,11 +1710,11 @@ export class EditJobsComponent implements OnInit {
               yearsOfExperience:
                 this.jobPostFormGroup.controls.requiredExperience.value,
             };
-            console.log('already present')
-            console.log(this.requiredListSkills[index])
+            //console.log('already present')
+            //console.log(this.requiredListSkills[index])
           } else { //if not present -> add new
 
-            console.log('new added data in interview round', this.jobPostFormGroup.value);
+            //console.log('new added data in interview round', this.jobPostFormGroup.value);
 
 
             skills = {
@@ -1824,7 +1824,7 @@ export class EditJobsComponent implements OnInit {
   }
 
   updateInterviewRoundArray(data: any, isRequired: any) {
-    console.log(this.existingDataChecker(data, isRequired))
+    //console.log(this.existingDataChecker(data, isRequired))
     let itemMatch = this.existingDataChecker(data, isRequired)
     if (itemMatch.matched) {
       this.updateInterviewArray(data, itemMatch.index)
@@ -1838,7 +1838,7 @@ export class EditJobsComponent implements OnInit {
     if (this.interviewRoundFromArray.controls[index]) {
       this.interviewRoundFromArray.controls[index].get('yearsOfExperience')?.setValue(data.yearsOfExperience);
     } else {
-      console.log("Control not found at index", index);
+      //console.log("Control not found at index", index);
     }
   }
 
@@ -1922,8 +1922,8 @@ export class EditJobsComponent implements OnInit {
       // if (!this.jobPostFormGroup.controls.interviewRound.value) {
       //   err += 'Interview Round, ';
       // }
-      // console.log('here', this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
-      // console.log(' this.jobPostInterviewModel.length',  this.jobPostInterviewModel)
+      // //console.log('here', this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails)
+      // //console.log(' this.jobPostInterviewModel.length',  this.jobPostInterviewModel)
       if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
         err += 'Payscale Period, ';
       }
@@ -1965,9 +1965,9 @@ export class EditJobsComponent implements OnInit {
         delete val.interviewRoundSkills;
       }
     })
-    console.log(this.clonedjobDetailsUpdatingForPayload);
+    //console.log(this.clonedjobDetailsUpdatingForPayload);
 
-    console.log(finalPayload);
+    //console.log(finalPayload);
     this.loadingService.showLoading();
     this.jobPostService.updateJobPost(finalPayload).subscribe({
       next: (data) => {
@@ -2113,9 +2113,9 @@ export class EditJobsComponent implements OnInit {
 
   isBasicDetailValid() {
 
-    console.log(
-      this.jobPostFormGroup.value
-    );
+    //console.log(
+    //   this.jobPostFormGroup.value
+    // );
 
     if (
       this.jobPostFormGroup.get('industry')?.value === null ||
@@ -2159,16 +2159,16 @@ export class EditJobsComponent implements OnInit {
 
 
   ckeckSpecializations(control: FormControl, event: any) {
-    console.log(this.jobPostData?.jobPostQualifications);
+    //console.log(this.jobPostData?.jobPostQualifications);
     let temp = this.jobPostData?.jobPostQualifications.map((e: any) => {
       return e.specializationID
     })
-    console.log(temp);
+    //console.log(temp);
 
 
     let eventValue = event.value;
     let count = temp.filter((value: any) => value === eventValue).length;
-    console.log(count);
+    //console.log(count);
     
     if (count >= 1) {
       control.setValue(null)
@@ -2440,7 +2440,7 @@ export class EditJobsComponent implements OnInit {
         });
         this.latestValueofParticularSection = { ...this.jobPostInterviewModel[index] };
 
-        console.log('latest value of section', this.latestValueofParticularSection);
+        //console.log('latest value of section', this.latestValueofParticularSection);
 
         break;
     }

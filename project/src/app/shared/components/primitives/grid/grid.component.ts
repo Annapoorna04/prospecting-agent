@@ -70,7 +70,7 @@ export class GridComponent {
   }
 
   onActionClick(type: string, data: any, i?: number) {
-    console.log(type, data,i);
+    //console.log(type, data,i);
     this.onActionEvents.emit({
       action: type,
       data,

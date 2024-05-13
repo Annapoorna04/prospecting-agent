@@ -92,8 +92,8 @@ export class HeaderNavbarComponent implements OnInit {
       this.loggedInUser.userType = this.loggedInUser?.userType[0]
     }
 
-    console.log(this.loggedInUser);
-    console.log(this.loggedInUser?.userType);
+    //console.log(this.loggedInUser);
+    //console.log(this.loggedInUser?.userType);
   }
 
   images = {
@@ -116,11 +116,11 @@ export class HeaderNavbarComponent implements OnInit {
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
-      console.log('Current Session:', this.dashboardLink);
+      //console.log('Current Session:', this.dashboardLink);
     });
     // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
     this.page = this.router.url;
-    console.log(this.router.url, "=>>>>>>>");
+    //console.log(this.router.url, "=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
@@ -149,7 +149,7 @@ export class HeaderNavbarComponent implements OnInit {
   logOut() {
 
     let temp = localStorage.getItem('errorPaymentApi')
-    console.log(temp);
+    //console.log(temp);
 
     if (temp == 'true') {
       this.toastService.add({

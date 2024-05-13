@@ -124,7 +124,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.store.pipe(select(selectMasterData))
     ]).pipe(takeWhile(() => this.isAlive),
       map(([user, masterData]) => {
-        console.log('benefits', this.companyBenefits);
+        //console.log('benefits', this.companyBenefits);
         this.currentUser = user;
         this.masterData = masterData;
       })
@@ -151,7 +151,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isImageValid(`${this.companyLogoUrl}`).then((e:any)=>{
             this.validImage = e
           })
-        console.log("basic details", this.editCompanyProfileForm)
+        //console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
         this.loadingService.hideLoading();
@@ -169,7 +169,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     //   this.store.pipe(select(selectMasterData))
     // ]).pipe(takeWhile(() => this.isAlive),
     //   map(([company, user, masterData]) => {
-    //     console.log('benefits', this.companyBenefits);
+    //     //console.log('benefits', this.companyBenefits);
     //     this.currentCompany = company;
     //     this.currentUser = user;
     //     this.masterData = masterData;
@@ -201,7 +201,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-profile' && event instanceof NavigationStart) {
         // Handle navigation start event
-        console.log('Navigation started');
+        //console.log('Navigation started');
         if (!this.disableSaveButton()) {
           alert('Unsaved changes detected! Please save changes before proceeding.');
           const extras: NavigationExtras = {
@@ -218,7 +218,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           if (match) {
             const currentCountryIsd = match[1];
             const remainingNumbers = match[2];
-            // console.log(extractedNumbers);
+            // //console.log(extractedNumbers);
             // const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
             this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
             this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(remainingNumbers);
@@ -226,7 +226,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   toggleBasicDetailsModal() {
-    console.log("details",this.editCompanyProfileForm?.controls?.basicDetails)
+    //console.log("details",this.editCompanyProfileForm?.controls?.basicDetails)
     this.setPhoneNumber();
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
   }
@@ -331,18 +331,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onAddUpdateBenefits(){
-    console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
+    //console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
     this.addBenefits('addone');
   }
 
   onSave(){
     this.loadingService.showLoading();
-    console.log(this.clonedCompanyDetails)
+    //console.log(this.clonedCompanyDetails)
     // let companyDetails = JSON.parse(JSON.stringify(this.currentCompany))
     // delete companyDetails.companyLocations;
     // delete companyDetails.companyBenefits;
     // delete companyDetails.companySocialMediaLinks;
-    // console.log("after deleting",companyDetails)
+    // //console.log("after deleting",companyDetails)
     let companyProfile = {
       companyID: this.currentCompany.companyID,
       companyName: this.currentCompany.companyName,
@@ -384,10 +384,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
     let finalPayload = this.preparePayload(companyProfile, this.currentCompany.companyLocations,
       this.currentCompany.companyBenefits, this.currentCompany.companySocialMediaLinks, this.companyLogo);
-      console.log("finalPayload", finalPayload);
+      //console.log("finalPayload", finalPayload);
       this.companyService.updateCompanyprofile(finalPayload).subscribe({
         next: (res: any) => {
-          console.log("update company",res)
+          //console.log("update company",res)
           this.loadingService.hideLoading();
           if(res.success){
             this.toastService.add({
@@ -480,7 +480,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   // onSave(modal?: string): void {
   //   // this.loadingService.showLoading();
-  //   console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
+  //   //console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
   //   const companyBenefits = {
   //     benefitID: this.benefitFormGroup.controls.benefitID.value,
   //     benefitName: this.benefitFormGroup.controls.benefitName.value,
@@ -496,7 +496,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   //     // if(this.benefitEditID){
   //       this.companyBenefits[this.benefitEditID].benefitName = companyBenefits.benefitName;
   //       this.companyBenefits[this.benefitEditID].description = companyBenefits.description;
-  //       console.log(this.companyBenefits)
+  //       //console.log(this.companyBenefits)
   //     // }
   //   }
   //   const  companySocialMediaLinks ={
@@ -698,7 +698,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         return temp
     } else return x;
     });
-    console.log(this.currentCompany.companyLocations);
+    //console.log(this.currentCompany.companyLocations);
     
     this.updateLocation()
     this.toastService.add({
@@ -725,7 +725,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateBasicDetails(){
-    console.log("update details", this.editCompanyProfileForm?.controls?.basicDetails)
+    //console.log("update details", this.editCompanyProfileForm?.controls?.basicDetails)
     this.currentCompany.aboutCompany = this.editCompanyProfileForm?.controls?.basicDetails.value.aboutCompany;
     this.currentCompany.industryID = this.editCompanyProfileForm?.controls?.basicDetails.value.industryId;
     this.currentCompany.companySizeID = this.editCompanyProfileForm?.controls?.basicDetails.value.companySizeId;
@@ -745,7 +745,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   //     companyLogo: this.companyLogoUrl.split(',')[1],
   //     companyLogoFileType:  this.companyLogoUrl.split('/')[1],
   //   }
-  //   console.log(this.companyLogo);
+  //   //console.log(this.companyLogo);
   //   this.toggleAdditionalDetailsModal();
   //   this.toastService.add({
   //     summary: 'Upload Logo',
@@ -755,7 +755,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   // }
 
   handleFileUpload(event: any) {
-    console.log('Test File Upload Event:', event);
+    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -773,7 +773,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           companyLogo: this.companyLogoUrl.split(',')[1],
           companyLogoFileType:  mime.split('/')[1],
         }
-        console.log("company logo",this.companyLogo)
+        //console.log("company logo",this.companyLogo)
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -793,7 +793,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   handleFileSelect(event: any) {
-    console.log('Test File Select Event:', event);
+    //console.log('Test File Select Event:', event);
   }
 
   openUpdateBenefitsModal(benefit: ICompanyBenefit | null, mode:string, index?:number) {
@@ -857,13 +857,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
-    console.log(e);
+    //console.log(e);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(e.number);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
     this.phone = e.countryCode + '-' + e.number; 
     this.isPhoneValid = e.validNumber
     // this.isPhoneValid = e.validNumber
-    // console.log(this.companyProfileForm)
+    // //console.log(this.companyProfileForm)
   }
 
   validateBasicDetails(): boolean{

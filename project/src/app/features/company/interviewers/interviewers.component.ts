@@ -176,10 +176,6 @@ export class InterviewersComponent implements OnInit {
         temp.display = true
         return temp
       })
-
-      console.log('initial status', this.interviewerType);
-
-
     })
 
     this.buildForm()
@@ -243,7 +239,7 @@ export class InterviewersComponent implements OnInit {
         //   let formObject = { ...e }
         //   if (formObject?.container && formObject?.profilePhoto) {
         //     this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-        //       console.log(e);
+        //       //console.log(e);
         //       if (e) {
         //         formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
         //       }
@@ -264,7 +260,7 @@ export class InterviewersComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        console.log(err);
+        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -273,15 +269,15 @@ export class InterviewersComponent implements OnInit {
   setValueCount(data: any) {
     if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
-    if (temp.startsWith('department')) {
+    if (temp.startsWith('interviewerType')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
+        var indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
         if (indexTemp != -1) {
-          let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
-          this.departmentFilterList = formObject
-          this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
+          this.interviewerType = formObject
+          this.interviewerTypeMaster = JSON.parse(JSON.stringify(this.interviewerType))
         }
       });
     }
@@ -333,7 +329,7 @@ export class InterviewersComponent implements OnInit {
   }
 
 
-  getStatusCount() {
+  getTypeCount() {
     let count = 0
     if (this.interviewerType.length > 0) {
       this.interviewerType.forEach((item: any) => {
@@ -441,6 +437,6 @@ export class InterviewersComponent implements OnInit {
   }
 
   redirectTo(data: any) {
-    this.router.navigateByUrl(`company/interviewer-profile/${data.userID}`)
+    this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
   }
 }

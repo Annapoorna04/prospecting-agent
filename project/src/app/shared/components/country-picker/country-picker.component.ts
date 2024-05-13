@@ -1538,7 +1538,7 @@ export class CountryPickerComponent implements OnInit {
       if (this.defaultCountry) {
         this.defaultCountry = `+${this.defaultCountry}`;
         let temp = [...this.countryList];
-        console.log(temp);
+        //console.log(temp);
 
         if (this.isCanada) {
           temp = temp.filter((e: any) => {
@@ -1575,8 +1575,8 @@ export class CountryPickerComponent implements OnInit {
   // }
 
   focusTextField() {
-    console.log(this.selectedCountry)
-    console.log(this.filteredCountryList)
+    //console.log(this.selectedCountry)
+    //console.log(this.filteredCountryList)
     if (!this.selectedCountry) {
       this.valid = false;
       this.filteredCountryList = [...this.countryList];
@@ -1617,7 +1617,7 @@ export class CountryPickerComponent implements OnInit {
   }
 
   onSearch(e: any) {
-    console.log('search', this.selectedCountry)
+    //console.log('search', this.selectedCountry)
     this.filteredCountryList = [...this.countryList];
     let temp: any[] = [];
     temp = this.filteredCountryList.filter((data: any) => {
@@ -1679,7 +1679,7 @@ export class CountryPickerComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
       this.selectedCountry = changes["defaultCountry"].currentValue
-      console.log(this.selectedCountry)
+      //console.log(this.selectedCountry)
       this.ngOnInit()
     }
   }

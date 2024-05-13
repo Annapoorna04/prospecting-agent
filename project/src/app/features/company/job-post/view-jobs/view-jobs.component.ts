@@ -333,7 +333,7 @@ export class ViewJobsComponent implements OnInit {
       this.candidateService.getCandidateData().subscribe({
         next: (data: any) => {
           this.loggedInCandidate = data.data
-          console.log('logged', this.loggedInCandidate);
+          //console.log('logged', this.loggedInCandidate);
           this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
           if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
@@ -392,12 +392,12 @@ export class ViewJobsComponent implements OnInit {
         this.uploadedImage = reader.result;
         this.isResumeUploaded = null
       };
-      console.log(this.loginData);
+      //console.log(this.loginData);
 
       this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
         next: (data: any) => {
 
-          console.log(data);
+          //console.log(data);
 
           this.uploadedFileName = file.name
           this.uploadedFileType = mime
@@ -444,14 +444,14 @@ export class ViewJobsComponent implements OnInit {
     // add to applied job (api)
     this.candidateService.applyJob(jobStatus).subscribe({
       next: (res: any) => {
-        console.log('applied job response', res);
+        //console.log('applied job response', res);
         this.isApplied = true;
         this.loadingService.hideLoading();
         this.showResumePopup= false
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
-        console.log('on error', err)
+        //console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
         if (err && err.error && err.error.message) {
@@ -505,7 +505,7 @@ export class ViewJobsComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
-        console.log('Company Users ', this.companyUsers);
+        //console.log('Company Users ', this.companyUsers);
       },
       error: (err) => {
         this.toastService.add({
@@ -514,7 +514,7 @@ export class ViewJobsComponent implements OnInit {
           detail: 'Get CompanyUsers failed...',
           life: 3000,
         });
-        console.log(err);
+        //console.log(err);
       }
     });
     return EMPTY;
