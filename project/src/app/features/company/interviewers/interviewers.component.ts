@@ -96,6 +96,8 @@ export class InterviewersComponent implements OnInit {
     { label: 'Last 3 months' },
     { label: 'Last 6 months' },
     { label: 'Last 12 months' },
+    { label: 'Next 6 months' },
+    { label: 'Next 12 months' },
   ];
 
   interviewerStatus = [
@@ -402,6 +404,16 @@ export class InterviewersComponent implements OnInit {
       const minDate = new Date();
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
       this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+    else if (event.value === 'Next 6 months') {
+      const maxDate = new Date();
+      maxDate.setMonth(new Date().getMonth() + 6); 
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+    else if (event.value === 'Next 12 months') {
+      const maxDate = new Date();
+      maxDate.setFullYear(new Date().getFullYear() + 1); 
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
   }
 

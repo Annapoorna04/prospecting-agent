@@ -67,13 +67,15 @@ export class InterviewsComponent implements OnInit {
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
-
+  
   selectedDate: any = [
     { label: 'Last 7 days' },
     { label: 'Last 30 days' },
     { label: 'Last 3 months' },
     { label: 'Last 6 months' },
     { label: 'Last 12 months' },
+    { label: 'Next 6 months' },
+    { label: 'Next 12 months' },
   ];
 
   selectDate: string = 'Last 12 months';
@@ -573,6 +575,16 @@ export class InterviewsComponent implements OnInit {
       const minDate = new Date();
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
       this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+    else if (event.value === 'Next 6 months') {
+      const maxDate = new Date();
+      maxDate.setMonth(new Date().getMonth() + 6); 
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+    else if (event.value === 'Next 12 months') {
+      const maxDate = new Date();
+      maxDate.setFullYear(new Date().getFullYear() + 1); 
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
   }
 

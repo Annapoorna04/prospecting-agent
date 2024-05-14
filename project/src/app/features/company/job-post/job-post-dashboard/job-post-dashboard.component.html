@@ -88,11 +88,11 @@
                   </div>
                   <ul>
                      <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1"><input id="-email" type="checkbox"
+                        <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email" type="checkbox"
                               [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
                               (change)="onChangeJobPostedBy(jobPostedBy, $event)">
-                           <div class="filter-fields d-flex justify-content-between w-100">
-                              <span><label for="-email">{{jobPostedBy?.createdBy}}</label></span>
+                           <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
+                              <span class="pt-2"><label for="-email ">{{jobPostedBy?.createdBy}}</label></span>
                               <span>{{jobPostedBy?.count}}</span>
                            </div>
                         </li>
