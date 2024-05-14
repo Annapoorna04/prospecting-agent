@@ -20,7 +20,7 @@ RUN npm install --force
 COPY . .
 
 # Build the Angular app
-RUN npm run build
+RUN npm run build-dev
 
 # Stage 2: Serve the Angular app using NGINX
 FROM nginx:alpine
