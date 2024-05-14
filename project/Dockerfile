@@ -14,7 +14,7 @@ RUN npm install -g @angular/cli@17
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install --force
+RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application code
 COPY . .
