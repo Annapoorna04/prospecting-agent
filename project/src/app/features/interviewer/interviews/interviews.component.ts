@@ -574,7 +574,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   redirectToInterviewer(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.interviewerID}`)
+    this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
   }
 
 

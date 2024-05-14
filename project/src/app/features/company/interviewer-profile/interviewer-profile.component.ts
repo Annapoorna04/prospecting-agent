@@ -7,6 +7,11 @@ import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { PostJobService } from '../job-post/post-job.service';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { IAppState } from '../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { selectMasterData } from "../../../core/store/master-data/master-data.selectors";
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -17,15 +22,14 @@ export class InterviewerProfileComponent implements OnInit {
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   user!: UserData;
-  userDetails!: UserDetails;
-  userSkills!: UserSkill[];
+  userDetails: any;
+  userSkills!: any
   userEmployments!: UserEmployment[];
   currentCompanies!: Array<UserEmployment>;
   userJobPreferences!: UserJobPreferences;
   userEducations!: UserEducation[];
   userWorkPermits!: Array<UserWorkPermit>;
   userLocationPreferences!: UserLocationPreference[];
-  userQualifications!: UserQualification[];
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
@@ -35,14 +39,9 @@ export class InterviewerProfileComponent implements OnInit {
   checkboxValue: any
   interviewRounds: any[] = []
 
-  interviewTypeList = [
-    { name: 'Virtual', value: 'virtual' },
-    { name: 'Bot', value: 'bot' },
-    { name: 'In-Person', value: 'inPerson' },
-  ]
+  interviewTypeList: any = []
 
   interviewStatusList = [
-    { name: 'All', value: 'all' },
     { name: 'Applied', value: 'Applied' },
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
@@ -51,17 +50,19 @@ export class InterviewerProfileComponent implements OnInit {
     { name: 'On Hold', value: 'On_Hold' },
     { name: 'Rejected', value: 'Rejected' },
   ]
-
+  masterData: IMasterData = getDefaultMasterData();
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    private store: Store<IAppState>,
     private spinnerService: LoadingSpinnerService) {
   }
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
+    this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
 
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
@@ -73,19 +74,21 @@ export class InterviewerProfileComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
-        this.userDetails = this.candidatePayload.data.userDetails;
+        this.userDetails = this.candidatePayload.data.user;
         this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
         //console.log(this.pdfUrl);
+        console.log(this.userDetails);
 
-        this.userSkills = this.candidatePayload.data.userSkills;
+        // this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
-        this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
-        this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
-        this.userEducations = this.candidatePayload.data.userEducations;
-        this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
-        this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
-        this.userQualifications = this.candidatePayload.data.userQualifications;
+        // this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
+        // this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
+        // this.userEducations = this.candidatePayload.data.userEducations;
+        // this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
+        // this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
+        this.userSkills = this.candidatePayload.data.userSkills;
         this.spinnerService.hideLoading();
+
       },
       error: (error: any) => {
         console.error('An error occurred:', error);
@@ -101,15 +104,21 @@ export class InterviewerProfileComponent implements OnInit {
 
     this.setupBasicDetailsForm();
     this.buildForm()
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
     this.interviewRounds = this.generateArray()
+
+
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.interviewTypeList = JSON.parse(JSON.stringify(masterData.interviewTypes))
+    })
+
   }
 
 
   generateArray() {
     let array = [];
-    for (let i = 0; i <= 10; i++) {
-      array.push({ interviewRound: i });
+    for (let i = 1; i <= 10; i++) {
+      array.push({ interviewRound: 'Round' + i, value: i });
     }
     return array;
   }
@@ -119,10 +128,13 @@ export class InterviewerProfileComponent implements OnInit {
     this.filterForm = this.fb.group({
       pageOffSet: [1],
       pageSize: [10],
-      interviewStatus: ['all'],
-      interviewType: ['virtual'],
-      interviewRound: [1],
-      sortBy: ['Experience_Asc']
+      interviewStatus: [null],
+      interviewType: [null],
+      interviewRound: [null],
+      sortBy: [true],
+      searchParameter: [null],
+      jobPostID: [null],
+      companyID: [null]
     })
   }
 
@@ -198,7 +210,8 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   paginationArray: any[] = []
-  candidateList: any = []
+  interviewsList: any = []
+  totalRecords: number = 0;
 
   pageSize: any = 10
   pageSizeList = [
@@ -211,54 +224,39 @@ export class InterviewerProfileComponent implements OnInit {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Total experience asc', value: 'Experience_Asc' },
-    { name: 'Total experience desc', value: 'Experience_Dsc' }
+    { name: 'Total experience asc', value: true },
+    { name: 'Total experience desc', value: false }
   ]
 
   paginateList(i: any) {
     this.filterForm.get('pageOffSet')?.setValue(i)
-    this.fetchAllCandidate()
+    this.fetchAllInterviews()
   }
 
 
-  fetchAllCandidate() {
+  fetchAllInterviews() {
     this.spinnerService.showLoading()
-    this.service.getJobSeeker(this.filterForm.value).subscribe({
-      next: (data: any) => {
-        // Object.keys(data.data).forEach((key: any) => {
-        //   if (Array.isArray(data.data[key])) {
-        //     this.setValueCount(data.data[key])
-        //   }
-        // })
-        this.paginationArray = []
-        this.candidateList = []
-        this.candidateList = data.data.searchCandidatesDTO
-        // this.candidateList = this.candidateList.map((e: any) => {
-        //   let formObject = { ...e }
-        //   if (formObject?.container && formObject?.profilePhoto) {
-        //     this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-        //       //console.log(e);
-        //       if (e) {
-        //         formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-        //       }
-        //       else {
-        //         formObject['profilePhoto'] = this.images.dummy
-        //       }
-        //     })
-        //   }
-        //   else {
-        //     formObject['profilePhoto'] = this.images.dummy
-        //   }
-        //   return formObject
-        // })
 
+    let formObject = { ...this.filterForm.value }
+    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null  ? [] : [this.filterForm.value.interviewType]
+    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null  ? [] : [this.filterForm.value.interviewRound]
+    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null  ? [] : [this.filterForm.value.interviewStatus]
+    formObject.userID = this.receivedUserId
+
+    this.service.getInterviews(formObject).subscribe({
+      next: (data: any) => {
+
+        this.paginationArray = []
+        this.interviewsList = data.data.interviewSearchData;
+        this.totalRecords = data.data.totalRecords;
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
+        console.log(this.interviewsList);
+        
         this.spinnerService.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.spinnerService.hideLoading()
       }
     })
@@ -282,7 +280,7 @@ export class InterviewerProfileComponent implements OnInit {
     this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
   }
 
-  
+
   getColor(text: string): string {
     switch (text) {
       case 'Scheduled':
