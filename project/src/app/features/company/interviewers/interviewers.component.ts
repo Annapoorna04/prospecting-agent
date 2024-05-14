@@ -237,24 +237,6 @@ export class InterviewersComponent implements OnInit {
         this.candidateList = []
         this.candidateList = data.data.searchInterviewersDTO
         this.totalRecords = data.data?.totalRecords
-        // this.candidateList = this.candidateList.map((e: any) => {
-        //   let formObject = { ...e }
-        //   if (formObject?.container && formObject?.profilePhoto) {
-        //     this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-        //       //console.log(e);
-        //       if (e) {
-        //         formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-        //       }
-        //       else {
-        //         formObject['profilePhoto'] = this.images.dummy
-        //       }
-        //     })
-        //   }
-        //   else {
-        //     formObject['profilePhoto'] = this.images.dummy
-        //   }
-        //   return formObject
-        // })
 
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)

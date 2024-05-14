@@ -74,7 +74,7 @@ export class InterviewerProfileComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
-        this.userDetails = this.candidatePayload.data.user;
+        this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
         //console.log(this.pdfUrl);
         console.log(this.userDetails);
