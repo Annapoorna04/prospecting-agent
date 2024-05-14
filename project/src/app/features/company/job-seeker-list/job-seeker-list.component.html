@@ -292,8 +292,13 @@
 
 
                     </div>
+
+                    <div *ngIf="candidateList?.length  == 0" style="text-align: center">
+                        No Data Found.
+                     </div>
                     <div *ngIf="candidateList.length > 0"
                         style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
+                     
                         <div *ngFor="let appliedListData of candidateList"
                             class="tile tab-tile d-flex flex-row w-full gap-2">
                             <div class="">

@@ -115,6 +115,7 @@ export class InterviewersComponent implements OnInit {
     { name: 'External', value: 'external' }
   ]
 
+  totalRecords: number = 0;
 
 
   selectDate: string = 'Last 12 months';
@@ -235,6 +236,7 @@ export class InterviewersComponent implements OnInit {
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.searchInterviewersDTO
+        this.totalRecords = data.data?.totalRecords
         // this.candidateList = this.candidateList.map((e: any) => {
         //   let formObject = { ...e }
         //   if (formObject?.container && formObject?.profilePhoto) {

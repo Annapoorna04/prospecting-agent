@@ -9,17 +9,17 @@
 
         <!-- <button (click)="redirectTo({id:6})">test</button> -->
 
-        <div style="margin-top: 20px;">
-            <div style="padding: 20px" class="d-flex flex-row justify-content-between">
-                <span style="font-size: 24px;font-weight: 500;">Interviewers List</span>
-                <div class="d-flex justify-content-end">
-                    <div class="home-breadcrum">
+        <div >
+            <div style="padding: 10px" class="d-flex flex-row justify-content-between">
+                <div class="d-flex justify-content-end w-100">
+                    <div class="home-breadcrum d-flex justify-content-end w-100" style="padding: 0px  !important;">
                         <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
                     </div>
                 </div>
             </div>
             <div style="padding: 20px;display: flex ;flex-direction: row;gap: 20px;" [formGroup]="filterForm">
                 <div class="col-lg-3 ">
+                    <h2 style="font-size: 24px;font-weight: 500;" class="mb-4">Interviewers List</h2>
                     <div class="tile filter-panel">
                         <div class="d-flex">
                             <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
@@ -110,6 +110,8 @@
                     </div>
                 </div>
                 <div class="col-lg-9">
+                    <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
+
                     <div class="d-flex flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
 
                         <div class="center-text" style="gap:16px"> <p-checkbox name="pizza" value="Cheese"
@@ -144,8 +146,14 @@
 
 
                     </div>
+
+                    <div *ngIf="candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
+                        No Data Found.
+                    </div>
+
                     <div *ngIf="candidateList.length > 0"
                         style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
+
                         <div *ngFor="let appliedListData of candidateList"
                             class="tile tab-tile d-flex flex-row w-full gap-4">
                             <div class="">

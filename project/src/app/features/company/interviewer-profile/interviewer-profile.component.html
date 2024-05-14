@@ -81,12 +81,12 @@
 
                             <div class="grid-title">Designation</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails?.jobTitle }}
+                                <span class="colon">:</span> {{ userEmployments[0]?.jobTitle }}
                             </div>
 
                             <div class="grid-title">Industry</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails?.industryID | idToNamePipe : "industryID" |
+                                <span class="colon">:</span> {{ userEmployments[0]?.industryID | idToNamePipe : "industryID" |
                                 async
                                 }}
                             </div>
@@ -218,8 +218,11 @@
 
                         </div>
                         <div style="padding: 10px 20px;background: white;">
-
+                            <div *ngIf="interviewsList?.length  == 0" style="text-align: center">
+                                No Data Found.
+                             </div>
                             <div *ngIf="interviewsList.length > 0" style="display: flex;flex-direction: column;">
+                        
                                 <div *ngFor="let appliedListData of interviewsList"
                                     class="tile  d-flex flex-row w-full gap-4"
                                     style="box-shadow: none !important;border-bottom: 1px solid #A7A7B7;">
