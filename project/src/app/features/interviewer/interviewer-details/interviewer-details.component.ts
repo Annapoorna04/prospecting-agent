@@ -301,6 +301,7 @@ export class InterviewerDetailsComponent implements OnInit {
       postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(10)] }),
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID),
+      overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
       phoneISDCode: new FormControl(''),
       mobileISDCode: new FormControl('')
@@ -330,6 +331,16 @@ export class InterviewerDetailsComponent implements OnInit {
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
   }
   //////////////////// first page group list ///////////
+
+  verifyExperience(e: any, formGrading?: any, index?: any) {
+
+    if (e.target.value.endsWith('.0')) {
+        this.interviewerFormGroup.get('overallExperience')?.setValue(e.target.value.split('.')[0])
+    }
+    else if (e.target.value.split('.')[1]?.endsWith('0')) {
+        this.interviewerFormGroup.get('overallExperience')?.setValue(Number(e.target.value).toFixed(1))
+    }
+  }
 
 
 
@@ -1323,6 +1334,7 @@ export class InterviewerDetailsComponent implements OnInit {
       }
     })
   }
+
 
 }
 
