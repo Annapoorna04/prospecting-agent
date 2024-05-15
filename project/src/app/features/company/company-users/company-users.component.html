@@ -252,31 +252,36 @@
                                             {{!user?.isApproved ? 'Pending Approval' : user?.isActive ? 'Active' :
                                             'Inactive' }}
                                         </span> -->
-                                        <span [ngClass]="{
-                                            'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
-                                          }">
-                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
-                                            !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' :
-                                            'Inactive' }}
-                                        </span>
+                                            <span [ngClass]="{
+                                                'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
+                                              }">
+                                                {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
+                                                !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' :
+                                                'Inactive' }}
+                                            </span>
                                     </span>
                                 </td>
                                 <td>
                                     <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
+                                        @if((user?.roleName.toUpperCase() === 'COMPANY_USER' && this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') || 
+                                        (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
                                         <div style="cursor: pointer;" (click)="updateUser(i)">
                                             <span class="material-symbols-outlined">
                                                 edit_square
                                                 </span>
                                         </div>
+                                    }
                                         <!-- <div style="cursor: pointer;"
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"> -->
                                             <!-- <span class="material-symbols-outlined" style="color: #c72c2c">
                                                 delete
                                                 </span> -->
-                                                @if(user.isActive){
-                                                    <button class="me-2 p-button-danger actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Deactivate"></button>
-                                                } @else {
-                                                    <button class="me-2 p-button-primary actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Activate"></button>
+                                                @if(this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN'){
+                                                    @if(user.isActive){
+                                                        <button class="me-2 p-button-danger actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Deactivate"></button>
+                                                    } @else {
+                                                        <button class="me-2 p-button-primary actionButtons" type="button" pButton (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Activate"></button>
+                                                    }
                                                 }
                                                     
                                         <!-- </div> -->
