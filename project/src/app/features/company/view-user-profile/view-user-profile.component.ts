@@ -4,7 +4,7 @@ import { environment } from '../../../../environments/environment';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -12,6 +12,7 @@ import { ICity, IState } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { NavigationExtras, NavigationStart, Router, Event } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { PostJobService } from '../job-post/post-job.service';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -74,8 +75,38 @@ export class ViewUserProfileComponent {
     user: `${environment.imageSrc}/userimage-new.png`,
   };
 
+  filterForm: FormGroup = new FormGroup({})
+
+  paginationArray: any[] = []
+  interviewsList: any = []
+  totalRecords: number = 0;
+
   clonedFetchedData: any;
   private routerSubscription?: Subscription;
+  interviewTypeList: any = []
+  interviewRounds: any[] = []
+
+  interviewStatusList = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
+    { name: 'Interview Scheduled', value: 'Interview_Scheduled' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'On Hold', value: 'On_Hold' },
+    { name: 'Rejected', value: 'Rejected' },
+  ]
+
+  sortByList = [
+    { name: 'Total experience asc', value: true },
+    { name: 'Total experience desc', value: false }
+  ]
+
+  pageSizeList = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
 
 
   constructor(
@@ -85,6 +116,8 @@ export class ViewUserProfileComponent {
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
     private router: Router,
+    private jobPostService: PostJobService,
+    private fb: FormBuilder,
   ) {
     this.userImageUrl = this.images.dummy;
   }
@@ -94,6 +127,7 @@ export class ViewUserProfileComponent {
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
     });
+    this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
 
     this.fetchUserData();
 
@@ -110,6 +144,9 @@ export class ViewUserProfileComponent {
         }
       }
     })
+    this.buildForm();
+    this.fetchAllInterviews();
+    this.interviewRounds = this.generateArray()
   }
 
   fetchUserData() {
@@ -467,4 +504,90 @@ export class ViewUserProfileComponent {
 
     return stringifiedObj1 === stringifiedObj2;
   }
+
+  
+  buildForm() {
+    this.filterForm = this.fb.group({
+      pageOffSet: [1],
+      pageSize: [10],
+      interviewStatus: [null],
+      interviewType: [null],
+      interviewRound: [null],
+      sortBy: [true],
+      searchParameter: [null],
+      jobPostID: [null],
+      companyID: [null]
+    })
+  }
+
+  paginateList(i: any) {
+    this.filterForm.get('pageOffSet')?.setValue(i)
+    this.fetchAllInterviews()
+  }
+
+  fetchAllInterviews() {
+    this.loadingService.showLoading()
+
+    let formObject = { ...this.filterForm.value }
+    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null  ? [] : [this.filterForm.value.interviewType]
+    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null  ? [] : [this.filterForm.value.interviewRound]
+    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null  ? [] : [this.filterForm.value.interviewStatus]
+    formObject.userID = this.loginData.userID
+
+    this.jobPostService.getInterviews(formObject).subscribe({
+      next: (data: any) => {
+
+        this.paginationArray = []
+        this.interviewsList = data.data.interviewSearchData;
+        this.totalRecords = data.data.totalRecords;
+        for (let i = 1; i <= data.data.totalPages; i++) {
+          this.paginationArray.push(i)
+        }
+        console.log(this.interviewsList);
+        
+        this.loadingService.hideLoading()
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+      }
+    })
+  }
+
+  generateArray() {
+    let array = [];
+    for (let i = 1; i <= 10; i++) {
+      array.push({ interviewRound: 'Round' + i, value: i });
+    }
+    return array;
+  }
+
+  redirectTo(data: any) {
+    this.router.navigateByUrl(`company/interviewer-profile/${data.userID}`)
+  }
+
+  redirectToCandidate(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+  }
+
+  redirectToJob(data: any) {
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
+  }
+
+  getColor(text: string): string {
+    switch (text) {
+      case 'Scheduled':
+        return '#1BA80F';
+      case 'Cancel':
+        return '#E0656B';
+      case 'Reject':
+        return '#E0656B';
+      case 'Not Shortlisted':
+        return '#0465CB';
+      case 'Re-Scheduled':
+        return '#0465CB';
+      default:
+        return '#1BA80F';
+    }
+  }
+
 }

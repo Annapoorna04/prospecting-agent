@@ -1,0 +1,89 @@
+.interview-breadcrum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.interview-breadcrum a {
+  color: #1ba80f;
+}
+
+.interview__breadcrum a {
+  margin: 0px;
+}
+
+.interview__breadcrum h3 {
+  margin: 0px;
+}
+
+.page-content-new {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  min-height: 93vh;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.interview__title {
+  color: black;
+  font-weight: 600;
+  line-height: 36.31px;
+  font-size: 22px;
+}
+
+.tile {
+  padding: 15px 15px;
+}
+
+.label {
+  font-weight: 500;
+}
+
+.label-text {
+  color: #627E9A;
+}
+
+.rounded-button {
+  border-radius: 40px !important;
+  cursor: pointer;
+  font-size: 14px !important;
+  color: #1BA80F;
+}
+
+.material-symbols-outlined {
+  color: #1BA80F;
+}
+
+:host ::ng-deep .p-component {
+  font-size: 0.9rem;
+}
+
+
+:host ::ng-deep .p-menuitem-link {
+  left: unset !important;
+
+  .p-steps-number {
+    background-color: #1BA80F !important;
+    user-select: none;
+  }
+
+  .p-steps-title {
+    color: #1BA80F;
+    padding-left: unset !important;
+  }
+
+}
+
+:host ::ng-deep .p-highlight .p-steps-number {
+  background-color: transparent !important;
+}
+
+::ng-deep .p-rating-icon {
+  color: #1BA80F
+}
+
+p{
+  text-align: center;
+  font-weight: 400;
+}

@@ -34,7 +34,8 @@ import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.com
 import { CuponComponent } from './cupon/cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
-import { PdfJsViewerModule } from "ng2-pdfjs-viewer";
+import { ViewInterviewComponent } from './view-interview/view-interview.component';
+import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 
 
 @NgModule({
@@ -69,9 +70,11 @@ import { PdfJsViewerModule } from "ng2-pdfjs-viewer";
     AddEditCuponComponent,
     CuponComponent,
     InterviewersComponent,
-    InterviewerProfileComponent
+    InterviewerProfileComponent,
+    ViewInterviewComponent,
+    ViewInterviewerFeedbackComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule,PdfJsViewerModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,

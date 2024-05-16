@@ -202,3 +202,47 @@ export interface IGetAvailability {
   userAvailabilityDayTime?: Array<IAddUserAvailabilityDayTime>;
   userAvailabilityDateTime?: Array<IAddUserAvailabilityDateTime>;
 }
+
+export interface InterviewSchedule {
+  interviewScheduleID: number;
+  interviewType: number;
+  cityID: number;
+  jobPostID: number;
+  jobPostCode: string;
+  inteviewDate: string;
+  startTime: string;
+  endTime: string;
+  interviewer: string;
+  candidate: string;
+  status: string | null;
+  currentRound: number;
+  candidateFeedbackID: number;
+  interviewerID: number;
+  candidateID: number;
+}
+
+export interface CandidateDetails {
+    userID: number;
+    skills: string,
+    name: string;
+    experience: number,
+    cityID: number,
+    source: string,
+    email:  string
+}
+
+export interface JobDetails{
+  jobPostID: number,
+  description: string,
+  jobTypeID: number,
+  title: string,
+  poc: number,
+  rounds: number,
+  expiryDate: Date,
+  createdBY: number,
+  createdBYEmail: string,
+  pocName: string,
+  pocEmail: string,
+  jobCode: string,
+  createdBYName: string,
+}

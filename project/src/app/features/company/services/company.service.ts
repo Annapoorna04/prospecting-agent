@@ -758,6 +758,11 @@ export class CompanyService {
     return convertedTime;
   }
 
+  getInterviewDetails(interviewScheduleID: number | null){
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/get?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url);
+  }
+
 
 }
 

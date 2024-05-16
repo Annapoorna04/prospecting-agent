@@ -1,0 +1,65 @@
+.interview-breadcrum {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+ }
+ 
+ .interview-breadcrum a {
+   color: #1ba80f;
+ }
+
+ .interview__breadcrum a{
+   margin: 0px;
+ }
+ .interview__breadcrum h3{
+   margin: 0px;
+ }
+
+ .interview__title{
+   color: black;
+   font-weight: 600;
+   line-height: 36.31px;
+   font-size: 22px;
+ }
+
+ .tile {
+   padding: 15px 15px;
+   font-size: 0.9rem;
+ }
+
+ .label{
+   font-weight: 500;
+ }
+
+ .label-text {
+   color: #627E9A;
+ }
+
+//  .rounded-button {
+//    border-radius: 40px !important;
+//    cursor: pointer;
+//    font-size: 14px;
+//    color: #1BA80F;
+// }
+
+.material-symbols-outlined {
+  color: #1BA80F;
+}
+
+.rating{
+   .label {
+      color: #627E9A;
+
+   }
+}
+
+.p-button-link {
+   font-size: 1.1rem;
+   color: #1BA80F;
+   border: none;
+   text-decoration: underline;
+ }
+
+ ::ng-deep .p-rating-icon {
+   color: #1BA80F
+ }

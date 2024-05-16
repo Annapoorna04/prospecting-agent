@@ -25,6 +25,8 @@ import { CuponComponent } from './cupon/cupon.component';
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
+import { ViewInterviewComponent } from './view-interview/view-interview.component';
+import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 
 
 
@@ -58,7 +60,10 @@ const routes: Routes = [
   { path: 'set-availability', component: CompanySetAvailabilityComponent },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
-  { path: 'interviewer-profile/:id', component: InterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
+  { path: 'interviewer-profile/:id', component: InterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'view-interview/:id', component: ViewInterviewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'view-interview/interviewer-feedback/:id', component: ViewInterviewerFeedbackComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'view-interview/candidate-feedback/:id', component: ViewInterviewerFeedbackComponent, canActivate: [AuthGuard], data: { roles: roles.company } }
 
 
 

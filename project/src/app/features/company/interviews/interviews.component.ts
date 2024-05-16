@@ -11,6 +11,7 @@ import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
 import { PostJobService } from "../job-post/post-job.service";
 import { Route, Router } from "@angular/router";
+import { InterviewSchedule } from "../models/company.model";
 
 @Component({
   selector: 'hb-interviews',
@@ -33,7 +34,7 @@ export class InterviewsComponent implements OnInit {
   statusTemp: any = null
   typesTemp: any = null
 
-  interviewList: any = []
+  interviewList: InterviewSchedule[] = []
   paginationArray: any[] = []
 
   pageSize: any = 10
@@ -276,7 +277,7 @@ export class InterviewsComponent implements OnInit {
 
 
 
-  getColor(text: string): string {
+  getColor(text: any): string {
     switch (text) {
       case 'Scheduled':
         return '#1BA80F';
@@ -297,7 +298,7 @@ export class InterviewsComponent implements OnInit {
     if (data.length == 0) return
     var temp = Object.keys(data[0])[0]
 
-    
+
 
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
@@ -340,9 +341,9 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-    this.interviewTypesList.sort((a:any, b:any) => b?.count - a?.count);
-    this.interviewStatusList.sort((a:any, b:any) => b?.count - a?.count);
-    this.interviewRoundList.sort((a:any, b:any) => b?.count - a?.count);
+    this.interviewTypesList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
 
@@ -494,7 +495,7 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    
+
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
@@ -589,5 +590,9 @@ export class InterviewsComponent implements OnInit {
     }
   }
 
+  onViewInterview(interviewData: InterviewSchedule) {
+    // console.log(interviewData)
+    this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`], { queryParams: { target: 'InitialLoadContent' } })
+  }
 
 }
