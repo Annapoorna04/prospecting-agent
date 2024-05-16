@@ -207,7 +207,8 @@ export class InterviewersComponent implements OnInit {
   }
 
   onApplyFilterClick() {
-    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
     this.fetchAllInterviewers()
   }
 
