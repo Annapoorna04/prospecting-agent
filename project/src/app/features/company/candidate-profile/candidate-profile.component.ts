@@ -6,6 +6,8 @@ import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, U
 import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -28,10 +30,12 @@ export class CandidateProfileViewComponent implements OnInit {
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
-  receivedUserId: any
+  receivedUserId: any;
+  safePdfUrl!: SafeResourceUrl;
+  showPdfDialog: boolean = false;
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute,
-    private spinnerService: LoadingSpinnerService) {
+    private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer) {
   }
 
   ngOnInit(): void {
@@ -138,11 +142,11 @@ export class CandidateProfileViewComponent implements OnInit {
 
   pdfUrl!: any
   viewResume() {
-    if (!this.pdfUrl) return
-    //console.log(this.pdfUrl);
-    
-    window.open(this.pdfUrl, '_blank');
-    // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
+    if (!this.pdfUrl) return;
+    this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfUrl);
+    this.showPdfDialog = true;
+
+    // window.open(this.pdfUrl, '_blank');
   }
 
   resetBasicDetailsForm() {

@@ -107,6 +107,10 @@
     row-gap: 1rem;
 }
 
+::ng-deep .pdf-viewer .p-dialog-content{
+    height: 80vh !important;
+}
+
 .skills-btn-check {
     margin-right: 5px;
     width: 10px !important;

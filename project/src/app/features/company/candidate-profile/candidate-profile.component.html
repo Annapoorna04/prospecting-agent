@@ -339,4 +339,16 @@
         <hb-spinner></hb-spinner>
         <hb-spinner></hb-spinner>
     </div>
+    <div class="pdf-viewer">
+        <p-dialog header="Title" header="View Resume" [(visible)]="showPdfDialog" [modal]="true"
+        [style]="{width: '80vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+        <ng-template pTemplate="body">
+            <ng2-pdfjs-viewer
+            [pdfSrc]="pdfUrl"
+            viewerFolder="https://ng2-pdfjs-viewer.azurewebsites.net/assets/pdfjs"
+            [style.height.vh]="80"
+          ></ng2-pdfjs-viewer>
+        </ng-template>
+        </p-dialog>
+    </div>
 </div>
