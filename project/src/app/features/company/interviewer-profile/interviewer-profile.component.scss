@@ -251,3 +251,7 @@
       padding: 0;
     }
   }
+
+  ::ng-deep .p-dropdown .p-dropdown-clear-icon {
+    right: 2rem;
+  }
