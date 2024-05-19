@@ -16,6 +16,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-company-users',
@@ -25,6 +26,7 @@ import { UserService } from '../../../shared/services/user.service';
 export class CompanyUsersComponent {
 
   loginData: any = localStorage.getItem('loginData')
+  userUploadTemplate: string = '';
 
   constructor(
     private companyService: CompanyService,
@@ -36,7 +38,8 @@ export class CompanyUsersComponent {
     private confirmationService: ConfirmationService,
     private userService: UserService
   ) {
-    this.loginData = JSON.parse(this.loginData)
+    this.loginData = JSON.parse(this.loginData),
+    this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
   }
 
   currentUser!: ICurrentUser | null;
