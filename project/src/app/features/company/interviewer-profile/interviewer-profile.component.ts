@@ -224,8 +224,8 @@ export class InterviewerProfileComponent implements OnInit {
 
   sortBy: any = 10
   sortByList = [
-    { name: 'Total experience asc', value: true },
-    { name: 'Total experience desc', value: false }
+    { name: 'Interview date asc', value: true },
+    { name: 'Interview date desc', value: false }
   ]
 
   paginateList(i: any) {
