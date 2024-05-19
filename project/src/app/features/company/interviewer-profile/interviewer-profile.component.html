@@ -46,7 +46,7 @@
                                 </div>
                                 <div class="grid-contents" style="color: white;font-size:16px;">
                                     <div class="mt-2 d-flex gap-2"
-                                        style="display: flex;justify-content: center;align-items: center;">
+                                        style="display: flex;align-items: center;">
                                         <div>
                                             <span class="material-symbols-outlined" style="color: #eed515 !important;">
                                                 mail
@@ -116,7 +116,7 @@
 
                             <div class="grid-title">DOB</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{userDetails?.dateOfBirth | date:"mediumDate" }}
+                                <span class="colon">:</span> {{userDetails?.dateOfBirth | date:"dd-mm-yyyy" }}
                             </div>
 
 
