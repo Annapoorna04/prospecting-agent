@@ -87,8 +87,11 @@ export class CompanyUsersComponent {
 
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
-  obs: Subscription = new Subscription
-  toDeleteIndex: number = -1
+  obs: Subscription = new Subscription;
+  toDeleteIndex: number = -1;
+  showFileUpload: boolean = false;
+  fileSelected: boolean = false;
+  selectedFile : any;
   ngOnInit() {
 
     this.gridColumns = [
@@ -448,5 +451,49 @@ export class CompanyUsersComponent {
         });
       }
     })
+  }
+
+  initFileUpload(){
+    this.showFileUpload = true;
+    this.fileSelected = false;
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    if (input.files && input.files.length > 0) {
+      this.fileSelected = true;
+      const file = input.files[0];
+      this.selectedFile = file;
+    } else {
+      this.fileSelected = false;
+    }
+  }
+
+  uploadClicked(){
+    console.log('ya aaucha ta file', this.selectedFile);
+    this.companyService.bulkUpload(this.loginData.userID, this.selectedFile).subscribe({
+          next: (data: any) => {
+
+              // console.log('response data',data);
+
+              this.toastService.add({
+                  summary: 'Bulk Upload',
+                  severity: 'Success',
+                  detail: data.message,
+              });
+              this.showFileUpload = false;
+              this.ngOnInit();
+          }, error: (err: any) => {
+            // console.log('error hit',err);
+              this.toastService.add({
+                  summary: 'Bulk Upload',
+                  severity: 'error',
+                  detail: 'Error during bulk upload.',
+              });
+              this.showFileUpload = false;
+              this.ngOnInit();
+          }
+      })
   }
 }

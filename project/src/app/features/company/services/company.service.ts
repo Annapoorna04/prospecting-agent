@@ -763,6 +763,12 @@ export class CompanyService {
     return this.http.get<any>(url);
   }
 
+  bulkUpload(userID: number, files: any) {
+    const formData = new FormData();
+    formData.append('file', files);
+    return this.http.put<any>(`${environment.aggBaseUrl}/companyuserbulkupload?userID=${userID}`, formData)
+}
+
 
 }
 
