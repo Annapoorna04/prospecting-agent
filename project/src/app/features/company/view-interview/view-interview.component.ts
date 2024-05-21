@@ -48,7 +48,7 @@ export class ViewInterviewComponent {
         setTimeout(() => {
           console.log(this.initialComponent);
           this.initialComponent.nativeElement.scrollIntoView({ behavior: 'instant', block: "start" });
-        }, 400)
+        }, 500)
       }
 
     })
@@ -78,7 +78,7 @@ export class ViewInterviewComponent {
         this.candidateDetails = data.data?.candidateDetails;
         this.jobDetails = data.data?.jobDetails;
         this.items = []
-        this.interviewRoundDetails = data?.data?.interviewRoundDetails[1]
+        this.interviewRoundDetails = data?.data?.interviewRoundDetails[0]
         data.data.interviewRoundDetails.forEach((item: any, index: number) => {
           this.items.push({
             label: `Round ${index + 1}`,
