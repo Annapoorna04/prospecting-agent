@@ -43,13 +43,6 @@ export class WeeklyHoursComponent implements OnInit {
   }
   timeArray: any
   checked = false
-  // @HostListener('document:click', ['$event'])
-  // onClick(event: any) {
-  //   if (!this.elementRef.nativeElement.contains(event.target)) {
-  //     this.closeMenu();
-  //   }
-  // }
-
   daysItems = [
     { index: 0, label: 'Monday', checked: false },
     { index: 1, label: 'Tuesday', checked: false },

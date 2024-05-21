@@ -58,6 +58,8 @@ import { MbscModule } from '@mobiscroll/angular-ivy';
 import { OnlyAlphabetsDirective } from './directives/alphabetOnly.directive';
 import { AlphanumericDirective } from './directives/alphaNumeric.directive';
 import { IfscValidationDirective } from './directives/alphaNumericDisableSpace.directive';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { CalendarNewComponent } from './components/calendar-new/calendar-new.component';
 import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
 
 @NgModule({
@@ -107,9 +109,11 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
     WeeklyHoursComponent,
     OnlyAlphabetsDirective,
     AlphanumericDirective,
-    IfscValidationDirective
+    IfscValidationDirective,
+    CalendarNewComponent
   ],
   imports: [
+    FullCalendarModule,
     NgSelectModule,
     FormsModule,
     CommonModule,
@@ -125,6 +129,7 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
+    CalendarNewComponent,
     IfscValidationDirective,
     AlphanumericDirective,
     OnlyAlphabetsDirective,

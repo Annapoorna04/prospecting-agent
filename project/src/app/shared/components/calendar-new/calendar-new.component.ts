@@ -1,0 +1,1342 @@
+import { Component, signal, ChangeDetectorRef, OnInit, PLATFORM_ID, Inject, ViewChild, Input, SimpleChanges, Renderer2, NgZone, ElementRef, EventEmitter, Output } from '@angular/core';
+import { CalendarOptions, DateSelectArg, DayCellContentArg, EventApi, EventClickArg, EventInput } from '@fullcalendar/core';
+import interactionPlugin from '@fullcalendar/interaction';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import listPlugin from '@fullcalendar/list';
+import { isPlatformBrowser } from '@angular/common';
+import { INITIAL_EVENTS, createEventId } from './event-utils';
+import { RRule } from 'rrule';
+import rrulePlugin from '@fullcalendar/rrule';
+import { FullCalendarComponent } from '@fullcalendar/angular';
+import { Menu } from 'primeng/menu';
+import { MenuItem, MessageService } from 'primeng/api';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CandidateService } from '../../../features/candidate/candidate.service';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
+import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
+import { ISetAvailability } from '../../../features/company/models/company.model';
+import moment from 'moment';
+
+interface AvailabilityTimeDTO {
+  startTime: string;
+  endTime: string;
+}
+
+interface UserAvailabilityDayTime {
+  day: string;
+  availabilityTimeDTO: AvailabilityTimeDTO[];
+}
+
+interface UserAvailabilityDateTime {
+  date: string;
+  availabilityTimeDTO: AvailabilityTimeDTO[];
+}
+
+@Component({
+  selector: 'hb-calendar-new',
+  templateUrl: './calendar-new.component.html',
+  styleUrls: ['./calendar-new.component.scss']
+})
+export class CalendarNewComponent implements OnInit {
+
+
+  @Input() inputData: any
+  @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
+  @Input() apiCallMade: boolean = false
+  @Input() fromRedirection: boolean = false
+  @Input() token: any = null
+  @Input() isCandidate: boolean = false
+  showDateAvailability = false
+  showWeekAvailability = false
+  selectedDateCalendar: Date[] = [];
+  weeklyHoursFormGroup: FormGroup = new FormGroup({})
+  dayVisibility: { [key: string]: boolean } = {};
+  weekDays = [
+    { name: 'Monday', code: 'MON' },
+    { name: 'Tuesday', code: 'TUE' },
+    { name: 'Wednesday', code: 'WED' },
+    { name: 'Thursday', code: 'THU' },
+    { name: 'Friday', code: 'FRI' },
+    { name: 'Saturday', code: 'SAT' },
+    { name: 'Sunday', code: 'SUN' }
+  ]
+
+  timeArray: any
+  checked = false
+
+  daysItems = [
+    { index: 0, label: 'Monday', checked: false },
+    { index: 1, label: 'Tuesday', checked: false },
+    { index: 2, label: 'Wednesday', checked: false },
+    { index: 3, label: 'Thursday', checked: false },
+    { index: 4, label: 'Friday', checked: false },
+    { index: 5, label: 'Saturday', checked: false },
+    { index: 6, label: 'Sunday', checked: false },
+  ]
+
+  items = [{
+    label: 'Copy items to',
+    items: [
+      { index: 0, label: 'Monday' },
+      { index: 1, label: 'Tuesday' },
+      { index: 2, label: 'Wednesday' },
+      { index: 3, label: 'Thursday' },
+      { index: 4, label: 'Friday' },
+      { index: 5, label: 'Saturday' },
+      { index: 6, label: 'Sunday' },
+      { index: 7, label: 'Button' },
+    ]
+  }
+  ];
+  activeMenuIndex: number = -1;
+
+  weekDaysFormGroup = new FormGroup({
+    Sunday: new FormControl(),
+    Monday: new FormControl(),
+    Tuesday: new FormControl(),
+    Wednesday: new FormControl(),
+    Thursday: new FormControl(),
+    Friday: new FormControl(),
+    Saturday: new FormControl(),
+  })
+
+  fetchedDateWiseData: any
+  fetchedDayWiseDate: any
+
+
+
+  @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
+  @ViewChild('sortOptions') sortOptions!: Menu
+  @Input() render: any = true
+
+  showCalendar = false;
+  calendarVisible = signal(true);
+  selectedStartDate: any;
+  selectedEndDate: any;
+
+  userAvailabilityDayTime: UserAvailabilityDayTime[] = [
+    // {
+    //   day: "Saturday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "8:00 PM", endTime: "9:30 PM" },
+
+    //   ]
+    // },
+    // {
+    //   day: "Monday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "9:00 AM", endTime: "12:00 PM" },
+    //     { startTime: "1:00 PM", endTime: "5:00 PM" }
+    //   ]
+    // },
+    // {
+    //   day: "Tuesday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "8:00 AM", endTime: "11:00 AM" },
+    //     { startTime: "12:00 PM", endTime: "3:00 PM" }
+    //   ]
+    // },
+    // {
+    //   day: "Wednesday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "10:00 AM", endTime: "1:00 PM" },
+    //     { startTime: "2:00 PM", endTime: "5:00 PM" }
+    //   ]
+    // },
+    // {
+    //   day: "Thursday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "9:00 AM", endTime: "12:00 PM" },
+    //     { startTime: "1:00 PM", endTime: "4:00 PM" }
+    //   ]
+    // },
+    // {
+    //   day: "Friday",
+    //   availabilityTimeDTO: [
+    //     { startTime: "8:30 AM", endTime: "11:30 AM" },
+    //     { startTime: "12:30 PM", endTime: "3:30 PM" }
+    //   ]
+    // }
+  ];
+
+  userAvailabilityDateTime: UserAvailabilityDateTime[] = [
+    // { date: "2024-05-06T18:15:00Z", availabilityTimeDTO: [{ startTime: "12:00 AM", endTime: "12:00 AM" }] },
+    // {
+    //   date: "2024-05-05T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "6:00 AM", endTime: "3:00 PM" },
+    //     { startTime: "2:30 PM", endTime: "11:30 PM" },
+    //     { startTime: "3:00 AM", endTime: "10:30 AM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-14T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
+    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
+    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-17T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
+    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
+    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-18T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
+    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
+    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-31T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-06-01T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-06-02T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-15T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "12:00 AM", endTime: "12:00 AM" }
+    //   ]
+    // },
+    // {
+    //   date: "2024-05-16T23:00:00Z", availabilityTimeDTO: [
+    //     { startTime: "12:00 AM", endTime: "12:00 AM" }
+    //   ]
+    // }
+  ];
+
+  calendarOptions = signal<CalendarOptions>({
+    plugins: [
+      interactionPlugin,
+      dayGridPlugin,
+      timeGridPlugin,
+      rrulePlugin
+    ],
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+    },
+    initialView: 'dayGridMonth',
+    initialEvents: [],
+    weekends: true,
+    editable: true,
+    selectable: true,
+    selectMirror: true,
+    dayMaxEvents: 3,
+    select: this.handleDateSelect.bind(this),
+    eventClick: this.handleEventClick.bind(this),
+    eventsSet: this.handleEvents.bind(this),
+    datesSet: this.handleDatesSet.bind(this),
+    buttonText: {
+      today: 'Today',
+      month: 'Month',
+      week: 'Week',
+      day: 'Day',
+      list: 'List'
+    },
+    allDaySlot: false
+  });
+
+  currentEvents = signal<EventInput[]>([]);
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private changeDetector: ChangeDetectorRef,
+    private renderer: Renderer2,
+    private ngZone: NgZone,
+    private availabilitySrvc: AvailabilityService,
+    private elementRef: ElementRef,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
+    private candidateService: CandidateService
+  ) {
+
+
+  }
+
+  ngOnInit(): void {
+    console.log(this.inputData);
+    this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime
+    this.userAvailabilityDateTime = this.inputData?.userAvailabilityDateTime
+    this.showCalendar = true;
+    this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    this.calendarOptions.update((options) => ({
+      ...options,
+      initialEvents: this.convertAvailabilityToEvents(),
+      dayCellDidMount: this.dayCellDidMount.bind(this)
+
+    }));
+
+    this.weekDaysFormGroup.reset()
+    this.timeArray = this.availabilitySrvc.generateTimeArray()
+    this.weekDays.forEach(day => {
+      this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
+    });
+
+    this.weeklyHoursFormGroup = new FormGroup({
+      Sunday: new FormArray([]),
+      Monday: new FormArray([]),
+      Tuesday: new FormArray([]),
+      Wednesday: new FormArray([]),
+      Thursday: new FormArray([]),
+      Friday: new FormArray([]),
+      Saturday: new FormArray([]),
+      availDate: new FormControl([]),
+      availTimeAllDate: new FormArray([this.createWeeklyHours()])
+    })
+
+    // if (this.fromRedirection) {
+    //   this.fetchAvailabilityRedirect()
+    // } else {
+    this.fetchAvailability()
+    // }
+  }
+
+  dayMap: any = {
+    'Sunday': RRule.SU,
+    'Monday': RRule.MO,
+    'Tuesday': RRule.TU,
+    'Wednesday': RRule.WE,
+    'Thursday': RRule.TH,
+    'Friday': RRule.FR,
+    'Saturday': RRule.SA
+  };
+
+  rruleMap: any = {
+    'Sunday': 'su',
+    'Monday': 'mo',
+    'Tuesday': 'tu',
+    'Wednesday': 'we',
+    'Thursday': 'th',
+    'Friday': 'fr',
+    'Saturday': 'sa'
+  };
+
+  convertAvailabilityToEvents(val?: any): EventInput[] {
+    const events: EventInput[] = [];
+
+    if (val === "fetchWeekend") {
+      this.userAvailabilityDayTime.forEach(dayAvailability => {
+        const day = this.rruleMap[dayAvailability.day];
+        if (day !== undefined) { // Check if the day has availability
+
+          dayAvailability.availabilityTimeDTO.forEach((timeSlot: AvailabilityTimeDTO) => {
+            const eventTitle = `Week: ${timeSlot.startTime} - ${timeSlot.endTime}`;
+            events.push({
+              id: this.createEventId(),
+              title: eventTitle,
+              rrule: {
+                freq: 'weekly',
+                byweekday: [day],
+                dtstart: this.selectedStartDate,
+                until: this.selectedEndDate
+              },
+              allDay: false
+            });
+          });
+        }
+      });
+    }
+    // For date-specific availability
+    this.userAvailabilityDateTime.forEach((dateAvailability: any) => {
+      const date = new Date(dateAvailability.date);
+
+      let utcStartDate = new Date(Date.UTC(2000, 0, 1)).toISOString(); // January 1, 2000, at 00:00:00 UTC
+      let utcEndDate = new Date(Date.UTC(2100, 11, 31, 23, 59, 59)).toISOString(); // December 31, 2100, at 23:59:59 UTC
+      if (this.selectedStartDate) {
+        utcStartDate = new Date(this.selectedStartDate).toISOString();
+      }
+
+      if (this.selectedEndDate) {
+        utcEndDate = new Date(this.selectedEndDate).toISOString();
+      }
+
+      // Check if the event date is within the selected date range
+      if (date >= new Date(utcStartDate) && date <= new Date(utcEndDate)) {
+        dateAvailability.availabilityTimeDTO.forEach((timeSlot: any) => {
+          const startDateTime = this.getDateTimeForDate(date, timeSlot.startTime);
+          const endDateTime = this.getDateTimeForDate(date, timeSlot.endTime);
+          const eventTitle = `Avail: ${timeSlot.startTime}-${timeSlot.endTime}`;
+          events.push({
+            id: createEventId(),
+            title: eventTitle,
+            start: startDateTime,
+            end: endDateTime,
+            allDay: false
+          });
+        });
+      }
+    });
+
+    // console.log({ event: events });
+
+    return events;
+  }
+
+  adjustDate(dateStr: string, days: number): string {
+    const date = new Date(dateStr);
+    date.setDate(date.getDate() + days);
+    return date.toISOString().split('T')[0]; // Return the date part in 'YYYY-MM-DD' format
+  }
+  viewChangeInProgress: any
+
+  async handleDatesSet(e: any) {
+
+    this.selectedStartDate = e?.startStr;
+    this.selectedEndDate = e?.endStr;
+
+    // console.log(this.selectedStartDate);
+    // console.log(this.selectedEndDate);
+
+    const startDate = new Date(this.selectedStartDate);
+    const endDate = new Date(this.selectedEndDate);
+    const startMonth = startDate.getMonth();
+    const startYear = startDate.getFullYear();
+
+    let newMonth = startMonth
+    let newYear = startYear;
+
+    if (startDate.getDate() !== 1) {
+      newMonth += 1;
+      if (newMonth === 12) {
+        newMonth = 0; // January (0-indexed)
+        newYear += 1;
+      }
+    }
+
+    this.selectedStartDate = new Date(newYear, newMonth, 1).toISOString();
+    this.selectedEndDate = new Date(newYear, newMonth + 1, 0).toISOString();
+    this.selectedStartDate = this.convertDate(this.selectedStartDate);
+    this.selectedEndDate = this.convertDate(this.selectedEndDate);
+
+
+    if (e?.view?.type == "dayGridMonth") {
+      if (!this.viewChangeInProgress) {
+        this.loadingService.showLoading()
+        this.viewChangeInProgress = true;
+        this.calendarComponent.getApi().changeView('timeGridWeek');
+        setTimeout(() => {
+          this.calendarComponent.getApi().changeView('dayGridMonth');
+          this.viewChangeInProgress = false;
+          this.loadingService.hideLoading()
+
+        }, 0);
+      }
+    }
+
+    // console.log(this.selectedStartDate);
+    // console.log(this.selectedEndDate);
+
+
+    this.calendarOptions.update((options) => ({
+      ...options,
+      events: this.convertAvailabilityToEvents("fetchWeekend"),
+      dayCellDidMount: this.dayCellDidMount.bind(this)
+    }));
+
+    this.changeDetector.detectChanges();
+    this.forceRerenderCalendar();
+  }
+
+
+  convertDate(dat: any) {
+    const originalDate = new Date(dat);
+    const nextDayDate = new Date(originalDate);
+    nextDayDate.setDate(nextDayDate.getDate() + 1);
+    nextDayDate.setHours(0, 0, 0, 0);
+    return nextDayDate
+  }
+
+  handleEditButtonClick() {
+  }
+
+  filterAvail(text: any) {
+    let temp = text.split(" ");
+    if (temp[0] == "Avail:" || temp[0] == "Week:") {
+      temp.splice(0, 1);
+    }
+    return temp.join(" ");
+  }
+
+  getDayAbbreviation(day: string): string | undefined {
+    const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const daysOfWeekAbbreviation = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    const index = daysOfWeek.indexOf(day);
+    if (index !== -1) {
+      return daysOfWeekAbbreviation[index];
+    }
+    return undefined;
+  }
+
+  getDateTimeForWeekday(dayIndex: number, time: string): string {
+    const today = new Date();
+    const currentDayIndex = today.getDay();
+    const daysToAdd = (dayIndex - currentDayIndex + 7) % 7;
+    const date = new Date(today);
+    date.setDate(today.getDate() + daysToAdd);
+    return this.combineDateTime(date, time);
+  }
+
+  getDateTimeForDate(date: Date, time: string): string {
+    return this.combineDateTime(date, time);
+  }
+
+  combineDateTime(date: Date, time: string): string {
+    const match = time.match(/(\d+):(\d+) (AM|PM)/);
+    if (match) {
+      const [hours, minutes, period] = match.slice(1);
+      const adjustedHours = (period === 'PM' ? (parseInt(hours) % 12) + 12 : parseInt(hours) % 12);
+      date.setHours(adjustedHours, parseInt(minutes), 0, 0);
+      return date.toISOString();
+    } else {
+      throw new Error(`Invalid time format: ${time}`);
+    }
+  }
+
+  handleCalendarToggle() {
+    this.calendarVisible.update((bool) => !bool);
+    this.renderCalendar();
+  }
+
+  handleWeekendsToggle() {
+    this.calendarOptions.update((options) => ({
+      ...options,
+      weekends: !options.weekends,
+      dayCellDidMount: this.dayCellDidMount.bind(this)
+
+    }));
+  }
+
+  handleDateSelect(selectInfo: DateSelectArg) {
+    console.log("handle select", selectInfo);
+    const title = prompt('Please enter a new title for your event');
+    const calendarApi = selectInfo.view.calendar;
+
+    calendarApi.unselect();
+
+    if (title) {
+      calendarApi.addEvent({
+        id: createEventId(),
+        title,
+        start: selectInfo.startStr,
+        end: selectInfo.endStr,
+        allDay: selectInfo.allDay
+      });
+    }
+  }
+
+  handleEventClick(clickInfo: EventClickArg) {
+    console.log("handle event click", clickInfo);
+    // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
+    //   clickInfo.event.remove();
+    // }
+  }
+
+  handleEvents(events: EventApi[]) {
+    const eventInputs: EventInput[] = events.map(event => ({
+      id: event.id,
+      title: event.title.split(':')[1].trim(),
+      start: event.start || new Date(),
+      end: event.end || new Date(),
+      allDay: event.allDay || false,
+    }));
+    this.currentEvents.set(eventInputs);
+
+    this.changeDetector.detectChanges();
+    this.forceRerenderCalendar()
+
+    this.render = false
+  }
+
+  currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  initialDate: any
+  @ViewChild('calendar') calendar: any;
+
+  dayCellDidMount(arg: any) {
+    if (!this.render && arg?.view?.type === 'dayGridMonth') {
+      const firstRowElement = this.calendar?.calendar?.currentData?.viewTitle;
+      this.initialDate = new Date(firstRowElement);
+    }
+
+    if (arg?.view?.type === 'dayGridMonth' && arg.dayNumberText != '') {
+      // console.log(arg);
+
+      const date = new Date(arg.date);
+      const now = new Date();
+      const year = now.getUTCFullYear();
+      const month = now.getUTCMonth();
+
+      const localStartDate = new Date(year, month, 1);
+      const localEndDate = new Date(year, month + 1, 0, 23, 59, 59, 999);
+
+      let selectedStartDate = localStartDate;
+      let selectedEndDate = localEndDate;
+
+      if (!this.render) {
+        const initialDate = new Date(this.initialDate); // Get initialDate when render is false
+        let initialYear = initialDate.getUTCFullYear();
+        let initialMonth = initialDate.getUTCMonth() + 1; // Increment month by 1
+
+        if (initialMonth === 12) {
+          initialYear++;
+          initialMonth = 0; // January (0-indexed)
+        }
+
+        selectedStartDate = new Date(initialYear, initialMonth, 1);
+        selectedEndDate = new Date(initialYear, initialMonth + 1, 0, 23, 59, 59, 999);
+      }
+
+      const container = this.renderer.createElement('div');
+      const span = this.renderer.createElement('span');
+      this.renderer.addClass(span, 'material-symbols-outlined');
+      this.renderer.setStyle(span, 'z-index', '100');
+      this.renderer.setStyle(span, 'cursor', 'pointer');
+      this.renderer.setStyle(span, 'position', 'absolute');
+      this.renderer.setStyle(span, 'top', '2px');
+      this.renderer.setStyle(span, 'left', '2px');
+      this.renderer.appendChild(container, span);
+      const localDate = new Date(date.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
+
+      if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
+        this.renderer.setProperty(span, 'innerHTML', 'edit_note');
+
+        // Create menu div
+        const menuDiv = this.renderer.createElement('div');
+        this.renderer.setStyle(menuDiv, 'position', 'absolute');
+        this.renderer.setStyle(menuDiv, 'top', '20px');
+        this.renderer.setStyle(menuDiv, 'left', `${arg?.dow == '6' ? '-100px' : '2px'} `);
+        this.renderer.setStyle(menuDiv, 'padding', '10px');
+        this.renderer.setStyle(menuDiv, 'backgroundColor', '#FFF');
+        this.renderer.setStyle(menuDiv, 'border', '1px solid #CCC');
+        this.renderer.setStyle(menuDiv, 'display', 'none');
+        this.renderer.setStyle(menuDiv, 'flex-direction', 'column');
+        this.renderer.setStyle(menuDiv, 'gap', '10px');
+        this.renderer.setStyle(menuDiv, 'z-index', '103');
+        this.renderer.setStyle(menuDiv, 'width', '242px');
+        this.renderer.appendChild(container, menuDiv);
+
+        let hasDateAvailability = false
+        let hasDayAvailibility = false
+        let day: any
+        let date = new Date(arg?.date);
+        const month = date.toLocaleString('en-US', { month: 'long' });
+        const day1 = date.getDate();
+        const year = date.getFullYear();
+        const dateLocal = `${month} ${day1}, ${year}`;
+
+        hasDayAvailibility = this.hasDayAndDateAvailability(arg?.date).hasDayAvailability
+        hasDateAvailability = this.hasDayAndDateAvailability(arg?.date).hasDateAvailability
+        day = this.hasDayAndDateAvailability(arg?.date).dayOfWeek
+
+        const saveButton = this.renderer.createElement('span');
+        const head = this.renderer.createElement('span');
+        this.renderer.setStyle(head, 'padding', '2px');
+        // this.renderer.setStyle(head, 'font-weight', '600');
+        this.renderer.setStyle(head, 'background', '#F1F1F1');
+
+        this.renderer.setProperty(head, 'innerHTML', `${dateLocal}`);
+
+        this.renderer.appendChild(menuDiv, head);
+
+        this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
+        this.renderer.setStyle(saveButton, 'width', '100%');
+        this.renderer.setStyle(saveButton, 'cursor', 'pointer');
+
+        this.renderer.setStyle(saveButton, 'padding', '2px');
+
+        this.renderer.appendChild(menuDiv, saveButton);
+
+        this.renderer.listen(saveButton, 'mouseenter', () => {
+          this.renderer.setStyle(saveButton, 'backgroundColor', '#E0E0E0');
+        });
+        this.renderer.listen(saveButton, 'mouseleave', () => {
+          this.renderer.setStyle(saveButton, 'backgroundColor', '');
+        });
+
+        this.renderer.listen(saveButton, 'click', (e: any) => {
+          this.addUpdateDayAvailability(arg?.date);
+        });
+
+
+        // if (hasDateAvailability) {
+        //   const cancelButton = this.renderer.createElement('span');
+        //   this.renderer.setProperty(cancelButton, 'innerHTML', 'Delete Availability');
+        //   this.renderer.setStyle(cancelButton, 'width', '100%');
+        //   this.renderer.setStyle(cancelButton, 'cursor', 'pointer');
+        //   this.renderer.setStyle(cancelButton, 'padding', '2px');
+        //   this.renderer.appendChild(menuDiv, cancelButton);
+        //   this.renderer.listen(cancelButton, 'mouseenter', () => {
+        //     this.renderer.setStyle(cancelButton, 'backgroundColor', '#E0E0E0');
+        //   });
+        //   this.renderer.listen(cancelButton, 'mouseleave', () => {
+        //     this.renderer.setStyle(cancelButton, 'backgroundColor', '');
+        //   });
+
+        //   this.renderer.listen(cancelButton, 'click', (e: any) => {
+        //     console.log('Delete Availability clicked for date:', arg.date);
+        //     this.deleteAvailibility(arg?.date);
+        //   });
+        // }
+
+        const weekButton = this.renderer.createElement('span');
+        this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
+        this.renderer.setStyle(weekButton, 'width', '100%');
+        this.renderer.setStyle(weekButton, 'cursor', 'pointer');
+        this.renderer.setStyle(weekButton, 'padding', '2px');
+        this.renderer.appendChild(menuDiv, weekButton);
+        this.renderer.listen(weekButton, 'mouseenter', () => {
+          this.renderer.setStyle(weekButton, 'backgroundColor', '#E0E0E0');
+        });
+        this.renderer.listen(weekButton, 'mouseleave', () => {
+          this.renderer.setStyle(weekButton, 'backgroundColor', '');
+        });
+
+        this.renderer.listen(weekButton, 'click', (e: any) => {
+          // console.log('Week Availability clicked for week:', day);
+          this.addUpdateWeekAvailability(day);
+        });
+
+        let isMenuVisible = false;
+
+        this.renderer.listen(span, 'click', (e: any) => {
+          isMenuVisible = !isMenuVisible;
+          this.renderer.setStyle(menuDiv, 'display', isMenuVisible ? 'flex' : 'none');
+          // console.log('Span clicked for date:', arg.date);
+        });
+
+        // Hide menu on blur (click outside)
+        document.addEventListener('click', (e: any) => {
+          if (!menuDiv.contains(e.target) && !span.contains(e.target)) {
+            this.renderer.setStyle(menuDiv, 'display', 'none');
+            isMenuVisible = false;
+          }
+        });
+
+        this.renderer.listen(arg.el, 'mouseenter', () => {
+          const localSelectedStartDate = new Date(this.selectedStartDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
+          const localSelectedEndDate = new Date(this.selectedEndDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
+          if (localDate >= localSelectedStartDate && localDate <= localSelectedEndDate) {
+            this.renderer.setStyle(arg.el, 'backgroundColor', '#F3F3F9');
+            this.renderer.setStyle(arg.el, 'color', 'black');
+            this.renderer.setStyle(span, 'color', 'black');
+          }
+        });
+
+        this.renderer.listen(arg.el, 'mouseleave', () => {
+          this.renderer.removeStyle(arg.el, 'backgroundColor');
+          this.renderer.setStyle(arg.el, 'color', 'black');
+          this.renderer.removeStyle(span, 'color');
+        });
+      } else {
+        this.renderer.setProperty(span, 'innerHTML', '');
+      }
+
+      this.renderer.setStyle(arg.el, 'position', 'relative');
+      this.renderer.appendChild(arg.el, container);
+    }
+
+    this.forceRerenderCalendar();
+  }
+
+
+  hasDayAndDateAvailability(date?: any) {
+    const targetDate = new Date(date);
+    const dayOfWeek = targetDate.toLocaleDateString('en-US', { weekday: 'long' });
+    const dayAvailability = this.userAvailabilityDayTime.find(dayTime => dayTime.day === dayOfWeek);
+    const hasDayAvailability = !!dayAvailability;
+    const dateString = targetDate.toISOString().split('T')[0];
+    const dateAvailability = this.userAvailabilityDateTime.find(dateTime => dateTime.date.startsWith(dateString));
+    const hasDateAvailability = !!dateAvailability;
+    return {
+      hasDayAvailability,
+      hasDateAvailability,
+      dayOfWeek
+    };
+  }
+
+  selectedData: any
+  selectedDay: any
+  selectedWeekDay: any = []
+  addUpdateDayAvailability(date?: any, action?: any) {
+    this.selectedDateCalendar = [date]
+    this.showDateAvailability = true
+    this.editDatewiseData(date)
+  }
+
+  addUpdateWeekAvailability(day?: any, action?: any) {
+    // console.log('day', day);
+    this.selectedDay = day
+    let temp = []
+    temp = JSON.parse(JSON.stringify(this.weekDays))
+    temp = temp.filter((e: any) => {
+      return e.name == day
+    })
+    this.selectedWeekDay = temp
+    this.showWeekAvailability = true
+    this.toogleElment(temp[0])
+  }
+
+  deleteAvailibility(date?: any, action?: any) {
+  }
+
+  addOneMonth(date: Date): Date {
+    const newDate = new Date(date);
+    newDate.setMonth(newDate.getMonth() - 1);
+    return newDate;
+  }
+
+  createEventId() {
+    return String(Date.now() + Math.floor(Math.random() * 1000));
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    // console.log(changes['render'].currentValue);
+
+    if (changes['render'].currentValue) {
+      this.render = changes['render'].currentValue
+      if (this.render) {
+        console.log('triggered');
+
+        this.ngOnInit()
+        this.renderCalendar()
+        this.forceRerenderCalendar()
+      }
+    }
+  }
+
+  renderCalendar() {
+    if (this.calendarComponent) {
+      this.calendarComponent.getApi().render();
+      this.render = false
+    }
+  }
+
+  forceRerenderCalendar() {
+    this.changeDetector.detectChanges();
+  }
+
+  ////////////////// dialog fucntionality ////////////
+
+
+  fetchAvailability() {
+    this.loadingService.showLoading()
+    let data = this.inputData
+    this.dateWiseTime = []
+    data.userAvailabilityDateTime.forEach((dat: any) => {
+      let formObject = <any>{}
+      formObject.date = dat.date
+      formObject.data = [...dat.availabilityTimeDTO]
+      this.dateWiseTime.push(formObject)
+    })
+    this.filterDatewiseData()
+    this.sortDatewiseTime()
+    this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+    data.userAvailabilityDayTime.forEach((dataaa: any) => {
+      if (dataaa.day != '') {
+        let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+        dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+          this.addData(this.weekDays[index], innerData)
+        })
+      }
+    })
+    this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+    this.loadingService.hideLoading()
+  }
+
+  disableSave = false
+
+  fetchAvailabilityRedirect() {
+    this.loadingService.showLoading()
+    this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
+      next: (data: any) => {
+        //console.log(data.data);
+        this.disableSave = false
+        setTimeout(() => {
+
+          this.dateWiseTime = []
+
+          data.data.userAvailabilityDateTime.forEach((dat: any) => {
+            let formObject = <any>{}
+            formObject.date = dat.date
+            formObject.data = [...dat.availabilityTimeDTO]
+            this.dateWiseTime.push(formObject)
+          })
+          this.filterDatewiseData()
+          this.sortDatewiseTime()
+
+          this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
+
+          data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
+            if (dataaa.day != '') {
+              let index = this.weekDays.findIndex(d => d.name === dataaa.day)
+              dataaa.availabilityTimeDTO.forEach((innerData: any) => {
+                this.addData(this.weekDays[index], innerData)
+              })
+            }
+          })
+
+          this.fetchedDayWiseDate = JSON.parse(JSON.stringify(this.weeklyHoursFormGroup.value))
+
+          this.loadingService.hideLoading()
+        }, 100)
+      },
+      error: (err: any) => {
+        //console.log(err);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Token error',
+          detail: 'Invalid token',
+          life: 2500
+        });
+        this.disableSave = true
+        this.loadingService.hideLoading()
+      }
+    })
+  }
+
+
+  filterDatewiseData() {
+    let temp = JSON.parse(JSON.stringify(this.dateWiseTime))
+    for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
+      const data = this.dateWiseTime[i].data;
+      let hasEqualStartEndTime = false;
+      for (let j = 0; j < data.length; j++) {
+        if (data[j].startTime === data[j].endTime) {
+          hasEqualStartEndTime = true;
+          this.dateWiseTime[i].data.splice(j, 1);
+        }
+      }
+    }
+    for (let i = this.dateWiseTime.length - 1; i >= 0; i--) {
+      if (this.dateWiseTime[i].data.length == 0) {
+        this.dateWiseTime.splice(i, 1);
+      }
+    }
+  }
+
+  // ngOnChanges(changes: SimpleChanges) {
+  //   if (changes['apiCallMade'].currentValue) {
+  //     window.location.reload()
+  //   }
+  // }
+
+
+
+  sortDatewiseTime() {
+    this.dateWiseTime.sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateA - dateB;
+    });
+  }
+
+  toggleMenu(index: number, day: any): void {
+
+    console.log(index);
+    console.log(day);
+
+
+    if (this.activeMenuIndex === index) {
+      this.activeMenuIndex = -1;
+    } else {
+      this.activeMenuIndex = index;
+    }
+    this.daysItems.forEach((day: any) => {
+      if (!day.label == day) {
+        day.checked = false;
+      } else day.checked = true
+    })
+
+    Object.keys(this.weekDaysFormGroup.controls).forEach(insideDay => {
+      if (insideDay === day) {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(true);
+        this.weekDaysFormGroup.get(insideDay)?.disable();
+      } else {
+        this.weekDaysFormGroup.get(insideDay)?.setValue(false);
+        this.weekDaysFormGroup.get(insideDay)?.enable()
+      }
+    });
+  }
+
+  applyChanges(selectedDay: any): void {
+    this.activeMenuIndex = -1;
+
+    let newClonedData = JSON.parse(JSON.stringify(this.weekDaysFormGroup.value))
+
+    let dataToInsert = this.weeklyHoursFormGroup.value[selectedDay]
+    if (dataToInsert.length > 0) {
+      Object.keys(newClonedData).forEach((weekDays: any) => {
+        if (newClonedData[weekDays]) {
+
+          this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
+            this.getFromarrayControls(weekDays)?.removeAt(0)
+          })
+
+          let index = this.weekDays.findIndex(d => d.name === weekDays)
+          dataToInsert.forEach((innerData: any) => {
+            this.addData(this.weekDays[index], innerData)
+          })
+        }
+      })
+
+    }
+    else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Data copy error',
+        detail: 'Invalid time slots',
+        life: 2500
+      });
+    }
+
+
+  }
+
+  getDefaultChecked(day: any) {
+
+  }
+
+  lastItem(index: number): boolean {
+    return index === this.items.length - 1;
+  }
+
+  get getDateArray() {
+    return this.weeklyHoursFormGroup.get('availTimeAllDate') as FormArray
+  }
+
+  createWeeklyHours(fetchedValue?: any) {
+    return new FormGroup({
+      startTime: new FormControl(fetchedValue?.startTime ? fetchedValue?.startTime : null, { nonNullable: true, validators: [Validators.required] }),
+      endTime: new FormControl(fetchedValue?.endTime ? fetchedValue?.endTime : null, { nonNullable: true, validators: [Validators.required] }),
+    })
+  }
+
+  getFormArrayName(data: any) {
+    return data
+  }
+
+  getFromarrayControls(data: any) {
+    return this.weeklyHoursFormGroup.get(data) as FormArray
+  }
+
+  addData(data: any, fetchedValue?: any) {
+    this.dayVisibility[data.code] = true
+    this.getFromarrayControls(data.name)?.push(this.createWeeklyHours(fetchedValue))
+  }
+
+  removeArrayData(data: any, index: any, code: any) {
+    this.getFromarrayControls(data)?.removeAt(index)
+    if (this.getFromarrayControls(data).value.length == 0) {
+      this.dayVisibility[code] = false
+    }
+  }
+
+  toogleElment(data: any) {
+    console.log(data);
+
+    if (this.getFromarrayControls(data.name).value.length == 0) {
+      return
+    }
+    this.dayVisibility[data.code] = !this.dayVisibility[data.code];
+    this.weekDays.forEach(day => {
+      if (day.code !== data.code) {
+        this.dayVisibility[day.code] = false;
+      }
+    });
+  }
+
+  selectedDate: any = new Date()
+
+  dateWiseTime: any[] = []
+
+  onChangeEndDate(e: any) {
+    this.selectedDate = e
+  }
+
+  saveDateWiseTime() {
+
+    console.log(this.dateWiseTime);
+
+    if (this.dateWiseTime.length > 0) {
+      this.dateWiseTime.forEach((existingData: any, index: any) => {
+        this.selectedDateCalendar.forEach((newDate: any) => {
+
+          const existingDate = typeof existingData.date == 'string' ? new Date(existingData.date).getDate() : existingData.date.getDate()
+          const existingMonth = typeof existingData.date == 'string' ? new Date(existingData.date).getMonth() : existingData.date.getMonth()
+          const existingYear = typeof existingData.date == 'string' ? new Date(existingData.date).getFullYear() : existingData.date.getFullYear()
+          const newDateDay = newDate.getDate();
+          const newDateMonth = newDate.getMonth();
+          const newDateYear = newDate.getFullYear();
+          if (existingDate === newDateDay && existingMonth === newDateMonth && existingYear === newDateYear) {
+            this.dateWiseTime.splice(index, 1);
+          }
+        })
+      })
+    }
+
+    this.selectedDateCalendar.forEach((dat: any) => {
+      let formObject = <any>{}
+      formObject.date = dat
+      formObject.data = this.getDateArray.value
+      this.dateWiseTime.push(formObject)
+    })
+    this.sortDatewiseTime()
+
+    this.selectedDateCalendar = []
+    this.selectedDate = new Date()
+    this.getDateArray.clear()
+    this.showCalendar = false
+
+    this.preparePayload()
+  }
+
+  selectedCalendarDate: any
+
+  editDatewiseData(data: any) {
+    this.getDateArray.clear()
+    this.showCalendar = true
+    this.selectedCalendarDate = data
+    let targetDateUTC: any = moment(data).format('yyyy-MM-DD');
+
+    let temp: any = this.userAvailabilityDateTime.filter((item: any) => {
+      let localDate: any = new Date(item?.date.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
+      localDate = moment(localDate).format('yyyy-MM-DD');
+      if (localDate === targetDateUTC) {
+        console.log(localDate);
+        return item
+      }
+    });
+
+    console.log(temp);
+
+    if (temp?.length > 0) {
+      temp[0]?.availabilityTimeDTO.forEach((d: any) => {
+        this.getDateArray.push(this.createWeeklyHours(d))
+      })
+    }
+    else {
+      this.getDateArray.push(this.createWeeklyHours([]))
+    }
+
+    console.log(this.getDateArray.value);
+
+  }
+
+  removeDatewiseData(data: any, index: any, innerIndex: any) {
+    if (this.dateWiseTime[index].data.length == 1) {
+      this.dateWiseTime.splice(index, 1)
+    }
+    else {
+      this.dateWiseTime[index].data.splice(innerIndex, 1)
+    }
+  }
+
+  getActualTime(time: any) {
+    let temp = this.timeArray.filter((e: any) => {
+      return e.value == time
+    })
+    return temp[0].name
+  }
+
+  getformControl(name: any) {
+    return name as FormControl
+  }
+
+  preparePayload() {
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = logdata ? JSON.parse(logdata) : null;
+    if (this.isCandidate && loginData) {
+      loginData = loginData.user
+    }
+    let formObject = <any>{}
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdDate = new Date()
+    if (this.fromRedirection) {
+      formObject.token = this.token;
+    }
+    formObject.userId = loginData?.userID;
+    formObject.createdBy = loginData?.email
+
+
+
+    let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
+
+    filtereddateWiseTime.forEach((data: any) => {
+      let innerFormObject = <any>{}
+      innerFormObject.availabilityTimeDTO = data.data
+      innerFormObject.date = typeof data.date == 'string' ? new Date(data.date) : data.date
+      formObject.userAvailabilityDateTime.push(innerFormObject)
+    })
+
+    let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
+
+    Object.keys(filteredWeekDaysData).forEach((val: any) => {
+      if (!val.startsWith('avail')) {
+        let innerFormObject = <any>{}
+        innerFormObject.availabilityTimeDTO = filteredWeekDaysData[val]
+        innerFormObject.day = val
+        formObject.userAvailabilityDayTime.push(innerFormObject)
+      }
+    })
+
+    this.selectedWeekDay = []
+    this.showDateAvailability = false
+    this.showWeekAvailability = false
+
+    console.log(formObject);
+
+    this.payload.emit(formObject);
+  }
+
+  adjustDeletedData(initialData: any[], currentData: any[], type: string): any[] {
+    let initialTemp: any[] = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any[] = JSON.parse(JSON.stringify(currentData));
+
+    let resultTemp: any[] = [];
+
+    if (type === 'dateWise') {
+      currentTemp.forEach((currentItem: any) => {
+        const initialIndex = initialTemp.findIndex((initialItem: any) => initialItem.date === currentItem.date);
+        if (initialIndex !== -1) {
+          const initialData = initialTemp[initialIndex].data;
+          const currentData = currentItem.data;
+          if (!this.compareData(initialData, currentData)) {
+            resultTemp.push({ date: currentItem.date, data: currentItem.data });
+          }
+          initialTemp.splice(initialIndex, 1);
+        } else {
+          resultTemp.push({ date: currentItem.date, data: currentItem.data });
+        }
+      });
+      resultTemp = resultTemp.concat(initialTemp.map((item: any) => ({ date: item.date, data: [] })));
+    }
+    return resultTemp;
+  }
+
+  adjustDeletedDataDaywise(initialData: any, currentData: any): any {
+    let initialTemp: any = JSON.parse(JSON.stringify(initialData));
+    let currentTemp: any = JSON.parse(JSON.stringify(currentData));
+
+    Object.keys(initialTemp).forEach(key => {
+      if (Array.isArray(initialTemp[key]) && initialTemp[key].length === 0) {
+        delete initialTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete initialTemp[key];
+      }
+    });
+
+    Object.keys(currentTemp).forEach(key => {
+      if (Array.isArray(currentTemp[key]) && currentTemp[key].length === 0) {
+        delete currentTemp[key];
+      } else if (key === "availDate" || key === "availTimeAllDate") {
+        delete currentTemp[key];
+      }
+    });
+
+    //console.log('current', currentTemp);
+    //console.log('initial', initialTemp);
+
+    let resultTemp: any = {};
+
+    Object.keys(currentTemp).forEach((key: string) => {
+      if (initialTemp.hasOwnProperty(key)) {
+        const initialData = initialTemp[key];
+        const currentData = currentTemp[key];
+        if (!this.compareData(initialData, currentData)) {
+          resultTemp[key] = currentData;
+        }
+        delete initialTemp[key];
+      } else {
+        resultTemp[key] = currentTemp[key];
+      }
+    });
+
+    Object.keys(initialTemp).forEach((key: string) => {
+      resultTemp[key] = [];
+    });
+
+    return resultTemp;
+  }
+
+  compareData(data1: any[], data2: any[]): boolean {
+    if (data1.length !== data2.length) {
+      return false;
+    }
+    for (let i = 0; i < data1.length; i++) {
+      if (data1[i].startTime !== data2[i].startTime || data1[i].endTime !== data2[i].endTime) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  checkPreviousToTime(data: any, index: any) {
+    let temp = this.getFromarrayControls(data).value
+    temp.forEach((val: any, ind: any) => {
+      if (ind == index - 1) {
+        if (this.isTimeGreaterThan(val.endTime, temp[index].startTime,)) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Invalid time error',
+            detail: `Please enter time greater than ${val.endTime}`,
+            life: 2500
+          });
+          this.getFromarrayControls(data).controls[index].get('startTime')?.setValue(null)
+        }
+      }
+    })
+  }
+
+  checkFromTime(data: any, index: any) {
+    let temp = this.getFromarrayControls(data).value;
+
+    if (this.isTimeGreaterThan(temp[index].startTime, temp[index].endTime)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid time error',
+        detail: `Please enter a time greater than ${temp[index].startTime}`,
+        life: 2500
+      });
+      this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+    } else {
+      let sameTimeSlotIndex = temp.findIndex((slot: any, i: any) =>
+        i !== index && slot.startTime === temp[index].startTime && slot.endTime === temp[index].endTime
+      );
+
+      if (sameTimeSlotIndex !== -1) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid time error',
+          detail: `Selected time slot already exists.`,
+          life: 2500
+        });
+        this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+      }
+    }
+  }
+
+  isTimeGreaterThan(firstTime: any, secondTime: any) {
+    const firstDate = new Date('2000-01-01 ' + firstTime);
+    const secondDate = new Date('2000-01-01 ' + secondTime);
+    return firstDate.getTime() >= secondDate.getTime();
+  }
+
+
+
+}

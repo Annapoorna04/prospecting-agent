@@ -4,6 +4,8 @@ import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
 import { IGetAvailability, ISetAvailability } from '../models/company.model';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-company-set-availability',
@@ -36,40 +38,66 @@ export class CompanySetAvailabilityComponent implements OnInit {
   selectedTimeZone: string = '';
   index = 0;
   events: IGetAvailability | {} = {};
+  fetchedData: any
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
     private companyService: CompanyService,
+    private availabilitySrvc: AvailabilityService,
+    private loadingService: LoadingSpinnerService,
+    private router: Router,
+    private route: ActivatedRoute,
     private toastService: MessageService) { }
   ngOnInit(): void {
-    // const getCompanyId = (): number => {
-    //   let loginData: any = localStorage.getItem('loginData');
-    //   loginData = JSON.parse(loginData);
-    //   return loginData?.companyID;
-    // }
-    // const companyId: number = getCompanyId();
-    // this.fetchCompanyUsers(companyId);
     const loginData = this.userService.getLoginData()
     if (typeof loginData === 'object') {
-      this.companyService.getAvailability(loginData.userID).subscribe({
+      // this.companyService.getAvailability(loginData.userID).subscribe({
+      //   next: (data: any) => {
+      //     this.events = data;
+      //   },
+      //   error: (error) => {
+      //   }
+      // })
+
+      this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          this.events = data;
+          this.fetchedData = data.data
+          console.log(data);
+          this.route.queryParams.subscribe((params: any) => {
+            console.log(params);
+            if (params?.type) {
+              this.index = 1
+            }
+            else {
+              this.index = 0
+            }
+          })
         },
-        error: (error) => {
-          //console.log(error);
+        error: (err: any) => {
+          this.loadingService.hideLoading()
         }
       })
     }
-  }  
+
+  }
   apiCallMade = false
 
-  setAvailability(ev: ISetAvailability) {
+  setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
-        this.ngOnInit();
         this.apiCallMade = true
+        this.index = 0
         this.loaderService.hideLoading();
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+        setTimeout(() => {
+          if (mode == 'calendar') {
+            this.router.navigateByUrl("company/set-availability?type=calendar")
+          }
+          else {
+            this.router.navigateByUrl("company/set-availability")
+          }
+          this.ngOnInit();
+        }, 100)
       },
       error: (error) => {
         this.loaderService.hideLoading();
@@ -77,22 +105,5 @@ export class CompanySetAvailabilityComponent implements OnInit {
       }
     });
   }
-  // fetchCompanyUsers(companyID: number): Observable<void> {
-  //   this.companyService.getCompanyUsersByID(companyID).subscribe({
-  //     next: (res) => {
-  //       this.companyUsers = res.data;
-  //       //console.log('Company Users ', this.companyUsers);
-  //     },
-  //     error: (err) => {
-  //       this.toastService.add({
-  //         severity: 'error',
-  //         summary: 'Get Company Users',
-  //         detail: 'Get CompanyUsers failed...',
-  //         life: 3000,
-  //       });
-  //       //console.log(err);
-  //     }
-  //   });
-  //   return EMPTY;
-  // }
+
 }

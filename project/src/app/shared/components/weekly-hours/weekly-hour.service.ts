@@ -5,13 +5,14 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { DateTime } from 'luxon';
 import moment from 'moment';
+import { UserService } from '../../services/user.service';
 @Injectable()
 export class AvailabilityService {
-    loginData: any = localStorage.getItem('loginData')
     currentTiemZone: any
-    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
+    loginData: any
+    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService) {
         if (isPlatformBrowser(this.platformId)) {
-            this.loginData = JSON.parse(this.loginData)
+
             this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         }
     }
@@ -41,6 +42,9 @@ export class AvailabilityService {
 
 
     getAvailabilityByUser() {
+
+        this.loginData = this.userService.getLoginData()
+
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.userID}`;
         return this.http.get<any>(url).pipe(
             map(response => {
