@@ -61,6 +61,7 @@ import { IfscValidationDirective } from './directives/alphaNumericDisableSpace.d
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarNewComponent } from './components/calendar-new/calendar-new.component';
 import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
+import { NgxDocViewerModule } from 'ngx-doc-viewer';
 
 @NgModule({
   declarations: [
@@ -125,7 +126,8 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
     PaginatorModule,
     QuillModule.forRoot(),
     MbscModule,
-    PdfJsViewerModule
+    PdfJsViewerModule,
+    NgxDocViewerModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
@@ -186,7 +188,8 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
     CalendarViewComponent,
     WeeklyHoursComponent,
     MbscModule,
-    PdfJsViewerModule
+    PdfJsViewerModule,
+    NgxDocViewerModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

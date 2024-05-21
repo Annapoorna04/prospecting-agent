@@ -149,6 +149,19 @@ export class CandidateProfileViewComponent implements OnInit {
     // window.open(this.pdfUrl, '_blank');
   }
 
+  downloadDocument() {
+    const link = document.createElement('a');
+    link.href = this.pdfUrl;
+    link.download = this.getFileNameFromUrl(this.pdfUrl);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  getFileNameFromUrl(url: string): string {
+    return url.split('/').pop() || 'downloaded-document';
+  }
+
   resetBasicDetailsForm() {
     this.showBasicDetailsModal = false;
     this.basicDetailsForm.reset()
@@ -156,5 +169,9 @@ export class CandidateProfileViewComponent implements OnInit {
 
   back(){
     window.history.back()
+  }
+
+  contentLoaded() {
+    console.log('File loaded');
   }
 }
