@@ -471,7 +471,6 @@ export class CompanyUsersComponent {
   }
 
   uploadClicked(){
-    console.log('ya aaucha ta file', this.selectedFile);
     this.companyService.bulkUpload(this.loginData.userID, this.selectedFile).subscribe({
           next: (data: any) => {
 

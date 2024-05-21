@@ -766,7 +766,7 @@ export class CompanyService {
   bulkUpload(userID: number, files: any) {
     const formData = new FormData();
     formData.append('file', files);
-    return this.http.put<any>(`${environment.aggBaseUrl}/companyuserbulkupload?userID=${userID}`, formData)
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload?userID=${userID}`, formData)
 }
 
 
