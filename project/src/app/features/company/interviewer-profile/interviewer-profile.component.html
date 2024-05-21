@@ -116,11 +116,11 @@
 
                             <div class="grid-title">DOB</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{userDetails?.dateOfBirth | date:"dd-mm-yyyy" }}
+                                <span class="colon">:</span> {{userDetails?.dateOfBirth | date:"dd-MM-yyyy"}}
                             </div>
 
 
-                            <div class="grid-title" *ngIf="userSkills.length> 0">Skills</div>
+                            <div class="grid-title" *ngIf="userSkills.length> 0">Skills [Experience]</div>
                             <div class="grid-desc" *ngIf="userSkills.length> 0">
                                 <span class="colon">:</span>
                                 <span *ngFor="let data of userSkills;let last = last">
