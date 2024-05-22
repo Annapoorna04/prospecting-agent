@@ -23,7 +23,6 @@
     <h2>{{'Add date specifc hours' | titlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
-    
     <div *ngIf="showDateAvailability" class=" flex justify-content-center p-2">
       <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple"
         [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" (onSelect)="onChangeEndDate($event)"
@@ -50,13 +49,18 @@
           style="display: flex;gap: 10px;width: 100%;">
           <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
             <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
-              [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"
-              [showClear]="false"></p-dropdown>
+              [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"></p-dropdown>
+            <!-- [showClear]="false" [readonly]="checkIfHasInterview(selectedDateCalendar,pointIndex)"
+              [ngClass]="{'readonly-dropdown': checkIfHasInterview(selectedDateCalendar, pointIndex)}" -->
+
             <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
               [readonly]="getFromarrayControls('availTimeAllDate').value[pointIndex].startTime == null"
               (onChange)="checkFromTime('availTimeAllDate',pointIndex)" formControlName="endTime" [appendTo]="'body'"
               placeholder="Select end time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
-            <svg *ngIf="getDateArray.value.length > 1" pTooltip="Remove key skill"
+            <!-- [readonly]="checkIfHasInterview(selectedDateCalendar,pointIndex)"
+              [ngClass]="{'readonly-dropdown': checkIfHasInterview(selectedDateCalendar, pointIndex)}" -->
+
+            <svg pTooltip="Remove key skill"
               (click)="removeArrayData('availTimeAllDate', pointIndex,'availTimeAllDate')"
               style="cursor:pointer;width: 50px !important;" width="25" height="25" viewBox="0 0 25 25" fill="none"
               xmlns="http://www.w3.org/2000/svg">
@@ -174,10 +178,11 @@
 
   <ng-template pTemplate="footer">
     <div *ngIf="showWeekAvailability" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
-      <button  pButton type="button"
-        label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn" style="color: #1ba80f"
-        (click)="showWeekAvailability = false" (click)="selectedDay = null" (click)="selectedWeekDay = []"></button>
-      <button pButton type="submit" [disabled]="selectedDay ? getFromarrayControls(selectedDay).invalid : false" class="p-button-primary " label="Apply" (click)="preparePayload()"></button>
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
+        style="color: #1ba80f" (click)="showWeekAvailability = false" (click)="selectedDay = null"
+        (click)="selectedWeekDay = []"></button>
+      <button pButton type="submit" [disabled]="selectedDay ? getFromarrayControls(selectedDay).invalid : false"
+        class="p-button-primary " label="Apply" (click)="preparePayload()"></button>
     </div>
   </ng-template>
 </p-dialog>

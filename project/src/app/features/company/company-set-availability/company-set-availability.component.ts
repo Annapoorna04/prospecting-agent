@@ -48,6 +48,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
     private route: ActivatedRoute,
     private toastService: MessageService) { }
   ngOnInit(): void {
+    this.index = 0
     const loginData = this.userService.getLoginData()
     if (typeof loginData === 'object') {
       // this.companyService.getAvailability(loginData.userID).subscribe({
@@ -83,21 +84,20 @@ export class CompanySetAvailabilityComponent implements OnInit {
 
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
+    this.index = 0
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.apiCallMade = true
-        this.index = 0
         this.loaderService.hideLoading();
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        setTimeout(() => {
-          if (mode == 'calendar') {
-            this.router.navigateByUrl("company/set-availability?type=calendar")
-          }
-          else {
-            this.router.navigateByUrl("company/set-availability")
-          }
-          this.ngOnInit();
-        }, 100)
+        if (mode == 'calendar') {
+          this.router.navigateByUrl("company/set-availability?type=calendar")
+        }
+        else {
+          this.router.navigateByUrl("company/set-availability")
+        }
+        this.ngOnInit();
+
       },
       error: (error) => {
         this.loaderService.hideLoading();

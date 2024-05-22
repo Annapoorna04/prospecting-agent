@@ -227,7 +227,7 @@ export class CalendarNewComponent implements OnInit {
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
-      right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+      right: 'dayGridMonth,timeGridWeek,timeGridDay',
     },
     initialView: 'dayGridMonth',
     initialEvents: [],
@@ -266,10 +266,12 @@ export class CalendarNewComponent implements OnInit {
 
 
   }
-
+  initialData: any
   ngOnInit(): void {
     console.log(this.inputData);
     this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime
+
+    this.initialData = JSON.parse(JSON.stringify(this.userAvailabilityDateTime))
     this.userAvailabilityDateTime = this.inputData?.userAvailabilityDateTime
     this.showCalendar = true;
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -326,6 +328,13 @@ export class CalendarNewComponent implements OnInit {
     'Saturday': 'sa'
   };
 
+  convertToStartOfDay(dateString: string): string {
+    const date = new Date(dateString);
+    const startOfDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    return startOfDay.toISOString();
+  }
+
+
   convertAvailabilityToEvents(val?: any): EventInput[] {
     const events: EventInput[] = [];
 
@@ -342,7 +351,9 @@ export class CalendarNewComponent implements OnInit {
               rrule: {
                 freq: 'weekly',
                 byweekday: [day],
+                // dtstart: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedStartDate) : this.selectedStartDate,
                 dtstart: this.selectedStartDate,
+                // until: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedEndDate) : this.selectedEndDate
                 until: this.selectedEndDate
               },
               allDay: false
@@ -382,7 +393,7 @@ export class CalendarNewComponent implements OnInit {
       }
     });
 
-    // console.log({ event: events });
+    console.log({ event: events });
 
     return events;
   }
@@ -393,8 +404,13 @@ export class CalendarNewComponent implements OnInit {
     return date.toISOString().split('T')[0]; // Return the date part in 'YYYY-MM-DD' format
   }
   viewChangeInProgress: any
+  renderType: any = "dayGridMonth"
 
   async handleDatesSet(e: any) {
+
+    console.log(e?.startStr);
+    console.log(e?.endStr);
+
 
     this.selectedStartDate = e?.startStr;
     this.selectedEndDate = e?.endStr;
@@ -417,14 +433,13 @@ export class CalendarNewComponent implements OnInit {
         newYear += 1;
       }
     }
-
-    this.selectedStartDate = new Date(newYear, newMonth, 1).toISOString();
-    this.selectedEndDate = new Date(newYear, newMonth + 1, 0).toISOString();
-    this.selectedStartDate = this.convertDate(this.selectedStartDate);
-    this.selectedEndDate = this.convertDate(this.selectedEndDate);
-
-
+    this.renderType = e?.view?.type
     if (e?.view?.type == "dayGridMonth") {
+      this.selectedStartDate = new Date(newYear, newMonth, 1).toISOString();
+      this.selectedEndDate = new Date(newYear, newMonth + 1, 0).toISOString();
+      this.selectedStartDate = this.convertDate(this.selectedStartDate);
+      this.selectedEndDate = this.convertDate(this.selectedEndDate);
+
       if (!this.viewChangeInProgress) {
         this.loadingService.showLoading()
         this.viewChangeInProgress = true;
@@ -437,9 +452,13 @@ export class CalendarNewComponent implements OnInit {
         }, 0);
       }
     }
+    else {
+      this.selectedStartDate = this.convertDate(this.selectedStartDate);
+      this.selectedEndDate = this.convertDate(this.selectedEndDate);
+    }
 
-    // console.log(this.selectedStartDate);
-    // console.log(this.selectedEndDate);
+    console.log(this.selectedStartDate);
+    console.log(this.selectedEndDate);
 
 
     this.calendarOptions.update((options) => ({
@@ -601,6 +620,9 @@ export class CalendarNewComponent implements OnInit {
         selectedEndDate = new Date(initialYear, initialMonth + 1, 0, 23, 59, 59, 999);
       }
 
+      let schedulerCheck = false
+      schedulerCheck = this.checkForScheduledInterview(arg?.date)
+
       const container = this.renderer.createElement('div');
       const span = this.renderer.createElement('span');
       this.renderer.addClass(span, 'material-symbols-outlined');
@@ -610,9 +632,29 @@ export class CalendarNewComponent implements OnInit {
       this.renderer.setStyle(span, 'top', '2px');
       this.renderer.setStyle(span, 'left', '2px');
       this.renderer.appendChild(container, span);
+
+
+
       const localDate = new Date(date.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
 
       if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
+
+        if (schedulerCheck) {
+          const span = this.renderer.createElement('span');
+          this.renderer.setProperty(span, 'innerHTML', 'View Event');
+          this.renderer.setStyle(span, 'z-index', '100');
+          this.renderer.setStyle(span, 'cursor', 'pointer');
+          this.renderer.setStyle(span, 'position', 'absolute');
+          this.renderer.setStyle(span, 'bottom', '40px');
+          this.renderer.setStyle(span, 'left', '85px');
+          this.renderer.appendChild(container, span);
+
+          this.renderer.listen(span, 'click', (e: any) => {
+            // console.log('Week Availability clicked for week:', day);
+            this.viewEvent(arg?.date);
+          });
+        }
+
         this.renderer.setProperty(span, 'innerHTML', 'edit_note');
 
         // Create menu div
@@ -653,7 +695,8 @@ export class CalendarNewComponent implements OnInit {
 
         this.renderer.appendChild(menuDiv, head);
 
-        this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
+        // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
+        this.renderer.setProperty(saveButton, 'innerHTML', `Edit date availability`);
         this.renderer.setStyle(saveButton, 'width', '100%');
         this.renderer.setStyle(saveButton, 'cursor', 'pointer');
 
@@ -694,7 +737,8 @@ export class CalendarNewComponent implements OnInit {
         // }
 
         const weekButton = this.renderer.createElement('span');
-        this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
+        // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
+        this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
         this.renderer.setStyle(weekButton, 'width', '100%');
         this.renderer.setStyle(weekButton, 'cursor', 'pointer');
         this.renderer.setStyle(weekButton, 'padding', '2px');
@@ -731,17 +775,26 @@ export class CalendarNewComponent implements OnInit {
           const localSelectedStartDate = new Date(this.selectedStartDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
           const localSelectedEndDate = new Date(this.selectedEndDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
           if (localDate >= localSelectedStartDate && localDate <= localSelectedEndDate) {
-            this.renderer.setStyle(arg.el, 'backgroundColor', '#F3F3F9');
-            this.renderer.setStyle(arg.el, 'color', 'black');
-            this.renderer.setStyle(span, 'color', 'black');
+            if (!schedulerCheck) {
+              this.renderer.setStyle(arg.el, 'backgroundColor', '#F3F3F9');
+              this.renderer.setStyle(arg.el, 'color', 'black');
+              this.renderer.setStyle(span, 'color', 'black');
+            }
           }
         });
 
+        if (schedulerCheck) {
+          this.renderer.setStyle(arg.el, 'backgroundColor', '#CCFFCC');
+        }
+
         this.renderer.listen(arg.el, 'mouseleave', () => {
-          this.renderer.removeStyle(arg.el, 'backgroundColor');
-          this.renderer.setStyle(arg.el, 'color', 'black');
-          this.renderer.removeStyle(span, 'color');
+          if (!schedulerCheck) {
+            this.renderer.removeStyle(arg.el, 'backgroundColor');
+            this.renderer.setStyle(arg.el, 'color', 'black');
+            this.renderer.removeStyle(span, 'color');
+          }
         });
+
       } else {
         this.renderer.setProperty(span, 'innerHTML', '');
       }
@@ -751,6 +804,40 @@ export class CalendarNewComponent implements OnInit {
     }
 
     this.forceRerenderCalendar();
+  }
+
+  checkForScheduledInterview(data: any) {
+    // console.log(this.initialData);
+    // console.log(data);
+
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(data.toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+    // console.log(formattedInputDate);
+
+    const temp = this.initialData;
+    const extractDatePart = (dateString: string) => {
+      return dateString.includes('T') ? dateString.split('T')[0] : dateString;
+    };
+
+    const initialIndex = temp.findIndex((initialItem: any) => {
+      const initialDate = extractDatePart(initialItem.date);
+      const comparisonDate = extractDatePart(formattedInputDate);
+      return initialDate === comparisonDate;
+    });
+
+    // console.log(initialIndex);
+    // console.log(temp[initialIndex]);
+
+    let matchFound = false;
+    if (initialIndex !== -1) {
+      temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
+        if (e?.isInterviewScheduled) {
+          matchFound = true;
+        }
+      });
+    }
+    return matchFound;
   }
 
 
@@ -776,6 +863,12 @@ export class CalendarNewComponent implements OnInit {
     this.selectedDateCalendar = [date]
     this.showDateAvailability = true
     this.editDatewiseData(date)
+  }
+
+  viewEvent(data: any) {
+    console.log('toggle event for date', data);
+
+    this.calendarComponent.getApi().changeView('timeGridDay', data);
   }
 
   addUpdateWeekAvailability(day?: any, action?: any) {
@@ -816,6 +909,11 @@ export class CalendarNewComponent implements OnInit {
         this.renderCalendar()
         this.forceRerenderCalendar()
       }
+    }
+    if (changes['inputData'].currentValue) {
+      this.ngOnInit()
+      this.renderCalendar()
+      this.forceRerenderCalendar()
     }
   }
 
@@ -1040,11 +1138,52 @@ export class CalendarNewComponent implements OnInit {
   }
 
   removeArrayData(data: any, index: any, code: any) {
+
+    if (data == 'availTimeAllDate') {
+      if (this.checkIfHasInterview(this.selectedDateCalendar, index)) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Cannot delete availability. ',
+          detail: `Interview is scheduled for this date range.`,
+          life: 2500
+        })
+        return
+      }
+    }
     this.getFromarrayControls(data)?.removeAt(index)
     if (this.getFromarrayControls(data).value.length == 0) {
       this.dayVisibility[code] = false
     }
   }
+
+  checkIfHasInterview(date: any, index: any) {
+    let temp = this.initialData;
+
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(date[0].toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+
+    const initialIndex = temp.findIndex((initialItem: any) => {
+      const itemDate = new Date(initialItem.date.toLocaleString('en-US', { timeZone }));
+      return moment(itemDate).format("YYYY-MM-DD") === formattedInputDate;
+    });
+
+    if (initialIndex === -1) {
+      return false;
+    }
+
+    let matchFound = false;
+    temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
+      if (e?.startTime === this.getFromarrayControls('availTimeAllDate').value[index].startTime &&
+        e?.endTime === this.getFromarrayControls('availTimeAllDate').value[index].endTime &&
+        e?.isInterviewScheduled) {
+        matchFound = true;
+      }
+    });
+    return matchFound;
+  }
+
+
 
   toogleElment(data: any) {
     console.log(data);

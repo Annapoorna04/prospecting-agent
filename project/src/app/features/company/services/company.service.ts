@@ -683,6 +683,11 @@ export class CompanyService {
           convertedEndTime = this.roundTime(convertedEndTime)
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
+
+          innerFo.isInterviewScheduled = te?.isInterviewScheduled
+          innerFo.interviewScheduleID = te?.interviewScheduleID
+          innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+
           if (this.checkTime(convertedStartTime, convertedEndTime)) {
             innerFo.endTime = "12:00 PM"
             let newFo: any = {}
@@ -758,7 +763,7 @@ export class CompanyService {
     return convertedTime;
   }
 
-  getInterviewDetails(interviewScheduleID: number | null){
+  getInterviewDetails(interviewScheduleID: number | null) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/get?interviewScheduleID=${interviewScheduleID}`;
     return this.http.get<any>(url);
   }

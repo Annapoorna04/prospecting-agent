@@ -31,9 +31,17 @@ export class AvailabilityService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
         return this.http.get<any>(url).pipe(
             map(response => {
-                let result = this.getCurrentTimezoneDateTime(response)
-                let finalResult = { data: result }
+                let result: any = this.remove12Data(response)
+                result = this.getCurrentTimezoneDateTime(result)
+                let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
+
+                finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
+                    e.date = this.convertToStartOfDay(e.date)
+                })
+
+                console.log(finalResult);
+
                 return finalResult;
                 return response;
             })
@@ -48,13 +56,69 @@ export class AvailabilityService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.userID}`;
         return this.http.get<any>(url).pipe(
             map(response => {
-                let result = this.getCurrentTimezoneDateTime(response)
-                let finalResult = { data: result }
+                let result = this.remove12Data(response)
+                result = this.getCurrentTimezoneDateTime(result)
+                let finalResult:any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
+
+                finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
+                    e.date = this.convertToStartOfDay(e.date)
+                })
+
+                console.log(finalResult);
+
                 return finalResult;
                 return response;
             })
         );
+    }
+
+    convertToStartOfDay(dateString: string): string {
+        const date = new Date(dateString);
+        const startOfDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+        return startOfDay.toISOString();
+    }
+
+    remove12Data(data: any) {
+        console.log('function triggered');
+
+        let temp: any = <any>{}
+        let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
+            let fo = { ...e }
+            if (fo?.availabilityTimeDTO.length > 0) {
+                fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                        fo?.availabilityTimeDTO.splice(innerInd, 1)
+                    }
+                })
+                return fo
+            }
+        })
+        newDataWeek = newDataWeek.filter((e: any, index: any) => {
+            return e?.availabilityTimeDTO.length > 0
+        })
+
+
+        let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
+            let fo = { ...e }
+            if (fo?.availabilityTimeDTO.length > 0) {
+                fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                        fo?.availabilityTimeDTO.splice(innerInd, 1)
+                    }
+                })
+                return fo
+            }
+        })
+
+        newData = newData.filter((e: any, index: any) => {
+            return e?.availabilityTimeDTO.length > 0
+        })
+
+
+        temp.userAvailabilityDayTime = newDataWeek
+        temp.userAvailabilityDateTime = newData
+        return { data: temp }
     }
 
     mergeSameDateData(data: any) {
@@ -106,6 +170,8 @@ export class AvailabilityService {
         temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
             let fo: any = {}
             fo.date = e.date
+
+
             fo.availabilityTimeDTO = []
             e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
                 let convertedStartTime = null
@@ -119,6 +185,11 @@ export class AvailabilityService {
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
+
+                    innerFo.isInterviewScheduled = te?.isInterviewScheduled
+                    innerFo.interviewScheduleID = te?.interviewScheduleID
+                    innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 PM"
                         let newFo: any = {}
@@ -152,7 +223,6 @@ export class AvailabilityService {
 
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)
-
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
@@ -193,7 +263,6 @@ export class AvailabilityService {
             }
         }
         if (!timeUTC.isValid) {
-            //console.log('Invalid time format');
             return null;
         }
         let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
@@ -204,12 +273,6 @@ export class AvailabilityService {
         const startTime = moment(start, 'HH:mm A');
         const endTime = moment(end, 'HH:mm A');
         const spansMidnight = startTime.isAfter(endTime);
-
-        //console.log(startTime.toString());
-        //console.log(endTime.toString());
-        //console.log(spansMidnight);
-
-
         return spansMidnight;
     }
 

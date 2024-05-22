@@ -112,7 +112,7 @@ export class WeeklyHoursComponent implements OnInit {
       this.fetchAvailability()
     }
   }
-
+  initialData: any
   fetchAvailability() {
     this.loadingService.showLoading()
     if (this.isCandidate) {
@@ -123,6 +123,7 @@ export class WeeklyHoursComponent implements OnInit {
           setTimeout(() => {
 
             let newDate = JSON.parse(JSON.stringify(data.data))
+            this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
 
             this.dateWiseTime = []
 
@@ -164,6 +165,8 @@ export class WeeklyHoursComponent implements OnInit {
           setTimeout(() => {
 
             this.dateWiseTime = []
+            this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
+
 
             data.data.userAvailabilityDateTime.forEach((dat: any) => {
               let formObject = <any>{}
@@ -197,7 +200,6 @@ export class WeeklyHoursComponent implements OnInit {
       })
     }
   }
-  disableSave = false
 
   fetchAvailabilityRedirect() {
     this.loadingService.showLoading()
@@ -208,6 +210,8 @@ export class WeeklyHoursComponent implements OnInit {
         setTimeout(() => {
 
           this.dateWiseTime = []
+          this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
+
 
           data.data.userAvailabilityDateTime.forEach((dat: any) => {
             let formObject = <any>{}
@@ -248,6 +252,7 @@ export class WeeklyHoursComponent implements OnInit {
     })
   }
 
+  disableSave = false
 
   filterDatewiseData() {
     let temp = JSON.parse(JSON.stringify(this.dateWiseTime))
@@ -269,15 +274,10 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    //console.log(changes['apiCallMade'].currentValue);
-    // //console.log('page refreshed', this.pageRefreshed);
-
-    // if(!this.pageRefreshed) return
     if (changes['apiCallMade'].currentValue) {
-      // this.ngOnInit()
       window.location.reload()
-      // this.pageRefreshed = false
     }
+
   }
 
 
@@ -412,6 +412,19 @@ export class WeeklyHoursComponent implements OnInit {
 
   saveDateWiseTime() {
 
+    let scheduledData: any = []
+    this.initialData.forEach((e: any) => {
+      let fo = { ...e }
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((dat: any) => {
+        if (dat?.isInterviewScheduled) {
+          fo.availabilityTimeDTO.push(dat)
+        }
+      })
+      if (fo.availabilityTimeDTO.length > 0) {
+        scheduledData.push(fo)
+      }
+    })
 
     if (this.dateWiseTime.length > 0) {
       this.dateWiseTime.forEach((existingData: any, index: any) => {
@@ -436,12 +449,61 @@ export class WeeklyHoursComponent implements OnInit {
       formObject.data = this.getDateArray.value
       this.dateWiseTime.push(formObject)
     })
+
+    console.log(scheduledData)
+    console.log(this.dateWiseTime)
+
+    scheduledData.forEach((dat: any) => {
+      let formObject = <any>{}
+      formObject.date = dat.date
+      formObject.data = dat.availabilityTimeDTO
+      this.dateWiseTime.push(formObject)
+    })
+
+
+    this.dateWiseTime.forEach((e: any) => {
+      const timeZone = this.currentTiemZone
+      const inputDate = new Date(e.date.toLocaleString('en-US', { timeZone }));
+      const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+      e.date = formattedInputDate
+    })
+
+    let mergedTemp: any = []
+
+    this.dateWiseTime.forEach((e: any) => {
+      const initialIndex = mergedTemp.findIndex((initialItem: any) => initialItem.date === e.date);
+      if (initialIndex == -1) {
+        mergedTemp.push(e)
+      }
+      else {
+        mergedTemp[initialIndex].data = [...mergedTemp[initialIndex].data, ...e.data]
+      }
+    })
+
+    this.dateWiseTime = mergedTemp
+
+    this.dateWiseTime.forEach((e: any) => {
+      let dat: any = []
+      e.data.forEach((et: any) => {
+        const initialIndex = dat.findIndex((initialItem: any) => initialItem.startTime === et.startTime && initialItem.endTime === et.endTime);
+        if (initialIndex == -1) {
+          dat.push(et)
+        }
+      })
+      e.data = dat
+    })
+    console.log(this.dateWiseTime);
+
+
     this.sortDatewiseTime()
 
     this.selectedDateCalendar = []
     this.selectedDate = new Date()
     this.getDateArray.clear()
     this.showCalendar = false
+
+    console.log(this.initialData);
+
   }
 
   editDatewiseData(data: any, index: any) {
@@ -454,6 +516,17 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   removeDatewiseData(data: any, index: any, innerIndex: any) {
+
+    if (this.checkIfHasInterview(index, innerIndex)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Cannot delete availability. ',
+        detail: `Interview is scheduled for this date range.`,
+        life: 2500
+      })
+      return
+    }
+
     if (this.dateWiseTime[index].data.length == 1) {
       this.dateWiseTime.splice(index, 1)
     }
@@ -461,6 +534,38 @@ export class WeeklyHoursComponent implements OnInit {
       this.dateWiseTime[index].data.splice(innerIndex, 1)
     }
   }
+
+  checkIfHasInterview(index: any, innerIndex: any) {
+    console.log(this.initialData);
+    console.log(this.dateWiseTime);
+
+    const temp = this.initialData;
+    const extractDatePart = (dateString: string) => {
+      return dateString.includes('T') ? dateString.split('T')[0] : dateString;
+    };
+
+    const initialIndex = temp.findIndex((initialItem: any) => {
+      const initialDate = extractDatePart(initialItem.date);
+      const comparisonDate = extractDatePart(this.dateWiseTime[index].date);
+      return initialDate === comparisonDate;
+    });
+
+    console.log(initialIndex);
+    console.log(temp[initialIndex]);
+
+    let matchFound = false;
+    if (initialIndex !== -1) {
+      temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
+        if (e?.startTime === this.dateWiseTime[index].data[innerIndex].startTime &&
+          e?.endTime === this.dateWiseTime[index].data[innerIndex].endTime &&
+          e?.isInterviewScheduled) {
+          matchFound = true;
+        }
+      });
+    }
+    return matchFound;
+  }
+
 
   getActualTime(time: any) {
     let temp = this.timeArray.filter((e: any) => {
@@ -488,8 +593,6 @@ export class WeeklyHoursComponent implements OnInit {
     }
     formObject.userId = loginData?.userID;
     formObject.createdBy = loginData?.email
-
-
 
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 
