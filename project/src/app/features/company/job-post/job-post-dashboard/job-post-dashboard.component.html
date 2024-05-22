@@ -92,7 +92,7 @@
                               [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
                               (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
-                              <span class="pt-2"><label for="-email ">{{jobPostedBy?.createdBy}}</label></span>
+                              <span class="pt-2"><label for="-email " style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
                               <span>{{jobPostedBy?.count}}</span>
                            </div>
                         </li>

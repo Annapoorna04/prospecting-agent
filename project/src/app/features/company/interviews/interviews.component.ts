@@ -592,7 +592,7 @@ export class InterviewsComponent implements OnInit {
 
   onViewInterview(interviewData: InterviewSchedule) {
     // console.log(interviewData)
-    this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`], { queryParams: { target: 'InitialLoadContent' } })
+    this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`])
   }
 
 }
