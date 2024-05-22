@@ -227,7 +227,7 @@ export class CalendarNewComponent implements OnInit {
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
-      right: 'dayGridMonth,timeGridWeek,timeGridDay',
+      right: 'dayGridMonth',
     },
     initialView: 'dayGridMonth',
     initialEvents: [],
@@ -339,6 +339,11 @@ export class CalendarNewComponent implements OnInit {
     const events: EventInput[] = [];
 
     if (val === "fetchWeekend") {
+
+
+      console.log(this.selectedStartDate);
+      console.log(this.selectedEndDate);
+
       this.userAvailabilityDayTime.forEach(dayAvailability => {
         const day = this.rruleMap[dayAvailability.day];
         if (day !== undefined) { // Check if the day has availability
@@ -352,7 +357,7 @@ export class CalendarNewComponent implements OnInit {
                 freq: 'weekly',
                 byweekday: [day],
                 // dtstart: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedStartDate) : this.selectedStartDate,
-                dtstart: this.selectedStartDate,
+                dtstart: this.convertDate(this.selectedStartDate, 1),
                 // until: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedEndDate) : this.selectedEndDate
                 until: this.selectedEndDate
               },
@@ -381,7 +386,7 @@ export class CalendarNewComponent implements OnInit {
         dateAvailability.availabilityTimeDTO.forEach((timeSlot: any) => {
           const startDateTime = this.getDateTimeForDate(date, timeSlot.startTime);
           const endDateTime = this.getDateTimeForDate(date, timeSlot.endTime);
-          const eventTitle = `Avail: ${timeSlot.startTime}-${timeSlot.endTime}`;
+          const eventTitle = `Avail: ${timeSlot.startTime}-${timeSlot.endTime}` + `${this.checkForScheduledInterview(date, { startTime: timeSlot.startTime, endTime: timeSlot.endTime }) ? ' Interview' : ''}`;
           events.push({
             id: createEventId(),
             title: eventTitle,
@@ -438,7 +443,7 @@ export class CalendarNewComponent implements OnInit {
       this.selectedStartDate = new Date(newYear, newMonth, 1).toISOString();
       this.selectedEndDate = new Date(newYear, newMonth + 1, 0).toISOString();
       this.selectedStartDate = this.convertDate(this.selectedStartDate);
-      this.selectedEndDate = this.convertDate(this.selectedEndDate);
+      this.selectedEndDate = this.convertDate(this.selectedEndDate, 1);
 
       if (!this.viewChangeInProgress) {
         this.loadingService.showLoading()
@@ -457,10 +462,6 @@ export class CalendarNewComponent implements OnInit {
       this.selectedEndDate = this.convertDate(this.selectedEndDate);
     }
 
-    console.log(this.selectedStartDate);
-    console.log(this.selectedEndDate);
-
-
     this.calendarOptions.update((options) => ({
       ...options,
       events: this.convertAvailabilityToEvents("fetchWeekend"),
@@ -472,10 +473,12 @@ export class CalendarNewComponent implements OnInit {
   }
 
 
-  convertDate(dat: any) {
+  convertDate(dat: any, additionalDat?: any) {
     const originalDate = new Date(dat);
     const nextDayDate = new Date(originalDate);
-    nextDayDate.setDate(nextDayDate.getDate() + 1);
+    if (additionalDat) {
+      nextDayDate.setDate(nextDayDate.getDate() + additionalDat);
+    }
     nextDayDate.setHours(0, 0, 0, 0);
     return nextDayDate
   }
@@ -488,8 +491,21 @@ export class CalendarNewComponent implements OnInit {
     if (temp[0] == "Avail:" || temp[0] == "Week:") {
       temp.splice(0, 1);
     }
-    return temp.join(" ");
+    temp = temp.join(" ")
+    if (temp.endsWith('Interview')) {
+      temp = temp.replace(' Interview', '')
+    }
+    return temp;
   }
+
+  checkInterview(text: any) {
+    if (text.endsWith('Interview')) {
+      return true
+    }
+    return false
+  }
+
+
 
   getDayAbbreviation(day: string): string | undefined {
     const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -639,21 +655,20 @@ export class CalendarNewComponent implements OnInit {
 
       if (localDate >= selectedStartDate && localDate <= selectedEndDate) {
 
-        if (schedulerCheck) {
-          const span = this.renderer.createElement('span');
-          this.renderer.setProperty(span, 'innerHTML', 'View Event');
-          this.renderer.setStyle(span, 'z-index', '100');
-          this.renderer.setStyle(span, 'cursor', 'pointer');
-          this.renderer.setStyle(span, 'position', 'absolute');
-          this.renderer.setStyle(span, 'bottom', '40px');
-          this.renderer.setStyle(span, 'left', '85px');
-          this.renderer.appendChild(container, span);
+        // if (schedulerCheck) {
+        //   const span = this.renderer.createElement('span');
+        //   this.renderer.setProperty(span, 'innerHTML', 'View Event');
+        //   this.renderer.setStyle(span, 'z-index', '100');
+        //   this.renderer.setStyle(span, 'cursor', 'pointer');
+        //   this.renderer.setStyle(span, 'position', 'absolute');
+        //   this.renderer.setStyle(span, 'bottom', '40px');
+        //   this.renderer.setStyle(span, 'left', '85px');
+        //   this.renderer.appendChild(container, span);
 
-          this.renderer.listen(span, 'click', (e: any) => {
-            // console.log('Week Availability clicked for week:', day);
-            this.viewEvent(arg?.date);
-          });
-        }
+        //   this.renderer.listen(span, 'click', (e: any) => {
+        //     this.viewEvent(arg?.date);
+        //   });
+        // }
 
         this.renderer.setProperty(span, 'innerHTML', 'edit_note');
 
@@ -775,24 +790,24 @@ export class CalendarNewComponent implements OnInit {
           const localSelectedStartDate = new Date(this.selectedStartDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
           const localSelectedEndDate = new Date(this.selectedEndDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
           if (localDate >= localSelectedStartDate && localDate <= localSelectedEndDate) {
-            if (!schedulerCheck) {
-              this.renderer.setStyle(arg.el, 'backgroundColor', '#F3F3F9');
-              this.renderer.setStyle(arg.el, 'color', 'black');
-              this.renderer.setStyle(span, 'color', 'black');
-            }
+            // if (!schedulerCheck) {
+            this.renderer.setStyle(arg.el, 'backgroundColor', '#F3F3F9');
+            this.renderer.setStyle(arg.el, 'color', 'black');
+            this.renderer.setStyle(span, 'color', 'black');
+            // }
           }
         });
 
-        if (schedulerCheck) {
-          this.renderer.setStyle(arg.el, 'backgroundColor', '#CCFFCC');
-        }
+        // if (schedulerCheck) {
+        //   this.renderer.setStyle(arg.el, 'backgroundColor', '#CCFFCC');
+        // }
 
         this.renderer.listen(arg.el, 'mouseleave', () => {
-          if (!schedulerCheck) {
-            this.renderer.removeStyle(arg.el, 'backgroundColor');
-            this.renderer.setStyle(arg.el, 'color', 'black');
-            this.renderer.removeStyle(span, 'color');
-          }
+          // if (!schedulerCheck) {
+          this.renderer.removeStyle(arg.el, 'backgroundColor');
+          this.renderer.setStyle(arg.el, 'color', 'black');
+          this.renderer.removeStyle(span, 'color');
+          // }
         });
 
       } else {
@@ -806,14 +821,11 @@ export class CalendarNewComponent implements OnInit {
     this.forceRerenderCalendar();
   }
 
-  checkForScheduledInterview(data: any) {
-    // console.log(this.initialData);
-    // console.log(data);
+  checkForScheduledInterview(data: any, timeRange?: any) {
 
     const timeZone = this.currentTiemZone
     const inputDate = new Date(data.toLocaleString('en-US', { timeZone }));
     const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
-    // console.log(formattedInputDate);
 
     const temp = this.initialData;
     const extractDatePart = (dateString: string) => {
@@ -826,14 +838,21 @@ export class CalendarNewComponent implements OnInit {
       return initialDate === comparisonDate;
     });
 
-    // console.log(initialIndex);
-    // console.log(temp[initialIndex]);
+
+    
 
     let matchFound = false;
     if (initialIndex !== -1) {
       temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
-        if (e?.isInterviewScheduled) {
-          matchFound = true;
+        if (timeRange) {
+          if (e?.startTime == timeRange.startTime && timeRange?.endTime == e?.endTime && e?.isInterviewScheduled) {
+            matchFound = true;
+          }
+        }
+        else {
+          if (e?.isInterviewScheduled) {
+            matchFound = true;
+          }
         }
       });
     }
@@ -1183,7 +1202,49 @@ export class CalendarNewComponent implements OnInit {
     return matchFound;
   }
 
+  returnInterviewName(date: any, range: any) {
+    let temp = this.initialData;
+    let dat: any = range
+    let startTime: any
+    let endTime: any
 
+    if (dat.endsWith('Interview')) {
+      dat = dat.replace(' Interview', '')
+    }
+    if (dat.startsWith('Avail:')) {
+      dat = dat.replace('Avail: ', '')
+    }
+    if (dat.startsWith('Week:')) {
+      dat = dat.replace('Week:', '')
+    }
+    dat = dat.split('-')
+
+    startTime = dat[0]
+    endTime = dat[1]
+    date = date.view.getCurrentData().currentDate
+
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(date.toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+
+    const initialIndex = temp.findIndex((initialItem: any) => {
+      const itemDate = new Date(initialItem.date.toLocaleString('en-US', { timeZone }));
+      return moment(itemDate).format("YYYY-MM-DD") === formattedInputDate;
+    });
+
+    if (initialIndex === -1) {
+      return false;
+    }
+
+    let text = '';
+    temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
+      if (e?.startTime === startTime &&
+        e?.endTime === endTime) {
+        text = e?.interviewScheduleTitle
+      }
+    });
+    return text
+  }
 
   toogleElment(data: any) {
     console.log(data);
@@ -1338,9 +1399,43 @@ export class CalendarNewComponent implements OnInit {
     this.showDateAvailability = false
     this.showWeekAvailability = false
 
-    console.log(formObject);
 
+    console.log(this.initialData);
+    console.log(formObject.userAvailabilityDateTime);
+
+
+    let newResult = []
+    newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
+    formObject.userAvailabilityDateTime = newResult
     this.payload.emit(formObject);
+  }
+
+  formatDateString(dateString: string): string {
+    const date = new Date(dateString);
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset()); // Set time zone offset to UTC
+    const year = date.getUTCFullYear();
+    const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+    const day = date.getUTCDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  removeScheduledInterviews(firstArray: any, secondArray: any) {
+
+    return firstArray.map((firstItem: any) => {
+      const firstItemDate = this.formatDateString(firstItem.date);
+      const matchingSecondItem = secondArray.find((secondItem: any) => this.formatDateString(secondItem.date) === firstItemDate.split('T')[0]);
+
+      if (matchingSecondItem) {
+        const interviewSlots = matchingSecondItem.availabilityTimeDTO.filter((slot: any) => slot.isInterviewScheduled);
+
+        firstItem.availabilityTimeDTO = firstItem.availabilityTimeDTO.filter((firstSlot: any) => {
+          return !interviewSlots.some((interviewSlot: any) =>
+            firstSlot.startTime === interviewSlot.startTime && firstSlot.endTime === interviewSlot.endTime
+          );
+        });
+      }
+      return firstItem;
+    });
   }
 
   adjustDeletedData(initialData: any[], currentData: any[], type: string): any[] {

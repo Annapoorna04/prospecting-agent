@@ -8,8 +8,14 @@
               edit_note
             </span>
           </span>
-          <span class="flex flex-row gap-4">
-            <span>{{ filterAvail(arg?.event?.title) }}</span>
+          <span class="flex flex-row gap-4"
+            [ngStyle]="checkInterview(arg?.event?.title)?{'color': '#18B90A'} : {'color': ''}">
+            <span class="flex flex-col gap-2">
+              <span> {{ filterAvail(arg?.event?.title) }}</span>
+              <span *ngIf="checkInterview(arg?.event?.title)">
+                {{returnInterviewName(arg,arg?.event?.title) }}
+              </span>
+            </span>
           </span>
         </div>
       </ng-template>

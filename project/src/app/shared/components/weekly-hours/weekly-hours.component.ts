@@ -7,6 +7,7 @@ import { ISetAvailability } from '../../../features/company/models/company.model
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { DateTime } from 'luxon';
 import moment from 'moment';
+import { FocusMonitor } from '@angular/cdk/a11y';
 @Component({
   selector: 'hb-weekly-hours',
   templateUrl: './weekly-hours.component.html',
@@ -535,36 +536,6 @@ export class WeeklyHoursComponent implements OnInit {
     }
   }
 
-  checkIfHasInterview(index: any, innerIndex: any) {
-    console.log(this.initialData);
-    console.log(this.dateWiseTime);
-
-    const temp = this.initialData;
-    const extractDatePart = (dateString: string) => {
-      return dateString.includes('T') ? dateString.split('T')[0] : dateString;
-    };
-
-    const initialIndex = temp.findIndex((initialItem: any) => {
-      const initialDate = extractDatePart(initialItem.date);
-      const comparisonDate = extractDatePart(this.dateWiseTime[index].date);
-      return initialDate === comparisonDate;
-    });
-
-    console.log(initialIndex);
-    console.log(temp[initialIndex]);
-
-    let matchFound = false;
-    if (initialIndex !== -1) {
-      temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
-        if (e?.startTime === this.dateWiseTime[index].data[innerIndex].startTime &&
-          e?.endTime === this.dateWiseTime[index].data[innerIndex].endTime &&
-          e?.isInterviewScheduled) {
-          matchFound = true;
-        }
-      });
-    }
-    return matchFound;
-  }
 
 
   getActualTime(time: any) {
@@ -616,8 +587,65 @@ export class WeeklyHoursComponent implements OnInit {
       }
     })
 
+    let newResult = []
+    newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
+    formObject.userAvailabilityDateTime = newResult
     this.payload.emit(formObject);
   }
+
+  formatDateString(dateString: string): string {
+    const date = new Date(dateString);
+    const year = date.getUTCFullYear();
+    const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+    const day = date.getUTCDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  removeScheduledInterviews(firstArray: any, secondArray: any) {
+
+    return firstArray.map((firstItem: any) => {
+      const firstItemDate = this.formatDateString(firstItem.date);
+      const matchingSecondItem = secondArray.find((secondItem: any) => this.formatDateString(secondItem.date) === firstItemDate);
+
+      if (matchingSecondItem) {
+        const interviewSlots = matchingSecondItem.availabilityTimeDTO.filter((slot: any) => slot.isInterviewScheduled);
+
+        firstItem.availabilityTimeDTO = firstItem.availabilityTimeDTO.filter((firstSlot: any) => {
+          return !interviewSlots.some((interviewSlot: any) =>
+            firstSlot.startTime === interviewSlot.startTime && firstSlot.endTime === interviewSlot.endTime
+          );
+        });
+      }
+      return firstItem;
+    });
+  }
+
+  checkIfHasInterview(index: any, innerIndex: any) {
+
+    const temp = this.initialData;
+    const extractDatePart = (dateString: string) => {
+      return dateString.includes('T') ? dateString.split('T')[0] : dateString;
+    };
+
+    const initialIndex = temp.findIndex((initialItem: any) => {
+      const initialDate = extractDatePart(initialItem.date);
+      const comparisonDate = extractDatePart(this.dateWiseTime[index].date);
+      return initialDate === comparisonDate;
+    });
+
+    let matchFound = false;
+    if (initialIndex !== -1) {
+      temp[initialIndex].availabilityTimeDTO.forEach((e: any) => {
+        if (e?.startTime === this.dateWiseTime[index].data[innerIndex].startTime &&
+          e?.endTime === this.dateWiseTime[index].data[innerIndex].endTime &&
+          e?.isInterviewScheduled) {
+          matchFound = true;
+        }
+      });
+    }
+    return matchFound;
+  }
+
 
   adjustDeletedData(initialData: any[], currentData: any[], type: string): any[] {
     let initialTemp: any[] = JSON.parse(JSON.stringify(initialData));
