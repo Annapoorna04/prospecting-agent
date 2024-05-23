@@ -27,7 +27,7 @@ export class CandidateService {
         { name: 'Sunday', code: 'SUN', value: 6 }
     ]
 
-    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object,private userService: UserService) {
+    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService) {
         this.initializeVariables();
         this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         //console.log({ tiem: this.currentTiemZone });
@@ -35,7 +35,7 @@ export class CandidateService {
     initializeVariables() {
         if (isPlatformBrowser(this.platformId)) {
             this.loginData = this.userService.getLoginData()
-       
+
             let initial = localStorage.getItem('hiperbrains-state');
             if (initial) {
                 this.masterData = JSON.parse(initial).core.masterData;
@@ -259,7 +259,7 @@ export class CandidateService {
         let originalTemp = JSON.parse(JSON.stringify(payload))
         let temp: any = this.ChangeToUTC(payload)
         temp = { ...originalTemp, ...temp }
-        temp.userID = `${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`
+        temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         return this.http.post<any>(url, temp);
@@ -289,7 +289,7 @@ export class CandidateService {
 
 
     getCandidateAvailability() {
-        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`;
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
         return this.http.get(url).pipe(
             map(response => {
                 let result = this.getCurrentTimezoneDateTime(response)

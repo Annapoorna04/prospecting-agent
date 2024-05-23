@@ -53,13 +53,13 @@ export class AvailabilityService {
 
         this.loginData = this.userService.getLoginData()
 
-        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`;
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
         return this.http.get<any>(url).pipe(
             map(response => {
                 let result = this.remove12Data(response)
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
-                finalResult = { data: this.mergeSameDateData(finalResult) }
+                finalResult = { data: this.mergeSameDateData(finalResult) } 
 
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
