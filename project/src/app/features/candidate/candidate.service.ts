@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { ISetAvailability } from '../company/models/company.model';
 import { DateTime } from 'luxon';
 import moment from 'moment';
+import { UserService } from '../../shared/services/user.service';
 @Injectable()
 export class CandidateService {
     masterData: any;
@@ -26,17 +27,15 @@ export class CandidateService {
         { name: 'Sunday', code: 'SUN', value: 6 }
     ]
 
-    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
+    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object,private userService: UserService) {
         this.initializeVariables();
         this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         //console.log({ tiem: this.currentTiemZone });
     }
     initializeVariables() {
         if (isPlatformBrowser(this.platformId)) {
-            let data = localStorage.getItem('loginData');
-            if (data) {
-                this.loginData = JSON.parse(data);
-            }
+            this.loginData = this.userService.getLoginData()
+       
             let initial = localStorage.getItem('hiperbrains-state');
             if (initial) {
                 this.masterData = JSON.parse(initial).core.masterData;
@@ -50,11 +49,15 @@ export class CandidateService {
         //console.log('constructed candidate service', this.masterData);
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
+        this.loginData = this.userService.getLoginData()
+
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
 
     getAvailabilityByUser() {
+        this.loginData = this.userService.getLoginData()
+
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData.user.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
@@ -254,8 +257,9 @@ export class CandidateService {
 
     setAvailability(payload: ISetAvailability) {
         let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp:any = this.ChangeToUTC(payload)
+        let temp: any = this.ChangeToUTC(payload)
         temp = { ...originalTemp, ...temp }
+        temp.userID = `${this.loginData?.companyID ? this.loginData?.companyID : this.loginData.user.userID}`
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         return this.http.post<any>(url, temp);
@@ -264,7 +268,7 @@ export class CandidateService {
 
     setAvailabilityRedirect(payload: ISetAvailability) {
         let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp:any = this.ChangeToUTC(payload)
+        let temp: any = this.ChangeToUTC(payload)
         temp = { ...originalTemp, ...temp }
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;

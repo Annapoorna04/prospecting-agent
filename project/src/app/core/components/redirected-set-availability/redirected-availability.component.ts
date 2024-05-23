@@ -6,6 +6,8 @@ import { CompanyService } from '../../../features/company/services/company.servi
 import { UserService } from '../../../shared/services/user.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { CandidateService } from '../../../features/candidate/candidate.service';
 
 @Component({
   selector: 'hb-redirected-set-availability',
@@ -13,6 +15,7 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './redirected-availability.component.scss'
 })
 export class RedirectedSetAvailability implements OnInit {
+
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -38,54 +41,92 @@ export class RedirectedSetAvailability implements OnInit {
   selectedTimeZone: string = '';
   index = 0;
   token: any
+
   events: IGetAvailability | {} = {};
-  constructor(private loaderService: LoadingSpinnerService,
+  fetchedData: any
+  constructor(
+    private loaderService: LoadingSpinnerService,
     private userService: UserService,
     private companyService: CompanyService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private toastService: MessageService) { }
+    private router: Router, private activatedRoute: ActivatedRoute,
+    private toastService: MessageService
+  ) { }
+
+
   ngOnInit(): void {
-    // const getCompanyId = (): number => {
-    //   let loginData: any = localStorage.getItem('loginData');
-    //   loginData = JSON.parse(loginData);
-    //   return loginData?.companyID;
-    // }
-    // const companyId: number = getCompanyId();
-    // this.fetchCompanyUsers(companyId);
+    this.index = 0;
+    const loginData = this.userService.getLoginData();
+    if (typeof loginData === 'object') {
 
-    this.route.queryParamMap.subscribe((params: any) => {
-      //console.log(params);
-      if (!params.params.token) {
-        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Invalid url' });
-        this.router.navigate(['/home']);
-      }
-      else {
-        this.token = params.params.token
-      }
-    })
+      this.activatedRoute.queryParamMap.subscribe((params: any) => {
+        if (!params.params.token) {
+          this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Invalid url' });
+          this.router.navigate(['/home']);
+        }
+        else {
+          this.token = params.params.token
+        }
+      })
 
-    this.companyService.getAvailabilityRedirect(this.token).subscribe({
-      next: (data: any) => {
-        this.events = data.data;
-      },
-      error: (error) => {
-        //console.log(error);
-      }
-    })
+      this.companyService.getAvailabilityRedirect(this.token).subscribe({
+        next: (data: any) => {
+          this.fetchedData = data.data;
+          console.log(data);
+          this.activatedRoute.queryParams.subscribe((params: any) => {
+            console.log(params);
+            if (params?.type) {
+              this.index = 1;
+            } else {
+              this.index = 0;
+            }
+          });
+        },
+        error: (error) => {
+        }
+      })
+    }
   }
-  apiCallMade = false
 
-  setAvailability(ev: ISetAvailability) {
+  apiCallMade = false
+  currentActiveYear: any
+  currentActiveMonth: any
+
+  setActiveData(e: any) {
+    this.currentActiveMonth = e.month
+    this.currentActiveYear = e.year
+  }
+
+
+  setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
-    this.companyService.setAvailabilityRedirect(ev).subscribe({
+    this.index = 0;
+    this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
-        this.ngOnInit();
-        this.apiCallMade = true
-        this.loaderService.hideLoading();
-        this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        // this.router.navigate(['/home'])
+        setTimeout(() => {
+          this.apiCallMade = true;
+          if (mode === 'calendar') {
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: {
+                type: 'calendar',
+                month: this.currentActiveMonth,
+                year: this.currentActiveYear
+              },
+              queryParamsHandling: 'merge'
+            });
+          } else {
+            console.log('else part');
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: {}, // Clear query params
+              queryParamsHandling: ''
+            });
+          }
+          this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+          this.loaderService.hideLoading();
+          this.fetchedData = null
+          this.ngOnInit(); // Optionally, refresh data if needed
+        }, 1000);
       },
       error: (error) => {
         this.loaderService.hideLoading();
@@ -93,22 +134,8 @@ export class RedirectedSetAvailability implements OnInit {
       }
     });
   }
-  // fetchCompanyUsers(companyID: number): Observable<void> {
-  //   this.companyService.getCompanyUsersByID(companyID).subscribe({
-  //     next: (res) => {
-  //       this.companyUsers = res.data;
-  //       //console.log('Company Users ', this.companyUsers);
-  //     },
-  //     error: (err) => {
-  //       this.toastService.add({
-  //         severity: 'error',
-  //         summary: 'Get Company Users',
-  //         detail: 'Get CompanyUsers failed...',
-  //         life: 3000,
-  //       });
-  //       //console.log(err);
-  //     }
-  //   });
-  //   return EMPTY;
-  // }
+
+
+
+
 }

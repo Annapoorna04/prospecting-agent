@@ -17,6 +17,7 @@ import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
 import { ISetAvailability } from '../../../features/company/models/company.model';
 import moment from 'moment';
+import { ActivatedRoute } from '@angular/router';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -43,6 +44,7 @@ export class CalendarNewComponent implements OnInit {
 
   @Input() inputData: any
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
+  @Output() currentStatus: EventEmitter<any> = new EventEmitter<any>();
   @Input() apiCallMade: boolean = false
   @Input() fromRedirection: boolean = false
   @Input() token: any = null
@@ -217,6 +219,16 @@ export class CalendarNewComponent implements OnInit {
     // }
   ];
 
+  years: number[] = [2022, 2023, 2024]; // Populate with relevant years
+  months: string[] = [
+    'January', 'February', 'March', 'April',
+    'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'
+  ];
+
+  selectedYear: number = new Date().getFullYear();
+  selectedMonth: number = new Date().getMonth() + 1;
+
   calendarOptions = signal<CalendarOptions>({
     plugins: [
       interactionPlugin,
@@ -225,9 +237,9 @@ export class CalendarNewComponent implements OnInit {
       rrulePlugin
     ],
     headerToolbar: {
-      left: 'prev,next today',
+      right: 'prev,next today',
       center: 'title',
-      right: 'dayGridMonth',
+      left: 'prevYear,nextYear',
     },
     initialView: 'dayGridMonth',
     initialEvents: [],
@@ -245,7 +257,9 @@ export class CalendarNewComponent implements OnInit {
       month: 'Month',
       week: 'Week',
       day: 'Day',
-      list: 'List'
+      list: 'List',
+      prevYear: 'Previous Year',
+      nextYear: 'Next Year',
     },
     allDaySlot: false
   });
@@ -261,15 +275,22 @@ export class CalendarNewComponent implements OnInit {
     private elementRef: ElementRef,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
+    private activatedRoute: ActivatedRoute,
     private candidateService: CandidateService
   ) {
-
-
   }
   initialData: any
+  paramsData: any
   ngOnInit(): void {
     console.log(this.inputData);
     this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime
+
+    this.activatedRoute.queryParams.subscribe((e: any) => {
+      if (e?.month) {
+        // console.log(e);
+        this.paramsData = e
+      }
+    })
 
     this.initialData = JSON.parse(JSON.stringify(this.userAvailabilityDateTime))
     this.userAvailabilityDateTime = this.inputData?.userAvailabilityDateTime
@@ -306,6 +327,17 @@ export class CalendarNewComponent implements OnInit {
     // } else {
     this.fetchAvailability()
     // }
+
+  }
+  ngAfterViewInit() {
+    // console.log('here', this.paramsData);
+    if (this.paramsData?.month) {
+      let month = this.paramsData?.month < 10 ? '0' + `${this.paramsData?.month}` : this.paramsData?.month
+      let date = `${this.paramsData.year}-${month}-01`
+      // console.log(date);
+
+      this.calendarComponent.getApi().changeView('dayGridMonth', date);
+    }
   }
 
   dayMap: any = {
@@ -341,8 +373,8 @@ export class CalendarNewComponent implements OnInit {
     if (val === "fetchWeekend") {
 
 
-      console.log(this.selectedStartDate);
-      console.log(this.selectedEndDate);
+      // console.log(this.selectedStartDate);
+      // console.log(this.selectedEndDate);
 
       this.userAvailabilityDayTime.forEach(dayAvailability => {
         const day = this.rruleMap[dayAvailability.day];
@@ -398,7 +430,7 @@ export class CalendarNewComponent implements OnInit {
       }
     });
 
-    console.log({ event: events });
+    // console.log({ event: events });
 
     return events;
   }
@@ -410,11 +442,12 @@ export class CalendarNewComponent implements OnInit {
   }
   viewChangeInProgress: any
   renderType: any = "dayGridMonth"
-
+  currentActiveYear: any
+  currentActiveMonth: any
   async handleDatesSet(e: any) {
 
-    console.log(e?.startStr);
-    console.log(e?.endStr);
+    // console.log(e?.startStr);
+    // console.log(e?.endStr);
 
 
     this.selectedStartDate = e?.startStr;
@@ -428,6 +461,8 @@ export class CalendarNewComponent implements OnInit {
     const startMonth = startDate.getMonth();
     const startYear = startDate.getFullYear();
 
+
+
     let newMonth = startMonth
     let newYear = startYear;
 
@@ -438,6 +473,10 @@ export class CalendarNewComponent implements OnInit {
         newYear += 1;
       }
     }
+
+    this.currentActiveMonth = newMonth + 1
+    this.currentActiveYear = newYear
+
     this.renderType = e?.view?.type
     if (e?.view?.type == "dayGridMonth") {
       this.selectedStartDate = new Date(newYear, newMonth, 1).toISOString();
@@ -462,8 +501,20 @@ export class CalendarNewComponent implements OnInit {
       this.selectedEndDate = this.convertDate(this.selectedEndDate);
     }
 
+    const prevYearText = newYear - 1; // Calculate the previous year
+    const nextYearText = newYear + 1; // Calculate the next year
+
     this.calendarOptions.update((options) => ({
       ...options,
+      buttonText: {
+        today: 'Today',
+        month: 'Month',
+        week: 'Week',
+        day: 'Day',
+        list: 'List',
+        prevYear: `<< ${prevYearText}`,
+        nextYear: `${nextYearText} >>`
+      },
       events: this.convertAvailabilityToEvents("fetchWeekend"),
       dayCellDidMount: this.dayCellDidMount.bind(this)
     }));
@@ -557,7 +608,7 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleDateSelect(selectInfo: DateSelectArg) {
-    console.log("handle select", selectInfo);
+    // console.log("handle select", selectInfo);
     const title = prompt('Please enter a new title for your event');
     const calendarApi = selectInfo.view.calendar;
 
@@ -575,7 +626,7 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleEventClick(clickInfo: EventClickArg) {
-    console.log("handle event click", clickInfo);
+    // console.log("handle event click", clickInfo);
     // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
     //   clickInfo.event.remove();
     // }
@@ -839,7 +890,6 @@ export class CalendarNewComponent implements OnInit {
     });
 
 
-    
 
     let matchFound = false;
     if (initialIndex !== -1) {
@@ -885,7 +935,7 @@ export class CalendarNewComponent implements OnInit {
   }
 
   viewEvent(data: any) {
-    console.log('toggle event for date', data);
+    // console.log('toggle event for date', data);
 
     this.calendarComponent.getApi().changeView('timeGridDay', data);
   }
@@ -919,17 +969,17 @@ export class CalendarNewComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     // console.log(changes['render'].currentValue);
 
-    if (changes['render'].currentValue) {
-      this.render = changes['render'].currentValue
+    if (changes['render']?.currentValue) {
+      this.render = changes['render']?.currentValue
       if (this.render) {
-        console.log('triggered');
+        // console.log('triggered');
 
         this.ngOnInit()
         this.renderCalendar()
         this.forceRerenderCalendar()
       }
     }
-    if (changes['inputData'].currentValue) {
+    if (changes['inputData']?.currentValue) {
       this.ngOnInit()
       this.renderCalendar()
       this.forceRerenderCalendar()
@@ -1064,8 +1114,8 @@ export class CalendarNewComponent implements OnInit {
 
   toggleMenu(index: number, day: any): void {
 
-    console.log(index);
-    console.log(day);
+    // console.log(index);
+    // console.log(day);
 
 
     if (this.activeMenuIndex === index) {
@@ -1247,7 +1297,7 @@ export class CalendarNewComponent implements OnInit {
   }
 
   toogleElment(data: any) {
-    console.log(data);
+    // console.log(data);
 
     if (this.getFromarrayControls(data.name).value.length == 0) {
       return
@@ -1270,7 +1320,7 @@ export class CalendarNewComponent implements OnInit {
 
   saveDateWiseTime() {
 
-    console.log(this.dateWiseTime);
+    // console.log(this.dateWiseTime);
 
     if (this.dateWiseTime.length > 0) {
       this.dateWiseTime.forEach((existingData: any, index: any) => {
@@ -1317,12 +1367,12 @@ export class CalendarNewComponent implements OnInit {
       let localDate: any = new Date(item?.date.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
       localDate = moment(localDate).format('yyyy-MM-DD');
       if (localDate === targetDateUTC) {
-        console.log(localDate);
+        // console.log(localDate);
         return item
       }
     });
 
-    console.log(temp);
+    // console.log(temp);
 
     if (temp?.length > 0) {
       temp[0]?.availabilityTimeDTO.forEach((d: any) => {
@@ -1333,7 +1383,7 @@ export class CalendarNewComponent implements OnInit {
       this.getDateArray.push(this.createWeeklyHours([]))
     }
 
-    console.log(this.getDateArray.value);
+    // console.log(this.getDateArray.value);
 
   }
 
@@ -1373,8 +1423,6 @@ export class CalendarNewComponent implements OnInit {
     formObject.userId = loginData?.userID;
     formObject.createdBy = loginData?.email
 
-
-
     let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
 
     filtereddateWiseTime.forEach((data: any) => {
@@ -1400,13 +1448,14 @@ export class CalendarNewComponent implements OnInit {
     this.showWeekAvailability = false
 
 
-    console.log(this.initialData);
-    console.log(formObject.userAvailabilityDateTime);
+    // console.log(this.initialData);
+    // console.log(formObject.userAvailabilityDateTime);
 
 
     let newResult = []
     newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
     formObject.userAvailabilityDateTime = newResult
+    this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
     this.payload.emit(formObject);
   }
 

@@ -40,7 +40,9 @@
                         </div>
 
                     </ng-template>
-                    <hb-calendar-new *ngIf="index == 1" [render]="index == 1 ? true : false "  (payload)="setAvailability($event,'calendar')" [inputData]="fetchedData" ></hb-calendar-new>
+                    <hb-calendar-new *ngIf="index == 1 && fetchedData" [render]="index == 1 ? true : false "
+                        (currentStatus)="setActiveData($event)" (payload)="setAvailability($event,'calendar')"
+                        [inputData]="fetchedData"></hb-calendar-new>
                 </p-tabPanel>
                 <!-- <div class="time-zone d-flex align-items-center">
                     <span class="me-2" style="margin-top:6px;">Time Zone</span>
@@ -51,3 +53,4 @@
         </div>
     </div>
 </div>
+<hb-spinner></hb-spinner>

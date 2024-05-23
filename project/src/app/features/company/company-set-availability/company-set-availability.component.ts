@@ -44,60 +44,76 @@ export class CompanySetAvailabilityComponent implements OnInit {
     private companyService: CompanyService,
     private availabilitySrvc: AvailabilityService,
     private loadingService: LoadingSpinnerService,
-    private router: Router,
-    private route: ActivatedRoute,
+    private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService) { }
-  ngOnInit(): void {
-    this.index = 0
-    const loginData = this.userService.getLoginData()
-    if (typeof loginData === 'object') {
-      // this.companyService.getAvailability(loginData.userID).subscribe({
-      //   next: (data: any) => {
-      //     this.events = data;
-      //   },
-      //   error: (error) => {
-      //   }
-      // })
 
+
+  ngOnInit(): void {
+    this.index = 0;
+    const loginData = this.userService.getLoginData();
+    if (typeof loginData === 'object') {
+      this.loaderService.showLoading();
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          this.fetchedData = data.data
+          this.fetchedData = data.data;
           console.log(data);
-          this.route.queryParams.subscribe((params: any) => {
+          this.activatedRoute.queryParams.subscribe((params: any) => {
             console.log(params);
             if (params?.type) {
-              this.index = 1
+              this.index = 1;
+            } else {
+              this.index = 0;
             }
-            else {
-              this.index = 0
-            }
-          })
+          });
+          this.loaderService.hideLoading();
         },
         error: (err: any) => {
-          this.loadingService.hideLoading()
+          this.loadingService.hideLoading();
         }
-      })
+      });
     }
-
   }
+
   apiCallMade = false
+  currentActiveYear: any
+  currentActiveMonth: any
+
+  setActiveData(e: any) {
+    this.currentActiveMonth = e.month
+    this.currentActiveYear = e.year
+  }
+
 
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
-    this.index = 0
+    this.index = 0;
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
-        this.apiCallMade = true
-        this.loaderService.hideLoading();
-        this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        if (mode == 'calendar') {
-          this.router.navigateByUrl("company/set-availability?type=calendar")
-        }
-        else {
-          this.router.navigateByUrl("company/set-availability")
-        }
-        this.ngOnInit();
-
+        setTimeout(() => {
+          this.apiCallMade = true;
+          if (mode === 'calendar') {
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: {
+                type: 'calendar',
+                month: this.currentActiveMonth,
+                year: this.currentActiveYear
+              },
+              queryParamsHandling: 'merge'
+            });
+          } else {
+            console.log('else part');
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: {}, // Clear query params
+              queryParamsHandling: ''
+            });
+          }
+          this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+          this.loaderService.hideLoading();
+          this.fetchedData = null
+          this.ngOnInit(); // Optionally, refresh data if needed
+        }, 1000);
       },
       error: (error) => {
         this.loaderService.hideLoading();

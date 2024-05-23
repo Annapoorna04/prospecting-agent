@@ -1,7 +1,9 @@
 <div class="page-container">
     <!-- <hb-sidebar></hb-sidebar> -->
     <hb-spinner></hb-spinner>
+
     <div class="color-bg page-content">
+
         <hb-header-navbar feature="interviewer"></hb-header-navbar>
 
         <div class="container-fluid">
@@ -27,7 +29,7 @@
                         </div>
 
                     </ng-template>
-                    <hb-weekly-hours *ngIf="index == 0" (payload)="setAvailability($event)"
+                    <hb-weekly-hours *ngIf="index == 0" (payload)="setAvailability($event,'week')"
                         [apiCallMade]="apiCallMade"></hb-weekly-hours>
                 </p-tabPanel>
                 <p-tabPanel>
@@ -41,15 +43,10 @@
                         </div>
 
                     </ng-template>
-                    <hb-calendar-view *ngIf="index == 1" (payload)="setAvailability($event)"
-                        [responseEvents]="events"></hb-calendar-view>
+                    <hb-calendar-new *ngIf="index == 1 && fetchedData" [render]="index == 1 ? true : false "
+                        (currentStatus)="setActiveData($event)" (payload)="setAvailability($event,'calendar')"
+                        [inputData]="fetchedData"></hb-calendar-new>
                 </p-tabPanel>
-                <!-- <div class="time-zone d-flex align-items-center">
-                    <span class="me-2" style="margin-top:6px;">Time Zone</span>
-                    <p-dropdown class="setAvailability" [options]="timeZone" [(ngModel)]="selectedTimeZone"
-                        placeholder="Select Time Zone" optionLabel="timeZoneName" optionValue="timeZoneValue"
-                        [showClear]="true"></p-dropdown>
-                </div> -->
             </p-tabView>
         </div>
     </div>

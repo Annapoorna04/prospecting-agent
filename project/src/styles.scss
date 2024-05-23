@@ -571,12 +571,19 @@ textarea:focus,
   // height: 40px !important;
 }
 
-.fc .fc-timegrid-axis-frame{
+.fc .fc-timegrid-axis-frame {
   // height: 40px !important;
 }
 
-.fc .fc-daygrid-day-frame{
+.fc-toolbar-chunk {
   // height: 40px !important;
+  display: flex  !important;
+}
+
+.fc .fc-button-group {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
 }
 
 .fc .fc-view-harness-active>.fc-view {
@@ -607,7 +614,7 @@ textarea:focus,
   // background: var(--blue) !important;
 }
 
-.fc-theme-standard .fc-popover{
+.fc-theme-standard .fc-popover {
   width: fit-content;
 }
 

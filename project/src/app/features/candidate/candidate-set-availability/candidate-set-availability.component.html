@@ -1,5 +1,4 @@
 <div class="page-container">
-    <hb-spinner></hb-spinner>
     <div class="color-bg page-content">
         <div class="container-fluid">
             <div class="d-flex justify-content-end mt-3 me-2">
@@ -15,7 +14,8 @@
                 (onChange)="index == 0 ? index = 1 : index = 0 ">
                 <p-tabPanel>
                     <ng-template pTemplate="header">
-                        <div [ngClass]="index == 0 ? 'bg-green' :'' " class="d-flex flex-row align-items-center gap-2 p-2">
+                        <div [ngClass]="index == 0 ? 'bg-green' :'' "
+                            class="d-flex flex-row align-items-center gap-2 p-2">
                             <span class="material-symbols-outlined" [ngClass]="index == 1 ? 'green' :'' ">
                                 calendar_today
                             </span>
@@ -23,11 +23,13 @@
                         </div>
 
                     </ng-template>
-                    <hb-weekly-hours [isCandidate]="true" *ngIf="index == 0" (payload)="setAvailability($event)" [apiCallMade]="apiCallMade" ></hb-weekly-hours>
+                    <hb-weekly-hours *ngIf="index == 0" (payload)="setAvailability($event,'week')"
+                        [apiCallMade]="apiCallMade"></hb-weekly-hours>
                 </p-tabPanel>
                 <p-tabPanel>
                     <ng-template pTemplate="header">
-                        <div [ngClass]="index == 1 ? 'bg-green' :'' " class="d-flex flex-row align-items-center gap-2 p-2">
+                        <div [ngClass]="index == 1 ? 'bg-green' :'' "
+                            class="d-flex flex-row align-items-center gap-2 p-2">
                             <span class="material-symbols-outlined" [ngClass]="index == 0 ? 'green' :'' ">
                                 calendar_today
                             </span>
@@ -35,7 +37,9 @@
                         </div>
 
                     </ng-template>
-                    <hb-calendar-view [isCandidate]="true" *ngIf="index == 1" (payload)="setAvailability($event)" [responseEvents]="events"></hb-calendar-view>
+                    <hb-calendar-new *ngIf="index == 1 && fetchedData" [render]="index == 1 ? true : false "
+                        (currentStatus)="setActiveData($event)" (payload)="setAvailability($event,'calendar')"
+                        [inputData]="fetchedData"></hb-calendar-new>
                 </p-tabPanel>
                 <!-- <div class="time-zone d-flex align-items-center">
                     <span class="me-2" style="margin-top:6px;">Time Zone</span>
@@ -46,3 +50,4 @@
         </div>
     </div>
 </div>
+<hb-spinner></hb-spinner>
