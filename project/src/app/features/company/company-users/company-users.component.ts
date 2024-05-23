@@ -565,15 +565,22 @@ export class CompanyUsersComponent {
     return header + '\n' + rows;
   }
 
+
   processExcelRetrievedData(data: any): any {
     const result: any = { error: false, successData: [], failureData: [], message: '', total: 0 };
     const loginData: any = this.userService.getLoginData();
     const emailData = loginData.email.split('@');
     const mailFormat = emailData[emailData.length - 1];
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
     if (data.length > 100) {
       result.error = true;
       result.message = "Can only process 100 data at a time.";
-    } else {
+    } else if (data.length == 100) {
+      result.error = true;
+      result.message = "Cannot upload empty file";
+    }
+    else {
       result.total = data.length
       const uniqueEmails = new Set(); // Set to store unique email addresses
       data.forEach((entry: any) => {
@@ -583,6 +590,9 @@ export class CompanyUsersComponent {
           result.failureData.push(formattedEntry);
         } else if (formattedEntry.FirstName.length < 3 || formattedEntry.LastName.length < 3) {
           formattedEntry.remarks = "First name and last name must be at least 3 characters long.";
+          result.failureData.push(formattedEntry);
+        } else if (!emailRegex.test(formattedEntry.Email)) {
+          formattedEntry.remarks = "Invalid email address format.";
           result.failureData.push(formattedEntry);
         } else if (!formattedEntry.Email.endsWith(`@${mailFormat}`)) {
           formattedEntry.remarks = "Email must belong to the company domain.";
