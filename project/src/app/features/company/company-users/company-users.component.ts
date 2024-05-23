@@ -17,6 +17,7 @@ import { Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import { environment } from '../../../../environments/environment';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'hb-company-users',
@@ -39,7 +40,7 @@ export class CompanyUsersComponent {
     private userService: UserService
   ) {
     this.loginData = JSON.parse(this.loginData),
-    this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
+      this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
   }
 
   currentUser!: ICurrentUser | null;
@@ -91,7 +92,7 @@ export class CompanyUsersComponent {
   toDeleteIndex: number = -1;
   showFileUpload: boolean = false;
   fileSelected: boolean = false;
-  selectedFile : any;
+  selectedFile: any;
   ngOnInit() {
 
     this.gridColumns = [
@@ -393,7 +394,7 @@ export class CompanyUsersComponent {
       });
       return
     }
-    if(user.isActive){
+    if (user.isActive) {
       message = 'Do you want to deactivate this user?'
       status = 'inactive'
     } else {
@@ -432,7 +433,7 @@ export class CompanyUsersComponent {
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         console.log(data)
-        if(data.success){
+        if (data.success) {
           this.loadingService.hideLoading();
           this.toastService.add({
             severity: 'success',
@@ -453,7 +454,7 @@ export class CompanyUsersComponent {
     })
   }
 
-  initFileUpload(){
+  initFileUpload() {
     this.showFileUpload = true;
     this.fileSelected = false;
   }
@@ -469,30 +470,137 @@ export class CompanyUsersComponent {
       this.fileSelected = false;
     }
   }
+  finalResult: any
 
-  uploadClicked(){
-    this.companyService.bulkUpload(this.loginData.userID, this.selectedFile).subscribe({
-          next: (data: any) => {
+  async uploadClicked() {
 
-              // console.log('response data',data);
-
-              this.toastService.add({
-                  summary: 'Bulk Upload',
-                  severity: 'Success',
-                  detail: data.message,
-              });
-              this.showFileUpload = false;
-              this.ngOnInit();
-          }, error: (err: any) => {
-            // console.log('error hit',err);
-              this.toastService.add({
-                  summary: 'Bulk Upload',
-                  severity: 'error',
-                  detail: 'Error during bulk upload.',
-              });
-              this.showFileUpload = false;
-              this.ngOnInit();
+    this.loadingService.showLoading()
+    this.showFileUpload = false;
+    let temp = await this.readFile(this.selectedFile);
+    this.finalResult = this.processExcelRetrievedData(temp)
+    if (this.finalResult.error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Bulk upload error',
+        detail: this.finalResult?.message
+      });
+      this.loadingService.hideLoading()
+      return
+    }
+    if (this.finalResult.successData.length > 0) {
+      let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
+      console.log(file);
+      this.companyService.bulkUpload(this.loginData.userID, file).subscribe({
+        next: (data: any) => {
+          this.loadingService.hideLoading()
+          this.toastService.add({
+            summary: 'Bulk Upload',
+            severity: 'Success',
+            detail: data.message,
+          });
+          if (this.finalResult.failureData.length > 0) {
+            this.showBulkErrorReportTrue = true
+            this.failureData = this.finalResult.failureData
           }
+          else {
+            this.ngOnInit();
+          }
+        }, error: (err: any) => {
+          // console.log('error hit',err);
+          this.loadingService.hideLoading()
+          this.toastService.add({
+            summary: 'Bulk Upload',
+            severity: 'error',
+            detail: 'Error during bulk upload.',
+          });
+          this.showBulkErrorReportTrue = false
+          this.ngOnInit();
+        }
       })
+    }
+    else {
+      this.showBulkErrorReportTrue = true
+      this.failureData = this.finalResult.failureData
+    }
   }
+
+  failureData: any
+  showBulkErrorReportTrue = false
+
+  readFile(file: File): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = reader.result;
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true });
+        console.log('File data in JSON format:', jsonData);
+        resolve(jsonData);
+      };
+      reader.onerror = (error) => {
+        reject(error);
+      };
+      reader.readAsBinaryString(file);
+    });
+  }
+
+  convertJsonToFile(jsonData: any[], fileName: string) {
+    let buffer: ArrayBuffer;
+    let mimeType: string;
+    const worksheet = XLSX.utils.json_to_sheet(jsonData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+    buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const blob = new Blob([buffer], { type: mimeType });
+    const file = new File([blob], fileName + '.xlsx', { type: mimeType });
+    return file;
+  }
+
+  convertJsonToCSV(jsonData: any[]): string {
+    const header = Object.keys(jsonData[0]).join(',');
+    const rows = jsonData.map(obj => Object.values(obj).join(',')).join('\n');
+    return header + '\n' + rows;
+  }
+
+  processExcelRetrievedData(data: any): any {
+    const result: any = { error: false, successData: [], failureData: [], message: '', total: 0 };
+    const loginData: any = this.userService.getLoginData();
+    const emailData = loginData.email.split('@');
+    const mailFormat = emailData[emailData.length - 1];
+    if (data.length > 100) {
+      result.error = true;
+      result.message = "Can only process 100 data at a time.";
+    } else {
+      result.total = data.length
+      const uniqueEmails = new Set(); // Set to store unique email addresses
+      data.forEach((entry: any) => {
+        const formattedEntry: any = { ...entry };
+        if (!formattedEntry.AccessLevel || !formattedEntry.FirstName || !formattedEntry.LastName || !formattedEntry.Email) {
+          formattedEntry.remarks = "Required fields are missing.";
+          result.failureData.push(formattedEntry);
+        } else if (formattedEntry.FirstName.length < 3 || formattedEntry.LastName.length < 3) {
+          formattedEntry.remarks = "First name and last name must be at least 3 characters long.";
+          result.failureData.push(formattedEntry);
+        } else if (!formattedEntry.Email.endsWith(`@${mailFormat}`)) {
+          formattedEntry.remarks = "Email must belong to the company domain.";
+          result.failureData.push(formattedEntry);
+        } else if (uniqueEmails.has(formattedEntry.Email)) {
+          formattedEntry.remarks = "Duplicate email address.";
+          result.failureData.push(formattedEntry);
+        } else {
+          uniqueEmails.add(formattedEntry.Email);
+          result.successData.push(formattedEntry);
+        }
+      });
+    }
+    return result;
+  }
+
+
+
+
+
 }
