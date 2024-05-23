@@ -130,7 +130,9 @@ export class PaymentCheckoutComponent implements OnInit {
     window.paypal.Buttons({
 
       createOrder: (data: any, actions: any) => {
-        this.loadingService.showLoading();
+        // this.loadingService.showLoading()
+        console.log('aaaa');
+        ;
         this.count++
         this.userService.setCount(this.currentUser, this.count)
         if (this.count > 10) {
@@ -153,6 +155,7 @@ export class PaymentCheckoutComponent implements OnInit {
               this.userService.clearLoginUser()
             }, 500)
           })
+          this.loadingService.hideLoading();
           return
         }
 
@@ -169,22 +172,29 @@ export class PaymentCheckoutComponent implements OnInit {
       },
       onApprove: async (data: any, actions: any) => {
         try {
-          this.loadingService.showLoading();
+          this.loadingService.showLoading()
+          console.log('bbbb');
           this.paymentDetails = data;
           await this.updateSession()
+          console.log('zzz');
           const fetchedDetails = await actions.order.get();
           await this.updateSession()
+          console.log('xxx');
           this.fetchedDetails = fetchedDetails;
           const captureDetails = await actions.order.capture();
           await this.updateSession()
+          console.log('yyy');
           this.capturedDetails = captureDetails;
+          this.loadingService.hideLoading();
           this.generateToken();
         } catch (err) {
+          console.log('www');
           this.loadingService.hideLoading();
           this.handlePaymentError(this.paymentDetails)
         }
       },
       onError: (err: any) => {
+        console.log('ppp');
         this.loadingService.hideLoading();
       }
     }).render(this.paymentRef.nativeElement);
@@ -193,7 +203,9 @@ export class PaymentCheckoutComponent implements OnInit {
   handlePaymentError(paymentDetails: any) {
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
-    this.loadingService.showLoading();
+    this.loadingService.showLoading()
+    console.log('cccc');
+    ;
 
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
@@ -215,9 +227,8 @@ export class PaymentCheckoutComponent implements OnInit {
             transactionDate: new Date(orderData.create_time).toISOString()
           }
           this.updateSession(formObject)
-
           this.submitPayment(formObject)
-
+          this.loadingService.hideLoading();
         })
       },
       (error: any) => {
@@ -229,7 +240,9 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   generateToken() {
-    this.loadingService.showLoading();
+    this.loadingService.showLoading()
+    console.log('dddd');
+    ;
 
     this.paypalService.generateAccessToken().subscribe(
       async (response: any) => {
@@ -246,7 +259,9 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
   getOrderDetails() {
-    this.loadingService.showLoading();
+    this.loadingService.showLoading()
+    console.log('eeee');
+    ;
 
     this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe(
       (response: any) => {
@@ -279,7 +294,9 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   updateSession(data?: any) {
-    this.loadingService.showLoading();
+    this.loadingService.showLoading()
+    console.log('ffff');
+    ;
 
     let formObject = { ...this.loginData }
     formObject.subscriptionID = this.subscriptionId
@@ -328,7 +345,9 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   submitPayment(payload: any) {
-    this.loadingService.showLoading();
+    this.loadingService.showLoading()
+    console.log('ggg');
+    ;
 
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
@@ -353,10 +372,10 @@ export class PaymentCheckoutComponent implements OnInit {
       error: (error: any) => {
         this.visible = true
         // this.downloadAsPDF()
+        this.loadingService.hideLoading();
         this.paypalService.updatePaymentSubject(true)
         alert("Please wait until we update your transaction details in hyperbrain server. You can proceed to other action but please don't close the tab.")
         localStorage.setItem('errorPaymentApi', 'true')
-        this.loadingService.hideLoading();
         console.error('Error:', error);
       }
     })
