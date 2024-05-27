@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
@@ -29,18 +29,25 @@ export class CompanyUsersComponent {
   loginData: any = localStorage.getItem('loginData')
   userUploadTemplate: string = '';
 
+  userListForm: FormGroup = new FormGroup({})
+
   constructor(
     private companyService: CompanyService,
-    private fb: FormBuilder,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private router: Router,
+    private fb: FormBuilder,
     private confirmationService: ConfirmationService,
     private userService: UserService
   ) {
     this.loginData = JSON.parse(this.loginData),
       this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
+
+    this.userListForm = this.fb.group({
+      data: new FormArray([])
+    })
+
   }
 
   currentUser!: ICurrentUser | null;
@@ -60,9 +67,9 @@ export class CompanyUsersComponent {
   rowPerpage: any = 10
 
   roleList = [
-    { name: 'Company Admin', value: 'COMPANY_ADMIN', checked: false },
-    { name: 'HR Manager', value: 'HIRING_MANAGER', checked: false },
-    { name: 'Internal Interviewer', value: 'INTERVIEWER_INTERNAL', checked: false },
+    { name: 'Company Admin', value: 'Company_Admin', checked: false },
+    { name: 'HR Manager', value: 'HR_Manager', checked: false },
+    { name: 'Internal Interviewer', value: 'Internal_Interviewer', checked: false },
   ]
   showRoleError = false;
   displayActionModal: boolean = false;
@@ -131,6 +138,7 @@ export class CompanyUsersComponent {
 
         this.getCompanyUsers()
       });
+
   }
 
   roleChanged(roleValue: string, ev: any) {
@@ -147,6 +155,7 @@ export class CompanyUsersComponent {
         }
       }
     });
+
   }
 
   getCompanyUsers() {
@@ -472,12 +481,41 @@ export class CompanyUsersComponent {
   }
   finalResult: any
 
-  async uploadClicked() {
+
+  get userListArray() {
+    return this.userListForm.get('data') as FormArray
+  }
+
+  createUserListDaata(data?: any) {
+    return new FormGroup({
+      FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
+      LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
+      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required] }),
+      AccessLevel: new FormControl(data?.AccessLevel ? data?.AccessLevel : '', { validators: [Validators.required] }),
+      remarks: new FormControl(data?.remarks ? data?.remarks : '')
+    })
+  }
+
+  addKeyUserList(data?: any) {
+    this.userListArray.push(this.createUserListDaata(data))
+  }
+
+  removekeyUserListData(index: any) {
+    this.userListArray.removeAt(index)
+  }
+
+
+
+  async uploadClicked(dataSorted?: any) {
 
     this.loadingService.showLoading()
-    this.showFileUpload = false;
-    let temp = await this.readFile(this.selectedFile);
-    this.finalResult = this.processExcelRetrievedData(temp)
+
+    if (!dataSorted) {
+      this.showFileUpload = false;
+      let temp = await this.readFile(this.selectedFile);
+      this.finalResult = this.processExcelRetrievedData(temp)
+    }
+
     if (this.finalResult.error) {
       this.toastService.add({
         severity: 'error',
@@ -493,25 +531,48 @@ export class CompanyUsersComponent {
       this.companyService.bulkUpload(this.loginData.userID, file).subscribe({
         next: (data: any) => {
           this.loadingService.hideLoading()
-          this.toastService.add({
-            summary: 'Bulk Upload',
-            severity: 'Success',
-            detail: data.message,
-          });
+
+
+          data.data.invitedUserList.forEach((e: any) => {
+            if (e.message !== 'User Invited successfully ') {
+              let fo = <any>{}
+              fo.FirstName = e?.invitedUser?.firstName
+              fo.LastName = e?.invitedUser?.lastName
+              fo.Email = e?.invitedUser?.email
+              fo.AccessLevel = e?.invitedUser?.userType
+              fo.remarks = e?.message
+              this.finalResult.failureData.push(fo)
+            }
+          })
+
           if (this.finalResult.failureData.length > 0) {
             this.showBulkErrorReportTrue = true
             this.failureData = this.finalResult.failureData
+            console.log(this.failureData);
+
+            this.failureData.forEach((e: any) => {
+              this.addKeyUserList(e)
+            })
+
+            console.log(this.userListForm.value);
+
+
           }
           else {
             this.ngOnInit();
           }
+          this.toastService.add({
+            summary: 'Bulk Upload',
+            severity: 'success',
+            detail: data.message,
+          });
         }, error: (err: any) => {
           // console.log('error hit',err);
           this.loadingService.hideLoading()
           this.toastService.add({
-            summary: 'Bulk Upload',
             severity: 'error',
-            detail: 'Error during bulk upload.',
+            summary: 'Bulk upload error',
+            detail: 'Error uploading data'
           });
           this.showBulkErrorReportTrue = false
           this.ngOnInit();
@@ -565,6 +626,17 @@ export class CompanyUsersComponent {
     return header + '\n' + rows;
   }
 
+  reUploadData() {
+    this.userListForm.markAllAsTouched()
+    if (this.userListForm.invalid) {
+      return
+    }
+    this.loadingService.showLoading()
+    this.finalResult = this.processExcelRetrievedData(this.userListForm.value.data)
+    this.userListArray.clear();
+    this.showBulkErrorReportTrue = false
+    this.uploadClicked(true)
+  }
 
   processExcelRetrievedData(data: any): any {
     const result: any = { error: false, successData: [], failureData: [], message: '', total: 0 };
