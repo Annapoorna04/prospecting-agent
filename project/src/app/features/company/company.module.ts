@@ -36,6 +36,7 @@ import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
+import { RoleManagementComponent } from './role-management/role-management.component';
 
 
 @NgModule({
@@ -72,7 +73,8 @@ import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/vi
     InterviewersComponent,
     InterviewerProfileComponent,
     ViewInterviewComponent,
-    ViewInterviewerFeedbackComponent
+    ViewInterviewerFeedbackComponent,
+    RoleManagementComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
   exports: [

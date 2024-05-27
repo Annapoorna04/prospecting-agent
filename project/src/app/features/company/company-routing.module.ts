@@ -27,6 +27,7 @@ import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
+import { RoleManagementComponent } from './role-management/role-management.component';
 
 
 
@@ -51,6 +52,7 @@ const routes: Routes = [
   { path: 'payment-checkout/:id', component: PaymentCheckoutComponent },
   { path: 'paymentPlan', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'role-management', component: RoleManagementComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/update-user/:id', component: UpdateUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

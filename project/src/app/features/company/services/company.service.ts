@@ -772,7 +772,11 @@ export class CompanyService {
     const formData = new FormData();
     formData.append('file', files);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload?userID=${userID}`, formData)
-}
+  }
+
+  checkForDuplicateUser(data: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuservalidationbulkupload`, data)
+  }
 
 
 }

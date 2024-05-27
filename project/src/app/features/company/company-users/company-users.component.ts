@@ -513,7 +513,11 @@ export class CompanyUsersComponent {
     if (!dataSorted) {
       this.showFileUpload = false;
       let temp = await this.readFile(this.selectedFile);
+      console.log(temp);
+
       this.finalResult = this.processExcelRetrievedData(temp)
+      console.log(this.finalResult);
+
     }
 
     if (this.finalResult.error) {
@@ -526,62 +530,98 @@ export class CompanyUsersComponent {
       return
     }
     if (this.finalResult.successData.length > 0) {
-      let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
-      console.log(file);
-      this.companyService.bulkUpload(this.loginData.userID, file).subscribe({
+
+      this.companyService.checkForDuplicateUser(this.finalResult.successData).subscribe({
         next: (data: any) => {
-          this.loadingService.hideLoading()
 
+          let temp = JSON.parse(JSON.stringify(this.finalResult.successData))
+          this.finalResult.successData = []
 
-          data.data.invitedUserList.forEach((e: any) => {
-            if (e.message !== 'User Invited successfully ') {
-              let fo = <any>{}
-              fo.FirstName = e?.invitedUser?.firstName
-              fo.LastName = e?.invitedUser?.lastName
-              fo.Email = e?.invitedUser?.email
-              fo.AccessLevel = e?.invitedUser?.userType
-              fo.remarks = e?.message
-              this.finalResult.failureData.push(fo)
+          data.data.forEach((entry: any) => {
+            const matchedEntry = temp.find((e: any) => e.Email === entry.email);
+            if (entry.userExists) {
+              let fo = { ...matchedEntry }
+              fo.remarks = "User exist"
+              this.finalResult.failureData.push(fo);
+            } else {
+              this.finalResult.successData.push(matchedEntry);
             }
-          })
+          });
 
-          if (this.finalResult.failureData.length > 0) {
+          if (this.finalResult.successData.length > 0) {
+            let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
+            this.companyService.bulkUpload(this.loginData.userID, file).subscribe({
+              next: (data: any) => {
+
+                data.data.invitedUserList.forEach((e: any) => {
+                  if (e.message !== 'User Invited successfully ') {
+                    let fo = <any>{}
+                    fo.FirstName = e?.invitedUser?.firstName
+                    fo.LastName = e?.invitedUser?.lastName
+                    fo.Email = e?.invitedUser?.email
+                    fo.AccessLevel = e?.invitedUser?.userType
+                    fo.remarks = e?.message
+                    this.finalResult.failureData.push(fo)
+                  }
+                })
+
+                if (this.finalResult.failureData.length > 0) {
+                  this.showBulkErrorReportTrue = true
+                  this.failureData = this.finalResult.failureData
+                  console.log(this.failureData);
+
+                  this.failureData.forEach((e: any) => {
+                    this.addKeyUserList(e)
+                  })
+                }
+                else {
+                  this.ngOnInit();
+                }
+                this.toastService.add({
+                  summary: 'Bulk Upload',
+                  severity: 'success',
+                  detail: data.message,
+                });
+                this.loadingService.hideLoading()
+              }, error: (err: any) => {
+                // console.log('error hit',err);
+                this.loadingService.hideLoading()
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Bulk upload error',
+                  detail: 'Error uploading data'
+                });
+                this.showBulkErrorReportTrue = false
+                this.ngOnInit();
+              }
+            })
+          } else {
             this.showBulkErrorReportTrue = true
             this.failureData = this.finalResult.failureData
-            console.log(this.failureData);
-
             this.failureData.forEach((e: any) => {
               this.addKeyUserList(e)
             })
-
-            console.log(this.userListForm.value);
-
-
+            this.loadingService.hideLoading()
           }
-          else {
-            this.ngOnInit();
-          }
-          this.toastService.add({
-            summary: 'Bulk Upload',
-            severity: 'success',
-            detail: data.message,
-          });
-        }, error: (err: any) => {
-          // console.log('error hit',err);
+
+        },
+        error: (err: any) => {
           this.loadingService.hideLoading()
           this.toastService.add({
             severity: 'error',
             summary: 'Bulk upload error',
             detail: 'Error uploading data'
           });
-          this.showBulkErrorReportTrue = false
-          this.ngOnInit();
         }
       })
     }
     else {
       this.showBulkErrorReportTrue = true
       this.failureData = this.finalResult.failureData
+      this.failureData.forEach((e: any) => {
+        this.addKeyUserList(e)
+      })
+      this.loadingService.hideLoading()
     }
   }
 
@@ -629,6 +669,13 @@ export class CompanyUsersComponent {
   reUploadData() {
     this.userListForm.markAllAsTouched()
     if (this.userListForm.invalid) {
+
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid data',
+        detail: 'Please enter valid data.'
+      });
+
       return
     }
     this.loadingService.showLoading()
@@ -643,7 +690,7 @@ export class CompanyUsersComponent {
     const loginData: any = this.userService.getLoginData();
     const emailData = loginData.email.split('@');
     const mailFormat = emailData[emailData.length - 1];
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]*[a-zA-Z0-9]+[._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     if (data.length > 100) {
       result.error = true;
