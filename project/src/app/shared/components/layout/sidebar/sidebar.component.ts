@@ -8,6 +8,8 @@ import { selectLoggedInUser, selectShowCurrentSession, selectShowSidebar } from 
 import { IAppState } from '../../../../core/store/core.state';
 import { environment } from '../../../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
+import { coreActions } from '../../../../core/store/core.actions';
+
 @Component({
   selector: 'hb-sidebar',
   templateUrl: './sidebar.component.html',
@@ -44,4 +46,22 @@ export class SidebarComponent {
     logo: `${environment.imageSrc}/logo-icon.png`,
     logotext: `${environment.imageSrc}/logo-text.png`,
   }
+
+  // onResize(event: Event): void {
+  //   const screenWidth = window.innerWidth;
+  //   let temp: any = localStorage.getItem(('hiperbrains-state'))
+  //   temp = JSON.parse(temp)
+  //   temp = temp.core.showSidebar
+  //   if (temp == true && screenWidth < 768) {
+  //     if (localStorage.getItem('toggeledAutomatically') != 'true') {
+  //       localStorage.setItem('toggeledAutomatically', 'true')
+  //       this.sidebarCollapse()
+  //     }
+  //   }
+  // }
+
+  sidebarCollapse() {
+    this.store.dispatch(coreActions.showSidebar());
+  }
+
 }

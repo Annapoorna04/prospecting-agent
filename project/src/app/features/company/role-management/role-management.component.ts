@@ -29,7 +29,7 @@ export class RoleManagementComponent implements OnInit {
     {
       "name": "Role 1",
       "description": "Description of Role 1",
-      "associatedUser": "User 1",
+      "associatedUser": " 1",
       "jobPostAccessLabel": "UPDATE",
       "userManagementAccessLabel": "NoAccess",
       "userInterviewAccessLabel": "VIEW",
@@ -40,7 +40,7 @@ export class RoleManagementComponent implements OnInit {
     {
       "name": "Role 2",
       "description": "Description of Role 2",
-      "associatedUser": "User 2",
+      "associatedUser": " 2",
       "jobPostAccessLabel": "NoAccess",
       "userManagementAccessLabel": "UPDATE",
       "userInterviewAccessLabel": "UPDATE",
@@ -51,7 +51,7 @@ export class RoleManagementComponent implements OnInit {
     {
       "name": "Role 3",
       "description": "Description of Role 3",
-      "associatedUser": "User 3",
+      "associatedUser": " 3",
       "jobPostAccessLabel": "NoAccess",
       "userManagementAccessLabel": "NoAccess",
       "userInterviewAccessLabel": "UPDATE",
@@ -62,7 +62,7 @@ export class RoleManagementComponent implements OnInit {
     {
       "name": "Role 4",
       "description": "Description of Role 4",
-      "associatedUser": "User 4",
+      "associatedUser": " 4",
       "jobPostAccessLabel": "UPDATE",
       "userManagementAccessLabel": "VIEW",
       "userInterviewAccessLabel": "NoAccess",
@@ -73,7 +73,7 @@ export class RoleManagementComponent implements OnInit {
     {
       "name": "Role 5",
       "description": "Description of Role 5",
-      "associatedUser": "User 5",
+      "associatedUser": " 5",
       "jobPostAccessLabel": "VIEW",
       "userManagementAccessLabel": "UPDATE",
       "userInterviewAccessLabel": "NoAccess",
@@ -89,6 +89,7 @@ export class RoleManagementComponent implements OnInit {
   userUploadTemplate: string = '';
 
   rolePermissonForm: FormGroup = new FormGroup({})
+  roleAddForm: FormGroup = new FormGroup({})
 
   constructor(
     private companyService: CompanyService,
@@ -105,6 +106,17 @@ export class RoleManagementComponent implements OnInit {
 
     this.rolePermissonForm = this.fb.group({
       data: new FormArray([])
+    })
+
+    this.roleAddForm = this.fb.group({
+      name: new FormControl('', { validators: [Validators.required] }),
+      description: new FormControl('', { validators: [Validators.required] }),
+      jobPostAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+      userManagementAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+      userInterviewAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+      companyInterviewAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+      accountAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+      setAvailibilityAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
     })
 
     this.dummyData.forEach((e: any) => {
@@ -128,7 +140,7 @@ export class RoleManagementComponent implements OnInit {
   totalRecord: any = null
   currentPage: any = 1
   rowPerpage: any = 10
-
+  roleAddPopup = false
 
   showRoleError = false;
   displayActionModal: boolean = false;
@@ -244,13 +256,13 @@ export class RoleManagementComponent implements OnInit {
     return new FormGroup({
       name: new FormControl(data?.name ? data?.name : '', { validators: [Validators.required] }),
       description: new FormControl(data?.description ? data?.description : '', { validators: [Validators.required] }),
-      associatedUser: new FormControl(data?.associatedUser ? data?.associatedUser : '', { validators: [Validators.required] }),
-      jobPostAccessLabel: new FormControl(data?.jobPostAccessLabel ? data?.jobPostAccessLabel : '', { validators: [Validators.required] }),
-      userManagementAccessLabel: new FormControl(data?.userManagementAccessLabel ? data?.userManagementAccessLabel : '', { validators: [Validators.required] }),
-      userInterviewAccessLabel: new FormControl(data?.userInterviewAccessLabel ? data?.userInterviewAccessLabel : '', { validators: [Validators.required] }),
-      companyInterviewAccessLabel: new FormControl(data?.companyInterviewAccessLabel ? data?.companyInterviewAccessLabel : '', { validators: [Validators.required] }),
-      accountAccessLabel: new FormControl(data?.accountAccessLabel ? data?.accountAccessLabel : '', { validators: [Validators.required] }),
-      setAvailibilityAccessLabel: new FormControl(data?.setAvailibilityAccessLabel ? data?.setAvailibilityAccessLabel : '', { validators: [Validators.required] }),
+      associatedUser: new FormControl(data?.associatedUser ? data?.associatedUser : 0, { validators: [Validators.required] }),
+      jobPostAccessLabel: new FormControl(data?.jobPostAccessLabel ? data?.jobPostAccessLabel : 'NoAccess', { validators: [Validators.required] }),
+      userManagementAccessLabel: new FormControl(data?.userManagementAccessLabel ? data?.userManagementAccessLabel : 'NoAccess', { validators: [Validators.required] }),
+      userInterviewAccessLabel: new FormControl(data?.userInterviewAccessLabel ? data?.userInterviewAccessLabel : 'NoAccess', { validators: [Validators.required] }),
+      companyInterviewAccessLabel: new FormControl(data?.companyInterviewAccessLabel ? data?.companyInterviewAccessLabel : 'NoAccess', { validators: [Validators.required] }),
+      accountAccessLabel: new FormControl(data?.accountAccessLabel ? data?.accountAccessLabel : 'NoAccess', { validators: [Validators.required] }),
+      setAvailibilityAccessLabel: new FormControl(data?.setAvailibilityAccessLabel ? data?.setAvailibilityAccessLabel : 'NoAccess', { validators: [Validators.required] }),
     })
   }
 
@@ -264,7 +276,17 @@ export class RoleManagementComponent implements OnInit {
     this.rolePermissionArray.removeAt(index)
   }
 
+  closeRoleAddPopup() {
+    this.roleAddPopup = false
+    this.roleAddForm.reset()
+  }
 
-
+  addRole() {
+    this.roleAddForm.markAllAsTouched()
+    if (this.roleAddForm.invalid) return
+    this.roleAddPopup = false
+    this.addKeyUserList(this.roleAddForm.value)
+    this.roleAddForm.reset()
+  }
 
 }

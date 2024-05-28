@@ -36,7 +36,8 @@
                         <div style="display: flex;flex-direction: row; gap: 8px;">
                             <div style="display: flex;flex-direction: column;gap: 30px;">
                                 <div style="font-size: 24px;color: yellow;">
-                                    {{userUpdateForm.value.firstName | titlecase}}&nbsp;&nbsp;{{userUpdateForm.value.lastName | titlecase}}
+                                    {{userUpdateForm.value.firstName |
+                                    titlecase}}&nbsp;&nbsp;{{userUpdateForm.value.lastName | titlecase}}
                                 </div>
                                 <div style="color: white;">
                                     <span>
@@ -70,7 +71,8 @@
                                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                     </svg>
                                 </span>
-                                <span style="font-weight: 600;"  [style.color]="userUpdateForm.value.isVerified ? '' : 'white'">
+                                <span style="font-weight: 600;"
+                                    [style.color]="userUpdateForm.value.isVerified ? '' : 'white'">
                                     {{userUpdateForm.value.isVerified ? 'Verified' : 'Not Verified'}}
                                 </span>
                             </div>
@@ -99,12 +101,13 @@
                 <div>
 
                     <div [formGroup]="userUpdateForm"
-                        style="margin-top: 10px;display: flex;flex-direction: column; gap: 5px; padding: 20px;">
+                        style="margin-top: 10px;display: flex;flex-direction: column; gap: 10px; padding: 20px;">
 
                         <div class="item-container">
                             <label class="item-label">First Name</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.firstName" [readonly]="true" >
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.firstName"
+                                    [readonly]="true">
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter
@@ -118,7 +121,8 @@
                         <div class="item-container">
                             <label class="item-label">Last Name</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.lastName" [readonly]="true" >
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.lastName"
+                                    [readonly]="true">
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter
@@ -132,7 +136,8 @@
                         <div class="item-container">
                             <label class="item-label">Email Address</label>
                             <div class="item-element">
-                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.email" [readonly]="true">
+                                <hb-textinput [required]="true" [control]="userUpdateForm.controls.email"
+                                    [readonly]="true">
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
                                             *ngIf="userUpdateForm.get('lastName')?.errors?.['required']">Please enter
@@ -173,18 +178,151 @@
 
                         <div class="item-container">
 
+                            <!-- {{userUpdateForm.value.roleName}} -->
+
                             <label class="item-label">Access Level</label>
                             <div class="item-element">
                                 <div class="grid-container">
                                     <div *ngFor="let role of roleList"
                                         style="display: flex;flex-direction: row; gap: 6px;align-items: center;">
-                                        <p-radioButton [formControlName]="'roleName'" [value]="role.value"
-                                            inputId="ny"></p-radioButton>
+                                        <p-checkbox [formControlName]="'roleName'" [value]="role.value"
+                                            inputId="ny"></p-checkbox>
                                         <span for="ny">{{role.name}}</span>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
+
+
+                        <!-- <label class="item-label" style="text-decoration: underline;">Activity</label> -->
+
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                Job Post Access Lable:
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="jobPostAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('jobPostAccessLabel')?.touched && userUpdateForm.get('jobPostAccessLabel')?.errors?.['required']">Please
+                                            enter jobpost access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                User Management Access Lable:
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="userManagementAccessLabel" [optionLabel]="'name'"
+                                    [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                    [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('userManagementAccessLabel')?.touched && userUpdateForm.get('userManagementAccessLabel')?.errors?.['required']">Please
+                                            enter user management access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                User Interview Access Lable:
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="userInterviewAccessLabel" [optionLabel]="'name'"
+                                    [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                    [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('userInterviewAccessLabel')?.touched && userUpdateForm.get('userInterviewAccessLabel')?.errors?.['required']">Please
+                                            enter user interview access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                Company Interview Access Lable:
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="companyInterviewAccessLabel" [optionLabel]="'name'"
+                                    [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                    [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('companyInterviewAccessLabel')?.touched && userUpdateForm.get('companyInterviewAccessLabel')?.errors?.['required']">Please
+                                            enter company interview access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                Account/ Billing Access Lable:
+
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="accountAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                                    [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('accountAccessLabel')?.touched && userUpdateForm.get('accountAccessLabel')?.errors?.['required']">Please
+                                            enter account / billing access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
+                        <div class="item-container">
+
+                            <label class="item-label">
+                                Set Availability Access Lable:
+                            </label>
+                            <div class="item-element">
+
+                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                    formControlName="setAvailibilityAccessLabel" [optionLabel]="'name'"
+                                    [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                    [filter]="true">
+                                </p-dropdown>
+                                <!-- <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userUpdateForm.get('setAvailibilityAccessLabel')?.touched && userUpdateForm.get('setAvailibilityAccessLabel')?.errors?.['required']">Please
+                                            enter set availability access label.
+                                        </small>
+                                    </ng-container> -->
+                            </div>
+                        </div>
+
                     </div>
 
                     <div class="w-100"

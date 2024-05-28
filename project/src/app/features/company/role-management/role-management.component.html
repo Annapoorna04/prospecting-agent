@@ -29,7 +29,7 @@
 
                     <div style="width: 100%;display: flex;justify-content: end;padding-bottom: 10px;">
                         <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Role"
-                            class="p-button-primary " (click)="addKeyUserList()"></button>
+                            class="p-button-primary " (click)="roleAddPopup = true"></button>
                     </div>
 
                     <div
@@ -134,23 +134,19 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
-                                            <input [type]="'text'" class="w-100"
+                                        <div class="w-full"
+                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;">
+                                            <!-- <input [type]="'text'" class="w-100"
                                                 [ngClass]="{ 'ng-dirty ng-invalid': rolePermissionArray.controls[pointIndex].get('associatedUser')?.invalid && rolePermissionArray.controls[pointIndex].get('associatedUser')?.touched }"
                                                 pInputText formControlName="associatedUser"
-                                                [placeholder]="'associatedUser'" />
-                                            <ng-container errorMessages>
-                                                <small class="block text-danger"
-                                                    *ngIf="rolePermissionArray.controls[pointIndex].get('associatedUser')?.touched && rolePermissionArray.controls[pointIndex].get('associatedUser')?.errors?.['required']">Please
-                                                    enter associated user .
-                                                </small>
-                                            </ng-container>
+                                                [placeholder]="'associatedUser'" /> -->
+                                            {{rolePermissionArray.controls[pointIndex].get('associatedUser')?.value}}
                                         </div>
                                     </td>
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="jobPostAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -166,7 +162,7 @@
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="userManagementAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -182,7 +178,7 @@
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="userInterviewAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -198,7 +194,7 @@
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="companyInterviewAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -214,7 +210,7 @@
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="accountAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -230,7 +226,7 @@
 
                                     <td>
                                         <div class="w-full">
-                                            <p-dropdown [options]="accessLabelValueList"
+                                            <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="setAvailibilityAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
                                                 [resetFilterOnHide]="true" [filter]="true">
@@ -276,6 +272,181 @@
         <hb-email-footer></hb-email-footer>
     </div>
 </div>
+
+
+<p-dialog [breakpoints]="{ '960px': '50vw','600px': '90vw'  }" [draggable]="false" header="Add Role"
+    [(visible)]="roleAddPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
+    [style]="{ width: '50vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false" (onHide)="closeRoleAddPopup()">
+
+    <ng-container>
+
+        <div [formGroup]="roleAddForm" style="display: flex;flex-direction: column;gap: 10px;">
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Name:
+                </div>
+                <div class="w-full">
+                    <input [type]="'text'" class="w-100"
+                        [ngClass]="{ 'ng-dirty ng-invalid': roleAddForm.get('name')?.invalid && roleAddForm.get('name')?.touched }"
+                        pInputText formControlName="name" [placeholder]="'Name'" />
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('name')?.touched && roleAddForm.get('name')?.errors?.['required']">Please
+                            enter role name .
+                        </small>
+                    </ng-container>
+                </div>
+
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Description:
+                </div>
+                <div class="w-full">
+                    <input [type]="'text'" class="w-100"
+                        [ngClass]="{ 'ng-dirty ng-invalid': roleAddForm.get('description')?.invalid && roleAddForm.get('description')?.touched }"
+                        pInputText formControlName="description" [placeholder]="'Description'" />
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('description')?.touched && roleAddForm.get('description')?.errors?.['required']">Please
+                            enter role description .
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Job Post Access Lable:
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="jobPostAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('jobPostAccessLabel')?.touched && roleAddForm.get('jobPostAccessLabel')?.errors?.['required']">Please
+                            enter jobpost access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    User Management Access Lable:
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="userManagementAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('userManagementAccessLabel')?.touched && roleAddForm.get('userManagementAccessLabel')?.errors?.['required']">Please
+                            enter user management access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    User Interview Access Lable:
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="userInterviewAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('userInterviewAccessLabel')?.touched && roleAddForm.get('userInterviewAccessLabel')?.errors?.['required']">Please
+                            enter user interview access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Company Interview Access Lable:
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="companyInterviewAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('companyInterviewAccessLabel')?.touched && roleAddForm.get('companyInterviewAccessLabel')?.errors?.['required']">Please
+                            enter company interview access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Account/ Billing Access Lable:
+
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="accountAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('accountAccessLabel')?.touched && roleAddForm.get('accountAccessLabel')?.errors?.['required']">Please
+                            enter account / billing access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="w-full" style="display: flex;flex-direction: row;gap: 10px;">
+
+                <div style="display: flex;align-items: center;justify-content: start;width: 300px;">
+                    Set Availability Access Lable:
+                </div>
+                <div class="w-full">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="setAvailibilityAccessLabel"
+                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                        [filter]="true">
+                    </p-dropdown>
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="roleAddForm.get('setAvailibilityAccessLabel')?.touched && roleAddForm.get('setAvailibilityAccessLabel')?.errors?.['required']">Please
+                            enter set availability access label.
+                        </small>
+                    </ng-container>
+                </div>
+            </div>
+
+        </div>
+
+    </ng-container>
+
+    <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;padding-top: 10px;">
+
+        <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="addRole()"
+            [disabled]="roleAddForm.invalid"></button>
+
+        <button pButton type="button" label="Close" class="p-button-danger" (click)="closeRoleAddPopup()"></button>
+    </div>
+
+</p-dialog>
 
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>

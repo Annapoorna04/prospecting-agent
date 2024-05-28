@@ -20,6 +20,13 @@ export class UpdateUserComponent implements OnInit {
     { name: 'Recruitment', value: 'Recruitment' }
   ]
 
+  accessLabelValueList = [
+    { name: 'View', value: 'VIEW' },
+    { name: 'Update', value: 'UPDATE' },
+    { name: 'Update/Delete', value: 'Update/Delete' },
+    { name: 'No Access', value: 'NoAccess' },
+  ]
+
   userUpdateForm = new FormGroup({
     designation: new FormControl(''),
     email: new FormControl(''),
@@ -32,7 +39,13 @@ export class UpdateUserComponent implements OnInit {
     userID: new FormControl(''),
     isDeleted: new FormControl(''),
     isRejected: new FormControl(''),
-    isVerified: new FormControl('')
+    isVerified: new FormControl(''),
+    jobPostAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+    userManagementAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+    userInterviewAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+    companyInterviewAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+    accountAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
+    setAvailibilityAccessLabel: new FormControl('NoAccess', { validators: [Validators.required] }),
   })
 
   fetchedId: any
