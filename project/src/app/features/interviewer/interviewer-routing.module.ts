@@ -5,20 +5,32 @@ import { InterviewerAvailabilityComponent } from './interviewer-availability/int
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
 import { CompanySetAvailabilityComponent } from '../company/company-set-availability/company-set-availability.component';
 import { InterviewsComponent } from './interviews/interviews.component';
+import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';
+import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';
 import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
   {
-    path: 'registration/:id', component: InterviewerDetailsComponent
+    path: 'registration/:id',
+    component: InterviewerDetailsComponent,
   },
   { path: 'set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsComponent },
+  {
+    path: 'interviewer-feedback/:id',
+    component: InterviewerFeedbackComponent,
+  },
+  {
+    path: 'view-interviewer-feedback/:id',
+    component: InterviewerViewFeedComponent,
+  },
+
   { path: 'view-interview/:id', component: ViewInterviewComponent },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class InterviewerRoutingModule { }
+export class InterviewerRoutingModule {}

@@ -10,6 +10,8 @@ export class InterviewerService {
   skills: any;
   cities: any;
   countries: any;
+  apiURL = environment.aggBaseUrl;
+
   constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
     this.initializeVariables();
 }
@@ -79,4 +81,30 @@ registerThroughInvite(interviewer: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Interviewer/createpreference`, payload);
   }
 
+  getinterviewerfeedback(interviewID: number,userID:number) {
+    return this.http.get(this.apiURL + `/ScheduleInterview/getinterviewerfeedbackbyid?interviewID=${interviewID}&userID=${userID}`);
+  }
+
+  interviewerfeedback(data: interviewFeedPayload) {
+    return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
+  }
+
+}
+
+export type interviewFeedPayload = {
+    interviewScheduleID: number,
+    communication: number,
+    technicalAbilty: number,
+    attitude: number,
+    presentation: number,
+    personalityFeedback: string,
+    skillsFeedback: string,
+    overallopinion: string,
+    token: string,
+    interviewerID: number,
+    candidateID: number,
+    createdDate: Date,
+    modifiedBy:  Date,
+    isActive: boolean,
+    isDeleted: boolean
 }

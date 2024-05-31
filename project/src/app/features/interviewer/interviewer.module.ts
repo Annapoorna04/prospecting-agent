@@ -7,6 +7,8 @@ import { InterviewerAvailabilityComponent } from './interviewer-availability/int
 import { CompanyModule } from '../company/company.module';
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
 import { InterviewsComponent } from './interviews/interviews.component';
+import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';
+import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';
 
 
 @NgModule({
@@ -15,10 +17,13 @@ import { InterviewsComponent } from './interviews/interviews.component';
     InterviewerAvailabilityComponent,
     InterviewerDetailsComponent,
     InterviewsComponent,
+    InterviewerFeedbackComponent,
+    InterviewerViewFeedComponent
   ],
   imports: [SharedModule,
     InterviewerRoutingModule,
-    FullCalendarModule
+    FullCalendarModule,
+
   ],
   providers: [],
 })

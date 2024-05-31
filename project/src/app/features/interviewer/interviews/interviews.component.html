@@ -324,7 +324,16 @@
                                                 async}}
                                             </div>
                                         </div>
-
+                                        <div>
+                                            <button *ngIf="!interviewData?.interviewerFeedbackID" style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
+                                 class="ms-2 mt-2 p-button-outlined p-button-success" (click)="onAddFeedback(interviewData)">
+                                 <small class="ms-1">Add Interviewer Feedback</small>
+                              </button>
+                              <button *ngIf="interviewData?.interviewerFeedbackID && interviewData?.interviewerFeedbackID > 0" style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
+                                 class="ms-2 mt-2 p-button-outlined p-button-success" (click)="onViewFeedBack(interviewData)">
+                                 <small class="ms-1">View Interviewer Feedback</small>
+                              </button>
+                                        </div>
                                     </div>
 
                                 </div>

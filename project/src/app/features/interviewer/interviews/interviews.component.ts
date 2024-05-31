@@ -579,6 +579,14 @@ export class InterviewsComponent implements OnInit {
   redirectToInterviewer(data: any) {
     this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
   }
+  onAddFeedback(data:any){
+    localStorage.setItem("interviewFeedDefaultValue",JSON.stringify(data))
+    this.router.navigateByUrl(`interviewer/interviewer-feedback/${data.interviewScheduleID}`)
+  }
+  onViewFeedBack(data: any) {
+    localStorage.setItem("interviewFeedDefaultValue",JSON.stringify(data))
+    this.router.navigateByUrl(`interviewer/view-interviewer-feedback/${data.interviewScheduleID}`)
+  }  
 
   onViewInterview(interviewData: InterviewSchedule) {
     // console.log(interviewData)

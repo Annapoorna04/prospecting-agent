@@ -1,0 +1,39 @@
+.p-button-link {
+    font-size: 21px;
+    color: #1BA80F;
+    border: none;
+    background: none;
+    text-decoration: underline;
+  }
+  
+  .p-button-link:hover {
+    text-decoration: underline;
+  }
+  
+  .home-btn a {
+    color: #1BA80F;
+  }
+
+  .inner-title {
+    font-weight: 600;
+    font-size: 24px;
+  }
+
+  .interview-breadcrum  {
+    display: flex;
+    justify-content: space-between;
+  }
+
+//   .label-head {
+//     font-size: 500;
+//     font-size: 18px;
+//   }
+  .rating {
+    font-size: 18px;
+    color: #627E9A;
+  }
+
+
+::ng-deep .p-rating-icon {
+    color: #1BA80F
+  }
