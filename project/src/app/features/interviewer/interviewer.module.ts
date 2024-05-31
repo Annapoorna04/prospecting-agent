@@ -14,7 +14,7 @@ import { InterviewsComponent } from './interviews/interviews.component';
     InterviewerDashboardComponent,
     InterviewerAvailabilityComponent,
     InterviewerDetailsComponent,
-    InterviewsComponent
+    InterviewsComponent,
   ],
   imports: [SharedModule,
     InterviewerRoutingModule,

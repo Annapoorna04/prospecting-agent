@@ -62,6 +62,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarNewComponent } from './components/calendar-new/calendar-new.component';
 import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
+import { ViewInterviewComponent } from '../features/company/view-interview/view-interview.component';
 
 @NgModule({
   declarations: [
@@ -111,7 +112,8 @@ import { NgxDocViewerModule } from 'ngx-doc-viewer';
     OnlyAlphabetsDirective,
     AlphanumericDirective,
     IfscValidationDirective,
-    CalendarNewComponent
+    CalendarNewComponent,
+    ViewInterviewComponent
   ],
   imports: [
     FullCalendarModule,
@@ -189,7 +191,8 @@ import { NgxDocViewerModule } from 'ngx-doc-viewer';
     WeeklyHoursComponent,
     MbscModule,
     PdfJsViewerModule,
-    NgxDocViewerModule
+    NgxDocViewerModule,
+    ViewInterviewComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

@@ -612,4 +612,13 @@ export class CandidateService {
         let convertedTime = timeUTC.setZone('UTC').toFormat('h:mm a');
         return convertedTime;
     }
+
+    getcandidatefeedbackbyid(interviewScheduleID: number, userID: number){
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getcandidatefeedbackbyid?interviewID=${interviewScheduleID}&userID=${userID}`;
+        return this.http.get(url);
+    }
+
+    candidatefeedback(data: any) {
+        return this.http.post(`${environment.aggBaseUrl}/Candidate/createinterviewerfeedback`, data);
+      }
 }

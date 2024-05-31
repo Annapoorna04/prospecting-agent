@@ -11,6 +11,8 @@ import { IMasterData } from '../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { Router } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { InterviewSchedule } from '../../company/models/company.model';
 
 @Component({
   selector: 'hb-interviews',
@@ -130,7 +132,8 @@ export class InterviewsComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    private confirmationService: ConfirmationService) {
   }
 
   ngOnInit(): void {
@@ -577,5 +580,23 @@ export class InterviewsComponent implements OnInit {
     this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
   }
 
+  onViewInterview(interviewData: InterviewSchedule) {
+    // console.log(interviewData)
+    this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: {login: 'interviewer'} })
+  }
+
+  onCancelInterview(interviewData: InterviewSchedule){
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to cancel this interview?',
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        // this.loader.showLoading();
+        console.log('interView Data', interviewData)
+      },
+      reject: () => {
+      }
+    })
+  }
 
 }

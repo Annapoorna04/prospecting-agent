@@ -1,11 +1,12 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterStateSnapshot } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CompanyService } from '../services/company.service';
 import { CandidateDetails, JobDetails } from '../models/company.model';
 import { UserService } from '../../../shared/services/user.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'hb-view-interview',
@@ -21,6 +22,7 @@ export class ViewInterviewComponent {
   candidateDetails?: CandidateDetails
   jobDetails?: JobDetails;
   interviewRoundDetails: any;
+  userLoginType: string = '';
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
 
   constructor(
@@ -31,27 +33,21 @@ export class ViewInterviewComponent {
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
   ) {
+    const routerState = this.router.routerState.snapshot.url.split('/');
+    this.userLoginType = routerState[1]
+     console.log(routerState)
   }
 
   ngOnInit() {
+    
+    
     this.route.paramMap.subscribe((e: any) => {
+      console.log(e)
       if (e.params) {
         this.interviewId = e.params.id
       }
     })
     this.getInterviewDetails();
-    this.route.queryParams.subscribe(params => {
-      const target = params['target'];
-      console.log(params);
-      this.spinnerService.showLoading();
-      if (target) {
-        setTimeout(() => {
-          console.log(this.initialComponent);
-          this.initialComponent.nativeElement.scrollIntoView({ behavior: 'instant', block: "start" });
-        }, 500)
-      }
-
-    })
   }
 
   ngAfterViewInit() {
@@ -116,5 +112,17 @@ export class ViewInterviewComponent {
   viewCandidateFeedback(interviewFeedback: any, jobseekerName: string | undefined, date: any) {
     let feedbackData = { ...interviewFeedback, jobseekerName: jobseekerName, date: date }
     this.router.navigateByUrl(`company/view-interview/candidate-feedback/${this.interviewId}`, { state: feedbackData })
+  }
+
+  featureType(): string {
+    if(this.userLoginType === 'interviewer'){
+      return 'interviewer';
+    } else if(this.userLoginType === 'jobseeker'){
+      return 'candidate'
+    } else return 'company'
+  }
+
+  onBack(){
+    window.history.back();
   }
 }

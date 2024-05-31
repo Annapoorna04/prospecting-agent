@@ -1,11 +1,11 @@
 <!-- <hb-sidebar></hb-sidebar> -->
-<div >
+<div>
 
    <div class="container-fluid">
       <div class="d-flex justify-content-end mt-3 me-2">
          <a class="green d-flex" routerLink="/" style="padding: 10px 0px;"><span class="material-symbols-outlined">
                home
-            </span><span class="mt-1" >DASHBOARD</span></a>
+            </span><span class="mt-1">DASHBOARD</span></a>
       </div>
       <!-- <h2 class="mb-4">Interviews</h2> -->
 
@@ -47,7 +47,7 @@
                         <div class="d-flex mt-1">
                            <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
                               [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
-                           <p-calendar placeholder="End Date" [maxDate]="currentDate" formControlName="maxDate"
+                           <p-calendar placeholder="End Date" formControlName="maxDate"
                               (ngModelChange)="onChangeDate()"></p-calendar>
                         </div>
                      </div>
@@ -256,12 +256,14 @@
                            <div class="applied-jobs-head-img">
                               <div
                                  style="padding:4px 12px;border-radius: 40px;background-color: #E5F8E3;display: flex;flex-direction: row;gap: 10px;">
-                                 <span class="material-symbols-outlined"
+                                 <span class="material-symbols-outlined" pTooltip="View" tooltipPosition="top"
+                                    (click)="onViewInterview(interviewData)"
                                     style="color: #1BA80F !important;cursor: pointer;">
                                     visibility
                                  </span>
 
-                                 <span class="material-symbols-outlined"
+                                 <span class="material-symbols-outlined" pTooltip="Cancel Interview"
+                                    tooltipPosition="top" (click)="onCancelInterview(interviewData)"
                                     [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? '#D8DFE7' : '#1BA80F'"
                                     [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? 'not-allowed' : 'pointer'">
                                     cancel
@@ -277,35 +279,54 @@
                         </div>
 
 
-                        <div style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
-                           <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                              <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
-                                 {{interviewData?.inteviewDate |
-                                 date:'mediumDate'}}</div> |
-                              <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                 {{interviewData?.startTime}}</div> |
-                              <div style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
-                                 <span>
-                                    <span *ngIf="interviewData?.interviewType == 3" class="material-symbols-outlined"
-                                       style="color: #1BA80F !important;">
-                                       airplay
-                                    </span>
-                                    <span *ngIf="interviewData?.interviewType == 1" class="material-symbols-outlined"
-                                       style="color: #1BA80F !important;">
-                                       smart_toy
-                                    </span>
+                        <div class="d-flex justify-content-between">
+                           <div
+                              style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
+                              <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                                 <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
+                                    {{interviewData?.inteviewDate |
+                                    date:'mediumDate'}}</div> |
+                                 <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
+                                    {{interviewData?.startTime}}</div> |
+                                 <div
+                                    style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
+                                    <span>
+                                       <span *ngIf="interviewData?.interviewType == 3" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
+                                          airplay
+                                       </span>
+                                       <span *ngIf="interviewData?.interviewType == 1" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
+                                          smart_toy
+                                       </span>
 
-                                    <span *ngIf="interviewData?.interviewType == 2" class="material-symbols-outlined"
-                                       style="color: #1BA80F !important;">
-                                       groups
-                                    </span>
+                                       <span *ngIf="interviewData?.interviewType == 2" class="material-symbols-outlined"
+                                          style="color: #1BA80F !important;">
+                                          groups
+                                       </span>
 
-                                 </span>
-                                 {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" |
-                                 async}}
+                                    </span>
+                                    {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" |
+                                    async}}
+                                 </div>
                               </div>
-                           </div>
 
+                           </div>
+                           <div>
+                              @if(interviewData.candidateFeedbackID && interviewData.candidateFeedbackID > 0){
+                              <button style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
+                                 class="ms-2 mt-2 p-button-outlined p-button-success"
+                                 (click)="viewCandidateFeedback(interviewData)">
+                                 <small class="ms-1">View Candidate feedback</small>
+                              </button>
+                              } @else {
+                              <button style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
+                                 class="ms-2 mt-2 p-button-outlined p-button-success"
+                                 (click)="addCandidateFeedback(interviewData)">
+                                 <small class="ms-1">Add Candidate feedback</small>
+                              </button>
+                              }
+                           </div>
                         </div>
 
                      </div>
@@ -330,3 +351,15 @@
 </div>
 
 <hb-spinner></hb-spinner>
+
+<p-confirmDialog #cd [style]="{width: '40vw'}">
+   <ng-template pTemplate="header">
+      <h2>Confirmation</h2>
+   </ng-template>
+   <ng-template pTemplate="footer">
+      <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+         (click)="cd.reject()"></button>
+      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+         (click)="cd.accept()"></button>
+   </ng-template>
+</p-confirmDialog>

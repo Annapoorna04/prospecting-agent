@@ -9,6 +9,9 @@ import { SavedJobsComponent } from "./saved-jobs/saved-jobs.component";
 import { CandidateJobDetailsComponent } from "./candidate-job-details/candidate-job-details.component";
 import { CandidateSetAvailabilityComponent } from "./candidate-set-availability/candidate-set-availability.component";
 import { JobSeekerInterviewsComponent } from "./interviews/interviews.component";
+import { ViewInterviewComponent } from "../company/view-interview/view-interview.component";
+import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
+import { ViewCandidateFeedbackComponent } from "./view-candidate-feedback/view-candidate-feedback.component";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -37,6 +40,9 @@ const routes: Routes = [
             path:'view-job-details/:jobpost_id',component:CandidateJobDetailsComponent
         },
         { path: 'set-availability', component: CandidateSetAvailabilityComponent},
+        { path: 'view-interview/:id', component: ViewInterviewComponent },
+        { path: 'add-feedback/:id', component: CandidateFeedbackComponent },
+        { path: 'view-feedback/:id', component: ViewCandidateFeedbackComponent },
     ] },
 ]
 

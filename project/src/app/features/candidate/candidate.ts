@@ -278,3 +278,12 @@ export interface UCB {
     isActive: boolean;
     isDeleted: boolean;
 }
+
+export interface CandidateFeedback {
+    interviewerFeedbackID: number,
+    interviewScheduleID: number,
+    rating: number,
+    feedback: string ,
+    question: string,
+    token: string
+}

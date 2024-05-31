@@ -5,6 +5,7 @@ import { InterviewerAvailabilityComponent } from './interviewer-availability/int
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
 import { CompanySetAvailabilityComponent } from '../company/company-set-availability/company-set-availability.component';
 import { InterviewsComponent } from './interviews/interviews.component';
+import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
@@ -13,6 +14,7 @@ const routes: Routes = [
   },
   { path: 'set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsComponent },
+  { path: 'view-interview/:id', component: ViewInterviewComponent },
 ];
 
 @NgModule({

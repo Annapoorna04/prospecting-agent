@@ -11,6 +11,9 @@ import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
 import { Route, Router } from "@angular/router";
 import { PostJobService } from "../../company/job-post/post-job.service";
+import { InterviewSchedule } from "../../company/models/company.model";
+import { ConfirmationService } from "primeng/api";
+import { CandidateService } from "../candidate.service";
 
 @Component({
   selector: 'hb-interviews-jobseeker',
@@ -133,7 +136,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    private confirmationService: ConfirmationService,
+  private candidateService: CandidateService) {
   }
 
   ngOnInit(): void {
@@ -577,5 +582,33 @@ export class JobSeekerInterviewsComponent implements OnInit {
     this.router.navigateByUrl(`company/job-seeker-profile/${data.interviewerID}`)
   }
 
+  onViewInterview(interviewData: InterviewSchedule) {
+    // console.log(interviewData)
+    this.router.navigateByUrl(`jobseeker/view-interview/${interviewData.interviewScheduleID}`, { state: {login: 'candidate'} })
+  }
+
+  onCancelInterview(interviewData: InterviewSchedule){
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to cancel this interview?',
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        // this.loader.showLoading();
+        console.log('interView Data', interviewData)
+      },
+      reject: () => {
+      }
+    })
+  }
+
+  addCandidateFeedback(interViewData: any) {
+    localStorage.setItem('interviewData', JSON.stringify(interViewData))
+    this.router.navigateByUrl(`jobseeker/add-feedback/${interViewData.interviewScheduleID}`, { state: interViewData });
+  }
+
+  viewCandidateFeedback(interViewData: any) {
+    localStorage.setItem('interviewData', JSON.stringify(interViewData))
+    this.router.navigateByUrl(`jobseeker/view-feedback/${interViewData.interviewScheduleID}`);
+  }
 
 }

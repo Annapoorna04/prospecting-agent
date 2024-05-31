@@ -11,6 +11,8 @@ import { CompanyModule } from "../company/company.module";
 import { CandidateJobDetailsComponent } from "./candidate-job-details/candidate-job-details.component";
 import { CandidateSetAvailabilityComponent } from "./candidate-set-availability/candidate-set-availability.component";
 import { JobSeekerInterviewsComponent } from "./interviews/interviews.component";
+import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
+import { ViewCandidateFeedbackComponent } from './view-candidate-feedback/view-candidate-feedback.component';
 
 
 @NgModule({
@@ -23,7 +25,9 @@ import { JobSeekerInterviewsComponent } from "./interviews/interviews.component"
         SavedJobsComponent,
         CandidateJobDetailsComponent,
         CandidateSetAvailabilityComponent,
-        JobSeekerInterviewsComponent
+        JobSeekerInterviewsComponent,
+        CandidateFeedbackComponent,
+        ViewCandidateFeedbackComponent
     ],
     imports: [
         CandidateRoutingModule,
