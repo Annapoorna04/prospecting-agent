@@ -271,7 +271,7 @@
                     <span class="material-symbols-outlined">
                         delete
                     </span>
-                    <span>Delete</span>  
+                    <span>Delete</span>
                 </span>
             </div>
             <div class="d-flex flex-row center-text">
@@ -279,7 +279,8 @@
                     <span>
                         Show
                     </span>
-                    <span><p-dropdown [options]="pageSizeList" optionLabel="value" (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
+                    <span><p-dropdown [options]="pageSizeList" optionLabel="value"
+                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
                             optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                 </span>
             </div>
@@ -303,7 +304,8 @@
                     <div class="applied-jobs-head-group">
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
-                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)" > {{appliedListData?.name |
+                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
+                                    (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
                                     titlecase}}</span>
                                 <span class="center-text"><span class="material-symbols-outlined">
                                         business_center
@@ -459,19 +461,21 @@
                                 {{appliedListData?.currentRound }} </div>
                         </div>
 
-                        <div style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;"> 
-                            <div *ngIf="appliedListData.status == 'SHORTLISTED' ">
-                                <button style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F">
+                        <div
+                            style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
+                            <div *ngIf="appliedListData.status == 'Shortlisted' ">
+                                <button (click)="redirectToScheduler(appliedListData)"
+                                    style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F">
                                     Schedule Interview
                                 </button>
-                            </div>  
+                            </div>
                             <div>
                                 <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                [(ngModel)]="appliedListData.status" [ngModelOptions]="{standalone: true}"
-                                optionValue="value"
-                                (onChange)="candiateAppliedStatusChanged($event,appliedListData)"></p-dropdown>
+                                    [(ngModel)]="appliedListData.status" [ngModelOptions]="{standalone: true}"
+                                    optionValue="value"
+                                    (onChange)="candiateAppliedStatusChanged($event,appliedListData)"></p-dropdown>
                             </div>
-                            
+
 
                         </div>
                     </div>

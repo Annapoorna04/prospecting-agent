@@ -31,6 +31,7 @@ import { PaymentComponent } from './payment/payment.component';
 // import { ViewPaymentComponent } from './view-payment/view-payment.component'; 
 
 import { RoleManagementComponent } from './role-management/role-management.component';
+import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
 
 
 
@@ -47,10 +48,11 @@ const routes: Routes = [
   { path: 'payment-checkout', component: PaymentCheckoutComponent },
   { path: 'jobs', component: JobPostDashboardComponent },
   { path: 'cupon', component: CuponComponent },
-  { path: 'cupon/create', component: AddEditCuponComponent },  
+  { path: 'cupon/create', component: AddEditCuponComponent },
   { path: 'jobs/post-job', component: PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent },
-  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },   
+  { path: 'jobs/schedule-interview', component: ScheduleInterviewComponent },
+  { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent },
   { path: 'payment-checkout/:id', component: PaymentCheckoutComponent },
   { path: 'paymentPlan', component: CompanyProfileComponent, data: { roles: roles.company } },

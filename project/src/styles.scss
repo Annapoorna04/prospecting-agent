@@ -352,8 +352,14 @@ textarea:focus,
   outline: 0;
 }
 
+
+
 .p-dropdown:not(.p-disabled).p-focus {
   box-shadow: 0 0 4px rgb(167 246 170) !important;
+}
+
+.p-datepicker:not(.p-datepicker-inline) {
+  z-index: 9999 !important;
 }
 
 .p-dropdown,
@@ -577,7 +583,7 @@ textarea:focus,
 
 .fc-toolbar-chunk {
   // height: 40px !important;
-  display: flex  !important;
+  display: flex !important;
 }
 
 .fc .fc-button-group {

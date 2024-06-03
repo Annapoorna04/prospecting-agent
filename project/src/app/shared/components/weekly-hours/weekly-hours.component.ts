@@ -590,6 +590,9 @@ export class WeeklyHoursComponent implements OnInit {
     let newResult = []
     newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
     formObject.userAvailabilityDateTime = newResult
+
+    console.log(formObject);
+
     this.payload.emit(formObject);
   }
 

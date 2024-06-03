@@ -53,48 +53,47 @@
 
                 </form>
 
-                <div class="card" [formGroup]="rolePermissonForm">
-
-                    <table class="table">
+                <div class="card w-full" [formGroup]="rolePermissonForm" style="overflow: auto;padding: 10px;">
+                    <table class="table w-full" style="overflow: auto;">
                         <thead class="thead-dark"
                             style="background-color: #627E9A !important; color: white !important; text-align: center;">
                             <tr>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Role Name </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Description
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                    Associated Users
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    Associated&nbsp;Users
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Job Post</th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     User Management
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     User Interview
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Company Interview
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Accounts/ Billing
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Set Availability
                                 </th>
                                 <th
-                                    style="width:20%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Action </th>
 
                             </tr>
@@ -105,7 +104,7 @@
                                 <tr *ngFor="let data of rolePermissionArray.controls; let pointIndex = index"
                                     [formGroupName]="pointIndex">
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <input [type]="'text'" class="w-100"
                                                 [ngClass]="{ 'ng-dirty ng-invalid': rolePermissionArray.controls[pointIndex].get('name')?.invalid && rolePermissionArray.controls[pointIndex].get('name')?.touched }"
                                                 pInputText formControlName="name" [placeholder]="'name'" />
@@ -119,7 +118,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <input [type]="'text'" class="w-100"
                                                 [ngClass]="{ 'ng-dirty ng-invalid': rolePermissionArray.controls[pointIndex].get('description')?.invalid && rolePermissionArray.controls[pointIndex].get('description')?.touched }"
                                                 pInputText formControlName="description"
@@ -135,7 +134,7 @@
 
                                     <td>
                                         <div class="w-full"
-                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;">
+                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 50px;">
                                             <!-- <input [type]="'text'" class="w-100"
                                                 [ngClass]="{ 'ng-dirty ng-invalid': rolePermissionArray.controls[pointIndex].get('associatedUser')?.invalid && rolePermissionArray.controls[pointIndex].get('associatedUser')?.touched }"
                                                 pInputText formControlName="associatedUser"
@@ -145,7 +144,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="jobPostAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -161,7 +160,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="userManagementAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -177,7 +176,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="userInterviewAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -193,7 +192,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="companyInterviewAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -209,7 +208,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="accountAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -225,7 +224,7 @@
                                     </td>
 
                                     <td>
-                                        <div class="w-full">
+                                        <div class="w-full" style="min-width: 200px;">
                                             <p-dropdown [options]="accessLabelValueList" appendTo="body"
                                                 formControlName="setAvailibilityAccessLabel" [optionLabel]="'name'"
                                                 [optionValue]="'value'" [placeholder]="'Role'"
@@ -255,9 +254,6 @@
 
                         </tbody>
                     </table>
-
-
-
                     <!-- <div style="    width: 100%;
                     display: flex;
                     justify-content: end;
@@ -344,9 +340,9 @@
                     User Management Access Lable:
                 </div>
                 <div class="w-full">
-                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="userManagementAccessLabel"
-                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
-                        [filter]="true">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                        formControlName="userManagementAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                        [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
                     </p-dropdown>
                     <ng-container errorMessages>
                         <small class="block text-danger"
@@ -363,9 +359,9 @@
                     User Interview Access Lable:
                 </div>
                 <div class="w-full">
-                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="userInterviewAccessLabel"
-                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
-                        [filter]="true">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                        formControlName="userInterviewAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                        [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
                     </p-dropdown>
                     <ng-container errorMessages>
                         <small class="block text-danger"
@@ -382,9 +378,9 @@
                     Company Interview Access Lable:
                 </div>
                 <div class="w-full">
-                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="companyInterviewAccessLabel"
-                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
-                        [filter]="true">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                        formControlName="companyInterviewAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                        [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
                     </p-dropdown>
                     <ng-container errorMessages>
                         <small class="block text-danger"
@@ -421,9 +417,9 @@
                     Set Availability Access Lable:
                 </div>
                 <div class="w-full">
-                    <p-dropdown [options]="accessLabelValueList" appendTo="body" formControlName="setAvailibilityAccessLabel"
-                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
-                        [filter]="true">
+                    <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                        formControlName="setAvailibilityAccessLabel" [optionLabel]="'name'" [optionValue]="'value'"
+                        [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
                     </p-dropdown>
                     <ng-container errorMessages>
                         <small class="block text-danger"

@@ -57,6 +57,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
 
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
+    { name: 'Scheduled', value: 'Scheduled' },
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'REJECTED' },
     { name: 'Shortlisted', value: 'Shortlisted' },
@@ -97,7 +98,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
-    private router:Router,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
@@ -165,7 +166,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
       location: [[]],
       skills: [[]],
       minExp: [0],
-      maxExp: [null], 
+      maxExp: [null],
       minSal: [0],
       maxSal: [null],
       currentCompany: [null],
@@ -544,5 +545,14 @@ export class ViewAppliedCandidateComponent implements OnInit {
     this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
   }
 
+  redirectToScheduler(data: any) {
+    console.log(data);
+    this.router.navigate([`/company/jobs/schedule-interview`], {
+      queryParams: {
+        userID: data.userID,
+        jobId: this.jobId
+      },
+    })
+  }
 
 }

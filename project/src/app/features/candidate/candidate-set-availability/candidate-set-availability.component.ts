@@ -88,6 +88,8 @@ export class CandidateSetAvailabilityComponent implements OnInit {
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
     this.index = 0;
+    console.log(JSON.parse(JSON.stringify(ev)))
+
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
         setTimeout(() => {

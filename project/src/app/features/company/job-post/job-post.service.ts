@@ -46,12 +46,13 @@ import {
   IJobPostDetailView,
   IUpdateJobStatus,
 } from './models/job-post.model';
+import { CandidatePayload } from '../../candidate/candidate';
 
 @Injectable({
   providedIn: 'root',
 })
 export class JobPostService {
-  constructor(private store: Store<IAppState>, private http: HttpClient) {}
+  constructor(private store: Store<IAppState>, private http: HttpClient) { }
 
   getJobPostFormGroup(
     jobPostData: IJobPostDetailView | null = null
@@ -168,13 +169,13 @@ export class JobPostService {
           params.formGroup.controls.workPlace.value === RemoteLocationId
             ? []
             : params.locations.map((l) => {
-                return {
-                  jobPostID: 0,
-                  countryID: l.country.value,
-                  stateID: l.state.value,
-                  cityID: l.city.value,
-                } as IJobPostLocation;
-              });
+              return {
+                jobPostID: 0,
+                countryID: l.country.value,
+                stateID: l.state.value,
+                cityID: l.city.value,
+              } as IJobPostLocation;
+            });
 
         const jobPostQualifications: IJobPostQualification[] =
           this.getQulaificationsPayload(params.qualifications);
@@ -315,9 +316,9 @@ export class JobPostService {
               params.jobPostData.jobPostQualifications.find(
                 (f) =>
                   f.qualificationID ===
-                    params.qualificationControls.qualification.value &&
+                  params.qualificationControls.qualification.value &&
                   f.specializationID ===
-                    params.qualificationControls.specialization.value
+                  params.qualificationControls.specialization.value
               )?.jobPostQualificationID ?? 0;
 
             if (jobPostQualificationID === 0 && params.currentUpdateData) {
@@ -740,7 +741,11 @@ export class JobPostService {
     return localData?.core?.companies.currentCompany;
   }
 
-  
+  getCandidateDataById(candidateId: number): Observable<CandidatePayload> {
+    const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
+    return this.http.get<CandidatePayload>(url);
+  }
+
 
 
   deleteLocation(jobPostLocationID: number) {
@@ -768,12 +773,12 @@ export class JobPostService {
     return this.http.delete<any>(url);
   }
 
-  checkCreditSufficient(companyCode: string,featureCode: string = 'CREATEJOB' ) {
+  checkCreditSufficient(companyCode: string, featureCode: string = 'CREATEJOB') {
     const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
     return this.http.get<any>(url);
-  } 
+  }
 
-  getjobsdashboard(filterParams: any){
+  getjobsdashboard(filterParams: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsdashboard`, filterParams);
   }
 

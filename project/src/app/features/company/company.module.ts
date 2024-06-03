@@ -36,8 +36,9 @@ import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 // import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
-import { PaymentComponent } from './payment/payment.component';
 import { RoleManagementComponent } from './role-management/role-management.component';
+import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
+import { PaymentComponent } from './payment/payment.component';
 
 
 @NgModule({
@@ -75,6 +76,8 @@ import { RoleManagementComponent } from './role-management/role-management.compo
     InterviewerProfileComponent,
     // ViewInterviewComponent,
     ViewInterviewerFeedbackComponent,
+    RoleManagementComponent,
+    ScheduleInterviewComponent,
     PaymentComponent,
     RoleManagementComponent
   ],

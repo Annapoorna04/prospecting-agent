@@ -329,7 +329,8 @@ export class ViewJobsComponent implements OnInit {
         mobile: this.candidateService.getUserMobile().split('-')
       }
       this.setupApplyForm();
-
+      this.loadingService.showLoading();
+      
       this.candidateService.getCandidateData().subscribe({
         next: (data: any) => {
           this.loggedInCandidate = data.data
@@ -339,6 +340,8 @@ export class ViewJobsComponent implements OnInit {
           if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
             this.uploadedFileType = 'application/pdf'
           }
+          this.loadingService.hideLoading();
+
         }
       })
 
@@ -355,7 +358,7 @@ export class ViewJobsComponent implements OnInit {
     return this.uploadedFileType === 'application/pdf' ? '#FF281D' : '#47A8EF';
   }
 
-  radioClicked(e: any) {   
+  radioClicked(e: any) {
     this.checkedCheckbox = true
   }
 
@@ -447,7 +450,7 @@ export class ViewJobsComponent implements OnInit {
         //console.log('applied job response', res);
         this.isApplied = true;
         this.loadingService.hideLoading();
-        this.showResumePopup= false
+        this.showResumePopup = false
       },
       error: (err: any) => {
         this.loadingService.hideLoading();

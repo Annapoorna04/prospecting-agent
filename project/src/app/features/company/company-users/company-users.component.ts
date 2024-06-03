@@ -491,8 +491,9 @@ export class CompanyUsersComponent {
       FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
       LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
       Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required] }),
-      AccessLevel: new FormControl(data?.AccessLevel ? data?.AccessLevel : '', { validators: [Validators.required] }),
-      remarks: new FormControl(data?.remarks ? data?.remarks : '')
+      UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
+      remarks: new FormControl(data?.remarks ? data?.remarks : ''),
+      InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null)
     })
   }
 
@@ -549,8 +550,9 @@ export class CompanyUsersComponent {
           });
 
           if (this.finalResult.successData.length > 0) {
-            let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
-            this.companyService.bulkUpload(this.loginData.userID, file).subscribe({
+            // let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
+            // this.companyService.bulkUpload(this.loginData.userID, this.finalResult.successData).subscribe({
+            this.companyService.bulkUploadNew(this.finalResult.successData).subscribe({
               next: (data: any) => {
 
                 data.data.invitedUserList.forEach((e: any) => {
@@ -559,7 +561,7 @@ export class CompanyUsersComponent {
                     fo.FirstName = e?.invitedUser?.firstName
                     fo.LastName = e?.invitedUser?.lastName
                     fo.Email = e?.invitedUser?.email
-                    fo.AccessLevel = e?.invitedUser?.userType
+                    fo.UserType = e?.invitedUser?.userType
                     fo.remarks = e?.message
                     this.finalResult.failureData.push(fo)
                   }
@@ -625,6 +627,12 @@ export class CompanyUsersComponent {
     }
   }
 
+  closeBulkUpload() {
+    this.showFileUpload = false
+    this.userListArray.clear();
+    console.log(this.userListArray);
+  }
+
   failureData: any
   showBulkErrorReportTrue = false
 
@@ -666,6 +674,11 @@ export class CompanyUsersComponent {
     return header + '\n' + rows;
   }
 
+  closeErrorPopup() {
+    this.showBulkErrorReportTrue = false
+    this.userListArray.clear();
+  }
+
   reUploadData() {
     this.userListForm.markAllAsTouched()
     if (this.userListForm.invalid) {
@@ -700,11 +713,21 @@ export class CompanyUsersComponent {
       result.message = "Cannot upload empty file";
     }
     else {
+
+      data = data.map((entry: any) => {
+        const formattedEntry: any = { ...entry };
+        formattedEntry.InvitationFrom = loginData.userID
+        if (formattedEntry?.AccessLevel) {
+          formattedEntry.UserType = formattedEntry?.AccessLevel
+        }
+        return formattedEntry
+      })
+
       result.total = data.length
       const uniqueEmails = new Set(); // Set to store unique email addresses
       data.forEach((entry: any) => {
         const formattedEntry: any = { ...entry };
-        if (!formattedEntry.AccessLevel || !formattedEntry.FirstName || !formattedEntry.LastName || !formattedEntry.Email) {
+        if (!formattedEntry.UserType || !formattedEntry.FirstName || !formattedEntry.LastName || !formattedEntry.Email) {
           formattedEntry.remarks = "Required fields are missing.";
           result.failureData.push(formattedEntry);
         } else if (formattedEntry.FirstName.length < 3 || formattedEntry.LastName.length < 3) {

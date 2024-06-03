@@ -553,8 +553,8 @@
                                             </div>
                                             <div>
                                                 <hb-numeric [control]="jobPostFormGroup.controls.compensation"
-                                                    [showIncrementButtons]="true" [minValue]="1" label="Compensation" [required]="true"
-                                                    [allowDecimals]="false">
+                                                    [showIncrementButtons]="true" [minValue]="1" label="Compensation"
+                                                    [required]="true" [allowDecimals]="false">
                                                 </hb-numeric>
                                             </div>
                                             <!-- <div>
@@ -776,15 +776,14 @@
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
                             <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
-                                style="border-radius: 5px;"></button> 
-                                @if(this.jobPostData.status.toUpperCase() === 'DRAFTED'){
-                                    <button pButton style="border-radius: 5px;"
-                                    class="p-button-primary me-2" label="Submit"
-                                    (click)="onSubmit()"></button>
-                                } @else {
-                                    <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
+                                style="border-radius: 5px;"></button>
+                            @if(this.jobPostData.status.toUpperCase() === 'DRAFTED'){
+                            <button pButton style="border-radius: 5px;" class="p-button-primary me-2" label="Submit"
+                                (click)="onSubmit()"></button>
+                            } @else {
+                            <button pButton class="p-button-primary me-2" label="Update" [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
-                                }
+                            }
                             <button pButton style="border-radius: 5px;"
                                 class="p-button-outlined p-button-tertiary cancel-btn me-2" label="Cancel"
                                 (click)="onBack()"></button>
@@ -819,7 +818,7 @@
         <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [header]="
     isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
-  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '60vw', height: '25vw' }"
+  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '70vw', height: '25vw' }"
             [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
                 <div class="row py-4">

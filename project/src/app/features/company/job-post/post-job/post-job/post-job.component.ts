@@ -356,7 +356,7 @@ export class PostJobComponent implements OnInit {
             pointOfContact: data?.poc,
             interviewRound: data?.rounds || 0,
             departmentID: data?.departmentID,
-            compensation: data?.maxPay,
+            compensation: data?.maxPay ? data?.maxPay : 0.0,
             expiryDate: new Date(data?.expiryDate),
             isDraftJob: data?.isDraftJob,
             // isAutomatic: data?.isAutomatic,

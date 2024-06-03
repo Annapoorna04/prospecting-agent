@@ -189,7 +189,7 @@ export class InterviewersComponent implements OnInit {
     this.filterForm = this.fb.group({
       searchParameter: [''],
       minExp: [0],
-      maxExp: [15],
+      maxExp: [30],
       pageOffSet: [1],
       pageSize: [10],
       interviewerStatus: ['all'],
@@ -369,7 +369,7 @@ export class InterviewersComponent implements OnInit {
   }
 
   configureExperienceRange() {
-    const maxExperience = 15;
+    const maxExperience = 30;
     this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
     this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
     if (this.experienceRange[1] === 100) {

@@ -530,7 +530,7 @@
             <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="uploadClicked()"
                 [disabled]="!fileSelected"></button>
             <button pButton type="button" label="Back" class="p-button-danger"
-                (click)="showFileUpload = false"></button>
+                (click)="closeBulkUpload()"></button>
         </div>
     </ng-template>
 
@@ -625,13 +625,13 @@
 
                             <td>
                                 <div class="w-full">
-                                    <p-dropdown [options]="roleList" formControlName="AccessLevel"
+                                    <p-dropdown [options]="roleList" formControlName="UserType"
                                         [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'"
                                         [resetFilterOnHide]="true" [filter]="true">
                                     </p-dropdown>
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
-                                            *ngIf="userListArray.controls[pointIndex].get('AccessLevel')?.touched && userListArray.controls[pointIndex].get('AccessLevel')?.errors?.['required']">Please
+                                            *ngIf="userListArray.controls[pointIndex].get('UserType')?.touched && userListArray.controls[pointIndex].get('UserType')?.errors?.['required']">Please
                                             enter role.
                                         </small>
                                     </ng-container>
@@ -660,7 +660,7 @@
                     [disabled]="!fileSelected"></button>
 
                 <button pButton type="button" label="Close" class="p-button-danger"
-                    (click)="showBulkErrorReportTrue = false" (click)="ngOnInit()"></button>
+                     (click)="closeErrorPopup()" (click)="ngOnInit()"></button>
             </div>
         </div>
 

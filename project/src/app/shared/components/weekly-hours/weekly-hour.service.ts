@@ -59,7 +59,7 @@ export class AvailabilityService {
                 let result = this.remove12Data(response)
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
-                finalResult = { data: this.mergeSameDateData(finalResult) } 
+                finalResult = { data: this.mergeSameDateData(finalResult) }
 
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
@@ -281,7 +281,7 @@ export class AvailabilityService {
         const ampm = ['AM', 'PM'];
 
         for (let h = 0; h < 24; h++) {
-            for (let m = 0; m < 60; m += 5) { // Increment minutes by 5
+            for (let m = 0; m < 60; m += 15) { // Increment minutes by 5
                 const hour24 = h;
                 const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
                 const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
@@ -293,5 +293,242 @@ export class AvailabilityService {
         times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
+
+    generateTimeSlots(startTime: string, endTime: string): { name: string, value: string }[] {
+        const times: { name: string, value: string }[] = [];
+        const ampm = ['AM', 'PM'];
+
+        // Convert start and end times to Date objects
+        const start = this.convertTo24HourFormat(startTime);
+        const end = this.convertTo24HourFormat(endTime);
+
+        for (let h = start.hours; h <= end.hours; h++) {
+            for (let m = (h === start.hours ? start.minutes : 0); m < 60; m += 15) {
+                if (h === end.hours && m > end.minutes) break; // Adjust condition to include end time
+
+                const hour24 = h;
+                const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
+                const hour = (hour12 < 10) ? '0' + hour12 : hour12;
+                const minute = (m < 10) ? '0' + m : m;
+                const period = ampm[Math.floor(hour24 / 12)];
+                times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
+
+                if (h === end.hours && m === end.minutes) break; // Break after adding the end time
+            }
+        }
+        return times;
+    }
+
+    convertTo24HourFormat(time: string): { hours: number, minutes: number } {
+        const [timePart, period] = time.split(' ');
+        let [hours, minutes] = timePart.split(':').map(Number);
+
+        if (period === 'PM' && hours < 12) {
+            hours += 12;
+        } else if (period === 'AM' && hours === 12) {
+            hours = 0;
+        }
+
+        return { hours, minutes };
+    }
+
+
+    createTimeSlots(startTime: string, endTime: string, intervalTimes: string[]): { startTime: string, endTime: string }[] {
+        const timeSlots: { startTime: string, endTime: string }[] = [];
+        const startDate = this.convertTimeStringToDate(startTime);
+        const endDate = this.convertTimeStringToDate(endTime);
+        intervalTimes = intervalTimes.map(this.convertTo12HourFormat)
+        timeSlots.push({
+            startTime: startTime,
+            endTime: intervalTimes[0] // Set the end time of the first slot to the first interval time
+        });
+        for (let i = 0; i < intervalTimes.length - 1; i++) {
+            const currentStartTime = intervalTimes[i];
+            const currentEndTime = intervalTimes[i + 1];
+
+            timeSlots.push({
+                startTime: currentStartTime,
+                endTime: currentEndTime
+            });
+        }
+        timeSlots.push({
+            startTime: intervalTimes[intervalTimes.length - 1], // Set the start time of the last slot to the last interval time
+            endTime: endTime
+        });
+        return timeSlots;
+    }
+
+    convertTimeStringToDate(timeString: string): Date {
+        const [hour, minute] = timeString.split(':').map(Number);
+        const date = new Date();
+        date.setHours(hour, minute);
+        return date;
+    }
+
+    convertTo12HourFormat(timeString: string): string {
+        const [hourStr, minuteStr] = timeString.split(':').map(str => parseInt(str, 10));
+        let hour = hourStr;
+        let period = 'AM'; // Default period is AM
+        if (hour >= 12) {
+            period = 'PM';
+            if (hour > 12) {
+                hour -= 12;
+            }
+        }
+        if (hour === 0) {
+            hour = 12;
+        }
+        return `${hour}:${minuteStr.toString().padStart(2, '0')} ${period}`;
+    }
+
+
+    setAvailability(payload: any) {
+        let originalTemp = JSON.parse(JSON.stringify(payload))
+        let temp: any = this.ChangeToUTC(payload)
+        temp = { ...originalTemp, ...temp }
+        temp.userID = payload.userID
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
+        // console.log(temp);
+        // return of({})
+        return this.http.post<any>(url, temp);
+    }
+
+
+    ChangeToUTC(data: any) {
+        let temp = data
+
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+            let fo = { ...e }
+            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+            return fo
+        })
+        let result = this.getCurrentTimezoneDateTimeset(temp)
+        let finalResult: any = this.mergeSameDateDataSet(result)
+        return finalResult
+    }
+
+
+    mergeSameDateDataSet(data: any) {
+        let temp = { ...data }
+
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+            let fo = { ...e }
+            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+            return fo
+        })
+
+        let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
+        temp.userAvailabilityDateTime = []
+        nedData.forEach((e: any) => {
+            let fo: any = {}
+            fo.date = e[0].date
+            fo.availabilityTimeDTO = []
+            e.forEach((ea: any) => {
+                fo.availabilityTimeDTO.push(...ea.availabilityTimeDTO)
+            })
+            temp.userAvailabilityDateTime.push(fo)
+        })
+
+        return temp
+    }
+
+    getCurrentTimezoneDateTimeset(data: any) {
+        let temp = data
+
+        let result: any = {
+            userAvailabilityDateTime: [],
+            userAvailabilityDayTime: []
+        }
+
+        temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
+            let fo: any = {}
+            fo.date = e.date
+            fo.availabilityTimeDTO = []
+            e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+                let convertedStartTime = null
+                let convertedEndTime = null
+                if (te?.startTime !== te?.endTime) {
+                    convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
+                    convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+                    convertedStartTime = this.roundTime(convertedStartTime)
+                    convertedEndTime = this.roundTime(convertedEndTime)
+                    let innerFo: any = {}
+                    innerFo.startTime = convertedStartTime
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = "12:00 PM"
+                        let newFo: any = {}
+                        const dateTime = DateTime.fromISO(e.date);
+                        newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+                        newFo.availabilityTimeDTO = [
+                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDateTime.push(newFo)
+                    } else {
+                        innerFo.endTime = convertedEndTime
+                    }
+                    fo.availabilityTimeDTO.push(innerFo)
+                }
+            })
+            result.userAvailabilityDateTime.push(fo)
+        })
+
+        temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
+            let fo: any = {}
+            fo.day = e.day
+
+            let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
+            dayIndex = dayIndex == 0 ? 6 : dayIndex - 1
+
+            fo.availabilityTimeDTO = []
+            e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+                if (te?.startTime !== te?.endTime) {
+                    let convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
+                    let convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+
+                    convertedStartTime = this.roundTime(convertedStartTime)
+                    convertedEndTime = this.roundTime(convertedEndTime)
+
+
+                    let innerFo: any = {}
+                    innerFo.startTime = convertedStartTime
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = "12:00 AM"
+                        let newFo: any = {}
+                        newFo.day = this.weekDays[dayIndex].name
+                        newFo.availabilityTimeDTO = [
+                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDayTime.push(newFo)
+                    } else {
+                        innerFo.endTime = convertedEndTime
+                    }
+                    fo.availabilityTimeDTO.push(innerFo)
+                }
+            })
+            result.userAvailabilityDayTime.push(fo)
+        })
+
+        return result
+
+    }
+
+
+    convertToTargetTimeZoneSet(time: string) {
+        const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+        let timeUTC: any;
+        for (const format of formats) {
+            timeUTC = DateTime.fromFormat(time, format, { zone: this.currentTiemZone });
+            if (timeUTC.isValid) {
+                break;
+            }
+        }
+        if (!timeUTC.isValid) {
+            return null;
+        }
+        let convertedTime = timeUTC.setZone('UTC').toFormat('h:mm a');
+        return convertedTime;
+    }
+
+
 
 }

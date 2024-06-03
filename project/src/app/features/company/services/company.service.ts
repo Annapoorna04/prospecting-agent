@@ -419,6 +419,8 @@ export class CompanyService {
     temp = { ...originalTemp, ...temp }
     console.log(temp);
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
+    // console.log(temp);
+    // return of({})
     return this.http.post<any>(url, temp);
   }
 
@@ -429,6 +431,8 @@ export class CompanyService {
     temp = { ...originalTemp, ...temp }
     console.log(temp);
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
+    // console.log(temp);
+    // return of({})
     return this.http.post<any>(url, temp);
   }
 
@@ -510,6 +514,9 @@ export class CompanyService {
 
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
+          innerFo.isInterviewScheduled = te?.isInterviewScheduled
+          innerFo.interviewScheduleID = te?.interviewScheduleID
+          innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
           if (this.checkTime(convertedStartTime, convertedEndTime)) {
             innerFo.endTime = "12:00 PM"
             let newFo: any = {}
@@ -772,6 +779,10 @@ export class CompanyService {
     const formData = new FormData();
     formData.append('file', files);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload?userID=${userID}`, formData)
+  }
+
+  bulkUploadNew( data: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload`, data)
   }
 
   checkForDuplicateUser(data: any) {
