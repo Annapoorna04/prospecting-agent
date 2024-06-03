@@ -88,4 +88,9 @@ export class PaymentService {
         return this.http.get(`https://api-m.sandbox.paypal.com/v2/checkout/orders/${data}`, { headers });
     }
 
+    getDataForPayment(){
+        return this.http.get<any>(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionDetails?companycode=codehimalaya9873`).pipe(map((response: any) => {
+            return response
+        }))
+    }
 }
