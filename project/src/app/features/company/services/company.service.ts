@@ -789,6 +789,36 @@ export class CompanyService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuservalidationbulkupload`, data)
   }
 
+  getallcompanyfeatures() {
+    const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatures`;
+    return this.http.get<any>(url)
+  }
+
+  addcompanyrole(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/addcompanyrole`;
+    return this.http.post<any>(url, body)
+  }
+
+  getallrolesandprivilege(companyID: number) {
+    const url = `${environment.aggBaseUrl}/Company/getallrolesandprivilege?companyID=${companyID}`;
+    return this.http.get<any>(url)
+  }
+
+  updatecompanyroleprivileges(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/updatecompanyroleprivileges`;
+    return this.http.put<any>(url, body)
+  }
+
+  deletecompanyroles(roleID : number) {
+    const url = `${environment.aggBaseUrl}/Company/deletecompanyroles?roleID=${roleID}`;
+    return this.http.delete<any>(url)
+  }
+
+  bulkuploadusertemplate(companyId : number) {
+    const url = `${environment.aggBaseUrl}/Company/bulkuploadusertemplate?companyId=${companyId}`;
+    return this.http.get(url, { responseType: 'blob' })
+  }
+
 
 }
 

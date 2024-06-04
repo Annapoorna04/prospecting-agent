@@ -246,3 +246,8 @@ export interface JobDetails{
   jobCode: string,
   createdBYName: string,
 }
+
+export interface CompanyFeatures {
+  featureID: number,
+  featureName: string
+}

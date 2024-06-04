@@ -47,7 +47,7 @@
                             </div>
                         </div>
                         <div class="col-lg-4 col-md-4 col-12">
-                            <a class="csv-btn" [href]="this.userUploadTemplate">Download CSV Template</a>
+                            <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template</a>
                         </div>
                         <div
                             class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
@@ -268,7 +268,7 @@
                                         @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
                                         this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
                                         (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
-                                        <div style="cursor: pointer;" (click)="updateUser(i)">
+                                        <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit" tooltipPosition="top">
                                             <span class="material-symbols-outlined">
                                                 edit_square
                                             </span>

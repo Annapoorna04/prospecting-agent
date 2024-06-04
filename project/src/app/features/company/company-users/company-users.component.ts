@@ -18,6 +18,7 @@ import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import { environment } from '../../../../environments/environment';
 import * as XLSX from 'xlsx';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'hb-company-users',
@@ -751,7 +752,13 @@ export class CompanyUsersComponent {
     return result;
   }
 
-
+  downloadCSVTemplate(){
+    this.companyService.bulkuploadusertemplate(this.loginData.companyID).subscribe((data: any) => {
+      if(data){
+        saveAs(data, 'bulk_upload_template.xlsx')
+      }
+    })
+  }
 
 
 
