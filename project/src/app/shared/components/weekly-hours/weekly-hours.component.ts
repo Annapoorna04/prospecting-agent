@@ -732,21 +732,46 @@ export class WeeklyHoursComponent implements OnInit {
     return true;
   }
 
-  checkPreviousToTime(data: any, index: any) {
+  validateTime(data: any, index: number,timeType:any): void {
     let temp = this.getFromarrayControls(data).value
-    temp.forEach((val: any, ind: any) => {
-      if (ind == index - 1) {
-        if (this.isTimeGreaterThan(val.endTime, temp[index].startTime,)) {
+    const startTime = temp[index][timeType];
+    for (let i = 0; i < temp.length; i++) {
+      if (i !== index) {
+        const existingStart = temp[i].startTime;
+        const existingEnd = temp[i].endTime;
+        console.log(this.isTimeInRange(startTime, existingStart, existingEnd))
+
+        if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
+
           this.toastService.add({
             severity: 'error',
             summary: 'Invalid time error',
-            detail: `Please enter time greater than ${val.endTime}`,
+            detail: `Time slot overlap with another set of time intervals`,
             life: 2500
           });
-          this.getFromarrayControls(data).controls[index].get('startTime')?.setValue(null)
+
+          this.getFromarrayControls(data).controls[index].get('startTime')?.setValue(null);
+          this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+          return;
         }
       }
-    })
+    }
+  }
+
+  isTimeInRange(time: string, start: string, end: string | null): boolean {
+    const startTime = this.convertToMinutes(start);
+    const endTime = end ? this.convertToMinutes(end) : Infinity;
+    const checkTime = this.convertToMinutes(time);
+    return checkTime >= startTime && checkTime < endTime;
+  }
+
+  convertToMinutes(timeString: string): number {
+    const [time, period] = timeString.split(' ');
+    const [hoursStr, minutesStr] = time.split(':');
+    const hours = parseInt(hoursStr);
+    const minutes = parseInt(minutesStr);
+    const adjustedHours = period === 'PM' && hours !== 12 ? hours + 12 : hours;
+    return adjustedHours * 60 + minutes;
   }
 
   checkFromTime(data: any, index: any) {

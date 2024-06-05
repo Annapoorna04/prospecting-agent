@@ -62,10 +62,12 @@
                             <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
                                 <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
                                     [filter]="true" placeholder="Select start time" optionLabel="name"
-                                    optionValue="name" [showClear]="false"></p-dropdown>
+                                    (onChange)="validateTime(data.name,pointIndex,'startTime')" optionValue="name"
+                                    [showClear]="false"></p-dropdown>
                                 <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
                                     [readonly]="getFromarrayControls(data.name).value[pointIndex].startTime == null"
                                     formControlName="endTime" (onChange)="checkFromTime(data.name,pointIndex)"
+                                    (onChange)="validateTime(data.name,pointIndex,'endTime')"
                                     placeholder="Select end time" optionLabel="name" optionValue="name"
                                     [showClear]="false"></p-dropdown>
                                 <svg pTooltip="Remove key skill"
@@ -173,11 +175,13 @@
                     style="display: flex;gap: 10px;width: 100%;">
                     <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
                         <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
-                            [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"
+                            [appendTo]="'body'" (onChange)="validateTime('availTimeAllDate',pointIndex,'startTime')"
+                            placeholder="Select start time" optionLabel="name" optionValue="name"
                             [showClear]="false"></p-dropdown>
                         <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
                             [readonly]="getFromarrayControls('availTimeAllDate').value[pointIndex].startTime == null"
-                            (onChange)="checkFromTime('availTimeAllDate',pointIndex)" formControlName="endTime"
+                            (onChange)="checkFromTime('availTimeAllDate',pointIndex)"
+                            (onChange)="validateTime('availTimeAllDate',pointIndex,'endTime')" formControlName="endTime"
                             [appendTo]="'body'" placeholder="Select end time" optionLabel="name" optionValue="name"
                             [showClear]="false"></p-dropdown>
                         <svg *ngIf="getDateArray.value.length > 1" pTooltip="Remove key skill"

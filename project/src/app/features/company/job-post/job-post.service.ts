@@ -747,6 +747,11 @@ export class JobPostService {
   }
 
 
+  scheduleInterview(payload:any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/createV2`;
+    return this.http.post<CandidatePayload>(url,payload);
+  }
+
 
   deleteLocation(jobPostLocationID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;

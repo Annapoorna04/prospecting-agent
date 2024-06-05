@@ -12,6 +12,9 @@
     justify-content: space-between !important;
 }
 
+.item:not(:last-child) {
+    margin-right: 1rem !important; /* Equivalent to gap-x-3 */
+  }
 
 
 .resume-button {

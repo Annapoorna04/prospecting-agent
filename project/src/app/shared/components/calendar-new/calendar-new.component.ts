@@ -6,7 +6,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import { isPlatformBrowser } from '@angular/common';
 import { INITIAL_EVENTS, createEventId } from './event-utils';
-import { RRule } from 'rrule';
+import { Frequency, RRule, RRuleSet, Weekday } from 'rrule';
 import rrulePlugin from '@fullcalendar/rrule';
 import { FullCalendarComponent } from '@fullcalendar/angular';
 import { Menu } from 'primeng/menu';
@@ -34,6 +34,14 @@ interface UserAvailabilityDateTime {
   availabilityTimeDTO: AvailabilityTimeDTO[];
 }
 
+interface CustomRRuleOptions {
+  freq: string;
+  byweekday: string[];
+  dtstart: string;
+  until: string;
+}
+
+
 @Component({
   selector: 'hb-calendar-new',
   templateUrl: './calendar-new.component.html',
@@ -54,6 +62,7 @@ export class CalendarNewComponent implements OnInit {
   selectedDateCalendar: Date[] = [];
   weeklyHoursFormGroup: FormGroup = new FormGroup({})
   dayVisibility: { [key: string]: boolean } = {};
+
   weekDays = [
     { name: 'Monday', code: 'MON' },
     { name: 'Tuesday', code: 'TUE' },
@@ -68,13 +77,13 @@ export class CalendarNewComponent implements OnInit {
   checked = false
 
   daysItems = [
-    { index: 0, label: 'Monday', checked: false },
-    { index: 1, label: 'Tuesday', checked: false },
-    { index: 2, label: 'Wednesday', checked: false },
-    { index: 3, label: 'Thursday', checked: false },
-    { index: 4, label: 'Friday', checked: false },
-    { index: 5, label: 'Saturday', checked: false },
-    { index: 6, label: 'Sunday', checked: false },
+    { index: 0, label: 'Sunday', checked: false },
+    { index: 1, label: 'Monday', checked: false },
+    { index: 2, label: 'Tuesday', checked: false },
+    { index: 3, label: 'Wednesday', checked: false },
+    { index: 4, label: 'Thursday', checked: false },
+    { index: 5, label: 'Friday', checked: false },
+    { index: 6, label: 'Saturday', checked: false },
   ]
 
   items = [{
@@ -118,105 +127,9 @@ export class CalendarNewComponent implements OnInit {
   selectedEndDate: any;
 
   userAvailabilityDayTime: UserAvailabilityDayTime[] = [
-    // {
-    //   day: "Saturday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "8:00 PM", endTime: "9:30 PM" },
-
-    //   ]
-    // },
-    // {
-    //   day: "Monday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "9:00 AM", endTime: "12:00 PM" },
-    //     { startTime: "1:00 PM", endTime: "5:00 PM" }
-    //   ]
-    // },
-    // {
-    //   day: "Tuesday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "8:00 AM", endTime: "11:00 AM" },
-    //     { startTime: "12:00 PM", endTime: "3:00 PM" }
-    //   ]
-    // },
-    // {
-    //   day: "Wednesday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "10:00 AM", endTime: "1:00 PM" },
-    //     { startTime: "2:00 PM", endTime: "5:00 PM" }
-    //   ]
-    // },
-    // {
-    //   day: "Thursday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "9:00 AM", endTime: "12:00 PM" },
-    //     { startTime: "1:00 PM", endTime: "4:00 PM" }
-    //   ]
-    // },
-    // {
-    //   day: "Friday",
-    //   availabilityTimeDTO: [
-    //     { startTime: "8:30 AM", endTime: "11:30 AM" },
-    //     { startTime: "12:30 PM", endTime: "3:30 PM" }
-    //   ]
-    // }
   ];
 
   userAvailabilityDateTime: UserAvailabilityDateTime[] = [
-    // { date: "2024-05-06T18:15:00Z", availabilityTimeDTO: [{ startTime: "12:00 AM", endTime: "12:00 AM" }] },
-    // {
-    //   date: "2024-05-05T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "6:00 AM", endTime: "3:00 PM" },
-    //     { startTime: "2:30 PM", endTime: "11:30 PM" },
-    //     { startTime: "3:00 AM", endTime: "10:30 AM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-14T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
-    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
-    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-17T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
-    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
-    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-18T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "7:00 AM", endTime: "1:00 PM" },
-    //     { startTime: "2:00 PM", endTime: "3:30 PM" },
-    //     { startTime: "4:30 PM", endTime: "6:30 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-31T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-06-01T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-06-02T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "10:00 PM", endTime: "11:59 PM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-15T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "12:00 AM", endTime: "12:00 AM" }
-    //   ]
-    // },
-    // {
-    //   date: "2024-05-16T23:00:00Z", availabilityTimeDTO: [
-    //     { startTime: "12:00 AM", endTime: "12:00 AM" }
-    //   ]
-    // }
   ];
 
   years: number[] = [2022, 2023, 2024]; // Populate with relevant years
@@ -282,7 +195,7 @@ export class CalendarNewComponent implements OnInit {
   initialData: any
   paramsData: any
   ngOnInit(): void {
-    console.log(this.inputData);
+    // console.log(this.inputData);
     this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime
 
     this.activatedRoute.queryParams.subscribe((e: any) => {
@@ -366,39 +279,78 @@ export class CalendarNewComponent implements OnInit {
     return startOfDay.toISOString();
   }
 
+  parseTimeString(timeString: string): { hours: number, minutes: number } {
+    const [time, modifier] = timeString.split(/[:\s]/);
+    let [hours, minutes] = time.split(':').map(Number);
+
+    if (modifier === 'PM' && hours < 12) {
+      hours += 12;
+    }
+
+    if (modifier === 'AM' && hours === 12) {
+      hours = 0;
+    }
+
+    return { hours, minutes };
+  }
 
   convertAvailabilityToEvents(val?: any): EventInput[] {
     const events: EventInput[] = [];
 
+
     if (val === "fetchWeekend") {
-
-
-      // console.log(this.selectedStartDate);
-      // console.log(this.selectedEndDate);
-
       this.userAvailabilityDayTime.forEach(dayAvailability => {
-        const day = this.rruleMap[dayAvailability.day];
-        if (day !== undefined) { // Check if the day has availability
+        const day = this.dayMap[dayAvailability.day];
+        // console.log(day);
 
+        if (day !== undefined) {
           dayAvailability.availabilityTimeDTO.forEach((timeSlot: AvailabilityTimeDTO) => {
             const eventTitle = `Week: ${timeSlot.startTime} - ${timeSlot.endTime}`;
+            const rruleset = new RRuleSet();
+
+            const untilDate = new Date(Date.UTC(
+              this.selectedEndDate.getFullYear(),
+              this.selectedEndDate.getMonth(),
+              this.selectedEndDate.getDate(),
+              23, 59, 59
+            ));
+            untilDate.setUTCDate(untilDate.getUTCDate() - 1);
+
+            rruleset.rrule(new RRule({
+              freq: RRule.WEEKLY,
+              byweekday: [day],
+              dtstart: new Date(Date.UTC(
+                this.selectedStartDate.getFullYear(),
+                this.selectedStartDate.getMonth(),
+                this.selectedStartDate.getDate(),
+              )),
+              until: untilDate
+            }));
+
+            this.userAvailabilityDateTime.forEach(dateAvailability => {
+              const exdate = new Date(dateAvailability.date);
+              rruleset.exdate(new Date(Date.UTC(
+                exdate.getFullYear(),
+                exdate.getMonth(),
+                exdate.getDate(),
+                0, 0, 0
+              )));
+            });
+
             events.push({
-              id: this.createEventId(),
+              id: createEventId(),
               title: eventTitle,
-              rrule: {
-                freq: 'weekly',
-                byweekday: [day],
-                // dtstart: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedStartDate) : this.selectedStartDate,
-                dtstart: this.convertDate(this.selectedStartDate, 1),
-                // until: this.renderType != "dayGridMonth" ? this.convertToStartOfDay(this.selectedEndDate) : this.selectedEndDate
-                until: this.selectedEndDate
-              },
-              allDay: false
+              rrule: rruleset.toString(),
+              allDay: false,
             });
           });
         }
       });
     }
+
+
+
+
     // For date-specific availability
     this.userAvailabilityDateTime.forEach((dateAvailability: any) => {
       const date = new Date(dateAvailability.date);
@@ -433,6 +385,11 @@ export class CalendarNewComponent implements OnInit {
     // console.log({ event: events });
 
     return events;
+  }
+
+  getDatesFromRRule(rrule: any): Date[] {
+    const rule = new RRule(rrule);
+    return rule.all();
   }
 
   adjustDate(dateStr: string, days: number): string {
@@ -653,6 +610,31 @@ export class CalendarNewComponent implements OnInit {
   initialDate: any
   @ViewChild('calendar') calendar: any;
 
+
+  checkAvailability(targetDate: Date): boolean {
+    targetDate.setMinutes(targetDate.getMinutes() - targetDate.getTimezoneOffset())
+    const targetDateString = targetDate.toISOString().substring(0, 10);
+    return this.userAvailabilityDateTime.some((entry: any) => {
+      const entryDateUTCString = new Date(entry.date).toISOString().substring(0, 10);
+      return entryDateUTCString === targetDateString;
+    });
+  }
+
+  checkAvailabilityDayWise(targetDate: Date): boolean {
+    let day = targetDate.getDay()
+    let dayName: any = this.daysItems.filter((e: any) => {
+      return e.index == day
+    })
+    // console.log(dayName);
+    // console.log(this.userAvailabilityDayTime);
+
+    return this.userAvailabilityDayTime.some((entry: any) => {
+      return dayName[0].label === entry.day;
+    });
+  }
+
+
+
   dayCellDidMount(arg: any) {
     if (!this.render && arg?.view?.type === 'dayGridMonth') {
       const firstRowElement = this.calendar?.calendar?.currentData?.viewTitle;
@@ -660,8 +642,6 @@ export class CalendarNewComponent implements OnInit {
     }
 
     if (arg?.view?.type === 'dayGridMonth' && arg.dayNumberText != '') {
-      // console.log(arg);
-
       const date = new Date(arg.date);
       const now = new Date();
       const year = now.getUTCFullYear();
@@ -698,7 +678,16 @@ export class CalendarNewComponent implements OnInit {
       this.renderer.setStyle(span, 'position', 'absolute');
       this.renderer.setStyle(span, 'top', '2px');
       this.renderer.setStyle(span, 'left', '2px');
+
+      const span2 = this.renderer.createElement('span');
+      this.renderer.addClass(span2, 'material-symbols-outlined');
+      this.renderer.setStyle(span2, 'z-index', '100');
+      this.renderer.setStyle(span2, 'position', 'absolute');
+      this.renderer.setStyle(span2, 'bottom', '2px');
+      this.renderer.setStyle(span2, 'right', '2px');
+
       this.renderer.appendChild(container, span);
+      this.renderer.appendChild(container, span2);
 
 
 
@@ -721,7 +710,21 @@ export class CalendarNewComponent implements OnInit {
         //   });
         // }
 
+
+        // const events = this.calendar.getEvents();
+        // const eventsForDay = events.filter((event: any) => {
+        //   const eventStart = new Date(event.start);
+        //   const eventEnd = new Date(event.end || event.start);
+        //   return eventStart <= date && eventEnd >= date;
+        // });
+        // console.log(eventsForDay);
+
         this.renderer.setProperty(span, 'innerHTML', 'edit_note');
+        if (this.checkAvailability(new Date(arg.date))) {
+          this.renderer.setProperty(span2, 'innerHTML', 'event');
+        } else if (this.checkAvailabilityDayWise(new Date(arg.date))) {
+          this.renderer.setProperty(span2, 'innerHTML', 'event_repeat');
+        }
 
         // Create menu div
         const menuDiv = this.renderer.createElement('div');
@@ -928,7 +931,13 @@ export class CalendarNewComponent implements OnInit {
   selectedData: any
   selectedDay: any
   selectedWeekDay: any = []
+
+
+
+
+
   addUpdateDayAvailability(date?: any, action?: any) {
+    console.log(date);
     this.selectedDateCalendar = [date]
     this.showDateAvailability = true
     this.editDatewiseData(date)
@@ -1075,6 +1084,7 @@ export class CalendarNewComponent implements OnInit {
       }
     })
   }
+
 
 
   filterDatewiseData() {
@@ -1358,6 +1368,10 @@ export class CalendarNewComponent implements OnInit {
   selectedCalendarDate: any
 
   editDatewiseData(data: any) {
+    console.log(data);
+    console.log(this.userAvailabilityDateTime);
+
+
     this.getDateArray.clear()
     this.showCalendar = true
     this.selectedCalendarDate = data
@@ -1372,7 +1386,10 @@ export class CalendarNewComponent implements OnInit {
       }
     });
 
-    // console.log(temp);
+    console.log(temp);
+    console.log(this.getDayWiseAvailabilitySlot(targetDateUTC))
+
+    temp = temp.length == 0 ? this.getDayWiseAvailabilitySlot(targetDateUTC) : temp
 
     if (temp?.length > 0) {
       temp[0]?.availabilityTimeDTO.forEach((d: any) => {
@@ -1382,9 +1399,19 @@ export class CalendarNewComponent implements OnInit {
     else {
       this.getDateArray.push(this.createWeeklyHours([]))
     }
+  }
 
-    // console.log(this.getDateArray.value);
+  getDayWiseAvailabilitySlot(targetDate: Date) {
 
+    let day = new Date(targetDate).getDay()
+    let dayName: any = this.daysItems.filter((e: any) => {
+      return e.index == day
+    })
+
+    let temp: any = this.userAvailabilityDayTime.filter((e: any) => {
+      return dayName[0].label === e.day;
+    })
+    return temp
   }
 
   removeDatewiseData(data: any, index: any, innerIndex: any) {
@@ -1585,6 +1612,49 @@ export class CalendarNewComponent implements OnInit {
       }
     })
   }
+
+  validateTime(data: any, index: number, timeType: any): void {
+    let temp = this.getFromarrayControls(data).value
+    const startTime = temp[index][timeType];
+    for (let i = 0; i < temp.length; i++) {
+      if (i !== index) {
+        const existingStart = temp[i].startTime;
+        const existingEnd = temp[i].endTime;
+        console.log(this.isTimeInRange(startTime, existingStart, existingEnd))
+
+        if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
+
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Invalid time error',
+            detail: `Time slot overlap with another set of time intervals`,
+            life: 2500
+          });
+
+          this.getFromarrayControls(data).controls[index].get('startTime')?.setValue(null);
+          this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
+          return;
+        }
+      }
+    }
+  }
+
+  isTimeInRange(time: string, start: string, end: string | null): boolean {
+    const startTime = this.convertToMinutes(start);
+    const endTime = end ? this.convertToMinutes(end) : Infinity;
+    const checkTime = this.convertToMinutes(time);
+    return checkTime >= startTime && checkTime < endTime;
+  }
+
+  convertToMinutes(timeString: string): number {
+    const [time, period] = timeString.split(' ');
+    const [hoursStr, minutesStr] = time.split(':');
+    const hours = parseInt(hoursStr);
+    const minutes = parseInt(minutesStr);
+    const adjustedHours = period === 'PM' && hours !== 12 ? hours + 12 : hours;
+    return adjustedHours * 60 + minutes;
+  }
+
 
   checkFromTime(data: any, index: any) {
     let temp = this.getFromarrayControls(data).value;
