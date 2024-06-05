@@ -819,6 +819,21 @@ export class CompanyService {
     return this.http.get(url, { responseType: 'blob' })
   }
 
+  getprivilegeforroles(roleIDs: number[]) {
+    const queryString = roleIDs.map(role => `roleIDs=${role}`).join('&');
+    const url = `${environment.aggBaseUrl}/Company/getprivilegeforroles?${queryString}`;
+    return this.http.get<any>(url)
+  }
+
+  getcompanyuserdetails(userID: number) {
+    const url = `${environment.aggBaseUrl}/Company/getcompanyuserdetails?userID=${userID}`;
+    return this.http.get<any>(url)
+  }
+
+  updatecompanyuser(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/updatecompanyuser`;
+    return this.http.put<any>(url, body)
+  }
 
 }
 

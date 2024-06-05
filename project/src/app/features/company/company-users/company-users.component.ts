@@ -253,11 +253,7 @@ export class CompanyUsersComponent {
 
   updateUser(index: any) {
     let temp = this.users[index]
-    this.router.navigate([`/company/users/update-user/${temp.userID}`], {
-      queryParams: {
-        data: JSON.stringify(temp)
-      },
-    })
+    this.router.navigate([`/company/users/update-user/${temp.userID}`])
   }
 
 
