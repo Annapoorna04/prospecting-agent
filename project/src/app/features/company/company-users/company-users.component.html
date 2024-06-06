@@ -98,8 +98,8 @@
                                     </select> -->
                                     <!-- (change)="getCompanyUsers()" -->
                                     <ng-select [formControlName]="'accessLevel'" placeholder="Access Level">
-                                        <ng-option *ngFor="let role of roleList"
-                                            [value]="role.value">{{role.name}}</ng-option>
+                                        <ng-option *ngFor="let role of allRoles"
+                                            [value]="role?.companyRoleID">{{role?.companyRoleName}}</ng-option>
                                     </ng-select>
                                 </div>
                                 <div class="col-lg-6 col-md-6 col-12">
@@ -268,7 +268,8 @@
                                         @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
                                         this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
                                         (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
-                                        <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit" tooltipPosition="top">
+                                        <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit"
+                                            tooltipPosition="top">
                                             <span class="material-symbols-outlined">
                                                 edit_square
                                             </span>
@@ -378,12 +379,13 @@
     [modal]="true" [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '30vw'}" [baseZIndex]="10000"
     [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
+
         <label>Set Access Level<span class="mandatory">*</span></label>
-        <div class="form-check mt-3" *ngFor="let role of roleList; let i = index">
-            <input (change)="roleChanged(role.value, $event)" class="form-check-input" type="checkbox"
+        <div class="form-check mt-3" *ngFor="let role of allRoles; let i = index">
+            <input (change)="roleChanged(role.companyRoleID, $event)" class="form-check-input" type="checkbox"
                 [id]="'defaultCheck'+i" [checked]="role.checked">
             <label class="form-check-label ms-1" [for]="'defaultCheck'+i">
-                {{role.name}}
+                {{role.companyRoleName}}
             </label>
         </div>
         <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
@@ -529,8 +531,7 @@
         <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
             <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="uploadClicked()"
                 [disabled]="!fileSelected"></button>
-            <button pButton type="button" label="Back" class="p-button-danger"
-                (click)="closeBulkUpload()"></button>
+            <button pButton type="button" label="Back" class="p-button-danger" (click)="closeBulkUpload()"></button>
         </div>
     </ng-template>
 
@@ -625,9 +626,9 @@
 
                             <td>
                                 <div class="w-full">
-                                    <p-dropdown [options]="roleList" formControlName="UserType"
-                                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'"
-                                        [resetFilterOnHide]="true" [filter]="true">
+                                    <p-dropdown [options]="allRoles" formControlName="UserType" [optionLabel]="'companyRoleName'"
+                                        [optionValue]="'companyRoleName'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                        [filter]="true">
                                     </p-dropdown>
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
@@ -659,8 +660,8 @@
                 <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="reUploadData()"
                     [disabled]="!fileSelected"></button>
 
-                <button pButton type="button" label="Close" class="p-button-danger"
-                     (click)="closeErrorPopup()" (click)="ngOnInit()"></button>
+                <button pButton type="button" label="Close" class="p-button-danger" (click)="closeErrorPopup()"
+                    (click)="ngOnInit()"></button>
             </div>
         </div>
 

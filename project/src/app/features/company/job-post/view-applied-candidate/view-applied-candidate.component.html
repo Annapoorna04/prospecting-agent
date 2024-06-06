@@ -471,9 +471,11 @@
                             </div>
                             <div>
                                 <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                    [(ngModel)]="appliedListData.status" [ngModelOptions]="{standalone: true}"
+                                    [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
                                     optionValue="value"
-                                    (onChange)="candiateAppliedStatusChanged($event,appliedListData)"></p-dropdown>
+                                    ></p-dropdown>
+
+                                    <!-- (onChange)="candiateAppliedStatusChanged($event,appliedListData)" -->
                             </div>
 
 

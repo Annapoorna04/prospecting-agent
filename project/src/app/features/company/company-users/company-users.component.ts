@@ -140,7 +140,20 @@ export class CompanyUsersComponent {
         this.getCompanyUsers()
       });
 
+    this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
+      next: (res: any) => {
+        this.allRoles = res.data
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Role Fetch',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+
   }
+  allRoles:any
 
   roleChanged(roleValue: string, ev: any) {
     this.roleList.forEach(role => {
@@ -748,9 +761,9 @@ export class CompanyUsersComponent {
     return result;
   }
 
-  downloadCSVTemplate(){
+  downloadCSVTemplate() {
     this.companyService.bulkuploadusertemplate(this.loginData.companyID).subscribe((data: any) => {
-      if(data){
+      if (data) {
         saveAs(data, 'bulk_upload_template.xlsx')
       }
     })

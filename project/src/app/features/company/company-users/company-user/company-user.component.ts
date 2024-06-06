@@ -14,6 +14,8 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
+import { CompanyService } from '../../services/company.service';
+import { UserService } from '../../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-company-user',
@@ -70,12 +72,16 @@ export class CompanyUserComponent implements OnInit {
     })
 
   })
+
+  loginData: any = localStorage.getItem('loginData')
   mailFormat: any = ''
   constructor(private commonService: CommonService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private candidateservice: CandidateSharedService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private companyService: CompanyService,
+    private userService: UserService,
     private store: Store<IAppState>) { }
 
   roleChanged(roleValue: string, ev: any) {
@@ -96,6 +102,7 @@ export class CompanyUserComponent implements OnInit {
     });
   }
   ngOnInit() {
+    this.loginData = JSON.parse(this.loginData)
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
@@ -120,7 +127,22 @@ export class CompanyUserComponent implements OnInit {
     });
 
     this.addUserFormGroup = this.commonService.createSignUpForm();
+
+    this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
+      next: (res: any) => {
+        this.allRoles = res.data
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Role Fetch',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+
   }
+  allRoles:any
+
 
   mailboxInUaValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {

@@ -485,7 +485,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.interviewerUserID = this.selectedInteviewer
     formObject.timeZoneID = 1
     formObject.status = "Scheduled"
-    formObject.interviewDate = new Date(this.seelctedCandidateInterviewDate)
+    formObject.InteviewDate = new Date(this.seelctedCandidateInterviewDate)
     this.candidateService.getValue(this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType, 'interviewTypeID').subscribe((e: any) => {
       formObject.interviewLocationType = e
     })
