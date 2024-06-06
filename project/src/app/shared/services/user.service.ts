@@ -155,10 +155,10 @@ export class UserService {
       sessionStorage.removeItem('userEmail');
       sessionStorage.removeItem(tokenKey);
       this.store.dispatch(logOutUserAction());
-      if(!route)
-      setTimeout(() => {
-        this.router.navigateByUrl('/home');
-      }, 5);
+      if (!route)
+        setTimeout(() => {
+          this.router.navigateByUrl('/home');
+        }, 5);
     }
   }
 
@@ -316,12 +316,16 @@ export class UserService {
     if (isPlatformBrowser(this.platformId)) {
       loginData = localStorage.getItem('loginData');
       loginData = JSON.parse(loginData);
+
+      // &&        Yo function is for cecking if the subscription expires>
+      //   !this.paypalService.hasTimestampPassed(
+      //     loginData?.subscriptionExpiryDate
+      //   )
+
       if (
         loginData?.subscriptionID &&
-        loginData?.subscriptionExpiryDate &&
-        !this.paypalService.hasTimestampPassed(
-          loginData?.subscriptionExpiryDate
-        )
+        loginData?.subscriptionExpiryDate
+       
       ) {
         // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
         //   return false;
