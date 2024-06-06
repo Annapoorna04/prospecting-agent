@@ -117,7 +117,6 @@ export class UserService {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData')
       loginData = JSON.parse(loginData)
-      //console.log(loginData)
       return loginData ?? '';
     } else return '';
   }

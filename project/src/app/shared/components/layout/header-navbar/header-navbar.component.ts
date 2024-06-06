@@ -91,9 +91,6 @@ export class HeaderNavbarComponent implements OnInit {
       this.loggedInUser = this.userService.getLoginData()
       this.loggedInUser.userType = this.loggedInUser?.userType[0]
     }
-
-    //console.log(this.loggedInUser);
-    //console.log(this.loggedInUser?.userType);
   }
 
   images = {
@@ -104,7 +101,9 @@ export class HeaderNavbarComponent implements OnInit {
   dashboardLink: string | null = null;
   page?: string;
   temporaryPass: string | null = null;
-
+  userDetails: any
+  firstName: any
+  lastName: any
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
@@ -113,6 +112,10 @@ export class HeaderNavbarComponent implements OnInit {
     this.Temppage = this.router.url;
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
+      let temp: any = localStorage.getItem("loginData")
+      this.userDetails = JSON.parse(temp)
+      this.firstName = this.userDetails?.user ? this.userDetails?.user.firstName : this.userDetails?.firstName
+      this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
