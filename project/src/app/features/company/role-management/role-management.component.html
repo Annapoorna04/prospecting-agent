@@ -54,7 +54,79 @@
                 </form>
 
                 <div class="card w-full" style="overflow: auto;padding: 10px;">
-                    <table class="table w-full" style="overflow: auto;">
+                    <p-table 
+                        [value]="allRoles" 
+                        styleClass="p-datatable-striped" 
+                        [tableStyle]="{'min-width': '50rem'}">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    Role Name </th>
+                                <th
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    Description
+                                </th>
+                                <th
+                                    style="min-width: max-content;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    Associated&nbsp;Users
+                                </th>
+                                <ng-container *ngFor="let feature of this.companyFeatures">
+                                    <th
+                                        style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                        {{feature.featureName}}
+                                    </th>
+                                </ng-container>
+                                <th
+                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
+                                    Action </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-roles>
+                                <tr>
+                                    <td>
+                                        <div class="w-full"
+                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 100px;">
+                                            {{roles.companyRoleName}}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="w-full"
+                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 200px;">
+                                            {{roles.description}}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="w-full"
+                                            style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 25px;">
+                                            {{roles.associatedUsers}}
+                                        </div>
+                                    </td>
+                                    <ng-container *ngFor="let featurePrivilege of roles.featurePrivilegeList">
+                                        <td>
+                                            <div class="w-full" style="min-width: 200px;">
+                                                <p-dropdown [options]="accessLabelValueList" appendTo="body"
+                                                    [optionLabel]="'name'" [optionValue]="'value'"
+                                                    [placeholder]="'Role'" [(ngModel)]="featurePrivilege.activity"
+                                                    [resetFilterOnHide]="true" [filter]="true"
+                                                    (onChange)="onRoleChange(featurePrivilege, roles)">
+                                                </p-dropdown>
+                                            </div>
+                                        </td>
+                                    </ng-container>
+                                    <td>
+                                        <span class="material-symbols-outlined" pTooltip="Delete Role"
+                                            tooltipPosition="top" (click)="deleteRole(roles)">
+                                            delete
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            </ng-template>
+                    </p-table>
+                    <!-- <table class="table w-full" style="overflow: auto;">
                         <thead class="thead-dark"
                             style="background-color: #627E9A !important; color: white !important; text-align: center;">
                             <tr>
@@ -81,7 +153,6 @@
                             </tr>
                         </thead>
                         <tbody>
-
                             <ng-container *ngFor="let roles of this.allRoles">
                                 <tr>
                                     <td>
@@ -127,7 +198,7 @@
                             </ng-container>
 
                         </tbody>
-                    </table>
+                    </table> -->
                     <!-- <div style="    width: 100%;
                     display: flex;
                     justify-content: end;
