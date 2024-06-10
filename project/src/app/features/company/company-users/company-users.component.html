@@ -241,13 +241,19 @@
                                 <td>{{user?.firstName}}</td>
                                 <td>{{user?.lastName}}</td>
                                 <td>{{user?.email}}</td>
-                                <td (click)="showAssignRolePopup(user)" style="cursor: pointer;">
+                                <!-- (click)="showAssignRolePopup(user)" -->
+                                <td style="cursor: pointer;">
                                     <!-- <ng-container *ngIf="!user?.roleName">
                                         <span style="color: #1BA80F;cursor: pointer;"
                                             (click)="showAssignRolePopup()">Assign Role</span>
                                     </ng-container> -->
-                                    <ng-container *ngIf="user?.roleName">
-                                        {{user?.roleName || 'Assign Role'}}
+                                    <ng-container *ngIf="user?.companyUserRoleIDs.length > 0">
+                                        <span *ngFor="let data of user?.companyUserRoleIDs;let last = last">
+                                            {{getRoleId(data,'')}} <span *ngIf="!last">,</span>
+                                        </span>
+                                    </ng-container>
+                                    <ng-container *ngIf="user?.companyUserRoleIDs.length == 0">
+                                        {{user?.roleName}}
                                     </ng-container>
                                 </td>
                                 <td>
@@ -285,7 +291,8 @@
                                                 </span> -->
                                         @if(this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN'){
                                         @if(user.isActive){
-                                        <button *ngIf="companyService.getRoleMAnagementPrivalage(3) == 'UPDATE/DELETE'" class="me-2 p-button-danger actionButtons" type="button" pButton
+                                        <button *ngIf="companyService.getRoleMAnagementPrivalage(3) == 'UPDATE/DELETE'"
+                                            class="me-2 p-button-danger actionButtons" type="button" pButton
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
                                             label="Deactivate"></button>
                                         } @else {

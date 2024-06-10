@@ -625,9 +625,9 @@ export class CompanyUsersComponent {
               this.addKeyUserList(e)
             })
             this.loadingService.hideLoading()
-            setTimeout(()=>{
+            setTimeout(() => {
               this.showBulkErrorReportTrue = true
-            },200)
+            }, 200)
           }
 
         },
@@ -642,7 +642,7 @@ export class CompanyUsersComponent {
       })
     }
     else {
-      setTimeout(()=>{
+      setTimeout(() => {
         this.showBulkErrorReportTrue = true
       })
       this.failureData = this.finalResult.failureData
@@ -745,7 +745,7 @@ export class CompanyUsersComponent {
         formattedEntry.InvitationFrom = loginData.userID
         if (formattedEntry?.AccessLevel) {
           formattedEntry.UserType = formattedEntry?.AccessLevel
-          formattedEntry.CompanyRoleIDs = formattedEntry?.CompanyRoleIDs ? formattedEntry?.CompanyRoleIDs : this.getRoleId(formattedEntry?.AccessLevel)
+          formattedEntry.CompanyRoleIDs = formattedEntry?.CompanyRoleIDs ? formattedEntry?.CompanyRoleIDs : this.getRoleId(formattedEntry?.AccessLevel, 'id')
         }
         return formattedEntry
       })
@@ -786,12 +786,12 @@ export class CompanyUsersComponent {
     })
   }
 
-  getRoleId(data: any) {
+  getRoleId(data: any, type: any) {
     let temp = JSON.parse(JSON.stringify(this.allRoles));
     temp = temp.filter((e: any) => {
-      return e.companyRoleName == data
+      return type == 'id' ? e.companyRoleName == data : e.companyRoleID == data
     })
-    return temp[0].companyRoleID
+    return type == 'id' ? temp[0].companyRoleID : temp[0].companyRoleName
   }
 
 
