@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { AvailabilityService } from './weekly-hour.service';
@@ -8,6 +8,8 @@ import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { FocusMonitor } from '@angular/cdk/a11y';
+import { CompanyService } from '../../../features/company/services/company.service';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
   selector: 'hb-weekly-hours',
   templateUrl: './weekly-hours.component.html',
@@ -34,11 +36,15 @@ export class WeeklyHoursComponent implements OnInit {
     { name: 'Sunday', code: 'SUN' }
   ]
   currentTiemZone: any
+  isCompanyUser = false
   constructor(private availabilitySrvc: AvailabilityService,
     private elementRef: ElementRef,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    public companySerice: CompanyService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+
   ) {
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
@@ -85,6 +91,15 @@ export class WeeklyHoursComponent implements OnInit {
   // pageRefreshed = true
 
   ngOnInit(): void {
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data: any = localStorage.getItem('loginData');
+      data = JSON.parse(data);
+      if (data?.companyID) {
+        this.isCompanyUser = true
+      }
+    }
+
     this.weekDaysFormGroup.reset()
     this.timeArray = this.availabilitySrvc.generateTimeArray()
     this.weekDays.forEach(day => {
@@ -732,7 +747,7 @@ export class WeeklyHoursComponent implements OnInit {
     return true;
   }
 
-  validateTime(data: any, index: number,timeType:any): void {
+  validateTime(data: any, index: number, timeType: any): void {
     let temp = this.getFromarrayControls(data).value
     const startTime = temp[index][timeType];
     for (let i = 0; i < temp.length; i++) {

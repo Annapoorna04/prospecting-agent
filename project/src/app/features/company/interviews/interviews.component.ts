@@ -13,6 +13,7 @@ import { PostJobService } from "../job-post/post-job.service";
 import { Route, Router } from "@angular/router";
 import { InterviewSchedule } from "../models/company.model";
 import { ConfirmationService } from "primeng/api";
+import { CompanyService } from "../services/company.service";
 
 @Component({
   selector: 'hb-interviews',
@@ -130,6 +131,7 @@ export class InterviewsComponent implements OnInit {
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    public companySerice:CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService) {

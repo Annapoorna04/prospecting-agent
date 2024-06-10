@@ -11,6 +11,7 @@ import { environment } from '../../../../../environments/environment';
 import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
+import { CompanyService } from '../../../../features/company/services/company.service';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -33,27 +34,45 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
+
+
+  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
+
+  loggedInUser: any;
+  currentUserName$!: Observable<string>;
+  currentUser$!: Observable<ICurrentUser | null>;
+  Temppage?: string;
+  constructor(public commonService: CommonService,
+    private userService: UserService,
+    private router: Router,
+    private store: Store<IAppState>,
+    private route: ActivatedRoute,
+    private companyService: CompanyService,
+    private toastService: MessageService,
+
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+
+    if (!this.loggedInUser) {
+      this.loggedInUser = this.userService.getLoginData()
+      this.loggedInUser.userType = this.loggedInUser?.userType[0]
+    }
+  }
+
   RoleBasedMenu: any = {
-    COMPANY_USER: [
+    COMPANY: [
       { name: 'Home', route: '/company/dashboard' },
-      { name: 'Jobs', route: '/company/jobs' },
-      { name: 'Interviews', route: '/company/interviews' },
-      { name: 'Interviewers', route: '/company/interviewers' },
-      { name: 'Job Seekers', route: '/company/job-seeker' },
-      // { name: 'Pricing', route: '' },
-      { name: 'Users', route: '/company/users' },
-      { name: 'Set Availability', route: '/company/set-availability' }
+      { name: 'Jobs', route: '/company/jobs', featureId: 2 },
+      { name: 'Interviews', route: '/company/interviews', featureId: 5 },
+      { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
+      { name: 'Job Seekers', route: '/company/job-seeker', featureId: 4 },
+      { name: 'Pricing', route: '/company/payments', featureId: 6 },
+      { name: 'Users', route: '/company/users', featureId: 3 },
+      { name: 'Set Availability', route: '/company/set-availability', featureId: 7 }
     ],
-    COMPANY_ADMIN: [
-      { name: 'Home', route: '/company/dashboard' },
-      { name: 'Jobs', route: '/company/jobs' },
-      { name: 'Interviews', route: '/company/interviews' },
-      { name: 'Interviewers', route: '/company/interviewers' },
-      { name: 'Job Seekers', route: '/company/job-seeker' },
-      { name: 'Pricing', route: '' },
-      { name: 'Users', route: '/company/users' },
-      { name: 'Set Availability', route: '/company/set-availability' }
-    ],
+
     CANDIDATE: [
       { name: 'Home', route: '/jobseeker/candidate-dashboard' },
       { name: 'Jobs', route: '/jobseeker/candidate-dashboard' },
@@ -69,29 +88,6 @@ export class HeaderNavbarComponent implements OnInit {
     ]
   }
 
-  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
-
-  loggedInUser: any;
-  currentUserName$!: Observable<string>;
-  currentUser$!: Observable<ICurrentUser | null>;
-  Temppage?: string;
-  constructor(public commonService: CommonService,
-    private userService: UserService,
-    private router: Router,
-    private store: Store<IAppState>,
-    private route: ActivatedRoute,
-    private toastService: MessageService,
-
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {
-    this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
-
-    if (!this.loggedInUser) {
-      this.loggedInUser = this.userService.getLoginData()
-      this.loggedInUser.userType = this.loggedInUser?.userType[0]
-    }
-  }
 
   images = {
     logo: `${environment.imageSrc}/logo.png`,
@@ -127,6 +123,16 @@ export class HeaderNavbarComponent implements OnInit {
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
+
+    let rolePrivilageList = this.companyService.getRolePrivilageList()
+
+    if (rolePrivilageList) {
+      this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter((menu: any) => {
+        const privilege = rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
+        return !privilege || privilege.activity !== 'NO ACCESS';
+      });
+    }
+
   }
   sidebarCollapse() {
     if (localStorage.getItem('toggeledAutomatically')) {
@@ -145,6 +151,22 @@ export class HeaderNavbarComponent implements OnInit {
         localStorage.setItem('toggeledAutomatically', 'true')
         this.sidebarCollapse()
       }
+    }
+  }
+
+
+
+
+  getRoleBasedList(role: string) {
+    switch (role) {
+      case 'CANDIDATE':
+        return this.RoleBasedMenu.CANDIDATE;
+      case 'INTERVIEWER_INTERNAL':
+        return this.RoleBasedMenu.INTERVIEWER_INTERNAL;
+      case 'EXTERNAL_INTERVIEWER':
+        return this.RoleBasedMenu.EXTERNAL_INTERVIEWER;
+      default:
+        return this.RoleBasedMenu.COMPANY;
     }
   }
 

@@ -18,6 +18,7 @@ import { selectMasterData } from '../../../../core/store/master-data/master-data
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
+import { CompanyService } from '../../services/company.service';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -166,6 +167,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
     private router: Router,
+    public companySerice: CompanyService,
     private route: ActivatedRoute,
     private jobPostService: JobPostService,
     private toastService: MessageService,
@@ -178,6 +180,17 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.isSufficientCreditJobModal = true;
       }
     }
+
+    const roleManagementPrivilege = this.companySerice.getRoleMAnagementPrivalage(2); // Assuming 2 is the featureID
+    console.log(roleManagementPrivilege)
+
+    if (roleManagementPrivilege != 'UPDATE/DELETE') {
+      Object.keys(this.items).forEach(key => {
+        this.items[key] = this.items[key].filter((item: any) => {
+          return item.label !== 'Close' && item.label !== 'Delete';
+        });
+      });
+    }
   }
 
 
@@ -189,7 +202,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
     } else if (mode === 'Close') {
       this.closeJobPostModal = true;
-    } else if(mode === 'Delete'){
+    } else if (mode === 'Delete') {
       this.deleteJobPost(jobPostID);
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
@@ -206,7 +219,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       accept: () => {
         this.loadingService.showLoading();
         this.jobPostService.deleteJobPost(jobPostID).subscribe(data => {
-          if(data.success) {
+          if (data.success) {
             this.loadingService.hideLoading();
             this.toastService.add({
               summary: 'Jobs Dashboard',

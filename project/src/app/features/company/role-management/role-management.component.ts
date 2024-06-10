@@ -27,7 +27,7 @@ export class RoleManagementComponent implements OnInit {
   roleAddForm: FormGroup = new FormGroup({})
 
   constructor(
-    private companyService: CompanyService,
+    public companyService: CompanyService,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,

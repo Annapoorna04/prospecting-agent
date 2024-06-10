@@ -25,7 +25,7 @@
             align-items: center;
             width: 100%;">
 
-                <li *ngFor="let data of RoleBasedMenu[loggedInUser?.userType]" class="nav-item">
+                <li *ngFor="let data of getRoleBasedList(loggedInUser?.userType)" class="nav-item">
                     <a class="nav-link" aria-current="page" [routerLink]="data.route">{{data.name}}</a>
                 </li>
 

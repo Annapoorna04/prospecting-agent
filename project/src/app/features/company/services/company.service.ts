@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { map, of, switchMap, throwError } from 'rxjs';
@@ -20,6 +20,7 @@ import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
 import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup } from '../models/company.model';
 import { DateTime } from 'luxon';
 import moment from 'moment';
+import { isPlatformBrowser } from '@angular/common';
 @Injectable({
   providedIn: 'root'
 })
@@ -42,15 +43,36 @@ export class CompanyService {
   ]
 
 
-  constructor(private store: Store<IAppState>, private http: HttpClient) {
+  constructor(private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   }
 
+
+  getRoleMAnagementPrivalage(featureId: any) {
+    if (isPlatformBrowser(this.platformId)) {
+      let temp: any = sessionStorage.getItem('rolePrivilage')
+      let roleTemp = JSON.parse(temp)
+      let newTemp = JSON.parse(JSON.stringify(roleTemp))
+      newTemp = newTemp.filter((e: any) => {
+        return e.featureID == featureId
+      })
+      return newTemp[0].activity
+    }
+  }
+
   getCompanyUser(userId: any) {
     return this.http.get(`${environment.aggBaseUrl}/Company/getusercompany?UserID=${userId}`)
   }
+
+  getRolePrivilageList() {
+    if (isPlatformBrowser(this.platformId)) {
+      let temp: any = sessionStorage.getItem('rolePrivilage')
+      return JSON.parse(temp)
+    }
+  }
+
 
 
   createCompanyForm(): Observable<{
@@ -781,7 +803,7 @@ export class CompanyService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload?userID=${userID}`, formData)
   }
 
-  bulkUploadNew( data: any) {
+  bulkUploadNew(data: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/companyuserbulkupload`, data)
   }
 
@@ -809,12 +831,12 @@ export class CompanyService {
     return this.http.put<any>(url, body)
   }
 
-  deletecompanyroles(roleID : number) {
+  deletecompanyroles(roleID: number) {
     const url = `${environment.aggBaseUrl}/Company/deletecompanyroles?roleID=${roleID}`;
     return this.http.delete<any>(url)
   }
 
-  bulkuploadusertemplate(companyId : number) {
+  bulkuploadusertemplate(companyId: number) {
     const url = `${environment.aggBaseUrl}/Company/bulkuploadusertemplate?companyId=${companyId}`;
     return this.http.get(url, { responseType: 'blob' })
   }

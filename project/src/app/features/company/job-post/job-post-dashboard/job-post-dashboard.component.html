@@ -129,7 +129,7 @@
                         Export Excel
                      </span>
                   </button>
-                  <button pButton class="me-1" label="Post Job" icon="pi pi-plus"
+                  <button *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'" pButton class="me-1" label="Post Job" icon="pi pi-plus"
                      style="background: #1BA80F;border-radius: 4px;" (click)="postJob()"></button>
                   <a routerLink="/"><span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
                         home
@@ -169,7 +169,7 @@
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
 
-               <div style="position: absolute; top: 10%; right: 2%;">
+               <div *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"  style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                     
                   </p-menu> -->
                   <p-menu #menu [model]="items[data.status]" [popup]="true">
@@ -188,8 +188,6 @@
                         more_vert
                      </span>
                   </div>
-
-
 
                   <!-- <p-menu class="dash-menu" #menu [model]="items" [popup]="true"></p-menu>
                      <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"

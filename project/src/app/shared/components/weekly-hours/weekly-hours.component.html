@@ -140,8 +140,11 @@
 </div>
 
 <div class="pt-2">
-    <button pButton type="submit" class="p-button-primary " [disabled]="disableSave" label="Save"
-        (click)="preparePayload()"></button>
+
+    <button
+        *ngIf="isCompanyUser ? (companySerice.getRoleMAnagementPrivalage(7) !== 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(7) !== 'VIEW') : true"
+        pButton type="submit" class="p-button-primary" [disabled]="disableSave" label="Save" (click)="preparePayload()">
+    </button>
 </div>
 
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"

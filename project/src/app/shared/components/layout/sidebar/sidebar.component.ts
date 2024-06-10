@@ -9,6 +9,7 @@ import { IAppState } from '../../../../core/store/core.state';
 import { environment } from '../../../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
 import { coreActions } from '../../../../core/store/core.actions';
+import { CompanyService } from '../../../../features/company/services/company.service';
 
 @Component({
   selector: 'hb-sidebar',
@@ -23,24 +24,25 @@ export class SidebarComponent {
   dashboardLink: string | null = null;
   temporaryPass: string | null = null;
   Temppage?: string;
-  
-  constructor(private store: Store<IAppState>,private rotuer: Router, @Inject(PLATFORM_ID) private platformId: Object) { 
-    
-  }
 
+  constructor(private store: Store<IAppState>, private rotuer: Router, public companySerice: CompanyService, @Inject(PLATFORM_ID) private platformId: Object) {
+
+  }
   ngOnInit() {
     this.Temppage = this.rotuer.url;
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
-    
+
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
       //console.log('Current Session:', this.dashboardLink);
     });
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
     }
   }
+
+
 
   images = {
     logo: `${environment.imageSrc}/logo-icon.png`,

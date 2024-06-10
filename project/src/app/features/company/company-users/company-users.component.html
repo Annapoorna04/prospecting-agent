@@ -27,7 +27,8 @@
             </div>
             <!-- bulk upload----------------------------------------------------------------------------- -->
             <!-- TODO: Work on Bulk Upload in Future -->
-            <div class="tile mt-3">
+            <div class="tile mt-3"
+                *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'">
                 <label class="mb-3" style="color: black; font-size: 18px;">Bulk Upload</label>
                 <form action="">
                     <div class="row g-4 align-items-center">
@@ -47,7 +48,7 @@
                             </div>
                         </div>
                         <div class="col-lg-4 col-md-4 col-12">
-                            <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template</a>
+                            <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
                         </div>
                         <div
                             class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
@@ -227,7 +228,8 @@
                                     <p-sortIcon field="roleName"></p-sortIcon>
                                 </th>
                                 <th style="width:20%;text-align: center;">Status</th>
-                                <th style="width:20%;text-align: center;">Action </th>
+                                <th *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'"
+                                    style="width:20%;text-align: center;">Action </th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-user let-i="rowIndex">
@@ -263,7 +265,8 @@
                                         </span>
                                     </span>
                                 </td>
-                                <td>
+                                <td
+                                    *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'">
                                     <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
                                         @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
                                         this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
@@ -282,7 +285,7 @@
                                                 </span> -->
                                         @if(this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN'){
                                         @if(user.isActive){
-                                        <button class="me-2 p-button-danger actionButtons" type="button" pButton
+                                        <button *ngIf="companyService.getRoleMAnagementPrivalage(3) == 'UPDATE/DELETE'" class="me-2 p-button-danger actionButtons" type="button" pButton
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
                                             label="Deactivate"></button>
                                         } @else {
@@ -390,7 +393,7 @@
         </div>
         <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
     </ng-template>
-
+    8852
     <ng-template pTemplate="footer">
         <div style="display: flex; flex-direction: row; gap: 4px;">
             <button pButton class="p-button-primary" type="button" label="Update " (click)="updateRole()"></button>
@@ -626,13 +629,14 @@
 
                             <td>
                                 <div class="w-full">
-                                    <p-dropdown [options]="allRoles" formControlName="UserType" [optionLabel]="'companyRoleName'"
-                                        [optionValue]="'companyRoleName'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                    <p-dropdown [options]="allRoles" formControlName="CompanyRoleIDs"
+                                        [optionLabel]="'companyRoleName'" [optionValue]="'companyRoleID'"
+                                        [placeholder]="'Role'" [resetFilterOnHide]="true" [appendTo]="'body'"
                                         [filter]="true">
                                     </p-dropdown>
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
-                                            *ngIf="userListArray.controls[pointIndex].get('UserType')?.touched && userListArray.controls[pointIndex].get('UserType')?.errors?.['required']">Please
+                                            *ngIf="userListArray.controls[pointIndex].get('CompanyRoleIDs')?.touched && userListArray.controls[pointIndex].get('CompanyRoleIDs')?.errors?.['required']">Please
                                             enter role.
                                         </small>
                                     </ng-container>

@@ -11,6 +11,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
+import { CompanyService } from '../../services/company.service';
 
 
 @Component({
@@ -99,6 +100,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    public companySerice:CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }

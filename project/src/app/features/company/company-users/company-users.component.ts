@@ -33,7 +33,7 @@ export class CompanyUsersComponent {
   userListForm: FormGroup = new FormGroup({})
 
   constructor(
-    private companyService: CompanyService,
+    public companyService: CompanyService,
     private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
@@ -153,7 +153,7 @@ export class CompanyUsersComponent {
     })
 
   }
-  allRoles:any
+  allRoles: any
 
   roleChanged(roleValue: string, ev: any) {
     this.roleList.forEach(role => {
@@ -491,7 +491,6 @@ export class CompanyUsersComponent {
   }
   finalResult: any
 
-
   get userListArray() {
     return this.userListForm.get('data') as FormArray
   }
@@ -503,7 +502,8 @@ export class CompanyUsersComponent {
       Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required] }),
       UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
       remarks: new FormControl(data?.remarks ? data?.remarks : ''),
-      InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null)
+      InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null),
+      CompanyRoleIDs: new FormControl(data?.CompanyRoleIDs ? data?.CompanyRoleIDs : null, { validators: [Validators.required] })
     })
   }
 
@@ -542,9 +542,15 @@ export class CompanyUsersComponent {
     }
     if (this.finalResult.successData.length > 0) {
 
-      this.companyService.checkForDuplicateUser(this.finalResult.successData).subscribe({
-        next: (data: any) => {
+      let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
+      temp1 = temp1.map((e: any) => {
+        let fo = { ...e }
+        fo.CompanyRoleIDs = [fo.CompanyRoleIDs]
+        return fo
+      })
 
+      this.companyService.checkForDuplicateUser(temp1).subscribe({
+        next: (data: any) => {
           let temp = JSON.parse(JSON.stringify(this.finalResult.successData))
           this.finalResult.successData = []
 
@@ -562,29 +568,35 @@ export class CompanyUsersComponent {
           if (this.finalResult.successData.length > 0) {
             // let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
             // this.companyService.bulkUpload(this.loginData.userID, this.finalResult.successData).subscribe({
-            this.companyService.bulkUploadNew(this.finalResult.successData).subscribe({
+            let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
+            temp1 = temp1.map((e: any) => {
+              let fo = { ...e }
+              fo.CompanyRoleIDs = [fo.CompanyRoleIDs]
+              return fo
+            })
+            this.companyService.bulkUploadNew(temp1).subscribe({
               next: (data: any) => {
 
-                data.data.invitedUserList.forEach((e: any) => {
-                  if (e.message !== 'User Invited successfully ') {
-                    let fo = <any>{}
-                    fo.FirstName = e?.invitedUser?.firstName
-                    fo.LastName = e?.invitedUser?.lastName
-                    fo.Email = e?.invitedUser?.email
-                    fo.UserType = e?.invitedUser?.userType
-                    fo.remarks = e?.message
-                    this.finalResult.failureData.push(fo)
-                  }
-                })
+                // data.data.invitedUserList.forEach((e: any) => {
+                //   if (e.message !== 'User Invited successfully ') {
+                //     let fo = <any>{}
+                //     fo.FirstName = e?.invitedUser?.firstName
+                //     fo.LastName = e?.invitedUser?.lastName
+                //     fo.Email = e?.invitedUser?.email
+                //     fo.UserType = e?.invitedUser?.userType
+                //     fo.remarks = e?.message
+                //     this.finalResult.failureData.push(fo)
+                //   }
+                // })
 
                 if (this.finalResult.failureData.length > 0) {
                   this.showBulkErrorReportTrue = true
                   this.failureData = this.finalResult.failureData
-                  console.log(this.failureData);
-
                   this.failureData.forEach((e: any) => {
                     this.addKeyUserList(e)
                   })
+                  console.log(this.userListForm.value);
+
                 }
                 else {
                   this.ngOnInit();
@@ -608,12 +620,14 @@ export class CompanyUsersComponent {
               }
             })
           } else {
-            this.showBulkErrorReportTrue = true
             this.failureData = this.finalResult.failureData
             this.failureData.forEach((e: any) => {
               this.addKeyUserList(e)
             })
             this.loadingService.hideLoading()
+            setTimeout(()=>{
+              this.showBulkErrorReportTrue = true
+            },200)
           }
 
         },
@@ -628,7 +642,9 @@ export class CompanyUsersComponent {
       })
     }
     else {
-      this.showBulkErrorReportTrue = true
+      setTimeout(()=>{
+        this.showBulkErrorReportTrue = true
+      })
       this.failureData = this.finalResult.failureData
       this.failureData.forEach((e: any) => {
         this.addKeyUserList(e)
@@ -729,6 +745,7 @@ export class CompanyUsersComponent {
         formattedEntry.InvitationFrom = loginData.userID
         if (formattedEntry?.AccessLevel) {
           formattedEntry.UserType = formattedEntry?.AccessLevel
+          formattedEntry.CompanyRoleIDs = formattedEntry?.CompanyRoleIDs ? formattedEntry?.CompanyRoleIDs : this.getRoleId(formattedEntry?.AccessLevel)
         }
         return formattedEntry
       })
@@ -767,6 +784,14 @@ export class CompanyUsersComponent {
         saveAs(data, 'bulk_upload_template.xlsx')
       }
     })
+  }
+
+  getRoleId(data: any) {
+    let temp = JSON.parse(JSON.stringify(this.allRoles));
+    temp = temp.filter((e: any) => {
+      return e.companyRoleName == data
+    })
+    return temp[0].companyRoleID
   }
 
 

@@ -18,6 +18,7 @@ import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
 import { ISetAvailability } from '../../../features/company/models/company.model';
 import moment from 'moment';
 import { ActivatedRoute } from '@angular/router';
+import { CompanyService } from '../../../features/company/services/company.service';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -178,7 +179,7 @@ export class CalendarNewComponent implements OnInit {
   });
 
   currentEvents = signal<EventInput[]>([]);
-
+  isCompanyUser = false
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private changeDetector: ChangeDetectorRef,
@@ -189,8 +190,18 @@ export class CalendarNewComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private activatedRoute: ActivatedRoute,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    public companySerice: CompanyService,
   ) {
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data: any = localStorage.getItem('loginData');
+      data = JSON.parse(data);
+      if (data?.companyID) {
+        this.isCompanyUser = true
+      }
+    }
+
   }
   initialData: any
   paramsData: any
@@ -754,7 +765,6 @@ export class CalendarNewComponent implements OnInit {
         hasDateAvailability = this.hasDayAndDateAvailability(arg?.date).hasDateAvailability
         day = this.hasDayAndDateAvailability(arg?.date).dayOfWeek
 
-        const saveButton = this.renderer.createElement('span');
         const head = this.renderer.createElement('span');
         this.renderer.setStyle(head, 'padding', '2px');
         // this.renderer.setStyle(head, 'font-weight', '600');
@@ -763,26 +773,6 @@ export class CalendarNewComponent implements OnInit {
         this.renderer.setProperty(head, 'innerHTML', `${dateLocal}`);
 
         this.renderer.appendChild(menuDiv, head);
-
-        // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
-        this.renderer.setProperty(saveButton, 'innerHTML', `Edit date availability`);
-        this.renderer.setStyle(saveButton, 'width', '100%');
-        this.renderer.setStyle(saveButton, 'cursor', 'pointer');
-
-        this.renderer.setStyle(saveButton, 'padding', '2px');
-
-        this.renderer.appendChild(menuDiv, saveButton);
-
-        this.renderer.listen(saveButton, 'mouseenter', () => {
-          this.renderer.setStyle(saveButton, 'backgroundColor', '#E0E0E0');
-        });
-        this.renderer.listen(saveButton, 'mouseleave', () => {
-          this.renderer.setStyle(saveButton, 'backgroundColor', '');
-        });
-
-        this.renderer.listen(saveButton, 'click', (e: any) => {
-          this.addUpdateDayAvailability(arg?.date);
-        });
 
 
         // if (hasDateAvailability) {
@@ -805,24 +795,52 @@ export class CalendarNewComponent implements OnInit {
         //   });
         // }
 
-        const weekButton = this.renderer.createElement('span');
-        // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
-        this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
-        this.renderer.setStyle(weekButton, 'width', '100%');
-        this.renderer.setStyle(weekButton, 'cursor', 'pointer');
-        this.renderer.setStyle(weekButton, 'padding', '2px');
-        this.renderer.appendChild(menuDiv, weekButton);
-        this.renderer.listen(weekButton, 'mouseenter', () => {
-          this.renderer.setStyle(weekButton, 'backgroundColor', '#E0E0E0');
-        });
-        this.renderer.listen(weekButton, 'mouseleave', () => {
-          this.renderer.setStyle(weekButton, 'backgroundColor', '');
-        });
+        if (this.isCompanyUser ? (this.companySerice.getRoleMAnagementPrivalage(7) !== 'NO ACCESS' && this.companySerice.getRoleMAnagementPrivalage(7) !== 'VIEW') : true) {
+          const weekButton = this.renderer.createElement('span');
+          // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
+          this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
+          this.renderer.setStyle(weekButton, 'width', '100%');
+          this.renderer.setStyle(weekButton, 'cursor', 'pointer');
+          this.renderer.setStyle(weekButton, 'padding', '2px');
+          this.renderer.appendChild(menuDiv, weekButton);
+          this.renderer.listen(weekButton, 'mouseenter', () => {
+            this.renderer.setStyle(weekButton, 'backgroundColor', '#E0E0E0');
+          });
+          this.renderer.listen(weekButton, 'mouseleave', () => {
+            this.renderer.setStyle(weekButton, 'backgroundColor', '');
+          });
 
-        this.renderer.listen(weekButton, 'click', (e: any) => {
-          // console.log('Week Availability clicked for week:', day);
-          this.addUpdateWeekAvailability(day);
-        });
+          this.renderer.listen(weekButton, 'click', (e: any) => {
+            // console.log('Week Availability clicked for week:', day);
+            this.addUpdateWeekAvailability(day);
+          });
+
+
+          // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
+          const saveButton = this.renderer.createElement('span');
+
+          this.renderer.setProperty(saveButton, 'innerHTML', `Edit date availability`);
+          this.renderer.setStyle(saveButton, 'width', '100%');
+          this.renderer.setStyle(saveButton, 'cursor', 'pointer');
+
+          this.renderer.setStyle(saveButton, 'padding', '2px');
+
+          this.renderer.appendChild(menuDiv, saveButton);
+
+          this.renderer.listen(saveButton, 'mouseenter', () => {
+            this.renderer.setStyle(saveButton, 'backgroundColor', '#E0E0E0');
+          });
+          this.renderer.listen(saveButton, 'mouseleave', () => {
+            this.renderer.setStyle(saveButton, 'backgroundColor', '');
+          });
+
+          this.renderer.listen(saveButton, 'click', (e: any) => {
+            this.addUpdateDayAvailability(arg?.date);
+          });
+
+
+        }
+
 
         let isMenuVisible = false;
 
