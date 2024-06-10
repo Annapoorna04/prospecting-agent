@@ -11,6 +11,8 @@ import { MessageService } from 'primeng/api';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../../../shared/services/user.service';
 import { ToastrService } from 'ngx-toastr';
+import { lastValueFrom } from 'rxjs';
+import { CompanyService } from '../../services/company.service';
 
 @Component({
   selector: 'hb-payment-checkout',
@@ -71,6 +73,7 @@ export class PaymentCheckoutComponent implements OnInit {
     private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toastr: ToastrService,
+    private roleService: CompanyService,
     private render: Renderer2) {
 
 
@@ -380,9 +383,21 @@ export class PaymentCheckoutComponent implements OnInit {
       }
     })
   }
+  companyFeature: any
+  async goTodashboard() {
+    if (isPlatformBrowser(this.platformId)) {
+      let temp: any = localStorage.getItem('loginData')
+      let roleTemp = JSON.parse(temp)
+      let userWisePrivilage: any = await lastValueFrom(this.roleService.getcompanyuserdetails(roleTemp?.userID))
+      let roleWisePrivilage: any = await lastValueFrom(this.roleService.getallrolesandprivilege(roleTemp?.companyID))
+      this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+      let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+        return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+      })
+      this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+      this.router.navigate(["/company/dashboard"])
+    }
 
-  goTodashboard() {
-    this.router.navigate(["/company/dashboard"])
   }
 
   onBackClick() {
@@ -437,5 +452,77 @@ export class PaymentCheckoutComponent implements OnInit {
     // Remove the iframe
     document.body.removeChild(iframe);
   }
+
+
+  getHighestPrivilege(userWiseData: any, roleWiseData: any) {
+
+    userWiseData = [
+      { featureID: 2, activity: 'VIEW' },
+      { featureID: 3, activity: 'UPDATE' },
+      { featureID: 5, activity: 'VIEW' },
+      { featureID: 6, activity: 'NO ACCESS' },
+      { featureID: 7, activity: 'NO ACCESS' },
+      { featureID: 4, activity: 'UPDATE/DELETE' },
+      { featureID: 8, activity: 'NO ACCESS' },
+      { featureID: 9, activity: 'NO ACCESS' }
+    ]
+
+    let roleList: any[] = []
+
+    if (roleWiseData.length > 0) {
+      roleWiseData.forEach((e: any) => {
+        console.log(e);
+        e.featurePrivilegeList.forEach((dat: any) => {
+          let index = roleList.findIndex((daataa: any) => daataa.featureID == dat.featureID)
+          if (index == -1) {
+            let fo = <any>{ ...dat }
+            fo.name = this.getFeatureName(fo.featureID).featureName
+            roleList.push(fo)
+          } else {
+            roleList[index].activity = this.checkOrder(roleList[index].activity, dat.activity)
+          }
+        })
+      })
+    }
+
+    if (userWiseData.length > 0) {
+      userWiseData.forEach((e: any) => {
+        let index = roleList.findIndex((daataa: any) => e.featureID == daataa.featureID)
+        if (index == -1) {
+          let fo = <any>{ ...e }
+          fo.name = this.getFeatureName(fo.featureID).featureName
+          roleList.push(fo)
+        } else {
+          roleList[index].activity = this.checkOrder(roleList[index].activity, e.activity)
+        }
+      })
+    }
+    sessionStorage.setItem('rolePrivilage', JSON.stringify(roleList))
+  }
+
+  private accessOrder: any = {
+    'VIEW': 3,
+    'UPDATE': 2,
+    'NO ACCESS': 4,
+    'UPDATE/DELETE': 1
+  };
+
+  checkOrder(val1: any, val2: any): any {
+    const order1 = this.accessOrder[val1];
+    const order2 = this.accessOrder[val2];
+    if (order1 === undefined || order2 === undefined) {
+      throw new Error("Invalid values provided");
+    }
+    return order1 < order2 ? val1 : val2;
+  }
+
+  getFeatureName(id: any) {
+    let temp = JSON.parse(JSON.stringify(this.companyFeature.data))
+    temp = temp.filter((e: any) => {
+      return e.featureID == id
+    })
+    return temp[0]
+  }
+
 
 }

@@ -126,15 +126,7 @@ export class LoginComponent {
               }
               this.userService.saveToken(response?.data?.usersData?.token);
               this.userService.setLoginUser(email);
-              let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(response?.data?.usersData?.userID))
-              let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(response?.data?.usersData?.companyID))
-              this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
 
-              let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-                return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
-              })
-
-              this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
               // return
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
@@ -154,6 +146,15 @@ export class LoginComponent {
               this.store.dispatch(
                 setCurrentSessionAction({ session: pageTypeConstants.company })
               );
+              if (response?.data?.usersData?.companyID > 0) {
+                let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(response?.data?.usersData?.userID))
+                let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(response?.data?.usersData?.companyID))
+                this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+                let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+                  return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+                })
+                this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+              }
               if (
                 response?.data?.usersData?.companyID > 0 &&
                 response?.data?.usersData?.userType[0] == 'COMPANY_USER'
