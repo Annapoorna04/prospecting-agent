@@ -236,8 +236,8 @@
 
         <ng-container *ngFor="let feature of this.addRoleData?.featurePrivileges">
             <div class="row">
-                <div class="col-md-5">
-                    {{ feature.featureName + ' Access Label'}} :
+                <div class="col-md-5 flex items-center">
+                    {{ feature.featureName + ' Access Level'}} :
                 </div>
                 <div class="col-md-7">
                     <p-dropdown [options]="accessLabelValueList" appendTo="body" [(ngModel)]="feature.activity"
