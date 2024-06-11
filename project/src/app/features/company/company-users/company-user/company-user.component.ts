@@ -50,10 +50,7 @@ export class CompanyUserComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required]
     }),
-    userType: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required]
-    }),
+    userType: new FormControl('', {}),
     countryID: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required]
@@ -85,21 +82,17 @@ export class CompanyUserComponent implements OnInit {
     private store: Store<IAppState>) { }
 
   roleChanged(roleValue: string, ev: any) {
-    this.roleList.forEach(role => {
-      if (role.value !== roleValue) {
+    console.log(roleValue);
+    console.log(ev);
+
+    this.allRoles.forEach((role: any) => {
+      if (role.companyRoleID == roleValue && role.checked) {
         role.checked = false;
-      } else {
-        role.checked = ev.target.checked;
-        if(role.checked!==true) {
-          this.showRoleError = true;
-        } else {
-          this.showRoleError = false;
-          this.inviteUserForm.patchValue({
-            userType: roleValue
-          })
-        }
+      } else if (role.companyRoleID == roleValue) {
+        role.checked = true;
       }
     });
+    console.log(this.allRoles);
   }
   ngOnInit() {
     this.loginData = JSON.parse(this.loginData)
@@ -131,6 +124,11 @@ export class CompanyUserComponent implements OnInit {
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
         this.allRoles = res.data
+        this.allRoles = this.allRoles.map((e: any) => {
+          let fo = { ...e }
+          e.checked = false
+          return fo
+        })
       }, error: (err: Error) => {
         this.toastService.add({
           severity: 'error',
@@ -141,7 +139,7 @@ export class CompanyUserComponent implements OnInit {
     })
 
   }
-  allRoles:any
+  allRoles: any
 
 
   mailboxInUaValidator(): ValidatorFn {
@@ -158,12 +156,32 @@ export class CompanyUserComponent implements OnInit {
 
   addUser(): void {
     this.inviteUserForm.markAllAsTouched()
+    let temp = JSON.parse(JSON.stringify(this.allRoles))
+    temp = temp.filter((e: any) => {
+      return e.checked
+    })
+    let roleVal: any = []
+    temp.forEach((e: any) => {
+      roleVal.push(e.companyRoleID)
+    })
+    console.log(roleVal);
+
     if (this.inviteUserForm.invalid) {
-      if (!this.inviteUserForm.value.userType?.length) this.showRoleError = true
       return
     }
+
+    if (roleVal.length == 0) {
+      this.showRoleError = true
+      return
+    }
+
+
+    let formObjetc: any = { ...this.inviteUserForm.value }
+    formObjetc.CompanyRoleIDs = roleVal
+    console.log(formObjetc);
+
     this.loadingService.showLoading();
-    this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
+    this.candidateservice.inviteUser(formObjetc).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
           this.toastService.add({
