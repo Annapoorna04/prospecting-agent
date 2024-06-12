@@ -62,6 +62,7 @@ export class PostJobService {
       interviewingRole: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false }, { nonNullable: false }),
       // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
       interviewerExperence: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      maxCandidatesAccept: new FormControl({ value: jobPostIntData ? jobPostIntData?.maxCandidatesAccept : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       includeExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
       // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
@@ -409,7 +410,9 @@ export class PostJobService {
         // interviewerCount: Number(j.interviewerCount) || 1,
         interviewingType: String(j.interviewingType) ?? "",
         interviewerExperence: Number(j.interviewerExperence) || 5,
+        maxCandidatesAccept: Number(j.maxCandidatesAccept) || 0,
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
+        
         isAutomatic: Boolean(j.isAutomatic) || false,
 
         // botInterviewLevel: Number(j.botInterviewLevel) || null,

@@ -110,6 +110,7 @@ export interface IJobPostInterviewDetails {
   interviewingRole: number;
   interviewerCount: number;
   interviewerExperence: number;
+  maxCandidatesAccept:number;
   includeExternalInterviewer: boolean;
   botInterviewTopic: null;
   botInterviewLevel: null;

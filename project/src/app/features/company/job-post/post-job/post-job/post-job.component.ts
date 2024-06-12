@@ -285,6 +285,7 @@ export class PostJobComponent implements OnInit {
           this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
+            jobInterviewRounds.maxCandidatesAccept = jobInterviewRounds.maxCandidatesAccept;
             jobInterviewRounds['interviewRoundSkills'] = jobInterviewRounds.jobPostInterviewRoundSkillDetails;
             jobInterviewRounds.Mandatory = jobInterviewRounds.interviewRoundSkills.map((val: any) => val.isMandatory)
             jobInterviewRounds.interviewerRelevantExperience = jobInterviewRounds.interviewRoundSkills.map((val: any) => val.interviewerRelativeExperience + (val.interviewerRelativeExperience == 1 ? ' yr' : ' yrs'));
@@ -684,6 +685,7 @@ export class PostJobComponent implements OnInit {
     this.isEditing = false;
     this.interviewModelDisplay = true;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+    this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     // this.ExternalInterviewer = false;
     // this.jobPostInterviewFormGroup.reset();
     // this.jobPostInterviewerSkillsData.forEach((product: any) => {
@@ -871,6 +873,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+    this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
     this.ExternalInterviewer = false;
     this.isAutomatic = false;
     this.setDefaultRadio();
@@ -1508,6 +1511,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+    this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
     this.ExternalInterviewer = false;
     this.isAutomatic = false;
     this.setDefaultRadio();

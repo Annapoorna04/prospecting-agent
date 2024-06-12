@@ -92,15 +92,15 @@ export interface IJobPost {
     isDraftJob: boolean
     isAutomatic: boolean
     requirement: number
-    companyCode: string 
-    
+    companyCode: string
+
     jobPostQualifications: IJobPostQualification[]
     jobPostBenefits: IJobPostBenefit[]
     jobPostLocations: IJobPostLocation[]
     companyJobPosts: ICompanyJobPost[]
     jobPostSkills: IJobPostSkill[]
     jobPostInterviewDetails: IJobPostInterviewDetails[]
-   
+
     createdBy: string
     createdDate: Date
     modifiedBy: string
@@ -254,7 +254,7 @@ export interface IUpdateJobPostParams {
     currentUpdateData: any
 }
 
-export interface IJobPostInterviewDetails{
+export interface IJobPostInterviewDetails {
     jobPostInterviewDetailID?: number,
     jobPostID?: number,
     round: number,
@@ -263,6 +263,7 @@ export interface IJobPostInterviewDetails{
     interviewingRole: number,
     // interviewerCount: number,
     interviewerExperence: number | null,
+    maxCandidatesAccept: number | null,
     includeExternalInterviewer: boolean | null,
     isAutomatic: boolean | null,
 
@@ -281,13 +282,14 @@ export interface IJobPostInterviewDetails{
     interviewRoundSkills: IJobPostInterviewerSkills[]
 }
 
-export interface IJobPostInterviewDetailsControls{
+export interface IJobPostInterviewDetailsControls {
     round: FormControl<number>,
     interviewType: FormControl<number>,
     interviewingType: FormControl<string | null>,
     interviewingRole: FormControl<number | null>,
     // interviewerCount: FormControl<number | null>,
     interviewerExperence: FormControl<number | null>,
+    maxCandidatesAccept: FormControl<number | null>,
     includeExternalInterviewer: FormControl<boolean | null>,
     isAutomatic?: FormControl<boolean | null>;
 
@@ -342,7 +344,7 @@ export interface IInterviewingRole {
     interviewingRoleTypeCode: number;
 }
 
-export interface IJobPostIntTable{
+export interface IJobPostIntTable {
     jobPostInterviewDetailID: number,
     jobPostID: number,
     round: number,

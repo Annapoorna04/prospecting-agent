@@ -430,11 +430,12 @@
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                       jobPostInterviewFormGroup.controls.interviewerExperence
                     " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true" >
-                  <!-- <ng-container errorMessages>
-                      <small class="block text-danger"
-                        *ngIf="jobPostInterviewFormGroup.controls.interviewerExperence?.errors?.['required']">This field
-                        cannot be left blank.</small>
-                    </ng-container> -->
+                </hb-numeric>
+              </div>
+              <div class="col-lg-4 col-md-6">
+                <hb-numeric [label]="'Max Candidates Accept'" [control]="
+                      jobPostInterviewFormGroup.controls.maxCandidatesAccept
+                    " placeholder="Select Max Candidates Accept" [minValue]="1" [required]="true" >
                 </hb-numeric>
               </div>
               <div class="col-lg-4 col-md-6">
