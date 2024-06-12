@@ -94,3 +94,16 @@ p{
   border: none;
   text-decoration: underline;
 }
+
+.thumbnail {
+  cursor: pointer;
+}
+
+.p-button-link{
+  background-color: unset;
+}
+
+:host ::ng-deep .p-dialog .p-dialog-header{
+  background: white !important;
+  color: black !important;
+}

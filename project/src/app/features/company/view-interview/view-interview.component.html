@@ -275,7 +275,7 @@
                               <span class="material-symbols-outlined" style="width: 3%">
                                  play_circle
                               </span>
-                              <div class="label" style="cursor: pointer;">Click here to view interview video</div>
+                              <div class="label" style="cursor: pointer;" (click)="onClickInterviewVideo()">Click here to view interview video</div>
                            </div>
                         </p-tabPanel>
                      </p-tabView>
@@ -285,10 +285,30 @@
             </div>
          </div>
          <hb-email-footer></hb-email-footer>
-         <!-- <div style="width: 100%;height: 1px;" #initialComponent>
-         </div> -->
-      <!-- </div> -->
    </div>
 </div>
 
 <hb-spinner></hb-spinner>
+
+<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
+   [resizable]="false" cl>
+   @if( !this.videoLink){
+      <div class="gap-4" style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
+         <ng-container  *ngFor="let video of this.videoLinks; let i=index">
+            <div class="d-flex flex-col align-items-center" style="width: 100%">
+               <video class="w-100 thumbnail" (click)="onClickVideo(video)">
+                  <source [src]='video.accessLink'>
+               </video>
+            <label class="mt-2">Recording {{i+1}}</label>
+         </div>
+      </ng-container>
+   </div>
+   }
+
+   @if(this.videoLink){
+      <video class="w-100 thumbnail" controls autoplay>
+         <source [src]='this.videoLink'>
+      </video>
+      <button *ngIf="this.videoLinks" type="button" class="p-button-link mt-2" (click)="onVideoBack()">Back</button>
+   }
+</p-dialog>

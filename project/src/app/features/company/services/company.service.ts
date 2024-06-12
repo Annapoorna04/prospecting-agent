@@ -857,6 +857,11 @@ export class CompanyService {
     return this.http.put<any>(url, body)
   }
 
+  getinterviewrecordingsaccesslink(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewrecordingsaccesslink?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url)
+  }
+
 }
 
 

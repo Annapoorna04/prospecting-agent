@@ -23,6 +23,7 @@ export class ViewInterviewComponent {
   jobDetails?: JobDetails;
   interviewRoundDetails: any;
   userLoginType: string = '';
+  videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
 
   constructor(
@@ -124,5 +125,43 @@ export class ViewInterviewComponent {
 
   onBack(){
     window.history.back();
+  }
+
+  videoLinks: any;
+  videoLink: string | null = null;
+
+  onClickInterviewVideo(){
+    this.spinnerService.showLoading();
+    this.companyService.getinterviewrecordingsaccesslink(this.interviewId).subscribe({
+      next: (res: any) => {
+        if(res.success) {
+          this.spinnerService.hideLoading();
+          if (res.data.length > 1) {
+            this.videoLinks = res.data;
+            this.videoLink = null;
+          } else if (res.data.length == 1) {
+            this.videoLink = res.data[0].accessLink;
+            this.videoLinks = null
+          }
+          this.videoPopup = true;
+        }
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - View Recording',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+
+    })
+  }
+
+  onClickVideo(video: any) {
+    this.videoLink = video.accessLink;
+  }
+
+  onVideoBack(){
+    this.videoLink = null;
   }
 }
