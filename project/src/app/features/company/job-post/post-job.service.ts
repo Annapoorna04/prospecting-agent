@@ -115,22 +115,23 @@ export class PostJobService {
         const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);
         const jobPostInterviewDetails: any[] = this.getJobPostInterviewDetailsPayload(params.jobPostInterviewDetails);
         jobPostInterviewDetails.forEach(val => {
-          val.jobPostInterviewRoundSkillDetails = val.interviewRoundSkills
-          val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
-            skill.candidateRelativeExperience = skill.candRelExperience;
-            skill.interviewerRelativeExperience = skill.intRelExp;
-            skill.isActive = true;
-            skill.isDeleted = false;
-            // skill.isRequired = skill.isRequired;
-            skill.jobPostInterviewRoundSkillDetailsID = 0;
-            skill.jobPostInterviewDetailID = 0;
-            delete skill.jobPostInterviewerSkillID;
-            delete skill.candRelExperience;
-            delete skill.intRelExp;
-          })
+          val.jobPostInterviewRoundSkillDetails = val.interviewingType == 'Technical' ? val.interviewRoundSkills : []
+          if (val.jobPostInterviewRoundSkillDetails.length > 0) {
+            val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
+              skill.candidateRelativeExperience = skill.candRelExperience;
+              skill.interviewerRelativeExperience = skill.intRelExp;
+              skill.isActive = true;
+              skill.isDeleted = false;
+              // skill.isRequired = skill.isRequired;
+              skill.jobPostInterviewRoundSkillDetailsID = 0;
+              skill.jobPostInterviewDetailID = 0;
+              delete skill.jobPostInterviewerSkillID;
+              delete skill.candRelExperience;
+              delete skill.intRelExp;
+            })
+          }
           delete val.interviewRoundSkills;
         })
-
         const companyJobPosts = [{
           companyJobPostID: 0,
           companyID: CompanyID,
@@ -179,7 +180,7 @@ export class PostJobService {
           isActive,
           isDeleted,
         } as IJobPost;
-
+        console.log('inside prepare payload ', data);
         return data;
       })
     )
@@ -357,7 +358,7 @@ export class PostJobService {
       city: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       state: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
       streetAddress: new FormControl({ value: null, disabled: false }, { nonNullable: true }),
-      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true, updateOn: 'change'}),
+      zipCode: new FormControl({ value: null, disabled: false }, { nonNullable: true, updateOn: 'change' }),
       countryOptions: [...countries ?? []],
       stateOptions: [],
       cityOptions: []
@@ -366,7 +367,7 @@ export class PostJobService {
     loc_ctl.city.setValidators([Validators.required]);
     loc_ctl.state.setValidators([Validators.required]);
     loc_ctl.streetAddress.setValidators([Validators.required]);
-    loc_ctl.zipCode.setValidators(Validators.compose([Validators.minLength(5),Validators.maxLength(10), Validators.required]));
+    loc_ctl.zipCode.setValidators(Validators.compose([Validators.minLength(5), Validators.maxLength(10), Validators.required]));
     return loc_ctl;
   }
 
@@ -412,7 +413,6 @@ export class PostJobService {
         interviewerExperence: Number(j.interviewerExperence) || 5,
         maxCandidatesAccept: Number(j.maxCandidatesAccept) || 0,
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
-        
         isAutomatic: Boolean(j.isAutomatic) || false,
 
         // botInterviewLevel: Number(j.botInterviewLevel) || null,
@@ -553,7 +553,6 @@ export class PostJobService {
   }
 
   createJobPost(requestPayload: any) {
-
     const url = `${environment.aggBaseUrl}/JobPosting/create`;
     return this.http.post<any>(url, requestPayload);
   }
@@ -630,5 +629,5 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
-  
+
 }
