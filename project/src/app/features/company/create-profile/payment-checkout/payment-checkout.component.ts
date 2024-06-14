@@ -388,13 +388,13 @@ export class PaymentCheckoutComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData')
       let roleTemp = JSON.parse(temp)
-      let userWisePrivilage: any = await lastValueFrom(this.roleService.getcompanyuserdetails(roleTemp?.userID))
-      let roleWisePrivilage: any = await lastValueFrom(this.roleService.getallrolesandprivilege(roleTemp?.companyID))
-      this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
-      let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-        return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
-      })
-      this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+      // let userWisePrivilage: any = await lastValueFrom(this.roleService.getcompanyuserdetails(roleTemp?.userID))
+      // let roleWisePrivilage: any = await lastValueFrom(this.roleService.getallrolesandprivilege(roleTemp?.companyID))
+      // this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+      // let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+      //   return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+      // })
+      // this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
       this.router.navigate(["/company/dashboard"])
     }
 

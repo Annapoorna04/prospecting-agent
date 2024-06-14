@@ -17,6 +17,7 @@ import { LoadingSpinnerService } from './shared/services/loading-spinner.service
 import { CandidateService } from './features/candidate/candidate.service';
 import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from './features/interviewer/interviewer.service';
+import { lastValueFrom } from 'rxjs';
 // import { BrowserModule } from '@angular/platform-browser';
 // import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -54,7 +55,9 @@ export class AppComponent implements OnInit {
     private userService: UserService,
     private paymentService: PaymentService,
     private jobPostService: JobPostService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private roleService: CompanyService,
+
   ) {
   }
 
@@ -126,7 +129,7 @@ export class AppComponent implements OnInit {
     });
   }
 
-  private handleRoute(data: any) {
+  private async handleRoute(data: any) {
     let logdata: any = localStorage.getItem('loginData');
     let loginData: any = JSON.parse(logdata)
     //console.log('from app');
@@ -202,7 +205,7 @@ export class AppComponent implements OnInit {
 
             case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
               //console.log(this.loginData);
-              
+
               //console.log('CANDIDATE case2', true)
               this.navigateTo('/interviewer/registration/2');
 
@@ -254,6 +257,21 @@ export class AppComponent implements OnInit {
           break;
 
         default:
+
+          if (!sessionStorage.getItem('rolePrivilage')) {
+            this.loadingService.showLoading()
+            let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
+            let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
+            this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+            let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+              return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+            })
+            await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+            window.location.reload()
+            this.loadingService.hideLoading()
+            return
+          }
+
           if (
             afterLoginRestictedRoutes.some((route) => data.startsWith(route))
           ) {
@@ -306,4 +324,64 @@ export class AppComponent implements OnInit {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);
   }
+  companyFeature: any
+  getHighestPrivilege(userWiseData: any, roleWiseData: any) {
+
+    let roleList: any[] = []
+
+    if (roleWiseData.length > 0) {
+      roleWiseData.forEach((e: any) => {
+        console.log(e);
+        e.featurePrivilegeList.forEach((dat: any) => {
+          let index = roleList.findIndex((daataa: any) => daataa.featureID == dat.featureID)
+          if (index == -1) {
+            let fo = <any>{ ...dat }
+            fo.name = this.getFeatureName(fo.featureID).featureName
+            roleList.push(fo)
+          } else {
+            roleList[index].activity = this.checkOrder(roleList[index].activity, dat.activity)
+          }
+        })
+      })
+    }
+
+    if (userWiseData.length > 0) {
+      userWiseData.forEach((e: any) => {
+        let index = roleList.findIndex((daataa: any) => e.featureID == daataa.featureID)
+        if (index == -1) {
+          let fo = <any>{ ...e }
+          fo.name = this.getFeatureName(fo.featureID).featureName
+          roleList.push(fo)
+        } else {
+          roleList[index].activity = this.checkOrder(roleList[index].activity, e.activity)
+        }
+      })
+    }
+    sessionStorage.setItem('rolePrivilage', JSON.stringify(roleList))
+  }
+
+  private accessOrder: any = {
+    'VIEW': 3,
+    'UPDATE': 2,
+    'NO ACCESS': 4,
+    'UPDATE/DELETE': 1
+  };
+
+  checkOrder(val1: any, val2: any): any {
+    const order1 = this.accessOrder[val1];
+    const order2 = this.accessOrder[val2];
+    if (order1 === undefined || order2 === undefined) {
+      throw new Error("Invalid values provided");
+    }
+    return order1 < order2 ? val1 : val2;
+  }
+
+  getFeatureName(id: any) {
+    let temp = JSON.parse(JSON.stringify(this.companyFeature.data))
+    temp = temp.filter((e: any) => {
+      return e.featureID == id
+    })
+    return temp[0]
+  }
+
 }

@@ -146,15 +146,15 @@ export class LoginComponent {
               this.store.dispatch(
                 setCurrentSessionAction({ session: pageTypeConstants.company })
               );
-              if (response?.data?.usersData?.companyID > 0) {
-                let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(response?.data?.usersData?.userID))
-                let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(response?.data?.usersData?.companyID))
-                this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
-                let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-                  return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
-                })
-                this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
-              }
+              // if (response?.data?.usersData?.companyID > 0) {
+              //   let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(response?.data?.usersData?.userID))
+              //   let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(response?.data?.usersData?.companyID))
+              //   this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+              //   let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+              //     return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+              //   })
+              //   this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+              // }
               if (
                 response?.data?.usersData?.companyID > 0 &&
                 response?.data?.usersData?.userType[0] == 'COMPANY_USER'
@@ -265,17 +265,6 @@ export class LoginComponent {
   }
 
   getHighestPrivilege(userWiseData: any, roleWiseData: any) {
-
-    userWiseData = [
-      { featureID: 2, activity: 'VIEW' },
-      { featureID: 3, activity: 'UPDATE' },
-      { featureID: 5, activity: 'VIEW' },
-      { featureID: 6, activity: 'NO ACCESS' },
-      { featureID: 7, activity: 'NO ACCESS' },
-      { featureID: 4, activity: 'UPDATE/DELETE' },
-      { featureID: 8, activity: 'NO ACCESS' },
-      { featureID: 9, activity: 'NO ACCESS' }
-    ]
 
     let roleList: any[] = []
 
