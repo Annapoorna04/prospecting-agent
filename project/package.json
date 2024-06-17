@@ -10,6 +10,7 @@
     "build-staging": "ng build --configuration=stage --output-hashing=all",
     "build-dev": "ng build --configuration=development-server --output-hashing=all",
     "build-qa": "ng build --configuration=qa --output-hashing=all",
+    "build-uat": "ng build --configuration=uat --output-hashing=all",
     "test": "ng test",
     "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs",
     "format:test": "prettier \"projects/**/*.{ts,html,md,scss,json}\" --list-different",
