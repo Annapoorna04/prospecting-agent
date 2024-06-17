@@ -8,8 +8,8 @@ export const environment = {
     catpchaSiteKey: '6LfNmRskAAAAAEXFhOWMLR9sKT6dICwM285pJ5oz',
     captchaSecretKey: '6LfNmRskAAAAAF0_GAZsFVr8GlQ9bWFK9FSDzoIY',
     captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
-    imageSrc: 'https://hiperbrainsuatstorage.blob.core.windows.net/app-images',
-    companyLogoSrc: 'https://hiperbrainsuatstorage.blob.core.windows.net/company-images/',
-    candidateLogoSrc: 'https://hiperbrainsuatstorage.blob.core.windows.net/user-images/',
-    companyProfileImg: 'https://hiperbrainsuatstorage.blob.core.windows.net/'
+    imageSrc: 'https://hbuatstorage.blob.core.windows.net/app-images',
+    companyLogoSrc: 'https://hbuatstorage.blob.core.windows.net/company-images/',
+    candidateLogoSrc: 'https://hbuatstorage.blob.core.windows.net/user-images/',
+    companyProfileImg: 'https://hbuatstorage.blob.core.windows.net/'
 };
