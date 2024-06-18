@@ -181,6 +181,7 @@ export class PostJobService {
           isDeleted,
         } as IJobPost;
         console.log('inside prepare payload ', data);
+        
         return data;
       })
     )
