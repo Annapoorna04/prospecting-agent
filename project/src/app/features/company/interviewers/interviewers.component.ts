@@ -12,6 +12,7 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { environment } from '../../../../environments/environment';
 import { Router } from '@angular/router';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-interviewers',
@@ -119,13 +120,14 @@ export class InterviewersComponent implements OnInit {
 
   totalRecords: number = 0;
 
-
+  loginData: any
   selectDate: string = 'Last 12 months';
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
   experienceRange: any
   constructor(private loader: LoadingSpinnerService,
+    private userService: UserService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
@@ -133,7 +135,7 @@ export class InterviewersComponent implements OnInit {
   }
 
   ngOnInit(): void {
-
+    this.loginData = this.userService.getLoginData()
     this.experienceRange = [0, 100];
 
     this.store.select(selectMasterData).subscribe(masterData => {
@@ -195,7 +197,8 @@ export class InterviewersComponent implements OnInit {
       interviewerStatus: ['all'],
       minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
       maxDate: [new Date()],
-      sortBy: ['Experience_Asc']
+      sortBy: ['Experience_Asc'],
+      companyID: [this.loginData.companyID]
     })
   }
 

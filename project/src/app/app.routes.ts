@@ -14,6 +14,7 @@ import { ChangeTempPasswordComponent } from './core/components/change-temp-passw
 import { HomeGuard } from './core/guards/home.guard';
 import { A404PageComponent } from './core/components/a404-page/a404-page.component';
 import { RedirectedSetAvailability } from './core/components/redirected-set-availability/redirected-availability.component';
+import { SlotSelectionComponent } from './core/components/slot-selection/slot-selection.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -75,6 +76,10 @@ export const routes: Routes = [
   },
   {
     path: 'SetUserAvailability', component: RedirectedSetAvailability,
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'slot-selection', component: SlotSelectionComponent,
     // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {

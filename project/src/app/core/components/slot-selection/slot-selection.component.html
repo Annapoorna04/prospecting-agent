@@ -1,0 +1,47 @@
+<div class="h-100 d-flex flex-col justify-content-between">
+   <div>
+      <header class="d-flex justify-between align-items-center">
+         <div>
+            <img [src]="images.white_logo" class="logo">
+         </div>
+         <div class="text">
+            Login to <span>hiperbrains.com</span>
+         </div>
+      </header>
+      <main class="mt-4">
+         <div class="main_title">
+            Dear Candidate
+         </div>
+         <div class="main_sub mt-4">
+            Please select your suitable slot(s) for the interview
+         </div>
+         <hr>
+            <div class="main_slots">
+               <ng-container *ngFor="let slot of slots">
+                  <div class="row mt-4">
+                     <div class="col-md-2">
+                        <label>{{slot.date}}</label>
+                     </div>
+                     <div class="col-md-9">
+                        <ng-container *ngFor="let time of slot.time">
+                           <span class="main_slots_time me-4">
+                              {{time}}
+                           </span>
+                        </ng-container>
+                     </div>
+                  </div>
+               </ng-container>
+            </div>
+         <hr>
+   
+         <div class="d-flex justify-content-end">
+            <button pButton type="button" label="Submit" class="p-button-primary me-2"></button>
+            <button type="button" class="p-button-link">Cancel</button>
+         </div>
+      </main>
+   </div>
+
+   <footer>
+      <div>Need help? Ask at <span>{{'support@hiperbrains.com'}}</span></div>
+   </footer>
+</div>
