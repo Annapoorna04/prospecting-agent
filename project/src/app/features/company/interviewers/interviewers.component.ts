@@ -51,7 +51,7 @@ export class InterviewersComponent implements OnInit {
 
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
     { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
     { name: 'Interview Scheduled', value: 'Interview_Scheduled' },
     { name: 'Selected', value: 'Selected' },

@@ -63,7 +63,7 @@ export class InterviewsComponent implements OnInit {
     { name: 'Applied', value: 'Applied' },
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'REJECTED' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
 

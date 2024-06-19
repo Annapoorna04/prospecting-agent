@@ -61,7 +61,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
     { name: 'Scheduled', value: 'INTERVIEW_SCHEDULED' },
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'REJECTED' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
 
