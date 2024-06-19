@@ -63,6 +63,7 @@ import { CalendarNewComponent } from './components/calendar-new/calendar-new.com
 import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { ViewInterviewComponent } from '../features/company/view-interview/view-interview.component';
+import { TooltipComponent } from './components/tooltip/tooltip.component';
 
 @NgModule({
   declarations: [
@@ -113,7 +114,8 @@ import { ViewInterviewComponent } from '../features/company/view-interview/view-
     AlphanumericDirective,
     IfscValidationDirective,
     CalendarNewComponent,
-    ViewInterviewComponent
+    ViewInterviewComponent,
+    TooltipComponent
   ],
   imports: [
     FullCalendarModule,
@@ -192,7 +194,8 @@ import { ViewInterviewComponent } from '../features/company/view-interview/view-
     MbscModule,
     PdfJsViewerModule,
     NgxDocViewerModule,
-    ViewInterviewComponent
+    ViewInterviewComponent,
+    TooltipComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

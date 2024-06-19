@@ -141,8 +141,38 @@ export class AvailabilityService {
             })
             temp.userAvailabilityDateTime.push(fo)
         })
-
+        
+        temp.userAvailabilityDateTime.forEach((e: any) => {
+            e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
+        })
         return temp
+    }
+
+    
+    filterAvailabilityTimes(times: any): any {
+        const timeMap = new Map<string, any>();
+        times.forEach((time: any) => {
+            const key = `${time.startTime}-${time.endTime}`;
+            if (!timeMap.has(key)) {
+                timeMap.set(key, []);
+            }
+            timeMap.get(key)?.push(time);
+        });
+        const filteredTimes: any = [];
+        timeMap.forEach(group => {
+            if (group.length > 1) {
+                const scheduledTimes = group.filter((time: any) => time.isInterviewScheduled);
+                if (scheduledTimes.length > 0) {
+                    filteredTimes.push(scheduledTimes[0]);
+                } else {
+                    filteredTimes.push(group[0]);
+                }
+            } else {
+                filteredTimes.push(group[0]);
+            }
+        });
+
+        return filteredTimes;
     }
 
     groupObjectsByDate(array: any) {
@@ -185,10 +215,13 @@ export class AvailabilityService {
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-
                     innerFo.isInterviewScheduled = te?.isInterviewScheduled
                     innerFo.interviewScheduleID = te?.interviewScheduleID
                     innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+                    innerFo.companyName = te?.companyName
+                    innerFo.interviewStatus = te?.interviewStatus
+                    innerFo.interviewType = te?.interviewType
+                    innerFo.jobPostTitle = te?.jobPostTitle
 
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 PM"

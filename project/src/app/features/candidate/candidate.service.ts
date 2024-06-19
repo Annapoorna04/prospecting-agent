@@ -42,20 +42,20 @@ export class CandidateService {
         if (isPlatformBrowser(this.platformId)) {
             this.loginData = this.userService.getLoginData()
 
-        let initial = localStorage.getItem('hiperbrains-state');
-        if (initial) {
-            this.masterData = JSON.parse(initial).core.masterData;
-            if (this.masterData) {
-                this.skills = this.masterData.skills;
-                this.cities = this.masterData.cities;
-                this.countries = this.masterData.countries;
+            let initial = localStorage.getItem('hiperbrains-state');
+            if (initial) {
+                this.masterData = JSON.parse(initial).core.masterData;
+                if (this.masterData) {
+                    this.skills = this.masterData.skills;
+                    this.cities = this.masterData.cities;
+                    this.countries = this.masterData.countries;
+                }
             }
         }
+        //console.log('constructed candidate service', this.masterData);
     }
-    //console.log('constructed candidate service', this.masterData);
-}
-getCandidateData(companyID: number | null = null): Observable < CandidatePayload > {
-    this.loginData = this.userService.getLoginData()
+    getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
+        this.loginData = this.userService.getLoginData()
 
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
@@ -308,6 +308,7 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
         );
     }
 
+
     getValue(value: any, idType: any) {
         let transformedValue = '';
         return this.store.pipe(
@@ -479,8 +480,38 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
             temp.userAvailabilityDateTime.push(fo)
         })
 
+        temp.userAvailabilityDateTime.forEach((e: any) => {
+            e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
+        })
         return temp
     }
+
+    filterAvailabilityTimes(times: any): any {
+        const timeMap = new Map<string, any>();
+        times.forEach((time: any) => {
+            const key = `${time.startTime}-${time.endTime}`;
+            if (!timeMap.has(key)) {
+                timeMap.set(key, []);
+            }
+            timeMap.get(key)?.push(time);
+        });
+        const filteredTimes: any = [];
+        timeMap.forEach(group => {
+            if (group.length > 1) {
+                const scheduledTimes = group.filter((time: any) => time.isInterviewScheduled);
+                if (scheduledTimes.length > 0) {
+                    filteredTimes.push(scheduledTimes[0]);
+                } else {
+                    filteredTimes.push(group[0]);
+                }
+            } else {
+                filteredTimes.push(group[0]);
+            }
+        });
+
+        return filteredTimes;
+    }
+
 
     groupObjectsByDate(array: any) {
         const grouped: any = {};
@@ -494,7 +525,6 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
 
         return Object.values(grouped);
     }
-
 
     getCurrentTimezoneDateTime(data: any) {
         let temp = data.data
@@ -524,6 +554,10 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
                     innerFo.isInterviewScheduled = te?.isInterviewScheduled
                     innerFo.interviewScheduleID = te?.interviewScheduleID
                     innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+                    innerFo.companyName = te?.companyName
+                    innerFo.interviewStatus = te?.interviewStatus
+                    innerFo.interviewType = te?.interviewType
+                    innerFo.jobPostTitle = te?.jobPostTitle
 
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 PM"
@@ -638,10 +672,8 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
         return times;
     }
 
-
     ChangeToUTC(data: any) {
         let temp = data
-
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
             fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
@@ -673,9 +705,12 @@ getCandidateData(companyID: number | null = null): Observable < CandidatePayload
             })
             temp.userAvailabilityDateTime.push(fo)
         })
-
+        // temp.userAvailabilityDateTime.forEach((e: any) => {
+        //     e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
+        // })
         return temp
     }
+
 
     getCurrentTimezoneDateTimeset(data: any) {
         let temp = data

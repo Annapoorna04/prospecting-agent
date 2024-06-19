@@ -1,4 +1,4 @@
-import { Component, signal, ChangeDetectorRef, OnInit, PLATFORM_ID, Inject, ViewChild, Input, SimpleChanges, Renderer2, NgZone, ElementRef, EventEmitter, Output } from '@angular/core';
+import { Component, signal, ChangeDetectorRef, OnInit, PLATFORM_ID, Inject, ViewChild, Input, SimpleChanges, Renderer2, NgZone, ElementRef, EventEmitter, Output, QueryList, ViewChildren } from '@angular/core';
 import { CalendarOptions, DateSelectArg, DayCellContentArg, EventApi, EventClickArg, EventInput } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -651,6 +651,7 @@ export class CalendarNewComponent implements OnInit {
       const firstRowElement = this.calendar?.calendar?.currentData?.viewTitle;
       this.initialDate = new Date(firstRowElement);
     }
+    // console.log(arg);
 
     if (arg?.view?.type === 'dayGridMonth' && arg.dayNumberText != '') {
       const date = new Date(arg.date);
@@ -684,7 +685,7 @@ export class CalendarNewComponent implements OnInit {
       const container = this.renderer.createElement('div');
       const span = this.renderer.createElement('span');
       this.renderer.addClass(span, 'material-symbols-outlined');
-      this.renderer.setStyle(span, 'z-index', '100');
+      // this.renderer.setStyle(span, 'z-index', '100');
       this.renderer.setStyle(span, 'cursor', 'pointer');
       this.renderer.setStyle(span, 'position', 'absolute');
       this.renderer.setStyle(span, 'top', '2px');
@@ -692,15 +693,23 @@ export class CalendarNewComponent implements OnInit {
 
       const span2 = this.renderer.createElement('span');
       this.renderer.addClass(span2, 'material-symbols-outlined');
-      this.renderer.setStyle(span2, 'z-index', '100');
+      // this.renderer.setStyle(span2, 'z-index', '100');
       this.renderer.setStyle(span2, 'position', 'absolute');
       this.renderer.setStyle(span2, 'bottom', '2px');
       this.renderer.setStyle(span2, 'right', '2px');
 
+      const span3 = this.renderer.createElement('span');
+      // this.renderer.setStyle(span2, 'z-index', '100');
+      this.renderer.setStyle(span3, 'position', 'absolute');
+      this.renderer.setStyle(span3, 'bottom', '2px');
+      this.renderer.setStyle(span3, 'left', '2px');
+      this.renderer.setStyle(span3, 'visibility', 'hidden');
+
       this.renderer.appendChild(container, span);
       this.renderer.appendChild(container, span2);
+      this.renderer.appendChild(container, span3);
 
-
+      this.renderer.setProperty(span3, 'innerHTML', moment(arg.date).format('YYYYMMDD'));
 
       const localDate = new Date(date.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
 
@@ -1281,6 +1290,9 @@ export class CalendarNewComponent implements OnInit {
   }
 
   returnInterviewName(date: any, range: any) {
+    console.log(date);
+    console.log(range);
+
     let temp = this.initialData;
     let dat: any = range
     let startTime: any
@@ -1321,7 +1333,119 @@ export class CalendarNewComponent implements OnInit {
         text = e?.interviewScheduleTitle
       }
     });
+    console.log(temp);
+
     return text
+  }
+
+  showTooltip: any;
+  currentInterview: any;
+  tooltipPosition = 'top';
+
+  interviews = {
+    startTime: "9:15 AM",
+    endTime: "11:15 AM",
+    isInterviewScheduled: true,
+    interviewScheduleID: 471087,
+    interviewScheduleTitle: "new test job updated and cloned interview for round 1",
+    companyName: "sasa",
+    jobPostTitle: "new test job updated and cloned",
+    interviewStatus: "Scheduled",
+    interviewType: 3
+  };
+
+  displayPopdate:any
+
+  returnDate(date: any) {
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+    return formattedInputDate
+  }
+
+  returnTipDate(date: any) {
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYYMMDD");
+    return formattedInputDate
+  }
+
+  fetchPopupData(date: any, range: any, event: MouseEvent) {
+    // console.log(event);
+    // console.log(date);
+
+    const timeZone = this.currentTiemZone
+    const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
+    const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+    // console.log(formattedInputDate);
+    // console.log(this.userAvailabilityDateTime);
+    // console.log(range);
+    // console.log(this.filterAvail(range));
+
+    let temp = this.userAvailabilityDateTime.filter((e: any) => {
+      if (e.date.split('T')[0] === formattedInputDate) {
+        e.availabilityTimeDTO.forEach((dat: any) => {
+          if (`${dat.startTime}-${dat.endTime}` === this.filterAvail(range)) {
+            this.currentInterview = dat
+          }
+        })
+      }
+    })
+    console.log(this.currentInterview);
+
+    // this.currentInterview = this.interviews
+    this.showTooltip = true;
+    this.showDiv(this.returnTipDate(date))
+    this.tooltipPosition = this.calculateTooltipPosition(event.target as HTMLElement);
+  }
+
+  @ViewChildren('dynamicDiv') dynamicDivs!: QueryList<ElementRef>;
+
+  showDiv(id: string) {
+    console.log(id);
+    
+    this.dynamicDivs.forEach((div) => {
+      const element = div.nativeElement;
+      if (element.id === id) {
+        this.renderer.setStyle(element, 'display', 'block');
+      } else {
+        this.renderer.setStyle(element, 'display', 'none');
+      }
+    });
+  }
+
+
+  hideTooltip(date:any) {
+    this.showTooltip = false; // Hide the tooltip for this interview
+    this.displayPopdate = null
+    this.hideDiv(this.returnTipDate(date))
+  }
+
+
+  hideDiv(id: string) {
+    console.log(id);
+
+    const div = this.dynamicDivs.find((div) => div.nativeElement.id === id);
+    if (div) {
+      this.renderer.setStyle(div.nativeElement, 'display', 'none');
+    }
+  }
+
+
+  calculateTooltipPosition(element: HTMLElement): string {
+    const rect = element.getBoundingClientRect();
+    const viewWidth = window.innerWidth;
+    const viewHeight = window.innerHeight;
+
+    if (rect.bottom + rect.height > viewHeight) {
+      return 'top';
+    } else if (rect.top - rect.height < 0) {
+      return 'bottom';
+    } else if (rect.right + rect.width > viewWidth) {
+      return 'left';
+    } else {
+      return 'right';
+    }
   }
 
   toogleElment(data: any) {

@@ -137,7 +137,7 @@
                                     No Availibility available. Kindly request for availability.
                                 </ng-container>
                                 <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length > 0">
-                                    <div
+                                    <ng-container
                                         *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
                                         <div
                                             *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
@@ -175,7 +175,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </ng-container>
                                 </ng-container>
                             </div>
 

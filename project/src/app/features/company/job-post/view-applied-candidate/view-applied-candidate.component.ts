@@ -58,7 +58,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
 
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Scheduled', value: 'Scheduled' },
+    { name: 'Scheduled', value: 'INTERVIEW_SCHEDULED' },
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'REJECTED' },
     { name: 'Shortlisted', value: 'Shortlisted' },

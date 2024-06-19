@@ -520,7 +520,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
     formObject.isActive = true
     formObject.isDeleted = true
-  
+
     this.loader.showLoading()
 
     this.jobPostService.scheduleInterview(formObject).subscribe({
@@ -719,7 +719,7 @@ export class ScheduleInterviewComponent implements OnInit {
     //   formObject.skills.push(e.skillID)
     // })
     formObject.JobPostID = this.selectedJobId
-    formObject.Round = this.currentActiveRound
+    formObject.Round = this.currentActiveRound + 1
     formObject.PageOffSet = this.filterParams.pageOffSet
     formObject.PageSize = this.filterParams.pageSize
     console.log(formObject);
@@ -1165,9 +1165,25 @@ export class ScheduleInterviewComponent implements OnInit {
     this.selectedInteviewer = mainData.selectedInterviewerDetails.userID
     this.seelctedInterviewerInterviewDate = dateData.date
 
-    console.log(this.selectedInterviewerAvailability);
-    console.log(this.selectedInteviewer);
-    console.log(this.seelctedInterviewerInterviewDate);
+    // console.log(this.selectedInterviewerAvailability);
+    // console.log(this.selectedInteviewer);
+    // console.log(this.seelctedInterviewerInterviewDate);
+    // console.log(this.filteredCanddiateAvailibility);
+
+    const selectedStartTime = this.selectedInterviewerAvailability.startTime;
+    const selectedEndTime = this.selectedInterviewerAvailability.endTime;
+    const selectedDate = this.seelctedInterviewerInterviewDate;
+
+    for (const availability of this.filteredCanddiateAvailibility) {
+      if (availability.date === selectedDate) {
+        for (const timeSlot of availability.availabilityTimeDTO) {
+          if (timeSlot.startTime === selectedStartTime && timeSlot.endTime === selectedEndTime) {
+            this.selectCanddiateAvailability(availability, timeSlot);
+            return;
+          }
+        }
+      }
+    }
 
   }
 
@@ -1177,8 +1193,8 @@ export class ScheduleInterviewComponent implements OnInit {
     this.selectedCandidateAvailability = timeSlot
     this.seelctedCandidateInterviewDate = dateData.date
 
-    console.log(this.selectedCandidateAvailability);
-    console.log(this.seelctedCandidateInterviewDate);
+    // console.log(this.selectedCandidateAvailability);
+    // console.log(this.seelctedCandidateInterviewDate);
   }
 
 }

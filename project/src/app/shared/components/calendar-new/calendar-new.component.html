@@ -11,9 +11,16 @@
           <span class="flex flex-row gap-4"
             [ngStyle]="checkInterview(arg?.event?.title)?{'color': '#18B90A'} : {'color': ''}">
             <span class="flex flex-col gap-2">
-              <span> {{ filterAvail(arg?.event?.title) }}</span>
-              <span *ngIf="checkInterview(arg?.event?.title)">
-                {{returnInterviewName(arg,arg?.event?.title) }}
+              <span style="z-index: 10 !important;"> {{ filterAvail(arg?.event?.title) }}</span>
+              <span *ngIf="checkInterview(arg?.event?.title)"
+                (mouseenter)=" checkInterview(arg?.event?.title) ? fetchPopupData(arg,arg?.event?.title,$event) : ''"
+                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg) : ''">
+                View interview details
+                <div style="position: relative;" [id]="returnTipDate(arg)" #dynamicDiv >
+                  <ng-container *ngIf="showTooltip">
+                    <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
+                  </ng-container>
+                </div>
               </span>
             </span>
           </span>
@@ -22,6 +29,7 @@
     </full-calendar>
   </div>
 </div>
+
 
 <p-dialog header="Title" header="Header" [(visible)]="showDateAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
@@ -55,14 +63,17 @@
           style="display: flex;gap: 10px;width: 100%;">
           <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;width: 100%;">
             <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
-              [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"  (onChange)="validateTime('availTimeAllDate',pointIndex,'startTime')"></p-dropdown>
+              [appendTo]="'body'" placeholder="Select start time" optionLabel="name" optionValue="name"
+              (onChange)="validateTime('availTimeAllDate',pointIndex,'startTime')"></p-dropdown>
             <!-- [showClear]="false" [readonly]="checkIfHasInterview(selectedDateCalendar,pointIndex)"
               [ngClass]="{'readonly-dropdown': checkIfHasInterview(selectedDateCalendar, pointIndex)}" -->
 
             <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
               [readonly]="getFromarrayControls('availTimeAllDate').value[pointIndex].startTime == null"
-              (onChange)="checkFromTime('availTimeAllDate',pointIndex)"  (onChange)="validateTime('availTimeAllDate',pointIndex,'endTime')" formControlName="endTime" [appendTo]="'body'"
-              placeholder="Select end time" optionLabel="name" optionValue="name" [showClear]="false"></p-dropdown>
+              (onChange)="checkFromTime('availTimeAllDate',pointIndex)"
+              (onChange)="validateTime('availTimeAllDate',pointIndex,'endTime')" formControlName="endTime"
+              [appendTo]="'body'" placeholder="Select end time" optionLabel="name" optionValue="name"
+              [showClear]="false"></p-dropdown>
             <!-- [readonly]="checkIfHasInterview(selectedDateCalendar,pointIndex)"
               [ngClass]="{'readonly-dropdown': checkIfHasInterview(selectedDateCalendar, pointIndex)}" -->
 
@@ -149,7 +160,7 @@
                 </div>
               </div>
             </div>
-            
+
             <div [formArrayName]="getFormArrayName(data.name)" style="display: flex;
                     flex-direction: column;
                     gap: 10px;" [id]="data.code" [ngStyle]="{ 'height': dayVisibility[data.code] ? 'auto' : '0px' }"
@@ -159,13 +170,13 @@
                   [formGroupName]="pointIndex">
                   <div class="d-flex flex-row gap-4" style="justify-content: center;align-items: center;">
                     <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
-                      placeholder="Select start time"  (onChange)="validateTime(data.name,pointIndex,'startTime')" optionLabel="name" optionValue="name" [appendTo]="'body'"
-                      [showClear]="false"></p-dropdown>
+                      placeholder="Select start time" (onChange)="validateTime(data.name,pointIndex,'startTime')"
+                      optionLabel="name" optionValue="name" [appendTo]="'body'" [showClear]="false"></p-dropdown>
                     <p-dropdown class="dropdown" [options]="timeArray" [filter]="true"
                       [readonly]="getFromarrayControls(data.name).value[pointIndex].startTime == null"
-                      formControlName="endTime" (onChange)="checkFromTime(data.name,pointIndex)"  (onChange)="validateTime(data.name,pointIndex,'endTime')"
-                      placeholder="Select end time" optionLabel="name" optionValue="name" [appendTo]="'body'"
-                      [showClear]="false"></p-dropdown>
+                      formControlName="endTime" (onChange)="checkFromTime(data.name,pointIndex)"
+                      (onChange)="validateTime(data.name,pointIndex,'endTime')" placeholder="Select end time"
+                      optionLabel="name" optionValue="name" [appendTo]="'body'" [showClear]="false"></p-dropdown>
                     <svg pTooltip="Remove key skill" (click)="removeArrayData(data.name, pointIndex,data.code)"
                       style="cursor:pointer;width: 50px !important;" width="25" height="25" viewBox="0 0 25 25"
                       fill="none" xmlns="http://www.w3.org/2000/svg">
