@@ -208,6 +208,9 @@
 
                         </div>
                     </ng-container>
+                    @if(newInterviewAndAvailabilityModel.length == 0){
+                        <div>No Interviewer Available</div>
+                    }
 
                     <div style="width: 100%;display: flex;justify-content: end;align-items: end;padding-top: 10px;">
                         <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"

@@ -176,10 +176,10 @@ export class WeeklyHoursComponent implements OnInit {
     } else {
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          //console.log(data.data);
+          console.log(data);
 
           setTimeout(() => {
-
+          
             this.dateWiseTime = []
             this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
 

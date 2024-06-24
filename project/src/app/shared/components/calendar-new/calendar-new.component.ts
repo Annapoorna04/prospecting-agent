@@ -193,7 +193,6 @@ export class CalendarNewComponent implements OnInit {
     private candidateService: CandidateService,
     public companySerice: CompanyService,
   ) {
-
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('loginData');
       data = JSON.parse(data);
@@ -205,8 +204,16 @@ export class CalendarNewComponent implements OnInit {
   }
   initialData: any
   paramsData: any
+  data12: any
   ngOnInit(): void {
-    // console.log(this.inputData);
+    console.log(this.inputData);
+
+    this.data12 = JSON.parse(JSON.stringify(this.inputData.data12))
+    this.inputData = this.inputData.data
+
+    console.log(this.inputData);
+    console.log(this.data12);
+
     this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime
 
     this.activatedRoute.queryParams.subscribe((e: any) => {
@@ -346,6 +353,18 @@ export class CalendarNewComponent implements OnInit {
                 exdate.getDate(),
                 0, 0, 0
               )));
+            });
+
+            this.data12.forEach((data: any) => {
+              if (data.availabilityTimeDTO.length == 1) {
+                const exdate = new Date(data.date);
+                rruleset.exdate(new Date(Date.UTC(
+                  exdate.getFullYear(),
+                  exdate.getMonth(),
+                  exdate.getDate(),
+                  0, 0, 0
+                )));
+              }
             });
 
             events.push({
@@ -631,6 +650,28 @@ export class CalendarNewComponent implements OnInit {
     });
   }
 
+  has1212Data(targetDate: Date): boolean {
+    targetDate.setMinutes(targetDate.getMinutes() - targetDate.getTimezoneOffset())
+    const targetDateString = targetDate.toISOString().substring(0, 10);
+    let data: any = []
+    this.data12.forEach((entry: any) => {
+      const entryDateUTCString = new Date(entry.date).toISOString().substring(0, 10);
+      if (entryDateUTCString === targetDateString) {
+        data.push(entry)
+      }
+    });
+    // console.log(data);
+    if (data.length == 0) {
+      return false
+    } else {
+      if (data[0].availabilityTimeDTO.length > 1) {
+        return false
+      } else {
+        return true
+      }
+    }
+  }
+
   checkAvailabilityDayWise(targetDate: Date): boolean {
     let day = targetDate.getDay()
     let dayName: any = this.daysItems.filter((e: any) => {
@@ -740,11 +781,16 @@ export class CalendarNewComponent implements OnInit {
         // console.log(eventsForDay);
 
         this.renderer.setProperty(span, 'innerHTML', 'edit_note');
-        if (this.checkAvailability(new Date(arg.date))) {
-          this.renderer.setProperty(span2, 'innerHTML', 'event');
-        } else if (this.checkAvailabilityDayWise(new Date(arg.date))) {
-          this.renderer.setProperty(span2, 'innerHTML', 'event_repeat');
+        if (this.has1212Data(new Date(arg.date))) {
+          this.renderer.setProperty(span2, 'innerHTML', 'event_busy');
+        } else {
+          if (this.checkAvailability(new Date(arg.date))) {
+            this.renderer.setProperty(span2, 'innerHTML', 'event');
+          } else if (this.checkAvailabilityDayWise(new Date(arg.date))) {
+            this.renderer.setProperty(span2, 'innerHTML', 'event_repeat');
+          }
         }
+
 
         // Create menu div
         const menuDiv = this.renderer.createElement('div');
@@ -1354,7 +1400,7 @@ export class CalendarNewComponent implements OnInit {
     interviewType: 3
   };
 
-  displayPopdate:any
+  displayPopdate: any
 
   returnDate(date: any) {
     const timeZone = this.currentTiemZone
@@ -1403,7 +1449,6 @@ export class CalendarNewComponent implements OnInit {
 
   showDiv(id: string) {
     console.log(id);
-    
     this.dynamicDivs.forEach((div) => {
       const element = div.nativeElement;
       if (element.id === id) {
@@ -1415,7 +1460,7 @@ export class CalendarNewComponent implements OnInit {
   }
 
 
-  hideTooltip(date:any) {
+  hideTooltip(date: any) {
     this.showTooltip = false; // Hide the tooltip for this interview
     this.displayPopdate = null
     this.hideDiv(this.returnTipDate(date))

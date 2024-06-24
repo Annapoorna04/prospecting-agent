@@ -427,12 +427,57 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
     return this.http.get<any>(url).pipe(
       map(response => {
-        let result = this.getCurrentTimezoneDateTime(response)
-        let finalResult = { data: result }
-        finalResult = { data: this.mergeSameDateData(finalResult) }
+        let result = this.remove12Data(response)
+        let data12 = result.data12
+        result = this.getCurrentTimezoneDateTime(response)
+        let finalResult = { data: result, data12: data12 }
+        finalResult = { data: this.mergeSameDateData(finalResult), data12: data12 }
         return finalResult;
         return response;
       }))
+  }
+
+  remove12Data(data: any) {
+    console.log('function triggered');
+    let data12: any = []
+    let temp: any = <any>{}
+    let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      if (fo?.availabilityTimeDTO.length > 0) {
+        fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+          if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+            fo?.availabilityTimeDTO.splice(innerInd, 1)
+          }
+        })
+        return fo
+      }
+    })
+    newDataWeek = newDataWeek.filter((e: any, index: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+
+    let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      if (fo?.availabilityTimeDTO.length > 0) {
+        fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+          if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
+            data12.push(JSON.parse(JSON.stringify(fo)))
+            fo?.availabilityTimeDTO.splice(innerInd, 1)
+          }
+        })
+        return fo
+      }
+    })
+
+    newData = newData.filter((e: any, index: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+
+    temp.userAvailabilityDayTime = newDataWeek
+    temp.userAvailabilityDateTime = newData
+    return { data: temp, data12: data12 }
   }
 
   setAvailability(payload: ISetAvailability) {

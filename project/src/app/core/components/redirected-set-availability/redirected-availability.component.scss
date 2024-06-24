@@ -25,3 +25,48 @@ p-tabView {
     transform: translateY(calc(100% + .2rem));
     z-index: 9;
 }
+
+.bg-green {
+    background-color: #1BA80F;
+    color: white !important;
+}
+
+.green {
+    color: #1BA80F;
+}
+
+.inner-title {
+    font-size: 25px;
+    font-weight: 550;
+    color: black;
+}
+
+p-tabView {
+    position: relative;
+    overflow: auto;
+}
+
+.time-zone {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 99%;
+    transform: translateY(calc(100% + .2rem));
+    z-index: 9;
+}
+
+.setAvailabitily .p-tabview-nav-container {
+    background-color: white !important;
+  }
+  
+  .setAvailabitily .p-tabview .p-tabview-nav-content {
+    padding: 30px 0px !important
+  }
+  
+  .setAvailabitily .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    padding: 0rem !important;
+  }
+  
+  .setAvailabitily .p-dropdown {
+    height: 40px !important;
+    margin-top: 6px !important;
+  }

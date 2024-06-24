@@ -32,6 +32,7 @@ export class AvailabilityService {
         return this.http.get<any>(url).pipe(
             map(response => {
                 let result: any = this.remove12Data(response)
+                let data12 = result.data12
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
@@ -39,9 +40,8 @@ export class AvailabilityService {
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
                 })
-
+                finalResult.data12 = data12
                 console.log(finalResult);
-
                 return finalResult;
                 return response;
             })
@@ -57,6 +57,7 @@ export class AvailabilityService {
         return this.http.get<any>(url).pipe(
             map(response => {
                 let result = this.remove12Data(response)
+                let data12 = result.data12
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
@@ -64,14 +65,12 @@ export class AvailabilityService {
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
                 })
-
-                console.log(finalResult);
-
+                finalResult.data12 = data12
                 return finalResult;
                 return response;
             })
         );
-    }
+    }  
 
     convertToStartOfDay(dateString: string): string {
         const date = new Date(dateString);
@@ -81,7 +80,7 @@ export class AvailabilityService {
 
     remove12Data(data: any) {
         console.log('function triggered');
-
+        let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -103,7 +102,8 @@ export class AvailabilityService {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                    if ((dat?.startTime == "12:00 AM"|| dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM"|| dat?.endTime == "12:00 PM")) {
+                        data12.push(JSON.parse(JSON.stringify(fo)))
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
@@ -118,7 +118,7 @@ export class AvailabilityService {
 
         temp.userAvailabilityDayTime = newDataWeek
         temp.userAvailabilityDateTime = newData
-        return { data: temp }
+        return { data: temp, data12: data12 }
     }
 
     mergeSameDateData(data: any) {
@@ -141,14 +141,12 @@ export class AvailabilityService {
             })
             temp.userAvailabilityDateTime.push(fo)
         })
-        
         temp.userAvailabilityDateTime.forEach((e: any) => {
             e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
         })
         return temp
     }
 
-    
     filterAvailabilityTimes(times: any): any {
         const timeMap = new Map<string, any>();
         times.forEach((time: any) => {

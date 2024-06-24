@@ -159,6 +159,31 @@
                 (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
         </div>
 
+        @if (dateWiseTime.length > 0) {
+        <p style="font-weight: 600;font-size: 18px">
+            Your current availability
+        </p>
+        <div *ngFor="let data of dateWiseTime;let ind= index" style="width: 80%;display: flex;
+                flex-direction: row;
+                gap: 10px;">
+            <div style="padding: 10px 0px;width: 100%;">
+                {{data.date | date:'fullDate'}}
+            </div>
+            <div style="display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    width: 100%;
+                    padding: 10px 0px;">
+                <div *ngFor="let dat of data.data;let innerInd = index"
+                    style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;">
+                    <span>{{dat.startTime}} - {{dat.endTime}}</span>
+                </div>
+            </div>
+
+        </div>
+        }
 
         <div *ngIf="showCalendar" style="display: flex;flex-direction: row;gap: 10px;justify-content: space-between;">
             <p style="font-weight: 600;font-size: 18px">
@@ -169,6 +194,10 @@
                     add
                 </span> </div>
         </div>
+
+
+
+
 
         <div *ngIf="showCalendar" formArrayName="availTimeAllDate" style="display: flex;
                 flex-direction: column;

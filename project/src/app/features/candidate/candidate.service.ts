@@ -375,6 +375,7 @@ export class CandidateService {
             .set('end', this.formatDate(payload.end))
             .set('JobPostID', (payload.JobPostID))
             .set('Round', (payload.Round))
+            .set('CompanyID', (payload.CompanyID))
             .set('PageOffSet', (payload.PageOffSet))
             .set('PageSize', (payload.PageSize))
             .set('name', payload.name)
@@ -386,13 +387,15 @@ export class CandidateService {
                 resolvedData.forEach((rdata: any, index: any) => {
                     let userProfile = rdata.userProfiles
                     let result: any = this.remove12Data({ data: rdata })
+                    let data12 = result.data12
                     result = this.getCurrentTimezoneDateTime(result)
                     let finalResult = { data: result }
                     let daataaa = this.mergeSameDateData(finalResult)
                     UpdatedData.push({
                         userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
                         userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
-                        userProfiles: userProfile
+                        userProfiles: userProfile,
+                        data12: data12
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
@@ -423,6 +426,8 @@ export class CandidateService {
     }
 
     remove12Data(data: any) {
+        console.log('function triggered');
+        let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -439,25 +444,30 @@ export class CandidateService {
             return e?.availabilityTimeDTO.length > 0
         })
 
+
         let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
                     if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                        data12.push(fo)
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
                 return fo
             }
         })
+
         newData = newData.filter((e: any, index: any) => {
             return e?.availabilityTimeDTO.length > 0
         })
 
+
         temp.userAvailabilityDayTime = newDataWeek
         temp.userAvailabilityDateTime = newData
-        return { data: temp }
+        return { data: temp, data12: data12 }
     }
+
 
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }

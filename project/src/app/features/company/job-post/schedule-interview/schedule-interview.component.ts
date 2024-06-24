@@ -713,6 +713,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.start = this.filterParams.minDate
     formObject.end = this.filterParams.maxDate
     formObject.name = this.filterParams.searchParameter
+    formObject.CompanyID = this.selectedJobDetails.companyID
     // formObject.experience = this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewerExperence
     // formObject.skills = []
     // this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.jobPostInterviewRoundSkillDetails.forEach((e: any, index: any) => {

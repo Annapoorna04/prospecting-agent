@@ -41,7 +41,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
   fetchedData: any
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
-    private companyService: CompanyService,
+    private companyService: CompanyService,  
     private availabilitySrvc: AvailabilityService,
     private loadingService: LoadingSpinnerService,
     private router: Router, private activatedRoute: ActivatedRoute,
@@ -55,7 +55,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
       this.loaderService.showLoading();
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          this.fetchedData = data.data;
+          this.fetchedData = data;
           console.log(data);
           this.activatedRoute.queryParams.subscribe((params: any) => {
             console.log(params);
