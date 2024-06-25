@@ -381,7 +381,7 @@ export class CandidateService {
             .set('CompanyID', (payload.CompanyID))
             .set('PageOffSet', (payload.PageOffSet))
             .set('PageSize', (payload.PageSize))
-            .set('score', (payload.score))
+            .set('score', (payload.score ? payload.score : 0))
             .set('name', payload.name)
 
         return this.http.get(url, { params }).pipe(
@@ -839,7 +839,7 @@ export class CandidateService {
 }
 
 export type TUserDetail = {
-    jobApplyed:number | undefined,
-    profileViewers: number | undefined, 
+    jobApplyed: number | undefined,
+    profileViewers: number | undefined,
     scheduledInterview: number | undefined
-  }
+}
