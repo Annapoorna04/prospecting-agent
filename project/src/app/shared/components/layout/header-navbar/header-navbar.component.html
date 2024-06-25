@@ -1,7 +1,7 @@
 <nav class="navbar sticky-top navbar-expand-lg topnavbar"
     [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar) && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
     <div
-        [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
+        [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -120,7 +120,7 @@
                     <div class="navdropdown">
                         <div class="usernav" style="display: flex;
                         align-items: center;"><img [src]="images.dummy" class="user-img">
-                            <span>{{ firstName | titlecase }}&nbsp;{{lastName | titlecase}}</span>
+                            <!-- <span>{{ firstName | titlecase }}&nbsp;{{lastName | titlecase}}</span> -->
                         </div>
                         <div class="navdropdown-content topbar-dropdown">
                             <div class="tbr-body">

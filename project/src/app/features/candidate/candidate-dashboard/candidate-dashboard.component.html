@@ -1,192 +1,131 @@
-<div class="page-container">
-   <hb-spinner></hb-spinner>
-   <div class="color-bg">
-      <div class="container-fluid">
-         <div class="row">
-            <div class="col banner">
-               <div class="_title">Explore Job Opportunities</div>
-               <span class="_subtitle">Look through millions of job postings and apply online.</span>
-
-               <div class="row search-bar">
-                  <div class="col-lg-4">
-                     <label>Job</label>
-                     <p-dropdown [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job"
-                        optionLabel="skillName" optionValue="skillName" [showClear]="true"></p-dropdown>
-                  </div>
-                  <div class="col-lg-5">
-                     <label>Cities</label>
-                     <p-multiSelect [options]="cities" [(ngModel)]="selectedCity" placeholder="Select Location"
-                        optionLabel="cityName" optionValue="cityID" [showClear]="true"
-                        [scrollHeight]="'200px'"></p-multiSelect>
-                  </div>
-                  <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
-                     style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
-                     <button (click)="onSearch(true)" pButton class="search-button p-button-primary me-2"
-                        [icon]="'pi pi-search'" [label]="'Search Jobs'"></button>
-                  </div>
-               </div>
-
-            </div>
+<div class="main-jobseeker-section">
+   <div class="jobseeker-header">
+      <div class="welcome-head">
+         <div class="head-bold">Welcome, Name</div>
+         <div class="more-desc">Here is a summary of your experience.</div>
+      </div>
+      <div class="d-flex justify-content-end mt-3 me-2">
+         <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
+                 home
+             </span><span class="mt-1">Go to Home</span></a>
+     </div>
+   </div>
+   <div class="dash-info-sections">
+      <div class="tile dash-info">
+         <div class="dash-detail">
+            <div class="count-info" style="color: #1BA80F;">{{interviewDetail.jobApplyed || 0}}</div>
+            <div class="name-info">Jobs Applied</div>
+         </div>
+         <div>
+            <img src="assets/images/job-seeker-apply.svg" alt="">
          </div>
       </div>
-      <div *ngIf="searchJobResponse" class="container-fluid lower-section">
-         <div class="d-flex justify-content-between">
-            <p>Showing: <span class="green">{{ searchJobResponse.data.searchJobDataList.length| number:'1.0-0' }}
-                  Filtered Jobs</span></p>
-            <div class="bold mb-2">
-               <div class="d-flex align-items-center">
-                  <div class="me-2">Sort By:</div>
-                  <!-- <p-splitButton class="DashItem" [model]="toggleNewest.items" label="{{toggleNewest.default}}">
-               </p-splitButton> -->
-                  <div>
-                     <p-menu class="dash-menu" #sortOptions [model]="toggleNewest.items" [popup]="true"></p-menu>
-                     <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"
-                        label="{{toggleNewest.default}}" (click)="sortOptions.toggle($event)"></p-button>
-                  </div>
-               </div>
-            </div>
+      <div class="tile dash-info">
+         <div class="dash-detail">
+            <div class="count-info" style="color: #D85252;">{{interviewDetail.scheduledInterview || 0}}</div>
+            <div class="name-info">Interview Scheduled</div>
          </div>
-         <div class="row">
-            <div class="col-md-4 col-lg-3">
-               <div class="tile bold">
-                  <div style="cursor: pointer;" (click)="filterAppliedJobs()" class="d-flex justify-content-between">
-                     <div class="mb-3 d-flex">
-                        <span class="material-symbols-outlined me-2">
-                           business_center
-                        </span>
-                        <span>Applied Jobs</span>
-                     </div>
-                     <span class="green">
-                        {{searchJobResponse.data.totalApplied}}
-                     </span>
-                  </div>
-                  <div style="cursor: pointer;" (click)="filterSavedJobs()" [routerLink]="'/jobseeker/saved-jobs'"
-                     class="d-flex justify-content-between">
-                     <div class="d-flex">
-                        <span class="material-symbols-outlined me-2">
-                           favorite
-                        </span>
-                        <span>Saved Jobs</span>
-                     </div>
-                     <span class="green">
-                        {{searchJobResponse.data.totalSaved}}
-                     </span>
-                  </div>
-               </div>
-
-               <div class="mt-3 tile d-flex flex-column left-panel">
-                  <div class="salary-range">
-                     <div class="mb-3 bold d-flex justify-content-between">
-                        <span>Salary Range</span>
-                        <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||1000}}K</span>
-                     </div>
-                     <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
-                  </div>
-                  <div class="experience">
-                     <div class="mt-5 mb-3 bold d-flex justify-content-between">
-                        <span>Experience</span>
-                        <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
-                           Yrs</span>
-                     </div>
-                     <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
-                        [range]="true"></p-slider>
-                  </div>
-                  <div class="mt-4 work-place">
-                     <span class="bold">Workplace</span>
-                     <div class="mt-2 form-check">
-                        <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck1">
-                        <label class="mt-1 form-check-label" for="defaultCheck1">
-                           Onsite
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck2">
-                        <label class="form-check-label" for="defaultCheck2">
-                           Remote
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck3">
-                        <label class="form-check-label" for="defaultCheck3">
-                           Hybrid
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(4,$event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck4">
-                        <label class="form-check-label" for="defaultCheck4">
-                           Others
-                        </label>
-                     </div>
-                  </div>
-                  <div class="mt-4 job-type">
-                     <span class="bold">Job Type</span>
-                     <div class="mt-2 form-check">
-                        <input (change)="jobTypeChanged(1, $event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck5">
-                        <label class="form-check-label" for="defaultCheck5">
-                           Full Time
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck6">
-                        <label class="form-check-label" for="defaultCheck6">
-                           Contractor
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck7">
-                        <label class="form-check-label" for="defaultCheck7">
-                           Contract to Hire
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(4, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck8">
-                        <label class="form-check-label" for="defaultCheck8">
-                           Freelancing
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(5, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck9">
-                        <label class="form-check-label" for="defaultCheck9">
-                           Others
-                        </label>
-                     </div>
-                  </div>
-                  <div class="mt-4 mb-5 job-location">
-                     <span class="mb-2 bold">Job Location</span>
-                     <p-dropdown [options]="countries" [(ngModel)]="selectedCountry" placeholder="Select a country"
-                        optionLabel="countryName" optionValue="countryID" [showClear]="true"></p-dropdown>
-                  </div>
-                  <div class="mt-auto">
-                     <button (click)="onSearch(true)" pButton pRipple type="button"
-                        class="p-button-outlined p-button-success">
-                        <span class="material-symbols-outlined"> filter_alt </span>
-                        <span class="ms-1">Apply Filter</span>
-                     </button>
-                     <button style="height: 44.5px;" (click)="clearFilter()" pButton pRipple
-                        type="button" class="ms-2 mt-2 p-button-outlined p-button-success">
-                        <span class="material-symbols-outlined"> filter_alt_off </span>
-                        <span class="ms-1">Clear Filter</span>
-                     </button>
-                  </div>
-               </div>
-            </div>
-            <div class="col-md-8 col-lg-9 d-flex flex-column">
-               <hb-applied-jobs (totalSavedEmitter)="increaseSavedJobCount($event)"
-                  (totalAppliedEmitter)="increaseAppliedJobCount($event)" (pageNumber)="newPage($event)"
-                  [appliedJob]="searchJobResponse" [order]="toggleNewest.default"></hb-applied-jobs>
+         <div>
+            <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
+         </div>
+      </div>
+      <div class="tile dash-info">
+         <div class="dash-detail">
+            <div class="count-info" style="color: #4B78D1;">{{interviewDetail.profileViewers || 0}}</div>
+            <div class="name-info">Profile Viewers</div>
+         </div>
+         <div>
+            <img src="assets/images/teamwork.svg" alt="">
+         </div>
+      </div>
+   </div>
+   <div>
+      
+   </div>
+   <div class="bottom-info-sections">
+      <div class="today-interview">
+         <div>Today's Interviews</div>
+         <div class="tile  mt-3" style="height: 100%; overflow: auto;">
+            <p-table [value]="interviewList">
+               <ng-template pTemplate="header">
+                  <tr>
+                      <th>Job Role</th>
+                      <th>Experience</th>
+                      <th>Status</th>
+                  </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-product>
+                  <tr>
+                      <td>{{ product.role }}</td>
+                      <td style="color: #1BA80F;">{{ product.experience }}</td>
+                      <td [ngStyle]="{color:product.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{ product.status }}</td>
+                  </tr>
+              </ng-template>
+           </p-table>
+         </div>
+      </div>
+      <div class="upcoming-interview">
+         <div>Upcoming Interviews</div>
+         <div class="tile  mt-3" style="height: 100%; overflow: auto;">
+            <div style="display: grid;grid-template-columns:1fr 3px 1fr; gap: 20px;">
+              <div class="upcoming-first">
+                 <div style="
+                 align-items: center;
+                 display: flex;
+                 gap: 12px;
+             " *ngFor="let upcomeData of upcomingInterview;let i=index">
+                    <img src="assets/images/dummy-user.png" alt="" style="width: 75px; border-radius: 50%;">
+                    <div style="display: flex;
+                    flex-direction: column;
+                    gap: 10px; flex-grow: 1;">
+                       <div class="label-bold">{{upcomeData.name}}</div>
+                       
+                       <div class="icon-description-collect">
+                          <div class="icon-desc">
+                             <label for="date-calender">
+                                <img src="assets/images/calendar_today.svg" alt="">
+                             </label>
+                             <div>{{upcomeData.date}}</div>
+                          </div>
+                          <div class="icon-desc">
+                             <label for="date-calender">
+                                <img src="assets/images/acute.svg" alt="">
+                             </label>
+                             <div>{{upcomeData.time}}</div>
+                          </div>
+                       </div>
+                    </div>
+                 </div>
+              </div>
+              <div class="calender-section" style="width: 3px;background-color: 
+              #CACDD1;"></div>
+              <!-- <div class="upcoming-second"> -->
+              <!-- <p-calendar 
+              class="max-w-full" 
+              [(ngModel)]="date" 
+              [inline]="true" 
+              [showWeek]="true" /> -->
+              <p-calendar class="max-w-full weekPicker" [inline]="true"
+                [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+                (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+              <!-- <full-calendar [options]="calendarOptions"></full-calendar> -->
+              <!-- </div> -->
             </div>
          </div>
       </div>
    </div>
 </div>
+<hb-email-footer></hb-email-footer>
+ 
 
-<p-toast></p-toast>
+
+<hb-spinner></hb-spinner>
+
+
+
+
+
+
+<p-toast></p-toast> 
+
+ 

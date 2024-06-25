@@ -827,4 +827,14 @@ export class CandidateService {
     candidatefeedback(data: any) {
         return this.http.post(`${environment.aggBaseUrl}/Candidate/createinterviewerfeedback`, data);
     }
+
+    getCandidateApplicationCount(uId: number): Observable<DataResponseType<TUserDetail>> {
+        return this.http.get<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount?userId=${uId}`)
+    }
 }
+
+export type TUserDetail = {
+    jobApplyed:number | undefined,
+    profileViewers: number | undefined, 
+    scheduledInterview: number | undefined
+  }

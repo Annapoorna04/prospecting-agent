@@ -1,10 +1,12 @@
-import { Component, ElementRef, OnInit } from '@angular/core';
-import { CandidateService } from '../candidate.service';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CandidateService, TUserDetail } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { ISetAvailability } from '../../company/models/company.model';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -12,247 +14,101 @@ import { Router } from '@angular/router';
   styleUrl: './candidate-dashboard.component.scss'
 })
 export class CandidateDashboardComponent implements OnInit {
-  jobs: any;
-  cities!: ICity[];
-  countries!: ICountry[];
-  displayMinSalary: any;
-  displayMaxSalary: any;
-  displayMinExperience: any;
-  displayMaxExperience: any;
-  jobSearcherPayload!: JobSearcher;
-  salaryRange!: [number, number];
-  experienceRange!: [number, number];
-  selectedCity!: Array<number>;
-  selectedCountry!: number;
-  selectedJob!: string | null;
-  searchJobResponse!: SearchJobResponse;
-  pageOffSet!: number;
-  isSortByNew!: boolean;
-  toggleNewest = {
-    items: [
-      {
-        label: "Newest",
-        command: () => {
-          this.sortJobs('Newest');
-        }
-      },
-      {
-        label: "Oldest",
-        command: () => {
-          this.sortJobs('Oldest');
-        }
-      },
-    ],
-    default: "Newest"
-  }
-  loggedInCandidate: any
+  date: Date[] | undefined;
+  upcomingInterview: any = [
+    {
+      name: 'Ui developer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'UX designer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'Graphic Designer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'Ui developer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    }
+  ]
+  interviewDetail:TUserDetail = {
+    jobApplyed:undefined,
+    profileViewers: undefined, 
+    scheduledInterview: undefined
+  };
+  initialInterviewDetail = this.interviewDetail;
+  interviewList: any[] =[
+    {
+      role: 'UI Developer',
+      experience: '4-6 years',
+      status: 'Scheduled'
+    },
+    {
+      role: 'UX Designer',
+      experience: '5-7 years',
+      status: 'Completed'
+    },
+    {
+      role: 'Graphic Designer',
+      experience: '4-6 years',
+      status: 'Completed'
+    },
+    {
+      role: 'UI Developer',
+      experience: '4-6 years',
+      status: 'Scheduled'
+    },
+    {
+      role: 'UI Developer',
+      experience: '4-6 years',
+      status: 'Scheduled'
+    }
+  ]
+  selectedDateCalendar: Date = new Date();
+  selectedDate: any = new Date()
+  userID!: number
+  
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private element: ElementRef) {
   }
   ngOnInit(): void {
-    this.pageOffSet = 1;
-    this.isSortByNew = true;
-    this.selectedCity = [];
-    this.selectedJob = null;
-    this.salaryRange = [0, 100];
-    this.experienceRange = [0, 100];
-    this.countries = this.candidateService.getCountries();
-
-    // this.candidateService.validateAddress("Attariya", "Kailali", "NP", "123456").subscribe({
-    //   next: (data: any) => {
-    //     //console.log(data);
-    //   },
-    //   error: (err: any) => {
-    //     //console.log(err);
-    //   }
-    // })
-
-    //console.log('dashboard initialized', this.countries);
-    this.selectedCountry = this.candidateService.getCountryID();
-    this.jobSearcherPayload = {
-      jobTitle: null,
-      cityID: [],
-      countryID: this.selectedCountry,
-      minSalary: 0,
-      maxSalary: null,
-      maxExp: null,
-      minExp: 1,
-      modeOfWork: [],
-      jobTypeID: [],
-      pageOffSet: 1,
-      sortByNew: this.isSortByNew,
-      userID: this.candidateService.getUserID()
-    };
-    this.jobs = this.candidateService.getSkills();
-    // this.userState = this.candidateService.getUserState();
-    this.cities = this.candidateService.getCities();
-    // this.cities = this.cities
-    //.filter(s => s.stateID === this.userState)
-    //.sort((a, b) => a.cityName.localeCompare(b.cityName));
-    //console.log('cities', this.cities)
-    this.configureSalaryRange();
-    this.configureExperienceRange();
-    this.onSearch(false);
-    //console.log('skills', this.jobs)
-  }
-  increaseAppliedJobCount(count: number) {
-    this.searchJobResponse.data.totalApplied = count;
-  }
-  increaseSavedJobCount(count: number) {
-    this.searchJobResponse.data.totalSaved = count;
-  }
-  configureSalaryRange() {
-    const maxSalary = 1000000;
-    this.displayMinSalary = this.salaryRange[0] / 100 * maxSalary;
-    this.displayMaxSalary = this.salaryRange[1] / 100 * maxSalary;
-    if (this.salaryRange[1] === 100) {
-      this.jobSearcherPayload.maxSalary = null;
-    } else {
-      this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
-    }
-    this.jobSearcherPayload.minSalary = this.displayMinSalary;
-    //console.log('this.salaryRange', this.salaryRange);
-  }
-  configureExperienceRange() {
-    const maxExperience = 15;
-    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
-    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
-    if (this.experienceRange[1] === 100) {
-      this.jobSearcherPayload.maxExp = null;
-    } else {
-      this.jobSearcherPayload.maxExp = this.displayMaxExperience;
-    }
-    this.jobSearcherPayload.minExp = this.displayMinExperience;
-    //console.log('this.experienceRange', this.experienceRange);
-  }
-  workPlaceChanged(value: any, ev: any) {
-    const isChecked = ev.target.checked;
-    if (!isChecked) {
-      const index = this.jobSearcherPayload.modeOfWork.indexOf(value);
-      if (index !== -1) {
-        this.jobSearcherPayload.modeOfWork.splice(index, 1);
-      }
-    } else {
-      this.jobSearcherPayload.modeOfWork.push(value);
-    }
-    //console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
-  }
-
-  jobTypeChanged(value: any, ev: any) {
-    const isChecked = ev.target.checked;
-    if (!isChecked) {
-      const index = this.jobSearcherPayload.jobTypeID.indexOf(value);
-      if (index !== -1) {
-        this.jobSearcherPayload.jobTypeID.splice(index, 1);
-      }
-    } else {
-      this.jobSearcherPayload.jobTypeID.push(value);
-    }
-    //console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
-  }
-  convertToArr(value: any): Array<string> {
-    if (Array.isArray(value)) {
-      value = value;
-    } else {
-      value = [value];
-    }
-    return value
-  }
-
-  onSearch(isManual: boolean) {
-    //console.log(this.jobSearcherPayload)
-    if (isManual) {
-      if (this.validateParams() === 'invalid') {
-        return;
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        var loginData = JSON.parse(data);
+          this.userID = loginData.user.userID
+          this.loaderService.showLoading();
+          this.candidateService.getCandidateApplicationCount(this.userID).subscribe((res)=>{
+            this.interviewDetail = res?.data || this.initialInterviewDetail
+            this.loaderService.hideLoading();
+          },
+        (err)=>{
+          this.loaderService.hideLoading();
+          let error: any = sessionStorage.getItem('errorMassage')
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error uploading photo',
+            detail: error,
+            life: 3000
+          });
+          return
+        })
       }
     }
-    this.loaderService.showLoading()
-    this.jobSearcherPayload = {
-      ...this.jobSearcherPayload,
-      jobTitle: this.selectedJob,
-      cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
-      countryID: this.selectedCountry,
-      pageOffSet: this.pageOffSet,
-      sortByNew: this.isSortByNew,
-    };
-    //console.log('final payload', this.jobSearcherPayload);
-    this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
-      next: (res: SearchJobResponse) => {
-        this.searchJobResponse = res;
-        this.loaderService.hideLoading();
-        //console.log('the response', this.searchJobResponse);
-      },
-      error: (err) => {
-        this.onerror(err);
-      }
-    });
-  }
-  onerror(err: any): void {
-    this.loaderService.hideLoading();
-    //console.log('on error', err)
-    let errorSummary = 'Error Occurred';
-    let errorDetail = 'An unexpected error occurred. Please try again later.';
-    if (err && err.error && err.error.message) {
-      errorSummary = 'Error';
-      errorDetail = err.error.message;
-    }
-    this.toastService.add({
-      severity: 'error',
-      summary: errorSummary,
-      detail: errorDetail,
-      life: 2500
-    });
-  }
-  validateParams(): string {
-    //console.log('countryID', this.selectedCountry)
-    if (!this.selectedCountry) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Select Country',
-        detail: 'Please choose one country',
-        life: 2500
-      });
-      return 'invalid';
-    }
-    return 'valid';
   }
 
-  filterAppliedJobs() {
-    this.loaderService.showLoading();
-    this.router.navigateByUrl('/jobseeker/applied-jobs');
+  onChangeEndDate(e: any) {
+    this.selectedDate = e
   }
-  filterSavedJobs() {
-    this.loaderService.showLoading();
-    this.router.navigateByUrl('/jobseeker/saved-jobs');
-  }
-  sortJobs(option: string) {
-    if (option !== this.toggleNewest.default) {
-      this.toggleNewest.default = option;
-      this.isSortByNew = option === 'Newest';
-      this.onSearch(true);
-    }
-  }
-
-  clearFilter() {
-    const checkboxes = this.element.nativeElement.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach((checkbox: HTMLInputElement) => {
-      checkbox.checked = false;
-    });
-    this.ngOnInit();
-    this.toastService.add({
-      severity: 'success',
-      summary: 'Clear Filter',
-      detail: 'Filters are cleared.',
-      life: 2000
-    });
-    this.toggleNewest.default = 'Newest';
-  }
-
-  newPage(pageNumber: number) {
-    this.pageOffSet = pageNumber;
-    this.onSearch(true);
-  }
+  
 }

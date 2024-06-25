@@ -1,0 +1,163 @@
+.search-bar {
+    display: flex;
+    align-items: end;
+    width: 60%;
+    padding: 10px 0 35px 20px;
+    // position: relative;
+    // top: 7em;
+    background: white;
+    // padding: 20px 10px;
+ }
+ 
+ .p-button-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+ }
+ 
+ .banner {
+    background-color: #1BA80F;
+    height: 200px;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    gap: 20px;
+ }
+ 
+ .search-button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    height: 46px;
+ }
+ 
+ ._title {
+    margin-top: 28px;
+    padding-top: 3rem;
+    font-size: 38px;
+    font-weight: 500;
+ }
+ 
+ ._subtitle {
+    font-size: 24px;
+ }
+ 
+ .lower-section {
+    margin-top: 8rem;
+ }
+ 
+ .bold {
+    font-weight: bold;
+ }
+ 
+ .green {
+    color: #1ba80f;
+ }
+ 
+ .pagination {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 10px;
+    transition: background-color .3s, color .3s;
+    width: 40px;
+    text-align: center;
+    display: block;
+ }
+ 
+ .green-button {
+    background-color: #1BA80F;
+    color: white;
+ }
+ 
+ .white-button {
+    background-color: white;
+    color: black;
+ }
+ 
+ :host ::ng-container p-slider {
+    border-color: green;
+    box-shadow: none;
+    background: green;
+ }
+ 
+ @media screen and (max-width: 750px) {
+    ._title {
+       font-size: 30px;
+       font-weight: 450;
+       line-height: 1;
+    }
+ 
+    ._subtitle {
+       font-size: 20px;
+    }
+    .lower-section {
+       margin-top: 160px;
+    }
+ }
+ 
+ @media screen and (min-width: 750px) and (max-width: 1150px) {
+    .search-bar {
+       width: 50vw;
+    }
+ }
+ 
+ @media screen and (max-width: 991px) {
+    ._title {
+       padding-top: 10rem;
+    }
+ 
+    .search-button {
+       display: flex;
+       flex-direction: row;
+       align-items: center;
+       justify-content: center;
+    }
+ }
+ 
+ @media screen and (min-width: 992px) {
+ 
+    .lower-section {
+       margin-top: 1rem;
+    }
+ 
+    .search-button {
+       justify-content: flex-start;
+    }
+ 
+    .search-button-group {
+       display: flex;
+       align-items: flex-start !important;
+    }
+ }
+ 
+ @media screen and (max-width: 600px) {
+    button {
+       font-size: 14px;
+       padding: 8px 16px;
+    }
+ }
+ 
+ @media screen and (max-width: 386px) {
+    ._title {
+       padding-top: 10rem;
+    }
+ }
+ 
+ p-multiselect {
+    color: black;
+ }
+ 
+ p-slider {
+    ::ng-deep .p-slider-range {
+       background-color: #1BA80F;
+    }
+ 
+    ::ng-deep .p-slider-handle {
+       background-color: #1BA80F;
+    }
+ }

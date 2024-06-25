@@ -63,28 +63,28 @@ export class HeaderNavbarComponent implements OnInit {
 
   RoleBasedMenu: any = {
     COMPANY: [
-      { name: 'Home', route: '/company/dashboard' },
-      { name: 'Jobs', route: '/company/jobs', featureId: 2 },
-      { name: 'Interviews', route: '/company/interviews', featureId: 5 },
-      { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
-      { name: 'Job Seekers', route: '/company/job-seeker', featureId: 4 },
-      { name: 'Pricing', route: '/company/payments', featureId: 6 },
-      { name: 'Users', route: '/company/users', featureId: 3 },
-      { name: 'Set Availability', route: '/company/set-availability', featureId: 7 }
+      { name: 'HOME', route: '/company/dashboard' },
+      { name: 'JOBS', route: '/company/jobs', featureId: 2 },
+      { name: 'INTERVIEWS', route: '/company/interviews', featureId: 5 },
+      { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
+      { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
+      { name: 'PRICING', route: '/company/payments', featureId: 6 },
+      { name: 'USERS', route: '/company/users', featureId: 3 },
+      { name: 'SET AVAILABILITY', route: '/company/set-availability', featureId: 7 }
     ],
 
     CANDIDATE: [
-      { name: 'Home', route: '/jobseeker/candidate-dashboard' },
-      { name: 'Jobs', route: '/jobseeker/candidate-dashboard' },
-      { name: 'My Jobs', route: '' },
-      { name: 'Interviews', route: '/jobseeker/interviews' },
-      { name: 'Set Availability', route: '/jobseeker/set-availability' },
+      { name: 'HOME', route: '/jobseeker/candidate-dashboard' },
+      // { name: 'My Jobs', route: '' },
+      { name: 'INTERVIEWS', route: '/jobseeker/interviews' },
+      { name: 'SET AVAILABILITY', route: '/jobseeker/set-availability' },
+      { name: 'JOB SEARCH', route: '/jobseeker/candidate-jobs' },
     ],
     INTERVIEWER_INTERNAL: [],
     EXTERNAL_INTERVIEWER: [
-      { name: 'Home', route: '/interviewer/dashboard' },
-      { name: 'Interviews', route: '/interviewer/interviews' },
-      { name: 'Set Availability', route: '/interviewer/set-availability' },
+      { name: 'HOME', route: '/interviewer/dashboard' },
+      { name: 'InteINTERVIEWSrviews', route: '/interviewer/interviews' },
+      { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
     ]
   }
 

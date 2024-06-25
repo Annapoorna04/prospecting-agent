@@ -12,6 +12,7 @@ import { JobSeekerInterviewsComponent } from "./interviews/interviews.component"
 import { ViewInterviewComponent } from "../company/view-interview/view-interview.component";
 import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
 import { ViewCandidateFeedbackComponent } from "./view-candidate-feedback/view-candidate-feedback.component";
+import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.component";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -20,7 +21,11 @@ const routes: Routes = [
         },
         {
             path:'candidate-dashboard',
-            component:CandidateDashboardComponent,
+            component:CandidateDashboardComponent
+        },
+        {
+            path: 'candidate-jobs',
+            component: CandidateJobsComponent
         },
         {
             path: 'applied-jobs',
