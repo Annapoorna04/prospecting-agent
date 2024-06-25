@@ -83,7 +83,7 @@ export class HeaderNavbarComponent implements OnInit {
     INTERVIEWER_INTERNAL: [],
     EXTERNAL_INTERVIEWER: [
       { name: 'HOME', route: '/interviewer/dashboard' },
-      { name: 'InteINTERVIEWSrviews', route: '/interviewer/interviews' },
+      { name: 'INTERVIEWS', route: '/interviewer/interviews' },
       { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
     ]
   }

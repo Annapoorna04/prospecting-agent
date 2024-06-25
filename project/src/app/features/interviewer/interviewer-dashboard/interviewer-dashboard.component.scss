@@ -1,3 +1,7 @@
+.container-fluid {
+    padding: 0 40px;
+}
+
 .page-container {
     // margin-top: 56px;
     display: flex;
@@ -7,108 +11,116 @@
 }
 
 .page-content {
-    width:100%;
-    height:100%;
+    width: 100%;
+    height: 100%;
     overflow: auto;
 }
+
 .tile {
-    height: 100%;
-    padding: 20px 20px 10px;
+    min-height: 92%;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 10px;
 }
-.tile p{
+
+.tile p {
     font-size: 16px;
     line-height: 22px;
 }
-.tile h2{
+
+.tile h2 {
     color: black;
 }
-.bold-nmr{
-    color: #c9ecc6 !important;
-    font-size: 56px;
-    font-weight: 800;
-    text-align: right;
+
+
+.green {
+    color: #1BA80F;
 }
-.mertics p{
-    font-weight: 500;
-    margin-bottom: 0;
-    color: white;
-    width: 50%;
-    font-size: 18px;
-    line-height: 24px;
-    margin-top: 16px;
-}
-.mertics h6{
-    font-weight: 700;
-    color: white;
-    font-size: 32px;
-}
-.mertics{
-    margin-bottom: 20px;
-    padding: 30px 20px 30px 20px;
-    min-height: 146px;
-    border-radius: 11px;
-    position: relative;
-}
-::ng-deep .p-splitbutton .p-button{
-    background: black !important;
-} 
-.clr-meaning{
-    font-size: 13px !important;
-    line-height: 14px !important;
-    margin-bottom: 5px;
-    font-weight: 400;
-}  
-.clr-meaning .pi{
-    font-size: 9px;
-    margin-right: 7px;
-}
-.grid-container{
+
+.dash-info-sections {
+    margin-top: 30px;
     display: grid;
-    grid-template-columns: 2fr 3fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 2rem;
+
+    .dash-info {
+        display: flex;
+        justify-content: space-around;
+        gap: 35px;
+
+        .dash-detail {
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 60px;
+            padding-top: 10px;
+
+            .count-info {
+                font-size: 45px;
+            }
+
+            .name-info {
+                font-size: 20px;
+                line-height: 1.35em;
+            }
+        }
+
+        img {
+            width: 60px;
+        }
+    }
 }
-::ng-deep .fc-button-primary {
-    background: var(--blue) !important;
+
+.bottom-info-sections {
+    margin-top: 35px;
+    display: grid;
+    grid-template-columns: 2fr 4fr;
+    gap: 30px;
+
+    .icon-description-collect {
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+    }
+
+    .label-bold {
+        font-weight: 500;
+        font-size: 20px;
+    }
+
+    .icon-desc {
+        display: flex;
+        font-size: 16px;
+        font-weight: 500;
+        white-space: nowrap;
+        gap: 10px;
+    }
+
+    .upcoming-interview {
+        .upcoming-first {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 300px;
+            padding-top: 0.5rem;
+        }
+    }
 }
-::ng-deep .fc-col-header-cell{
-    background: #e0f9de !important;
+
+.today-interview>div,
+.upcoming-interview>div {
+    font-weight: 600;
+    font-size: 20px;
 }
-::ng-deep .fc-day-today {
-    background-color: rgb(224 249 222) !important;
+
+::ng-deep hb-candidate-dashboard .weekPicker .p-datepicker-inline {
+    border: none !important;
+    box-shadow: none !important;
 }
-::ng-deep .fc-toolbar-title {
-    font-size: 16px !important;
-    color: #19ab0d;
-}
-.gradient-orange{
-    background: linear-gradient(to right, #ff822f, #f09819);
-}
-.gradient-red{
-    background: linear-gradient(to right, #ff512f, #ff5151);
-}
-.gradient-green{
-    background: linear-gradient(to right, #56ab2f, #75c611);
-}
-.gradient-total{
-    background: linear-gradient(to right, #2d2d3c, #4d4b69);
-}
-.gradient-blue{
-    background: linear-gradient(to right, #6970e1, #6978c7);
-}
-.mertics img{
-    position: absolute;
-    right: 19px;
-    bottom: 23px;
-}
-.red-clr{
-    color: #FF0909;
-}
-.orange-clr{
-    color: #EF8011;
-}
-.blue-clr{
-    color: #0465CB;
-}
-.inner-content {
-        min-height: 80px;
+
+::ng-deep .p-datatable .p-datatable-thead>tr>th {
+    background: none;
+    color: black;
+    border-bottom: 1px solid #627E9A;
 }

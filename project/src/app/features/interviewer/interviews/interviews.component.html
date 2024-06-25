@@ -6,12 +6,12 @@
         <!-- <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar> -->
 
         <div class="container-fluid">
-            <div class="d-flex justify-content-end mt-3 me-2">
+            <div class="d-flex justify-content-between mt-3 me-2">
+                <h2 class="mb-4">Interviews</h2>
                 <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
                         home
                     </span><span class="mt-1">DASHBOARD</span></a>
             </div>
-            <h2 class="mb-4">Interviews</h2>
 
             <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
                 <div class="row" [formGroup]="filterForm">

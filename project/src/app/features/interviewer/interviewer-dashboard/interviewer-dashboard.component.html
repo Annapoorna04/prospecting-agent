@@ -1,309 +1,150 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
-    <!-- <hb-sidebar></hb-sidebar> -->
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
         <!-- DASHBOARD HEADER -->
         <hb-header-navbar feature="interviewer"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
             <div class="row pt-3">
-                <div class="col-md-12" *ngIf="loginData?.user" style="padding: 10px;display: flex;flex-direction: column;gap: 10px;">
-                    <h3 class="inner-title mb-0" style="font-weight: 600 !important;font-size: 30px !important;">
-                        Welcome,{{ loginData.user.firstName | titlecase}} {{
-                        loginData.user.lastname | titlecase}}
-                    </h3>
-                    <p>Here is summary of your experience.</p>
-                </div>
-            </div>
-            <!-- grid==================================================================== -->
-            <div class="row mt-2 row-flex">
+                <div class="col-md-12 d-flex justify-content-between align-items-center mt-3" *ngIf="loginData?.user">
+                    <div class="d-flex flex-column">
+                        <span class="inner-title mb-0" style="font-weight: 600 !important;font-size: 30px !important;">
+                            Welcome, {{ loginData.user.firstName | titlecase}} {{
+                            loginData.user.lastname | titlecase}}
+                        </span>
+                        <label>Here is summary of your experience.</label>
+                    </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.oi">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">01</h2>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Virtual Interview</h2>
-                                <div class="inner-content">
-                                    <p>Leverage our online interview tool to empower your hiring team & enjoy
-                                        hassle-free hiring.</p>
-                                </div>
-                                <div class="grid-btn">
-                                    <button pButton type="button" label="Schedule"
-                                        class="p-button-primary mt-2"></button>
-                                </div>
-                            </div>
-                        </div>
+                    <div>
+                        <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
+                                home
+                            </span><span class="mt-1">Go to Home</span></a>
                     </div>
                 </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.pi">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">02</h2>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Face-to-face interview</h2>
-                                <div class="inner-content">
-                                    <p>Everything you need for a flawless inperson interview is right at your
-                                        fingertips.</p>
-
-                                </div>
-
-                                <button pButton type="button" label="Schedule" class="p-button-primary mt-2"></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile" routerLink="/company/invite-colleagues">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.invitecollegue">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">03</h2>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Invite Colleagues</h2>
-                                <div class="inner-content">
-                                    <p>Grow together and take your professional bonding to the next level</p>
-
-                                </div>
-                                <button pButton type="button" label="Invite" class="p-button-primary mt-2"
-                                    routerLink="/company/users/add-user"></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
-            <div class="row mt-4">
-                <!-- Schedule interview=================================================================== -->
-                <div class="col-lg-6">
-                    <div class="tile">
-                        <h2 class="inner-subtitle mb-3">Schedule Interview</h2>
-                        <!-- <full-calendar [options]="calendarOptions"></full-calendar> -->
-                        <div class="row mt-3">
-                            <div class="col-lg-6">
-                                <p class="clr-meaning orange-clr"><i class="pi pi-circle-fill"></i>Upcoming</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning red-clr"><i class="pi pi-circle-fill"></i>Cancelled</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning primary-clr-text"><i class="pi pi-circle-fill"></i>In progress</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning"><i class="pi pi-circle-fill"></i>Past</p>
-                            </div>
-                        </div>
-                    </div>
+            <div class="dash-info-sections">
+                <div class="tile dash-info">
+                   <div class="dash-detail">
+                      <div class="count-info" style="color: #1BA80F;">
+                        {{this.getInterviewData('InterviewScheduled')}}
+                      </div>
+                      <div class="name-info">Interviews Scheduled</div>
+                   </div>
+                   <div>
+                      <img src="assets/images/job-seeker-apply.svg" alt="">
+                   </div>
                 </div>
-
-                <!-- All of your metrics at a glance========================================================= -->
-                <div class="col-lg-6">
-                    <div class="tile">
-                        <h2 class="inner-subtitle mb-4">Your metrics at a glance </h2>
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-orange">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interview Applications</p>
-                                    <img [src]="images.iapplication">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-total">
-                                    <h6 class="inner-subtitle mb-3">0</h6>
-                                    <p>Interviews Scheduled</p>
-                                    <img [src]="images.ischedule">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-green">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interviews Completed</p>
-                                    <img [src]="images.icompleted">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-red">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interviews Cancelled</p>
-                                    <img [src]="images.icancel">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-blue">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Yet to be scheduled</p>
-                                    <img [src]="images.iyettobe">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="tile dash-info">
+                   <div class="dash-detail">
+                      <div class="count-info" style="color: #D85252;">
+                        {{this.getInterviewData('InterviewCompleted')}}
+                      </div>
+                      <div class="name-info">Interviews Completed</div>
+                   </div>
+                   <div>
+                      <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
+                   </div>
                 </div>
-            </div>
-            <!-- Past Interviews==================================================================================== -->
-            <!-- <div class="row mt-4">
-                <div class="col-md-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mt-2">Past Interviews</h2>
-                            </div>
-                            <div class="col-lg-7 text-right">
-                                <div class="grid-container">
-                                    <div> <p-dropdown optionLabel="name"></p-dropdown></div>
-                                    <div class="p-inputgroup">
-                                        <input type="text" pInputText placeholder="Keyword">
-                                        <button type="button" pButton pRipple icon="pi pi-search"
-                                            class="p-button-primary"></button>
-                                    </div>
-                                    <div>
-                                        <p-splitButton label="Filter" icon="pi pi-filter"
-                                            styleclass="p-button-secondary"></p-splitButton>
+                <div class="tile dash-info">
+                   <div class="dash-detail">
+                      <div class="count-info" style="color: #4B78D1;">
+                        {{this.getInterviewData('Canceled')}}
+                      </div>
+                      <div class="name-info">Interviews Cancelled</div>
+                   </div>
+                   <div>
+                      <img src="assets/images/teamwork.svg" alt="">
+                   </div>
+                </div>
+                <div class="tile dash-info">
+                    <div class="dash-detail">
+                       <div class="count-info" style="color: #4B78D1;">
+                        {{this.interviewDataSummary?.feedBackPending || 0}}
+                    </div>
+                       <div class="name-info">Pending Interviewers Feedback</div>
+                    </div>
+                    <div>
+                       <img src="assets/images/teamwork.svg" alt="">
+                    </div>
+                 </div>
+             </div>
+             <div>
 
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p-table [tableStyle]="{'min-width': '60rem'}">
-                            <ng-template pTemplate="header">
+                <div class="bottom-info-sections">
+                    <div class="today-interview">
+                       <div>Today's Interviews</div>
+                       <div class="tile  mt-3" style="height: 100%; overflow: auto;">
+                          <p-table [value]="interviewList">
+                             <ng-template pTemplate="header">
                                 <tr>
-                                    <th pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
-                                    <th pSortableColumn="fname">First Name <p-sortIcon field="fname"></p-sortIcon></th>
-                                    <th pSortableColumn="lname">Last Name <p-sortIcon field="lname"></p-sortIcon></th>
-                                    <th pSortableColumn="job">Job Role <p-sortIcon field="job"></p-sortIcon></th>
-                                    <th pSortableColumn="country">Country <p-sortIcon field="country"></p-sortIcon></th>
-                                    <th pSortableColumn="loc">Location <p-sortIcon field="loc"></p-sortIcon></th>
-                                    <th pSortableColumn="Interviewer">Interviewer <p-sortIcon
-                                            field="Interviewer"></p-sortIcon></th>
-                                    <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-                                    <th>Action</th>
+                                    <th>Job Seeker Name</th>
+                                    <th>Job Role</th>
+                                    <th>Status</th>
                                 </tr>
                             </ng-template>
-                            <ng-template pTemplate="body">
+                            <ng-template pTemplate="body" let-product>
                                 <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
+                                    <td>{{ product.jobSeekerName }}</td>
+                                    <td>{{ product.jobTitle }}</td>
+                                    <td [ngStyle]="{color:product.status === 'InterviewScheduled'?'#1BA80F':'#CD0812'}">{{ getInterviewStatus(product.status) }}</td>
                                 </tr>
                             </ng-template>
-                        </p-table>
+                         </p-table>
+                       </div>
                     </div>
-                </div>
-            </div> -->
-
-            <!-- awaiting interviews================================================================================ -->
-            <!-- <div class="row mt-4">
-                <div class="col-md-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mt-2">List of Awaiting Interviews</h2>
+                    <div class="upcoming-interview">
+                       <div>Upcoming Interviews</div>
+                       <div class="tile  mt-3" style="height: 100%; overflow: auto;">
+                          <div style="display: grid;grid-template-columns:1fr 3px 1fr; gap: 20px;">
+                            <div class="upcoming-first">
+                               <div style="
+                               align-items: center;
+                               display: flex;
+                               gap: 12px;
+                           " *ngFor="let upcomeData of upcomingInterview;let i=index">
+                                  <img src="assets/images/dummy-user.png" alt="" style="width: 75px; border-radius: 50%;">
+                                  <div style="display: flex;
+                                  flex-direction: column;
+                                  gap: 10px; flex-grow: 1;">
+                                     <div class="label-bold">{{upcomeData.name}}</div>
+                                     
+                                     <div class="icon-description-collect">
+                                        <div class="icon-desc">
+                                           <label for="date-calender">
+                                              <img src="assets/images/calendar_today.svg" alt="">
+                                           </label>
+                                           <div>{{upcomeData.date}}</div>
+                                        </div>
+                                        <div class="icon-desc">
+                                           <label for="date-calender">
+                                              <img src="assets/images/acute.svg" alt="">
+                                           </label>
+                                           <div>{{upcomeData.time}}</div>
+                                        </div>
+                                     </div>
+                                  </div>
+                               </div>
                             </div>
-                            <div class="col-lg-7 text-right">
-                                <div class="grid-container">
-                                    <div> <p-dropdown optionLabel="name"></p-dropdown></div>
-                                    <div class="p-inputgroup">
-                                        <input type="text" pInputText placeholder="Keyword">
-                                        <button type="button" pButton pRipple icon="pi pi-search"
-                                            class="p-button-primary"></button>
-                                    </div>
-                                    <div>
-                                        <p-splitButton label="Filter" icon="pi pi-filter"
-                                            styleclass="p-button-secondary"></p-splitButton>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p-table [tableStyle]="{'min-width': '60rem'}">
-                            <ng-template pTemplate="header">
-                                <tr>
-                                    <th pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
-                                    <th pSortableColumn="fname">First Name <p-sortIcon field="fname"></p-sortIcon></th>
-                                    <th pSortableColumn="lname">Last Name <p-sortIcon field="lname"></p-sortIcon></th>
-                                    <th pSortableColumn="job">Interview Round <p-sortIcon field="job"></p-sortIcon></th>
-                                    <th pSortableColumn="loc">Location <p-sortIcon field="loc"></p-sortIcon></th>
-                                    <th pSortableColumn="Interviewer">Interviewer <p-sortIcon
-                                            field="Interviewer"></p-sortIcon></th>
-                                    <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-                                    <th></th>
-                                    <th>Action</th>
-                                </tr>
-                            </ng-template>
-                            <ng-template pTemplate="body">
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                            </ng-template>
-                        </p-table>
+                            <div class="calender-section" style="width: 3px;background-color: 
+                            #CACDD1;"></div>
+                            <!-- <div class="upcoming-second"> -->
+                            <!-- <p-calendar 
+                            class="max-w-full" 
+                            [(ngModel)]="date" 
+                            [inline]="true" 
+                            [showWeek]="true" /> -->
+                            <p-calendar class="max-w-full weekPicker" [inline]="true"
+                              [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+                              (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+                          </div>
+                       </div>
                     </div>
-                </div>
-            </div> -->
-
-            <!-- <div class="row mt-4 pb-5">
-                <div class="col-lg-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mb-3">Interviews over time</h2>
-                            </div>
-                            <div class="col-lg-7">
-                                <div class="row">
-                                    <div class="col-lg-6 pe-2 ps-1 text-right">
-                                        <i class="pi pi-refresh me-3 mt-2"
-                                            style="font-size: 21px;color:var(--gray);"></i>
-                                        <i class="pi pi-download mt-2" style="font-size: 21px;color:var(--gray);"></i>
-                                    </div>
-                                    <div class="col-lg-6 pe-2 ps-1">
-                                        <p-dropdown optionLabel="name"></p-dropdown>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
+                 </div>
+              </div>
         </div>
+
+    
         <hb-email-footer></hb-email-footer>
     </div>
     <!-- END OF PAGE CONTENT SECTION -->

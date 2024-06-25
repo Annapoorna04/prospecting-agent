@@ -89,6 +89,15 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
+  getinterviewerdashboardinterviewsdatasummary(interviewID: number) {
+    interviewID = 957
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}`);
+  }
+
+  getinterviewdashboardinterviewsection(interviewID: number) {
+    interviewID = 957
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}`);
+  }
 }
 
 export type interviewFeedPayload = {
