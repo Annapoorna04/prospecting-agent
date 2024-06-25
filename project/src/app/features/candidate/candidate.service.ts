@@ -381,6 +381,7 @@ export class CandidateService {
             .set('CompanyID', (payload.CompanyID))
             .set('PageOffSet', (payload.PageOffSet))
             .set('PageSize', (payload.PageSize))
+            .set('score', (payload.score))
             .set('name', payload.name)
 
         return this.http.get(url, { params }).pipe(
@@ -471,6 +472,7 @@ export class CandidateService {
         temp.userAvailabilityDateTime = newData
         return { data: temp, data12: data12 }
     }
+
 
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }

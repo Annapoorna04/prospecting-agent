@@ -97,12 +97,12 @@
 
                     <div class="flex flex-row gap-2 items-center">
                         <label>Score</label>
-                        <p-dropdown class="applied-dropdown" [options]="scoreList" optionLabel="value"
-                            [(ngModel)]="filterParams.score" [ngModelOptions]="{standalone: true}"
-                            optionValue="value"></p-dropdown>
+                        <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
+                            optionLabel="value" [(ngModel)]="filterParams.score" [ngModelOptions]="{standalone: true}"
+                            (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value" [style]="{ width: '100px'}"></p-dropdown>
                     </div>
 
-                    <div class="p-input-icon-right " style="max-width: 250px;">
+                    <div class=" p-input-icon-right " style=" max-width: 250px;">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search Interviewer" style="padding-right: 35px;"
                             [(ngModel)]="filterParams.searchParameter" (ngModelChange)="searchStrChanged($event)" />

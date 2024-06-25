@@ -25,7 +25,7 @@ interface FilterParametersJobDashboard {
   pageSize: number;
   sortByNew: boolean;
   companyID: number;
-  score: number;
+  score: number | null;
 }
 
 
@@ -391,7 +391,7 @@ export class ScheduleInterviewComponent implements OnInit {
   resetFilterParams() {
     this.filterParams = {
       searchParameter: '',
-      score: 1,
+      score: null,
       minDate: new Date(),
       maxDate: new Date(),
       status: [],
@@ -715,6 +715,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.end = this.filterParams.maxDate
     formObject.name = this.filterParams.searchParameter
     formObject.CompanyID = this.selectedJobDetails.companyID
+    formObject.score = this.filterParams.score
     // formObject.experience = this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewerExperence
     // formObject.skills = []
     // this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.jobPostInterviewRoundSkillDetails.forEach((e: any, index: any) => {
