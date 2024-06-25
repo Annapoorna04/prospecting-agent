@@ -300,9 +300,12 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${id ? id : this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
         return this.http.get(url).pipe(
             map(response => {
-                let result = this.getCurrentTimezoneDateTime(response)
-                let finalResult = { data: result }
+                let result = this.remove12Data(response)
+                let data12 = result.data12
+                result = this.getCurrentTimezoneDateTime(response)
+                let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
+                finalResult.data12 = data12
                 return finalResult;
             })
         );
@@ -395,7 +398,8 @@ export class CandidateService {
                         userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
                         userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
                         userProfiles: userProfile,
-                        data12: data12
+                        data12: data12,
+                        score: rdata.score
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
@@ -449,8 +453,8 @@ export class CandidateService {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
-                        data12.push(fo)
+                    if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
+                        data12.push(JSON.parse(JSON.stringify(fo)))
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
@@ -467,7 +471,6 @@ export class CandidateService {
         temp.userAvailabilityDateTime = newData
         return { data: temp, data12: data12 }
     }
-
 
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }

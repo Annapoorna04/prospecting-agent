@@ -48,7 +48,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService) { }
-
+   
 
   ngOnInit(): void {
     this.index = 0;
@@ -57,7 +57,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
       this.loaderService.showLoading();
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          this.fetchedData = data.data;
+          this.fetchedData = data
           console.log(data);
           this.activatedRoute.queryParams.subscribe((params: any) => {
             console.log(params);

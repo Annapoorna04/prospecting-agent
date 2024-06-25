@@ -56,7 +56,7 @@ export class CandidateSetAvailabilityComponent implements OnInit {
       this.loaderService.showLoading();
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          this.fetchedData = data.data;
+          this.fetchedData = data
           console.log(data);
           this.activatedRoute.queryParams.subscribe((params: any) => {
             console.log(params);

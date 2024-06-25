@@ -33,7 +33,8 @@ interface InterviewerModal {
   selectedInterviewerDetails: any;
   selectedInterviewerAvailability: any;
   filteredInterviewerAvailability: any;
-  interviewerMenuItems: any
+  interviewerMenuItems: any,
+  score: any,
   selectedInterviewerSlotCheckbox: any;
   selectedInterviewerSlotRadio: any;
   newlyGenerateInterviewerTimeSlots: any
@@ -728,6 +729,8 @@ export class ScheduleInterviewComponent implements OnInit {
 
     this.candidateService.getInterviewerAndAvailability(formObject).subscribe({
       next: (data: any) => {
+        console.log(data);
+
         this.totalRecord = data.totalPage
         this.interviewerAndAvailability = data.data;
         this.newInterviewAndAvailabilityModel = []
@@ -739,9 +742,11 @@ export class ScheduleInterviewComponent implements OnInit {
               selectedInterviewerDetails: daataaa.userProfiles,
               selectedInterviewerAvailability: {
                 userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
-                userAvailabilityDayTime: daataaa.userAvailabilityDayTime
+                userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
+                data12: daataaa.data12
               },
               filteredInterviewerAvailability: [],
+              score: daataaa.score,
               interviewerMenuItems: [
                 {
                   label: 'Update slots',
@@ -836,7 +841,6 @@ export class ScheduleInterviewComponent implements OnInit {
         })
         console.log(this.newInterviewAndAvailabilityModel);
         this.fetchCandidateAvailability()
-        this.loader.hideLoading();
       },
       error: (err: any) => {
         let errormessage: any = sessionStorage.getItem('errorMassage')
@@ -863,6 +867,10 @@ export class ScheduleInterviewComponent implements OnInit {
 
   filteroutAvalibility(data: any) {
     let initialAvailibilityData: any = data;
+
+    console.log(data, 'inside interviewer update availability');
+
+
     const rangeStartUTC = new Date(this.filterParams.minDate.toISOString());
     const rangeEndUTC = new Date(this.filterParams.maxDate.toISOString());
     let availibilityRange: any = [];
@@ -895,6 +903,18 @@ export class ScheduleInterviewComponent implements OnInit {
           exdate.getDate(),
           0, 0, 0
         )));
+      });
+
+      initialAvailibilityData.data12.forEach((data: any) => {
+        if (data.availabilityTimeDTO.length == 1) {
+          const exdate = new Date(data.date);
+          rruleset.exdate(new Date(Date.UTC(
+            exdate.getFullYear(),
+            exdate.getMonth(),
+            exdate.getDate(),
+            0, 0, 0
+          )));
+        }
       });
 
       let weekDaysDateList: any = rruleset.all();
