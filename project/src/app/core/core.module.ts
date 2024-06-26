@@ -22,6 +22,7 @@ import { ToastrModule } from 'ngx-toastr';
 import { A404PageComponent } from './components/a404-page/a404-page.component';
 import { RedirectedSetAvailability } from './components/redirected-set-availability/redirected-availability.component';
 import { SlotSelectionComponent } from './components/slot-selection/slot-selection.component';
+import { SetPassword } from './components/setPassword/set-password.component';
 
 
 @NgModule({
@@ -39,7 +40,8 @@ import { SlotSelectionComponent } from './components/slot-selection/slot-selecti
     ChangeTempPasswordComponent,
     A404PageComponent,
     RedirectedSetAvailability,
-    SlotSelectionComponent
+    SlotSelectionComponent,
+    SetPassword
   ],
   imports: [
     SharedModule,

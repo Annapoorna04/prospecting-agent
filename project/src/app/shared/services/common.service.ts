@@ -148,6 +148,10 @@ export class CommonService {
   resetPassword(data:IResetPasswordForm): Observable<resetPasswordResponse> {
     return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/resetpassword`, data);
   }
+
+  setPassword(data:IResetPasswordForm): Observable<resetPasswordResponse> {
+    return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/setpassword`, data);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>
