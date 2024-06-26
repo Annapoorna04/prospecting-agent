@@ -10,7 +10,7 @@ import { getDefaultMasterData } from "../../../core/store/master-data/master-dat
 import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
 import { PostJobService } from "../job-post/post-job.service";
-import { Route, Router } from "@angular/router";
+import { ActivatedRoute, Route, Router } from "@angular/router";
 import { InterviewSchedule } from "../models/company.model";
 import { ConfirmationService } from "primeng/api";
 import { CompanyService } from "../services/company.service";
@@ -70,7 +70,7 @@ export class InterviewsComponent implements OnInit {
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
   ]
-  
+
   selectedDate: any = [
     { label: 'Last 7 days' },
     { label: 'Last 30 days' },
@@ -99,14 +99,12 @@ export class InterviewsComponent implements OnInit {
   ];
 
   interviewStatus = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'Onhold' },
-    { name: 'Reject', value: 'Reject' },
-    { name: 'Cancel', value: 'Cancel' },
-    { name: 'Scheduled', value: 'Scheduled' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
-    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
 
 
@@ -127,18 +125,27 @@ export class InterviewsComponent implements OnInit {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   loginData: any
+  fethedInterviewStatus: any
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
-    public companySerice:CompanyService,
+    private route: ActivatedRoute,
+    public companySerice: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService) {
+    this.route.queryParams.subscribe((params: any) => {
+      console.log(params);
+      if (params?.interviewStatus) {
+        this.fethedInterviewStatus = params?.interviewStatus
+      }
+    })
+    this.buildForm()
+
   }
 
   ngOnInit(): void {
-
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
@@ -150,7 +157,6 @@ export class InterviewsComponent implements OnInit {
       }
     }
 
-
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
@@ -161,19 +167,13 @@ export class InterviewsComponent implements OnInit {
         return temp
       })
 
-
-
       this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
       this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
         let temp = { ...interviewstatus }
         temp.count = 0
-        temp.display = false
+        temp.display = this.fethedInterviewStatus == interviewstatus?.name ? true : false
         return temp
       })
-
-      //console.log('initial status', this.interviewStatusList);
-
-
 
       this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
       this.interviewRoundList = this.interviewRoundList.map((round: any) => {
@@ -186,7 +186,6 @@ export class InterviewsComponent implements OnInit {
 
 
     })
-
     this.buildForm()
     this.fetchAllInterviews()
   }
@@ -208,7 +207,7 @@ export class InterviewsComponent implements OnInit {
       sortBy: [true],
       bulkAction: ['Reschedule'],
       interviewType: [[]],
-      interviewStatus: [[]],
+      interviewStatus: [this.fethedInterviewStatus ? [this.fethedInterviewStatus] : []],
       interviewRound: [[]],
       minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
       maxDate: [new Date()],
@@ -364,11 +363,12 @@ export class InterviewsComponent implements OnInit {
     }
     return count
   }
-
+  
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
+
     let ind = 0
-    ind = temp.findIndex((element: any) => element === id.toLowerCase())
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
     if (ind != -1) {
       return true
     }
@@ -387,7 +387,7 @@ export class InterviewsComponent implements OnInit {
       temp.splice(ind, 1)
       this.filterForm.get('interviewStatus')?.setValue(temp)
     }
-  }
+  }   
 
   searchStatus(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
@@ -584,12 +584,12 @@ export class InterviewsComponent implements OnInit {
     }
     else if (event.value === 'Next 6 months') {
       const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6); 
+      maxDate.setMonth(new Date().getMonth() + 6);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
     else if (event.value === 'Next 12 months') {
       const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1); 
+      maxDate.setFullYear(new Date().getFullYear() + 1);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
   }
@@ -599,8 +599,8 @@ export class InterviewsComponent implements OnInit {
     this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`])
   }
 
-  onCancelInterview(interviewData: InterviewSchedule){
-    if(interviewData?.status == 'Reject' || interviewData?.status == 'Cancel'){
+  onCancelInterview(interviewData: InterviewSchedule) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'Cancel') {
       return;
     }
     this.confirmationService.confirm({
@@ -613,6 +613,14 @@ export class InterviewsComponent implements OnInit {
       },
       reject: () => {
       }
+    })
+  }
+
+  testRoute() {
+    this.router.navigate([`/company/interviews`], {
+      queryParams: {
+        interviewStatus: 'InterviewScheduled',
+      },
     })
   }
 

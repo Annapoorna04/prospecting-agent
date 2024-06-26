@@ -58,6 +58,9 @@ export class InterviewersComponent implements OnInit {
     { name: 'On Hold', value: 'On_Hold' },
     { name: 'Rejected', value: 'Rejected' },
   ]
+
+
+
   selectedStatus: any
   checkboxValue: any
 
@@ -102,15 +105,14 @@ export class InterviewersComponent implements OnInit {
   ];
 
   interviewerStatus = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'Onhold' },
-    { name: 'Reject', value: 'Reject' },
-    { name: 'Cancel', value: 'Cancel' },
-    { name: 'Scheduled', value: 'Scheduled' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
-    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
+
 
   interviewerTypeList = [
     { name: 'All', value: 'all' },
@@ -411,12 +413,12 @@ export class InterviewersComponent implements OnInit {
     }
     else if (event.value === 'Next 6 months') {
       const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6); 
+      maxDate.setMonth(new Date().getMonth() + 6);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
     else if (event.value === 'Next 12 months') {
       const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1); 
+      maxDate.setFullYear(new Date().getFullYear() + 1);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
   }

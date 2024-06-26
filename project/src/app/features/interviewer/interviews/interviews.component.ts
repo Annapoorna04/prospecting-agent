@@ -83,14 +83,12 @@ export class InterviewsComponent implements OnInit {
   ];
 
   interviewStatus = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'Onhold' },
-    { name: 'Reject', value: 'Reject' },
-    { name: 'Cancel', value: 'Cancel' },
-    { name: 'Scheduled', value: 'Scheduled' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
-    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
 
 

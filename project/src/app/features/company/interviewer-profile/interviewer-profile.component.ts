@@ -42,14 +42,15 @@ export class InterviewerProfileComponent implements OnInit {
   interviewTypeList: any = []
 
   interviewStatusList = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
-    { name: 'Interview Scheduled', value: 'Interview_Scheduled' },
-    { name: 'Selected', value: 'Selected' },
-    { name: 'On Hold', value: 'On_Hold' },
-    { name: 'Rejected', value: 'Rejected' },
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
+
+
   masterData: IMasterData = getDefaultMasterData();
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute,

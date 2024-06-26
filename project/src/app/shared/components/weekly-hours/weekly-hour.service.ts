@@ -205,7 +205,7 @@ export class AvailabilityService {
                 let convertedStartTime = null
                 let convertedEndTime = null
                 if (te?.startTime !== te?.endTime) {
-                    convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
+                    convertedStartTime = this.convertToTargetTimeZone(te?.startTime)  
                     convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
 
                     convertedStartTime = this.roundTime(convertedStartTime)
