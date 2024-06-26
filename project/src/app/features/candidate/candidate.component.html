@@ -1,4 +1,4 @@
 <hb-email-header *ngIf="registrationRoute" [customStyle]="registrationRoute ? true : false" ></hb-email-header>
 <hb-header-navbar *ngIf="!registrationRoute" feature="candidate"></hb-header-navbar>
 <router-outlet></router-outlet>
-<hb-email-footer *ngIf="registrationRoute"></hb-email-footer>
+<hb-email-footer *ngIf="registrationRoute || footerShow"></hb-email-footer>

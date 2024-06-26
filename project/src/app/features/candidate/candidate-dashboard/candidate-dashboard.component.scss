@@ -33,13 +33,14 @@
 .dash-info-sections{
    margin-top: 30px;
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
    gap: 1rem;
    .dash-info {
       display: flex;
       padding-left: 45px;
       justify-content: space-between;
       border-radius: 15px;
+      padding: 34px 31px;
       .dash-detail { 
          font-weight: 500;
          display: flex;
@@ -52,6 +53,7 @@
          .name-info {
             font-size: 20px;
             width: 130px;
+            color: #212529;
          }
       }
    }
@@ -63,12 +65,16 @@
 .bottom-info-sections {
    margin-top: 35px;
    display: grid;
-   grid-template-columns: 2fr 4fr;
+   grid-template-columns: 350px 1fr;
    gap: 30px;
+   height: -webkit-fill-available;
+   .interview-main-div {
+      height: 50vh;
+   }
    .icon-description-collect {
       display: flex;
-      justify-content: space-between;
       gap: 30px;
+      flex-wrap: wrap;
    }
    .label-bold {
       font-weight: 500;
@@ -77,26 +83,62 @@
    
    .icon-desc {
       display: flex;
+      align-items: center;
       font-size: 16px;
       font-weight: 500;
       white-space: nowrap;
       gap: 10px;
    }
    .upcoming-interview {
+      .up-interview {
+         display: flex;
+         flex-direction: row; 
+         gap: 20px;
+      }
+
       .upcoming-first {
          display: flex;
          flex-direction: column;
          gap: 20px;
-         max-height: 300px ;
+         height: 100%;
          padding: 0.5rem;
+         overflow: auto;
       }
+      .info-upcoming {
+         height: 50vh;
+         flex: 1;
+      }
+
    }
 }
 
-
-.today-interview > div , .upcoming-interview > div {
-   font-weight: 600;
-   font-size: 20px;
+.tile {
+   padding: 0px 12px 0px 12px;
+   border-radius: 15px;
+}
+.tbl-interview {
+   width: 100%;
+   height: max-content;
+   max-height: 100%;
+   display: grid;
+   grid-template-columns: 1fr 1fr 1fr;
+   overflow: auto;
+   position: relative;
+   >div {
+      padding: 10px;
+   }
+   .tbl-interview-heading {
+      border-bottom: 1px solid #627E9A;
+      font-weight: bold;
+      align-items: center;
+      position: sticky;
+      top: 0px;
+      background-color: #fff;
+   } 
+   .tbl-interview-body  {
+      align-items: center;
+      cursor: pointer;
+   }
 }
 
 ::ng-deep  hb-candidate-dashboard .weekPicker .p-datepicker-inline {
@@ -110,12 +152,51 @@
    border-bottom: 1px solid #627E9A;
 }
 
-@media screen and (max-width: 800px) {
+::ng-deep .info-upcoming .p-datepicker-inline{
+   scrollbar-width: none; scrollbar-color: none;
+}
+
+@media screen and (max-width: 855px) {
    .bottom-info-sections {
       display: flex;
       flex-direction: column;
       gap: 20px;
-      // border: 1px solid red;
-      // grid-template-columns: 2fr 4fr;
+   }
+
+   .info-upcoming {
+      height: 42vh !important;
    }
 }
+
+@media screen and (max-width:1260px) {
+   .bottom-info-sections {
+      grid-template-columns: 1fr;
+   }
+   .interview-main-div {
+      height: 42vh !important;
+   }
+}
+
+@media screen and (max-width: 850px) {
+   .up-interview {
+      display: block !important;
+   }
+}
+
+@media screen and (max-width: 858px) {
+   .dash-info-sections {
+      grid-template-columns: 250px 1fr;
+   }
+   .dash-info {
+      padding: 18px 15px;
+   }
+}
+
+@media screen and (max-width: 600px) {
+   .dash-info-sections {
+      grid-template-columns: 1fr;
+   }
+   .dash-info {
+      padding: 18px 15px;
+   }
+}   

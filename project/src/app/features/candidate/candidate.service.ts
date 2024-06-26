@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, lastValueFrom, map, mergeMap, of, take, throwError } from 'rxjs';
+import {  Observable, catchError, map, mergeMap, take, throwError } from 'rxjs';
 import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -836,10 +836,34 @@ export class CandidateService {
     getCandidateApplicationCount(uId: number): Observable<DataResponseType<TUserDetail>> {
         return this.http.get<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount?userId=${uId}`)
     }
+
+    getJobSeekerInterviewSchedule(uId: number): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
+        return this.http.get<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule?userId=${uId}`)
+    }
 }
 
 export type TUserDetail = {
     jobApplyed: number | undefined,
     profileViewers: number | undefined,
     scheduledInterview: number | undefined
+}
+
+export type TJobSeekerInterviewSchedule = {
+    todayInterview: Array<
+        {
+          interviewscheduleID?: number,
+          jobRole?: string,
+          status?: string,
+          maxExp: number,
+          minExp: number
+        }
+      >,
+      upCommingInterview: Array<
+        {
+          interviewscheduleID?: number,
+          jobRole?: string,
+          scheduledDate?: Date,
+          startTime?: string
+        }
+      >
 }

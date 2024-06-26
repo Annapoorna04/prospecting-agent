@@ -1,11 +1,8 @@
 import { Component, ElementRef, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { CandidateService, TUserDetail } from '../candidate.service';
+import { CandidateService, TJobSeekerInterviewSchedule, TUserDetail } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { JobSearcher, SearchJobResponse } from '../candidate';
-import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { ISetAvailability } from '../../company/models/company.model';
 import { isPlatformBrowser } from '@angular/common';
 
 @Component({
@@ -15,61 +12,17 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class CandidateDashboardComponent implements OnInit {
   date: Date[] | undefined;
-  upcomingInterview: any = [
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'UX designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Graphic Designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    }
-  ]
+  interviews: TJobSeekerInterviewSchedule = {
+    todayInterview: [],
+    upCommingInterview: []
+  }
+  
   interviewDetail:TUserDetail = {
     jobApplyed:undefined,
     profileViewers: undefined, 
     scheduledInterview: undefined
   };
   initialInterviewDetail = this.interviewDetail;
-  interviewList: any[] =[
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    },
-    {
-      role: 'UX Designer',
-      experience: '5-7 years',
-      status: 'Completed'
-    },
-    {
-      role: 'Graphic Designer',
-      experience: '4-6 years',
-      status: 'Completed'
-    },
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    },
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    }
-  ]
   selectedDateCalendar: Date = new Date();
   selectedDate: any = new Date()
   userID!: number
@@ -82,6 +35,246 @@ export class CandidateDashboardComponent implements OnInit {
     private element: ElementRef) {
   }
   ngOnInit(): void {
+//   this.interviews.todayInterview = [
+//           {
+//               "interviewscheduleID": 471087,
+//               "jobRole": "test",
+//               "minExp": 3,
+//               "maxExp": 5,
+//               "status": "InterviewScheduled"
+//           },
+//           {
+//             "interviewscheduleID": 471087,
+//             "jobRole": "test",
+//             "minExp": 3,
+//             "maxExp": 5,
+//             "status": "Completed"
+//         },
+//         {
+//           "interviewscheduleID": 471087,
+//           "jobRole": "test",
+//           "minExp": 3,
+//           "maxExp": 5,
+//           "status": "Completed"
+//       },
+//       {
+//         "interviewscheduleID": 471087,
+//         "jobRole": "test",
+//         "minExp": 3,
+//         "maxExp": 5,
+//         "status": "InterviewScheduled"
+//     },{
+//       "interviewscheduleID": 471087,
+//       "jobRole": "test",
+//       "minExp": 3,
+//       "maxExp": 5,
+//       "status": "Completed"
+//   },
+//   {
+//     "interviewscheduleID": 471087,
+//     "jobRole": "test",
+//     "minExp": 3,
+//     "maxExp": 5,
+//     "status": "InterviewScheduled"
+// },
+// {
+//   "interviewscheduleID": 471087,
+//   "jobRole": "test",
+//   "minExp": 3,
+//   "maxExp": 5,
+//   "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },{
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+//   "interviewscheduleID": 471087,
+//   "jobRole": "test",
+//   "minExp": 3,
+//   "maxExp": 5,
+//   "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },{
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+//   "interviewscheduleID": 471087,
+//   "jobRole": "test",
+//   "minExp": 3,
+//   "maxExp": 5,
+//   "status": "InterviewScheduled"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },{
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },{
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// },
+// {
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "InterviewScheduled"
+// },{
+// "interviewscheduleID": 471087,
+// "jobRole": "test",
+// "minExp": 3,
+// "maxExp": 5,
+// "status": "Completed"
+// }
+//       ]
+//       this.interviews.upCommingInterview = [
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },{
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },
+//         {
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         },{
+//           interviewscheduleID: 1,
+//           jobRole: 'admin',
+//           scheduledDate: new Date('2022-12-1'),
+//           startTime: '12:20 AM'
+//         }
+//       ]
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
@@ -103,12 +296,32 @@ export class CandidateDashboardComponent implements OnInit {
           });
           return
         })
+        this.loaderService.showLoading();
+        this.candidateService.getJobSeekerInterviewSchedule(this.userID).subscribe((res)=>{
+          this.interviews = res?.data;
+          this.loaderService.hideLoading();
+        },
+      (err)=>{
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+        return
+      })
       }
     }
   }
 
   onChangeEndDate(e: any) {
     this.selectedDate = e
+  }
+
+  navigateToInterviewView(scheduledId: number | undefined) {
+    this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
   }
   
 }

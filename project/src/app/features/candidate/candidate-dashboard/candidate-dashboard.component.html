@@ -14,7 +14,7 @@
       <div class="tile dash-info">
          <div class="dash-detail">
             <div class="count-info" style="color: #1BA80F;">{{interviewDetail.jobApplyed || 0}}</div>
-            <div class="name-info">Jobs Applied</div>
+            <a routerLink="/jobseeker/applied-jobs" class="name-info">Jobs Applied</a>
          </div>
          <div>
             <img src="assets/images/job-seeker-apply.svg" alt="">
@@ -22,8 +22,8 @@
       </div>
       <div class="tile dash-info">
          <div class="dash-detail">
-            <div class="count-info" style="color: #D85252;">{{interviewDetail.scheduledInterview || 0}}</div>
-            <div class="name-info">Interview Scheduled</div>
+            <div class="count-info" style="color: #627E9A;">{{interviewDetail.scheduledInterview || 0}}</div>
+            <a routerLink="/jobseeker/interviews" class="name-info">Interview Scheduled</a>
          </div>
          <div>
             <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
@@ -39,93 +39,68 @@
          </div>
       </div>
    </div>
-   <div>
-      
-   </div>
+  
    <div class="bottom-info-sections">
       <div class="today-interview">
          <div>Today's Interviews</div>
-         <div class="tile  mt-3" style="height: 100%; overflow: auto;">
-            <p-table [value]="interviewList">
-               <ng-template pTemplate="header">
-                  <tr>
-                      <th>Job Role</th>
-                      <th>Experience</th>
-                      <th>Status</th>
-                  </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-product>
-                  <tr>
-                      <td>{{ product.role }}</td>
-                      <td style="color: #1BA80F;">{{ product.experience }}</td>
-                      <td [ngStyle]="{color:product.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{ product.status }}</td>
-                  </tr>
-              </ng-template>
-           </p-table>
+         <div class="tile  mt-3 interview-main-div"> 
+          
+            <div class="tbl-interview">
+                   <div class="tbl-interview-heading">Job Role</div>
+                   <div class="tbl-interview-heading">Experience</div>
+                   <div  class="tbl-interview-heading">Status</div>
+                   <ng-container *ngFor="let interviewData of interviews.todayInterview; let i = index">
+                           <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobRole | titlecase}}</div>
+                           <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.minExp }}-{{ interviewData.minExp }} years</div>
+                           <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#1BA80F' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.status }}</div>
+                   </ng-container>
+           </div>
+           
          </div>
       </div>
       <div class="upcoming-interview">
          <div>Upcoming Interviews</div>
-         <div class="tile  mt-3" style="height: 100%; overflow: auto;">
-            <div style="display: grid;grid-template-columns:1fr 3px 1fr; gap: 20px;">
-              <div class="upcoming-first">
-                 <div style="
-                 align-items: center;
-                 display: flex;
-                 gap: 12px;
-             " *ngFor="let upcomeData of upcomingInterview;let i=index">
-                    <img src="assets/images/dummy-user.png" alt="" style="width: 75px; border-radius: 50%;">
-                    <div style="display: flex;
-                    flex-direction: column;
-                    gap: 10px; flex-grow: 1;">
-                       <div class="label-bold">{{upcomeData.name}}</div>
-                       
-                       <div class="icon-description-collect">
-                          <div class="icon-desc">
-                             <label for="date-calender">
-                                <img src="assets/images/calendar_today.svg" alt="">
-                             </label>
-                             <div>{{upcomeData.date}}</div>
-                          </div>
-                          <div class="icon-desc">
-                             <label for="date-calender">
-                                <img src="assets/images/acute.svg" alt="">
-                             </label>
-                             <div>{{upcomeData.time}}</div>
-                          </div>
-                       </div>
-                    </div>
-                 </div>
-              </div>
-              <div class="calender-section" style="width: 3px;background-color: 
-              #CACDD1;"></div>
-              <!-- <div class="upcoming-second"> -->
-              <!-- <p-calendar 
-              class="max-w-full" 
-              [(ngModel)]="date" 
-              [inline]="true" 
-              [showWeek]="true" /> -->
-              <p-calendar class="max-w-full weekPicker" [inline]="true"
-                [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
-                (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
-              <!-- <full-calendar [options]="calendarOptions"></full-calendar> -->
-              <!-- </div> -->
+         <div class="up-interview">
+            <div class="tile  info-upcoming mt-3 first-upcoming">
+               <div class="upcoming-first">
+                  <div style="
+                  align-items: center;
+                  display: flex;
+                  gap: 12px;cursor: pointer;
+               " *ngFor="let upcomeData of interviews.upCommingInterview;let i=index" (click)="navigateToInterviewView(upcomeData.interviewscheduleID)">
+                     <div style="display: flex;
+                     flex-direction: column;
+                     gap: 10px; flex-grow: 1;">
+                        <div class="label-bold">{{upcomeData.jobRole | titlecase}}</div>
+                        
+                        <div class="icon-description-collect">
+                           <div class="icon-desc">
+                              <label for="date-calender">
+                                 <img src="assets/images/calendar_today.svg" alt="">
+                              </label>
+                              <div style="white-space: break-spaces;">{{upcomeData.scheduledDate}}</div>
+                           </div>
+                           <div class="icon-desc">
+                              <label for="date-calender">
+                                 <img src="assets/images/acute.svg" alt="">
+                              </label>
+                              <div>{{upcomeData.startTime}}</div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;overflow: auto;">
+               <p-calendar appendTo="body"  [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}" class="max-w-full weekPicker" [inline]="true"
+               [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+               (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
             </div>
          </div>
       </div>
    </div>
 </div>
-<hb-email-footer></hb-email-footer>
- 
-
-
 <hb-spinner></hb-spinner>
-
-
-
-
-
-
 <p-toast></p-toast> 
 
  
