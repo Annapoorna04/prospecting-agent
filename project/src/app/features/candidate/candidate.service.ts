@@ -473,7 +473,6 @@ export class CandidateService {
         return { data: temp, data12: data12 }
     }
 
-
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }
 

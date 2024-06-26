@@ -39,6 +39,7 @@ import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/vi
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
 import { PaymentComponent } from './payment/payment.component';
+import { NgxEchartsDirective } from 'ngx-echarts';
 
 
 @NgModule({
@@ -81,7 +82,7 @@ import { PaymentComponent } from './payment/payment.component';
     PaymentComponent,
     RoleManagementComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule,NgxEchartsDirective],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,

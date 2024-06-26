@@ -8,300 +8,291 @@
         <!-- DASHBOARD HEADER -->
         <hb-header-navbar feature="company"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
-        <div class="container-fluid">
+        <div class="container-fluid" style="display: flex;flex-direction: column;gap: 12px;">
             <div class="row pt-3">
                 <div class="col-md-12" *ngIf="currentUser$ | async as user">
-                    <h3 class="inner-title mb-0">Welcome, {{ user.firstName }} {{ user.lastname }}</h3>
+                    <span class="inner-title mb-0">Welcome, {{ user.firstName }} {{ user.lastname }}</span>
                     <p>Explore seamless screening & hiring process</p>
                 </div>
             </div>
-            <!-- grid==================================================================== -->
-            <div class="row mt-2 row-flex">
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.oi">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">01</h2>
-                            </div>
+            <div class="dashboard-cardlist-section">
+                <div class="dashboard-cardlist-parent">
+                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Job Posted</div>
+                    <div class="dashboard-cardlist">
+                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-head">Total</span>
                         </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Virtual Interview</h2>
-                                <div class="inner-content">
-                                    <p>Leverage our online interview tool to empower your hiring team & enjoy
-                                        hassle-free hiring.</p>
-                                </div>
-                                <div class="grid-btn">
-                                    <button pButton type="button" label="Schedule"
-                                        class="p-button-primary mt-2"></button>
-                                </div>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-head">Open</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-head">OnHold</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-head">Closed</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-head">Cancelled</span>
+                        </div>
+                    </div>
+
+                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Total Applicants
+                    </div>
+                    <div class="dashboard-cardlist">
+                        <div class="dashboard-card" style="background-color: #F4E8FF;">
+                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-head">Total</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #F4E8FF;">
+                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-head">To Review</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #F4E8FF;">
+                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-head">Shortlisted</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #F4E8FF;">
+                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-head">Onhold</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #F4E8FF;">
+                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-head">Rejected</span>
+                        </div>
+                    </div>
+
+                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Interviews</div>
+                    <div class="dashboard-cardlist">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-head">Total</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-head">Scheduled</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-head">Cancelled</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-head">Completed</span>
+                        </div>
+                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-head">Final Selection</span>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Number of applicants
+                        per month</div>
+                    <div style="display: flex;flex-direction: row;align-items: center;background-color: white;">
+                        <div style="height: 40vh;width: 100%;" echarts [autoResize]="true"
+                            (chartInit)="onChartInit($event)" [options]="option" class="demo-chart"></div>
+                    </div>
+                </div>
+                <div class="dashboard-graph-section">
+
+                    <div style="width: 100%;">
+                        <div style="display: flex;justify-content: start;font-weight: 600;font-size: 20px;">
+                            Credit</div>
+                        <div style="width: 100%;display: flex;flex-direction: row;">
+                            <div [ngStyle]="{'width': getAvailableCreditWidth()}"
+                                style="height: 4vh;background-color: #1BA80F;display: flex;align-items: center;justify-content: center;color: white;">
+                                <span>{{usedCredit}}</span>
+                            </div>
+                            <div *ngIf="totalCredit > usedCredit" [ngStyle]="{'width': getAvailableTotalCreditWidth()}"
+                                style="height: 4vh;background-color: #D9D9D9;display: flex;align-items: center;justify-content: center;">
+                                <span>{{totalCredit}}</span>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.pi">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">02</h2>
-                            </div>
+                    <div
+                        style="padding: 10px;width: 100%;background-color: white;display: flex;flex-direction: column;gap: 10px;">
+                        <div
+                            style="display: flex;justify-content: space-between;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
+                            <div>Employee {{totalEmployeeCount}}</div>
+                            <div style="font-weight: 300 !important;font-size: 14px !important;cursor: pointer;"
+                                routerLink="/company/users">View All</div>
                         </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Face-to-face interview</h2>
-                                <div class="inner-content">
-                                    <p>Everything you need for a flawless inperson interview is right at your
-                                        fingertips.</p>
-
-                                </div>
-
-                                <button pButton type="button" label="Schedule" class="p-button-primary mt-2"></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="tile" routerLink="/company/invite-colleagues">
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <img [src]="images.invitecollegue">
-                            </div>
-                            <div class="col-lg-6">
-                                <h2 class="bold-nmr">03</h2>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-12">
-                                <h2 class="inner-subtitle mb-3">Invite Colleagues</h2>
-                                <div class="inner-content">
-                                    <p>Grow together and take your professional bonding to the next level</p>
-
-                                </div>
-                                <button pButton type="button" label="Invite" class="p-button-primary mt-2" routerLink="/company/users/add-user" ></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row mt-4">
-                <!-- Schedule interview=================================================================== -->
-                <div class="col-lg-6">
-                    <div class="tile">
-                        <h2 class="inner-subtitle mb-3">Schedule Interview</h2>
-                        <!-- <full-calendar [options]="calendarOptions"></full-calendar> -->
-                        <div class="row mt-3">
-                            <div class="col-lg-6">
-                                <p class="clr-meaning orange-clr"><i class="pi pi-circle-fill"></i>Upcoming</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning red-clr"><i class="pi pi-circle-fill"></i>Cancelled</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning primary-clr-text"><i class="pi pi-circle-fill"></i>In progress</p>
-                            </div>
-                            <div class="col-lg-6">
-                                <p class="clr-meaning"><i class="pi pi-circle-fill"></i>Past</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- All of your metrics at a glance========================================================= -->
-                <div class="col-lg-6">
-                    <div class="tile">
-                        <h2 class="inner-subtitle mb-4">Your metrics at a glance </h2>
-                        <div class="row">
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-orange">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interview Applications</p>
-                                    <img [src]="images.iapplication">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-total">
-                                    <h6 class="inner-subtitle mb-3">0</h6>
-                                    <p>Interviews Scheduled</p>
-                                    <img [src]="images.ischedule">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-green">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interviews Completed</p>
-                                    <img [src]="images.icompleted">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-red">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Interviews Cancelled</p>
-                                    <img [src]="images.icancel">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="mertics gradient-blue">
-                                    <h6 class="inner-subtitle  mb-3">0</h6>
-                                    <p>Yet to be scheduled</p>
-                                    <img [src]="images.iyettobe">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Past Interviews==================================================================================== -->
-            <div class="row mt-4">
-                <div class="col-md-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mt-2">Past Interviews</h2>
-                            </div>
-                            <div class="col-lg-7 text-right">
-                                <div class="grid-container">
-                                    <div> <p-dropdown optionLabel="name"></p-dropdown></div>
-                                    <div class="p-inputgroup">
-                                        <input type="text" pInputText placeholder="Keyword">
-                                        <button type="button" pButton pRipple icon="pi pi-search"
-                                            class="p-button-primary"></button>
-                                    </div>
+                        <div style="display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;">
+                            <div *ngFor="let data of employeeList">
+                                <div
+                                    style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;">
                                     <div>
-                                        <p-splitButton label="Filter" icon="pi pi-filter"
-                                            styleclass="p-button-secondary"></p-splitButton>
-
+                                        <img [src]="data.image"
+                                            style="height: 70px;width: 70px;border-radius: 100%; " />
                                     </div>
+                                    <div>{{data.name}}</div>
                                 </div>
                             </div>
                         </div>
-                        <p-table [tableStyle]="{'min-width': '60rem'}">
-                            <ng-template pTemplate="header">
-                                <tr>
-                                    <th pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
-                                    <th pSortableColumn="fname">First Name <p-sortIcon field="fname"></p-sortIcon></th>
-                                    <th pSortableColumn="lname">Last Name <p-sortIcon field="lname"></p-sortIcon></th>
-                                    <th pSortableColumn="job">Job Role <p-sortIcon field="job"></p-sortIcon></th>
-                                    <th pSortableColumn="country">Country <p-sortIcon field="country"></p-sortIcon></th>
-                                    <th pSortableColumn="loc">Location <p-sortIcon field="loc"></p-sortIcon></th>
-                                    <th pSortableColumn="Interviewer">Interviewer <p-sortIcon
-                                            field="Interviewer"></p-sortIcon></th>
-                                    <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-                                    <th>Action</th>
-                                </tr>
-                            </ng-template>
-                            <ng-template pTemplate="body">
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                            </ng-template>
-                        </p-table>
+
+                    </div>
+
+                    <div
+                        style="padding: 10px;min-height: 35vh;width: 100%;background-color: white;display: flex;flex-direction: column;gap: 10px;">
+                        <div
+                            style="display: flex;justify-content: center;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
+                            Avg. time to complete an application</div>
+                        <div *ngFor="let avgData of avgTimeJsonData" style="width: 100%;"
+                            style="display: flex;flex-direction: row;gap: 12px;">
+                            <div style="display: flex;justify-content: start;width: 30%;align-items: center;">
+                                {{avgData.displayValue}}
+                            </div>
+                            <div style="width: 70%;display: flex;flex-direction: row;">
+                                <div [ngStyle]="{'width.%': avgData.value}"
+                                    style="height: 4vh;background-color: #1BA80F;display: flex;align-items: center;justify-content: center;color: white;">
+                                    <span>{{avgData.value}} %</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="padding: 10px;height: 42vh;width: 100%;background-color: white;">
+                        <div
+                            style="display: flex;justify-content: center;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
+                            Interview Activity</div>
+                        <div style="height:38vh;" echarts [autoResize]="true"
+                            (chartInit)="onCharrtInitStackedBar($event)" [options]="stackedLineBarOption"
+                            class="demo-chart"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- awaiting interviews================================================================================ -->
-            <div class="row mt-4">
-                <div class="col-md-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mt-2">List of Awaiting Interviews</h2>
-                            </div>
-                            <div class="col-lg-7 text-right">
-                                <div class="grid-container">
-                                    <div> <p-dropdown optionLabel="name"></p-dropdown></div>
-                                    <div class="p-inputgroup">
-                                        <input type="text" pInputText placeholder="Keyword">
-                                        <button type="button" pButton pRipple icon="pi pi-search"
-                                            class="p-button-primary"></button>
-                                    </div>
-                                    <div>
-                                        <p-splitButton label="Filter" icon="pi pi-filter"
-                                            styleclass="p-button-secondary"></p-splitButton>
+            <div class="footer-card">
+                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
+                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
+                        <div>
+                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
 
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                        <p-table [tableStyle]="{'min-width': '60rem'}">
-                            <ng-template pTemplate="header">
-                                <tr>
-                                    <th pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
-                                    <th pSortableColumn="fname">First Name <p-sortIcon field="fname"></p-sortIcon></th>
-                                    <th pSortableColumn="lname">Last Name <p-sortIcon field="lname"></p-sortIcon></th>
-                                    <th pSortableColumn="job">Interview Round <p-sortIcon field="job"></p-sortIcon></th>
-                                    <th pSortableColumn="loc">Location <p-sortIcon field="loc"></p-sortIcon></th>
-                                    <th pSortableColumn="Interviewer">Interviewer <p-sortIcon
-                                            field="Interviewer"></p-sortIcon></th>
-                                    <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
-                                    <th></th>
-                                    <th>Action</th>
-                                </tr>
-                            </ng-template>
-                            <ng-template pTemplate="body">
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                            </ng-template>
-                        </p-table>
+                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">01</div>
+                    </div>
+                    <div style="display: flex;flex-direction: column;gap: 4px;">
+                        <div style="font-weight: 600;font-size: 16px;">
+                            Invite Users (Co-Workers)
+                        </div>
+                        <div>
+                            Grow together and take your professional bonding to the next level
+                        </div>
+                    </div>
+                    <div>
+                        <button pButton type="button" label="Invite" class="p-button-primary "
+                            routerLink="/company/users/add-user"></button>
                     </div>
                 </div>
-            </div>
 
-            <div class="row mt-4 pb-5">
-                <!-- Interviews over time=================================================================== -->
-                <div class="col-lg-12">
-                    <div class="tile">
-                        <div class="row mb-4">
-                            <div class="col-lg-5">
-                                <h2 class="inner-subtitle mb-3">Interviews over time</h2>
-                            </div>
-                            <div class="col-lg-7">
-                                <div class="row">
-                                    <div class="col-lg-6 pe-2 ps-1 text-right">
-                                        <i class="pi pi-refresh me-3 mt-2"
-                                            style="font-size: 21px;color:var(--gray);"></i>
-                                        <i class="pi pi-download mt-2" style="font-size: 21px;color:var(--gray);"></i>
-                                    </div>
-                                    <div class="col-lg-6 pe-2 ps-1">
-                                        <p-dropdown optionLabel="name"></p-dropdown>
-                                    </div>
-                                </div>
+                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
+                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
+                        <div>
+                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
 
-
-                            </div>
                         </div>
+                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">02</div>
+                    </div>
+                    <div style="display: flex;flex-direction: column;gap: 4px;">
+                        <div style="font-weight: 600;font-size: 16px;">
+                            Invite Job Seekers
+                        </div>
+                        <div>
+                            Find the best talent from the market for your esteemed organization.
+                        </div>
+                    </div>
+                    <div>
+                        <button pButton type="button" label="Invite" class="p-button-primary "  style="cursor: not-allowed;"></button>
+                    </div>
+                </div>
+
+                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
+                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
+                        <div>
+                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                                <path
+                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
+                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+
+                        </div>
+                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">03</div>
+                    </div>
+                    <div style="display: flex;flex-direction: column;gap: 4px;">
+                        <div style="font-weight: 600;font-size: 16px;">
+                            Invite External Interviewers
+                        </div>
+                        <div>
+                            Find professional help to optimize the interview process
+                        </div>
+                    </div>
+                    <div>
+                        <button pButton type="button" label="Invite" class="p-button-primary " style="cursor: not-allowed;"></button>
                     </div>
                 </div>
             </div>
         </div>
         <hb-email-footer></hb-email-footer>
     </div>
-    <!-- END OF PAGE CONTENT SECTION -->
 </div>
