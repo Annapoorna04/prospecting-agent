@@ -10,7 +10,7 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { InterviewSchedule } from '../../company/models/company.model';
 
@@ -125,13 +125,23 @@ export class InterviewsComponent implements OnInit {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   loginData: any
+  fethedInterviewStatus:any
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService) {
+
+      this.route.queryParams.subscribe((params: any) => {
+        console.log(params);
+        if (params?.interviewStatus) {
+          this.fethedInterviewStatus = params?.interviewStatus
+        }
+      })
+      this.buildForm()
   }
 
   ngOnInit(): void {
@@ -164,7 +174,8 @@ export class InterviewsComponent implements OnInit {
       this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
         let temp = { ...interviewstatus }
         temp.count = 0
-        temp.display = false
+        temp.display = this.fethedInterviewStatus == interviewstatus?.name ? true : false
+
         return temp
       })
 
@@ -213,6 +224,8 @@ export class InterviewsComponent implements OnInit {
   }
 
   buildForm() {
+    console.log(this.fethedInterviewStatus);
+    
     this.filterForm = this.fb.group({
       searchParameter: [''],
       pageOffSet: [1],
@@ -221,13 +234,15 @@ export class InterviewsComponent implements OnInit {
       sortBy: [true],
       bulkAction: ['Reschedule'],
       interviewType: [[]],
-      interviewStatus: [[]],
+      interviewStatus: [this.fethedInterviewStatus ? [this.fethedInterviewStatus] : []],
       interviewRound: [[]],
       minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
       maxDate: [new Date()],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]
     })
+    console.log(this.filterForm.value);
+
   }
 
   ngAfterViewInit(): void {
@@ -297,6 +312,8 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    console.log(this.filterForm.value);
+    
     this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -388,7 +405,7 @@ export class InterviewsComponent implements OnInit {
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
     let ind = 0
-    ind = temp.findIndex((element: any) => element === id.toLowerCase())
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
     if (ind != -1) {
       return true
     }

@@ -9,6 +9,7 @@ import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { UserService } from '../../../shared/services/user.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-interviewer-dashboard',
@@ -31,6 +32,15 @@ export class InterviewerDashboardComponent implements OnInit {
   selectedDateCalendar: Date = new Date();
   selectedDate: any = new Date()
   userID!: number
+  filterDate: string = 'Last 30 days'
+
+  selectDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+  ];
 
 
   upcomingInterview: any = [
@@ -53,39 +63,54 @@ export class InterviewerDashboardComponent implements OnInit {
       name: 'Ui developer',
       date: '12-09-2022',
       time: '12:20 PM'
+    },
+    {
+      name: 'Ui developer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'UX designer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'Graphic Designer',
+      date: '12-09-2022',
+      time: '12:20 PM'
+    },
+    {
+      name: 'Ui developer',
+      date: '12-09-2022',
+      time: '12:20 PM'
     }
   ]
-  interviewList: any[] =[
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    },
-    {
-      role: 'UX Designer',
-      experience: '5-7 years',
-      status: 'Completed'
-    },
-    {
-      role: 'Graphic Designer',
-      experience: '4-6 years',
-      status: 'Completed'
-    },
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    },
-    {
-      role: 'UI Developer',
-      experience: '4-6 years',
-      status: 'Scheduled'
-    }
-  ]
+  interviewList: any[] = [{
+    role: 'helo',
+    experience: 34,
+    status: 'scheduled'
+  },{
+    role: 'helo ',
+    experience: 34,
+    status: 'completed'
+  },{
+    role: 'helohelohelohelohelo helohelohelohelohelo',
+    experience: 34,
+    status: 'success'
+  },{
+    role: 'helo',
+    experience: 34,
+    status: 'scheduled'
+  },{
+    role: 'helo',
+    experience: 34,
+    status: 'scheduled'
+  }];
 
   interviewDataSummary: any
 
   constructor(
+    private router: Router,
     private store: Store<IAppState>,
     private userServuce: UserService,
     private interviewerService: InterviewerService
@@ -94,8 +119,10 @@ export class InterviewerDashboardComponent implements OnInit {
     this.loginData = this.userServuce.getLoginData()
   }
   ngOnInit(): void {
-    this.getDashboardSummary();
-    this.getInterviewerDashboard();
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() - 30);
+    this.getDashboardSummary(minDate);
+    this.getInterviewerDashboard(minDate);
   }
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
@@ -106,8 +133,8 @@ export class InterviewerDashboardComponent implements OnInit {
     this.selectedDate = e
   }
 
-  getDashboardSummary(){
-    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID).subscribe({
+  getDashboardSummary(date: Date){
+    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, date).subscribe({
       next: (res: any) => {
         console.log(res)
         if(res.success) {
@@ -120,8 +147,8 @@ export class InterviewerDashboardComponent implements OnInit {
     })
   }
 
-  getInterviewerDashboard(){
-    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID).subscribe({
+  getInterviewerDashboard(date: Date){
+    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID, date).subscribe({
       next: (res: any) => {
         console.log(res)
         if(res.success) {
@@ -148,5 +175,54 @@ export class InterviewerDashboardComponent implements OnInit {
     } else return ''
   }
 
+  onChangeSelectDate(event: any) {
+    const minDate: Date = new Date();
+    if (event.value === 'Last 7 days') {
+      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      console.log(minDate)
+    } else if (event.value === 'Last 30 days') {
+      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      console.log(minDate)
+    } else if (event.value === 'Last 3 months') {
+      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      console.log(minDate)
+    } else if (event.value === 'Last 6 months') {
+      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      console.log(minDate)
+    } else if (event.value === 'Last 12 months') {
+      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      console.log(minDate)
+    }
+    this.getDashboardSummary(minDate);
+    this.getInterviewerDashboard(minDate);
+  }
+
+  onCardClick(type: string) {
+    if(type === 'schedule'){
+      this.router.navigate([`/interviewer/interviews`], {
+        queryParams: {
+          interviewStatus: 'InterviewScheduled',
+        },
+      })
+    } else if(type === 'completed'){
+      this.router.navigate([`/interviewer/interviews`], {
+        queryParams: {
+          interviewStatus: 'InterviewCompleted',
+        },
+      })
+    } else if(type === 'pending'){
+      this.router.navigate([`/interviewer/interviews`], {
+        queryParams: {
+          interviewStatus: 'FeedbackRemaining',
+        },
+      })
+    } else if(type === 'cancelled'){
+      this.router.navigate([`/interviewer/interviews`], {
+        queryParams: {
+          interviewStatus: 'Canceled',
+        },
+      })
+    }
+  }
 
 }

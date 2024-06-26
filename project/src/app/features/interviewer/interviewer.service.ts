@@ -15,6 +15,21 @@ export class InterviewerService {
   constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
     this.initializeVariables();
 }
+
+formatDateToUTC(date: Date) {
+  // Get individual components of the date in UTC
+  let year = date.getUTCFullYear();
+  let month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+  let day = String(date.getUTCDate()).padStart(2, '0');
+  let hours = String(date.getUTCHours()).padStart(2, '0');
+  let minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  let seconds = String(date.getUTCSeconds()).padStart(2, '0');
+
+  // Format the date string
+  let utcString = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}+00`;
+  return utcString;
+}
+
 initializeVariables() {
     if (isPlatformBrowser(this.platformId)) {
         let data = localStorage.getItem('loginData');
@@ -89,14 +104,14 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
-  getinterviewerdashboardinterviewsdatasummary(interviewID: number) {
+  getinterviewerdashboardinterviewsdatasummary(interviewID: number, date: any) {
     interviewID = 957
-    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}`);
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&dataTillDate=${date.toISOString()}`);
   }
 
-  getinterviewdashboardinterviewsection(interviewID: number) {
+  getinterviewdashboardinterviewsection(interviewID: number, date: Date) {
     interviewID = 957
-    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}`);
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&dataTillDate=${encodeURIComponent(this.formatDateToUTC(date))}`);
   }
 }
 

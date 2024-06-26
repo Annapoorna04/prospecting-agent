@@ -616,12 +616,4 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  testRoute() {
-    this.router.navigate([`/company/interviews`], {
-      queryParams: {
-        interviewStatus: 'InterviewScheduled',
-      },
-    })
-  }
-
 }

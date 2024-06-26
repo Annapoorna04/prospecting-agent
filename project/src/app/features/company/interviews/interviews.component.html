@@ -1,10 +1,5 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
    <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
-
-   <!-- <button (click)="testRoute()">
-      Test
-   </button> -->
-
    <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'">
       <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
       <div [ngClass]="fromInnerTab ? '' : 'container-fluid'">
