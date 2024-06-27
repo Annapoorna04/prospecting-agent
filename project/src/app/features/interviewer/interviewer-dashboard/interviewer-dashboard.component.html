@@ -15,7 +15,8 @@
                </div>
 
                <div>
-                  <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button" label="Filter" (click)="op.toggle($event)"></button>
+                  <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
+                     label="Filter" (click)="op.toggle($event)"></button>
                </div>
             </div>
 
@@ -129,9 +130,11 @@
                      </div>
                   </div>
                   <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;">
-                     <p-calendar class="max-w-full weekPicker" [inline]="true" [(ngModel)]="selectedDateCalendar"
-                        [ngModelOptions]="{standalone: true}" (onSelect)="onChangeEndDate($event)"
-                        [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+                     <p-calendar appendTo="body" [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}"
+                        class="max-w-full weekPicker" [inline]="true" [(ngModel)]="selectedDateCalendar"
+                        [ngModelOptions]="{standalone: true}" (ngModelChange)="highlightDates()"
+                        (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"
+                        (onMonthChange)="onMonthChange($event)"></p-calendar>
                   </div>
                </div>
             </div>
@@ -148,7 +151,7 @@
    <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
    <div class="d-flex mt-1">
       <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
-      <p-calendar placeholder="End Date"  [(ngModel)]="endDate"></p-calendar>
+      <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
    </div>
    <div class="mt-3">
       <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>

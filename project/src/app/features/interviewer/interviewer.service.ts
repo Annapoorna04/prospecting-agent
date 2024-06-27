@@ -117,6 +117,7 @@ registerThroughInvite(interviewer: any) {
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
+  
 }
 
 export type interviewFeedPayload = {
