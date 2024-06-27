@@ -1,15 +1,15 @@
 <div class="tooltip-container"
     [ngClass]="{ 'left': position === 'left', 'right': position === 'right', 'top': position === 'top', 'bottom': position === 'bottom' }">
-    <div  class="tooltip-content">
+    <div class="tooltip-content">
 
         <div style="display: flex;justify-content: center;font-weight: 400;font-size:16px;padding-bottom: 8px;">
-            {{ interview.interviewScheduleTitle | titlecase}}
+            {{ interview?.interviewScheduleTitle | titlecase}}
         </div>
-        <p><strong>Company Name:</strong> {{ interview.companyName }}</p>
-        <p><strong>Interview Date:</strong> {{ interview.startTime }} - {{ interview.endTime }}</p>
-        <p><strong>Job Title:</strong> {{ interview.jobPostTitle }}</p>
-        <p><strong>Interview Status:</strong> {{ interview.interviewStatus }}</p>
-        <p><strong>Interview Type:</strong> {{ interview.interviewType |
+        <p><strong>Company Name:</strong> {{ interview?.companyName }}</p>
+        <p><strong>Interview Date:</strong> {{ interview?.startTime }} - {{ interview?.endTime }}</p>
+        <p><strong>Job Title:</strong> {{ interview?.jobPostTitle }}</p>
+        <p><strong>Interview Status:</strong> {{ interview?.interviewStatus }}</p>
+        <p><strong>Interview Type:</strong> {{ interview?.interviewType |
             idToNamePipe : 'interviewTypeID' | async }}</p>
     </div>
 </div>
