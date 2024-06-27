@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { InterviewerService } from '../interviewer.service';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import { CalendarOptions } from '@fullcalendar/core';
@@ -10,6 +10,8 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { UserService } from '../../../shared/services/user.service';
 import { Router } from '@angular/router';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
   selector: 'hb-interviewer-dashboard',
@@ -17,6 +19,7 @@ import { Router } from '@angular/router';
   styleUrl: './interviewer-dashboard.component.scss'
 })
 export class InterviewerDashboardComponent implements OnInit {
+  @ViewChild("op") poverlayPanel !: OverlayPanel;
   images = {
     oi: `${environment.imageSrc}/oi-2.png`,
     pi: `${environment.imageSrc}/pi.png`,
@@ -33,6 +36,8 @@ export class InterviewerDashboardComponent implements OnInit {
   selectedDate: any = new Date()
   userID!: number
   filterDate: string = 'Last 30 days'
+  startDate: Date | null = null;
+  endDate: Date | null = null;
 
   selectDate: any = [
     { label: 'Last 7 days' },
@@ -43,69 +48,8 @@ export class InterviewerDashboardComponent implements OnInit {
   ];
 
 
-  upcomingInterview: any = [
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'UX designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Graphic Designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'UX designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Graphic Designer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    },
-    {
-      name: 'Ui developer',
-      date: '12-09-2022',
-      time: '12:20 PM'
-    }
-  ]
-  interviewList: any[] = [{
-    role: 'helo',
-    experience: 34,
-    status: 'scheduled'
-  },{
-    role: 'helo ',
-    experience: 34,
-    status: 'completed'
-  },{
-    role: 'helohelohelohelohelo helohelohelohelohelo',
-    experience: 34,
-    status: 'success'
-  },{
-    role: 'helo',
-    experience: 34,
-    status: 'scheduled'
-  },{
-    role: 'helo',
-    experience: 34,
-    status: 'scheduled'
-  }];
+  upcomingInterview: any[] = [];
+  interviewList: any[] = [];
 
   interviewDataSummary: any
 
@@ -113,16 +57,14 @@ export class InterviewerDashboardComponent implements OnInit {
     private router: Router,
     private store: Store<IAppState>,
     private userServuce: UserService,
+    private loadingService: LoadingSpinnerService,
     private interviewerService: InterviewerService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.loginData = this.userServuce.getLoginData()
   }
   ngOnInit(): void {
-    const minDate = new Date();
-    minDate.setDate(minDate.getDate() - 30);
-    this.getDashboardSummary(minDate);
-    this.getInterviewerDashboard(minDate);
+    this.getDashboardData();
   }
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
@@ -133,30 +75,33 @@ export class InterviewerDashboardComponent implements OnInit {
     this.selectedDate = e
   }
 
-  getDashboardSummary(date: Date){
-    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, date).subscribe({
+  getDashboardSummary(startDate?: Date | null, endDate?: Date | null){
+    this.loadingService.showLoading();
+    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, startDate || null, endDate || null ).subscribe({
       next: (res: any) => {
-        console.log(res)
         if(res.success) {
+          this.loadingService.hideLoading();
           this.interviewDataSummary = res.data
         }
       },
       error: (err: any) => {
-
+        this.loadingService.hideLoading();
       }
     })
   }
 
-  getInterviewerDashboard(date: Date){
-    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID, date).subscribe({
+  getInterviewerDashboard(startDate?: Date | null, endDate?: Date | null){
+    this.loadingService.showLoading();
+    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID,startDate || null, endDate || null).subscribe({
       next: (res: any) => {
-        console.log(res)
         if(res.success) {
+          this.loadingService.hideLoading();
           this.interviewList = res.data.externalInterviewerTodayList;
+          this.upcomingInterview = res.data.upcommingInterviewList;
         }
       },
       error: (err: any) => {
-
+        this.loadingService.hideLoading();
       }
     })
   }
@@ -223,6 +168,32 @@ export class InterviewerDashboardComponent implements OnInit {
         },
       })
     }
+  }
+
+  onTodayInterviewClick(interviewData: any){
+    this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: {login: 'interviewer'} })
+  }
+
+  onUpcomingInterviewClick(interviewData: any){
+    this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: {login: 'interviewer'} })
+  }
+
+  applyFilter(){
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.getInterviewerDashboard(this.startDate, this.endDate);
+    this.poverlayPanel.hide();
+  }
+
+  clearFilter(){
+    this.startDate = null;
+    this.endDate = null;
+    this.getDashboardData();
+    this.poverlayPanel.hide();
+  }
+
+  getDashboardData(){
+    this.getDashboardSummary();
+    this.getInterviewerDashboard();
   }
 
 }

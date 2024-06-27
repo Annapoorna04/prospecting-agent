@@ -14,11 +14,8 @@
                   <label>Here is summary of your experience.</label>
                </div>
 
-               <div style="width: 200px">
-                  <p-dropdown [(ngModel)]="filterDate" [options]="selectDate" [optionLabel]="'label'" [optionValue]="'label'"
-                     [placeholder]="'Filter Date'" [resetFilterOnHide]="true" [filter]="true"
-                     (onChange)="onChangeSelectDate($event)">
-                  </p-dropdown>
+               <div>
+                  <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button" label="Filter" (click)="op.toggle($event)"></button>
                </div>
             </div>
 
@@ -70,7 +67,7 @@
                </div>
             </div>
          </div>
-        
+
          <div class="bottom-info-sections">
             <div class="today-interview">
                <div>Today's Interviews</div>
@@ -82,11 +79,13 @@
                         <div>Status</div>
                      </div>
                      <div class="body-section">
-                        <div class="tbl-interview-body" *ngFor="let interviewData of interviewList; let i = index" [ngStyle]="{'background-color': i%2 != 0 ? '#F5FCF5' : ''}">
-                           <div>{{ interviewData.role }}</div>
-                           <div style="color: #1BA80F;">{{ interviewData.experience }}</div>
+                        <div class="tbl-interview-body" *ngFor="let interviewData of interviewList; let i = index"
+                           [ngStyle]="{'background-color': i%2 != 0 ? '#F5FCF5' : ''}"
+                           (click)="onTodayInterviewClick(interviewData)">
+                           <div>{{ interviewData.jobSeekerName }}</div>
+                           <div>{{ interviewData.jobTitle }}</div>
                            <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
-                              interviewData.status }}</div>
+                              getInterviewStatus(interviewData.status) }}</div>
                         </div>
                      </div>
 
@@ -102,25 +101,27 @@
                         align-items: center;
                         display: flex;
                         gap: 12px;
-                     " *ngFor="let upcomeData of upcomingInterview;let i=index">
+                        cursor: pointer;
+                     " *ngFor="let upcomeData of upcomingInterview;let i=index"
+                           (click)="onUpcomingInterviewClick(upcomeData)">
                            <img src="assets/images/dummy-user.png" alt="" style="width: 75px; border-radius: 50%;">
                            <div style="display: flex;
                            flex-direction: column;
                            gap: 10px; flex-grow: 1;">
-                              <div class="label-bold">{{upcomeData.name}}</div>
+                              <div class="label-bold">{{upcomeData.jobSeekerName}}</div>
 
                               <div class="icon-description-collect">
                                  <div class="icon-desc">
                                     <label for="date-calender">
                                        <img src="assets/images/calendar_today.svg" alt="">
                                     </label>
-                                    <div>{{upcomeData.date}}</div>
+                                    <div>{{upcomeData.inteviewDate | date: 'YYYY-MM-dd'}}</div>
                                  </div>
                                  <div class="icon-desc">
                                     <label for="date-calender">
                                        <img src="assets/images/acute.svg" alt="">
                                     </label>
-                                    <div>{{upcomeData.time}}</div>
+                                    <div>{{upcomeData.startTime | date: 'h:mm a'}}</div>
                                  </div>
                               </div>
                            </div>
@@ -142,3 +143,17 @@
    </div>
    <!-- END OF PAGE CONTENT SECTION -->
 </div>
+
+<p-overlayPanel #op>
+   <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+   <div class="d-flex mt-1">
+      <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
+      <p-calendar placeholder="End Date"  [(ngModel)]="endDate"></p-calendar>
+   </div>
+   <div class="mt-3">
+      <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
+      <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
+   </div>
+</p-overlayPanel>
+
+<hb-spinner></hb-spinner>

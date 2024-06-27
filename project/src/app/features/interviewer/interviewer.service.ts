@@ -104,14 +104,18 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
-  getinterviewerdashboardinterviewsdatasummary(interviewID: number, date: any) {
+  getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
     interviewID = 957
-    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&dataTillDate=${date.toISOString()}`);
+    let startDate = dateFrom ? dateFrom.toISOString() : ''
+    let endDate = dateTo ? dateTo.toISOString() : ''
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
 
-  getinterviewdashboardinterviewsection(interviewID: number, date: Date) {
+  getinterviewdashboardinterviewsection(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
     interviewID = 957
-    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&dataTillDate=${encodeURIComponent(this.formatDateToUTC(date))}`);
+    let startDate = dateFrom ? dateFrom.toISOString() : ''
+    let endDate = dateTo ? dateTo.toISOString() : ''
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
 }
 
