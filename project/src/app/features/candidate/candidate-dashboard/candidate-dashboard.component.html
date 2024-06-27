@@ -78,7 +78,7 @@
                               <label for="date-calender">
                                  <img src="assets/images/calendar_today.svg" alt="">
                               </label>
-                              <div style="white-space: break-spaces;">{{upcomeData.scheduledDate}}</div>
+                              <div style="white-space: break-spaces;max-width: 400px;">{{upcomeData.scheduledDate}}</div>
                            </div>
                            <div class="icon-desc">
                               <label for="date-calender">
@@ -93,8 +93,9 @@
             </div>
             <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;overflow: auto;">
                <p-calendar appendTo="body"  [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}" class="max-w-full weekPicker" [inline]="true"
-               [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
-               (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+               [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" (ngModelChange)="highlightDates()"
+               (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"
+               (onMonthChange)="onMonthChange($event)" ></p-calendar>
             </div>
          </div>
       </div>
