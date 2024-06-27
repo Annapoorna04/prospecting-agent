@@ -11,19 +11,19 @@
      </div>
    </div>
    <div class="dash-info-sections">
-      <div class="tile dash-info">
+      <div class="tile dash-info" routerLink="/jobseeker/applied-jobs">
          <div class="dash-detail">
             <div class="count-info" style="color: #1BA80F;">{{interviewDetail.jobApplyed || 0}}</div>
-            <a routerLink="/jobseeker/applied-jobs" class="name-info">Jobs Applied</a>
+            <div class="name-info">Jobs Applied</div>
          </div>
          <div>
             <img src="assets/images/job-seeker-apply.svg" alt="">
          </div>
       </div>
-      <div class="tile dash-info">
+      <div class="tile dash-info" routerLink="/jobseeker/interviews">
          <div class="dash-detail">
             <div class="count-info" style="color: #627E9A;">{{interviewDetail.scheduledInterview || 0}}</div>
-            <a routerLink="/jobseeker/interviews" class="name-info">Interview Scheduled</a>
+            <div class="name-info">Interview Scheduled</div>
          </div>
          <div>
             <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
@@ -42,7 +42,7 @@
   
    <div class="bottom-info-sections">
       <div class="today-interview">
-         <div>Today's Interviews</div>
+         <div class="bottom-head">Today's Interviews</div>
          <div class="tile  mt-3 interview-main-div"> 
           
             <div class="tbl-interview">
@@ -51,7 +51,7 @@
                    <div  class="tbl-interview-heading">Status</div>
                    <ng-container *ngFor="let interviewData of interviews.todayInterview; let i = index">
                            <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobRole | titlecase}}</div>
-                           <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.minExp }}-{{ interviewData.minExp }} years</div>
+                           <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.minExp }}-{{ interviewData.maxExp }} years</div>
                            <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#1BA80F' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.status }}</div>
                    </ng-container>
            </div>
@@ -59,7 +59,7 @@
          </div>
       </div>
       <div class="upcoming-interview">
-         <div>Upcoming Interviews</div>
+         <div class="bottom-head">Upcoming Interviews</div>
          <div class="up-interview">
             <div class="tile  info-upcoming mt-3 first-upcoming">
                <div class="upcoming-first">

@@ -111,6 +111,7 @@
       padding-left: 45px;
       justify-content: space-between;
       border-radius: 15px;
+      cursor: pointer;
       padding: 34px 31px;
       .dash-detail { 
          font-weight: 500;
@@ -136,9 +137,13 @@
 .bottom-info-sections {
    margin-top: 35px;
    display: grid;
-   grid-template-columns: 350px 1fr;
+   grid-template-columns: 2fr 4fr;
    gap: 30px;
    height: -webkit-fill-available;
+   .bottom-head {
+      font-size: 20px;
+      font-weight: 500;
+   }
    .interview-main-div {
       height: 70vh;
    }
@@ -256,20 +261,20 @@
    }
 }
 
-@media screen and (max-width: 858px) {
-   .dash-info-sections {
-      grid-template-columns: 250px 1fr;
-   }
-   .dash-info {
-      padding: 18px 15px;
-   }
-}
+// @media screen and (max-width: 858px) {
+//    .dash-info-sections {
+//       grid-template-columns: 250px 1fr;
+//    }
+//    .dash-info {
+//       padding: 18px 15px;
+//    }
+// }
 
-@media screen and (max-width: 600px) {
-   .dash-info-sections {
-      grid-template-columns: 1fr;
-   }
-   .dash-info {
-      padding: 18px 15px;
-   }
-}   
+// @media screen and (max-width: 600px) {
+//    .dash-info-sections {
+//       grid-template-columns: 1fr;
+//    }
+//    .dash-info {
+//       padding: 18px 15px;
+//    }
+// }   
