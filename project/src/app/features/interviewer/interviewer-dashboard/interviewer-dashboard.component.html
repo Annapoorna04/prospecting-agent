@@ -69,7 +69,7 @@
             </div>
          </div>
 
-         <div class="bottom-info-sections">
+         <div class="bottom-info-sections mb-3">
             <div class="today-interview">
                <div>Today's Interviews</div>
                <div class="tile mt-3 interview-main-div">
@@ -87,6 +87,9 @@
                            <div>{{ interviewData.jobTitle }}</div>
                            <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
                               getInterviewStatus(interviewData.status) }}</div>
+                        </div>
+                        <div *ngIf="interviewList.length == 0" style="padding: 10px; font-size: 16px;">
+                           No interviews for today.
                         </div>
                      </div>
 
@@ -126,6 +129,9 @@
                                  </div>
                               </div>
                            </div>
+                        </div>
+                        <div *ngIf="upcomingInterview.length == 0" style="font-size: 16px;">
+                           No upcomming interviews.
                         </div>
                      </div>
                   </div>

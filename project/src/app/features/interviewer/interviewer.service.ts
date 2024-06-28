@@ -105,14 +105,12 @@ registerThroughInvite(interviewer: any) {
   }
 
   getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
-    interviewID = 957
     let startDate = dateFrom ? dateFrom.toISOString() : ''
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
 
   getinterviewdashboardinterviewsection(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
-    interviewID = 957
     let startDate = dateFrom ? dateFrom.toISOString() : ''
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
