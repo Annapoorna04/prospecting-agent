@@ -875,7 +875,7 @@ export class ScheduleInterviewComponent implements OnInit {
     const rangeEndUTC = new Date(this.filterParams.maxDate.toISOString());
     let availibilityRange: any = [];
 
-    initialAvailibilityData?.userAvailabilityDayTime.forEach((avail: any) => {
+    initialAvailibilityData?.userAvailabilityDayTime?.forEach((avail: any) => {
       let ruleDay = this.dayMap[avail.day];
       const rruleset = new RRuleSet();
 
@@ -895,7 +895,7 @@ export class ScheduleInterviewComponent implements OnInit {
         ))
       }));
 
-      initialAvailibilityData.userAvailabilityDateTime.forEach((dateAvailability: any) => {
+      initialAvailibilityData?.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
         const exdate = new Date(dateAvailability.date);
         rruleset.exdate(new Date(Date.UTC(
           exdate.getFullYear(),
@@ -905,7 +905,7 @@ export class ScheduleInterviewComponent implements OnInit {
         )));
       });
 
-      initialAvailibilityData.data12.forEach((data: any) => {
+      initialAvailibilityData?.data12?.forEach((data: any) => {
         if (data.availabilityTimeDTO.length == 1) {
           const exdate = new Date(data.date);
           rruleset.exdate(new Date(Date.UTC(
@@ -930,7 +930,7 @@ export class ScheduleInterviewComponent implements OnInit {
       availibilityRange.push(...weekDaysDateList);
     });
 
-    initialAvailibilityData.userAvailabilityDateTime.forEach((data: any) => {
+    initialAvailibilityData?.userAvailabilityDateTime.forEach((data: any) => {
       const itemDate = new Date(data.date);
       if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
         availibilityRange.push(data);
