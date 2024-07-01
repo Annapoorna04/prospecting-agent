@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-slot-selection',
@@ -18,32 +19,102 @@ export class SlotSelectionComponent {
     white_logo: `${environment.imageSrc}/logo-white.png`,
   }
 
-  slots = [ {
-    date: 'June 17, 2024',
-    time: [ '2:00PM' , '3:00PM']
-  },{
-    date: 'June 18, 2024',
-    time: [ '9:00AM', '2:00PM' , '4:00PM']
-  },{
-    date: 'June 19, 2024',
-    time: [ '2:00PM' , '3:00PM', '6:30PM']
-  },{
-    date: 'June 20, 2024',
-    time: [ '2:00PM' , '3:00PM']
-  }]
+  token: string = '';
+  submitPayload: {
+    emailSlot: any[],
+    token: string
+  } = { emailSlot: [], token: '' };
+  activeTimes: { slot: any, time: any }[] = [];
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
     private toastService: MessageService,
+    private commonService: CommonService,
     private spinnerService: LoadingSpinnerService,
-  ){
+  ) {
+
+  }
+  groupedByDate: { [key: string]: any[] } = {}
+  ngOnInit() {
+    this.spinnerService.showLoading();
+    this.token = this.route.snapshot.queryParams['token'];
+    this.submitPayload.token = this.token;
+    if (this.token) {
+      this.commonService.candidategetslots(this.token).subscribe({
+        next: (data: any) => {
+          if (data.success) {
+            this.spinnerService.hideLoading();
+            this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+              if (!acc[item.date]) {
+                acc[item.date] = [];
+              }
+              acc[item.date].push(item);
+              return acc;
+            }, {} as any);
+          }
+        }, error: (err: Error) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      })
+    } else {
+      this.onHomeRoute();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Token Not Found!'
+      });
+    }
+  }
+
+  onHomeRoute() {
+    this.userService.clearLoginUser();
+  }
+  
+  onSlotClick(slot: any, time: any) {
+    const index = this.activeTimes.findIndex(active => active.slot === slot && active.time === time);
+    if (index === -1) {
+      this.activeTimes.push({ slot, time });
+      this.submitPayload.emailSlot.push(time);
+    } else {
+      this.activeTimes.splice(index, 1);
+      this.submitPayload.emailSlot.splice(index, 1);
+    }
 
   }
 
-  ngOnInit() {
+  submit() {
+    this.spinnerService.showLoading();
+    this.commonService.candidatesubmitslots(this.submitPayload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.spinnerService.hideLoading();
+          this.onHomeRoute();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Time slot updated successfully!'
+          });
+        }
+      }, error: (err: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+  }
 
+  isActive(slot: any, time: any): boolean {
+    return this.activeTimes.some(active => active.slot === slot && active.time === time);
   }
 
 }

@@ -5,7 +5,7 @@
             <img [src]="images.white_logo" class="logo">
          </div>
          <div class="text">
-            Login to <span>hiperbrains.com</span>
+            Login to <span (click)="onHomeRoute()">hiperbrains.com</span>
          </div>
       </header>
       <main class="mt-4">
@@ -17,15 +17,15 @@
          </div>
          <hr>
             <div class="main_slots">
-               <ng-container *ngFor="let slot of slots">
+               <ng-container *ngFor="let slot of groupedByDate | keyvalue">
                   <div class="row mt-4">
                      <div class="col-md-2">
-                        <label>{{slot.date}}</label>
+                        <label>{{slot.key | date: 'mediumDate' }}</label>
                      </div>
                      <div class="col-md-9">
-                        <ng-container *ngFor="let time of slot.time">
-                           <span class="main_slots_time me-4">
-                              {{time}}
+                        <ng-container *ngFor="let time of slot.value">
+                           <span class="main_slots_time me-4" (click)="onSlotClick(slot, time)" [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
+                              {{ time.startTime }} - {{ time.endTime }}
                            </span>
                         </ng-container>
                      </div>
@@ -35,8 +35,8 @@
          <hr>
    
          <div class="d-flex justify-content-end">
-            <button pButton type="button" label="Submit" class="p-button-primary me-2"></button>
-            <button type="button" class="p-button-link">Cancel</button>
+            <button pButton type="button" label="Submit" class="p-button-primary me-2" (click)="submit()"></button>
+            <button type="button" class="p-button-link" (click)="onHomeRoute()">Cancel</button>
          </div>
       </main>
    </div>
