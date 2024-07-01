@@ -13,18 +13,18 @@
 }
 
 ///////////calendar css////////////////////////////////////////////////////
-::ng-deep .available-date,.scheduled-date,.not-available-date {
+::ng-deep .info-upcoming .available-date,.scheduled-date,.not-available-date {
    position: relative;
    border-radius: 30%;
 }
 
-::ng-deep .available-date {
+::ng-deep .info-upcoming .available-date {
    position: relative;
    border-radius: 30%;
    color: #60B40E;
  }
  
- ::ng-deep .scheduled-date {
+ ::ng-deep .info-upcoming .scheduled-date {
    // background-color: #fff3cd; /* Light yellow for scheduled dates */
    // border-radius: 30%;
    position: relative;
@@ -56,7 +56,7 @@
 //    background-color: red;
 // }
 
-::ng-deep .scheduled-date::before {
+::ng-deep .info-upcoming .scheduled-date::before {
    content: "";
    height: 8px;
    width: 8px;
@@ -67,7 +67,7 @@
    background-color: #EF8128;
  }
  
- ::ng-deep .available-date::before {
+ ::ng-deep .info-upcoming .available-date::before {
    content: "";
    height: 8px;
    width: 8px;

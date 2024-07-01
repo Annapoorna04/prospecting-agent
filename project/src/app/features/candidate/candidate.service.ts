@@ -832,7 +832,7 @@ export class CandidateService {
         return this.http.post(`${environment.aggBaseUrl}/Candidate/createinterviewerfeedback`, data);
     }
 
-    getCandidateApplicationCount(uId: number, dateFrom?: Date | null, dateTo?: Date | null): Observable<DataResponseType<TUserDetail>> {
+    getCandidateApplicationCount(uId: number, dateFrom?: Date | '', dateTo?: Date | ''): Observable<DataResponseType<TUserDetail>> {
         let payload = {
                 userId: uId,
                 startDate: dateFrom || null,
@@ -842,7 +842,7 @@ export class CandidateService {
         return this.http.post<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount`,payload);
     }
 
-    getJobSeekerInterviewSchedule(uId: number, dateFrom?: Date | null, dateTo?: Date | null): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
+    getJobSeekerInterviewSchedule(uId: number, dateFrom?: Date | "", dateTo?: Date | ''): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
         let payload = {
             userId: uId,
             startDate: dateFrom || null,

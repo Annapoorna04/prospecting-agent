@@ -37,8 +37,8 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   userID!: number
   candidateAvailability: any;
   filterCandidateAvailability: any;
-  startDate: Date | null = null;
-  endDate: Date | null = null;
+  startDate: Date | '' = '';
+  endDate: Date | '' = '';
   @ViewChild("op") poverlayPanel !: OverlayPanel;
   
   images = {
@@ -92,18 +92,18 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   ngAfterViewInit(): void {
-    this.cdr.detectChanges();
     const currDate = new Date();
     this.displayedMonth = currDate.getMonth()+1;
     this.displayedYear = currDate.getFullYear();
     this.highlightDates();
+    this.cdr.detectChanges();
   }
  ngAfterViewChecked() {
-    this.cdr.detectChanges();
-    // const currDate = new Date();
-    // this.displayedMonth = currDate.getMonth();
-    // this.displayedYear = currDate.getFullYear();
-    this.highlightDates();
+   // const currDate = new Date();
+   // this.displayedMonth = currDate.getMonth();
+   // this.displayedYear = currDate.getFullYear();
+   this.highlightDates();
+   this.cdr.detectChanges();
   }
 
   applyFilter() {
@@ -113,8 +113,8 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   clearFilter() {
-    this.startDate = null;
-    this.endDate = null;
+    this.startDate = '';
+    this.endDate = '';
     this.getDashboardSummary();
     this.poverlayPanel.hide();
   }
@@ -148,7 +148,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     // return formObject
   }
 
-  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
+  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
     this.loaderService.showLoading();
     this.candidateService.getCandidateApplicationCount(this.userID,startDate,endDate).subscribe((res)=>{
       this.interviewDetail = res?.data || this.initialInterviewDetail

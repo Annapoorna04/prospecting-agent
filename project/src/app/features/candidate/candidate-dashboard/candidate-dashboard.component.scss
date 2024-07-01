@@ -1,9 +1,9 @@
-::ng-deep .available-date,.scheduled-date,.not-available-date {
+::ng-deep .info-upcoming .available-date,.scheduled-date,.not-available-date {
    position: relative;
    border-radius: 30%;
 }
 
-::ng-deep .available-date {
+::ng-deep .info-upcoming .available-date {
    // background-color: #d4edda; /* Light green for available dates */
    // border-radius: 50%;
    position: relative;
@@ -11,7 +11,7 @@
    color: #60B40E;
  }
  
- ::ng-deep .scheduled-date {
+ ::ng-deep .info-upcoming .scheduled-date {
    // background-color: #fff3cd; /* Light yellow for scheduled dates */
    // border-radius: 30%;
    position: relative;
@@ -43,7 +43,7 @@
 //    background-color: red;
 // }
 
-::ng-deep .scheduled-date::before {
+::ng-deep .info-upcoming .scheduled-date::before {
    content: "";
    height: 8px;
    width: 8px;
@@ -54,7 +54,7 @@
    background-color: #EF8128;
  }
  
- ::ng-deep .available-date::before {
+ ::ng-deep .info-upcoming .available-date::before {
    content: "";
    height: 8px;
    width: 8px;
@@ -69,6 +69,7 @@
    color: #fff !important;
    background-color: #0190FC;
  }
+ 
 .green {
    color: #1BA80F;
 }
