@@ -149,7 +149,7 @@
    }
    .icon-description-collect {
       display: flex;
-      gap: 30px;
+      gap: 16px;
       flex-wrap: wrap;
    }
    .label-bold {
@@ -189,9 +189,9 @@
 }
 
 .tile {
-   padding: 0px 12px 0px 12px;
    border-radius: 15px;
 }
+
 .tbl-interview {
    width: 100%;
    height: max-content;

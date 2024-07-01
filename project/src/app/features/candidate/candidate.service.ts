@@ -832,12 +832,23 @@ export class CandidateService {
         return this.http.post(`${environment.aggBaseUrl}/Candidate/createinterviewerfeedback`, data);
     }
 
-    getCandidateApplicationCount(uId: number): Observable<DataResponseType<TUserDetail>> {
-        return this.http.get<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount?userId=${uId}`)
+    getCandidateApplicationCount(uId: number, dateFrom?: Date | null, dateTo?: Date | null): Observable<DataResponseType<TUserDetail>> {
+        let payload = {
+                userId: uId,
+                startDate: dateFrom || null,
+                endDate: dateTo || null
+              }
+        // return this.http.get<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount?userId=${uId}`)
+        return this.http.post<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount`,payload);
     }
 
-    getJobSeekerInterviewSchedule(uId: number): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
-        return this.http.get<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule?userId=${uId}`)
+    getJobSeekerInterviewSchedule(uId: number, dateFrom?: Date | null, dateTo?: Date | null): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
+        let payload = {
+            userId: uId,
+            startDate: dateFrom || null,
+            endDate: dateTo || null
+          }
+        return this.http.post<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule`,payload);
     }
 }
 
@@ -862,7 +873,9 @@ export type TJobSeekerInterviewSchedule = {
           interviewscheduleID?: number,
           jobRole?: string,
           scheduledDate?: Date,
-          startTime?: string
+          startTime?: string,
+          profilePhoto?: string,
+          notProfilePhoto?: string
         }
       >
 }

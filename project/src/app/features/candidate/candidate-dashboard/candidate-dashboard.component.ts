@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CandidateService, TJobSeekerInterviewSchedule, TUserDetail } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { RRule, RRuleSet } from 'rrule';
 import moment from 'moment';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -35,6 +37,15 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   userID!: number
   candidateAvailability: any;
   filterCandidateAvailability: any;
+  startDate: Date | null = null;
+  endDate: Date | null = null;
+  @ViewChild("op") poverlayPanel !: OverlayPanel;
+  
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
+  containerName: string = ''
+
   
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
@@ -43,6 +54,41 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     @Inject(PLATFORM_ID) private platformId: Object,
     private cdr: ChangeDetectorRef,
     private element: ElementRef) {
+  }
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        var loginData = JSON.parse(data);
+        this.userID = loginData?.user?.userID;
+        this.containerName = loginData?.user?.containerName;
+        
+        this.getDashboardSummary();
+        this.getAvailabilityCalender();
+      }
+    }
+  }
+
+  getAvailabilityCalender(): void {
+    this.loaderService.showLoading();
+    this.candidateService.getCandidateAvailability(this.userID).subscribe((res)=>{
+    this.candidateAvailability = res;
+    this.loaderService.hideLoading();
+    this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
+    this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+    },
+    (err)=>{
+    this.loaderService.hideLoading();
+    let error: any = sessionStorage.getItem('errorMassage')
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Error uploading photo',
+      detail: error,
+      life: 3000
+    });
+    return
+    })
   }
 
   ngAfterViewInit(): void {
@@ -58,6 +104,125 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     // this.displayedMonth = currDate.getMonth();
     // this.displayedYear = currDate.getFullYear();
     this.highlightDates();
+  }
+
+  applyFilter() {
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.poverlayPanel.hide();
+  }
+
+  clearFilter() {
+    this.startDate = null;
+    this.endDate = null;
+    this.getDashboardSummary();
+    this.poverlayPanel.hide();
+  }
+
+  checkValid(photo:any) {
+    this.isImageValid(environment.companyProfileImg +  this.containerName + '/' + photo).then((e:any)=>{
+      if(e) {
+        return environment.companyProfileImg +  this.containerName + '/' + photo;
+      }
+      else {
+        return
+      }
+
+    })
+    // let formObject = { ...e }
+    // if (formObject?.container && formObject?.profilePhoto) {
+    //   this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+    //     //console.log(e);
+    //     if (e) {
+    //       formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
+    //     }
+    //     else {
+    //       formObject['profilePhoto'] = this.images.dummy
+    //     }
+    //   })
+    // }
+    // else {
+    //   formObject['profilePhoto'] = this.images.dummy
+    // }
+    // formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
+    // return formObject
+  }
+
+  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
+    this.loaderService.showLoading();
+    this.candidateService.getCandidateApplicationCount(this.userID,startDate,endDate).subscribe((res)=>{
+      this.interviewDetail = res?.data || this.initialInterviewDetail
+      this.loaderService.hideLoading();
+    },
+    (err)=>{
+      this.loaderService.hideLoading();
+      let error: any = sessionStorage.getItem('errorMassage')
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error uploading photo',
+        detail: error,
+        life: 3000
+      });
+      return
+    })
+    this.loaderService.showLoading();
+    this.candidateService.getJobSeekerInterviewSchedule(this.userID,startDate,endDate).subscribe((res)=>{
+      this.interviews = res?.data;
+      this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
+        let formObject = { ...e }
+        // if (formObject?.container && formObject?.profilePhoto) {
+        if (formObject?.profilePhoto) {
+          this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+            //console.log(e);
+            if (e) {
+              formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
+            }
+            else {
+              formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
+              // formObject['profilePhoto'] = this.images.dummy
+              // formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
+            }
+          })
+        }
+        else {
+          formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
+          // formObject['profilePhoto'] = this.images.dummy
+           // formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
+        // console.log({formObject})
+        }
+
+        return formObject;
+      });
+      this.loaderService.hideLoading();
+    },
+  (err)=>{
+    this.loaderService.hideLoading();
+    let error: any = sessionStorage.getItem('errorMassage')
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Error uploading photo',
+      detail: error,
+      life: 3000
+    });
+    return
+  })
+  }
+
+  urlSet() {
+
+  }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
   }
 
   onMonthChange(event: any) {
@@ -89,7 +254,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
           {
             this.scheduleDates.push(e?.date.split('T')[0])
           }else{
-this.availabilityDates.push(e?.date.split('T')[0])
+            this.availabilityDates.push(e?.date.split('T')[0])
           }
       }
     })
@@ -131,309 +296,7 @@ this.availabilityDates.push(e?.date.split('T')[0])
       });
     
   }
-  ngOnInit(): void {
-//   this.interviews.todayInterview = [
-//           {
-//               "interviewscheduleID": 471087,
-//               "jobRole": "test",
-//               "minExp": 3,
-//               "maxExp": 5,
-//               "status": "InterviewScheduled"
-//           },
-//           {
-//             "interviewscheduleID": 471087,
-//             "jobRole": "test",
-//             "minExp": 3,
-//             "maxExp": 5,
-//             "status": "Completed"
-//         },
-//         {
-//           "interviewscheduleID": 471087,
-//           "jobRole": "test",
-//           "minExp": 3,
-//           "maxExp": 5,
-//           "status": "Completed"
-//       },
-//       {
-//         "interviewscheduleID": 471087,
-//         "jobRole": "test",
-//         "minExp": 3,
-//         "maxExp": 5,
-//         "status": "InterviewScheduled"
-//     },{
-//       "interviewscheduleID": 471087,
-//       "jobRole": "test",
-//       "minExp": 3,
-//       "maxExp": 5,
-//       "status": "Completed"
-//   },
-//   {
-//     "interviewscheduleID": 471087,
-//     "jobRole": "test",
-//     "minExp": 3,
-//     "maxExp": 5,
-//     "status": "InterviewScheduled"
-// },
-// {
-//   "interviewscheduleID": 471087,
-//   "jobRole": "test",
-//   "minExp": 3,
-//   "maxExp": 5,
-//   "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },{
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-//   "interviewscheduleID": 471087,
-//   "jobRole": "test",
-//   "minExp": 3,
-//   "maxExp": 5,
-//   "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },{
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-//   "interviewscheduleID": 471087,
-//   "jobRole": "test",
-//   "minExp": 3,
-//   "maxExp": 5,
-//   "status": "InterviewScheduled"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },{
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },{
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// },
-// {
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "InterviewScheduled"
-// },{
-// "interviewscheduleID": 471087,
-// "jobRole": "test",
-// "minExp": 3,
-// "maxExp": 5,
-// "status": "Completed"
-// }
-//       ]
-//       this.interviews.upCommingInterview = [
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },{
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },
-//         {
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         },{
-//           interviewscheduleID: 1,
-//           jobRole: 'admin',
-//           scheduledDate: new Date('2022-12-1'),
-//           startTime: '12:20 AM'
-//         }
-//       ]
-    if (isPlatformBrowser(this.platformId)) {
-      let data = localStorage.getItem('loginData');
-      if (data) {
-        var loginData = JSON.parse(data);
-          this.userID = loginData.user.userID
-          this.loaderService.showLoading();
-          this.candidateService.getCandidateApplicationCount(this.userID).subscribe((res)=>{
-            this.interviewDetail = res?.data || this.initialInterviewDetail
-            this.loaderService.hideLoading();
-          },
-        (err)=>{
-          this.loaderService.hideLoading();
-          let error: any = sessionStorage.getItem('errorMassage')
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error uploading photo',
-            detail: error,
-            life: 3000
-          });
-          return
-        })
-        this.loaderService.showLoading();
-        this.candidateService.getJobSeekerInterviewSchedule(this.userID).subscribe((res)=>{
-          this.interviews = res?.data;
-          this.loaderService.hideLoading();
-        },
-      (err)=>{
-        this.loaderService.hideLoading();
-        let error: any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error uploading photo',
-          detail: error,
-          life: 3000
-        });
-        return
-      })
-      this.loaderService.showLoading();
-      this.candidateService.getCandidateAvailability(this.userID).subscribe((res)=>{
-        this.candidateAvailability = res;
-        // console.log(this.filteroutAvalibility(this.candidateAvailability));
-  
-        this.loaderService.hideLoading();
-        this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
-    this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
-
-      },
-    (err)=>{
-      this.loaderService.hideLoading();
-      let error: any = sessionStorage.getItem('errorMassage')
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error uploading photo',
-        detail: error,
-        life: 3000
-      });
-      return
-    })
-      
-      }
-    }
-  }
+ 
 
   dayMap: any = {
     'Sunday': RRule.SU,
