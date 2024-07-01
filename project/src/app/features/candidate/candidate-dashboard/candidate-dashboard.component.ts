@@ -170,25 +170,21 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
         let formObject = { ...e }
-        // if (formObject?.container && formObject?.profilePhoto) {
-        if (formObject?.profilePhoto) {
-          this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+        if (formObject?.blobContainerName && formObject?.profilePhoto) {
+          this.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
             //console.log(e);
             if (e) {
-              formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
+              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`
             }
             else {
               formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
               // formObject['profilePhoto'] = this.images.dummy
-              // formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
             }
           })
         }
         else {
           formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
           // formObject['profilePhoto'] = this.images.dummy
-           // formObject['profilePhoto'] = environment.companyProfileImg + `${this.containerName}/${formObject?.profilePhoto}`
-        // console.log({formObject})
         }
 
         return formObject;

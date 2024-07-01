@@ -137,7 +137,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentCompany = response.data
           this.companyBenefits =[ ...response.data.companyBenefits];
           // this.locations = response.data.companyLocations;
-    this.updateLocation()
+          this.updateLocation()
 
           this.companyLogoUrl = response?.data?.companyLogo ? environment.companyProfileImg + response?.data?.companyCode + '/' + response?.data?.companyLogo : this.images.dummy;
           this.currentCompany.companyLogoUrl = this.companyLogoUrl

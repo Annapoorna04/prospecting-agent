@@ -149,6 +149,10 @@ export class CommonService {
     return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/resetpassword`, data);
   }
 
+  setPassword(data:IResetPasswordForm): Observable<resetPasswordResponse> {
+    return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/setpassword`, data);
+  }
+
   candidategetslots(token: string) {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/candidategetslots?token=${token}`);
   }

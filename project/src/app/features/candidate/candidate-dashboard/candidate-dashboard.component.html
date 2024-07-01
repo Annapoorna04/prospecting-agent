@@ -53,7 +53,16 @@
                <div  class="tbl-interview-heading">Status</div>
                <ng-container *ngFor="let interviewData of interviews.todayInterview; let i = index">
                <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobRole | titlecase}}</div>
-               <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.minExp }}-{{ interviewData.maxExp }} years</div>
+               <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">
+                  @if(interviewData.minExp && interviewData.maxExp)
+                  {
+                     {{ interviewData.minExp }}-{{ interviewData.maxExp }} years
+                  }
+                  @else {
+                     N/A
+                  }
+               
+               </div>
                <div  (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body" [ngStyle]="{ color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#1BA80F' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.status }}</div>
                </ng-container>
            </div>
@@ -70,7 +79,6 @@
                   @if(!!interviews.upCommingInterview.length){
                      <div style="
                      grid-template-columns: 72px 1fr;
-                     align-items: center;
                      display: grid;
                      gap: 12px;cursor: pointer;
                   " *ngFor="let upcomeData of interviews.upCommingInterview;let i=index" (click)="navigateToInterviewView(upcomeData.interviewscheduleID)">
