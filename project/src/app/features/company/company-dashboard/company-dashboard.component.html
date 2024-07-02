@@ -9,11 +9,35 @@
         <hb-header-navbar feature="company"></hb-header-navbar>
         <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid" style="display: flex;flex-direction: column;gap: 12px;">
-            <div class="row pt-3">
-                <div class="col-md-12" *ngIf="currentUser$ | async as user">
+            <div class="row  pt-3">
+                <div class="col-md-6" *ngIf="currentUser$ | async as user">
                     <span class="inner-title mb-0">Welcome, {{ user.firstName }} {{ user.lastname }}</span>
                     <p>Explore seamless screening & hiring process</p>
                 </div>
+                <div class="col-md-6 d-flex justify-content-end" style="position: relative !important;">
+                    <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue"
+                        [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
+                        optionLabel="name" optionValue="value" placeholder="Filter" />
+
+                    <p-overlayPanel #op class="dashboard-overlay">
+                        <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+                        <div class="d-flex mt-1">
+                            <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
+                            <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
+                        </div>
+                        <div class="mt-3">
+                            <button pButton class="p-button-primary me-2" label="Apply"
+                                (click)="applyFilter()"></button>
+                            <button pButton class="p-button-outlined  p-button-danger" label="Clear"
+                                (click)="clearFilter()"></button>
+                        </div>
+                    </p-overlayPanel>
+                </div>
+
+                <!-- <div class="d-flex justify-content-end mt-3 me-2" style="height: fit-content;">
+                    <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
+                        label="Filter" (click)="op.toggle($event)"></button>
+                </div> -->
             </div>
 
             <div class="dashboard-cardlist-section">
@@ -21,23 +45,27 @@
                     <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Job Posted</div>
                     <div class="dashboard-cardlist">
                         <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-value" style="color: #000000;">
+                                {{
+                                jobCardData.ACTIVE + jobCardData.CLOSED +
+                                jobCardData.ONHOLD + jobCardData.CANCELLED}}
+                            </span>
                             <span class="card-head">Total</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-value" style="color: #FF0000;">{{jobCardData.ACTIVE}}</span>
                             <span class="card-head">Open</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-value" style="color: #FFAA00;">{{jobCardData.ONHOLD}}</span>
                             <span class="card-head">OnHold</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-value" style="color: #02C545;">{{jobCardData.CLOSED}}</span>
                             <span class="card-head">Closed</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-value" style="color: #6302BC;">{{jobCardData.CANCELLED}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
                     </div>
@@ -46,23 +74,26 @@
                     </div>
                     <div class="dashboard-cardlist">
                         <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-value" style="color: #000000;">{{
+                                applicantsCardData.InterviewScheduled + applicantsCardData.Applied +
+                                applicantsCardData.Shortlisted + applicantsCardData.Rejected}}</span>
                             <span class="card-head">Total</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-value" style="color: #FF0000;">{{applicantsCardData.Applied}}</span>
                             <span class="card-head">To Review</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-value" style="color: #FFAA00;">{{applicantsCardData.Shortlisted}}</span>
                             <span class="card-head">Shortlisted</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-value"
+                                style="color: #02C545;">{{applicantsCardData.InterviewScheduled}}</span>
                             <span class="card-head">Onhold</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-value" style="color: #6302BC;">{{applicantsCardData.Rejected}}</span>
                             <span class="card-head">Rejected</span>
                         </div>
                     </div>
@@ -70,23 +101,27 @@
                     <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Interviews</div>
                     <div class="dashboard-cardlist">
                         <div class="dashboard-card" style="background-color: #DCFCE7;">
-                            <span class="card-value" style="color: #000000;">184</span>
+                            <span class="card-value" style="color: #000000;">{{
+                                interviewCardData.FinalSelection + interviewCardData.Canceled +
+                                interviewCardData.InterviewCompleted + interviewCardData.InterviewScheduled}}</span>
                             <span class="card-head">Total</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;">
-                            <span class="card-value" style="color: #FF0000;">12</span>
+                            <span class="card-value"
+                                style="color: #FF0000;">{{interviewCardData.InterviewScheduled}}</span>
                             <span class="card-head">Scheduled</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;">
-                            <span class="card-value" style="color: #FFAA00;">23</span>
+                            <span class="card-value" style="color: #FFAA00;">{{interviewCardData.Canceled}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;">
-                            <span class="card-value" style="color: #02C545;">34</span>
+                            <span class="card-value"
+                                style="color: #02C545;">{{interviewCardData.InterviewCompleted}}</span>
                             <span class="card-head">Completed</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;">
-                            <span class="card-value" style="color: #6302BC;">45</span>
+                            <span class="card-value" style="color: #6302BC;">{{interviewCardData.FinalSelection}}</span>
                             <span class="card-head">Final Selection</span>
                         </div>
                     </div>
@@ -118,19 +153,19 @@
                         style="padding: 10px;width: 100%;background-color: white;display: flex;flex-direction: column;gap: 10px;">
                         <div
                             style="display: flex;justify-content: space-between;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
-                            <div>Employee {{totalEmployeeCount}}</div>
+                            <div>Employee ({{totalRecords}})</div>
                             <div style="font-weight: 300 !important;font-size: 14px !important;cursor: pointer;"
                                 routerLink="/company/users">View All</div>
                         </div>
                         <div style="display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;">
-                            <div *ngFor="let data of employeeList">
+                            <div *ngFor="let data of users">
                                 <div
                                     style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;">
                                     <div>
-                                        <img [src]="data.image"
+                                        <img [src]="data?.profilePhoto"
                                             style="height: 70px;width: 70px;border-radius: 100%; " />
                                     </div>
-                                    <div>{{data.name}}</div>
+                                    <div>{{data.firstName}}</div>
                                 </div>
                             </div>
                         </div>
@@ -247,7 +282,8 @@
                         </div>
                     </div>
                     <div>
-                        <button pButton type="button" label="Invite" class="p-button-primary "  style="cursor: not-allowed;"></button>
+                        <button pButton type="button" label="Invite" class="p-button-primary "
+                            style="cursor: not-allowed;"></button>
                     </div>
                 </div>
 
@@ -288,7 +324,8 @@
                         </div>
                     </div>
                     <div>
-                        <button pButton type="button" label="Invite" class="p-button-primary " style="cursor: not-allowed;"></button>
+                        <button pButton type="button" label="Invite" class="p-button-primary "
+                            style="cursor: not-allowed;"></button>
                     </div>
                 </div>
             </div>
@@ -296,3 +333,6 @@
         <hb-email-footer></hb-email-footer>
     </div>
 </div>
+
+
+<hb-spinner></hb-spinner>

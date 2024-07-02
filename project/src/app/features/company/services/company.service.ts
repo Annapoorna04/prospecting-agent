@@ -22,14 +22,14 @@ import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
 export type IRoleAndPrivilege = {
-    companyRoleID: number,
-    companyRoleName: string,
-    description: string,
-    featurePrivilegeList: Array<{
-        featureID: number,
-        activity: string
-      }>,
-    associatedUsers: number
+  companyRoleID: number,
+  companyRoleName: string,
+  description: string,
+  featurePrivilegeList: Array<{
+    featureID: number,
+    activity: string
+  }>,
+  associatedUsers: number
 }
 
 @Injectable({
@@ -65,8 +65,8 @@ export class CompanyService {
     if (isPlatformBrowser(this.platformId)) {
       let temp = sessionStorage.getItem('rolePrivilage')
       let roleTemp;
-      if(temp)
-       roleTemp = JSON.parse(temp)
+      if (temp)
+        roleTemp = JSON.parse(temp)
       let newTemp = JSON.parse(JSON.stringify(roleTemp))
       newTemp = newTemp.filter((e: any) => {
         return e.featureID == featureId
@@ -82,7 +82,7 @@ export class CompanyService {
   getRolePrivilageList() {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = sessionStorage.getItem('rolePrivilage')
-      return temp?JSON.parse(temp):null
+      return temp ? JSON.parse(temp) : null
     }
   }
 
@@ -912,7 +912,7 @@ export class CompanyService {
     return this.http.post<any>(url, body)
   }
 
-  getallrolesandprivilege(companyID: number):Observable<DataResponseType<IRoleAndPrivilege[]>> {
+  getallrolesandprivilege(companyID: number): Observable<DataResponseType<IRoleAndPrivilege[]>> {
     const url = `${environment.aggBaseUrl}/Company/getallrolesandprivilege?companyID=${companyID}`;
     return this.http.get<DataResponseType<IRoleAndPrivilege[]>>(url)
   }
@@ -951,6 +951,16 @@ export class CompanyService {
   getinterviewrecordingsaccesslink(interviewScheduleID: number | null) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewrecordingsaccesslink?interviewScheduleID=${interviewScheduleID}`;
     return this.http.get<any>(url)
+  }
+
+  getCompanyDahboardCardData(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/companydashboardcarddata`;
+    return this.http.post<any>(url, body)
+  }
+
+  getCompanyDahboardGraphData(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/companydashboardgraphdata`;
+    return this.http.post<any>(url, body)
   }
 
 }

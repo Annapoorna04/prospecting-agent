@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -9,6 +9,12 @@ import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { environment } from '../../../../environments/environment';
 import { ECharts, EChartsOption, graphic } from 'echarts';
 import { provideEcharts } from 'ngx-echarts';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { CandidateService } from '../services/candidate.service';
+import { CompanyService } from '../services/company.service';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -27,6 +33,10 @@ export class CompanyDashboardComponent implements OnInit {
     icancel: `${environment.imageSrc}/interview-cancel.png`,
     iyettobe: `${environment.imageSrc}/yts.png`,
   }
+
+  startDate: Date | '' = '';
+  endDate: Date | '' = '';
+  @ViewChild("op") poverlayPanel !: OverlayPanel;
 
   employeeList = [
     { name: 'Roshan', image: 'assets/images/dummy-user.png' },
@@ -52,21 +62,81 @@ export class CompanyDashboardComponent implements OnInit {
   echartStackedBargraphOption!: ECharts;
 
   option!: EChartsOption
-
+  drodownSelectedValue: any = 30
   stackedBarAvgTimeOption!: EChartsOption
   stackedLineBarOption!: EChartsOption
 
   currentUser$: Observable<ICurrentUser | null>;
 
-  constructor(private store: Store<IAppState>) {
+  interviewStatus = [
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+  ]
+
+  interviewCardData = {
+    FinalSelection: 0,
+    Canceled: 0,
+    InterviewScheduled: 0,
+    InterviewCompleted: 0,
+  }
+
+  applicantsCardData = {
+    InterviewScheduled: 0,
+    Applied: 0,
+    Shortlisted: 0,
+    Rejected: 0
+  }
+
+  jobCardData = {
+    ACTIVE: 0,
+    ONHOLD: 0,
+    CLOSED: 0,
+    DRAFTED: 0,
+    CANCELLED: 0,
+  }
+
+  dorpdownValue = [
+    { name: '30 Days', value: 30 },
+    { name: '90 Days', value: 90 },
+    { name: '180 Days', value: 180 },
+    { name: '270 Days', value: 270 },
+    { name: '365 Days', value: 365 },
+    { name: 'Custom date', value: 0 },
+  ]
+
+  constructor(
+    private store: Store<IAppState>,
+    private toastService: MessageService,
+    private loaderService: LoadingSpinnerService,
+    private comapnyservice: CompanyService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+
+  ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.resize();
   }
+  userID: any
+  companyID: any
 
   ngOnInit(): void {
     this.updateChartOptions();
     this.updateStackedBarOptions()
     this.updateStackedLineBarOption()
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        var loginData = JSON.parse(data);
+        this.userID = loginData.userID
+        this.companyID = loginData.companyID
+        this.getDashboardSummary()
+      }
+    }
+
   }
 
   calendarOptions: CalendarOptions = {
@@ -78,7 +148,7 @@ export class CompanyDashboardComponent implements OnInit {
     fromEvent(window, 'resize')
       .pipe(debounceTime(200))
       .subscribe((e) => {
-        console.log('RESIZE');
+        // console.log('RESIZE');
         if (this.echartsIntance) {
           this.echartsIntance.resize({
             animation: {
@@ -90,6 +160,243 @@ export class CompanyDashboardComponent implements OnInit {
       });
   }
 
+  toggleDropdownValue(e: any) {
+    // console.log(e);
+    if (e == 0) {
+      const fakeEvent: any = {}; // Simulate an empty event object
+      this.poverlayPanel.show(fakeEvent);
+      return
+    }
+    this.onChangeSelectDate(e)
+  }
+
+
+  applyFilter() {
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.poverlayPanel.hide();
+  }
+
+  clearFilter() {
+    this.startDate = '';
+    this.endDate = '';
+    this.getDashboardSummary();
+    this.poverlayPanel.hide();
+  }
+
+  cardData: any
+  graphData: any
+  totalApplicantData: any
+  interviewActivityData: any
+
+
+  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
+    this.loaderService.showLoading();
+    let fo = <any>{}
+
+    fo.companyAdminID = this.userID
+    fo.companyID = this.companyID
+    fo.startDate = startDate ? startDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
+    fo.endDate = endDate ? endDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
+
+    this.comapnyservice.getCompanyDahboardCardData(fo).subscribe({
+      next: (cardDate: any) => {
+        // console.log(cardDate)
+        this.cardData = cardDate.data
+
+        this.interviewCardData.FinalSelection = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'FinalSelection')
+        this.interviewCardData.Canceled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'Canceled')
+        this.interviewCardData.InterviewScheduled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewScheduled')
+        this.interviewCardData.InterviewCompleted = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewCompleted')
+
+        this.jobCardData.ACTIVE = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ACTIVE')
+        this.jobCardData.ONHOLD = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'ONHOLD')
+        this.jobCardData.CLOSED = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'CLOSED')
+        this.jobCardData.CANCELLED = this.getCountByStatus(this.cardData?.totalJobPostStatusCount, 'CANCELLED')
+
+        this.applicantsCardData.InterviewScheduled = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'InterviewScheduled')
+        this.applicantsCardData.Applied = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Applied')
+        this.applicantsCardData.Shortlisted = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Shortlisted')
+        this.applicantsCardData.Rejected = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Rejected')
+
+        this.comapnyservice.getCompanyDahboardGraphData(fo).subscribe({
+          next: (gd: any) => {
+            // console.log(gd)
+            this.graphData = gd.data
+            this.loaderService.hideLoading()
+            let ed: any = endDate ? endDate : new Date()
+            let dateObject: any = new Date(ed)
+            const month = dateObject.getMonth() + 1; // getMonth() returns zero-based (0 for January), so add 1
+            const year = dateObject.getFullYear();
+
+            this.totalApplicantData = this.generateMonthlyCounts(this.graphData?.jobApplicantsPerMonth, month, year)
+            // console.log(this.totalApplicantData);
+            this.updateChartOptions()
+            this.getCompanyUsers()
+            this.summarizeInterviewCounts(this.graphData?.interviewTypePerMonth, month, year)
+          },
+          error: (err: any) => {
+            this.loaderService.hideLoading();
+            let error: any = sessionStorage.getItem('errorMassage')
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error fetching dashboard data',
+              detail: error,
+              life: 3000
+            });
+          }
+        })
+      },
+      error: (err: any) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error fetching dashboard data',
+          detail: error,
+          life: 3000
+        });
+      }
+    })
+  }
+
+  users: any = []
+  imagess = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
+  totalRecords: any
+
+  getCompanyUsers() {
+    this.loaderService.showLoading()
+
+    let formObject = <any>{}
+    formObject.companyID = this.companyID
+    formObject.pageOffSet = 1
+    formObject.pageSize = 5
+    this.comapnyservice.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
+      console.log('Company Users Response:', response);
+      this.users = response.data.companyUsers
+      this.totalRecords = response?.data?.totalRecords
+      this.users = this.users.map((e: any) => {
+        let formObject = { ...e }
+        if (formObject?.container && formObject?.profilePhoto) {
+          this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+            console.log(e);
+            if (e) {
+              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
+            }
+            else {
+              formObject['profilePhoto'] = this.imagess.dummy
+            }
+          })
+        }
+        else {
+          formObject['profilePhoto'] = this.imagess.dummy
+        }
+        return formObject
+      })
+      this.loaderService.hideLoading()
+    });
+  }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
+
+  generateMonthlyCounts(data: any[], startMonth: number, startYear: number) {
+    const result: any[] = [];
+    let currentMonth = startMonth;
+    let currentYear = startYear;
+
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    for (let i = 0; i < 12; i++) {
+      const monthName = monthNames[currentMonth - 1];
+      const formattedDate = `${monthName} ${currentYear}`;
+
+      result.push({
+        month: currentMonth,
+        year: currentYear,
+        count: 0,
+        monthName: monthName,
+        formattedDate: formattedDate
+      });
+
+      if (currentMonth === 1) {
+        currentMonth = 12;
+        currentYear--;
+      } else {
+        currentMonth--;
+      }
+    }
+
+    data.forEach((item: any) => {
+      const index = (startYear - item.year) * 12 + (startMonth - item.month);
+      if (index >= 0 && index < result.length) {
+        result[index].count = item.count;
+      }
+    });
+
+    return result.reverse();
+  }
+
+  getCountByStatus(data: any[], status: string): number {
+    const item = data.find(item => item.status === status);
+    return item ? item.count : 0;
+  }
+
+  // onChangeSelectDate(event: any) {
+  //   if (event.value === 'Last 7 days') {
+  //     const minDate = new Date();
+  //     minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+  //     this.startDate = minDate
+  //     this.endDate = new Date()
+  //   } else if (event.value === 'Last 30 days') {
+  //     const minDate = new Date();
+  //     minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+  //     this.startDate = minDate
+  //     this.endDate = new Date()
+  //   } else if (event.value === 'Last 3 months') {
+  //     const minDate = new Date();
+  //     minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+  //     this.startDate = minDate
+  //     this.endDate = new Date()
+  //   } else if (event.value === 'Last 6 months') {
+  //     const minDate = new Date();
+  //     minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+  //     this.startDate = minDate
+  //     this.endDate = new Date()
+  //   } else if (event.value === 'Last 12 months') {
+  //     const minDate = new Date();
+  //     minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+  //     this.startDate = minDate
+  //     this.endDate = new Date()
+  //   }
+  // }
+
+  onChangeSelectDate(event: any) {
+    const days = parseInt(event);
+    if (!isNaN(days)) {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - days);
+      this.startDate = minDate;
+      this.endDate = new Date();
+      this.getDashboardSummary(this.startDate, this.endDate)
+    }
+  }
+
+
   onChartInit(echarts: ECharts) {
     this.echartsIntance = echarts;
   }
@@ -99,12 +406,13 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   updateChartOptions() {
-    const dataSource = this.getDataSource();
+    const dataSource = this.totalApplicantData ? this.transformDataToArray(this.totalApplicantData) : this.getDataSource();
+    // console.log(dataSource);
 
     this.option = {
       dataset: [
         {
-          dimensions: ["month", "age", "profession", "score", "date"],
+          dimensions: this.totalApplicantData ? ['month', 'count'] : ["month", "age", "profession", "score", "date"],
           source: dataSource
         },
         {
@@ -124,7 +432,7 @@ export class CompanyDashboardComponent implements OnInit {
       series: {
         type: 'bar',
         encode: { x: 'month', y: 'score' },
-        datasetIndex: 1,
+        datasetIndex: this.totalApplicantData ? 0 : 1,
         itemStyle: {
           color: '#1ba80f' // Set the bar color to #1ba80f
         },
@@ -132,7 +440,7 @@ export class CompanyDashboardComponent implements OnInit {
           show: true,
           position: 'insideTop',
           formatter: (params: any) => {
-            return params.value[3].toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            return params.value[this.totalApplicantData ? 1 : 3].toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
           },
           fontSize: 14, // Adjust the font size as needed
           color: '#FFFFFF' // Optional: Set the text color for better visibility
@@ -210,8 +518,18 @@ export class CompanyDashboardComponent implements OnInit {
     ];
   }
 
-  updateStackedLineBarOption() {
-    const dataSource = this.getDataSourceStackedBar(); // Get data from function
+  transformDataToArray(data: any) {
+    const transformedArray: any = [];
+    data.forEach((item: any) => {
+      const formattedDate = `${item.monthName} ${item.year}`;
+      transformedArray.push([formattedDate, item.count]);
+    });
+
+    return transformedArray;
+  }
+
+  updateStackedLineBarOption(data?: any) {
+    const dataSource = data ? data : this.getDataSourceStackedBar(); // Get data from function
     const colors = ['#418AF0', '#D47AF8', '#4E4BCC', '#D6E353'];
 
     this.stackedLineBarOption = {
@@ -230,7 +548,7 @@ export class CompanyDashboardComponent implements OnInit {
         axisTick: {
           alignWithLabel: true
         },
-        data: dataSource.map(item => item[0]) // Extracting month from data source
+        data: dataSource.map((item: any) => item[0]) // Extracting month from data source
       },
       yAxis: [
         {
@@ -274,25 +592,25 @@ export class CompanyDashboardComponent implements OnInit {
         {
           name: 'BotInterview',
           type: 'bar',
-          data: dataSource.map(item => item[1]) // Extracting score from data source
+          data: dataSource.map((item: any) => item[1]) // Extracting score from data source
         },
         {
           name: 'Virtual',
           type: 'bar',
           yAxisIndex: 1,
-          data: dataSource.map(item => item[2]) // Extracting score from data source
+          data: dataSource.map((item: any) => item[2]) // Extracting score from data source
         },
         {
           name: 'InPerson',
           type: 'bar',
           yAxisIndex: 1,
-          data: dataSource.map(item => item[3]) // Extracting score from data source
+          data: dataSource.map((item: any) => item[3]) // Extracting score from data source
         },
         {
           name: 'TotalInterview',
           type: 'line',
           yAxisIndex: 2,
-          data: dataSource.map(item => item[4]) // Extracting age from data source
+          data: dataSource.map((item: any) => item[4]) // Extracting age from data source
         }
       ]
     };
@@ -304,14 +622,6 @@ export class CompanyDashboardComponent implements OnInit {
       ["February", 5, 37, 42, 1],
       ["March", 16, 14, 19, 28],
       ["April", 30, 7, 24, 35],
-      // ["May", 12, 20, 25, 8],
-      // ["June", 4, 10, 47, 3],
-      // ["July", 39, 26, 22, 45],
-      // ["August", 29, 18, 8, 27],
-      // ["September", 21, 33, 2, 15],
-      // ["October", 17, 38, 41, 11],
-      // ["November", 31, 44, 36, 19],
-      // ["December", 10, 6, 13, 49]
     ];
   }
   prepareSeriesData(data: any[]): any[] {
@@ -334,6 +644,73 @@ export class CompanyDashboardComponent implements OnInit {
 
   getAvailableTotalCreditWidth() {
     return `${100 - ((this.usedCredit / this.totalCredit) * 100)}%`
+  }
+
+  summarizeInterviewCounts(data: any[], startMonth: number, startYear: number) {
+    // Initialize result array for 4 months (including the start month)
+
+    data = data.map((e: any) => {
+      if (!e?.year) {
+        e.year = startYear
+      }
+      return e
+    })
+    const result = [];
+    let currentMonth = startMonth;
+    let currentYear = startYear;
+
+    // Array of month names for formatting
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    // Initialize result for 4 months, including the start month
+    for (let i = 0; i < 4; i++) {
+      const monthName = monthNames[currentMonth - 1]; // Adjust index for zero-based array
+
+      // Initialize interviewTypeWithCounts array for each month
+      const interviewTypeWithCounts = [
+        { interviewType: "Bot", count: 0 },
+        { interviewType: "virtual", count: 0 },
+        { interviewType: "InPerson", count: 0 }
+      ];
+
+      // Find data for current month from input data
+      const monthData = data.find(item => item.month === currentMonth && item.year === currentYear);
+
+      // If monthData exists, update interviewTypeWithCounts
+      if (monthData) {
+        monthData.interviewTypeWithCounts.forEach((item: any) => {
+          const interviewType = item.interviewType.toLowerCase();
+          const index = interviewTypeWithCounts.findIndex(obj => obj.interviewType.toLowerCase() === interviewType);
+          if (index !== -1) {
+            interviewTypeWithCounts[index].count += item.count;
+          }
+        });
+      }
+
+      result.push({
+        month: currentMonth,
+        interviewTypeWithCounts: interviewTypeWithCounts
+      });
+
+      // Move to previous month
+      if (currentMonth === 1) {
+        currentMonth = 12;
+        currentYear--;
+      } else {
+        currentMonth--;
+      }
+    }
+
+    // Format output to match the specified structure
+    const formattedResult = result.map(monthData => {
+      const totalCount = monthData.interviewTypeWithCounts.reduce((total, obj) => total + obj.count, 0);
+      return [monthNames[monthData.month - 1].toUpperCase(), monthData.interviewTypeWithCounts[0].count, monthData.interviewTypeWithCounts[1].count, monthData.interviewTypeWithCounts[2].count, totalCount];
+    });
+
+    this.updateStackedLineBarOption(formattedResult.reverse())
   }
 
 }

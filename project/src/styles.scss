@@ -46,7 +46,7 @@ h6 {
   font-size: 21px;
   line-height: 29px;
   font-weight: 300;
-}
+}   
 
 p {
   color: var(--gray);
@@ -60,6 +60,12 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 300;
+}
+
+.p-overlaypanel {
+  top: 15% !important;
+  right: 2% !important;
+  left: 70%;
 }
 
 a {

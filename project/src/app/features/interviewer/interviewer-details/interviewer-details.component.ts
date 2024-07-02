@@ -16,7 +16,8 @@ import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
 import { InterviewerService } from '../interviewer.service';
 import { isPlatformBrowser } from '@angular/common';
-import { Subscription, lastValueFrom } from 'rxjs';
+import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
+import { CompanyService } from '../../company/services/company.service';
 
 
 @Component({
@@ -198,6 +199,7 @@ export class InterviewerDetailsComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private primengConfig: PrimeNGConfig,
+    private companyService: CompanyService,
     private router: Router,  
     private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -283,7 +285,157 @@ export class InterviewerDetailsComponent implements OnInit {
     if (this.editorComponent && this.editorComponent.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
+    this.obs = this.interviewerFormGroup.controls['address'].valueChanges
+    .pipe(debounceTime(500))
+    .subscribe((data: any) => {
+      //console.log("searched data", data);
+      //console.log("existed selected data name", this.currentSelectedLocation?.name);
+
+      // if (this.isEditing && this.idEditLoadedFirst) {
+      //   this.idEditLoadedFirst = false
+      //   return
+      // }
+
+      if (this.currentSelectedLocation?.name === data) {
+        this.showSuggestionDropdown = false
+        return
+      }
+      let temp = data
+      this.serachLocations(temp)
+    });
+
+}
+
+currentSelectedLocation: any
+
+async getPlaceDetails(data: any) {
+  this.currentSelectedLocation = data
+  //console.log("currentSelectedLocation", data);
+  this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+  this.interviewerFormGroup.get('stateID')?.setValue(null)
+  this.interviewerFormGroup.get('cityID')?.setValue(null)
+  this.interviewerFormGroup.get('postalCode')?.setValue(null)
+  let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+  this.showSuggestionDropdown = false
+  this.currentSelectedLocation = result?.result
+  this.interviewerFormGroup.get('address')?.setValue(result?.result?.name)
+  //console.log("place details data ", result);
+
+
+  let temp = result?.result
+
+  console.log('selected place details', temp);
+
+
+  let countryListTemp: any = this.masterData?.countries
+  let selectedCountry: any
+  temp.address_components.forEach((e: any) => {
+    if (e?.types && e?.types?.includes("country")) {
+      selectedCountry = countryListTemp.filter((daat: any) => {
+        return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+      })
+      if (selectedCountry.length > 0) {
+        this.interviewerFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+        this.setStates(selectedCountry[0]?.countryID)
+      }
+    }
+  })
+
+  if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+
+    let originalCountry = this.masterData?.countries
+    originalCountry = countryListTemp.filter((daat: any) => {
+      return daat.countryID == this.loginData?.user.countryID
+    })
+    this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+    this.interviewerFormGroup.get('stateID')?.setValue(null)
+    this.interviewerFormGroup.get('cityID')?.setValue(null)
+    this.interviewerFormGroup.get('postalCode')?.setValue(null)
+
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Location',
+      detail: `Please select address inside ${originalCountry[0].countryName}`,
+      life: 3000
+    });
+    return
   }
+
+
+  let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+    return dat?.countryID == selectedCountry[0]?.countryID
+  })
+
+  let selectedState: any
+  temp.address_components.forEach((e: any) => {
+    if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+      selectedState = stateListTemp.filter((daat: any) => {
+        return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+      })
+      console.log("selectd selectedState", selectedState);
+
+      if (selectedState.length > 0) {
+        this.interviewerFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+        this.setCities(selectedState[0].stateID)
+      }
+    }
+  })
+
+  let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+    return dat?.stateID == selectedState[0]?.stateID
+  })
+
+  // console.log({cityList});
+
+  let selectedCity: any
+  for (const e of temp.address_components) {
+    if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+      selectedCity = cityList.filter((data: any) => {
+        return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+      });
+      console.log("Selected city:", selectedCity);
+      if (selectedCity.length > 0) {
+        this.interviewerFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+        break; // Exit the loop once the condition is met
+      }
+    }
+  }
+
+  temp.address_components.forEach((e: any) => {
+    if (e?.types && e?.types?.includes("postal_code")) {
+      this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
+    }
+  })
+
+  console.log('form value', this.interviewerFormGroup.value);
+
+
+}
+
+async serachLocations(data: any) {
+  //console.log("location data", data);
+  let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+  //console.log("location search result", result);  
+  this.showSuggestionDropdown = true
+  this.locationSuggestionList = result.predictions
+}
+
+obs: Subscription = new Subscription
+
+locationSuggestionList: any = []
+showSuggestionDropdown = false
+
+hideDropdown() {
+  setTimeout(() => {
+    this.showSuggestionDropdown = false
+  }, 200)
+}
+
+async validateLocal(data: any) {
+  let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+  //console.log(result);
+}
+
 
   ////////////////////// first page group list///////////////////
   buildFristPageData() {

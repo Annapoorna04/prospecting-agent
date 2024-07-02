@@ -94,6 +94,36 @@
                                 </div>
 
                                 <div class="row" style="padding: 10px 0px;">
+                                    <div class="col-lg-8" style=" position: relative;">
+                                        <label>Street Address</label>
+                                        <div class="p-inputgroup"
+                                            style="display: flex;flex-direction: column;gap: 4px;">
+                                            <input class="w-100" pInputText formControlName="address"
+                                                (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                                            <div style="height: 20px; display: flex;align-items: center;">
+                                                <small class="block text-danger"
+                                                    *ngIf="interviewerFormGroup.get('address')?.errors?.['required'] && interviewerFormGroup.get('address')?.touched">Please
+                                                    enter street address
+                                                </small>
+                                                <small class="block text-danger"
+                                                    *ngIf="interviewerFormGroup.get('address')?.errors?.['maxlength'] && interviewerFormGroup.get('address')?.touched">
+                                                    StreetAddress must have atmost 250 characters.
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown"
+                                            style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
+                                            z-index: 99 !important;
+                                            background: whitesmoke;
+                                            overflow: auto;
+                                            border-radius: 8px;">
+                                            <div *ngFor="let data of locationSuggestionList"
+                                                style="padding:14px;cursor: pointer;" (click)="getPlaceDetails(data)">
+                                                {{data?.description}}
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <div class="col-lg-4">
                                         <label>Country</label>
@@ -113,8 +143,11 @@
                                         </hb-dropdown>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                </div>
 
+                                <div class="row" style="padding: 10px 0px;">
+
+                                    <div class="col-lg-4">
 
                                         <label class="block">State<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="states ?? []"
@@ -153,16 +186,10 @@
                                     </div>
 
 
-
-                                </div>
-
-                                <div class="row" style="padding: 10px 0px;">
-
-                                    <div class="col-lg-4 col-md-6">
+                                    <div class="col-lg-4">
                                         <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
-                                            [control]="interviewerFormGroup.controls.postalCode"
-                                            [zipCodeValidator]="true"
+                                            [control]="interviewerFormGroup.controls.postalCode" [zipCodeValidator]="true"
                                             requiredErrorMessage="Please enter Zip/Postal Code">
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
@@ -180,30 +207,8 @@
                                             </ng-container>
                                         </hb-textinput>
                                     </div>
-
-                                    <div class="col-lg-8">
-                                        <label>Street Address<span class="mandatory">*</span></label>
-                                        <hb-textinput ngDefaultControl
-                                            [control]="interviewerFormGroup.controls.address">
-                                            <ng-container errorMessages>
-                                                <small class="block text-danger"
-                                                    *ngIf="interviewerFormGroup.get('address')?.errors?.['required']">Please
-                                                    enter Street Address.
-                                                </small>
-                                            </ng-container>
-                                        </hb-textinput>
-                                    </div>
-                                    <!-- <div class="col-lg-8">
-                                        <label>Company</label>
-                                        <hb-textinput ngDefaultControl
-                                            [control]="interviewerFormGroup.controls.company">
-
-                                        </hb-textinput>
-                                    </div> -->
-
-
-
                                 </div>
+
 
                             </div>
                         </div>

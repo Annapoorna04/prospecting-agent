@@ -108,6 +108,36 @@
                                 </div>
 
                                 <div class="row" style="padding: 10px 0px;">
+                                    <div class="col-lg-8" style=" position: relative;">
+                                        <label>Street Address</label>
+                                        <div class="p-inputgroup"
+                                            style="display: flex;flex-direction: column;gap: 4px;">
+                                            <input class="w-100" pInputText formControlName="address"
+                                                (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                                            <div style="height: 20px; display: flex;align-items: center;">
+                                                <small class="block text-danger"
+                                                    *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
+                                                    enter street address
+                                                </small>
+                                                <small class="block text-danger"
+                                                    *ngIf="candidateFormGroup.get('address')?.errors?.['maxlength'] && candidateFormGroup.get('address')?.touched">
+                                                    StreetAddress must have atmost 250 characters.
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown"
+                                            style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
+                                            z-index: 99 !important;
+                                            background: whitesmoke;
+                                            overflow: auto;
+                                            border-radius: 8px;">
+                                            <div *ngFor="let data of locationSuggestionList"
+                                                style="padding:14px;cursor: pointer;" (click)="getPlaceDetails(data)">
+                                                {{data?.description}}
+                                            </div>
+                                        </div>
+                                    </div>
 
                                     <div class="col-lg-4">
                                         <label>Country</label>
@@ -127,8 +157,11 @@
                                         </hb-dropdown>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                </div>
 
+                                <div class="row" style="padding: 10px 0px;">
+
+                                    <div class="col-lg-4">
 
                                         <label class="block">State<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="states ?? []"
@@ -167,12 +200,7 @@
                                     </div>
 
 
-
-                                </div>
-
-                                <div class="row" style="padding: 10px 0px;">
-
-                                    <div class="col-lg-4 col-md-6">
+                                    <div class="col-lg-4">
                                         <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
                                             [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true"
@@ -193,6 +221,11 @@
                                             </ng-container>
                                         </hb-textinput>
                                     </div>
+                                </div>
+
+                                <!-- <div class="row" style="padding: 10px 0px;">
+
+                               
 
                                     <div class="col-lg-8">
                                         <label>Street Address<span class="mandatory">*</span></label>
@@ -206,10 +239,7 @@
                                         </hb-textinput>
                                     </div>
 
-
-
-
-                                </div>
+                                </div> -->
 
                                 <div class="row" style="padding: 10px 0px;">
 
@@ -2245,13 +2275,14 @@
                                                                     </ng-container>
                                                                 </div>
 
-                                                                <div class="col-lg-4">  
+                                                                <div class="col-lg-4">
                                                                     <label>Mobile
                                                                         number<span class="mandatory">*</span></label>
                                                                     <div class="panel-group" id="accordion">
                                                                         <app-country-picker
                                                                             [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
-                                                                            (updateValue)="updateRefrenceValue($event,pointIndex)" [isCanada]="isCanada" ></app-country-picker>
+                                                                            (updateValue)="updateRefrenceValue($event,pointIndex)"
+                                                                            [isCanada]="isCanada"></app-country-picker>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-lg-4">
