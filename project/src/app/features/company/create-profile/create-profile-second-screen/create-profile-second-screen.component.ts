@@ -145,14 +145,16 @@ export class CreateProfileSecondScreenComponent implements OnInit {
                       severity: 'success',
                       detail: response.message,
                     });
-                    let loginData = JSON.parse(
-                      localStorage.getItem('loginData') as string
-                    );
-                    loginData.userProfileID = 1;
-                    localStorage.setItem(
-                      'loginData',
-                      JSON.stringify(loginData)
-                    );
+                    let loginData:any = localStorage.getItem('loginData');
+                    if(loginData)
+                      {
+                        loginData = JSON.parse(loginData);
+                        loginData.userProfileID = 1;
+                        localStorage.setItem(
+                          'loginData',
+                          JSON.stringify(loginData)
+                        );
+                      }
                     this.router.navigate(['/company/dashboard']);
                   } else {
                     this.loadingService.hideLoading();

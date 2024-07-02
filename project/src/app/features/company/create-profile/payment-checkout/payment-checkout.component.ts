@@ -79,6 +79,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       this.currentUser = localStorage.getItem('loginData')
+      if(this.currentUser) 
       this.currentUser = JSON.parse(this.currentUser)
       this.currentUser = this.currentUser.email
 
@@ -89,6 +90,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
       if (localStorage.getItem(`${this.currentUser}paymentcount`)) {
         let temp: any = localStorage.getItem(`${this.currentUser}paymentcount`)
+        if(temp)
         temp = JSON.parse(temp)
         temp = Number(temp)
         this.count = temp
@@ -110,6 +112,7 @@ export class PaymentCheckoutComponent implements OnInit {
         }
       }
       this.loginData = localStorage.getItem('loginData')
+      if(this.loginData)
       this.loginData = JSON.parse(this.loginData)
     }
   }
@@ -355,6 +358,7 @@ export class PaymentCheckoutComponent implements OnInit {
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
         let temp: any = localStorage.getItem('loginData')
+        if(temp)
         temp = JSON.parse(temp)
         let formObject = { ...temp }
         formObject.subscriptionID = this.subscriptionId
@@ -386,8 +390,8 @@ export class PaymentCheckoutComponent implements OnInit {
   companyFeature: any
   async goTodashboard() {
     if (isPlatformBrowser(this.platformId)) {
-      let temp: any = localStorage.getItem('loginData')
-      let roleTemp = JSON.parse(temp)
+      // let temp: any = localStorage.getItem('loginData')
+      // let roleTemp = JSON.parse(temp)
       // let userWisePrivilage: any = await lastValueFrom(this.roleService.getcompanyuserdetails(roleTemp?.userID))
       // let roleWisePrivilage: any = await lastValueFrom(this.roleService.getallrolesandprivilege(roleTemp?.companyID))
       // this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())

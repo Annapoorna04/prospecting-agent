@@ -66,6 +66,7 @@ export class AppComponent implements OnInit {
 
       let temp = localStorage.getItem('errorPaymentApi')
       let paymentObject: any = localStorage.getItem('payment-transaction-detils')
+      if(paymentObject)
       paymentObject = JSON.parse(paymentObject)
       if (temp == 'true') {
         window.addEventListener('beforeunload', function (e) {
@@ -102,6 +103,7 @@ export class AppComponent implements OnInit {
         let paymentObject: any = localStorage.getItem(
           'payment-transaction-detils'
         );
+        if(paymentObject)
         paymentObject = JSON.parse(paymentObject);
         this.paymentService
           .retryablePaymentIntent(paymentObject)
@@ -130,8 +132,12 @@ export class AppComponent implements OnInit {
   }
 
   private async handleRoute(data: any) {
-    let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = JSON.parse(logdata)
+    if (typeof window !== 'undefined' && window.localStorage) {
+    const logdata = localStorage.getItem('loginData');
+    let loginData:any = {}
+    if(logdata)
+      loginData = JSON.parse(logdata)
+    
     //console.log('from app');
     //console.log(loginData);
     //console.log(loginData?.userType[0]);
@@ -153,7 +159,7 @@ export class AppComponent implements OnInit {
 
         ////////////////job seeker routes guard /////////////////////////////
 
-        case loginData?.userType[0] == 'CANDIDATE':
+        case loginData?.userType?.[0] == 'CANDIDATE':
           switch (true) {
 
             case !loginData.userDetail:
@@ -318,8 +324,8 @@ export class AppComponent implements OnInit {
         this.navigateTo(data);
       }
     }
+    }
   }
-
   private navigateTo(url: string) {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);

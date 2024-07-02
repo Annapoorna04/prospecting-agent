@@ -42,6 +42,7 @@ export class CompanyUsersComponent {
     private confirmationService: ConfirmationService,
     private userService: UserService
   ) {
+    if(this.loginData)
     this.loginData = JSON.parse(this.loginData),
       this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
 

@@ -94,9 +94,11 @@ export class WeeklyHoursComponent implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('loginData');
-      data = JSON.parse(data);
-      if (data?.companyID) {
-        this.isCompanyUser = true
+      if(data){
+        data = JSON.parse(data);
+        if (data?.companyID) {
+          this.isCompanyUser = true
+        }
       }
     }
 

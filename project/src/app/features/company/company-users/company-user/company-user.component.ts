@@ -14,7 +14,8 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
-import { CompanyService } from '../../services/company.service';
+// import { UserService } from '../../../../shared/services/user.service';
+import { CompanyService, IRoleAndPrivilege } from '../../services/company.service';
 import { UserService } from '../../../../shared/services/user.service';
 
 @Component({
@@ -23,16 +24,17 @@ import { UserService } from '../../../../shared/services/user.service';
   styleUrls: ['./company-user.component.scss']
 })
 export class CompanyUserComponent implements OnInit {
+  adminId: number|null|undefined = null;
   addUserFormGroup!: FormGroup<ISignUpFormGroup>;
   showRoleError = false;
-  userTypes = [
-    { userType: userRoleConstants.companyAdmin, role: 'Admin' },
-    { userType: userRoleConstants.companyUser, role: 'User' }
-  ];
-  roleList = [
-    { name: 'Company Admin', value: 'COMPANY_ADMIN', checked: false },
-    { name: 'HR Manager', value: 'HIRING_MANAGER', checked: false },
-    { name: 'Internal Interviewer', value: 'INTERVIEWER_INTERNAL', checked: false },
+  // userTypes = [
+  //   { userType: userRoleConstants.companyAdmin, role: 'Admin' },
+  //   { userType: userRoleConstants.companyUser, role: 'User' }
+  // ];
+  roleList: IRoleAndPrivilege[] | [] = [
+    // { name: 'Company Admin', value: 'COMPANY_ADMIN', checked: false },
+    // { name: 'HR Manager', value: 'HIRING_MANAGER', checked: false },
+    // { name: 'Internal Interviewer', value: 'INTERVIEWER_INTERNAL', checked: false },
   ]
   currentCompany!: ICompany | null;
   currentUser!: ICurrentUser | null;
@@ -50,7 +52,11 @@ export class CompanyUserComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required]
     }),
-    userType: new FormControl('', {}),
+    companyRoleIDs: new FormControl<Array<number>>([], {validators: [Validators.required]}),
+    userType: new FormControl<string | null>('COMPANY_USER', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
     countryID: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required]
@@ -81,24 +87,56 @@ export class CompanyUserComponent implements OnInit {
     private userService: UserService,
     private store: Store<IAppState>) { }
 
-  roleChanged(roleValue: string, ev: any) {
-    console.log(roleValue);
-    console.log(ev);
-
-    this.allRoles.forEach((role: any) => {
-      if (role.companyRoleID == roleValue && role.checked) {
-        role.checked = false;
-      } else if (role.companyRoleID == roleValue) {
-        role.checked = true;
+  roleChanged(ev:Event,role: any  ) {
+    const isChecked = (ev.target as HTMLInputElement).checked;
+    let compRoleIds:Array<number> = this.inviteUserForm.get("companyRoleIDs")?.value || [];
+    if(!isChecked)
+      {
+        compRoleIds = compRoleIds.filter(id => id!== role.companyRoleID);
+        this.inviteUserForm.patchValue({
+          companyRoleIDs: compRoleIds,
+          userType: (this.adminId && compRoleIds.includes(this.adminId))? 'COMPANY_ADMIN' : 'COMPANY_USER'
+        })
+        console.log({compRoleIds,companyRoleID:role.companyRoleID})
+        this.showRoleError = !compRoleIds.length;  
+        return;
       }
+    // if(!compRoleIds.includes(role.companyRoleID)) 
+    compRoleIds = [...compRoleIds, role.companyRoleID];
+    this.inviteUserForm.patchValue({
+      companyRoleIDs: compRoleIds,
+      userType: (this.adminId && compRoleIds.includes(this.adminId))? 'COMPANY_ADMIN' : 'COMPANY_USER'
     });
-    console.log(this.allRoles);
+    // console.log({compRoleIds,companyRoleID:role.companyRoleID})
+    // return
+    this.showRoleError = !compRoleIds.length;
+    // console.log()
+    // console.log({inviteUserForm:this.inviteUserForm.value.userType,ev: (ev.target as HTMLInputElement).checked},roleValue)
+
+   
+    // this.roleList.forEach(role => {
+    //   if (role?.companyRoleID !== roleValue) {
+    //     // role.checked = false;
+    //   } else {
+    //     // role.checked = ev.target.checked;
+    //     // if(role.checked!==true) {
+    //     //   this.showRoleError = true;
+    //     // } else {
+    //     //   this.showRoleError = false;
+    //       this.inviteUserForm.patchValue({
+    //         // userType: roleValue
+    //       })
+    //     // }
+    //   }
+    // });
   }
   ngOnInit() {
+    if(this.loginData)
     this.loginData = JSON.parse(this.loginData)
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
+      if(temp)
       temp = JSON.parse(temp)
       this.mailFormat = temp.email.split('@')
       //console.log(this.mailFormat);
@@ -118,17 +156,23 @@ export class CompanyUserComponent implements OnInit {
       this.currentCompany = data[0];
       this.currentUser = data[1];
     });
+    this.loadingService.showLoading();
+    this.companyService.getallrolesandprivilege(temp.companyID).subscribe({
+      next:(res)=>{
+      this.roleList = res.data;
+      this.adminId = this.roleList.find((data)=>data.companyRoleName === 'COMPANY ADMIN')?.companyRoleID;
+      this.loadingService.hideLoading();
+    },error: (err:Error)=> {
+      this.roleList = [];
+      this.loadingService.hideLoading();
+    }
+    })
 
     this.addUserFormGroup = this.commonService.createSignUpForm();
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
         this.allRoles = res.data
-        this.allRoles = this.allRoles.map((e: any) => {
-          let fo = { ...e }
-          e.checked = false
-          return fo
-        })
       }, error: (err: Error) => {
         this.toastService.add({
           severity: 'error',
@@ -139,7 +183,7 @@ export class CompanyUserComponent implements OnInit {
     })
 
   }
-  allRoles: any
+  allRoles:any
 
 
   mailboxInUaValidator(): ValidatorFn {
@@ -155,42 +199,26 @@ export class CompanyUserComponent implements OnInit {
   }
 
   addUser(): void {
+    // console.log({payload: this.inviteUserForm.value,adminId:this.adminId});
+    // return;
+
     this.inviteUserForm.markAllAsTouched()
-    let temp = JSON.parse(JSON.stringify(this.allRoles))
-    temp = temp.filter((e: any) => {
-      return e.checked
-    })
-    let roleVal: any = []
-    temp.forEach((e: any) => {
-      roleVal.push(e.companyRoleID)
-    })
-    console.log(roleVal);
-
     if (this.inviteUserForm.invalid) {
+      if (!this.inviteUserForm.value.companyRoleIDs?.length) this.showRoleError = true
+
       return
     }
-
-    if (roleVal.length == 0) {
-      this.showRoleError = true
-      return
-    }
-
-
-    let formObjetc: any = { ...this.inviteUserForm.value }
-    formObjetc.CompanyRoleIDs = roleVal
-    console.log(formObjetc);
-
     this.loadingService.showLoading();
-    this.candidateservice.inviteUser(formObjetc).subscribe({
+    this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
+          this.loadingService.hideLoading();
           this.toastService.add({
             severity: 'success',
             summary: 'User Registration',
             detail: response?.message,
             life: 3000
           });
-          this.loadingService.hideLoading();
           this.inviteUserForm.get('email')?.reset();
           this.inviteUserForm.get('firstName')?.reset();
           this.inviteUserForm.get('lastName')?.reset();
@@ -202,7 +230,6 @@ export class CompanyUserComponent implements OnInit {
             summary: 'User Registration Error',
             detail: response.message
           });
-          this.loadingService.hideLoading();
         }
       },
       error: (error) => {
@@ -217,5 +244,4 @@ export class CompanyUserComponent implements OnInit {
       }
     });
   }
-
 }

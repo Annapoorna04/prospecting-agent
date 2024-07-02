@@ -462,6 +462,7 @@ export class ScheduleInterviewComponent implements OnInit {
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
+      if(temp)
       temp = JSON.parse(temp)
     }
 

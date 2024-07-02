@@ -81,12 +81,12 @@
 
                             <div class="grid-title">Designation</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{ userEmployments[0]?.jobTitle }}
+                                <span class="colon">:</span> {{ userEmployments[0].jobTitle }}
                             </div>
 
                             <div class="grid-title">Industry</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{ userEmployments[0]?.industryID | idToNamePipe :
+                                <span class="colon">:</span> {{ userEmployments[0].industryID | idToNamePipe :
                                 "industryID" |
                                 async
                                 }}
@@ -103,7 +103,7 @@
                                 <span class="colon">:</span>{{userDetails.address}} , {{ userDetails.stateID |
                                 idToNamePipe : "stateID" |
                                 async
-                                }}, {{ userDetails?.postalCode }} , {{ user?.countryID | idToNamePipe :
+                                }}, {{ userDetails?.postalCode }} , {{ user.countryID | idToNamePipe :
                                 "countryID" |
                                 async
                                 }}

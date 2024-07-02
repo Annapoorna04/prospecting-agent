@@ -615,7 +615,7 @@
                             <tr [formGroupName]="pointIndex">
 
                                 <td style="padding: 10px;">
-                                    <p-dropdown [appendTo]="'body'" [options]="masterData?.skills ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="masterData.skills"
                                         formControlName="skillID" [optionLabel]="'skillName'" [optionValue]="'skillID'"
                                         [placeholder]="'Skill type'" [showClear]="false" [resetFilterOnHide]="true"
                                         [filter]="filter">
@@ -746,7 +746,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Location</label>
-                                    <p-dropdown [appendTo]="'body'" [options]="formattedCity ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="formattedCity"
                                         formControlName="cityID" [optionLabel]="'name'" [optionValue]="'id'"
                                         [placeholder]="'Location'" [showClear]="true" [resetFilterOnHide]="true"
                                         [filter]="filter" [virtualScroll]="true" [virtualScrollItemSize]="20">
@@ -790,7 +790,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Industry<span class="mandatory">*</span></label>
-                                    <p-dropdown [appendTo]="'body'" [options]="masterData?.industries ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="masterData.industries"
                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('industry')?.invalid && experienceFormArray.controls[pointIndex].get('industry')?.touched }"
                                         formControlName="industryID" [optionLabel]="'industryName'"
                                         [optionValue]="'industryID'" [placeholder]="'Industry'" [showClear]="true"
@@ -963,7 +963,7 @@
                                                 <div class="col-lg-8">
                                                     <label>Skils Used<span class="mandatory">*</span></label>
                                                     <p-multiSelect [appendTo]="'body'" class="custom-ms"
-                                                        [options]="masterData?.skills ?? []" display="chip"
+                                                        [options]="masterData.skills" display="chip"
                                                         formControlName="skills" defaultLabel="Select skills Used"
                                                         optionLabel="skillName" optionValue="skillName"
                                                         [maxSelectedLabels]="8" (onKeyUp)="pKeyup($event)"
@@ -1064,7 +1064,7 @@
                                 <div class="col-lg-4">
                                     <label>Degree<span class="mandatory">*</span></label>
                                     <!--  -->
-                                    <p-dropdown [appendTo]="'body'" [options]="masterData?.degrees ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="masterData.degrees"
                                         [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('degreeID')?.invalid && EducationalQualificationArray.controls[pointIndex].get('degreeID')?.touched }"
                                         formControlName="degreeID" [optionLabel]="'degreeName'"
                                         [optionValue]="'degreeID'" [placeholder]="'Degree'" [showClear]="true"
@@ -1119,7 +1119,7 @@
                                 <div class="col-lg-4">
                                     <label>Grading System</label>
 
-                                    <p-dropdown [appendTo]="'body'" [options]="masterData?.gradingSystem ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="masterData.gradingSystem"
                                         (onChange)="EducationalQualificationArray.controls[pointIndex].get('grade')?.reset()"
                                         formControlName="gradingsystemID" [optionLabel]="'gradingSystemName'"
                                         [optionValue]="'gradingSystemID'" [placeholder]="'Grading System'"
@@ -1155,7 +1155,7 @@
                                 <div
                                     [ngClass]="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value != '4' ? 'col-lg-8' : 'col-lg-12' ">
                                     <label>Activities and Societies</label>
-                                    <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="activity ?? []"
+                                    <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="activity"
                                         display="chip" formControlName="activities" defaultLabel="Select activities"
                                         optionLabel="name" optionValue="value" [maxSelectedLabels]="8"
                                         (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
@@ -1244,7 +1244,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Country<span class="mandatory">*</span></label>
-                                    <p-dropdown [appendTo]="'body'" [options]="masterData?.countries ?? []"
+                                    <p-dropdown [appendTo]="'body'" [options]="masterData.countries"
                                         [ngClass]="{ 'ng-dirty ng-invalid': WorkPermitArray.controls[pointIndex].get('countryID')?.invalid && WorkPermitArray.controls[pointIndex].get('countryID')?.touched }"
                                         formControlName="countryID" [optionLabel]="'countryName'"
                                         [optionValue]="'countryID'" [placeholder]="'country'" [showClear]="true"
@@ -1360,7 +1360,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Preferred Job Types</label>
-                                    <p-dropdown [options]="masterData?.jobTypes ?? []"
+                                    <p-dropdown [options]="masterData.jobTypes"
                                         formControlName="preferredJobType" [optionLabel]="'jobTypeName'"
                                         [appendTo]="'body'" [optionValue]="'jobTypeName'" [placeholder]="'Job type'"
                                         [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
@@ -1370,7 +1370,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Preferred Employment Types</label>
-                                    <p-dropdown [options]="employmentType ?? []" [appendTo]="'body'"
+                                    <p-dropdown [options]="employmentType" [appendTo]="'body'"
                                         formControlName="preferredEmploymentType" [optionLabel]="'name'"
                                         [optionValue]="'value'" [placeholder]="'Employment type'" [showClear]="true"
                                         [resetFilterOnHide]="true" [filter]="filter">
@@ -1384,7 +1384,7 @@
 
                                 <div class="col-lg-4">
                                     <label>Preferred Location<span class="mandatory">*</span></label>
-                                    <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="formattedCity ?? []"
+                                    <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="formattedCity"
                                         [virtualScroll]="true" [virtualScrollItemSize]="20" display="chip"
                                         formControlName="cityIDs" dataKey="city"
                                         defaultLabel="Select preferred location" optionLabel="name" optionValue="id"
@@ -1548,7 +1548,7 @@
                             <hb-dropdown optionLabel="countryName" class="select-company-location disabled-dropdown"
                                 optionValue="countryID" placeholder="select country"
                                 [control]="candidateFormGroup.controls.countryID"
-                                [options]="masterData?.countries ?? []" [showClear]="false" [disabled]="true"
+                                [options]="masterData.countries" [showClear]="false" [disabled]="true"
                                 [readonly]="true" [filter]="filter" (onChange)="setStates($event.value)">
                                 <ng-container errorMessages>
                                     <small class="block text-danger"

@@ -34,6 +34,7 @@ export class CuponComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private router: Router
   ) {
+    if(this.loginData)
     this.loginData = JSON.parse(this.loginData)
   }
 

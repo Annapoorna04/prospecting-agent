@@ -577,8 +577,9 @@ export class JobPostService {
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');
+    if(loginData)
     loginData = JSON.parse(loginData);
-    return loginData?.companyID;
+    return loginData?.companyID || null;
   }
 
   getJobPostByCompanyId(CompanyId: number): Observable<TJobPostNewResponse[]> {

@@ -248,9 +248,9 @@
                                             (click)="showAssignRolePopup()">Assign Role</span>
                                     </ng-container> -->
                                     <ng-container *ngIf="user?.companyUserRoleIDs.length > 0">
-                                        <span *ngFor="let data of user?.companyUserRoleIDs;let last = last">
-                                            {{getRoleId(data,'')}} <span *ngIf="!last">,</span>
-                                        </span>
+                                            <span *ngFor="let data of user?.companyUserRoleIDs;let last = last">
+                                                {{getRoleId(data,'')}}<span *ngIf="!last">,</span>
+                                            </span>
                                     </ng-container>
                                     <ng-container *ngIf="user?.companyUserRoleIDs.length == 0">
                                         {{user?.roleName}}

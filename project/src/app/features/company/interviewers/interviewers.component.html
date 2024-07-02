@@ -54,9 +54,9 @@
                                 <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                                 <div class="d-flex mt-1">
                                     <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
-                                        [maxDate]="filterForm?.value?.maxDate"
+                                        [maxDate]="filterForm.value?.maxDate"
                                         (ngModelChange)="onChangeDate()"></p-calendar>
-                                    <p-calendar placeholder="End Date" [minDate]="filterForm?.value?.mindate"
+                                    <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate"
                                         formControlName="maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
                                 </div>
                             </div>

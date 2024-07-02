@@ -42,18 +42,24 @@
                             <hb-email [label]="'Email'" [control]="inviteUserForm.controls.email" ngDefaultControl
                                 [required]="true" requiredErrorMessage="Please enter Email">
                                 <ng-container errorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="inviteUserForm.get('email')?.errors?.['required']">Please enter your
-                                        Email
-                                        ID.</small>
-                                    <small class="block text-danger"
-                                        *ngIf="inviteUserForm.get('email')?.errors?.['email']">Please enter valid
-                                        Email
-                                        ID.</small>
+                                    @if(inviteUserForm.get('email')?.errors?.['required'])
+                                    {
+                                        <small class="block text-danger">Please enter your
+                                            Email
+                                            ID.</small>
+                                    }
+                                    @else if (inviteUserForm.get('email')?.errors?.['email']) {
+                                        <small class="block text-danger"
+                                            >Please enter valid
+                                            Email
+                                            ID.</small>
+                                    }
+                                    @else {
+                                        <small class="block text-danger"
+                                            *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered must
+                                            be related to this company.</small>
+                                    }
 
-                                    <small class="block text-danger"
-                                        *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered must
-                                        be related to this company.</small>
                                 </ng-container>
                             </hb-email>
                         </div>
@@ -67,12 +73,13 @@
                         <div class="col-lg-6">
                             <div class="row">
                                 <label>Access Level<span class="mandatory">*</span></label>
-                                <div class="grid grid-cols-3 gap-2 mt-2">
-                                    <div class="form-check" *ngFor="let role of allRoles; let i = index">
-                                        <input (change)="roleChanged(role?.companyRoleID, $event)" class="form-check-input"
-                                            type="checkbox" [id]="'defaultCheck'+i" [checked]="role.checked">
+                                <div class="d-flex mt-2 flex-wrap" style="column-gap: 20px;">
+                                    <div class="form-check d-flex" *ngFor="let role of roleList; let i = index" style="white-space: nowrap;">
+                                        <!-- [checked]="this.inviteUserForm.value.userType === role.companyRoleID" -->
+                                        <input (change)="roleChanged($event,role)" class="form-check-input"
+                                            type="checkbox" [id]="'defaultCheck'+i">
                                         <label class="form-check-label ms-2" [for]="'defaultCheck'+i">
-                                            {{role?.companyRoleName}}
+                                            {{role.companyRoleName}}
                                         </label>
                                     </div>
                                 </div>

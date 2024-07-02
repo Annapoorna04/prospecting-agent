@@ -604,6 +604,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             this.loadingService.hideLoading();
             if (response?.data) {
               let temp: any = localStorage.getItem('loginData');
+              if(temp)
               temp = JSON.parse(temp);
               let formObject = { ...temp };
               formObject.companyCode = response?.data.companyCode;

@@ -14,15 +14,16 @@ export class PaymentProfileGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
+      if (typeof window !== "undefined") {
     let loginData: any = localStorage.getItem('loginData');
+    if(loginData)
     loginData = JSON.parse(loginData);
 
     if (!this.userService.isCompanyCreated()) {
     //   this.router.navigateByUrl("/company/profile");
       return false;
     }
-
+  }
     return true;
   }
 

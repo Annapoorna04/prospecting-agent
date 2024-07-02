@@ -108,25 +108,36 @@ export class UserService {
   getLoginUser(): string {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
-      return loginData?.email ?? '';
-    } else return '';
+      if(loginData)
+        {
+          loginData = JSON.parse(loginData);
+          return loginData?.email ?? '';
+        } 
+        }
+        return '';
   }
 
   getLoginData(): string | ILoginData {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData')
-      loginData = JSON.parse(loginData)
-      return loginData ?? '';
-    } else return '';
+      if(loginData)
+        {
+          loginData = JSON.parse(loginData)
+          return loginData ?? '';
+        }
+    } 
+     return '';
   }
 
   isCompanyCreated() {
     let loginData: any = localStorage.getItem('loginData');
+    if(loginData) {
     loginData = JSON.parse(loginData);
     if (loginData?.companyID === 0 || loginData?.companyID) {
       return false;
     } else return true;
+  }
+  return false;
   }
 
   setErrorMassage(errorMassage: string): void {
@@ -290,9 +301,12 @@ export class UserService {
 
   public hasCompanyProfile() {
     let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
+    if(loginData)
+    { 
+      loginData = JSON.parse(loginData);
     return loginData.companyID;
-    // return true;
+    }
+    return null;
   }
 
   public isAuthenticated() {
@@ -310,29 +324,31 @@ export class UserService {
   }
 
   public isPaymentDone() {
-    let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
+    let loginData: any;
 
     if (isPlatformBrowser(this.platformId)) {
       loginData = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
+      if(loginData){
 
-      // &&        Yo function is for cecking if the subscription expires>
-      //   !this.paypalService.hasTimestampPassed(
-      //     loginData?.subscriptionExpiryDate
-      //   )
-
-      if (
-        loginData?.subscriptionID &&
-        loginData?.subscriptionExpiryDate
-       
-      ) {
-        // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
-        //   return false;
-        // }
-        return true;
-      } else {
-        return false;
+        loginData = JSON.parse(loginData);
+  
+        // &&        Yo function is for cecking if the subscription expires>
+        //   !this.paypalService.hasTimestampPassed(
+        //     loginData?.subscriptionExpiryDate
+        //   )
+  
+        if (
+          loginData?.subscriptionID &&
+          loginData?.subscriptionExpiryDate
+         
+        ) {
+          // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
+          //   return false;
+          // }
+          return true;
+        } else {
+          return false;
+        }
       }
     }
 

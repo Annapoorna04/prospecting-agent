@@ -101,7 +101,7 @@
                                             class="select-company-location disabled-dropdown" optionValue="countryID"
                                             placeholder="select country"
                                             [control]="interviewerFormGroup.controls.countryID"
-                                            [options]="masterData?.countries ?? []" [showClear]="false"
+                                            [options]="masterData.countries" [showClear]="false"
                                             [disabled]="true" [readonly]="true" [filter]="filter"
                                             (onChange)="setStates($event.value)">
                                             <ng-container errorMessages>
@@ -314,7 +314,7 @@
 
 
                                                 <td style="padding: 10px;">
-                                                    <p-dropdown [options]="masterData?.skills ?? []"
+                                                    <p-dropdown [options]="masterData.skills"
                                                         formControlName="skillID" [optionLabel]="'skillName'"
                                                         [optionValue]="'skillID'" [placeholder]="'Skill type'"
                                                         [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
@@ -453,7 +453,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Location</label>
-                                                    <p-dropdown [options]="formattedCity ?? []" formControlName="cityID"
+                                                    <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter"
@@ -498,7 +498,7 @@
 
                                                 <div class="col-lg-4">
                                                     <label>Industry<span class="mandatory">*</span></label>
-                                                    <p-dropdown [options]="masterData?.industries ?? []"
+                                                    <p-dropdown [options]="masterData.industries"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('industry')?.invalid && experienceFormArray.controls[pointIndex].get('industry')?.touched }"
                                                         formControlName="industryID" [optionLabel]="'industryName'"
                                                         [optionValue]="'industryID'" [placeholder]="'Industry'"
@@ -590,7 +590,7 @@
                                                 <div class="col-lg-4">
                                                     <label>Preferred Interview Types<span
                                                             class="mandatory">*</span></label>
-                                                    <p-dropdown [options]="masterData?.jobTypes ?? []"
+                                                    <p-dropdown [options]="masterData.jobTypes"
                                                         formControlName="interviewPreferenceType"
                                                         [optionLabel]="'jobTypeName'" [optionValue]="'jobTypeName'"
                                                         [placeholder]="'Job type'" [showClear]="true"

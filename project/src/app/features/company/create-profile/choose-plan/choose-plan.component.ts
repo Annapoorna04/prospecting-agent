@@ -46,6 +46,7 @@ export class ChoosePlanComponent implements OnInit {
 
     if(isPlatformBrowser(this.platformId)){
       this.loginData = localStorage.getItem('loginData')
+      if(this.loginData)
       this.loginData = JSON.parse(this.loginData)
       // if(this.loginData?.subscriptionID && this.loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(this.loginData?.subscriptionExpiryDate) )
       // {

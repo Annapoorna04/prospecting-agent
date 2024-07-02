@@ -24,14 +24,17 @@ export class HeaderNavbarComponent implements OnInit {
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
-    temp = JSON.parse(temp)
-    temp = temp.core.showSidebar
-    if (temp == true && screenWidth < 768) {
-      if (localStorage.getItem('toggeledAutomatically') != 'true') {
-        localStorage.setItem('toggeledAutomatically', 'true')
-        this.sidebarCollapse()
+    if(temp)
+      {
+        temp = JSON.parse(temp)
+        temp = temp.core.showSidebar
+        if (temp == true && screenWidth < 768) {
+          if (localStorage.getItem('toggeledAutomatically') != 'true') {
+            localStorage.setItem('toggeledAutomatically', 'true')
+            this.sidebarCollapse()
+          }
+        }
       }
-    }
   }
 
 
@@ -56,8 +59,14 @@ export class HeaderNavbarComponent implements OnInit {
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
 
     if (!this.loggedInUser) {
-      this.loggedInUser = this.userService.getLoginData()
-      this.loggedInUser.userType = this.loggedInUser?.userType[0]
+      this.loggedInUser = this.userService.getLoginData();
+      
+      // Ensure that loggedInUser is an object
+      if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
+        this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
+      } else {
+        console.error('Logged in user data is not an object:', this.loggedInUser);
+      }
     }
   }
 
@@ -109,7 +118,10 @@ export class HeaderNavbarComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
       let temp: any = localStorage.getItem("loginData")
-      this.userDetails = JSON.parse(temp)
+      if(temp)
+        {
+          this.userDetails = JSON.parse(temp)
+        }
       this.firstName = this.userDetails?.user ? this.userDetails?.user.firstName : this.userDetails?.firstName
       this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
@@ -142,16 +154,18 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   handleInitialLoading() {
+    if (typeof window !== 'undefined') {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
     temp = JSON.parse(temp)
-    temp = temp.core.showSidebar
+    temp = temp?.core?.showSidebar
     if (temp == true && screenWidth < 768) {
       if (localStorage.getItem('toggeledAutomatically') != 'true') {
         localStorage.setItem('toggeledAutomatically', 'true')
         this.sidebarCollapse()
       }
     }
+  }
   }
 
 

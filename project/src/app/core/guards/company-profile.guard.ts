@@ -14,7 +14,7 @@ export class CompanyProfileGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-
+      if (typeof window !== "undefined") {
     let loginData: any = localStorage.getItem('loginData');
     loginData = JSON.parse(loginData);
 
@@ -22,7 +22,8 @@ export class CompanyProfileGuard implements CanActivate {
       this.router.navigateByUrl("/company/payment-Plan");
       return false;
     }
-
+  }
     return true;
+    
   }
 }

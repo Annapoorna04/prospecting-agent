@@ -63,11 +63,14 @@ export class HomeComponent implements OnInit {
       this.userData = userData
       if (!this.userData && isPlatformBrowser(this.platformId)) {
         let loginData: any = localStorage.getItem('loginData')
-        loginData = JSON.parse(loginData)
-
-        if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
-          this.userData = loginData
-        }
+        if(loginData)
+          {
+            loginData = JSON.parse(loginData)
+    
+            if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+              this.userData = loginData
+            }
+          }
       }
     })
   }

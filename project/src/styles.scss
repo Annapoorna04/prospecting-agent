@@ -1527,7 +1527,7 @@ input::placeholder {
 
 @for $i from 1 through 12 {
   .w-#{$i}\/#{$i + 1} {
-    width: percentage($i / ($i + 1));
+    width: percentage(calc($i / ($i + 1)));
   }
 }
 

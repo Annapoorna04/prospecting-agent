@@ -21,6 +21,17 @@ import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfile
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
+export type IRoleAndPrivilege = {
+    companyRoleID: number,
+    companyRoleName: string,
+    description: string,
+    featurePrivilegeList: Array<{
+        featureID: number,
+        activity: string
+      }>,
+    associatedUsers: number
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -52,8 +63,10 @@ export class CompanyService {
 
   getRoleMAnagementPrivalage(featureId: any) {
     if (isPlatformBrowser(this.platformId)) {
-      let temp: any = sessionStorage.getItem('rolePrivilage')
-      let roleTemp = JSON.parse(temp)
+      let temp = sessionStorage.getItem('rolePrivilage')
+      let roleTemp;
+      if(temp)
+       roleTemp = JSON.parse(temp)
       let newTemp = JSON.parse(JSON.stringify(roleTemp))
       newTemp = newTemp.filter((e: any) => {
         return e.featureID == featureId
@@ -69,7 +82,7 @@ export class CompanyService {
   getRolePrivilageList() {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = sessionStorage.getItem('rolePrivilage')
-      return JSON.parse(temp)
+      return temp?JSON.parse(temp):null
     }
   }
 
@@ -352,13 +365,11 @@ export class CompanyService {
   getCompanyUsersListWithFilter(body: any) {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
-    // return of(this.val)
   }
 
   changeUserStatus(body: any) {
     const url = `${environment.aggBaseUrl}/Company/changeuserstatus`;
     return this.http.put<any>(url, body)
-    // return of(this.val)
   }
 
   getCandidates(): Observable<any> {
@@ -901,9 +912,9 @@ export class CompanyService {
     return this.http.post<any>(url, body)
   }
 
-  getallrolesandprivilege(companyID: number) {
+  getallrolesandprivilege(companyID: number):Observable<DataResponseType<IRoleAndPrivilege[]>> {
     const url = `${environment.aggBaseUrl}/Company/getallrolesandprivilege?companyID=${companyID}`;
-    return this.http.get<any>(url)
+    return this.http.get<DataResponseType<IRoleAndPrivilege[]>>(url)
   }
 
   updatecompanyroleprivileges(body: any) {
