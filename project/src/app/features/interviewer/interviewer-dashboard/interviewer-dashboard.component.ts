@@ -16,6 +16,7 @@ import { RRule, RRuleSet } from 'rrule';
 import moment from 'moment';
 import { MessageService } from 'primeng/api';
 import { CandidateService } from '../../candidate/candidate.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-interviewer-dashboard',
@@ -73,7 +74,8 @@ export class InterviewerDashboardComponent implements OnInit {
     private candidateService: CandidateService,
     private loadingService: LoadingSpinnerService,
     private interviewerService: InterviewerService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private commonService: CommonService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.loginData = this.userServuce.getLoginData()
@@ -82,7 +84,7 @@ export class InterviewerDashboardComponent implements OnInit {
   ngAfterViewInit(): void {
     this.cdr.detectChanges();
     const currDate = new Date();
-    this.displayedMonth = currDate.getMonth()+1;
+    this.displayedMonth = currDate.getMonth() + 1;
     this.displayedYear = currDate.getFullYear();
     this.highlightDates();
   }
@@ -94,7 +96,7 @@ export class InterviewerDashboardComponent implements OnInit {
     // this.displayedYear = currDate.getFullYear();
     this.highlightDates();
   }
-  
+
   ngOnInit(): void {
     this.getDashboardData();
     this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
@@ -153,6 +155,19 @@ export class InterviewerDashboardComponent implements OnInit {
           this.loadingService.hideLoading();
           this.interviewList = res.data.externalInterviewerTodayList;
           this.upcomingInterview = res.data.upcommingInterviewList;
+          this.upcomingInterview.forEach(x => {
+            let link = environment.companyProfileImg + `${x.containerName}` + `/${x.profilePhoto}`
+            this.commonService.isImageValid(link).then((e) => {
+              if (e) {
+                x.profileLink = link
+              } else {
+                const nameParts = x.jobSeekerName.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                x.profileInitials = (firstInitial + lastInitial).toUpperCase();
+              }
+            })
+          })
         }
       },
       error: (err: any) => {

@@ -160,6 +160,19 @@ export class CommonService {
   candidatesubmitslots(data: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/candidatesubmitslots`, data);
   }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

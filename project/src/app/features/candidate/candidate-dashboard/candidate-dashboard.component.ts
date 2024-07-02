@@ -8,6 +8,7 @@ import { RRule, RRuleSet } from 'rrule';
 import moment from 'moment';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { environment } from '../../../../environments/environment';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -23,10 +24,10 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     todayInterview: [],
     upCommingInterview: []
   }
-  
-  interviewDetail:TUserDetail = {
-    jobApplyed:undefined,
-    profileViewers: undefined, 
+
+  interviewDetail: TUserDetail = {
+    jobApplyed: undefined,
+    profileViewers: undefined,
     scheduledInterview: undefined
   };
   initialInterviewDetail = this.interviewDetail;
@@ -40,20 +41,21 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   startDate: Date | '' = '';
   endDate: Date | '' = '';
   @ViewChild("op") poverlayPanel !: OverlayPanel;
-  
+
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   containerName: string = ''
 
-  
+
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
     private cdr: ChangeDetectorRef,
-    private element: ElementRef) {
+    private element: ElementRef,
+    private commonService: CommonService) {
   }
 
   ngOnInit(): void {
@@ -63,7 +65,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         var loginData = JSON.parse(data);
         this.userID = loginData?.user?.userID;
         this.containerName = loginData?.user?.containerName;
-        
+
         this.getDashboardSummary();
         this.getAvailabilityCalender();
       }
@@ -72,38 +74,35 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
   getAvailabilityCalender(): void {
     this.loaderService.showLoading();
-    this.candidateService.getCandidateAvailability(this.userID).subscribe((res)=>{
-    this.candidateAvailability = res;
-    this.loaderService.hideLoading();
-    this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
-    this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+    this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
+      this.candidateAvailability = res;
+      this.loaderService.hideLoading();
+      this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
+      this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
     },
-    (err)=>{
-    this.loaderService.hideLoading();
-    let error: any = sessionStorage.getItem('errorMassage')
-    this.toastService.add({
-      severity: 'error',
-      summary: 'Error uploading photo',
-      detail: error,
-      life: 3000
-    });
-    return
-    })
+      (err) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+        return
+      })
   }
 
   ngAfterViewInit(): void {
     const currDate = new Date();
-    this.displayedMonth = currDate.getMonth()+1;
+    this.displayedMonth = currDate.getMonth() + 1;
     this.displayedYear = currDate.getFullYear();
     this.highlightDates();
     this.cdr.detectChanges();
   }
- ngAfterViewChecked() {
-   // const currDate = new Date();
-   // this.displayedMonth = currDate.getMonth();
-   // this.displayedYear = currDate.getFullYear();
-   this.highlightDates();
-   this.cdr.detectChanges();
+  ngAfterViewChecked() {
+    this.highlightDates();
+    this.cdr.detectChanges();
   }
 
   applyFilter() {
@@ -119,180 +118,130 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     this.poverlayPanel.hide();
   }
 
-  checkValid(photo:any) {
-    this.isImageValid(environment.companyProfileImg +  this.containerName + '/' + photo).then((e:any)=>{
-      if(e) {
-        return environment.companyProfileImg +  this.containerName + '/' + photo;
-      }
-      else {
-        return
-      }
-
-    })
-    // let formObject = { ...e }
-    // if (formObject?.container && formObject?.profilePhoto) {
-    //   this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-    //     //console.log(e);
-    //     if (e) {
-    //       formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-    //     }
-    //     else {
-    //       formObject['profilePhoto'] = this.images.dummy
-    //     }
-    //   })
-    // }
-    // else {
-    //   formObject['profilePhoto'] = this.images.dummy
-    // }
-    // formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
-    // return formObject
-  }
-
   getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
     this.loaderService.showLoading();
-    this.candidateService.getCandidateApplicationCount(this.userID,startDate,endDate).subscribe((res)=>{
+    this.candidateService.getCandidateApplicationCount(this.userID, startDate, endDate).subscribe((res) => {
       this.interviewDetail = res?.data || this.initialInterviewDetail
       this.loaderService.hideLoading();
     },
-    (err)=>{
-      this.loaderService.hideLoading();
-      let error: any = sessionStorage.getItem('errorMassage')
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error uploading photo',
-        detail: error,
-        life: 3000
-      });
-      return
-    })
+      (err) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+        return
+      })
     this.loaderService.showLoading();
-    this.candidateService.getJobSeekerInterviewSchedule(this.userID,startDate,endDate).subscribe((res)=>{
+    this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate, endDate).subscribe((res) => {
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
         let formObject = { ...e }
         if (formObject?.blobContainerName && formObject?.profilePhoto) {
-          this.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
+          this.commonService.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
             //console.log(e);
             if (e) {
               formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`
             }
             else {
-              formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
-              // formObject['profilePhoto'] = this.images.dummy
+              const nameParts = formObject?.profilePhoto.trim().split(' ');
+              const firstInitial = nameParts[0][0];
+              const lastInitial = nameParts[nameParts.length - 1][0];
+              formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
             }
           })
         }
         else {
-          formObject['notProfilePhoto'] = formObject?.profilePhoto.slice(0,2).toUpperCase();
-          // formObject['profilePhoto'] = this.images.dummy
+          const nameParts = formObject?.profilePhoto.trim().split(' ');
+          const firstInitial = nameParts[0][0];
+          const lastInitial = nameParts[nameParts.length - 1][0];
+          formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
         }
 
         return formObject;
       });
       this.loaderService.hideLoading();
     },
-  (err)=>{
-    this.loaderService.hideLoading();
-    let error: any = sessionStorage.getItem('errorMassage')
-    this.toastService.add({
-      severity: 'error',
-      summary: 'Error uploading photo',
-      detail: error,
-      life: 3000
-    });
-    return
-  })
-  }
-
-  urlSet() {
-
-  }
-
-  isImageValid(imageUrl: string): Promise<boolean> {
-    return new Promise<boolean>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        resolve(true);
-      };
-      img.onerror = () => {
-        resolve(false);
-      };
-      img.src = imageUrl;
-    });
+      (err) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+        return
+      })
   }
 
   onMonthChange(event: any) {
-    
+
     this.displayedMonth = event.month;
     this.displayedYear = event.year;
-    this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability,new Date(`${this.displayedYear}-${this.displayedMonth}-15`));
+    this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability, new Date(`${this.displayedYear}-${this.displayedMonth}-15`));
     this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
-    // console.log({update: this.filterCandidateAvailability})
-    // console.log( this.displayedMonth,this.displayedYear)
     this.highlightDates();
   }
 
-  filteroutEventToCalendarDate(data:any){
+  filteroutEventToCalendarDate(data: any) {
     let temp = JSON.parse(JSON.stringify(data))
     this.availabilityDates = []
     this.scheduleDates = []
 
-    temp.forEach((e:any)=>{
-      if(e?.availabilityTimeDTO.length > 0){
-        let isInterviewScheduledcount  = 0
-        e.availabilityTimeDTO.forEach((innerData:any)=>{
-          if(innerData?.isInterviewScheduled){
+    temp.forEach((e: any) => {
+      if (e?.availabilityTimeDTO.length > 0) {
+        let isInterviewScheduledcount = 0
+        e.availabilityTimeDTO.forEach((innerData: any) => {
+          if (innerData?.isInterviewScheduled) {
             isInterviewScheduledcount++
           }
         })
 
-        if(isInterviewScheduledcount > 0)
-          {
-            this.scheduleDates.push(e?.date.split('T')[0])
-          }else{
-            this.availabilityDates.push(e?.date.split('T')[0])
-          }
+        if (isInterviewScheduledcount > 0) {
+          this.scheduleDates.push(e?.date.split('T')[0])
+        } else {
+          this.availabilityDates.push(e?.date.split('T')[0])
+        }
       }
     })
-
-    // console.log( 'scheduled dat', this.scheduleDates);
-    // console.log( 'availabilityDates dat', this.availabilityDates);
-    
   }
 
   highlightDates() {
     // console.log({tes:this.displayedYear},this.displayedMonth)
     // Delay the execution to ensure the DOM is updated with the new month
-      const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
-      allDates.forEach(dateElement => {
-        const dateString = dateElement?.textContent?.trim();
-        if (dateString) {
-          const day = parseInt(dateString, 10);
+    const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
+    allDates.forEach(dateElement => {
+      const dateString = dateElement?.textContent?.trim();
+      if (dateString) {
+        const day = parseInt(dateString, 10);
 
-          // Construct a date object for the cell based on the displayed month and year
-          const cellDate = new Date(this.displayedYear, this.displayedMonth - 1 , day);
-          const formattedDate = this.formatDate(cellDate);
+        // Construct a date object for the cell based on the displayed month and year
+        const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
+        const formattedDate = this.formatDate(cellDate);
 
-          dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
+        dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
 
-          // console.log(`Checking date: ${formattedDate}`); // Debugging line
+        // console.log(`Checking date: ${formattedDate}`); // Debugging line
 
-          if (this.availabilityDates.includes(formattedDate)) {
-            dateElement.classList.add('available-date');
-            // console.log(`Available date: ${formattedDate}`); // Debugging line
-          } else if (this.scheduleDates.includes(formattedDate)) {
-            dateElement.classList.add('scheduled-date');
-            // console.log(`Scheduled date: ${formattedDate}`); // Debugging line
-          }
-          //  else if (this.notAvailableDates.includes(formattedDate)) {
-          //   dateElement.classList.add('not-available-date');
-          //   // console.log(`Not available date: ${formattedDate}`); // Debugging line
-          // }
+        if (this.availabilityDates.includes(formattedDate)) {
+          dateElement.classList.add('available-date');
+          // console.log(`Available date: ${formattedDate}`); // Debugging line
+        } else if (this.scheduleDates.includes(formattedDate)) {
+          dateElement.classList.add('scheduled-date');
+          // console.log(`Scheduled date: ${formattedDate}`); // Debugging line
         }
-      });
-    
+        //  else if (this.notAvailableDates.includes(formattedDate)) {
+        //   dateElement.classList.add('not-available-date');
+        // }
+      }
+    });
+
   }
- 
+
 
   dayMap: any = {
     'Sunday': RRule.SU,
@@ -312,9 +261,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     } else if (this.scheduleDates.includes(formattedDate)) {
       return 'scheduled-date';
     }
-    //  else if (this.notAvailableDates.includes(formattedDate)) {
-    //   return 'not-available-date';
-    // }
     return '';
   }
   formatDate(date: Date): string {
@@ -324,13 +270,13 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     return `${year}-${month}-${day}`;
   }
 
-  filteroutAvalibility(data: any,month?:any) {
+  filteroutAvalibility(data: any, month?: any) {
     let initialAvailibilityData: any = data.data;
-    let currentMonth =  month ? month : Date.now()
+    let currentMonth = month ? month : Date.now()
     // console.log(data, 'inside interviewer update availability');
 
     const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
-    const endOfMonth   = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
+    const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
     // console.log({startOfMonth,endOfMonth});
 
     const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
@@ -389,7 +335,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         return fo;
       });
       // console.log( {weekDaysDateList});
-      
+
       availibilityRange.push(...weekDaysDateList);
     });
 
@@ -422,5 +368,5 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
 
-  
+
 }

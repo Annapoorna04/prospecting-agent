@@ -101,14 +101,16 @@
                <div class="up-interview">
                   <div class="tile  info-upcoming mt-3">
                      <div class="upcoming-first">
-                        <div style="
-                        align-items: center;
-                        display: flex;
-                        gap: 12px;
-                        cursor: pointer;
-                     " *ngFor="let upcomeData of upcomingInterview;let i=index"
-                           (click)="onUpcomingInterviewClick(upcomeData)">
-                           <img src="assets/images/dummy-user.png" alt="" style="width: 75px; border-radius: 50%;">
+                        <div style="align-items: center; display: flex; gap: 12px; cursor: pointer;" *ngFor="let upcomeData of upcomingInterview; let i=index" (click)="onUpcomingInterviewClick(upcomeData)">
+                           @if(!upcomeData.hasOwnProperty('profileInitials'))
+                              {
+                                 <div>
+                                    <img [src]="upcomeData.profileLink" alt="" style="width: 72px;height:72px;border-radius: 50%;">
+                                 </div>
+                              }
+                              @else {
+                                 <div class="nameInitials">{{upcomeData.profileInitials}}</div>
+                              }
                            <div style="display: flex;
                            flex-direction: column;
                            gap: 10px; flex-grow: 1;">
