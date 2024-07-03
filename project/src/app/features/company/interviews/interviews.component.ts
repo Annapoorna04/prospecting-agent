@@ -12,8 +12,10 @@ import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.
 import { PostJobService } from "../job-post/post-job.service";
 import { ActivatedRoute, Route, Router } from "@angular/router";
 import { InterviewSchedule } from "../models/company.model";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService, MessageService } from "primeng/api";
 import { CompanyService } from "../services/company.service";
+import { UserService } from "../../../shared/services/user.service";
+import { InterviewerService } from "../../interviewer/interviewer.service";
 
 @Component({
   selector: 'hb-interviews',
@@ -134,7 +136,10 @@ export class InterviewsComponent implements OnInit {
     public companySerice: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
-    private confirmationService: ConfirmationService) {
+    private confirmationService: ConfirmationService,
+    private userService: UserService,
+    private toastService: MessageService,
+    private interviewService: InterviewerService) {
     this.route.queryParams.subscribe((params: any) => {
       console.log(params);
       if (params?.interviewStatus) {
@@ -600,7 +605,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'Cancel') {
+    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.confirmationService.confirm({
@@ -608,8 +613,33 @@ export class InterviewsComponent implements OnInit {
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
-        // this.loader.showLoading();
+        this.loader.showLoading();
         console.log('interView Data', interviewData)
+        let payload = {
+          interviewScheduleID: interviewData.interviewScheduleID,
+          userID: this.loginData.userID,
+        }
+        this.interviewService.cancelbyinterviewer(payload).subscribe({
+          next: (res: any) => {
+            if(res.success){
+              this.loader.hideLoading();
+              console.log(res)
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - Cancel Interview',
+                detail: 'Interview cancelled successfully!'
+              });
+              this.fetchAllInterviews();
+            }
+          }, error: (err: any) => {
+            this.loader.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error - Cancel Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
       },
       reject: () => {
       }

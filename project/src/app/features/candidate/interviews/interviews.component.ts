@@ -12,8 +12,9 @@ import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.
 import { Route, Router } from "@angular/router";
 import { PostJobService } from "../../company/job-post/post-job.service";
 import { InterviewSchedule } from "../../company/models/company.model";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService, MessageService } from "primeng/api";
 import { CandidateService } from "../candidate.service";
+import { UserService } from "../../../shared/services/user.service";
 
 @Component({
   selector: 'hb-interviews-jobseeker',
@@ -136,7 +137,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService,
-  private candidateService: CandidateService) {
+    private candidateService: CandidateService,
+    private userService: UserService,
+    private toastService: MessageService) {
   }
 
   ngOnInit(): void {
@@ -586,13 +589,40 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule){
+    if(interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
     this.confirmationService.confirm({
       message: 'Are you sure you want to cancel this interview?',
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
-        // this.loader.showLoading();
+        this.loader.showLoading();
         console.log('interView Data', interviewData)
+        let payload = {
+          interviewScheduleID: interviewData.interviewScheduleID,
+          userID: this.loginData.user.userID,
+        }
+        this.candidateService.cancelinterviewbycandidate(payload).subscribe({
+          next: (res: any) => {
+            if(res.success){
+              this.loader.hideLoading();
+              console.log(res)
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - Cancel Interview',
+                detail: 'Interview cancelled successfully!'
+              });
+            }
+          }, error: (err: any) => {
+            this.loader.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error - Cancel Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
       },
       reject: () => {
       }

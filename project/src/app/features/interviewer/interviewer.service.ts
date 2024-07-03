@@ -115,6 +115,10 @@ registerThroughInvite(interviewer: any) {
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
+
+  cancelbyinterviewer(data: {interviewScheduleID: number, userID: number}) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbyinterviewer`,data)
+}
   
 }
 
