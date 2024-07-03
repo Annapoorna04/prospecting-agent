@@ -171,10 +171,10 @@ export class ViewUserProfileComponent {
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
         this.userProfile = this.fetchedData.profilePhoto
-        this.isImageValid(environment.companyProfileImg + this.loginData?.userContainerName + '/' + this.userProfile).then((e: any) => {
+        this.isImageValid(environment.companyProfileImg + this.fetchedData?.containerName + '/' + this.fetchedData?.profilePhoto).then((e: any) => {
           this.validImage = e;
         });
-        this.userImageUrl = environment.companyProfileImg + this.loginData?.userContainerName + '/' + this.userProfile
+        this.userImageUrl = environment.companyProfileImg + this.fetchedData?.containerName + '/' + this.fetchedData?.profilePhoto
 
         this.basicDetailsFormGroup.patchValue({
           role: this.fetchedData?.industryRoleID,
