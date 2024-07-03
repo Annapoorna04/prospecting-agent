@@ -10,7 +10,7 @@ import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ICity, IState } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
-import { NavigationExtras, NavigationStart, Router, Event } from '@angular/router';
+import { NavigationExtras, NavigationStart, Router, Event, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PostJobService } from '../job-post/post-job.service';
 
@@ -81,7 +81,7 @@ export class ViewUserProfileComponent {
   interviewsList: any = []
   totalRecords: number = 0;
 
-  clonedFetchedData: any;  
+  clonedFetchedData: any;
   private routerSubscription?: Subscription;
   interviewTypeList: any = []
   interviewRounds: any[] = []
@@ -107,7 +107,8 @@ export class ViewUserProfileComponent {
     { value: 40 }
   ]
 
-
+  fethedUser: any
+  previewMode = false
   constructor(
     private store: Store<IAppState>,
     private service: CompanyService,
@@ -115,10 +116,20 @@ export class ViewUserProfileComponent {
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
     private router: Router,
+    private route: ActivatedRoute,
     private jobPostService: PostJobService,
     private fb: FormBuilder,
   ) {
     this.userImageUrl = this.images.dummy;
+
+    this.route.queryParams.subscribe((params: any) => {
+      console.log(params);
+      if (params?.userId) {
+        this.fethedUser = params?.userId
+        this.previewMode = true
+      }
+    })
+
   }
 
   ngOnInit() {
@@ -128,7 +139,7 @@ export class ViewUserProfileComponent {
     });
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
 
-    this.fetchUserData();
+    this.fetchUserData(this.fethedUser);
 
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
@@ -148,9 +159,9 @@ export class ViewUserProfileComponent {
     this.interviewRounds = this.generateArray()
   }
 
-  fetchUserData() {
+  fetchUserData(userId?: any) {
     this.loadingService.showLoading();
-    this.service.getCompanyUser(this.loginData.userID).subscribe({
+    this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
       next: (data: any) => {
         //console.log(data);
         this.loadingService.hideLoading();
@@ -218,7 +229,7 @@ export class ViewUserProfileComponent {
       summary: 'Basic Details',
       severity: 'success',
       detail: 'Details updated successfully. Please click on Save button to save changes.',
-    });     
+    });
   }
   imageData: any
 
@@ -491,8 +502,8 @@ export class ViewUserProfileComponent {
     //console.log('Test File Select Event:', event);
   }
 
-  disableSaveButton(): boolean{
-    if(this.deepValueEqual(this.clonedFetchedData, this.fetchedData)){
+  disableSaveButton(): boolean {
+    if (this.deepValueEqual(this.clonedFetchedData, this.fetchedData)) {
       return true;
     } else return false
   }
@@ -504,7 +515,7 @@ export class ViewUserProfileComponent {
     return stringifiedObj1 === stringifiedObj2;
   }
 
-  
+
   buildForm() {
     this.filterForm = this.fb.group({
       pageOffSet: [1],
@@ -528,9 +539,9 @@ export class ViewUserProfileComponent {
     this.loadingService.showLoading()
 
     let formObject = { ...this.filterForm.value }
-    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null  ? [] : [this.filterForm.value.interviewType]
-    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null  ? [] : [this.filterForm.value.interviewRound]
-    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null  ? [] : [this.filterForm.value.interviewStatus]
+    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [this.filterForm.value.interviewType]
+    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [this.filterForm.value.interviewRound]
+    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [this.filterForm.value.interviewStatus]
     formObject.userID = this.loginData.userID
 
     this.jobPostService.getInterviews(formObject).subscribe({
@@ -543,7 +554,7 @@ export class ViewUserProfileComponent {
           this.paginationArray.push(i)
         }
         console.log(this.interviewsList);
-        
+
         this.loadingService.hideLoading()
       },
       error: (err: any) => {

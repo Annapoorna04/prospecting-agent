@@ -247,12 +247,13 @@ export class InterviewsComponent implements OnInit {
   }
 
   onClearFilterClick() {
-    this.selectDate = 'Last 12 months';
     this.buildForm()
+    this.selectDate = 'Last 12 months';
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.typesTemp = ''
     this.statusTemp = ''
     this.roundTemp = ''
+    this.filterForm.get('interviewStatus')?.setValue([])
     this.searchType('')
     this.searchRound('')
     this.searchStatus('')
@@ -368,7 +369,7 @@ export class InterviewsComponent implements OnInit {
     }
     return count
   }
-  
+
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
 
@@ -392,7 +393,7 @@ export class InterviewsComponent implements OnInit {
       temp.splice(ind, 1)
       this.filterForm.get('interviewStatus')?.setValue(temp)
     }
-  }   
+  }
 
   searchStatus(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))

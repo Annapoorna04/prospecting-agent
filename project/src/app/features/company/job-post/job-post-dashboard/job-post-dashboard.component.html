@@ -40,6 +40,7 @@
                   </div>
                </p-panel>
                <hr>
+
                <p-panel #toggleablePanel1 [toggleable]="true">
                   <ng-template pTemplate="header">
                      <span class="mb-2">Job Status</span>
@@ -88,11 +89,12 @@
                   </div>
                   <ul>
                      <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email" type="checkbox"
-                              [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
+                        <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email"
+                              type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
                               (change)="onChangeJobPostedBy(jobPostedBy, $event)">
                            <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
-                              <span class="pt-2"><label for="-email " style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
+                              <span class="pt-2"><label for="-email "
+                                    style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
                               <span>{{jobPostedBy?.count}}</span>
                            </div>
                         </li>
@@ -129,7 +131,9 @@
                         Export Excel
                      </span>
                   </button>
-                  <button *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'" pButton class="me-1" label="Post Job" icon="pi pi-plus"
+                  <button
+                     *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"
+                     pButton class="me-1" label="Post Job" icon="pi pi-plus"
                      style="background: #1BA80F;border-radius: 4px;" (click)="postJob()"></button>
                   <a routerLink="/"><span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
                         home
@@ -169,7 +173,9 @@
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
 
-               <div *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"  style="position: absolute; top: 10%; right: 2%;">
+               <div
+                  *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"
+                  style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                     
                   </p-menu> -->
                   <p-menu #menu [model]="items[data.status]" [popup]="true">
@@ -333,10 +339,12 @@
 
 <p-confirmDialog #cd [style]="{width: '40vw'}">
    <ng-template pTemplate="header">
-       <h2>Confirmation</h2>
+      <h2>Confirmation</h2>
    </ng-template>
    <ng-template pTemplate="footer">
-       <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No" (click)="cd.reject()"></button>
-       <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="cd.accept()"></button>
+      <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+         (click)="cd.reject()"></button>
+      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+         (click)="cd.accept()"></button>
    </ng-template>
 </p-confirmDialog>

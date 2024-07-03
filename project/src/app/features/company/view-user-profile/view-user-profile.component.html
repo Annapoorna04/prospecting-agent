@@ -11,7 +11,11 @@
          <div class=" pt-3">
             <div class="company-breadcrum company__breadcrum row">
                <div class="col-lg-3 col-12">
+                  @if(previewMode){
+                  <h3 class="inner-title company__title mb-1">View profile</h3>
+                  }@else{
                   <h3 class="inner-title company__title mb-1">View/Edit your profile</h3>
+                  }
                </div>
                <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
                   <a class="list-interview-backbtn " routerLink="/company/dashboard"><i class="pi pi-home pe-2
@@ -29,28 +33,30 @@
                      <div class="col-lg-2 col-md-2 col-12">
                         <div class="cand-img" style="width: clamp(100px,100%,200px);
                         ">
-                            <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
-                            <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" >
-                            <div class="upload">
-                                <input type="file" hidden #userProfileArea
-                                  accept="'.png, .jpg, .jpeg, .webp'" (change)="handleFileUpload($event)"/>
-                                <button type="button" href="#" class="btn upload-btn d-flex justify-content-center" (click)="userProfileArea.click()">
+                           <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
+                           <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy">
+                           <div *ngIf="!previewMode" class="upload">
+                              <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
+                                 (change)="handleFileUpload($event)" />
+                              <button type="button" href="#" class="btn upload-btn d-flex justify-content-center"
+                                 (click)="userProfileArea.click()">
                                  <span class="material-symbols-outlined me-2">
                                     add_a_photo
-                                    </span>
-                                  <span>Edit Image</span>
-                                </button>
-                              </div>
+                                 </span>
+                                 <span>Edit Image</span>
+                              </button>
+                           </div>
                         </div>
-                    </div>
+                     </div>
                      <div class="col-lg-10">
                         <div class="row">
                            <div class="col-lg-12">
                               <h5 class="inner-subtitle can-name">{{loginData.firstName | titlecase}}
                                  {{loginData.lastName | titlecase}}</h5>
                               <div class="profile-detail">
-                                 <p class="d-flex align-items-center"><span style="color: #eed515;" class="material-symbols-outlined me-2">
-                                    mail
+                                 <p class="d-flex align-items-center"><span style="color: #eed515;"
+                                       class="material-symbols-outlined me-2">
+                                       mail
                                     </span><span>{{loginData.email}}</span>
                                  </p>
                               </div>
@@ -65,9 +71,9 @@
             <div class="col-lg-12 detail-content">
                <div class="tile your-basic-detail mt-3 tab-tile">
                   <div class="d-flex justify-content-between align-items-center basic-detail-title">
-                     <h2>Your Basic Details</h2>
-                     <button (click)="showDialog()" pButton type="button" icon="pi pi-pencil" iconPos="left"
-                        class="float-right p-button-primary p-button-rounded"></button>
+                     <h2>{{previewMode ? 'User' : 'Your'}} Basic Details</h2>
+                     <button *ngIf="!previewMode" (click)="showDialog()" pButton type="button" icon="pi pi-pencil"
+                        iconPos="left" class="float-right p-button-primary p-button-rounded"></button>
                   </div>
                   <div class="row">
                      <div class="col-md-12 mb-3">
@@ -123,7 +129,9 @@
                                        <div class="grid-title">Location</div>
                                     </div>
                                     <div class="col-lg-9 col-md-6">
-                                       <div class="grid-item">: {{!fetchedData?.address || fetchedData?.address == '' ? '' : fetchedData?.address + ','}} {{ !fetchedData?.cityID || fetchedData?.cityID ==0 ?
+                                       <div class="grid-item">: {{!fetchedData?.address || fetchedData?.address == '' ?
+                                          '' : fetchedData?.address + ','}} {{ !fetchedData?.cityID ||
+                                          fetchedData?.cityID ==0 ?
                                           "N/A" : fetchedData?.cityID |
                                           idToNamePipe :'cityID' |
                                           async}}, {{ fetchedData?.stateID == 0 || !fetchedData?.stateID ? 'N/A' :
@@ -142,7 +150,7 @@
                                        <div class="grid-title">Gender</div>
                                     </div>
                                     <div class="col-lg-9 col-md-6">
-                                       <div class="grid-item">: {{basicDetailsFormGroup.value.gender ?? 'N/A'  }}
+                                       <div class="grid-item">: {{basicDetailsFormGroup.value.gender ?? 'N/A' }}
                                        </div>
                                     </div>
                                  </div>
@@ -180,208 +188,189 @@
                   </div>
 
                </div>
-               <div class="col-lg-12 mt-3">
-                  <button pButton type="submit" class="p-button-primary me-2" label="Save" (click)="updateUserProfile()" [disabled]="this.disableSaveButton()"></button>
+               <div *ngIf="!previewMode" class="col-lg-12 mt-3">
+                  <button pButton type="submit" class="p-button-primary me-2" label="Save" (click)="updateUserProfile()"
+                     [disabled]="this.disableSaveButton()"></button>
                </div>
 
             </div>
          </div>
 
-         <div class="col-lg-12" style="margin-top: 30px;" [formGroup]="filterForm">
+         <div *ngIf="!previewMode" class="col-lg-12" style="margin-top: 30px;" [formGroup]="filterForm">
             <div class="d-flex flex-row w-full tile justify-content-between"
-                style="box-shadow: none !important;border-bottom: 1px solid #A7A7B7;padding: 10px 20px;background-color: #EDF6FF;">
+               style="box-shadow: none !important;border-bottom: 1px solid #A7A7B7;padding: 10px 20px;background-color: #EDF6FF;">
 
-                <div class="center-text text-xl"
-                    style="gap:16px;font-weight: 500;color: #1BA80F !important;">
-                    <span class="material-symbols-outlined">
-                        settings_account_box
-                    </span>
-                    <span>Interview Details</span>
-                </div>
+               <div class="center-text text-xl" style="gap:16px;font-weight: 500;color: #1BA80F !important;">
+                  <span class="material-symbols-outlined">
+                     settings_account_box
+                  </span>
+                  <span>Interview Details</span>
+               </div>
 
-                <div class="d-flex flex-row " style="gap: 10px;">
+               <div class="d-flex flex-row " style="gap: 10px;">
 
-                    <div class="d-flex flex-row center-text">
-                        <span class="applied-jobs-body center-text" style="gap: 10px;">
-                            <span>
-                                Interview Type
-                            </span>
-                            <span style="min-width: 150px;"> <p-dropdown [options]="interviewTypeList"
-                                    optionLabel="interviewTypeName" formControlName="interviewType"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
-                                    optionValue="interviewTypeID" [showClear]="true"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                  <div class="d-flex flex-row center-text">
+                     <span class="applied-jobs-body center-text" style="gap: 10px;">
+                        <span>
+                           Interview Type
                         </span>
-                    </div>
+                        <span style="min-width: 150px;"> <p-dropdown [options]="interviewTypeList"
+                              optionLabel="interviewTypeName" formControlName="interviewType"
+                              (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="interviewTypeID"
+                              [showClear]="true" (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                     </span>
+                  </div>
 
 
-                    <div class="d-flex flex-row center-text">
-                        <span class="applied-jobs-body center-text" style="gap: 10px;">
-                            <span>
-                                Round
-                            </span>
-                            <span style="min-width: 150px;"><p-dropdown [options]="interviewRounds"
-                                    optionLabel="interviewRound" formControlName="interviewRound"
-                                    [showClear]="true"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
-                                    optionValue="value"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                  <div class="d-flex flex-row center-text">
+                     <span class="applied-jobs-body center-text" style="gap: 10px;">
+                        <span>
+                           Round
                         </span>
-                    </div>
+                        <span style="min-width: 150px;"><p-dropdown [options]="interviewRounds"
+                              optionLabel="interviewRound" formControlName="interviewRound" [showClear]="true"
+                              (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
+                              (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                     </span>
+                  </div>
 
 
-                    <div class="d-flex flex-row center-text">
-                        <span class="applied-jobs-body center-text" style="gap: 10px;">
-                            <span>
-                                Status
-                            </span>
-                            <span style="min-width: 150px;"><p-dropdown [options]="interviewStatusList"
-                                    optionLabel="name" formControlName="interviewStatus" [showClear]="true"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
-                                    optionValue="value"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                  <div class="d-flex flex-row center-text">
+                     <span class="applied-jobs-body center-text" style="gap: 10px;">
+                        <span>
+                           Status
                         </span>
-                    </div>
+                        <span style="min-width: 150px;"><p-dropdown [options]="interviewStatusList" optionLabel="name"
+                              formControlName="interviewStatus" [showClear]="true"
+                              (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
+                              (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                     </span>
+                  </div>
 
 
 
-                    <div class="d-flex flex-row center-text">
-                        <span class="applied-jobs-body center-text" style="gap: 10px;">
-                            <span>
-                                Sort By
-                            </span>
-                            <span><p-dropdown [options]="sortByList" optionLabel="name"
-                                    formControlName="sortBy" optionValue="value"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                  <div class="d-flex flex-row center-text">
+                     <span class="applied-jobs-body center-text" style="gap: 10px;">
+                        <span>
+                           Sort By
                         </span>
-                    </div>
+                        <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                              optionValue="value" (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                     </span>
+                  </div>
 
-                    <div class="d-flex flex-row center-text">
-                        <span class="applied-jobs-body center-text" style="gap: 10px;">
-                            <span>
-                                Show
-                            </span>
-                            <span><p-dropdown [options]="pageSizeList" optionLabel="value"
-                                    formControlName="pageSize"
-                                    (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
-                                    optionValue="value"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                  <div class="d-flex flex-row center-text">
+                     <span class="applied-jobs-body center-text" style="gap: 10px;">
+                        <span>
+                           Show
                         </span>
-                    </div>
+                        <span><p-dropdown [options]="pageSizeList" optionLabel="value" formControlName="pageSize"
+                              (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
+                              (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                     </span>
+                  </div>
 
-                </div>
+               </div>
 
 
             </div>
             <div style="padding: 10px 20px;background: white;">
-                <div *ngIf="interviewsList?.length  == 0" style="text-align: center">
-                    No Data Found.
-                 </div>
-                <div *ngIf="interviewsList.length > 0" style="display: flex;flex-direction: column;">
-            
-                    <div *ngFor="let appliedListData of interviewsList"
-                        class="tile  d-flex flex-row w-full gap-4"
-                        style="box-shadow: none !important;border-bottom: 1px solid #A7A7B7;">
-                        <div class="w-100">
-                            <div class="applied-jobs-head-group">
-                                <div class="applied-jobs-head-details">
-                                    <div class="applied-jobs-head" style="gap: 40px;">
-                                        <div class="d-flex flex-row gap-2">
-                                            <div style="font-size: 16px;font-weight: 600;"><span
-                                                    style="font-size: 14px;font-weight: 400;">Job
-                                                    Seeker:</span>
-                                                <span style="cursor: pointer;"
-                                                    (click)="redirectToCandidate(appliedListData)">
-                                                    {{appliedListData?.candidate}}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                style="color: black;"> (Job
-                                                Code:</span>
-                                            <span style="cursor: pointer;"
-                                                (click)="redirectToJob(appliedListData)">
-                                                {{appliedListData?.jobPostCode}})
-                                            </span>
-                                        </div>
+               <div *ngIf="interviewsList?.length  == 0" style="text-align: center">
+                  No Data Found.
+               </div>
+               <div *ngIf="interviewsList.length > 0" style="display: flex;flex-direction: column;">
 
-                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                style="color: black;">
-                                                Status:</span>
-                                            <span
-                                                [style.color]="getColor(appliedListData?.status)">{{appliedListData?.status
-                                                |
-                                                titlecase}}</span>
-                                        </div>
-
-                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                style="color: black;"> Current
-                                                Round:</span>
-                                            {{appliedListData?.currentRound }}</div>
+                  <div *ngFor="let appliedListData of interviewsList" class="tile  d-flex flex-row w-full gap-4"
+                     style="box-shadow: none !important;border-bottom: 1px solid #A7A7B7;">
+                     <div class="w-100">
+                        <div class="applied-jobs-head-group">
+                           <div class="applied-jobs-head-details">
+                              <div class="applied-jobs-head" style="gap: 40px;">
+                                 <div class="d-flex flex-row gap-2">
+                                    <div style="font-size: 16px;font-weight: 600;"><span
+                                          style="font-size: 14px;font-weight: 400;">Job
+                                          Seeker:</span>
+                                       <span style="cursor: pointer;" (click)="redirectToCandidate(appliedListData)">
+                                          {{appliedListData?.candidate}}
+                                       </span>
                                     </div>
+                                 </div>
+                                 <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> (Job
+                                       Code:</span>
+                                    <span style="cursor: pointer;" (click)="redirectToJob(appliedListData)">
+                                       {{appliedListData?.jobPostCode}})
+                                    </span>
+                                 </div>
 
-                                </div>
-                            </div>
+                                 <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
+                                       Status:</span>
+                                    <span [style.color]="getColor(appliedListData?.status)">{{appliedListData?.status
+                                       |
+                                       titlecase}}</span>
+                                 </div>
 
-                            <div
-                                style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
-                                <div
-                                    style="display: flex;flex-direction: row;gap: 10px;align-items: center;gap: 40px;">
-                                    <div style="font-size: 12px;color: #7B7EB4;"><span> Interview
-                                            Date:</span>
-                                        {{appliedListData?.inteviewDate |
-                                        date:'mediumDate'}}</div> |
-                                    <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                        {{appliedListData?.startTime}}</div> |
-                                    <div
-                                        style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
-                                        <span>
-                                            <span *ngIf="appliedListData?.interviewType == 3"
-                                                class="material-symbols-outlined"
-                                                style="color: #1BA80F !important;">
-                                                airplay
-                                            </span>
-                                            <span *ngIf="appliedListData?.interviewType == 1"
-                                                class="material-symbols-outlined"
-                                                style="color: #1BA80F !important;">
-                                                smart_toy
-                                            </span>
+                                 <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
+                                       Round:</span>
+                                    {{appliedListData?.currentRound }}</div>
+                              </div>
 
-                                            <span *ngIf="appliedListData?.interviewType == 2"
-                                                class="material-symbols-outlined"
-                                                style="color: #1BA80F !important;">
-                                                groups
-                                            </span>
+                           </div>
+                        </div>
 
-                                        </span>
-                                        {{ appliedListData?.interviewType | idToNamePipe : "interviewTypeID"
-                                        |
-                                        async}}
-                                    </div>
-                                </div>
+                        <div style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
+                           <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;gap: 40px;">
+                              <div style="font-size: 12px;color: #7B7EB4;"><span> Interview
+                                    Date:</span>
+                                 {{appliedListData?.inteviewDate |
+                                 date:'mediumDate'}}</div> |
+                              <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
+                                 {{appliedListData?.startTime}}</div> |
+                              <div style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
+                                 <span>
+                                    <span *ngIf="appliedListData?.interviewType == 3" class="material-symbols-outlined"
+                                       style="color: #1BA80F !important;">
+                                       airplay
+                                    </span>
+                                    <span *ngIf="appliedListData?.interviewType == 1" class="material-symbols-outlined"
+                                       style="color: #1BA80F !important;">
+                                       smart_toy
+                                    </span>
 
-                            </div>
+                                    <span *ngIf="appliedListData?.interviewType == 2" class="material-symbols-outlined"
+                                       style="color: #1BA80F !important;">
+                                       groups
+                                    </span>
+
+                                 </span>
+                                 {{ appliedListData?.interviewType | idToNamePipe : "interviewTypeID"
+                                 |
+                                 async}}
+                              </div>
+                           </div>
 
                         </div>
 
-                    </div>
-                </div>
+                     </div>
+
+                  </div>
+               </div>
             </div>
 
             <ng-container *ngIf="paginationArray.length > 0">
-                <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
-                    <div *ngFor="let i of paginationArray" class="pagination-button"
-                        (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                        [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
-                        {{i}}
-                    </div>
-                </div>
+               <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
+                  <div *ngFor="let i of paginationArray" class="pagination-button"
+                     (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
+                     [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
+                     {{i}}
+                  </div>
+               </div>
             </ng-container>
-        </div>
+         </div>
       </div>
       <p-toast></p-toast>
 
-      <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '50vw'}" [contentStyle]="{'overflow': 'auto'}">
+      <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '50vw'}"
+         [contentStyle]="{'overflow': 'auto'}">
          <form [formGroup]="basicDetailsFormGroup">
             <div class="row">
                <div class="col-lg-6 col-md-6">
@@ -390,11 +379,13 @@
                      [options]="masterData?.industryRoles ?? []" requiredErrorMessage="Please select Designation">
                   </hb-dropdown> -->
                   <label>Phone number<span class="mandatory">*</span></label>
-                                 <div class="row">
-                                    <div class="panel-group" id="accordion">
-                                       <app-country-picker [defaultCountry]="basicDetailsFormGroup.controls.phoneISDCode.value" [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value" (updateValue)="updateValue($event)"></app-country-picker>
-                                    </div>
-                                 </div>
+                  <div class="row">
+                     <div class="panel-group" id="accordion">
+                        <app-country-picker [defaultCountry]="basicDetailsFormGroup.controls.phoneISDCode.value"
+                           [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
+                           (updateValue)="updateValue($event)"></app-country-picker>
+                     </div>
+                  </div>
                </div>
                <div class="col-lg-6 col-md-6">
                   <hb-dropdown optionLabel="departmentName" optionValue="departmentID" placeholder="Select"
@@ -424,27 +415,25 @@
 
                <div class="col-lg-4 col-md-6">
                   <label>Country<span class="mandatory">*</span></label>
-                  <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter"
-                     placeholder="Select" [control]="basicDetailsFormGroup.controls['countryID']"
-                     [showClear]="false" [required]="true" [options]="masterData?.countries ?? []"
-                     requiredErrorMessage="Please select Country." (onChange)="setStates($event.value)">
+                  <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter" placeholder="Select"
+                     [control]="basicDetailsFormGroup.controls['countryID']" [showClear]="false" [required]="true"
+                     [options]="masterData?.countries ?? []" requiredErrorMessage="Please select Country."
+                     (onChange)="setStates($event.value)">
                   </hb-dropdown>
                </div>
                <div class="col-lg-4 col-md-6">
                   <label>State<span class="mandatory">*</span></label>
                   <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
-                     [control]="basicDetailsFormGroup.controls.stateID" [options]="states ?? []"
-                     [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)"
-                     requiredErrorMessage="Please select State.">
+                     [control]="basicDetailsFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                     [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select State.">
                   </hb-dropdown>
                </div>
 
                <div class="col-lg-4 col-md-6">
                   <label>City<span class="mandatory">*</span></label>
                   <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                     [control]="basicDetailsFormGroup.controls.cityID" [options]="cities ?? []"
-                     [showClear]="false" [filter]="filter" placeholder="select city"
-                     requiredErrorMessage="Please select City.">
+                     [control]="basicDetailsFormGroup.controls.cityID" [options]="cities ?? []" [showClear]="false"
+                     [filter]="filter" placeholder="select city" requiredErrorMessage="Please select City.">
                   </hb-dropdown>
                </div>
                <div class="col-lg-4 col-md-6">
@@ -515,8 +504,7 @@
                         [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [minValue]="1"></hb-numeric>
                   </div>
                   <div class="col-lg-1 d-flex align-items-center justify-content-center">
-                    <p-checkbox formControlName="isPrimary"  [binary]="true"
-                    inputId="binary" ></p-checkbox>
+                     <p-checkbox formControlName="isPrimary" [binary]="true" inputId="binary"></p-checkbox>
                   </div>
                   <div class="col-lg-2 d-flex align-items-center">
                      <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
@@ -533,7 +521,7 @@
                </div>
             </div>
          </form>
-      </p-dialog> 
+      </p-dialog>
 
       <hb-spinner></hb-spinner>
       <hb-email-footer></hb-email-footer>

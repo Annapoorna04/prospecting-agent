@@ -14,6 +14,7 @@ import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CompanyService } from '../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -112,6 +113,7 @@ export class CompanyDashboardComponent implements OnInit {
     private toastService: MessageService,
     private loaderService: LoadingSpinnerService,
     private comapnyservice: CompanyService,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
 
   ) {
@@ -714,4 +716,40 @@ export class CompanyDashboardComponent implements OnInit {
     this.updateStackedLineBarOption(formattedResult.reverse())
   }
 
+  navigateToJob(status: any) {
+    this.router.navigate([`/company/jobs`], {
+      queryParams: {
+        jobStatus: status
+      }
+    }) 
+  }
+
+  getJobSumTotal() {
+    const sum = this.jobCardData.ACTIVE + this.jobCardData.CLOSED + this.jobCardData.ONHOLD + this.jobCardData.CANCELLED;
+    return sum
+  }
+
+  getJobInterviewTotal() {
+    const sum = this.interviewCardData.FinalSelection + this.interviewCardData.Canceled +
+      this.interviewCardData.InterviewCompleted + this.interviewCardData.InterviewScheduled;
+    return sum
+  }
+
+  navigateToInterview(status: any) {
+    this.router.navigate([`/company/interviews`], {
+      queryParams: {
+        interviewStatus: status
+      }
+    })
+  }
+
+  navigateToUserProfile(id: any) {
+    this.router.navigate([`/company/view-user`], {
+      queryParams: {
+        userId: id
+      }
+    })
+  }
+
 }
+

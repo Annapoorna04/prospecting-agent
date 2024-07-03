@@ -162,7 +162,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   filterParams!: FilterParametersJobDashboard;
   pageArray: Array<number> = [1];
   searchPostedBy: string = '';
-
+  fethedJobStatus: any
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
@@ -180,6 +180,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //     this.isSufficientCreditJobModal = true;
     //   }
     // }
+
+    this.route.queryParams.subscribe((params: any) => {
+      console.log(params);
+      if (params?.jobStatus) {
+        this.fethedJobStatus = params?.jobStatus
+        this.checkedJobStatus[this.fethedJobStatus] = true
+      }
+    })
 
     const roleManagementPrivilege = this.companySerice.getRoleMAnagementPrivalage(2); // Assuming 2 is the featureID
     console.log(roleManagementPrivilege)
@@ -596,4 +604,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+
 }

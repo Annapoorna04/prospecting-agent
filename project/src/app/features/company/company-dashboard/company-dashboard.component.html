@@ -44,28 +44,36 @@
                 <div class="dashboard-cardlist-parent">
                     <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Job Posted</div>
                     <div class="dashboard-cardlist">
-                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                        <div class="dashboard-card" style="background-color: #FFF4DE ;"
+                            [ngStyle]="{ 'cursor' : getJobSumTotal() > 0 ? 'pointer' : 'default' }"
+                            (click)=" getJobSumTotal() > 0 ? navigateToJob('') : ''">
                             <span class="card-value" style="color: #000000;">
-                                {{
-                                jobCardData.ACTIVE + jobCardData.CLOSED +
-                                jobCardData.ONHOLD + jobCardData.CANCELLED}}
+                                {{ getJobSumTotal() }}
                             </span>
                             <span class="card-head">Total</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                        <div class="dashboard-card" style="background-color: #FFF4DE;"
+                            [ngStyle]="{ 'cursor' : jobCardData.ACTIVE  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.ACTIVE  > 0 ? navigateToJob('OPEN') : ''">
                             <span class="card-value" style="color: #FF0000;">{{jobCardData.ACTIVE}}</span>
                             <span class="card-head">Open</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;">
+                        <div class="dashboard-card" style="background-color: #FFF4DE;"
+                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
                             <span class="card-value" style="color: #FFAA00;">{{jobCardData.ONHOLD}}</span>
                             <span class="card-head">OnHold</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #02C545;">{{jobCardData.CLOSED}}</span>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;"
+                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
+                            <span class="card-value" style="color: #02C545;">{{jobCardData.ONHOLD}}</span>
                             <span class="card-head">Closed</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;">
-                            <span class="card-value" style="color: #6302BC;">{{jobCardData.CANCELLED}}</span>
+                        <div class="dashboard-card" style="background-color: #FFF4DE;"
+                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
+                            <span class="card-value" style="color: #6302BC;">{{jobCardData.ONHOLD}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
                     </div>
@@ -100,27 +108,37 @@
 
                     <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Interviews</div>
                     <div class="dashboard-cardlist">
-                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;"
+                            [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                            (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
                             <span class="card-value" style="color: #000000;">{{
-                                interviewCardData.FinalSelection + interviewCardData.Canceled +
-                                interviewCardData.InterviewCompleted + interviewCardData.InterviewScheduled}}</span>
+                                getJobInterviewTotal() }}</span>
                             <span class="card-head">Total</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;"
+                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                            (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+
                             <span class="card-value"
                                 style="color: #FF0000;">{{interviewCardData.InterviewScheduled}}</span>
                             <span class="card-head">Scheduled</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;"
+                            [ngStyle]="{ 'cursor' : interviewCardData.Canceled  > 0 ? 'pointer' : 'default' }"
+                            (click)=" interviewCardData.Canceled  > 0 ? navigateToInterview('Canceled') : ''">
                             <span class="card-value" style="color: #FFAA00;">{{interviewCardData.Canceled}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;"
+                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                            (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
                             <span class="card-value"
                                 style="color: #02C545;">{{interviewCardData.InterviewCompleted}}</span>
                             <span class="card-head">Completed</span>
                         </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;">
+                        <div class="dashboard-card" style="background-color: #DCFCE7;"
+                            [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                            (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
                             <span class="card-value" style="color: #6302BC;">{{interviewCardData.FinalSelection}}</span>
                             <span class="card-head">Final Selection</span>
                         </div>
@@ -159,13 +177,13 @@
                         </div>
                         <div style="display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;">
                             <div *ngFor="let data of users">
-                                <div
-                                    style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;">
+                                <div style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;"
+                                    style="cursor: pointer;" (click)="navigateToUserProfile(data?.userID)">
                                     <div>
                                         <img [src]="data?.profilePhoto"
                                             style="height: 70px;width: 70px;border-radius: 100%; " />
                                     </div>
-                                    <div>{{data.firstName}}</div>
+                                    <div style="text-align:center;">{{data.firstName}}</div>
                                 </div>
                             </div>
                         </div>
@@ -283,7 +301,7 @@
                     </div>
                     <div>
                         <button pButton type="button" label="Invite" class="p-button-primary "
-                            style="cursor: not-allowed;"></button>
+                            style="cursor: default;"></button>
                     </div>
                 </div>
 
@@ -325,7 +343,7 @@
                     </div>
                     <div>
                         <button pButton type="button" label="Invite" class="p-button-primary "
-                            style="cursor: not-allowed;"></button>
+                            style="cursor: default;"></button>
                     </div>
                 </div>
             </div>
