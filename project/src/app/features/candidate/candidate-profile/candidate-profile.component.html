@@ -1567,7 +1567,7 @@
                                 [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched }"
                                 formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'"
                                 [placeholder]="'Select a state'" [showClear]="true" [resetFilterOnHide]="true"
-                                [filter]="filter" (onChange)="setCities($event)">
+                                [filter]="filter" (onChange)="setCities($event.value)">
                                 <ng-content></ng-content>
                             </p-dropdown>
                             <ng-container

@@ -169,7 +169,7 @@
                                             formControlName="stateID" [optionLabel]="'stateName'"
                                             [optionValue]="'stateID'" [placeholder]="'Select a state'"
                                             [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
-                                            (onChange)="setCities($event)">
+                                            (onChange)="setCities($event.value)">
                                             <ng-content></ng-content>
                                         </p-dropdown>
                                         <ng-container

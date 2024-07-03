@@ -432,7 +432,7 @@ export class CandidateProfileComponent implements OnInit {
 
   setCities(stateId: any): void {
     this.cities = this.masterData?.cities
-      ?.filter(s => s.stateID === stateId.value)
+      ?.filter(s => s.stateID === stateId)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
 
