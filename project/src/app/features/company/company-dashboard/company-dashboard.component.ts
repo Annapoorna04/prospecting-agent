@@ -354,7 +354,7 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   getCountByStatus(data: any[], status: string): number {
-    const item = data.find(item => item.status === status);
+    const item = data.find((item: any) => item.status === status);
     return item ? item.count : 0;
   }
 
@@ -533,6 +533,7 @@ export class CompanyDashboardComponent implements OnInit {
   updateStackedLineBarOption(data?: any) {
     const dataSource = data ? data : this.getDataSourceStackedBar(); // Get data from function
     const colors = ['#418AF0', '#D47AF8', '#4E4BCC', '#D6E353'];
+    console.log({ dataSource });
 
     this.stackedLineBarOption = {
       color: colors,
@@ -555,38 +556,27 @@ export class CompanyDashboardComponent implements OnInit {
       yAxis: [
         {
           type: 'value',
+          name: 'BotInterview',
+          show: false
+        },
+        {
+          type: 'value',
+          name: 'Virtual',
+          show: false,
+          position: 'right',
+          offset: 80
+        },
+        {
+          type: 'value',
+          name: 'InPerson',
+          show: false
+        },
+        {
+          type: 'value',
           name: '',
           position: 'left',
           axisLabel: {
-            formatter: '{value}'
-          }
-        },
-        {
-          type: 'value',
-          show: false,
-          name: 'Virtual',
-          position: 'right',
-          offset: 80,
-          axisLabel: {
-            formatter: '{value}'
-          }
-        },
-        {
-          type: 'value',
-          show: false,
-          name: 'InPerson',
-          position: 'left',
-          axisLabel: {
-            formatter: '{value}'
-          }
-        },
-        {
-          type: 'value',
-          show: false,
-          name: 'TotalInterview',
-          position: 'left',
-          axisLabel: {
-            formatter: '{value}'
+            formatter: '{value}' // Ensure formatter is set correctly for numeric values
           }
         }
       ],
@@ -605,17 +595,18 @@ export class CompanyDashboardComponent implements OnInit {
         {
           name: 'InPerson',
           type: 'bar',
-          yAxisIndex: 1,
+          yAxisIndex: 2,
           data: dataSource.map((item: any) => item[3]) // Extracting score from data source
         },
         {
           name: 'TotalInterview',
           type: 'line',
-          yAxisIndex: 2,
+          yAxisIndex: 3,
           data: dataSource.map((item: any) => item[4]) // Extracting age from data source
         }
       ]
     };
+
   }
 
   getDataSourceStackedBar(): any[] {
@@ -627,7 +618,7 @@ export class CompanyDashboardComponent implements OnInit {
     ];
   }
   prepareSeriesData(data: any[]): any[] {
-    return data.map(item => ({
+    return data.map((item: any) => ({
       name: item.name,
       type: item.type || 'bar',
       stack: item.stack || 'total',
@@ -679,7 +670,7 @@ export class CompanyDashboardComponent implements OnInit {
       ];
 
       // Find data for current month from input data
-      const monthData = data.find(item => item.month === currentMonth && item.year === currentYear);
+      const monthData = data.find((item: any) => item.month === currentMonth && item.year === currentYear);
 
       // If monthData exists, update interviewTypeWithCounts
       if (monthData) {
@@ -720,7 +711,7 @@ export class CompanyDashboardComponent implements OnInit {
       queryParams: {
         jobStatus: status
       }
-    }) 
+    })
   }
 
   getJobSumTotal() {

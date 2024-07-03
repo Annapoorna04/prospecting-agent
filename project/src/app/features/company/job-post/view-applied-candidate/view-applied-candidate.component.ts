@@ -58,11 +58,11 @@ export class ViewAppliedCandidateComponent implements OnInit {
 
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Scheduled', value: 'INTERVIEW_SCHEDULED' },
+    { name: 'Scheduled', value: 'InterviewScheduled' },
     { name: 'Onhold', value: 'ONHOLD' },
-    { name: 'Reject', value: 'REJECTED' },
-    { name: 'Shortlisted', value: 'AppShortlisted' },
-    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+    { name: 'Reject', value: 'Rejected' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Not Shortlisted', value: 'NotShortlisted' },
   ]
 
   selectedStatus: any
@@ -100,7 +100,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
-    public companySerice:CompanyService,
+    public companySerice: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
