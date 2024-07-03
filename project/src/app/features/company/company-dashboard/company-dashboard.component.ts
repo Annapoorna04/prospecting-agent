@@ -12,7 +12,6 @@ import { provideEcharts } from 'ngx-echarts';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { CandidateService } from '../services/candidate.service';
 import { CompanyService } from '../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
 @Component({
@@ -145,6 +144,7 @@ export class CompanyDashboardComponent implements OnInit {
   };
 
   resize() {
+    if (isPlatformBrowser(this.platformId)) {
     fromEvent(window, 'resize')
       .pipe(debounceTime(200))
       .subscribe((e) => {
@@ -158,6 +158,7 @@ export class CompanyDashboardComponent implements OnInit {
           });
         }
       });
+    }
   }
 
   toggleDropdownValue(e: any) {

@@ -292,21 +292,22 @@ export class AppComponent implements OnInit {
             //   featureCode = 'CLONEJOB'
             // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
             if (['/jobs/post-job'].includes(data.routes)) {
-              if (checkCreditRoutes.some((route) => data.startsWith(route))) {
-                this.loadingService.showLoading();
-                this.jobPostService
-                  ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
-                  ?.subscribe((res) => {
-                    this.loadingService.hideLoading();
-                    if (res?.data) {
-                      this.navigateTo(data);
-                    } else {
-                      this.navigateTo('/company/jobs?isCreditSufficient=false');
-                    }
-                  });
-              } else {
-                this.navigateTo(data);
-              }
+              // if (checkCreditRoutes.some((route) => data.startsWith(route))) {
+              //   this.loadingService.showLoading();
+              //   this.jobPostService
+              //     ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
+              //     ?.subscribe((res) => {
+              //       this.loadingService.hideLoading();
+              //       if (res?.data) {
+              //         this.navigateTo(data);
+              //       } else {
+              //         this.navigateTo('/company/jobs?isCreditSufficient=false');
+              //       }
+              //     });
+              // } else {
+              //   this.navigateTo(data);
+              // }
+              this.navigateTo(data);
             }
 
             if (data.includes('/company/create-user')) {
@@ -314,7 +315,9 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/company/dashboard');
               }
             }
+            
           }
+          
           break;
       }
     } else {

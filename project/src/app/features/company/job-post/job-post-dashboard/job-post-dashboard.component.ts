@@ -175,11 +175,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService,
   ) {
-    if (isPlatformBrowser(this.platformId)) {
-      if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
-        this.isSufficientCreditJobModal = true;
-      }
-    }
+    // if (isPlatformBrowser(this.platformId)) {
+    //   if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
+    //     this.isSufficientCreditJobModal = true;
+    //   }
+    // }
 
     const roleManagementPrivilege = this.companySerice.getRoleMAnagementPrivalage(2); // Assuming 2 is the featureID
     console.log(roleManagementPrivilege)
@@ -408,34 +408,34 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   public postJob(): void {
-    // this.router.navigate(['/company/jobs/post-job']);
-    const companyCode = this.loginData?.companyCode;
-    this.loadingService.showLoading();
-    this.jobPostService
-      ?.checkCreditSufficient(companyCode, 'CREATEJOB')
-      ?.subscribe(
-        (res) => {
-          this.loadingService.hideLoading();
-          if (res?.data) {
-            this.router.navigate(['/company/jobs/post-job']);
-          } else {
-            this.isSufficientCreditJobModal = true;
-            // this.toastService.add({
-            //   summary: 'POST JOB',
-            //   severity: 'error',
-            //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
-            // });
-          }
-        },
-        (err) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'Create Profile',
-            severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
-          });
-        }
-      );
+    this.router.navigate(['/company/jobs/post-job']);
+    // const companyCode = this.loginData?.companyCode;
+    // this.loadingService.showLoading();
+    // this.jobPostService
+    //   ?.checkCreditSufficient(companyCode, 'CREATEJOB')
+    //   ?.subscribe(
+    //     (res) => {
+    //       this.loadingService.hideLoading();
+    //       if (res?.data) {
+    //         this.router.navigate(['/company/jobs/post-job']);
+    //       } else {
+    //         this.isSufficientCreditJobModal = false;
+    //         // this.toastService.add({
+    //         //   summary: 'POST JOB',
+    //         //   severity: 'error',
+    //         //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+    //         // });
+    //       }
+    //     },
+    //     (err) => {
+    //       this.loadingService.hideLoading();
+    //       this.toastService.add({
+    //         summary: 'Create Profile',
+    //         severity: 'error',
+    //         detail: `Error ${this.userService.getErrorMassage()}`,
+    //       });
+    //     }
+    //   );
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {

@@ -42,11 +42,11 @@ export class JobPostComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object
     ) {
-     if(isPlatformBrowser(this.platformId)){
-       if(this.route?.snapshot?.queryParams['isCreditSufficient']) {
-         this.isSufficientCreditJobModal = true;
-        }
-      }
+    //  if(isPlatformBrowser(this.platformId)){
+    //    if(this.route?.snapshot?.queryParams['isCreditSufficient']) {
+    //      this.isSufficientCreditJobModal = true;
+    //     }
+    //   }
      }
   items: any = [];
   gridColumns: any = [];
@@ -185,32 +185,33 @@ export class JobPostComponent implements OnInit, OnDestroy {
   public postJob():void {
 
     // this.router.navigate(['/company/jobs/post-job']);
-    const companyCode = this.loginData?.companyCode;
-    this.loadingService.showLoading();
-    this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{
-      this.loadingService.hideLoading();
-      if(res?.data)
-      {
-        this.router.navigate(['/company/jobs/post-job']);
-      }
-      else{
-        this.isSufficientCreditJobModal = true;
-        // this.toastService.add({
-        //   summary: 'POST JOB',
-        //   severity: 'error',
-        //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
-        // });
-      }
+    // const companyCode = this.loginData?.companyCode;
+    // this.loadingService.showLoading();
+    // this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{
+    //   this.loadingService.hideLoading();
+    //   if(res?.data)
+    //   {
+    //     this.router.navigate(['/company/jobs/post-job']);
+    //   }
+    //   else{
+    //     this.isSufficientCreditJobModal = true;
+    //     // this.toastService.add({
+    //     //   summary: 'POST JOB',
+    //     //   severity: 'error',
+    //     //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+    //     // });
+    //   }
 
-    },
-    (err)=>{
-      this.loadingService.hideLoading();
-      this.toastService.add({
-        summary: 'Create Profile',
-        severity: 'error',
-        detail: `Error ${this.userService.getErrorMassage()}`,
-      });
-    })
+    // },
+    // (err)=>{
+    //   this.loadingService.hideLoading();
+    //   this.toastService.add({
+    //     summary: 'Create Profile',
+    //     severity: 'error',
+    //     detail: `Error ${this.userService.getErrorMassage()}`,
+    //   });
+    // })
+    this.router.navigate(['/company/jobs/post-job']);
   }
 
   public onSearchQueryInput(event: Event): void {
