@@ -115,7 +115,7 @@ export class InterviewsComponent implements OnInit {
   ];
 
 
-  selectDate: string = 'Last 12 months';
+  selectDate: string = '';
   currentDate: Date = new Date();
   typesTemp: any
   roundTemp: any
@@ -243,8 +243,8 @@ export class InterviewsComponent implements OnInit {
       interviewType: [[]],
       interviewStatus: [this.fethedInterviewStatus ? [this.fethedInterviewStatus] : []],
       interviewRound: [[]],
-      minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
-      maxDate: [new Date()],
+      minDate: [],
+      maxDate: [],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]
     })
@@ -276,7 +276,7 @@ export class InterviewsComponent implements OnInit {
 
 
   onClearFilterClick() {
-    this.selectDate = 'Last 12 months';
+    this.selectDate = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.typesTemp = ''

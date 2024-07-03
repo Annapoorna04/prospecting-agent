@@ -16,7 +16,7 @@
 
                <div>
                   <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
-                     label="Filter" (click)="op.toggle($event)"></button>
+                     label="Filter" (click)="onFilter($event)"></button>
                </div>
             </div>
 
@@ -127,7 +127,7 @@
                                     <label for="date-calender">
                                        <img src="assets/images/acute.svg" alt="">
                                     </label>
-                                    <div>{{upcomeData.startTime | date: 'h:mm a'}}</div>
+                                    <div>{{upcomeData.startTime}}</div>
                                  </div>
                               </div>
                            </div>
@@ -155,7 +155,7 @@
    <!-- END OF PAGE CONTENT SECTION -->
 </div>
 
-<p-overlayPanel #op>
+<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true">
    <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
    <div class="d-flex mt-1">
       <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>

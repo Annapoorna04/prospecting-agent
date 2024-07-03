@@ -43,8 +43,8 @@ export class InterviewerDashboardComponent implements OnInit {
   selectedDate: any = new Date()
   userID!: number
   filterDate: string = 'Last 30 days'
-  startDate: Date | null = null;
-  endDate: Date | null = null;
+  startDate: Date | '' = '';
+  endDate: Date | '' = '';
 
   dayMap: any = {
     'Sunday': RRule.SU,
@@ -132,9 +132,9 @@ export class InterviewerDashboardComponent implements OnInit {
     this.router.navigateByUrl(`interviewer/set-availability?type=calendar&month=${dateFullMonth}&year=${dateFullYear}`)
   }
 
-  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
+  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
     this.loadingService.showLoading();
-    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, startDate || null, endDate || null).subscribe({
+    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, startDate || '', endDate || '').subscribe({
       next: (res: any) => {
         if (res.success) {
           this.loadingService.hideLoading();
@@ -147,9 +147,9 @@ export class InterviewerDashboardComponent implements OnInit {
     })
   }
 
-  getInterviewerDashboard(startDate?: Date | null, endDate?: Date | null) {
+  getInterviewerDashboard(startDate?: Date | '', endDate?: Date | '') {
     this.loadingService.showLoading();
-    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID, startDate || null, endDate || null).subscribe({
+    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID, startDate || '', endDate || '').subscribe({
       next: (res: any) => {
         if (res.success) {
           this.loadingService.hideLoading();
@@ -255,8 +255,8 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   clearFilter() {
-    this.startDate = null;
-    this.endDate = null;
+    this.startDate = '';
+    this.endDate = '';
     this.getDashboardData();
     this.poverlayPanel.hide();
   }
@@ -408,6 +408,12 @@ export class InterviewerDashboardComponent implements OnInit {
       }
     })
 
+  }
+
+  onFilter(e: any){
+    // const fakeEvent: any = {}; // Simulate an empty event object
+    //   this.poverlayPanel.show(fakeEvent);
+      this.poverlayPanel.toggle(e);
   }
 
 }

@@ -164,8 +164,9 @@ export class CompanyDashboardComponent implements OnInit {
   toggleDropdownValue(e: any) {
     // console.log(e);
     if (e == 0) {
-      const fakeEvent: any = {}; // Simulate an empty event object
-      this.poverlayPanel.show(fakeEvent);
+      // const fakeEvent: any = {}; // Simulate an empty event object
+      // this.poverlayPanel.show(fakeEvent);
+      this.poverlayPanel.toggle(e)
       return
     }
     this.onChangeSelectDate(e)

@@ -104,13 +104,13 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
-  getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
+  getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | '', dateTo?: Date | '') {
     let startDate = dateFrom ? dateFrom.toISOString() : ''
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
 
-  getinterviewdashboardinterviewsection(interviewID: number, dateFrom?: Date | null, dateTo?: Date | null) {
+  getinterviewdashboardinterviewsection(interviewID: number, dateFrom?: Date | '', dateTo?: Date | '') {
     let startDate = dateFrom ? dateFrom.toISOString() : ''
     let endDate = dateTo ? dateTo.toISOString() : ''
     return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
