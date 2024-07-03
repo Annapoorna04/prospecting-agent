@@ -146,7 +146,6 @@ export class CompanyDashboardComponent implements OnInit {
   };
 
   resize() {
-    if (isPlatformBrowser(this.platformId)) {
     fromEvent(window, 'resize')
       .pipe(debounceTime(200))
       .subscribe((e) => {
@@ -160,7 +159,6 @@ export class CompanyDashboardComponent implements OnInit {
           });
         }
       });
-    }
   }
 
   toggleDropdownValue(e: any) {
