@@ -15,6 +15,8 @@ import { InterviewSchedule } from "../../company/models/company.model";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { CandidateService } from "../candidate.service";
 import { UserService } from "../../../shared/services/user.service";
+import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
+import moment from "moment";
 
 @Component({
   selector: 'hb-interviews-jobseeker',
@@ -118,9 +120,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
     { label: 'Last 12 months' },
   ];
 
-  selectDate: string = 'Last 12 months';
+  // selectDate: string = 'Last 12 months';
+  selectDate: string = '';
   currentDate: Date = new Date();
-
 
   typesTemp: any
   statusTemp: any
@@ -139,7 +141,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
     private confirmationService: ConfirmationService,
     private candidateService: CandidateService,
     private userService: UserService,
-    private toastService: MessageService) {
+    private toastService: MessageService,
+    private availabilityService: AvailabilityService
+  ) {
   }
 
   ngOnInit(): void {
@@ -257,8 +261,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
       interviewType: [[]],
       interviewStatus: [[]],
       interviewRound: [[]],
-      minDate: [new Date(new Date().setFullYear(new Date().getFullYear() - 1))],
-      maxDate: [new Date()],
+      minDate: [],
+      maxDate: [],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]
     })
@@ -310,6 +314,20 @@ export class JobSeekerInterviewsComponent implements OnInit {
         })
         this.paginationArray = []
         this.interviewList = data.data.interviewSearchData
+        this.interviewList = this.interviewList.map((interviewData:any)=>{
+          let formData = {...interviewData}
+          formData.startTime = formData.startTime.split(' ');
+          if(formData.startTime.length > 2)
+            {
+              formData.startTime.shift();
+              formData.startTime[0]= formData.startTime[0].split(':')
+              formData.startTime[0].pop()
+              formData.startTime[0] = formData.startTime[0].join(':')
+            }
+          formData.startTime = formData.startTime.join(' ')
+          formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          return formData
+        })
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }

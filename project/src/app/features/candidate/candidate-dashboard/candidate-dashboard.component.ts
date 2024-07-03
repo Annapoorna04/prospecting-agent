@@ -9,6 +9,7 @@ import moment from 'moment';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -46,6 +47,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   containerName: string = ''
+  user: any = {};
 
 
   constructor(private toastService: MessageService,
@@ -55,6 +57,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     @Inject(PLATFORM_ID) private platformId: Object,
     private cdr: ChangeDetectorRef,
     private element: ElementRef,
+    private availabilityService: AvailabilityService,
     private commonService: CommonService) {
   }
 
@@ -64,6 +67,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       if (data) {
         var loginData = JSON.parse(data);
         this.userID = loginData?.user?.userID;
+        this.user = {firstName: loginData?.user?.firstName,lastname: loginData?.user?.lastname};
         this.containerName = loginData?.user?.containerName;
 
         this.getDashboardSummary();
@@ -139,7 +143,19 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate, endDate).subscribe((res) => {
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
-        let formObject = { ...e }
+      let formObject = { ...e }
+      formObject.startTime = formObject.startTime.split(' ');
+      if(formObject.startTime.length > 2)
+        {
+          formObject.startTime.shift();
+          formObject.startTime[0]= formObject.startTime[0].split(':')
+          formObject.startTime[0].pop()
+          formObject.startTime[0] = formObject.startTime[0].join(':')
+        }
+      formObject.startTime = formObject.startTime.join(' ')
+      formObject.startTime = this.availabilityService.convertToTargetTimeZoneSet(formObject.startTime);
+          
+      
         if (formObject?.blobContainerName && formObject?.profilePhoto) {
           this.commonService.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
             //console.log(e);

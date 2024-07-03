@@ -15,6 +15,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { InterviewSchedule } from '../../company/models/company.model';
 import { InterviewerService } from '../interviewer.service';
 import { UserService } from '../../../shared/services/user.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-interviews',
@@ -138,6 +139,7 @@ export class InterviewsComponent implements OnInit {
     private confirmationService: ConfirmationService,
     private interviewService: InterviewerService,
     private userService: UserService,
+    private availabilityService: AvailabilityService,
     private toastService: MessageService) {
 
       this.route.queryParams.subscribe((params: any) => {
@@ -327,7 +329,21 @@ export class InterviewsComponent implements OnInit {
           }
         })
         this.paginationArray = []
-        this.interviewList = data.data.interviewSearchData
+        this.interviewList = data.data.interviewSearchData;
+        this.interviewList = this.interviewList.map((interviewData:any)=>{
+          let formData = {...interviewData}
+          formData.startTime = formData.startTime.split(' ');
+          if(formData.startTime.length > 2)
+            {
+              formData.startTime.shift();
+              formData.startTime[0]= formData.startTime[0].split(':')
+              formData.startTime[0].pop()
+              formData.startTime[0] = formData.startTime[0].join(':')
+            }
+          formData.startTime = formData.startTime.join(' ')
+          formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          return formData
+        })
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }

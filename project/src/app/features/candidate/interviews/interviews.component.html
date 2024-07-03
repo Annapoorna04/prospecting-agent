@@ -39,14 +39,16 @@
                      <ng-template pTemplate="header">
                         <span class="mb-2">Select Date</span>
                      </ng-template>
-                     <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                     <p-dropdown placeholder="Select Date" [options]="selectedDate" optionLabel="label" optionValue="label"
                         [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                         (onChange)="onChangeSelectDate($event)"></p-dropdown>
                      <div class="mt-2">
                         <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                         <div class="d-flex mt-1">
-                           <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
-                              [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                          
+                              <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                                 [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                         
                            <p-calendar placeholder="End Date" formControlName="maxDate"
                               (ngModelChange)="onChangeDate()"></p-calendar>
                         </div>
@@ -287,7 +289,8 @@
                                     {{interviewData?.inteviewDate |
                                     date:'mediumDate'}}</div> |
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                    {{interviewData?.startTime}}</div> |
+                                    {{interviewData?.startTime}}
+                                 </div> |
                                  <div
                                     style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
                                     <span>

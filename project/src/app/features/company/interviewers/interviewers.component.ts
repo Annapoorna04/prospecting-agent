@@ -123,7 +123,8 @@ export class InterviewersComponent implements OnInit {
   totalRecords: number = 0;
 
   loginData: any
-  selectDate: string = 'Last 12 months';
+  // selectDate: string = 'Last 12 months';
+  selectDate: string = '';
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
@@ -197,8 +198,8 @@ export class InterviewersComponent implements OnInit {
       pageOffSet: [1],
       pageSize: [10],
       interviewerStatus: ['all'],
-      minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
-      maxDate: [new Date()],
+      minDate: [],
+      maxDate: [],
       sortBy: ['Experience_Asc'],
       companyID: [this.loginData.companyID]
     })
