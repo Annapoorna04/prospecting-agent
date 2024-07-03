@@ -280,9 +280,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.isOtherReasons = true;
         this.closeJobForm.controls.reason.setValue('');
       } else if (x === '1') {
-        this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
-      } else if (x === '2') {
         this.closeJobForm.controls.reason.setValue('Positions fulfilled');
+      } else if (x === '2') {
+        this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
       }
     });
   }
@@ -535,6 +535,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (status === 'CLOSED') {
       payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
+      if(this.closeJobForm.controls.radio.value == 2){
+        payload.status = 'CANCELLED';
+      }
       detail = ['closed', 'closing'];
     } else if (status === 'ONHOLD') {
       summary = 'Onhold';
