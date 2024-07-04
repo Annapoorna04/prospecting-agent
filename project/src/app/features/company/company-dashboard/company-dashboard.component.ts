@@ -20,14 +20,14 @@ import { Router } from '@angular/router';
   templateUrl: './company-dashboard.component.html',
   styleUrls: ['./company-dashboard.component.scss'],
   providers: [provideEcharts()],
-  encapsulation:ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None
 })
 export class CompanyDashboardComponent implements OnInit {
 
   images = {
     oi: `${environment.imageSrc}/oi-2.png`,
     pi: `${environment.imageSrc}/pi.png`,
-    invitecollegue: `${environment.imageSrc}/invite-colleague.png`,
+    invitecollegue: `${environment.imageSrc}/invite-colleague.png`, 
     iapplication: `${environment.imageSrc}/interview-application.png`,
     ischedule: `${environment.imageSrc}/interview-schedule.png`,
     icompleted: `${environment.imageSrc}/interview-completed.png`,
@@ -536,6 +536,17 @@ export class CompanyDashboardComponent implements OnInit {
     const colors = ['#418AF0', '#D47AF8', '#4E4BCC', '#D6E353'];
     console.log({ dataSource });
 
+    const botInterviewData = dataSource.map((item: any) => item[1]);
+    const virtualData = dataSource.map((item: any) => item[2]);
+    const inPersonData = dataSource.map((item: any) => item[3]);
+    const totalInterview = dataSource.map((item: any) => item[4]);
+
+    // Finding the maximum value among BotInterview, Virtual, and InPerson
+    let max = Math.max(...botInterviewData, ...virtualData, ...inPersonData);
+    console.log({ max });
+    max = max + 3
+
+    // Constructing the chart options
     this.stackedLineBarOption = {
       color: colors,
       tooltip: {
@@ -557,54 +568,57 @@ export class CompanyDashboardComponent implements OnInit {
       yAxis: [
         {
           type: 'value',
-          name: 'BotInterview',
-          show: false
+          name: '',
+          show: true,
+          max: max
         },
         {
           type: 'value',
           name: 'Virtual',
           show: false,
           position: 'right',
-          offset: 80
+          offset: 80,
+          max: max // Set max value for Virtual yAxis
         },
         {
           type: 'value',
           name: 'InPerson',
-          show: false
+          show: false,
+          max: max // Set max value for InPerson yAxis
         },
-        {
-          type: 'value',
-          name: '',
-          position: 'left',
-          axisLabel: {
-            formatter: '{value}' // Ensure formatter is set correctly for numeric values
-          }
-        }
+        // {
+        //   type: 'value',
+        //   name: 'TotalInterview',
+        //   show: false,
+        //   max: max // Set max value for InPerson yAxis
+        // },
+
+
       ],
       series: [
         {
           name: 'BotInterview',
           type: 'bar',
-          data: dataSource.map((item: any) => item[1]) // Extracting score from data source
+          data: botInterviewData // Use extracted BotInterview data
         },
         {
           name: 'Virtual',
           type: 'bar',
           yAxisIndex: 1,
-          data: dataSource.map((item: any) => item[2]) // Extracting score from data source
+          data: virtualData // Use extracted Virtual data
         },
         {
           name: 'InPerson',
           type: 'bar',
           yAxisIndex: 2,
-          data: dataSource.map((item: any) => item[3]) // Extracting score from data source
+          data: inPersonData // Use extracted InPerson data
         },
-        {
-          name: 'TotalInterview',
-          type: 'line',
-          yAxisIndex: 3,
-          data: dataSource.map((item: any) => item[4]) // Extracting age from data source
-        }
+        // {
+        //   name: 'TotalInterview',
+        //   type: 'line',
+        //   yAxisIndex: 3,
+        //   data: totalInterview // Extracting age from data source
+        // }
       ]
     };
 
