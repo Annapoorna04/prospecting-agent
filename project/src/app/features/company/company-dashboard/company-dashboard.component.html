@@ -19,6 +19,20 @@
                         [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
                         optionLabel="name" optionValue="value" placeholder="Filter" />
 
+                    <!-- <p-dropdown [style]="{ width: '200px' }" [options]="dorpdownValue"
+                        [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
+                        optionLabel="name" optionValue="value" placeholder="Filter">
+
+                        <ng-template let-item pTemplate="selectedItem">
+                            <div>{{ item.name }}</div>
+                        </ng-template>
+
+                        <ng-template let-option pTemplate="item">
+                            <div>{{ option.name }}</div>
+                        </ng-template>
+
+                    </p-dropdown> -->
+
                     <p-overlayPanel #op class="dashboard-overlay" [dismissable]="false" [showCloseIcon]="true">
                         <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
                         <div class="d-flex mt-1">

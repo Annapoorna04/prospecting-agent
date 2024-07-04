@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -20,6 +20,7 @@ import { Router } from '@angular/router';
   templateUrl: './company-dashboard.component.html',
   styleUrls: ['./company-dashboard.component.scss'],
   providers: [provideEcharts()],
+  encapsulation:ViewEncapsulation.None
 })
 export class CompanyDashboardComponent implements OnInit {
 
