@@ -185,8 +185,8 @@ export class InterviewerDashboardComponent implements OnInit {
       return 'Scheduled'
     } else if (type.toLowerCase() === 'interviewcompleted') {
       return 'Completed'
-    } else if (type.toLowerCase() === 'canceled') {
-      return 'Canceled'
+    } else if (type.toLowerCase() === 'cancelled') {
+      return 'Cancelled'
     } else return ''
   }
 
