@@ -390,8 +390,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         return '#5cb85c'; // Green
       case 'CLOSED':
         return '#d9534f'; // Red
-      // case 'CANCELLED':
-      //   return '#d9534f'; // Red
+      case 'CANCELLED':
+        return '#d9534f'; // Red
       case 'ONHOLD':
         return '#f0ad4e'; // Orange
       case 'DRAFTED':
@@ -535,7 +535,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (status === 'CLOSED') {
       payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
-      if(this.closeJobForm.controls.radio.value == 2){
+      if (this.closeJobForm.controls.radio.value == 2) {
         payload.status = 'CANCELLED';
       }
       detail = ['closed', 'closing'];

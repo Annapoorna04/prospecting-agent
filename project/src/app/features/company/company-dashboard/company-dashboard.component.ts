@@ -27,7 +27,7 @@ export class CompanyDashboardComponent implements OnInit {
   images = {
     oi: `${environment.imageSrc}/oi-2.png`,
     pi: `${environment.imageSrc}/pi.png`,
-    invitecollegue: `${environment.imageSrc}/invite-colleague.png`, 
+    invitecollegue: `${environment.imageSrc}/invite-colleague.png`,
     iapplication: `${environment.imageSrc}/interview-application.png`,
     ischedule: `${environment.imageSrc}/interview-schedule.png`,
     icompleted: `${environment.imageSrc}/interview-completed.png`,
@@ -63,24 +63,32 @@ export class CompanyDashboardComponent implements OnInit {
   echartStackedBargraphOption!: ECharts;
 
   option!: EChartsOption
-  drodownSelectedValue: any = 30
+  drodownSelectedValue: any
   stackedBarAvgTimeOption!: EChartsOption
   stackedLineBarOption!: EChartsOption
 
   currentUser$: Observable<ICurrentUser | null>;
 
   interviewStatus = [
-    { name: 'AppShortlisted', value: 'AppShortlisted' },
-    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
-    { name: 'Canceled', value: 'Canceled' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'NotShortlisted', value: 'NotShortlisted' },
+    { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
+    { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
+    { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
     { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'EmailSent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'OnHold', value: 'OnHold' },
   ]
+
 
   interviewCardData = {
     FinalSelection: 0,
-    Canceled: 0,
+    Cancelled: 0,
     InterviewScheduled: 0,
     InterviewCompleted: 0,
   }
@@ -163,14 +171,14 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   toggleDropdownValue(e: any) {
-    // console.log(e);
-    if (e == 0) {
-      // const fakeEvent: any = {}; // Simulate an empty event object
-      // this.poverlayPanel.show(fakeEvent);
+    console.log(e);
+    if (e && e == 0) {
       this.poverlayPanel.toggle(e)
       return
     }
-    this.onChangeSelectDate(e)
+    else {
+      this.onChangeSelectDate(e)
+    }
   }
 
 
@@ -192,14 +200,19 @@ export class CompanyDashboardComponent implements OnInit {
   interviewActivityData: any
 
 
-  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
+  getDashboardSummary(startDate?: any, endDate?: any) {
     this.loaderService.showLoading();
     let fo = <any>{}
 
     fo.companyAdminID = this.userID
     fo.companyID = this.companyID
-    fo.startDate = startDate ? startDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
-    fo.endDate = endDate ? endDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
+    // fo.startDate = startDate ? startDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
+    // fo.endDate = endDate ? endDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
+
+    if (startDate && endDate) {
+      fo.startDate = startDate
+      fo.endDate = endDate
+    }
 
     this.comapnyservice.getCompanyDahboardCardData(fo).subscribe({
       next: (cardDate: any) => {
@@ -207,7 +220,7 @@ export class CompanyDashboardComponent implements OnInit {
         this.cardData = cardDate.data
 
         this.interviewCardData.FinalSelection = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'FinalSelection')
-        this.interviewCardData.Canceled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'Canceled')
+        this.interviewCardData.Cancelled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'Cancelled')
         this.interviewCardData.InterviewScheduled = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewScheduled')
         this.interviewCardData.InterviewCompleted = this.getCountByStatus(this.cardData?.totalInterviewsStatusCount, 'InterviewCompleted')
 
@@ -226,7 +239,7 @@ export class CompanyDashboardComponent implements OnInit {
             // console.log(gd)
             this.graphData = gd.data
             this.loaderService.hideLoading()
-            let ed: any = endDate ? endDate : new Date()
+            let ed: any = new Date()
             let dateObject: any = new Date(ed)
             const month = dateObject.getMonth() + 1; // getMonth() returns zero-based (0 for January), so add 1
             const year = dateObject.getFullYear();
@@ -396,6 +409,8 @@ export class CompanyDashboardComponent implements OnInit {
       this.startDate = minDate;
       this.endDate = new Date();
       this.getDashboardSummary(this.startDate, this.endDate)
+    } else {
+      this.getDashboardSummary()
     }
   }
 
@@ -733,9 +748,9 @@ export class CompanyDashboardComponent implements OnInit {
     const sum = this.jobCardData.ACTIVE + this.jobCardData.CLOSED + this.jobCardData.ONHOLD + this.jobCardData.CANCELLED;
     return sum
   }
-
+  
   getJobInterviewTotal() {
-    const sum = this.interviewCardData.FinalSelection + this.interviewCardData.Canceled +
+    const sum = this.interviewCardData.FinalSelection + this.interviewCardData.Cancelled +
       this.interviewCardData.InterviewCompleted + this.interviewCardData.InterviewScheduled;
     return sum
   }

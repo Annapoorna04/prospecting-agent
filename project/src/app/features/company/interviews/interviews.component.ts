@@ -102,15 +102,55 @@ export class InterviewsComponent implements OnInit {
 
   ];
 
-  interviewStatus = [
-    { name: 'AppShortlisted', value: 'AppShortlisted' },
-    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
-    { name: 'Canceled', value: 'Canceled' },
+  interviewStatus = [  
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'NotShortlisted', value: 'NotShortlisted' },
+    { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
+    { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
+    { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
     { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'EmailSent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'OnHold', value: 'OnHold' },
   ]
 
+
+  getStatusDisplayName(statusName: any): string {
+    switch (statusName) {
+      case 'Shortlisted':
+        return 'Shortlisted';
+      case 'NotShortlisted':
+        return 'Not Shortlisted';
+      case 'CancelledByCandidate':
+        return 'Cancelled By Candidate';
+      case 'CancelledByInterviewer':
+        return 'Cancelled By Interviewer';
+      case 'CancelledByCompany':
+        return 'Cancelled By Company';
+      case 'InterviewScheduled':
+        return 'Interview Scheduled';
+      case 'InterviewCompleted':
+        return 'Interview Completed';
+      case 'FeedbackRemaining':
+        return 'Feedback Remaining';
+      case 'Pending':
+        return 'Pending';
+      case 'EmailSent':
+        return 'Email Sent';
+      case 'Selected':
+        return 'Selected';
+      case 'Rejected':
+        return 'Rejected';
+      case 'OnHold':
+        return 'On Hold';
+      default:
+        return statusName; 
+    }
+  }
 
   interviewTypesListMaster: any = []
   interviewTypesList: any = []
@@ -147,6 +187,12 @@ export class InterviewsComponent implements OnInit {
       console.log(params);
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
+        if (this.fethedInterviewStatus == 'Cancelled') {
+          this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany']
+        }
+        else{
+          this.fethedInterviewStatus = [this.fethedInterviewStatus]
+        }
       }
     })
     this.buildForm()
@@ -215,7 +261,7 @@ export class InterviewsComponent implements OnInit {
       sortBy: [true],
       bulkAction: ['Reschedule'],
       interviewType: [[]],
-      interviewStatus: [this.fethedInterviewStatus ? [this.fethedInterviewStatus] : []],
+      interviewStatus: [this.fethedInterviewStatus ? [...this.fethedInterviewStatus] : []],
       interviewRound: [[]],
       minDate: [],
       maxDate: [],
@@ -274,16 +320,15 @@ export class InterviewsComponent implements OnInit {
         })
         this.paginationArray = []
         this.interviewList = data.data.interviewSearchData;
-        this.interviewList = this.interviewList.map((interviewData:any)=>{
-          let formData = {...interviewData}
+        this.interviewList = this.interviewList.map((interviewData: any) => {
+          let formData = { ...interviewData }
           formData.startTime = formData.startTime.split(' ');
-          if(formData.startTime.length > 2)
-            {
-              formData.startTime.shift();
-              formData.startTime[0]= formData.startTime[0].split(':')
-              formData.startTime[0].pop()
-              formData.startTime[0] = formData.startTime[0].join(':')
-            }
+          if (formData.startTime.length > 2) {
+            formData.startTime.shift();
+            formData.startTime[0] = formData.startTime[0].split(':')
+            formData.startTime[0].pop()
+            formData.startTime[0] = formData.startTime[0].join(':')
+          }
           formData.startTime = formData.startTime.join(' ')
           formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
           return formData
@@ -639,7 +684,7 @@ export class InterviewsComponent implements OnInit {
         }
         this.interviewService.cancelbyinterviewer(payload).subscribe({
           next: (res: any) => {
-            if(res.success){
+            if (res.success) {
               this.loader.hideLoading();
               console.log(res)
               this.toastService.add({

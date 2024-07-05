@@ -311,6 +311,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         return this.jobPostService.getWorkPlaceMasterData().find(c => c.workplaceCode === id)?.workplaceType || '';
     }
     newPage(i: number) {
+
         if (i !== this.pageOffSet) {
             this.pageOffSet = i;
             if (this.page === 'applied-jobs') {
@@ -327,7 +328,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         this.onerror(err);
                     }
                 })
-            } else if (this.page === 'candidate-dashboard') {
+            } else if (this.page === 'candidate-jobs') {
                 this.pageNumber.emit(this.pageOffSet);
             }
         }

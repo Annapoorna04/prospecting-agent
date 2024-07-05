@@ -78,7 +78,7 @@
                                              <input type="checkbox" class="me-2 checkbox" [checked]="getCheckedStatus(data.name)"
                                                 (change)="statusChecked($event,data)">
                                              <div class="filter-fields d-flex justify-content-between w-100">
-                                                <span>{{data?.name}}</span>
+                                                <span>{{getStatusDisplayName(data?.name)}}</span>
                                                 <span>{{data?.count}}</span>
                                              </div>
                                           </li>
@@ -255,9 +255,7 @@
                                                         style="color: black;">
                                                         Status:</span>
                                                     <span
-                                                        [style.color]="getColor(interviewData?.status)">{{interviewData?.status
-                                                        |
-                                                        titlecase}}</span>
+                                                        [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
                                                 </div>
 
                                                 <div style="font-size: 14px;color: #1BA80F;"><span

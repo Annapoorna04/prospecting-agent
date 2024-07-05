@@ -15,7 +15,7 @@
                     <p>Explore seamless screening & hiring process</p>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end" style="position: relative !important;">
-                    <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue"
+                    <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue" [showClear]="true"
                         [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
                         optionLabel="name" optionValue="value" placeholder="Filter" />
 
@@ -79,15 +79,15 @@
                             <span class="card-head">OnHold</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
-                            <span class="card-value" style="color: #02C545;">{{jobCardData.ONHOLD}}</span>
+                            [ngStyle]="{ 'cursor' : jobCardData.CLOSED  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.CLOSED  > 0 ? navigateToJob('CLOSED') : ''">
+                            <span class="card-value" style="color: #02C545;">{{jobCardData.CLOSED}}</span>
                             <span class="card-head">Closed</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
-                            <span class="card-value" style="color: #6302BC;">{{jobCardData.ONHOLD}}</span>
+                            [ngStyle]="{ 'cursor' : jobCardData.CANCELLED  > 0 ? 'pointer' : 'default' }"
+                            (click)=" jobCardData.CANCELLED  > 0 ? navigateToJob('CANCELLED') : ''">
+                            <span class="card-value" style="color: #6302BC;">{{jobCardData.CANCELLED}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
                     </div>
@@ -138,9 +138,9 @@
                             <span class="card-head">Scheduled</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : interviewCardData.Canceled  > 0 ? 'pointer' : 'default' }"
-                            (click)=" interviewCardData.Canceled  > 0 ? navigateToInterview('Canceled') : ''">
-                            <span class="card-value" style="color: #FFAA00;">{{interviewCardData.Canceled}}</span>
+                            [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                            (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                            <span class="card-value" style="color: #FFAA00;">{{interviewCardData.Cancelled}}</span>
                             <span class="card-head">Cancelled</span>
                         </div>
                         <div class="dashboard-card" style="background-color: #DCFCE7;"

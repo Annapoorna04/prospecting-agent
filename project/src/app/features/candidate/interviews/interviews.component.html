@@ -39,16 +39,16 @@
                      <ng-template pTemplate="header">
                         <span class="mb-2">Select Date</span>
                      </ng-template>
-                     <p-dropdown placeholder="Select Date" [options]="selectedDate" optionLabel="label" optionValue="label"
-                        [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
+                     <p-dropdown placeholder="Select Date" [options]="selectedDate" optionLabel="label"
+                        optionValue="label" [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                         (onChange)="onChangeSelectDate($event)"></p-dropdown>
                      <div class="mt-2">
                         <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                         <div class="d-flex mt-1">
-                          
-                              <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
-                                 [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
-                         
+
+                           <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                              [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
+
                            <p-calendar placeholder="End Date" formControlName="maxDate"
                               (ngModelChange)="onChangeDate()"></p-calendar>
                         </div>
@@ -76,7 +76,7 @@
                                     <input type="checkbox" class="me-2 checkbox" [checked]="getCheckedStatus(data.name)"
                                        (change)="statusChecked($event,data)">
                                     <div class="filter-fields d-flex justify-content-between w-100">
-                                       <span>{{data?.name}}</span>
+                                       <span>{{getStatusDisplayName(data?.name)}}</span>
                                        <span>{{data?.count}}</span>
                                     </div>
                                  </li>
@@ -244,9 +244,8 @@
 
                                  <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
                                        Status:</span>
-                                    <span [style.color]="getColor(interviewData?.status)">{{interviewData?.status
-                                       |
-                                       titlecase}}</span>
+                                    <span
+                                       [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
                                  </div>
 
                                  <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
