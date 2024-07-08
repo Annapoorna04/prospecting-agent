@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { Subscription, map } from 'rxjs';
 import { SearchJobDataList } from '../candidate';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-candidate-job-details',
@@ -10,12 +10,21 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './candidate-job-details.component.scss'
 })
 export class CandidateJobDetailsComponent implements OnInit {
+
   isApplied: boolean = false;
   allAppliedJobs!: SearchJobDataList[];
   private candidateService = inject(CandidateService)
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private routeSubscription!: Subscription;
-  ngOnInit(){
+  currentUrl: any
+  clientPage: any
+  ngOnInit() {
+
+
+    this.currentUrl = this.router.url
+    this.clientPage = this.router.url.startsWith('/jobs/view-job-details') ? true : false
+
     let jobId: number;
     let allJobIds: Array<number>;
     this.routeSubscription = this.route.paramMap.subscribe(params => {
@@ -23,8 +32,8 @@ export class CandidateJobDetailsComponent implements OnInit {
       const jobIdParam = params.get('jobpost_id') || '0';
       jobId = parseInt(jobIdParam, 10);
     });
-    this.candidateService.getAppliedJobs(this.candidateService.getUserID(),1,100).pipe(
-      map(res=>res.data.searchJobDataList)
+    this.candidateService.getAppliedJobs(this.candidateService.getUserID(), 1, 100).pipe(
+      map(res => res.data.searchJobDataList)
     ).subscribe(
       (res) => {
         this.allAppliedJobs = res;
@@ -38,7 +47,7 @@ export class CandidateJobDetailsComponent implements OnInit {
   }
   ngOnDestroy(): void {
     if (this.routeSubscription) {
-        this.routeSubscription.unsubscribe();
+      this.routeSubscription.unsubscribe();
     }
-}
+  }
 }

@@ -4,7 +4,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -12,48 +12,53 @@ import { Router } from '@angular/router';
   styleUrl: './candidate-jobs.component.scss'
 })
 export class CandidateJobsComponent {
-    cities!: ICity[];
-    jobs: any;
-    countries!: ICountry[];
-    displayMinSalary: any;
-    displayMaxSalary: any;
-    displayMinExperience: any;
-    displayMaxExperience: any;
-    jobSearcherPayload!: JobSearcher;
-    salaryRange!: [number, number];
-    experienceRange!: [number, number];
-    selectedCity!: Array<number>;
-    selectedCountry!: number;
-    selectedJob!: string | null;
-    searchJobResponse!: SearchJobResponse;
-    pageOffSet!: number;
-    isSortByNew!: boolean;
-    toggleNewest = {
-      items: [
-        {
-          label: "Newest",
-          command: () => {
-            this.sortJobs('Newest');
-          }
-        },
-        {
-          label: "Oldest",
-          command: () => {
-            this.sortJobs('Oldest');
-          }
-        },
-      ],
-      default: "Newest"
-    }
-    loggedInCandidate: any
-     
+  cities!: ICity[];
+  jobs: any;
+  countries!: ICountry[];
+  displayMinSalary: any;
+  displayMaxSalary: any;
+  displayMinExperience: any;
+  displayMaxExperience: any;
+  jobSearcherPayload!: JobSearcher;
+  salaryRange!: [number, number];
+  experienceRange!: [number, number];
+  selectedCity!: Array<number>;
+  selectedCountry!: number;
+  selectedJob!: string | null;
+  searchJobResponse!: SearchJobResponse;
+  pageOffSet!: number;
+  isSortByNew!: boolean;
+  toggleNewest = {
+    items: [
+      {
+        label: "Newest",
+        command: () => {
+          this.sortJobs('Newest');
+        }
+      },
+      {
+        label: "Oldest",
+        command: () => {
+          this.sortJobs('Oldest');
+        }
+      },
+    ],
+    default: "Newest"
+  }
+  loggedInCandidate: any
+  currentUrl: any
+  clientPage = false
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private router: Router,
-    private element: ElementRef) {
+    private element: ElementRef,
+    private Route: ActivatedRoute) {
   }
   ngOnInit(): void {
+
+    this.currentUrl = this.router.url
+    this.clientPage = this.router.url == '/jobs' ? true : false
     this.pageOffSet = 1;
     this.isSortByNew = true;
     this.selectedCity = [];
@@ -62,7 +67,7 @@ export class CandidateJobsComponent {
     this.experienceRange = [0, 100];
     this.countries = this.candidateService.getCountries();
 
-    this.selectedCountry = this.candidateService.getCountryID();
+    this.selectedCountry = this.clientPage ? null : this.candidateService.getCountryID();
     this.jobSearcherPayload = {
       jobTitle: null,
       cityID: [],
@@ -75,12 +80,12 @@ export class CandidateJobsComponent {
       jobTypeID: [],
       pageOffSet: 1,
       sortByNew: this.isSortByNew,
-      userID: this.candidateService.getUserID()
+      userID: this.clientPage ? null : this.candidateService.getUserID()
     };
     this.jobs = this.candidateService.getSkills();
-    
+
     this.cities = this.candidateService.getCities();
-  
+
     this.configureSalaryRange();
     this.configureExperienceRange();
     this.onSearch(false);
@@ -166,16 +171,31 @@ export class CandidateJobsComponent {
       sortByNew: this.isSortByNew,
     };
     //console.log('final payload', this.jobSearcherPayload);
-    this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
-      next: (res: SearchJobResponse) => {
-        this.searchJobResponse = res;
-        this.loaderService.hideLoading();
-        //console.log('the response', this.searchJobResponse);
-      },
-      error: (err) => {
-        this.onerror(err);
-      }
-    });
+    if (this.clientPage) {
+      this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
+        next: (res: SearchJobResponse) => {
+          this.searchJobResponse = res;
+          this.loaderService.hideLoading();
+          //console.log('the response', this.searchJobResponse);
+        },
+        error: (err) => {
+          this.onerror(err);
+        }
+      });
+    } else {
+      this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
+        next: (res: SearchJobResponse) => {
+          this.searchJobResponse = res;
+          this.loaderService.hideLoading();
+          //console.log('the response', this.searchJobResponse);
+        },
+        error: (err) => {
+          this.onerror(err);
+        }
+      });
+    }
+
+
   }
   onerror(err: any): void {
     this.loaderService.hideLoading();

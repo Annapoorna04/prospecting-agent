@@ -16,6 +16,8 @@ import { A404PageComponent } from './core/components/a404-page/a404-page.compone
 import { RedirectedSetAvailability } from './core/components/redirected-set-availability/redirected-availability.component';
 import { SlotSelectionComponent } from './core/components/slot-selection/slot-selection.component';
 import { SetPassword } from './core/components/setPassword/set-password.component';
+import { CandidateJobsComponent } from './features/candidate/candidate-jobs/candidate-jobs.component';
+import { CandidateJobDetailsComponent } from './features/candidate/candidate-job-details/candidate-job-details.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -30,6 +32,13 @@ export const routes: Routes = [
   },
   {
     path: 'interviewer', canActivate: [HomeGuard], loadChildren: () => import('./features/interviewer/interviewer.module').then(m => m.InterviewerModule),
+  },
+  {
+    path: 'jobs', component: CandidateJobsComponent,
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'jobs/view-job-details/:jobpost_id', component: CandidateJobDetailsComponent
   },
   {
     path: 'signup/:type', component: AuthenticateComponent,

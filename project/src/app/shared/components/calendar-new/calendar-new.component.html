@@ -14,9 +14,9 @@
               <span style="z-index: 10 !important;"> {{ filterAvail(arg?.event?.title) }}</span>
               <span *ngIf="checkInterview(arg?.event?.title)"
                 (mouseenter)=" checkInterview(arg?.event?.title) ? fetchPopupData(arg,arg?.event?.title,$event) : ''"
-                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg) : ''">
+                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg,arg?.event?.title) : ''">
                 View interview details
-                <div style="position: relative;" [id]="returnTipDate(arg)" #dynamicDiv >
+                <div style="position: relative;" [id]="returnTipDate(arg,arg?.event?.title)" #dynamicDiv >
                   <ng-container *ngIf="showTooltip">
                     <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
                   </ng-container>

@@ -18,6 +18,7 @@ import { UserService } from '../../../shared/services/user.service';
 export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() appliedJob!: SearchJobResponse;
     @Input() order = 'Newest';
+    @Input() clientPage = false;
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();
@@ -32,7 +33,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     uploadedFileType: any = 'application/doc'
 
     showResumePopup = false
-    candidateInfo = {
+    candidateInfo: any = {
         name: '',
         email: '',
         city: '',
@@ -60,7 +61,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     ngOnInit(): void {
 
-        this.loginData = this.userService.getLoginData()
+        this.loginData = this.clientPage ? null : this.userService.getLoginData()
         //console.log('login data', this.loginData);
 
         //console.log('applied-job initialized')
@@ -88,7 +89,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             }
 
         });
-        this.candidateInfo = {
+        this.candidateInfo = this.clientPage ? {} : {
             name: this.candidateService.getFullName(),
             email: this.candidateService.getUserEmail(),
             city: this.candidateService.getUserCity(),
@@ -97,17 +98,20 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
         this.setupApplyForm();
 
-        this.candidateService.getCandidateData().subscribe({
-            next: (data: any) => {
-                this.loggedInCandidate = data.data
-                //console.log('logged', this.loggedInCandidate);
-                this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+        if (!this.clientPage) {
+            this.candidateService.getCandidateData().subscribe({
+                next: (data: any) => {
+                    this.loggedInCandidate = data.data
+                    //console.log('logged', this.loggedInCandidate);
+                    this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
-                if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
-                    this.uploadedFileType = 'application/pdf'
+                    if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+                        this.uploadedFileType = 'application/pdf'
+                    }
                 }
-            }
-        })
+            })
+        }
+
     }
 
     radioClicked(e: any) {
@@ -116,8 +120,8 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     private setupApplyForm(): void {
         this.applyForm = new FormGroup({
-            email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
-            mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+            email: new FormControl(this.clientPage ? null : this.candidateInfo?.email, [Validators.required, Validators.email]),
+            mobile: new FormControl(this.clientPage ? null : this.candidateInfo?.mobile[1], [Validators.required]),
         });
         this.applyForm.disable();
     }
@@ -335,6 +339,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     viewjobDetails(jobdata: SearchJobDataList) {
-        this.router.navigateByUrl(`jobseeker/view-job-details/${jobdata.jobPostID}`);
+        this.router.navigateByUrl(`${this.clientPage ? 'jobs' : 'jobseeker'}/view-job-details/${jobdata.jobPostID}`);
     }
 }

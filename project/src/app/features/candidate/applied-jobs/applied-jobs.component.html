@@ -4,9 +4,10 @@
       <img src="assets/images/dummy-user.png"
          style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
       <div class="d-flex flex-column justify-content-center ms-4">
-         <p style="color: black;">{{candidateInfo.name}}</p>
+         <p style="color: black;">{{ clientPage ? null :candidateInfo?.name}}</p>
          <!-- <p style="color: black">kaam</p> -->
-         <p>{{candidateInfo.city}}, {{candidateInfo.country | idToNamePipe : "countryID" | async }}</p>
+         <p>{{ clientPage ? null : candidateInfo?.city}}, {{ clientPage ? null : candidateInfo?.country | idToNamePipe :
+            "countryID" | async }}</p>
       </div>
    </div>
    <div [formGroup]="applyForm">
@@ -25,7 +26,7 @@
          <div>
             <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number" placeholder=""
                [required]="true" requiredErrorMessage="Please enter mobile number">
-               <span class="p-inputgroup-addon" leftIcon>{{candidateInfo.mobile[0]}}</span>
+               <span class="p-inputgroup-addon" leftIcon>{{ clientPage ? null : candidateInfo?.mobile[0]}}</span>
             </hb-textinput>
          </div>
       </div>
@@ -52,7 +53,8 @@
             {{uploadedFileType == 'application/pdf' ? 'PDF' : 'DOCX'}}</div>
          <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
             <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
-            <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate' }}</span>
+            <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate'
+               }}</span>
          </div>
          <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
             <p-radioButton (click)="radioClicked($event)"></p-radioButton>
@@ -83,7 +85,8 @@
 </p-dialog>
 
 <div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2">
-   <a class="green" routerLink="/jobseeker/candidate-dashboard"><i class="pi pi-home pe-2"></i>Dashboard</a>
+   <a class="green" [routerLink]="  clientPage ? '/home' : '/jobseeker/candidate-dashboard'"><i
+         class="pi pi-home pe-2"></i>{{clientPage ? 'Home' : 'Dashboard'}}</a>
 </div>
 <ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
    <div class="mb-4 ms-sm-4" *ngIf="page==='saved-jobs'">

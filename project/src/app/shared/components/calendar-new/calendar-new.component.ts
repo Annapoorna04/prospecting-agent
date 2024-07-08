@@ -195,13 +195,12 @@ export class CalendarNewComponent implements OnInit {
   ) {
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('loginData');
-      if(data)
-        {
-          data = JSON.parse(data);
-          if (data?.companyID) {
-            this.isCompanyUser = true
-          }
+      if (data) {
+        data = JSON.parse(data);
+        if (data?.companyID) {
+          this.isCompanyUser = true
         }
+      }
     }
 
   }
@@ -538,8 +537,6 @@ export class CalendarNewComponent implements OnInit {
   }
 
   filterAvail(text: any) {
-    console.log(text);
-
     let temp = text.split(" ");
     if (temp[0] == "Avail:" || temp[0] == "Week:") {
       temp.splice(0, 1);
@@ -1418,30 +1415,38 @@ export class CalendarNewComponent implements OnInit {
   displayPopdate: any
 
   returnDate(date: any) {
-    const timeZone = this.currentTiemZone
+    // const timeZone = this.currentTiemZone
+    const timeZone = 'UTC'
     const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
     const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
     return formattedInputDate
   }
 
-  returnTipDate(date: any) {
-    const timeZone = this.currentTiemZone
+  returnTipDate(date: any, extraParam: any) {
+    // const timeZone = this.currentTiemZone  
+    const timeZone = 'UTC'
     const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
     const formattedInputDate = moment(inputDate).format("YYYYMMDD");
-    return formattedInputDate
+    return formattedInputDate + this.returnSpacedRemovedTitle(extraParam)
+  }
+
+  returnSpacedRemovedTitle(extraParam: any) {
+    return extraParam.replace(/\s/g, '')
   }
 
   fetchPopupData(date: any, range: any, event: MouseEvent) {
-    // //console.log(event);
-    // //console.log(date);
+    // console.log(event);
+    // console.log(date);
 
-    const timeZone = this.currentTiemZone
+    // const timeZone = this.currentTiemZone
+    const timeZone = 'UTC'
+    // const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
     const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
     const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
-    // //console.log(formattedInputDate);
-    // //console.log(this.userAvailabilityDateTime);
-    // //console.log(range);
-    // //console.log(this.filterAvail(range));
+    // console.log(formattedInputDate);
+    // console.log(this.userAvailabilityDateTime);
+    // console.log(range);
+    // console.log(this.filterAvail(range));
 
     let temp = this.userAvailabilityDateTime.filter((e: any) => {
       if (e.date.split('T')[0] === formattedInputDate) {
@@ -1452,11 +1457,11 @@ export class CalendarNewComponent implements OnInit {
         })
       }
     })
-    //console.log(this.currentInterview);
+    console.log(this.currentInterview);
 
     // this.currentInterview = this.interviews
     this.showTooltip = true;
-    this.showDiv(this.returnTipDate(date))
+    this.showDiv(this.returnTipDate(date, range))
     this.tooltipPosition = this.calculateTooltipPosition(event.target as HTMLElement);
   }
 
@@ -1475,10 +1480,10 @@ export class CalendarNewComponent implements OnInit {
   }
 
 
-  hideTooltip(date: any) {
+  hideTooltip(date: any, extraParam: any) {
     this.showTooltip = false; // Hide the tooltip for this interview
     this.displayPopdate = null
-    this.hideDiv(this.returnTipDate(date))
+    this.hideDiv(this.returnTipDate(date, extraParam))
   }
 
 

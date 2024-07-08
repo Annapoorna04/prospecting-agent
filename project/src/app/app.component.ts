@@ -66,8 +66,8 @@ export class AppComponent implements OnInit {
 
       let temp = localStorage.getItem('errorPaymentApi')
       let paymentObject: any = localStorage.getItem('payment-transaction-detils')
-      if(paymentObject)
-      paymentObject = JSON.parse(paymentObject)
+      if (paymentObject)
+        paymentObject = JSON.parse(paymentObject)
       if (temp == 'true') {
         window.addEventListener('beforeunload', function (e) {
           e.preventDefault();
@@ -103,8 +103,8 @@ export class AppComponent implements OnInit {
         let paymentObject: any = localStorage.getItem(
           'payment-transaction-detils'
         );
-        if(paymentObject)
-        paymentObject = JSON.parse(paymentObject);
+        if (paymentObject)
+          paymentObject = JSON.parse(paymentObject);
         this.paymentService
           .retryablePaymentIntent(paymentObject)
           .subscribe((e: any) => {
@@ -133,200 +133,200 @@ export class AppComponent implements OnInit {
 
   private async handleRoute(data: any) {
     if (typeof window !== 'undefined' && window.localStorage) {
-    const logdata = localStorage.getItem('loginData');
-    let loginData:any = {}
-    if(logdata)
-      loginData = JSON.parse(logdata)
-    
-    //console.log('from app');
-    //console.log(loginData);
-    //console.log(loginData?.userType[0]);
+      const logdata = localStorage.getItem('loginData');
+      let loginData: any = {}
+      if (logdata)
+        loginData = JSON.parse(logdata)
+
+      //console.log('from app');
+      //console.log(loginData);
+      //console.log(loginData?.userType[0]);
 
 
-    let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
-      '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
-    let checkCreditRoutes = [
-      '/company/jobs/post-job',
-      '/company/jobs/edit-jobs',
-      '/company/jobs/clone-jobs',
-    ];
+      let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
+        '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
+      let checkCreditRoutes = [
+        '/company/jobs/post-job',
+        '/company/jobs/edit-jobs',
+        '/company/jobs/clone-jobs',
+      ];
 
-    let candidateRestrictedRoutes = ['/home', '/jobseeker/jobseeker-registration/1', '/jobseeker/jobseeker-registration/2', '/jobseeker/jobseeker-registration/3', '/company', '/interviewer']
+      let candidateRestrictedRoutes = ['/home', '/jobseeker/jobseeker-registration/1', '/jobseeker/jobseeker-registration/2', '/jobseeker/jobseeker-registration/3', '/company', '/interviewer']
 
-    if (loginData) {
+      if (loginData) {
 
-      switch (true) {
+        switch (true) {
 
-        ////////////////job seeker routes guard /////////////////////////////
+          ////////////////job seeker routes guard /////////////////////////////
 
-        case loginData?.userType?.[0] == 'CANDIDATE':
-          switch (true) {
+          case loginData?.userType?.[0] == 'CANDIDATE':
+            switch (true) {
 
-            case !loginData.userDetail:
-              //console.log('CANDIDATE case1', true)
-              this.navigateTo('/jobseeker/jobseeker-registration/1');
-              break;
+              case !loginData.userDetail:
+                //console.log('CANDIDATE case1', true)
+                this.navigateTo('/jobseeker/jobseeker-registration/1');
+                break;
 
-            case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
-              //console.log('CANDIDATE case2', true)
+              case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
+                //console.log('CANDIDATE case2', true)
 
-              this.navigateTo('/jobseeker/jobseeker-registration/2');
-              break;
+                this.navigateTo('/jobseeker/jobseeker-registration/2');
+                break;
 
-            case !loginData.isKYC || loginData.isKYC == false:
-              //console.log('CANDIDATE case3', true)
-
-
-              this.navigateTo('/jobseeker/jobseeker-registration/3');
-              break;
-
-            default:
-              if (
-                candidateRestrictedRoutes.some((route) => data.startsWith(route))
-              ) {
-                //console.log('form default if')
-                this.navigateTo('/jobseeker/candidate-dashboard');
-              }
-              else {
-                //console.log('form default else')
-                this.navigateTo(data);
-              }
-              break;
-          }
-          break;
-
-        ////////////////job seeker routes guard /////////////////////////////
-
-        //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
-        case loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
-          //console.log('logindata', loginData);
-          let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
+              case !loginData.isKYC || loginData.isKYC == false:
+                //console.log('CANDIDATE case3', true)
 
 
-          switch (true) {
-            case !loginData?.userDetail:
-              //console.log('interviewer case1', true)
-              this.navigateTo('/interviewer/registration/1');
-              break;
+                this.navigateTo('/jobseeker/jobseeker-registration/3');
+                break;
 
-            case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
-              //console.log(this.loginData);
+              default:
+                if (
+                  candidateRestrictedRoutes.some((route) => data.startsWith(route))
+                ) {
+                  //console.log('form default if')
+                  this.navigateTo('/jobseeker/candidate-dashboard');
+                }
+                else {
+                  //console.log('form default else')
+                  this.navigateTo(data);
+                }
+                break;
+            }
+            break;
 
-              //console.log('CANDIDATE case2', true)
-              this.navigateTo('/interviewer/registration/2');
+          ////////////////job seeker routes guard /////////////////////////////
 
-              break;
-
-            case !loginData.isKYC || loginData.isKYC == false:
-              //console.log('CANDIDATE case3', true)
-
-              this.navigateTo('/interviewer/registration/3');
-              break;
-
-            default:
-
-              if (
-                interviewerRestrictedRoutes.some((route) => data.startsWith(route))
-              ) {
-                //console.log('form default if')
-                this.navigateTo('/interviewer/dashboard');
-              }
-              else {
-                //console.log('form default else')
-                this.navigateTo(data);
-              }
-          }
+          //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
+          case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
+            //console.log('logindata', loginData);
+            let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
 
 
-          break;
-        //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
+            switch (true) {
+              case !loginData?.userDetail:
+                //console.log('interviewer case1', true)
+                this.navigateTo('/interviewer/registration/1');
+                break;
+
+              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
+                //console.log(this.loginData);
+
+                //console.log('CANDIDATE case2', true)
+                this.navigateTo('/interviewer/registration/2');
+
+                break;
+
+              case !loginData.isKYC || loginData.isKYC == false:
+                //console.log('CANDIDATE case3', true)
+
+                this.navigateTo('/interviewer/registration/3');
+                break;
+
+              default:
+
+                if (
+                  interviewerRestrictedRoutes.some((route) => data.startsWith(route))
+                ) {
+                  //console.log('form default if')
+                  this.navigateTo('/interviewer/dashboard');
+                }
+                else {
+                  //console.log('form default else')
+                  this.navigateTo(data);
+                }
+            }
 
 
-        ////////////////Company routes guard /////////////////////////////
+            break;
+          //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
 
-        case this.userService.hasCompanyProfile() == 0:
-          this.navigateTo('/company/profile');
-          break;
 
-        case !this.userService.isPaymentDone():
-          if (data.startsWith('/company/payment-checkout')) {
-            this.navigateTo(data);
-          } else {
-            this.navigateTo('/company/paymentPlan');
-          }
-          break;
+          ////////////////Company routes guard /////////////////////////////
 
-        case loginData.userProfileID == 0 &&
-          loginData.companyID > 0 &&
-          loginData.userType[0] == 'COMPANY_USER':
-          this.navigateTo('/company/create-user');
-          break;
+          case this.userService.hasCompanyProfile() == 0:
+            this.navigateTo('/company/profile');
+            break;
 
-        default:
-
-          if (!sessionStorage.getItem('rolePrivilage')) {
-            this.loadingService.showLoading()
-            let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
-            let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
-            this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
-            let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-              return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
-            })
-            await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
-            window.location.reload()
-            this.loadingService.hideLoading()
-            return
-          }
-
-          if (
-            afterLoginRestictedRoutes.some((route) => data.startsWith(route))
-          ) {
-            this.navigateTo('/company/dashboard');
-          } else {
-            // alert(data);f
-            let featureCode = '';
-            // if(data.includes('/jobs/edit-jobs'))
-            //   featureCode = 'EDITJOB'
-            if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
-            // else if(data.includes('/jobs/clone-jobs'))
-            //   featureCode = 'CLONEJOB'
-            // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
-            if (['/jobs/post-job'].includes(data.routes)) {
-              // if (checkCreditRoutes.some((route) => data.startsWith(route))) {
-              //   this.loadingService.showLoading();
-              //   this.jobPostService
-              //     ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
-              //     ?.subscribe((res) => {
-              //       this.loadingService.hideLoading();
-              //       if (res?.data) {
-              //         this.navigateTo(data);
-              //       } else {
-              //         this.navigateTo('/company/jobs?isCreditSufficient=false');
-              //       }
-              //     });
-              // } else {
-              //   this.navigateTo(data);
-              // }
+          case !this.userService.isPaymentDone():
+            if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
+            } else {
+              this.navigateTo('/company/paymentPlan');
+            }
+            break;
+
+          case loginData.userProfileID == 0 &&
+            loginData.companyID > 0 &&
+            loginData.userType[0] == 'COMPANY_USER':
+            this.navigateTo('/company/create-user');
+            break;
+
+          default:
+
+            if (!sessionStorage.getItem('rolePrivilage')) {
+              this.loadingService.showLoading()
+              let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
+              let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
+              this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+              let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+                return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+              })
+              await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+              window.location.reload()
+              this.loadingService.hideLoading()
+              return
             }
 
-            if (data.includes('/company/create-user')) {
-              if (loginData.userProfileID > 0 || loginData.userType[0] == 'COMPANY_ADMIN') {
-                this.navigateTo('/company/dashboard');
+            if (
+              afterLoginRestictedRoutes.some((route) => data.startsWith(route))
+            ) {
+              this.navigateTo('/company/dashboard');
+            } else {
+              // alert(data);f
+              let featureCode = '';
+              // if(data.includes('/jobs/edit-jobs'))
+              //   featureCode = 'EDITJOB'
+              if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
+              // else if(data.includes('/jobs/clone-jobs'))
+              //   featureCode = 'CLONEJOB'
+              // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
+              if (['/jobs/post-job'].includes(data.routes)) {
+                // if (checkCreditRoutes.some((route) => data.startsWith(route))) {
+                //   this.loadingService.showLoading();
+                //   this.jobPostService
+                //     ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
+                //     ?.subscribe((res) => {
+                //       this.loadingService.hideLoading();
+                //       if (res?.data) {
+                //         this.navigateTo(data);
+                //       } else {
+                //         this.navigateTo('/company/jobs?isCreditSufficient=false');
+                //       }
+                //     });
+                // } else {
+                //   this.navigateTo(data);
+                // }
+                this.navigateTo(data);
               }
+
+              if (data.includes('/company/create-user')) {
+                if (loginData.userProfileID > 0 || loginData.userType[0] == 'COMPANY_ADMIN') {
+                  this.navigateTo('/company/dashboard');
+                }
+              }
+
             }
-            
-          }
-          
-          break;
-      }
-    } else {
-      if (data.startsWith('/company')) {
-        this.navigateTo('/home');
+
+            break;
+        }
       } else {
-        this.navigateTo(data);
+        if (data.startsWith('/company')) {
+          this.navigateTo('/home');
+        } else {
+          this.navigateTo(data);
+        }
       }
-    }
     }
   }
   private navigateTo(url: string) {
