@@ -327,7 +327,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                         this.loaderService.hideLoading();
-                    },
+                    },  
                     error: (err) => {
                         this.onerror(err);
                     }
@@ -340,5 +340,15 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     viewjobDetails(jobdata: SearchJobDataList) {
         this.router.navigateByUrl(`${this.clientPage ? 'jobs' : 'jobseeker'}/view-job-details/${jobdata.jobPostID}`);
+    }
+
+    redirectToLogin(type:any) {
+        this.toastService.add({
+            severity: 'error',
+            summary: 'Login',
+            detail: `Please login to ${type} jobs`,
+            life: 2500
+        });
+        this.router.navigateByUrl(`/login/candidate`);
     }
 }

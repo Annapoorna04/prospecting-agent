@@ -26,7 +26,7 @@ import Quill from 'quill';
 import { IWorkplace } from '../models/post-job.model';
 import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgIf } from '@angular/common';
 import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
 
@@ -39,6 +39,7 @@ import { CandidateService } from '../../../candidate/candidate.service';
 export class ViewJobsComponent implements OnInit {
   @Input() user: string = 'company';
   @Input() isApplied: boolean = false;
+  @Input() clientPage: boolean = false;
   showResumePopup = false
 
   qualificationList: IQualification[] = [];
@@ -136,7 +137,7 @@ export class ViewJobsComponent implements OnInit {
     title: 'Company Name',
     jobPostID: 0
   }
-  candidateInfo = {
+  candidateInfo: any = {
     name: '',
     email: '',
     city: '',
@@ -187,9 +188,10 @@ export class ViewJobsComponent implements OnInit {
     private companyService: CompanyService,
     private candidateService: CandidateService
   ) {
-    this.companyID = this.userService.getLoginData()
-    this.companyID = this.companyID.companyID
-    this.loginData = this.userService.getLoginData()
+
+    this.companyID = this.clientPage ? null : this.userService.getLoginData()
+    this.companyID = this.clientPage ? null : this.companyID.companyID
+    this.loginData = this.clientPage ? null : this.userService.getLoginData()
 
   }
 
@@ -209,7 +211,7 @@ export class ViewJobsComponent implements OnInit {
         switchMap((params) => {
           this.jobPostID = params['jobpost_id'];
           return forkJoin({
-            jobPosts: this.jobPostService.getJobPostByJobPostId(this.jobPostID),
+            jobPosts: this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID),
             masterData: this.store.pipe(select(selectMasterData), take(1)),
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
@@ -299,7 +301,9 @@ export class ViewJobsComponent implements OnInit {
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
-              this.fetchCompanyUsers(this.companyId);
+              if (!this.clientPage) {
+                this.fetchCompanyUsers(this.companyId);
+              }
             })
           );
         })
@@ -321,7 +325,7 @@ export class ViewJobsComponent implements OnInit {
       }
       );
     if (this.user === 'candidate') {
-      this.candidateInfo = {
+      this.candidateInfo = this.clientPage ? {} : {
         name: this.candidateService.getFullName(),
         email: this.candidateService.getUserEmail(),
         city: this.candidateService.getUserCity(),
@@ -330,23 +334,39 @@ export class ViewJobsComponent implements OnInit {
       }
       this.setupApplyForm();
       this.loadingService.showLoading();
-      
-      this.candidateService.getCandidateData().subscribe({
-        next: (data: any) => {
-          this.loggedInCandidate = data.data
-          //console.log('logged', this.loggedInCandidate);
-          this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
-          if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
-            this.uploadedFileType = 'application/pdf'
+      if (!this.clientPage) {
+
+        this.candidateService.getCandidateData().subscribe({
+          next: (data: any) => {
+            this.loggedInCandidate = data.data
+            //console.log('logged', this.loggedInCandidate);
+            this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+
+            if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+              this.uploadedFileType = 'application/pdf'
+            }
+            this.loadingService.hideLoading();
           }
-          this.loadingService.hideLoading();
-
-        }
-      })
+        })
+      }
+      else {
+        this.loadingService.hideLoading();
+      }
 
     }
   }
+
+  redirectToLogin(type: any) {
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Login',
+      detail: `Please login to ${type} jobs`,
+      life: 2500
+    });
+    this.router.navigateByUrl(`/login/candidate`);
+  }
+
   uploadedFileName: any
   uploadedFileType: any
   loggedInCandidate: any
@@ -428,8 +448,8 @@ export class ViewJobsComponent implements OnInit {
 
   private setupApplyForm(): void {
     this.applyForm = new FormGroup({
-      email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
-      mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+      email: new FormControl(this.clientPage ? null : this.candidateInfo?.email, [Validators.required, Validators.email]),
+      mobile: new FormControl(this.clientPage ? null : this.candidateInfo?.mobile[1], [Validators.required]),
     });
     this.applyForm.disable();
   }

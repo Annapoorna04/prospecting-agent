@@ -32,15 +32,18 @@ export class CandidateJobDetailsComponent implements OnInit {
       const jobIdParam = params.get('jobpost_id') || '0';
       jobId = parseInt(jobIdParam, 10);
     });
-    this.candidateService.getAppliedJobs(this.candidateService.getUserID(), 1, 100).pipe(
-      map(res => res.data.searchJobDataList)
-    ).subscribe(
-      (res) => {
-        this.allAppliedJobs = res;
-        allJobIds = this.allAppliedJobs.map(job => job.jobPostID);
-        this.isApplied = this.isJobIdIncluded(allJobIds, jobId);
-      }
-    )
+    if(!this.clientPage){
+      this.candidateService.getAppliedJobs(this.candidateService.getUserID(), 1, 100).pipe(
+        map(res => res.data.searchJobDataList)
+      ).subscribe(
+        (res) => {
+          this.allAppliedJobs = res;
+          allJobIds = this.allAppliedJobs.map(job => job.jobPostID);
+          this.isApplied = this.isJobIdIncluded(allJobIds, jobId);
+        }
+      )
+    }
+
   }
   isJobIdIncluded(allJobIds: number[], jobId: number): boolean {
     return allJobIds.includes(jobId);

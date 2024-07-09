@@ -577,8 +577,8 @@ export class JobPostService {
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');
-    if(loginData)
-    loginData = JSON.parse(loginData);
+    if (loginData)
+      loginData = JSON.parse(loginData);
     return loginData?.companyID || null;
   }
 
@@ -736,6 +736,12 @@ export class JobPostService {
     // return of(jobPostDataResponse);
   }
 
+  getJobPostByJobPostIdClient(jobPostID: number): Observable<TJobPostDetailView> {
+    const url = `${environment.aggBaseUrl}/JobPosting/getByPublicPostingId`;
+    return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
+
+  }
+
   getCurrentCompany() {
     let localData: any = localStorage.getItem('hiperbrains-state');
     localData = JSON.parse(localData)
@@ -748,9 +754,9 @@ export class JobPostService {
   }
 
 
-  scheduleInterview(payload:any) {
+  scheduleInterview(payload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/createV2`;
-    return this.http.post<CandidatePayload>(url,payload);
+    return this.http.post<CandidatePayload>(url, payload);
   }
 
 
