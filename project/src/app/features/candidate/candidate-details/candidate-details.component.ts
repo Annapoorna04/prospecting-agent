@@ -49,6 +49,8 @@ export class CandidateDetailsComponent implements OnInit {
 
   @ViewChild(QuillEditorComponent) editorComponent!: QuillEditorComponent;
 
+  otpPopup: boolean = false
+
   quillConfig = {
     toolbar: {
       container: [
@@ -1387,8 +1389,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.setupDevicesid()
   }
 
-
-
   closeIdCamera() {
     if (this.videoid) {
       const videoStreamID = this.videoid.nativeElement.srcObject;
@@ -1462,13 +1462,10 @@ export class CandidateDetailsComponent implements OnInit {
       reader.readAsDataURL(file); // Read file as data URL
       reader.onload = () => {
         this.uploadedImage = reader.result; // Store data URL in uploadedImage
-        // //console.log(this.uploadedImage);
         this.verificationFromGroup.get('document').setValue('photo uploaded')
         this.isImageUploaded = null
       };
       event.target.value = null
-      // //console.log(file)
-      // this.uploadedImage = file
     }
   }
 
@@ -1579,6 +1576,11 @@ export class CandidateDetailsComponent implements OnInit {
     setTimeout(() => {
       formControl?.setValue(e.target.valueAsNumber)
     }, 100)
+  }
+
+  onVerifyClick(){
+    console.log("onVerifyClick");
+    this.otpPopup = true;
   }
 
 }

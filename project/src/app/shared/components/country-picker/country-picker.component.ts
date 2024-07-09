@@ -31,7 +31,9 @@ export class CountryPickerComponent implements OnInit {
   @Input() isCanada: boolean = false
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
+  @Output() verify = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
+  @Input() verifybutton: boolean = false;
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
@@ -1684,5 +1686,9 @@ export class CountryPickerComponent implements OnInit {
       //console.log(this.selectedCountry)
       this.ngOnInit()
     }
+  }
+
+  verifyClick(){
+    this.verify.emit()
   }
 }

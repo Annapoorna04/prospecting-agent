@@ -58,6 +58,7 @@
     "luxon": "^3.4.4",
     "moment": "^2.30.1",
     "moment-timezone": "^0.5.45",
+    "ng-otp-input": "^1.9.3",
     "ng2-pdfjs-viewer": "^17.0.3",
     "ngx-doc-viewer": "^15.0.1",
     "ngx-echarts": "^17.1.0",

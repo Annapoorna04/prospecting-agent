@@ -64,6 +64,8 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { ViewInterviewComponent } from '../features/company/view-interview/view-interview.component';
 import { TooltipComponent } from './components/tooltip/tooltip.component';
+import { OtpVerificationComponent } from './components/otp-verification/otp-verification.component';
+import { NgOtpInputModule } from 'ng-otp-input';
 
 @NgModule({
   declarations: [
@@ -115,7 +117,8 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     IfscValidationDirective,
     CalendarNewComponent,
     ViewInterviewComponent,
-    TooltipComponent
+    TooltipComponent,
+    OtpVerificationComponent
   ],
   imports: [
     FullCalendarModule,
@@ -131,7 +134,8 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     QuillModule.forRoot(),
     MbscModule,
     PdfJsViewerModule,
-    NgxDocViewerModule
+    NgxDocViewerModule,
+    NgOtpInputModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
@@ -195,7 +199,9 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     PdfJsViewerModule,
     NgxDocViewerModule,
     ViewInterviewComponent,
-    TooltipComponent
+    TooltipComponent,
+    OtpVerificationComponent,
+    NgOtpInputModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

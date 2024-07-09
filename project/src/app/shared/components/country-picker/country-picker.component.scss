@@ -14,3 +14,14 @@
 .formInValid {
     border: 1px solid red !important;
 }
+
+.word-inside-input {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translatey(-50%);
+    color: #1BA80F;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}

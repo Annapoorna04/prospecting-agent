@@ -55,7 +55,7 @@
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
-                                                    [disableBothField]="true"></app-country-picker>
+                                                    [disableBothField]="true" [verifybutton]="true" (verify)="onVerifyClick()"></app-country-picker>
                                             </div>
                                         </div>
                                     </div>
@@ -2352,4 +2352,7 @@
 <input type="file" hidden #imageUpload [value]="isImageUploaded" accept="'.png, .jpg, .jpeg, .webp'"
     (change)="handleFileUpload($event)" />
 
-<!-- [ngStyle]="pointIndex %2 == 0 ?{'background-color': ''} : {'background-color': '#f2f2f2'}" -->
+
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+        <hb-otp-verification [phone]="candidateFormGroup.value.mobile" [countryCode]="selectedCountry"></hb-otp-verification>
+</p-dialog>

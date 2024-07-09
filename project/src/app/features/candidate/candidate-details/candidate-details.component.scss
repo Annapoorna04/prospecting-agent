@@ -38,3 +38,7 @@ h3{
   align-items: end;
 }
 
+:host ::ng-deep .p-dialog-header{
+  display: none;
+}
+

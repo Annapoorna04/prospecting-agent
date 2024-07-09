@@ -18,11 +18,14 @@
                 </span> ({{country.dial_code}})
                 <span style="display: none;">{{country.name.common}}</span> </ng-option>
         </ng-select>
-        <div style="width: 55%;">
+        <div style="width: 55%;position: relative">
             <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal"
                 (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)" appNumbersOnly
                 [disabled]="!selectedCountry || disableBothField" />
+                @if(verifybutton){
+                    <span class="word-inside-input" (click)="verifyClick()">Verify</span>
+                }
         </div>
     </div>
     <div *ngIf=" (elementKeydownErrorShow && !valid)" style="font-size: 14px; color:red">
