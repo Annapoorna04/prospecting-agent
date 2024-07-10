@@ -193,11 +193,11 @@ export class CandidateJobsComponent {
 
   onSearch(isManual: boolean) {
     //console.log(this.jobSearcherPayload)
-    if (isManual) {
-      if (this.validateParams() === 'invalid') {
-        return;
-      }
-    }
+    // if (isManual) {
+    //   if (this.validateParams() === 'invalid') {
+    //     return;
+    //   }
+    // }
     this.loaderService.showLoading()
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,

@@ -114,7 +114,7 @@ export class CompanyDashboardComponent implements OnInit {
     { name: '180 Days', value: 180 },
     { name: '270 Days', value: 270 },
     { name: '365 Days', value: 365 },
-    { name: 'Custom date', value: 0 },
+    { name: 'Custom date', value: -1 },
   ]
 
   constructor(
@@ -172,7 +172,7 @@ export class CompanyDashboardComponent implements OnInit {
 
   toggleDropdownValue(e: any) {
     console.log(e);
-    if (e && e == 0) {
+    if (e && e == -1) {
       this.poverlayPanel.toggle(e)
       return
     }
