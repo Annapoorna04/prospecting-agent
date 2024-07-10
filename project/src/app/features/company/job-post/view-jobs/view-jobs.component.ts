@@ -349,7 +349,7 @@ export class ViewJobsComponent implements OnInit {
             this.loadingService.hideLoading();
           }
         })
-      }
+      }  
       else {
         this.loadingService.hideLoading();
       }
@@ -358,6 +358,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   redirectToLogin(type: any) {
+    sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${this.jobPostData.jobPostID}`);
     this.toastService.add({
       severity: 'error',
       summary: 'Login',

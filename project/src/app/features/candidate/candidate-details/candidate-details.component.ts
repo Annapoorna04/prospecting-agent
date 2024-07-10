@@ -309,7 +309,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    this.obs = this.candidateFormGroup.controls['address'].valueChanges
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         //console.log("searched data", data);

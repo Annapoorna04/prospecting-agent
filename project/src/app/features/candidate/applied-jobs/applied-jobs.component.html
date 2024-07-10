@@ -108,7 +108,7 @@
          </div>
          <div class="me-2">
             <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
-               (click)=" clientPage ? redirectToLogin('save') : saveJob(searchJobData)" class="save-job mb-2 me-2"
+               (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)" class="save-job mb-2 me-2"
                width="26" height="24" viewBox="0 0 26 24" xmlns="http://www.w3.org/2000/svg">
                <path
                   d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z"
@@ -116,7 +116,7 @@
             </svg>
             <!-- applyJob(searchJobData.jobPostID) -->
             <button *ngIf="!searchJobData.isApplied"
-               (click)=" clientPage ? redirectToLogin('apply to') : openApplyJobModal(searchJobData)" type="button"
+               (click)=" clientPage ? redirectToLogin('apply to',searchJobData) : openApplyJobModal(searchJobData)" type="button"
                pButton class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
             <button *ngIf="searchJobData.isApplied" type="button" pButton
                class="rounded-button p-button-outlined p-button-success me-2 ms-2" [label]="'Applied'"></button>

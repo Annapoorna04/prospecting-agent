@@ -175,8 +175,6 @@ export class AppComponent implements OnInit {
 
               case !loginData.isKYC || loginData.isKYC == false:
                 //console.log('CANDIDATE case3', true)
-
-
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
                 break;
 
@@ -189,7 +187,13 @@ export class AppComponent implements OnInit {
                 }
                 else {
                   //console.log('form default else')
-                  this.navigateTo(data);
+                  if (sessionStorage.getItem('redirectLink')) {
+                    let temp: any = sessionStorage.getItem('redirectLink')
+                    this.navigateTo(temp)
+                    sessionStorage.removeItem('redirectLink')
+                  } else {
+                    this.navigateTo(data);
+                  }
                 }
                 break;
             }
@@ -250,7 +254,6 @@ export class AppComponent implements OnInit {
 
           case !this.userService.isPaymentDone():
             console.log('inside first case');
-            
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
             } else {

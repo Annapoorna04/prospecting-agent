@@ -351,13 +351,14 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
     }
 
-    redirectToLogin(type: any) {
+    redirectToLogin(type: any,jobDetails:any) {  
+        sessionStorage.setItem('redirectLink',`/jobseeker/view-job-details/${jobDetails.jobPostID}`);
         this.toastService.add({
             severity: 'error',
             summary: 'Login',
             detail: `Please login to ${type} jobs`,
             life: 2500
-        });
+        });  
         this.router.navigateByUrl(`/login/candidate`);
     }
 }
