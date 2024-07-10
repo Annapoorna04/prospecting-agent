@@ -126,7 +126,7 @@ export class AppComponent implements OnInit {
       if (event instanceof NavigationEnd) {
         //console.log('from app init');
 
-        // this.handleRoute(this.router.url);
+        this.handleRoute(this.router.url);
       }
     });
   }
@@ -249,6 +249,8 @@ export class AppComponent implements OnInit {
             break;
 
           case !this.userService.isPaymentDone():
+            console.log('inside first case');
+            
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
             } else {
@@ -259,12 +261,16 @@ export class AppComponent implements OnInit {
           case loginData.userProfileID == 0 &&
             loginData.companyID > 0 &&
             loginData.userType[0] == 'COMPANY_USER':
+            console.log('inside second case');
+
             this.navigateTo('/company/create-user');
             break;
 
           default:
 
             if (!sessionStorage.getItem('rolePrivilage')) {
+            console.log('inside 3rd case if');
+
               this.loadingService.showLoading()
               let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
               let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
@@ -281,8 +287,12 @@ export class AppComponent implements OnInit {
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
+            console.log('inside 4th case if');
+
               this.navigateTo('/company/dashboard');
             } else {
+            console.log('inside 4th case else');
+
               // alert(data);f
               let featureCode = '';
               // if(data.includes('/jobs/edit-jobs'))

@@ -883,6 +883,7 @@ export class CalendarNewComponent implements OnInit {
           });
 
 
+
           // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
           const saveButton = this.renderer.createElement('span');
 
@@ -904,6 +905,28 @@ export class CalendarNewComponent implements OnInit {
           this.renderer.listen(saveButton, 'click', (e: any) => {
             this.addUpdateDayAvailability(arg?.date);
           });
+
+          if (this.has1212Data(new Date(arg.date))) {
+            const resetButton = this.renderer.createElement('span');
+            this.renderer.setProperty(resetButton, 'innerHTML', `Reset to weekly`);
+            this.renderer.setStyle(resetButton, 'width', '100%');
+            this.renderer.setStyle(resetButton, 'cursor', 'pointer');
+            this.renderer.setStyle(resetButton, 'padding', '2px');
+            this.renderer.appendChild(menuDiv, resetButton);
+            this.renderer.listen(resetButton, 'mouseenter', () => {
+              this.renderer.setStyle(resetButton, 'backgroundColor', '#E0E0E0');
+            });
+            this.renderer.listen(resetButton, 'mouseleave', () => {
+              this.renderer.setStyle(resetButton, 'backgroundColor', '');
+            });
+
+            this.renderer.listen(resetButton, 'click', (e: any) => {
+              // //console.log('Week Availability clicked for week:', day);
+              this.resetAvailability(day);
+            });
+
+          }
+
 
 
         }
@@ -1048,6 +1071,11 @@ export class CalendarNewComponent implements OnInit {
   }
 
   deleteAvailibility(date?: any, action?: any) {
+  }
+
+  resetAvailability(date?: any) {
+    console.log(date);
+
   }
 
   addOneMonth(date: Date): Date {

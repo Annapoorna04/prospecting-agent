@@ -38,6 +38,12 @@ export const routes: Routes = [
     // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
+    path: 'jobs/career/:companyId', component: CandidateJobsComponent,
+  },
+  {
+    path: 'jobs/career/:id1/:jobpost_id', component: CandidateJobDetailsComponent,
+  },
+  {
     path: 'jobs/view-job-details/:jobpost_id', component: CandidateJobDetailsComponent
   },
   {

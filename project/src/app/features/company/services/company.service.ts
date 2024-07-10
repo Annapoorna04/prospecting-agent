@@ -67,11 +67,14 @@ export class CompanyService {
       let roleTemp;
       if (temp)
         roleTemp = JSON.parse(temp)
-      let newTemp = JSON.parse(JSON.stringify(roleTemp))
-      newTemp = newTemp.filter((e: any) => {
-        return e.featureID == featureId
-      })
-      return newTemp[0].activity
+      if (roleTemp) {
+
+        let newTemp = JSON.parse(JSON.stringify(roleTemp))
+        newTemp = newTemp.filter((e: any) => {
+          return e.featureID == featureId
+        })
+        return newTemp[0].activity
+      }
     }
   }
 

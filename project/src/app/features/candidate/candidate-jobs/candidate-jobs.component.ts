@@ -1,10 +1,16 @@
-import { Component, ElementRef, OnInit } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { Store } from '@ngrx/store';
+import { IAppState } from '../../../core/store/core.state';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { CommonService } from '../../../shared/services/common.service';
+import { CompanyService } from '../../company/services/company.service';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -48,17 +54,44 @@ export class CandidateJobsComponent {
   loggedInCandidate: any
   currentUrl: any
   clientPage = false
+  companyPage: any = false
+  params: any
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
-    private router: Router,
     private element: ElementRef,
+    private commonService: CommonService,
+    private store: Store<IAppState>,
+    private companyService: CompanyService,
+    private router: Router,
+    private renderer2: Renderer2,
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object,
     private Route: ActivatedRoute) {
+    this.Route.params.subscribe((e: any) => {
+      console.log(e);
+      this.params = e
+    })
   }
   ngOnInit(): void {
 
+    if (isPlatformBrowser(this.platformId)) {
+      let data: any = localStorage.getItem('hiperbrains-state');
+      if (data) {
+        data = JSON.parse(data)
+      }
+      if (!data?.core?.masterData) {
+        this.loadingService.showLoading()
+        this.commonService.getMasterData().subscribe(masterData => {
+          this.loadingService.hideLoading()
+          this.store.dispatch(loadMasterDataAction({ masterData }));
+        })
+      }
+    }
+
     this.currentUrl = this.router.url
-    this.clientPage = this.router.url == '/jobs' ? true : false
+    this.clientPage = this.router.url.startsWith('/jobs') ? true : false
+    this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
     this.pageOffSet = 1;
     this.isSortByNew = true;
     this.selectedCity = [];
@@ -80,8 +113,12 @@ export class CandidateJobsComponent {
       jobTypeID: [],
       pageOffSet: 1,
       sortByNew: this.isSortByNew,
+      companyCode: this.companyPage ? this.params?.companyId : null,
       userID: this.clientPage ? null : this.candidateService.getUserID()
     };
+
+    console.log(this.jobSearcherPayload);
+
     this.jobs = this.candidateService.getSkills();
 
     this.cities = this.candidateService.getCities();
@@ -176,7 +213,7 @@ export class CandidateJobsComponent {
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
           this.loaderService.hideLoading();
-          //console.log('the response', this.searchJobResponse);
+          console.log('the response', this.searchJobResponse);
         },
         error: (err) => {
           this.onerror(err);

@@ -19,6 +19,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() appliedJob!: SearchJobResponse;
     @Input() order = 'Newest';
     @Input() clientPage = false;
+    @Input() companyPage = false;
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();
@@ -51,6 +52,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     checkedCheckbox = false
     loggedInCandidate: any
+    comapnyCode: any
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
@@ -63,6 +65,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
         this.loginData = this.clientPage ? null : this.userService.getLoginData()
         //console.log('login data', this.loginData);
+        console.log(this.router.url.split('/'));
+        let temp: any = this.router.url.split('/')
+        this.comapnyCode = temp[temp.length - 1]
 
         //console.log('applied-job initialized')
         if (this.appliedJob?.data?.totalPages) {
@@ -339,10 +344,14 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     viewjobDetails(jobdata: SearchJobDataList) {
-        this.router.navigateByUrl(`${this.clientPage ? 'jobs' : 'jobseeker'}/view-job-details/${jobdata.jobPostID}`);
+        if (this.companyPage) {
+            this.router.navigateByUrl(`jobs/career/${this.comapnyCode}/${jobdata.jobPostID}`);
+        } else {
+            this.router.navigateByUrl(`${this.clientPage ? 'jobs' : 'jobseeker'}/view-job-details/${jobdata.jobPostID}`);
+        }
     }
 
-    redirectToLogin(type:any) {
+    redirectToLogin(type: any) {
         this.toastService.add({
             severity: 'error',
             summary: 'Login',

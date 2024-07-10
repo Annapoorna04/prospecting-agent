@@ -465,7 +465,7 @@
                             style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
                             <ng-container
                                 *ngIf="companySerice.getRoleMAnagementPrivalage(8) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(8) != 'VIEW'">
-                                <div *ngIf="appliedListData.status == 'AppShortlisted' ">
+                                <div *ngIf="appliedListData.status == 'Shortlisted' ">
                                     <button (click)="redirectToScheduler(appliedListData)"
                                         style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F">
                                         Schedule Interview

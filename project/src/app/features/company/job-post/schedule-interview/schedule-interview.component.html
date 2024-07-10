@@ -60,7 +60,8 @@
                                 </span>
                                 <div>
                                     {{skillData.skillID | idToNamePipe : 'skillID' | async }} <span
-                                        style="font-size: small;color: #787b7d;"> (1 yrs of experience)</span>
+                                        style="font-size: small;color: #787b7d;"> ({{skillData?.yearsOfExperience}} yrs
+                                        of experience)</span>
                                 </div>
                             </div>
                         </div>
@@ -99,7 +100,8 @@
                         <label>Score</label>
                         <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
                             optionLabel="value" [(ngModel)]="filterParams.score" [ngModelOptions]="{standalone: true}"
-                            (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value" [style]="{ width: '100px'}"></p-dropdown>
+                            (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value"
+                            [style]="{ width: '100px'}"></p-dropdown>
                     </div>
 
                     <div class=" p-input-icon-right " style=" max-width: 250px;">

@@ -21,6 +21,7 @@ export interface JobSearcher {
     jobTypeID: string[];
     pageOffSet: number;
     sortByNew: boolean;
+    companyCode: any | null;
     userID: number;
 }
 export interface SearchJobResponse {
@@ -283,7 +284,7 @@ export interface CandidateFeedback {
     interviewerFeedbackID: number,
     interviewScheduleID: number,
     rating: number,
-    feedback: string ,
+    feedback: string,
     question: string,
     token: string
 }
