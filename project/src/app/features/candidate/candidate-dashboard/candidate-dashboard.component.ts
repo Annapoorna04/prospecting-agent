@@ -229,6 +229,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   highlightDates() {
     // console.log({tes:this.displayedYear},this.displayedMonth)
     // Delay the execution to ensure the DOM is updated with the new month
+    if (typeof document !== 'undefined') {
     const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
     allDates.forEach(dateElement => {
       const dateString = dateElement?.textContent?.trim();
@@ -255,7 +256,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         // }
       }
     });
-
+  }
   }
 
 

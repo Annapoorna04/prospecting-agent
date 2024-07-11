@@ -234,7 +234,7 @@ export class InterviewerDashboardComponent implements OnInit {
     } else if (type === 'cancelled') {
       this.router.navigate([`/interviewer/interviews`], {
         queryParams: {
-          interviewStatus: 'Canceled',
+          interviewStatus: 'Cancelled',
         },
       })
     }
