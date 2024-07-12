@@ -320,7 +320,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         return this.jobPostService.getWorkPlaceMasterData().find(c => c.workplaceCode === id)?.workplaceType || '';
     }
     newPage(i: number) {
-
         if (i !== this.pageOffSet) {
             this.pageOffSet = i;
             if (this.page === 'applied-jobs') {
@@ -332,12 +331,12 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                         this.loaderService.hideLoading();
-                    },  
+                    },
                     error: (err) => {
                         this.onerror(err);
                     }
                 })
-            } else if (this.page === 'candidate-jobs') {
+            } else if (this.page === 'candidate-jobs' || this.page == 'jobs') {
                 this.pageNumber.emit(this.pageOffSet);
             }
         }
@@ -351,14 +350,14 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
     }
 
-    redirectToLogin(type: any,jobDetails:any) {  
-        sessionStorage.setItem('redirectLink',`/jobseeker/view-job-details/${jobDetails.jobPostID}`);
+    redirectToLogin(type: any, jobDetails: any) {
+        sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${jobDetails.jobPostID}`);
         this.toastService.add({
             severity: 'error',
             summary: 'Login',
             detail: `Please login to ${type} jobs`,
             life: 2500
-        });  
+        });
         this.router.navigateByUrl(`/login/candidate`);
     }
 }
