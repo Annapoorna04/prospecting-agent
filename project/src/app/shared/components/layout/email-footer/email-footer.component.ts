@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { UserService } from '../../../services/user.service';
 
 @Component({
   selector: 'hb-email-footer',
@@ -7,6 +8,10 @@ import { Component } from '@angular/core';
 export class EmailFooterComponent {
   visible!: boolean;
   showDialog() {
-      this.visible = true;
+    this.visible = true;
+  }
+  loginData:any
+  constructor(private userService: UserService) {
+    this.loginData = this.userService.getLoginData()
   }
 }

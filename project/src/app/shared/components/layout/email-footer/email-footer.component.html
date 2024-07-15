@@ -7,7 +7,8 @@
                         <small> © 2023 HiperBrains |
                             <!-- <a href="https://scadea.com/careers" class="forgot-password-link"
                             target="_blank">Careers</a> | -->
-                            <a routerLink="/jobs" class="forgot-password-link">Careers</a> |
+                            <a [routerLink]="loginData ? '/jobseeker/candidate-jobs': '/jobs'"
+                                class="forgot-password-link">Careers</a> |
                             <a class="forgot-password-link" (click)="showDialog()">Privacy Policy</a>
                             <!-- TODO : REMOVE THIS TEST PAGE LINK -->
                             <!-- <a routerLink="/test" class="forgot-password-link">Dev Test page</a> -->

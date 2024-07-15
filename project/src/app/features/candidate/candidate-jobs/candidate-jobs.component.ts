@@ -90,7 +90,7 @@ export class CandidateJobsComponent {
     }
 
     this.currentUrl = this.router.url
-    this.clientPage = this.router.url.startsWith('/jobs') ? true : false
+    this.clientPage = this.router.url.startsWith('/jobseeker') ? false : this.router.url.startsWith('/jobs') ? true : false
     this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
     this.pageOffSet = 1;
     this.isSortByNew = true;
