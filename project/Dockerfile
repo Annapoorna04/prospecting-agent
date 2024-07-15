@@ -28,8 +28,6 @@ FROM nginx:alpine
 # Copy the built Angular app from the previous stage to NGINX's html directory
 COPY --from=build /app/dist/hiperbrains-ui/browser /usr/share/nginx/html
 
-COPY nginx.conf /etc/nginx/nginx.conf
-
 # Expose port 80 to the outside world
 EXPOSE 80
 
