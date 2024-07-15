@@ -24,6 +24,7 @@ import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
 import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
+import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 
 
 @Component({
@@ -49,7 +50,11 @@ export class CandidateDetailsComponent implements OnInit {
 
   @ViewChild(QuillEditorComponent) editorComponent!: QuillEditorComponent;
 
-  otpPopup: boolean = false
+  otpPopup: boolean = false;
+  isOtpSuccess: boolean = false;
+
+  isVerified: string = ''
+  
 
   quillConfig = {
     toolbar: {
@@ -223,6 +228,7 @@ export class CandidateDetailsComponent implements OnInit {
     private router: Router,
     private companyService: CompanyService,
     private route: ActivatedRoute,
+    private otpVerificationService: OtpVerificationService,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -253,7 +259,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   ngOnInit() {
 
-
+    
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
@@ -309,7 +315,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+    this.obs = this.candidateFormGroup.controls['address'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         //console.log("searched data", data);
@@ -327,6 +333,7 @@ export class CandidateDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
+      this.checkMobileVerified();
 
   }
 
@@ -1578,10 +1585,68 @@ export class CandidateDetailsComponent implements OnInit {
     }, 100)
   }
 
+
   onVerifyClick(){
-    console.log("onVerifyClick");
-    this.otpPopup = true;
+    if(this.candidateFormGroup?.value?.mobile)
+    {
+      this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
   }
+
+  
+  
+  checkMobileVerified() {
+    
+    if(this.candidateFormGroup?.value?.mobile)
+      {
+      this.loadingService.showLoading();
+
+      const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+    // this.isVerified = 'verified'
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+    this.checkMobileVerified();
+  }
+
 
 }
 

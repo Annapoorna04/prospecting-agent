@@ -1,5 +1,5 @@
 <div style="width: 100%;">
-    <div style="position: relative; display: flex; flex-direction: row;gap: 4px;">
+    <div class="phone-main-section">
         <!-- <div *ngIf="selectedCountry?.flags?.svg" style="position: absolute;left: 3%;top: 25%;z-index: 99888999997827123 !important;">
             <img [src]="selectedCountry?.flags?.svg" style="width: 35px; height: 20px;" />
         </div> -->
@@ -18,13 +18,17 @@
                 </span> ({{country.dial_code}})
                 <span style="display: none;">{{country.name.common}}</span> </ng-option>
         </ng-select>
-        <div style="width: 55%;position: relative">
+        <div class="phone-section">
             <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal"
                 (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)" appNumbersOnly
                 [disabled]="!selectedCountry || disableBothField" />
-                @if(verifybutton){
-                    <span class="word-inside-input" (click)="verifyClick()">Verify</span>
+                @if(verifybutton == 'verified'){
+                    <span class="material-symbols-outlined verified">
+                        verified
+                        </span>
+                    } @else if(verifybutton == 'notverified'){
+                    <span pTooltip="Verified" tooltipPosition="top" class="word-inside-input" (click)="verifyClick()">Verify</span>
                 }
         </div>
     </div>

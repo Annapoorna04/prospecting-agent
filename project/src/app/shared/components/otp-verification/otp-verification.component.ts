@@ -1,32 +1,116 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { OtpVerificationService } from './otp-verification.service';
+import { LoadingSpinnerService } from '../../services/loading-spinner.service';
+import { MessageService } from 'primeng/api';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'hb-otp-verification',
   templateUrl: './otp-verification.component.html',
   styleUrl: './otp-verification.component.scss'
 })
-export class OtpVerificationComponent {
+export class OtpVerificationComponent implements OnInit {
 
+  @ViewChild('ngOtpInput') ngOtpInputRef:any;
   @Input() phone: any = ''
   @Input() countryCode: any = ''
-
   success: boolean = false;
   failed: boolean = false;
+  userEnteredOtp: string = ''; 
+  isOtpValid: boolean = false
+  otpError: string = '';
+  @Output() cancellation: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  constructor(){
-
+  constructor(private otpVerificationService: OtpVerificationService, 
+    private loadingService: LoadingSpinnerService,private toastService: MessageService,private userService: UserService){
   }
+
+
 
   ngOnInit(): void {
     console.log(this.countryCode)
   }
 
+  isOtpVerified() {
+    if(this.userEnteredOtp)
+      {
+        this.loadingService.showLoading();
+        const phoneNumber = `+${this.countryCode}-${this.phone}`
+        this.otpVerificationService.verifyotp(phoneNumber,this.userEnteredOtp).subscribe(res =>{
+          this.success = res.success;
+          this.loadingService.hideLoading();
+          if(!this.success)
+            {
+              // this.failed = true;
+              this.otpError = res.message;
+              // this.userEnteredOtp = '';
+              this.ngOtpInputRef.setValue('');
+            }
+            else{
+              this.otpError = '';
+              this.cancel(true);
+            }
+        },(error) => {
+          this.loadingService.hideLoading();
+              this.toastService.add({
+                summary: 'Send OTP',
+                severity: 'error',
+                detail: `Error ${this.userService.getErrorMassage()}`,
+              })
+            })
+      }
+  }
+
+  onResendOtp() {
+    this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.countryCode}-${this.phone}`).subscribe(res =>{
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Send OTP',
+          detail: `OTP has been send successfully.`
+        });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${this.userService.getErrorMassage()}`,
+            })
+          })
+  }
+
   onOtpChange(event: any){
-    console.log(event)
+    this.userEnteredOtp = event;
+    if(this.userEnteredOtp?.length === 6) {
+      this.isOtpValid = true;
+    }
+    else {
+      this.isOtpValid = false;
+    }
   }
 
   onSubmit(){
-    this.success = true;
+    this.isOtpVerified();
+    // console.log({phone:this.phone})
+  
+    // this.otpVerificationService
+    // this.success = true;
+    // this.failed = true;
+  }
+
+  onFailCloseBtnClicked() {
+    this.failed = false;
+    // this.userEnteredOtp = '';
+    this.ngOtpInputRef.setValue('');
+  }
+
+  cancel(status: boolean = false){
+    this.failed = false;
+    // this.userEnteredOtp = '';
+    this.ngOtpInputRef.setValue('');
+    this.otpError = '';
+    this.cancellation.emit(status);
   }
 }

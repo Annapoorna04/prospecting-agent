@@ -25,3 +25,34 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+.verified{
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translatey(-50%);
+    color: #1BA80F;
+    font-size: 12px; 
+}
+
+.phone-section {
+    width: 55%;
+    position: relative;
+}
+
+.phone-main-section {
+    position: relative; 
+    display: flex; 
+    flex-direction: row;
+    gap: 4px;
+}
+
+@media screen and (max-width: 380px) {
+    .phone-section {
+        width: 100%;
+    }
+
+    .phone-main-section {
+        flex-wrap: wrap;
+    }
+}

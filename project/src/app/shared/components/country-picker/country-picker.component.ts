@@ -33,7 +33,7 @@ export class CountryPickerComponent implements OnInit {
   @Output() updateValue = new EventEmitter<any>();
   @Output() verify = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
-  @Input() verifybutton: boolean = false;
+  @Input() verifybutton: string = '';
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
