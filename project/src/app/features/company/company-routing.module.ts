@@ -32,6 +32,7 @@ import { PaymentComponent } from './payment/payment.component';
 
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
+import { SlotSelectionComponent } from '../../core/components/slot-selection/slot-selection.component';
 
 
 
@@ -65,6 +66,8 @@ const routes: Routes = [
   { path: 'view-user', component: ViewUserProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'set-availability', component: CompanySetAvailabilityComponent },
+  { path: 'reschedule-set-availability', component: CompanySetAvailabilityComponent },
+  { path: 'reschedule-slot-selection', component: SlotSelectionComponent },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'interviewer-profile/:id', component: InterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

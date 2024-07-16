@@ -275,9 +275,10 @@
 
                                     <span
                                        *ngIf="companySerice.getRoleMAnagementPrivalage(8) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(8) != 'VIEW'"
-                                       class="material-symbols-outlined"
-                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? 'not-allowed' : 'pointer'">
+                                       class="material-symbols-outlined" pTooltip="Reschedule Interview"
+                                       tooltipPosition="left" (click)="rescheduleInterview(interviewData)"
+                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        event_available
                                     </span>
                                  </div>

@@ -17,6 +17,7 @@ import { CompanyService } from "../services/company.service";
 import { UserService } from "../../../shared/services/user.service";
 import { InterviewerService } from "../../interviewer/interviewer.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
+import { CommonService } from "../../../shared/services/common.service";
 
 @Component({
   selector: 'hb-interviews',
@@ -152,6 +153,7 @@ export class InterviewsComponent implements OnInit {
     }
   }
 
+  reschedulePopup: boolean = false;
   interviewTypesListMaster: any = []
   interviewTypesList: any = []
   interviewTypesFilteresList: any = []
@@ -182,7 +184,8 @@ export class InterviewsComponent implements OnInit {
     private userService: UserService,
     private toastService: MessageService,
     private availabilityService: AvailabilityService,
-    private interviewService: InterviewerService) {
+    private interviewService: InterviewerService,
+    private commonService: CommonService) {
     this.route.queryParams.subscribe((params: any) => {
       console.log(params);
       if (params?.interviewStatus) {
@@ -699,6 +702,69 @@ export class InterviewsComponent implements OnInit {
             this.toastService.add({
               severity: 'error',
               summary: 'Error - Cancel Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      },
+      reject: () => {
+      }
+    })
+  }
+
+  rescheduleInterview(interviewData: InterviewSchedule){
+    // this.reschedulePopup = true
+    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to reschdule this interview?',
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
+          next: (res: any) => {
+            console.log(res)
+            if(res.data){
+              this.router.navigate([`company/reschedule-set-availability`],  {
+                queryParams: {
+                  interviewScheduleID: interviewData.interviewScheduleID,
+                  candidateUserID: interviewData.candidateID,
+                  interviewerUserID: interviewData.interviewerID,
+                  jobPostID: interviewData.jobPostID
+                }
+              })
+            } else {
+              let data = {
+                  interviewScheduleID: interviewData.interviewScheduleID,
+                  candidateUserID: interviewData.candidateID,
+                  interviewerUserID: interviewData.interviewerID,
+                  jobPostID: interviewData.jobPostID,
+                  userID: this.loginData.userID,
+              }
+              this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
+                next: (res: any) => {
+                  if(res.success) {
+                    this.toastService.add({
+                      severity: 'Success',
+                      summary: 'Success - Reschdule Interview',
+                      detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+                    })
+                  }
+                }, error: (err: any) => {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error - Reschdule Interview',
+                    detail: this.userService.getErrorMassage()
+                  })
+                }
+              })
+            }
+          }, error: (err: Error) => {
+            this.loader.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error - Reschdule Interview',
               detail: this.userService.getErrorMassage()
             });
           }

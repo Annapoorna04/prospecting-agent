@@ -6,6 +6,7 @@ import { IGetAvailability, ISetAvailability } from '../../company/models/company
 import { CandidateService } from '../candidate.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-candidate-set-availability',
@@ -40,19 +41,23 @@ export class CandidateSetAvailabilityComponent implements OnInit {
   index = 0;
   events: IGetAvailability | {} = {};
   fetchedData: any
+  isRescheduled: boolean = false;
+  loginData: any;
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
     private candidateService: CandidateService,
     private availabilitySrvc: AvailabilityService,
     private loadingService: LoadingSpinnerService,
     private router: Router, private activatedRoute: ActivatedRoute,
-    private toastService: MessageService) { }
+    private toastService: MessageService,
+    private commonService: CommonService) { }
 
 
   ngOnInit(): void {
+    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability' ? true : false
     this.index = 0;
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
+    this.loginData = this.userService.getLoginData();
+    if (typeof this.loginData === 'object') {
       this.loaderService.showLoading();
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
@@ -123,9 +128,40 @@ export class CandidateSetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: error.message });
       }
     });
+
+    if(this.isRescheduled){
+      this.setAvailabilityForReschedule();
+     }
   }
 
-
+  setAvailabilityForReschedule(){
+    let data: {
+      interviewScheduleID: number,
+      candidateUserID: number,
+      interviewerUserID: number,
+      jobPostID: number,
+      userID: number
+    } = {
+      interviewScheduleID: 0,
+      candidateUserID: 0,
+      interviewerUserID: 0,
+      jobPostID: 0,
+      userID: this.loginData.user.userID
+    }
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      data.interviewScheduleID = Number(params['interviewScheduleID']);
+      data.candidateUserID = Number(params['candidateUserID']);
+      data.interviewerUserID = Number(params['interviewerUserID']);
+      data.jobPostID = Number(params['jobPostID']);
+    });
+    this.commonService.rescheduleInterview(data).subscribe({
+      next: (data: any) => {
+        console.log(data)
+      }, error: (err: any) => {
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
+      }
+    })
+  }
 
 
 }

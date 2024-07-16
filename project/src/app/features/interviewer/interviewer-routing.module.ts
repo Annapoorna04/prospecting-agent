@@ -16,6 +16,7 @@ const routes: Routes = [
     component: InterviewerDetailsComponent,
   },
   { path: 'set-availability', component: InterviewerAvailabilityComponent },
+  { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsComponent },
   {
     path: 'interviewer-feedback/:id',

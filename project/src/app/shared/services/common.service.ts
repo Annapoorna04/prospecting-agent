@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpRequest } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, map } from 'rxjs';
@@ -26,7 +26,7 @@ export class CommonService {
   readonly secKey = environment.secKey;
   tempEmail:any;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>,private userService: UserService,) {
+  constructor(private http: HttpClient, private store: Store<IAppState>,private userService: UserService) {
     this.tempEmail = this.userService.getLoginUser()
     //console.log('email',this.tempEmail)
    }
@@ -157,8 +157,24 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/candidategetslots?token=${token}`);
   }
 
+   getpreferredslotsforreschedule(params: any, token: string) {
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule`, {
+      params: {
+        jobPostID: params.jobPostID,
+        candidateUserID: params.candidateUserID,
+        interviewerUserID: params.interviewerUserID
+      },
+      headers: headers
+    });
+  }
+
   candidatesubmitslots(data: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/candidatesubmitslots`, data);
+  }
+
+  submitpreferredslotsforreschedule(data: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitpreferredslotsforreschedule`, data);
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
@@ -172,6 +188,31 @@ export class CommonService {
       };
       img.src = imageUrl;
     });
+  }
+
+  CheckSlotAvailabilityForReschedule(userID: number){
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/checkslotavailabilityforreschedule?userID=${userID}`);
+  }
+
+  InviteInterviewersToMatchCandidateSlot(payload: {
+    interviewScheduleID: number,
+    candidateUserID: number,
+    interviewerUserID: number,
+    jobPostID: number,
+    userID: number
+  }){
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/InviteInterviewersToMatchCandidateSlot`, payload);
+  }
+
+  rescheduleInterview(payload: {
+    interviewScheduleID: number,
+    candidateUserID: number,
+    interviewerUserID: number | null,
+    jobPostID: number,
+    userID: number
+  }) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/RescheduleInterview`;
+    return this.http.post<any>(url, payload);
   }
 }
 

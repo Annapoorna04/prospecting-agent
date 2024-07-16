@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { isPlatformBrowser } from '@angular/common';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-redirected-set-availability',
@@ -45,6 +46,7 @@ export class RedirectedSetAvailability implements OnInit {
 
   events: IGetAvailability | {} = {};
   fetchedData: any
+  isRescheduled: boolean = false;
   constructor(
     private loaderService: LoadingSpinnerService,
     private userService: UserService,
@@ -52,11 +54,12 @@ export class RedirectedSetAvailability implements OnInit {
     private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object,
-
+    private commonService: CommonService,
   ) { }
 
 
   ngOnInit(): void {
+    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability' ? true : false
     console.log('this component loaded');
     this.index = 0;
     this.activatedRoute.queryParamMap.subscribe((params: any) => {
@@ -102,41 +105,46 @@ export class RedirectedSetAvailability implements OnInit {
     this.index = 0;
     this.companyService.setAvailabilityRedirect(ev).subscribe({
       next: (data: any) => {
-        // setTimeout(() => {
-        // this.apiCallMade = true;
-        // if (mode === 'calendar') {
-        // this.router.navigate([], {
-        //   relativeTo: this.activatedRoute,
-        //   queryParams: {
-        //     type: 'calendar',
-        //     month: this.currentActiveMonth,
-        //     year: this.currentActiveYear
-        //   },
-        //   queryParamsHandling: 'merge'
-        // });
-        // } else {
-        //   console.log('else part');
-        //   this.router.navigate([], {
-        //     relativeTo: this.activatedRoute,
-        //     queryParams: {}, // Clear query params
-        //     queryParamsHandling: ''
-        //   });
-        // }
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        // this.loaderService.hideLoading();
-        // this.fetchedData = null
-        // this.ngOnInit(); // Optionally, refresh data if needed
         this.router.navigate(['/home'])
-        // }, 1000);
       },
       error: (error) => {
         this.loaderService.hideLoading();
         this.toastService.add({ severity: 'error', summary: 'Error', detail: error.message });
       }
     });
+
+    if(this.isRescheduled){
+      this.setAvailabilityForReschedule();
+     }
   }
 
-
-
+  setAvailabilityForReschedule(){
+    let data: {
+      interviewScheduleID: number,
+      candidateUserID: number,
+      interviewerUserID: number | null,
+      jobPostID: number,
+      userID: number
+    } = {
+      interviewScheduleID: 0,
+      candidateUserID: 0,
+      interviewerUserID: 0,
+      jobPostID: 0,
+      userID: 0
+    }
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      data.interviewScheduleID = Number(params['interviewScheduleID']);
+      data.candidateUserID = Number(params['id1']);
+      data.interviewerUserID = Number(params['interviewerUserID']) ? Number(params['interviewerUserID']) : null;
+      data.jobPostID = Number(params['jobPostID']);
+    });
+    this.commonService.rescheduleInterview(data).subscribe({
+      next: (data: any) => {
+      }, error: (err: any) => {
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
+      }
+    })
+  }
 
 }

@@ -45,6 +45,7 @@ const routes: Routes = [
             path:'view-job-details/:jobpost_id',component:CandidateJobDetailsComponent
         },
         { path: 'set-availability', component: CandidateSetAvailabilityComponent},
+        { path: 'reschedule-set-availability', component: CandidateSetAvailabilityComponent},
         { path: 'view-interview/:id', component: ViewInterviewComponent },
         { path: 'add-feedback/:id', component: CandidateFeedbackComponent },
         { path: 'view-feedback/:id', component: ViewCandidateFeedbackComponent },

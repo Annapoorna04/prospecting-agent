@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
@@ -25,6 +24,8 @@ export class SlotSelectionComponent {
     token: string
   } = { emailSlot: [], token: '' };
   activeTimes: { slot: any, time: any }[] = [];
+  isRescheduled: boolean = false;
+  paramsBody: any = {};
 
   constructor(
     private router: Router,
@@ -32,37 +33,76 @@ export class SlotSelectionComponent {
     private userService: UserService,
     private toastService: MessageService,
     private commonService: CommonService,
+    private activatedRoute: ActivatedRoute,
     private spinnerService: LoadingSpinnerService,
   ) {
 
   }
   groupedByDate: { [key: string]: any[] } = {}
   ngOnInit() {
+    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-slot-selection' ? true : false
     this.spinnerService.showLoading();
     this.token = this.route.snapshot.queryParams['token'];
     this.submitPayload.token = this.token;
     if (this.token) {
-      this.commonService.candidategetslots(this.token).subscribe({
-        next: (data: any) => {
-          if (data.success) {
-            this.spinnerService.hideLoading();
-            this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
-              if (!acc[item.date]) {
-                acc[item.date] = [];
-              }
-              acc[item.date].push(item);
-              return acc;
-            }, {} as any);
-          }
-        }, error: (err: Error) => {
-          this.spinnerService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
-          });
+      if(this.isRescheduled){
+        
+        this.activatedRoute.queryParams.subscribe((params: any) => {
+          this.paramsBody.userID = Number(params['id2']);
+          this.paramsBody.jobPostID = Number(params['jobPostID']);
+          this.paramsBody.candidateUserID = Number(params['id1']);
+          this.paramsBody.interviewerUserID = Number(params['id2']);
+        });
+
+        let data = {
+         jobPostID: this.paramsBody.jobPostID,
+         candidateUserID: this.paramsBody.id1,
+         interviewerUserID: this.paramsBody.interviewerUserID
         }
-      })
+        this.commonService.getpreferredslotsforreschedule(data, this.token).subscribe({
+          next: (data: any) => {
+            if (data.success) {
+              this.spinnerService.hideLoading();
+              this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+                if (!acc[item.date]) {
+                  acc[item.date] = [];
+                }
+                acc[item.date].push(item);
+                return acc;
+              }, {} as any);
+            }
+          }, error: (err: Error) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      } else {
+        this.commonService.candidategetslots(this.token).subscribe({
+          next: (data: any) => {
+            if (data.success) {
+              this.spinnerService.hideLoading();
+              this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+                if (!acc[item.date]) {
+                  acc[item.date] = [];
+                }
+                acc[item.date].push(item);
+                return acc;
+              }, {} as any);
+            }
+          }, error: (err: Error) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      }
     } else {
       this.onHomeRoute();
       this.toastService.add({
@@ -91,26 +131,55 @@ export class SlotSelectionComponent {
 
   submit() {
     this.spinnerService.showLoading();
-    this.commonService.candidatesubmitslots(this.submitPayload).subscribe({
-      next: (res: any) => {
-        if (res.success) {
+    if(this.isRescheduled){
+      let payload = {
+        selectedSlotEmail: this.submitPayload.emailSlot,
+        userID: this.paramsBody.userID,
+        jobPostID: this.paramsBody.jobPostID,
+        level: 0,
+      }
+      this.commonService.submitpreferredslotsforreschedule(payload).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.spinnerService.hideLoading();
+            this.onHomeRoute();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Time slot updated successfully!'
+            });
+          }
+        }, error: (err: any) => {
           this.spinnerService.hideLoading();
-          this.onHomeRoute();
           this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Time slot updated successfully!'
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
           });
         }
-      }, error: (err: any) => {
-        this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: this.userService.getErrorMassage()
-        });
-      }
-    })
+      })
+    } else {
+      this.commonService.candidatesubmitslots(this.submitPayload).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.spinnerService.hideLoading();
+            this.onHomeRoute();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Time slot updated successfully!'
+            });
+          }
+        }, error: (err: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      })
+    }
   }
 
   isActive(slot: any, time: any): boolean {

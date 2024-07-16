@@ -279,9 +279,9 @@
                                                     cancel
                                                 </span>
 
-                                                <span class="material-symbols-outlined"
-                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? '#D8DFE7' : '#1BA80F'"
-                                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Cancel' ? 'not-allowed' : 'pointer'">
+                                                <span class="material-symbols-outlined" pTooltip="Reschedule Interview" tooltipPosition="top" (click)="rescheduleInterview(interviewData)"
+                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                                     event_available
                                                 </span>
                                             </div>

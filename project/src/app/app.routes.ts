@@ -96,11 +96,15 @@ export const routes: Routes = [
   },
   {
     path: 'SetUserAvailability', component: RedirectedSetAvailability,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'reschedule-set-availabilitys', component: RedirectedSetAvailability,
   },
   {
     path: 'slot-selection', component: SlotSelectionComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'reschedule-slot-selection', component: SlotSelectionComponent,
   },
   {
     path: '404', component: A404PageComponent
