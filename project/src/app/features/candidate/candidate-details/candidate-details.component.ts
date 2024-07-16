@@ -315,7 +315,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    this.obs = this.candidateFormGroup.controls['address'].valueChanges
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         //console.log("searched data", data);
@@ -921,6 +921,16 @@ export class CandidateDetailsComponent implements OnInit {
 
   async submitCandidateDetails() {
     if (this.activeSection == 1) {
+      if(this.isVerified !== 'verified') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Verification',
+          detail: 'Please verify your Mobile number before proceeding further.',
+          life: 3000
+        });
+        return
+      }
+
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
 
@@ -971,7 +981,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.educationalQualificationFormGroup.markAllAsTouched()
       this.workPermitFromGroup.markAllAsTouched()
       this.jobPreferanceFormGroup.markAllAsTouched()
-
       if (this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid) return
 
       this.loadingService.showLoading()
@@ -1638,7 +1647,7 @@ export class CandidateDetailsComponent implements OnInit {
         });
       });
     }
-    // this.isVerified = 'verified'
+    // this.isVerified = 'notverified'
   }
 
   closingOtpPopup(event: boolean) {
