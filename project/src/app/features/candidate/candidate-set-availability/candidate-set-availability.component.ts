@@ -95,6 +95,14 @@ export class CandidateSetAvailabilityComponent implements OnInit {
     this.index = 0;
     console.log(JSON.parse(JSON.stringify(ev)))
 
+    if(this.isRescheduled){
+      this.setAvailabilityForReschedule(ev, mode);
+     } else {
+      this.setAvailabilityNormal(ev, mode);
+     }
+  }
+
+  setAvailabilityNormal(ev: ISetAvailability, mode:any){
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
         setTimeout(() => {
@@ -128,13 +136,9 @@ export class CandidateSetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: error.message });
       }
     });
-
-    if(this.isRescheduled){
-      this.setAvailabilityForReschedule();
-     }
   }
 
-  setAvailabilityForReschedule(){
+  setAvailabilityForReschedule(ev: ISetAvailability, mode: any){
     let data: {
       interviewScheduleID: number,
       candidateUserID: number,
@@ -156,7 +160,9 @@ export class CandidateSetAvailabilityComponent implements OnInit {
     });
     this.commonService.rescheduleInterview(data).subscribe({
       next: (data: any) => {
-        console.log(data)
+        if(data.success){
+          this.setAvailabilityNormal(ev, mode)
+        }
       }, error: (err: any) => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
       }

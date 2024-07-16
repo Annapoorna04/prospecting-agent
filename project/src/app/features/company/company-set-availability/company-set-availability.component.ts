@@ -93,6 +93,14 @@ export class CompanySetAvailabilityComponent implements OnInit {
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
     this.index = 0;
+    if(this.isRescheduled){
+     this.setAvailabilityForReschedule(ev, mode);
+    } else {
+      this.setAvailabilityNormal(ev, mode)
+    }
+  }
+
+  setAvailabilityNormal(ev: ISetAvailability, mode:any){
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
         setTimeout(() => {
@@ -126,13 +134,9 @@ export class CompanySetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: error.message });
       }
     });
-
-    if(this.isRescheduled){
-     this.setAvailabilityForReschedule();
-    }
   }
 
-  setAvailabilityForReschedule(){
+  setAvailabilityForReschedule(ev: ISetAvailability, mode: any){
     let data: {
       interviewScheduleID: number,
       candidateUserID: number,
@@ -154,6 +158,9 @@ export class CompanySetAvailabilityComponent implements OnInit {
     });
     this.commonService.rescheduleInterview(data).subscribe({
       next: (data: any) => {
+        if(data.success){
+          this.setAvailabilityNormal(ev, mode);
+        }
       }, error: (err: any) => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
       }

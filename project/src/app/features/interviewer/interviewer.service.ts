@@ -116,7 +116,7 @@ registerThroughInvite(interviewer: any) {
     return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
   }
 
-  cancelbyinterviewer(data: {interviewScheduleID: number, userID: number}) {
+  cancelbyinterviewer(data: {interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number}) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbyinterviewer`,data)
 }
   

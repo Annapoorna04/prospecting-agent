@@ -13,27 +13,27 @@
             Dear Candidate
          </div>
          <div class="main_sub mt-4">
-            Please selapp-homeect your suitable slot(s) for the interview
+            Please select your suitable slot(s) for the interview
          </div>
          <hr>
-            <div class="main_slots">
-               <ng-container *ngFor="let slot of groupedByDate | keyvalue">
-                  <div class="row mt-4">
-                     <div class="col-md-2">
-                        <label>{{slot.key | date: 'mediumDate' }}</label>
-                     </div>
-                     <div class="col-md-9">
-                        <ng-container *ngFor="let time of slot.value">
-                           <span class="main_slots_time me-4" (click)="onSlotClick(slot, time)" [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
-                              {{ time.startTime }} - {{ time.endTime }}
-                           </span>
-                        </ng-container>
-                     </div>
+         <div class="main_slots">
+            <ng-container *ngFor="let slot of groupedByDate | keyvalue">
+               <div class="row mt-4">
+                  <div class="col-md-2">
+                     <label>{{slot.key | date: 'mediumDate' }}</label>
                   </div>
-               </ng-container>
-            </div>
+                  <div class="col-md-9 section-main-slots-time">
+                     <ng-container *ngFor="let time of slot.value">
+                        <div class="main_slots_time" (click)="onSlotClick(slot, time)"
+                           [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
+                           {{ time.startTime }} - {{ time.endTime }}
+                        </div>
+                     </ng-container>
+                  </div>
+               </div>
+            </ng-container>
+         </div>
          <hr>
-   
          <div class="d-flex justify-content-end">
             <button pButton type="button" label="Submit" class="p-button-primary me-2" (click)="submit()"></button>
             <button type="button" class="p-button-link" (click)="onHomeRoute()">Cancel</button>

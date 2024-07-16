@@ -857,7 +857,7 @@ export class CandidateService {
         return this.http.post<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule`,payload);
     }
 
-    cancelinterviewbycandidate(data: {interviewScheduleID: number, userID: number}) {
+    cancelinterviewbycandidate(data: {interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number}) {
         return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`,data)
     }
 }

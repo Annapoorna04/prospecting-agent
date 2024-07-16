@@ -663,6 +663,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
         let payload = {
           interviewScheduleID: interviewData.interviewScheduleID,
           userID: this.loginData.user.userID,
+          candidateUserID: interviewData.candidateID,
+          interviewerUserID: interviewData.interviewerID,
+          jobPostID: interviewData.jobPostID
         }
         this.candidateService.cancelinterviewbycandidate(payload).subscribe({
           next: (res: any) => {
