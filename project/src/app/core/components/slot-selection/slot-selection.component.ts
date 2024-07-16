@@ -56,7 +56,7 @@ export class SlotSelectionComponent {
 
         let data = {
          jobPostID: this.paramsBody.jobPostID,
-         candidateUserID: this.paramsBody.id1,
+         candidateUserID: this.paramsBody.candidateUserID,
          interviewerUserID: this.paramsBody.interviewerUserID
         }
         this.commonService.getpreferredslotsforreschedule(data, this.token).subscribe({
