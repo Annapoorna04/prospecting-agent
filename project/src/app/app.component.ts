@@ -149,7 +149,7 @@ export class AppComponent implements OnInit {
       //console.log(loginData?.userType[0]);
 
 
-      let afterLoginRestictedRoutes = ['/signup', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
+      let afterLoginRestictedRoutes = ['/signup', '/jobs', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
         '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
       let checkCreditRoutes = [
         '/company/jobs/post-job',

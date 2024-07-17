@@ -58,36 +58,59 @@ export class RedirectedSetAvailability implements OnInit {
   ) { }
 
 
+
   ngOnInit(): void {
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability' ? true : false
     console.log('this component loaded');
     this.index = 0;
-    this.activatedRoute.queryParamMap.subscribe((params: any) => {
-      this.token = params?.params?.token
-    })
-    if (this.token) {
-      this.companyService.getAvailabilityRedirect(this.token).subscribe({
-        next: (data: any) => {
-          this.fetchedData = data;
-          console.log(data);
-          this.activatedRoute.queryParams.subscribe((params: any) => {
-            if (params?.type) {
-              this.index = 1;
-            } else {
-              this.index = 0;
-            }
+    const loginData = this.userService.getLoginData();
+    if (typeof loginData === 'object') {
+      this.fetchAvailability('aa')
+    }
+  }
+
+  fetchAvailability(mode?: any) {
+    console.log(mode);
+
+    this.loaderService.showLoading();
+    this.companyService.getAvailabilityRedirect().subscribe({
+      next: (data: any) => {
+        this.fetchedData = data;
+        this.activatedRoute.queryParams.subscribe((params: any) => {
+          if (params?.type) {
+            this.index = 1;
+          } else {
+            this.index = 0;
+          }
+        });
+        console.log(mode);
+
+        if (mode === 'calendar') {
+          console.log('if part');
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              type: 'calendar',
+              month: this.currentActiveMonth,
+              year: this.currentActiveYear
+            },
+            queryParamsHandling: 'merge'
           });
-        },
-        error: (error) => {
+        } else {
+          console.log('else part');
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {}, // Clear query params  
+            queryParamsHandling: ''
+          });
         }
-      })
-    }
-    else {
-      if (isPlatformBrowser(this.platformId)) {
-        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Invalid url' });
-        this.router.navigate(['/home']);
+        // this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+        this.loaderService.hideLoading();
+      },
+      error: (err: any) => {
+        this.loaderService.hideLoading();
       }
-    }
+    });
   }
 
   apiCallMade = false
@@ -115,7 +138,10 @@ export class RedirectedSetAvailability implements OnInit {
     this.companyService.setAvailabilityRedirect(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        this.router.navigate(['/home'])
+        this.apiCallMade = true;
+        this.fetchedData = null
+        this.fetchAvailability(mode)
+
       },
       error: (error) => {
         this.loaderService.hideLoading();

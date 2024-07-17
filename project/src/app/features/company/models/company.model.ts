@@ -189,13 +189,14 @@ export interface IAddUserAvailabilityDateTime {
   weeklyReset: boolean;
 }
 
-export interface ISetAvailability {
+export interface ISetAvailability {  
   userID: number;
   userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
   userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
   createdBy: string;
   createdDate: string;
   token: string;
+  dataChangedToUtc: boolean | null;
 }
 
 export interface IGetAvailability {
@@ -222,16 +223,16 @@ export interface InterviewSchedule {
 }
 
 export interface CandidateDetails {
-    userID: number;
-    skills: string,
-    name: string;
-    experience: number,
-    cityID: number,
-    source: string,
-    email:  string
+  userID: number;
+  skills: string,
+  name: string;
+  experience: number,
+  cityID: number,
+  source: string,
+  email: string
 }
 
-export interface JobDetails{
+export interface JobDetails {
   jobPostID: number,
   description: string,
   jobTypeID: number,

@@ -58,26 +58,52 @@ export class CandidateSetAvailabilityComponent implements OnInit {
     this.index = 0;
     this.loginData = this.userService.getLoginData();
     if (typeof this.loginData === 'object') {
-      this.loaderService.showLoading();
-      this.candidateService.getCandidateAvailability().subscribe({
-        next: (data: any) => {
-          this.fetchedData = data
-          console.log(data);
-          this.activatedRoute.queryParams.subscribe((params: any) => {
-            console.log(params);
-            if (params?.type) {
-              this.index = 1;
-            } else {
-              this.index = 0;
-            }
-          });
-          this.loaderService.hideLoading();
-        },
-        error: (err: any) => {
-          this.loadingService.hideLoading();
-        }
-      });
+      this.fetchAvailability('aa')
     }
+  }
+
+  fetchAvailability(mode?: any) {
+    console.log(mode);
+
+    this.loaderService.showLoading();
+    this.availabilitySrvc.getAvailabilityByUser().subscribe({
+      next: (data: any) => {
+        this.fetchedData = data;
+        this.activatedRoute.queryParams.subscribe((params: any) => {
+          if (params?.type) {
+            this.index = 1;
+          } else {
+            this.index = 0;
+          }
+        });
+        console.log(mode);
+
+        if (mode === 'calendar') {
+          console.log('if part');
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {
+              type: 'calendar',
+              month: this.currentActiveMonth,
+              year: this.currentActiveYear
+            },
+            queryParamsHandling: 'merge'
+          });
+        } else {
+          console.log('else part');
+          this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: {}, // Clear query params
+            queryParamsHandling: ''
+          });
+        }
+        // this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+        this.loaderService.hideLoading();
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+      }
+    });
   }
 
   apiCallMade = false
@@ -105,31 +131,12 @@ export class CandidateSetAvailabilityComponent implements OnInit {
   setAvailabilityNormal(ev: ISetAvailability, mode:any){
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
-        setTimeout(() => {
-          this.apiCallMade = true;
-          if (mode === 'calendar') {
-            this.router.navigate([], {
-              relativeTo: this.activatedRoute,
-              queryParams: {
-                type: 'calendar',
-                month: this.currentActiveMonth,
-                year: this.currentActiveYear
-              },
-              queryParamsHandling: 'merge'
-            });
-          } else {
-            console.log('else part');
-            this.router.navigate([], {
-              relativeTo: this.activatedRoute,
-              queryParams: {}, // Clear query params
-              queryParamsHandling: ''
-            });
-          }
-          this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-          this.loaderService.hideLoading();
-          this.fetchedData = null
-          this.ngOnInit(); // Optionally, refresh data if needed
-        }, 1000);
+        this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+        this.apiCallMade = true;
+        this.fetchedData = null
+        this.fetchAvailability(mode)
+        // this.loaderService.hideLoading();
+
       },
       error: (error) => {
         this.loaderService.hideLoading();

@@ -33,6 +33,7 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   @Input() placeHolder: any = 'Enter the phone number'
   @Input() fromSignUp: boolean = false
   @Input() isCanada: boolean = false
+  @Input() isRequired: boolean = false
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
   @Output() verify = new EventEmitter<any>();
@@ -1695,6 +1696,8 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   }
 
   handleBlur(event: any) {
+    console.log('element blurred');
+    
     this.elementBlurred = true;
   }
   

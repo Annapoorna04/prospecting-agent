@@ -13,6 +13,8 @@ import { AvailabilityService } from '../../../../shared/components/weekly-hours/
 import moment from 'moment';
 import { ToastrService } from 'ngx-toastr';
 import { MessageService } from 'primeng/api';
+import { NewCalendarConversionService } from '../../../../shared/components/calendar-new/newCalendarConversion.service';
+import { NewConversionService } from '../../../../shared/components/weekly-hours/new-timeConversion.service';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -48,7 +50,8 @@ interface InterviewerModal {
 @Component({
   selector: 'hb-schedule-interview',
   templateUrl: './schedule-interview.component.html',
-  styleUrl: './schedule-interview.component.scss'
+  styleUrl: './schedule-interview.component.scss',
+  providers: [NewCalendarConversionService]
 })
 export class ScheduleInterviewComponent implements OnInit {
 
@@ -91,6 +94,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
   selectedCandidateDetails: any
   selectedCanddiateAvailibility: any
+  initialCandidateAvailibility: any
   filteredCanddiateAvailibility: any
   slectedSlotCheckbox: any
   selectedSlotRadio: any = 0
@@ -205,6 +209,7 @@ export class ScheduleInterviewComponent implements OnInit {
     private jobPostService: JobPostService,
     private candidateService: CandidateService,
     private toastService: MessageService,
+    private conversionSrvc: NewCalendarConversionService,
     @Inject(PLATFORM_ID) private platformId: Object,
   ) {
 
@@ -317,10 +322,17 @@ export class ScheduleInterviewComponent implements OnInit {
   convertToMinutes(timeString: string): number {
     const [time, period] = timeString.split(' ');
     const [hoursStr, minutesStr] = time.split(':');
-    const hours = parseInt(hoursStr);
+    let hours = parseInt(hoursStr);
     const minutes = parseInt(minutesStr);
-    const adjustedHours = period === 'PM' && hours !== 12 ? hours + 12 : hours;
-    return adjustedHours * 60 + minutes;
+
+    if (hours === 12 && period === 'AM') {
+      hours = 0;
+    } else if (hours === 12 && period === 'PM') {
+      hours = 12;
+    } else if (period === 'PM' && hours !== 12) {
+      hours += 12;
+    }
+    return hours * 60 + minutes;
   }
 
 
@@ -462,8 +474,8 @@ export class ScheduleInterviewComponent implements OnInit {
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
-      if(temp)
-      temp = JSON.parse(temp)
+      if (temp)
+        temp = JSON.parse(temp)
     }
 
     let formObject = <any>{}
@@ -601,6 +613,7 @@ export class ScheduleInterviewComponent implements OnInit {
     this.candidateService.getCandidateAvailability(this.selectedCandidateId).subscribe({
       next: (data: any) => {
         this.selectedCanddiateAvailibility = data.data;
+        this.initialCandidateAvailibility = data.data;
         this.updateAvailibility()
         this.loader.hideLoading();
       },
@@ -1067,16 +1080,121 @@ export class ScheduleInterviewComponent implements OnInit {
     this.newlyGenerateTimeSlots = null
   }
 
+
+  finalPayload(newDateData: any, initialDateData: any) {
+    let initialData: any = { userAvailabilityDateTime: initialDateData.userAvailabilityDateTime, userAvailabilityDayTime: [] }
+    let finlaData: any = { userAvailabilityDateTime: newDateData.userAvailabilityDateTime, userAvailabilityDayTime: [] }
+
+    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
+    })
+
+    // Object.keys(initialDateData.userAvailabilityDayTime).forEach((val: any) => {
+    //   if (!val.startsWith('avail')) {
+    //     let innerFormObject = <any>{}
+    //     innerFormObject.availabilityTimeDTO = initialDateData.userAvailabilityDayTime[val]
+    //     innerFormObject.day = val
+    //     initialData.userAvailabilityDayTime.push(innerFormObject)
+    //   }
+    // })
+
+    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
+    })
+
+    // Object.keys(newDayData).forEach((val: any) => {
+    //   if (!val.startsWith('avail')) {
+    //     let innerFormObject = <any>{}
+    //     innerFormObject.availabilityTimeDTO = newDayData[val]
+    //     innerFormObject.day = val
+    //     finlaData.userAvailabilityDayTime.push(innerFormObject)
+    //   }
+    // })
+
+    console.log({ initialData });
+    console.log({ finlaData });
+
+    let finalUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(finlaData))
+    let initialUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(initialData))
+
+    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+      return !e?.isInterviewScheduled
+    })
+
+    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+    finalUtc.userAvailabilityDayTime = finalUtc.userAvailabilityDayTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+    initialUtc.userAvailabilityDateTime = initialUtc.userAvailabilityDateTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+    initialUtc.userAvailabilityDayTime = initialUtc.userAvailabilityDayTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+    console.log({ initialUtc });
+    console.log({ finalUtc });
+
+
+    let filteredData = this.conversionSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+
+    filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(e?.date)
+      return fo
+    })
+    console.log({ filteredData });
+
+    return filteredData
+  }
+
+  convertToDateISOString(dateString: any): string {
+    if (typeof dateString == 'object') {
+      let dateObj = new Date(dateString);
+      dateObj.setDate(dateObj.getDate() + 1);
+      dateObj.setUTCHours(0, 0, 0, 0);
+      let midnightUTCString = dateObj.toISOString();
+      return midnightUTCString;
+    } else {
+
+      if (dateString.includes('T')) {
+        return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+      } else {
+        return `${dateString}T00:00:00.000Z`;
+      }
+    }
+  }
+
+
   updateSlot() {
 
     if (this.addSlotType == 'candidate') {
       console.log(this.newlyGenerateTimeSlots);
       console.log(this.inititalSlotpopupSelectedDate);
+      console.log(this.getDateArray.value);
+
+      let temp = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
+      temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        if (this.convertToDateISOString(fo.date) == this.convertToDateISOString(this.inititalSlotpopupSelectedDate)) {
+          let indexa =
+            fo.availabilityTimeDTO = this.getDateArray.value
+        }
+        return fo
+      })
 
       let logdata: any = localStorage.getItem('loginData');
       let loginData: any = logdata ? JSON.parse(logdata) : null;
       let formObject = <any>{}
       formObject.userAvailabilityDateTime = []
+      // formObject.userAvailabilityDateTime = this.finalPayload(temp,this.initialCandidateAvailibility).userAvailabilityDateTime
       formObject.userAvailabilityDayTime = []
       formObject.createdDate = new Date()
       formObject.userId = this.selectedCandidateId;
@@ -1085,7 +1203,8 @@ export class ScheduleInterviewComponent implements OnInit {
       fo.date = this.convertDate(this.inititalSlotpopupSelectedDate)
       fo.availabilityTimeDTO = [...this.getDateArray.value]
       formObject.userAvailabilityDateTime.push(fo)
-      console.log(formObject);
+      // console.log(formObject);
+      // return
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {
           this.ngOnInit()

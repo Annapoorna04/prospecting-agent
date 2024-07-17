@@ -54,7 +54,7 @@ export class CandidateDetailsComponent implements OnInit {
   isOtpSuccess: boolean = false;
 
   isVerified: string = ''
-  
+
 
   quillConfig = {
     toolbar: {
@@ -259,7 +259,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   ngOnInit() {
 
-    
+
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
@@ -333,7 +333,7 @@ export class CandidateDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
-      this.checkMobileVerified();
+    this.checkMobileVerified();
 
   }
 
@@ -1595,11 +1595,10 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
 
-  onVerifyClick(){
-    if(this.candidateFormGroup?.value?.mobile)
-    {
+  onVerifyClick() {
+    if (this.candidateFormGroup?.value?.mobile) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`).subscribe(res => {
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -1608,20 +1607,20 @@ export class CandidateDetailsComponent implements OnInit {
         //   detail: `OTP has been send successfully.`
         // });
         this.loadingService.hideLoading();
-      },(error) => {
+      }, (error) => {
         this.loadingService.hideLoading();
         // this.otpPopup = true;
-            this.toastService.add({
-              summary: 'Send OTP',
-              severity: 'error',
-              detail: `Error ${error.message}`,
-            })
-          })
+        this.toastService.add({
+          summary: 'Send OTP',
+          severity: 'error',
+          detail: `Error ${error.message}`,
+        })
+      })
     }
   }
 
-  
-  
+
+
   checkMobileVerified() {
     
     if(this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3)
@@ -1629,16 +1628,15 @@ export class CandidateDetailsComponent implements OnInit {
       this.loadingService.showLoading();
 
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
-        if(res.data)
-          {
-            this.isVerified = 'verified';
-          }
-          else {
-            this.isVerified = 'notverified';
-          }
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
+        if (res.data) {
+          this.isVerified = 'verified';
+        }
+        else {
+          this.isVerified = 'notverified';
+        }
         this.loadingService.hideLoading();
-      },(error) => {
+      }, (error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
@@ -1652,8 +1650,8 @@ export class CandidateDetailsComponent implements OnInit {
 
   closingOtpPopup(event: boolean) {
     this.otpPopup = false;
-    if(event)
-    this.checkMobileVerified();
+    if (event)
+      this.checkMobileVerified();
   }
 
 
