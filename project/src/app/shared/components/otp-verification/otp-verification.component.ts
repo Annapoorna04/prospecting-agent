@@ -49,7 +49,7 @@ export class OtpVerificationComponent implements OnInit {
             }
             else{
               this.otpError = '';
-              this.cancel(true);
+              // this.cancel(true);
             }
         },(error) => {
           this.loadingService.hideLoading();
@@ -109,7 +109,7 @@ export class OtpVerificationComponent implements OnInit {
   cancel(status: boolean = false){
     this.failed = false;
     // this.userEnteredOtp = '';
-    this.ngOtpInputRef.setValue('');
+    this.ngOtpInputRef?.setValue('');
     this.otpError = '';
     this.cancellation.emit(status);
   }

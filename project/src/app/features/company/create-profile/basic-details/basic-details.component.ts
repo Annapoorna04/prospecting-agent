@@ -66,6 +66,7 @@ import { UserService } from '../../../../shared/services/user.service';
 import { NONE_TYPE } from '@angular/compiler';
 import { CountryService } from '../../services/country.service';
 import { isPlatformBrowser } from '@angular/common';
+import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 @Component({
   selector: 'hb-basic-details',
   templateUrl: './basic-details.component.html',
@@ -95,6 +96,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isdCodes?: ICountry[] = [];
   companyLocations: ILocation[] = [];
+  loginData: any;
   selectedSocialMedias: {
     socialMediaID: number | null;
     socialMediaLink: string | null;
@@ -141,6 +143,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     invalidTwitterUrlValidator: 'Invalid Twitter URL.',
   };
 
+  isVerified: string = '';
+  otpPopup: boolean = false;
   companyImageSrc = environment.companyLogoSrc;
 
   companyLogoUrl: string = '';
@@ -192,15 +196,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private coutrysrvc: CountryService,
     private fb: FormBuilder,
     private el: ElementRef,
+    private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object,
 
   ) {
     // if (isPlatformBrowser(this.platformId)) {
-    //   let loginData: any = localStorage.getItem('loginData')
-    //   loginData = JSON.parse(loginData)
+      // let loginData: any = localStorage.getItem('loginData')
+      // this.loginData = JSON.parse(loginData)
     //   if (+loginData?.companyID > 0) {
     //     this.router.navigate(['/company/dashboard']);
-    //   }
+   
+      // }
     this.configOption.SelectorClass = 'InputValidation2';
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.CountryPhoneCode);
@@ -208,13 +214,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     // }
 
   }
-  loginData: any
   ngOnInit() {
     this.loginData = this.userService.getLoginData();
     this.getSocialMediaDatas();
     this.store
       .pipe(
-
         select(selectMasterData),
         filter((data) => !!data),
         take(1),
@@ -241,6 +245,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           //mapping phone number and country code function starts
           let phonenumber = currentCompany?.phone;
           this.companyProfileForm = companyFormGroup;
+          
           this.currentCompany = currentCompany;
           this.companyImageSrc =
             environment.companyLogoSrc +
@@ -267,7 +272,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           // this.countryId === 101 ? this.vatEnabled = true : this.vatEnabled = false;
           this.vatEnabled = this.countryId === 101;
           //console.log('VAT enabled for this country:', this.vatEnabled);
-
+         
           this.disableBasicInfo();
           this.setStates(this.countryId);
           this.locationFormGroup.patchValue({
@@ -297,6 +302,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(
                 user?.phone ?? ''
               );
+              
+              if(!!this.loginData?.mobile) {
+                const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
+                this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(mobileNo);
+              }
+            
               //console.log('-------------------here inside oninit pipe');
 
             })
@@ -418,6 +429,70 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   }
 
+  onVerifyClick(){
+    if(this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber'))
+    {
+      this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
+  }
+
+  checkMobileVerified() {
+    
+    if(this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.value && (this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.value||"").length > 3)
+      {
+      this.loadingService.showLoading();
+      const phoneno = `+${this.selectedCountry}-${this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value}`  
+      const phoneNumber = encodeURIComponent(phoneno);
+      this.loginData["mobile"] = phoneno;
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+    // this.isVerified = 'verified';
+    // this.interviewerservice.isPhoneVerified.next('notverified');
+  }
+
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
     //console.log(result);
@@ -458,6 +533,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       phoneISDCode: event.CountryModel.CountryPhoneCode.replace(/\s/g, ''),
       phoneNumber: phoneno,
     });
+   
+  
     //console.log(this.companyProfileForm.value, 'number change');
   }
 
@@ -551,7 +628,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
-
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.companyProfileForm.markAllAsTouched()
 
     //console.log(this.companyProfileForm.invalid);

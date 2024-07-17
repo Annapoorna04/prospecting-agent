@@ -17,14 +17,14 @@ export class OtpVerificationService {
    }
 
   ismobileverified(mobile: string):Observable<DataResponseType<boolean>>{
-    const url = `${environment.aggBaseUrl}/Common/ismobileverified?userID=${this.loginData?.user?.userID}&mobile=${mobile}`;
+    const url = `${environment.aggBaseUrl}/Common/ismobileverified?userID=${this.loginData?.user?.userID || this.loginData?.userID || null}&mobile=${mobile}`;
     return this.http.get<DataResponseType<boolean>>(url);
 }
 
 sendotp(mobile: string):Observable<DataResponseType<boolean>>{
   const url = `${environment.aggBaseUrl}/Common/sendotp`;
   let payload = {
-    userID: this.loginData?.user?.userID,
+    userID: this.loginData?.user?.userID || this.loginData?.userID || null,
     phoneNumber: mobile
   }
   return this.http.post<DataResponseType<boolean>>(url,payload);
@@ -33,7 +33,7 @@ sendotp(mobile: string):Observable<DataResponseType<boolean>>{
 verifyotp(mobile:string, otpCode: string): Observable<DataResponseType<boolean>> {
   const url = `${environment.aggBaseUrl}/Common/verifyotp`;
   let payload = {
-    userID: this.loginData?.user?.userID,
+    userID: this.loginData?.user?.userID || this.loginData?.userID || null,
     otp: otpCode,
     phoneNumber: mobile
   }

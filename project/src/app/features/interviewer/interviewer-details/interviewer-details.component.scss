@@ -41,3 +41,8 @@
   th {
     color: var(--gray);
   }
+
+
+:host ::ng-deep .p-dialog-header{
+  display: none;
+}

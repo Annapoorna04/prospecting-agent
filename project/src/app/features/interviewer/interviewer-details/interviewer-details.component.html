@@ -58,8 +58,8 @@
                                                     [formControlTouched]="interviewerFormGroup?.get('mobile')?.touched"
                                                     [defaultCountry]="selectedCountry"
                                                     [placeHolder]="'Enter mobile number'" [isCanada]="isCanada"
-                                                    [defaultNumber]="interviewerFormGroup.value.mobile"
-                                                    (updateValue)="updateTelValue($event)"></app-country-picker>
+                                                    (isValidNumber)="checkMobileVerified()"
+                                                    [defaultNumber]="interviewerFormGroup.value.mobile" [verifybutton]="this.isVerified" (updateValue)="updateMobileValue($event)" (verify)="onVerifyClick()" ></app-country-picker>
                                             </div>
                                         </div>
                                     </div>
@@ -70,7 +70,7 @@
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
                                                     [formControlTouched]="interviewerFormGroup?.get('phone')?.touched"
-                                                    [placeHolder]="'Enter telephone number'"
+                                                    [placeHolder]="'Enter telephone number'" 
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
                                         </div>
@@ -1122,15 +1122,19 @@
                                                                     </ng-container>
                                                                 </div>
 
-                                                                <div class="col-lg-4">
+                                                                <!-- <div class="col-lg-4">
                                                                     <label>Mobile
                                                                         number<span class="mandatory">*</span></label>
                                                                     <div class="panel-group" id="accordion">
                                                                         <app-country-picker
-                                                                            [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
-                                                                            (updateValue)="updateRefrenceValue($event,pointIndex)"></app-country-picker>
+                                                                        [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
+                                                                        [defaultCountry]="selectedCountry" [isCanada]="isCanada"
+                                                                        [defaultNumber]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.value"
+                                                                        [disableBothField]="true" [verifybutton]="'notverified'" (verify)="onVerifyClick(pointIndex)" 
+                                                                        (isValidNumber)="this.checkMobileVerified()"
+                                                                        (updateValue)="updateRefrenceValue($event,pointIndex)"></app-country-picker>
                                                                     </div>
-                                                                </div>
+                                                                </div> -->
                                                                 <div class="col-lg-4">
                                                                     <label>Email ID<span
                                                                             class="mandatory">*</span></label>
@@ -1196,3 +1200,7 @@
 
 <input type="file" hidden #imageUpload [value]="isImageUploaded" accept="'.png, .jpg, .jpeg, .webp'"
     (change)="handleFileUpload($event)" />
+
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+    <hb-otp-verification  [phone]="interviewerFormGroup.value.mobile" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+</p-dialog>    

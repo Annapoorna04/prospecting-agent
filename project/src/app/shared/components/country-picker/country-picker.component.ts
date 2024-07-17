@@ -4,15 +4,18 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 
 @Component({
   selector: 'app-country-picker',
@@ -20,7 +23,8 @@ import { NgSelectComponent } from '@ng-select/ng-select';
   styleUrls: ['./country-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class CountryPickerComponent implements OnInit {
+export class CountryPickerComponent implements OnInit,OnChanges {
+  
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
   @Input() formControlTouched: any = false;
@@ -32,6 +36,7 @@ export class CountryPickerComponent implements OnInit {
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
   @Output() verify = new EventEmitter<any>();
+  @Output() isValidNumber = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
   @Input() verifybutton: string = '';
   selectedCountry: any = null;
@@ -1522,9 +1527,12 @@ export class CountryPickerComponent implements OnInit {
     },
   ];
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private interviewerService: InterviewerService) { }
 
   ngOnInit(): void {
+    // this.interviewerService.isPhoneVerified$.pipe(takeUntil(this._destroy)).subscribe((isVerified:string)=>{
+    //   this.verifybutton = isVerified;
+    // })
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {
@@ -1606,6 +1614,16 @@ export class CountryPickerComponent implements OnInit {
           this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2),
           this.selectedCountry.cca2
         );
+        if(this.valid) {
+          this.updateValue.emit({
+            countryCode: this.selectedCountry.dial_code,
+            number: this.textVal,
+            validNumber: this.valid,
+            countryDetail: this.selectedCountry,
+          });
+          this.isValidNumber.emit(true);
+          
+        }
       } catch (_) {
         this.valid = false;
       }
@@ -1679,8 +1697,8 @@ export class CountryPickerComponent implements OnInit {
   handleBlur(event: any) {
     this.elementBlurred = true;
   }
-
-  ngOnChanges(changes: SimpleChanges): void {
+  
+  ngOnChanges(changes: SimpleChanges): void {     
     if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
       this.selectedCountry = changes["defaultCountry"].currentValue
       //console.log(this.selectedCountry)
@@ -1691,4 +1709,5 @@ export class CountryPickerComponent implements OnInit {
   verifyClick(){
     this.verify.emit()
   }
+
 }

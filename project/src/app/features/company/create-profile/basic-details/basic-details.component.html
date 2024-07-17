@@ -101,8 +101,8 @@
                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
                     <app-country-picker [defaultCountry]="selectedCountry" [isCanada]="isCanada"
-                      [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched"
-                      (updateValue)="updateValue($event)"></app-country-picker>
+                      [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched" [defaultNumber]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value || ''"
+                      (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"></app-country-picker>
 
                   </div>
                 </div>
@@ -586,3 +586,7 @@
   </div>
 </form>
 <p-toast [breakpoints]="{'920px': {width: '90%', 'font-size': '14px'}}"></p-toast>
+
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+  <hb-otp-verification  [phone]="this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+</p-dialog>
