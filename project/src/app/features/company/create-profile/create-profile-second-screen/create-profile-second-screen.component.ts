@@ -12,6 +12,7 @@ import { UserService } from '../../../../shared/services/user.service';
 import { CompanyService } from '../../services/company.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
+import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
@@ -19,7 +20,10 @@ import { Router } from '@angular/router';
   styleUrls: ['./create-profile-second-screen.component.scss'],
 })
 export class CreateProfileSecondScreenComponent implements OnInit {
+  isVerified: string = '';
+  selectedCountry: any;
   selectedStep = 0;
+  isCanada: boolean = false;
   steps: MenuItem[] = [{ label: 'User Details' }];
   loggedInUserName$?: Observable<string>; // = of('');
   masterData: any;
@@ -78,6 +82,8 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   loggedInUser: any;
   userSkills: any[] = [];
   isPhoneValid = false;
+  loginData:any;
+  otpPopup: boolean = false;
 
   constructor(
     private router: Router,
@@ -85,13 +91,29 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     private userService: UserService,
     private companyService: CompanyService,
     private toastService: MessageService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private otpVerificationService: OtpVerificationService
   ) {}
 
   ngOnInit() {
+    this.loginData = this.userService.getLoginData();
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
+      this.masterData?.countries?.forEach((e: any) => {
+        if (e.countryID == this.loginData?.countryID) {
+          this.selectedCountry = e.isdCode
+          if (e.countryName == "Canada") {
+            this.isCanada = true
+          }
+          
+        }
+      })
+      if(!!this.loginData?.mobile) {
+        const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
+        this.createCompanyUserForm.controls.phoneNumber.setValue(mobileNo);
+      }
+    
     });
     this.loggedInUser = this.userService.getLoginData();
   }
@@ -121,6 +143,70 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
   }
 
+  checkMobileVerified() {
+    
+    if(this.createCompanyUserForm.get('phoneNumber')?.value && (this.createCompanyUserForm.get('phoneNumber')?.value||"").length > 3)
+      {
+      this.loadingService.showLoading();
+      const phoneno = `+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`  
+      const phoneNumber = encodeURIComponent(phoneno);
+      this.loginData["mobile"] = phoneno;
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+    // this.isVerified = 'verified';
+    // this.interviewerservice.isPhoneVerified.next('notverified');
+  }
+
+  onVerifyClick(){
+    if(this.createCompanyUserForm.get('phoneNumber'))
+    {
+      this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
+  }
+
   removeSkill(skill: any) {
     this.userSkills = this.userSkills.filter(
       (skills) => skills.skillID !== skill.skillID
@@ -128,6 +214,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   onSave() {
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.loadingService.showLoading();
     this.companyService
       .uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile)
@@ -240,6 +335,8 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   updateValue(e: any) {
+    if(!e.validNumber)
+      this.isVerified = '';
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number);
     this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode);
     this.number = e.countryCode + '-' + e.number;
