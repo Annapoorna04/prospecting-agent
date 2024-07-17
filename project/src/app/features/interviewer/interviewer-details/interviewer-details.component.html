@@ -51,7 +51,7 @@
                                     </div>
 
                                     <div class="col-lg-4">
-                                        <label>Mobile Number <span style="padding-left: 4px;color: red;">*</span> </label>
+                                        <label>Mobile Number<span class="mandatory">*</span></label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
@@ -96,7 +96,7 @@
 
                                 <div class="row" style="padding: 10px 0px;">
                                     <div class="col-lg-8" style=" position: relative;">
-                                        <label>Street Address</label>
+                                        <label>Street Address<span class="mandatory">*</span></label>
                                         <div class="p-inputgroup"
                                             style="display: flex;flex-direction: column;gap: 4px;">
                                             <input class="w-100" pInputText formControlName="address"
@@ -1203,5 +1203,5 @@
     (change)="handleFileUpload($event)" />
 
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
-    <hb-otp-verification  [phone]="interviewerFormGroup.value.mobile" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+    <hb-otp-verification  [phone]="interviewerFormGroup?.value?.mobile" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
 </p-dialog>    

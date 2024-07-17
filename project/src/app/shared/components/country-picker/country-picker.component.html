@@ -20,16 +20,16 @@
         </ng-select>
         <div class="phone-section">
             <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
-                class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal"
-                (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)"
-                appNumbersOnly [disabled]="!selectedCountry || disableBothField || verifybutton === 'verified'" />
-            @if(verifybutton == 'verified'){
-            <span class="material-symbols-outlined verified" pTooltip="Verified" tooltipPosition="top">
-                verified
-            </span>
-            } @else if(verifybutton == 'notverified'){
-            <span class="word-inside-input" (click)="verifyClick()">Verify</span>
-            }
+                class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal" (blur)="handleBlur($event)"
+                (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)" appNumbersOnly
+                [disabled]="!selectedCountry || disableBothField || verifybutton === 'verified'" />
+                @if(verifybutton == 'verified'){
+                    <span class="material-symbols-outlined verified" pTooltip="Verified" tooltipPosition="top">
+                        verified
+                        </span>
+                    } @else if(verifybutton == 'notverified'){
+                    <span class="word-inside-input" (click)="verifyClick()">Verify</span>
+                }
         </div>
     </div>
     <div *ngIf=" (isRequired && elementBlurred && !valid)" style="font-size: 14px; color:red">

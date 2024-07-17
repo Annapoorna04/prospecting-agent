@@ -38,7 +38,7 @@ import { OtpVerificationService } from '../../../shared/components/otp-verificat
   ]
 })
 export class InterviewerDetailsComponent implements OnInit {
-
+  
   isVerified: string = ''
   otpPopup: boolean = false;
   @ViewChild('mymenu') mymenu!: Menu;
@@ -228,7 +228,7 @@ export class InterviewerDetailsComponent implements OnInit {
         this.initiateIdCamera()
       }
     }]
-
+  
   }
   selectedCountry: any
   formattedCity: any[] = []
@@ -253,7 +253,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
-
+  
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.languages = this.masterData.languages
@@ -277,9 +277,9 @@ export class InterviewerDetailsComponent implements OnInit {
         this.activeSection = params.id
         if (this.activeSection == 1) {
           this.buildFristPageData();
-          if (!!this.loginData?.user?.mobile) {
-            const mobileNo = this.loginData?.user?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile;
-            this.interviewerFormGroup.controls.additionalDetails.controls.phoneNumber.setValue(mobileNo);
+          if(!!this.loginData?.user?.mobile) {
+            const mobileNo = this.loginData?.user?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
+            this.interviewerFormGroup?.controls?.additionalDetails?.controls?.phoneNumber?.setValue(mobileNo);
             this.checkMobileVerified();
           }
         }
@@ -321,22 +321,24 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   checkMobileVerified() {
-    if (!!this.interviewerFormGroup?.value?.mobile && this.interviewerFormGroup?.value?.mobile.length > 3) {
+    if(!!this.interviewerFormGroup?.value?.mobile && this.interviewerFormGroup?.value?.mobile.length > 3 )
+      {
       this.loadingService.showLoading();
 
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`);
       this.loginData.user.mobile = this.interviewerFormGroup.value.mobile;
-      localStorage.setItem("loginData", JSON.stringify(this.loginData));
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
 
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
-        if (res.data) {
-          this.isVerified = 'verified';
-        }
-        else {
-          this.isVerified = 'notverified';
-        }
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
         this.loadingService.hideLoading();
-      }, (error) => {
+      },(error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
@@ -351,9 +353,10 @@ export class InterviewerDetailsComponent implements OnInit {
 
   closingOtpPopup(event: boolean) {
     this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
   }
 
   async getPlaceDetails(data: any) {
@@ -502,7 +505,7 @@ export class InterviewerDetailsComponent implements OnInit {
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile, [Validators.required]),
+      mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile,{ nonNullable: true, validators: [Validators.required] }),
       phoneISDCode: new FormControl(''),
       mobileISDCode: new FormControl('')
       // company: new FormControl(''),
@@ -812,7 +815,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   async submitinterviewerDetails() {
     if (this.activeSection == 1) {
-      if (this.isVerified !== 'verified') {
+       if(this.isVerified !== 'verified') {
         this.toastService.add({
           severity: 'error',
           summary: 'Verification',
@@ -915,7 +918,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
       this.interviewerservice.interviewerProfileAdditionalDetails(formObject).subscribe({
         next: (data: any) => {
-          console.log({ data })
+          // console.log({ data })
           this.toastService.add({
             severity: 'success',
             summary: 'Profile updated',
@@ -1029,7 +1032,8 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   updateMobileValue(e: any) {
-    console.log(e);
+    if(!e.validNumber)
+      this.isVerified = '';
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number)
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
@@ -1049,11 +1053,12 @@ export class InterviewerDetailsComponent implements OnInit {
     this.isTelValid = e.validNumber;
   }
 
-  onVerifyClick() {
+  onVerifyClick(){
     const interviewerMbl = this.interviewerFormGroup?.get('mobile');
-    if (interviewerMbl) {
+    if(interviewerMbl)
+    {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl.value}`).subscribe(res => {
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl.value}`).subscribe(res =>{
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -1062,18 +1067,17 @@ export class InterviewerDetailsComponent implements OnInit {
         //   detail: `OTP has been send successfully.`
         // });
         this.loadingService.hideLoading();
-      }, (error) => {
+      },(error) => {
         this.loadingService.hideLoading();
         // this.otpPopup = true;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${error.message}`,
-        })
-      })
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
     }
   }
-
 
   setStates(countryId: any): void {
     this.states = this.masterData?.states
@@ -1471,6 +1475,15 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   submitBasicDetails() {
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.interviewerFormGroup.markAllAsTouched()
     this.professionalDetailsFormGroup.markAllAsTouched()
     if (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return

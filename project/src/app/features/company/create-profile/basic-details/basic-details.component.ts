@@ -510,6 +510,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   updateValue(e: any) {
     //console.log(e);
+    if(!e.validNumber)
+    this.isVerified = '';
     this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.setValue(e.number)
     this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isPhoneValid = e.validNumber
