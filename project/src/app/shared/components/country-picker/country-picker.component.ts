@@ -24,7 +24,7 @@ import { InterviewerService } from '../../../features/interviewer/interviewer.se
   encapsulation: ViewEncapsulation.None,
 })
 export class CountryPickerComponent implements OnInit,OnChanges {
-  
+  @Input() notDisableForVerifiedToo: boolean = false;
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
   @Input() formControlTouched: any = false;

@@ -22,7 +22,7 @@
             <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal" (blur)="handleBlur($event)"
                 (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)" appNumbersOnly
-                [disabled]="!selectedCountry || disableBothField || verifybutton === 'verified'" />
+                [disabled]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
                 @if(verifybutton == 'verified'){
                     <span class="material-symbols-outlined verified" pTooltip="Verified" tooltipPosition="top">
                         verified

@@ -13,6 +13,7 @@ import { MessageService } from 'primeng/api';
 import { NavigationExtras, NavigationStart, Router, Event, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PostJobService } from '../job-post/post-job.service';
+import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -20,6 +21,10 @@ import { PostJobService } from '../job-post/post-job.service';
   styleUrl: './view-user-profile.component.scss',
 })
 export class ViewUserProfileComponent {
+  isVerified = '';
+  otpPopup:boolean = false;
+  selectedCountry: any;
+  isCanada: boolean = false;
   masterData: any;
   visible!: boolean;
   gender = [
@@ -119,6 +124,7 @@ export class ViewUserProfileComponent {
     private route: ActivatedRoute,
     private jobPostService: PostJobService,
     private fb: FormBuilder,
+    private otpVerificationService: OtpVerificationService
   ) {
     this.userImageUrl = this.images.dummy;
 
@@ -136,7 +142,16 @@ export class ViewUserProfileComponent {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
+      this.masterData?.countries?.forEach((e: any) => {
+        if (e.countryID == this.loginData?.countryID) {
+          this.selectedCountry = e.isdCode
+          if (e.countryName == "Canada") {
+            this.isCanada = true
+          }
+          
+        }
     });
+  });
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
 
     this.fetchUserData(this.fethedUser);
@@ -157,6 +172,68 @@ export class ViewUserProfileComponent {
     this.buildForm();
     this.fetchAllInterviews();
     this.interviewRounds = this.generateArray()
+  
+}
+
+  checkMobileVerified() {
+    if(this.basicDetailsFormGroup?.controls?.phoneNumber?.value && (this.basicDetailsFormGroup?.controls?.phoneNumber?.value||"").length > 3)
+      {
+      this.loadingService.showLoading();
+      const phoneno = `+${this.selectedCountry}-${this.basicDetailsFormGroup.controls.phoneNumber.value}`  
+      const phoneNumber = encodeURIComponent(phoneno);
+      this.loginData["mobile"] = phoneno;
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+  }
+
+  onVerifyClick(){
+    if(this.basicDetailsFormGroup?.controls?.phoneNumber?.value)
+    {
+      this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
   }
 
   fetchUserData(userId?: any) {
@@ -371,7 +448,9 @@ export class ViewUserProfileComponent {
     );
   }
 
-  updateValue(e: any) {
+  updateValue(e: any) { 
+    if(!e.validNumber)
+      this.isVerified = '';
     this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
     this.basicDetailsFormGroup
       ?.get('phoneISDCode')
