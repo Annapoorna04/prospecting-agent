@@ -12,6 +12,15 @@ export const environment = {
     captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
     imageSrc: "https://hiperbrainsdevstorage.blob.core.windows.net/app-images",
     companyLogoSrc: 'https://hiperbrainsdevstorage.blob.core.windows.net/company-images/',
-    companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/'
+    companyProfileImg: 'https://hiperbrainsdevstorage.blob.core.windows.net/',
+    firebaseConfig: {
+        apiKey: "AIzaSyCQ7RZjfJM5W3jwmuVemWBpmNDCof8C4pw",
+        authDomain: "notificationtest-10604.firebaseapp.com",
+        projectId: "notificationtest-10604",
+        storageBucket: "notificationtest-10604.appspot.com",
+        messagingSenderId: "606119128839",
+        appId: "1:606119128839:web:40634e08c155cb7b7f1fa2",
+        measurementId: "G-3PDNV114MW"
+      },
 };
 

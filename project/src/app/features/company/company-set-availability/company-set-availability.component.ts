@@ -91,11 +91,13 @@ export class CompanySetAvailabilityComponent implements OnInit {
           });
         } else {
           console.log('else part');
-          this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: {}, // Clear query params
-            queryParamsHandling: ''
-          });
+          if(!this.isRescheduled){
+            this.router.navigate([], {
+              relativeTo: this.activatedRoute,
+              queryParams: {}, // Clear query params
+              queryParamsHandling: ''
+            });
+          }
         }
         // this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         this.loaderService.hideLoading();
@@ -119,11 +121,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
     this.index = 0;
-    if(this.isRescheduled){
-     this.setAvailabilityForReschedule(ev, mode);
-    } else {
-      this.setAvailabilityNormal(ev, mode)
-    }
+    this.setAvailabilityNormal(ev, mode)
   }
 
   setAvailabilityNormal(ev: ISetAvailability, mode:any){
@@ -132,6 +130,9 @@ export class CompanySetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         this.apiCallMade = true;
         this.fetchedData = null
+        if(this.isRescheduled){
+          this.setAvailabilityForReschedule(ev, mode)
+        }
         this.fetchAvailability(mode)
         // this.loaderService.hideLoading();
 
@@ -166,7 +167,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
     this.commonService.rescheduleInterview(data).subscribe({
       next: (data: any) => {
         if(data.success){
-          this.setAvailabilityNormal(ev, mode);
+          this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         }
       }, error: (err: any) => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
