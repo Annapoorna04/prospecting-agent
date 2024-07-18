@@ -21,6 +21,7 @@ import { IMasterDataState, getDefaultMasterData } from '../../../core/store/mast
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Event, NavigationExtras, NavigationStart, Router } from '@angular/router';
+import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -28,6 +29,11 @@ import { Event, NavigationExtras, NavigationStart, Router } from '@angular/route
   styleUrls: ['./view-company-profile.component.scss']
 })
 export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
+  isVerified = '';
+  otpPopup:boolean = false;
+  selectedCountry: any;
+  isCanada: boolean = false;
+  visible: boolean=false;
   private routerSubscription?: Subscription;
   display: boolean = false;
   basicDetailsModalDisplay: boolean = false;
@@ -106,6 +112,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
     private router: Router,
+    private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if(isPlatformBrowser(this.platformId)){
@@ -127,6 +134,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         //console.log('benefits', this.companyBenefits);
         this.currentUser = user;
         this.masterData = masterData;
+        this.masterData?.countries?.forEach((e: any) => {
+          if (e.countryID == this.loginData?.countryID) {
+            this.editCompanyProfileForm?.controls?.basicDetails?.controls.phoneISDCode.setValue(e.isdCode);
+            
+            this.selectedCountry = e.isdCode;
+            if (e.countryName == "Canada") {
+              this.isCanada = true
+            }
+            
+          }
+      });
       })
     ).subscribe();
 
@@ -134,7 +152,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       next: (response) => {
         if(response.success){
           this.loadingService.hideLoading();
-          this.currentCompany = response.data
+          this.currentCompany = response.data;
+          this.currentCompany["phone"] = this.loginData.mobile;
           this.companyBenefits =[ ...response.data.companyBenefits];
           // this.locations = response.data.companyLocations;
           this.updateLocation()
@@ -151,6 +170,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isImageValid(`${this.companyLogoUrl}`).then((e:any)=>{
             this.validImage = e
           })
+          if(!!this.loginData?.mobile) {
+            const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
+            this.editCompanyProfileForm?.controls?.basicDetails.controls.phoneNumber.setValue(mobileNo);
+          }
         //console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
@@ -212,6 +235,68 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       }
     })
   }
+
+  checkMobileVerified() {
+    if(this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value && (this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value||"").length > 3)
+      {
+      this.loadingService.showLoading();
+      const phoneno = `+${this.selectedCountry}-${this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value}`  
+      const phoneNumber = encodeURIComponent(phoneno);
+      this.loginData["mobile"] = phoneno;
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+  }
+
+  onVerifyClick(){
+    if(this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value)
+    {
+      this.loadingService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.loadingService.hideLoading();
+      },(error) => {
+        this.loadingService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
+  }
+
 
   setPhoneNumber(){
     var match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
@@ -857,9 +942,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
-    //console.log(e);
+    if(!e.validNumber)
+      this.isVerified = '';
     this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(e.number);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
+    this.currentCompany["phone"] = this.loginData.mobile; 
     this.phone = e.countryCode + '-' + e.number; 
     this.isPhoneValid = e.validNumber
     // this.isPhoneValid = e.validNumber

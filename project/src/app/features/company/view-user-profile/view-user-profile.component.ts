@@ -171,9 +171,12 @@ export class ViewUserProfileComponent {
     })
     this.buildForm();
     this.fetchAllInterviews();
-    this.interviewRounds = this.generateArray()
-  
-}
+    this.interviewRounds = this.generateArray();
+    if(!!this.loginData?.mobile) {
+      const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
+      this.basicDetailsFormGroup.controls.phoneNumber.setValue(mobileNo);
+    }
+} 
 
   checkMobileVerified() {
     if(this.basicDetailsFormGroup?.controls?.phoneNumber?.value && (this.basicDetailsFormGroup?.controls?.phoneNumber?.value||"").length > 3)

@@ -382,7 +382,6 @@
                   <div class="row">
                      <div class="panel-group" id="accordion">
                         <app-country-picker [defaultCountry]="basicDetailsFormGroup.controls.phoneISDCode.value"
-                        [defaultCountry]="selectedCountry" 
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true"
                            (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"></app-country-picker>

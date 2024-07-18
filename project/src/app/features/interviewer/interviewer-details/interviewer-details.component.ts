@@ -1034,9 +1034,10 @@ export class InterviewerDetailsComponent implements OnInit {
   updateMobileValue(e: any) {
     if(!e.validNumber)
       this.isVerified = '';
-    this.interviewerFormGroup?.get('mobile')?.setValue(e.number)
-    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
-    this.isMobileValid = e.validNumber
+    this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
+    this.selectedCountry = e.number;
+    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
+    this.isMobileValid = e.validNumber;
   }
 
   updateRefrenceValue(e: any, index: any) {

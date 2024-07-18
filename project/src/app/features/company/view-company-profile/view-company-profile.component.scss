@@ -372,3 +372,8 @@ hr{
     margin-right: 10px;
     font-size: 16px;
   }
+
+  :host ::ng-deep .p-dialog-header{
+    display: none;
+  }
+  

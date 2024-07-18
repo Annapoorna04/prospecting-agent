@@ -1590,6 +1590,7 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   focusTextField() {
     //console.log(this.selectedCountry)
     //console.log(this.filteredCountryList)
+    this.verifybutton = '';
     if (!this.selectedCountry) {
       this.valid = false;
       this.filteredCountryList = [...this.countryList];

@@ -469,7 +469,9 @@
                                 <div class="row">
                                     <app-country-picker [defaultCountry]="fgBasicDetails.controls.phoneISDCode.value"
                                         [defaultNumber]="fgBasicDetails.controls.phoneNumber.value"
-                                        (updateValue)="updateValue($event)"></app-country-picker>
+                                        (updateValue)="updateValue($event)" 
+                                        [notDisableForVerifiedToo]="true" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"
+                                        ></app-country-picker>
                                     <!-- <div class="col-md-5">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
                                             [showClear]="false" [control]="fgBasicDetails.controls.phoneISDCode"
@@ -970,3 +972,7 @@
             (click)="deleteModal = false;"></button>
     </ng-template>
 </p-dialog>
+
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+   <hb-otp-verification  [phone]="this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+ </p-dialog>

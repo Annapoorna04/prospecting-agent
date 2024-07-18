@@ -1163,7 +1163,10 @@ export class CandidateDetailsComponent implements OnInit {
 
   updateMobileValue(e: any) {
     //console.log(e);
-    this.candidateFormGroup?.get('phone')?.setValue(e.number)
+    if(!e.validNumber)
+      this.isVerified = '';
+    this.candidateFormGroup?.get('phone')?.setValue(e.number);
+    this.selectedCountry = e.number;
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
   }

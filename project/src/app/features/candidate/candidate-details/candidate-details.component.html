@@ -55,7 +55,7 @@
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
-                                                    [disableBothField]="true" [verifybutton]="this.isVerified"
+                                                    [disableBothField]="true" [verifybutton]="this.isVerified" (updateValue)="updateMobileValue($event)"
                                                     (verify)="onVerifyClick()"></app-country-picker>
                                             </div>
                                         </div>

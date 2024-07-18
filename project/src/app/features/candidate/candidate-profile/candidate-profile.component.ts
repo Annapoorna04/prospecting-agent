@@ -259,6 +259,11 @@ export class CandidateProfileComponent implements OnInit {
         //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups()
+        if(!!this.loginData?.user?.mobile) {
+          const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
+          this.candidateFormGroup?.get('mobile').setValue(mobileNo);
+        }
+
       },
       error: (error: any) => {
         console.error('An error occurred:', error);
@@ -340,6 +345,7 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('phoneISDCode')
       ?.setValue(e.countryCode.substring(1));
+    this.selectedCountry = e.number;
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
   }
@@ -1474,7 +1480,11 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   closeModal() {
-    this.initializeDialogueFormGroups()
+    this.initializeDialogueFormGroups();
+    if(!!this.loginData?.user?.mobile) {
+      const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
+      this.candidateFormGroup?.get('mobile').setValue(mobileNo);
+    }
   }
 
   userProjects: any
