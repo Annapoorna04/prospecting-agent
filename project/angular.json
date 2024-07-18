@@ -32,7 +32,8 @@
               "src/favicon.ico",
               "src/assets",
               "src/web.config",
-              { "glob": "**/*", "input": "node_modules/ng2-pdfjs-viewer/pdfjs", "output": "/assets/pdfjs" }
+              { "glob": "**/*", "input": "node_modules/ng2-pdfjs-viewer/pdfjs", "output": "/assets/pdfjs" },
+              "src/firebase-messaging-sw.js"
             ],
             "styles": [
               "node_modules/ngx-toastr/toastr.css",

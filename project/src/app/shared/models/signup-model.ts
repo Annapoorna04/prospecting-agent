@@ -41,6 +41,7 @@ export interface ILoginRequestPayload {
     email: string;
     password: string;
     userType: string;
+    fCMToken?: string | null;
 }
 
 export interface ILoginResponsePayload {

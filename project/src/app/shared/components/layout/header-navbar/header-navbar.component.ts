@@ -1,7 +1,7 @@
-import { Component, HostListener, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { select, Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { CommonService } from '../../../services/common.service';
 import { UserService } from '../../../services/user.service';
@@ -12,29 +12,55 @@ import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { CompanyService } from '../../../../features/company/services/company.service';
+import { collection, collectionData, Firestore, onSnapshot } from '@angular/fire/firestore';
+import { Messaging, onMessage } from '@angular/fire/messaging';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 
 @Component({
   selector: 'hb-header-navbar',
   templateUrl: './header-navbar.component.html',
-  styleUrls: ['./header-navbar.component.scss']
+  styleUrls: ['./header-navbar.component.scss'],
+  animations: [
+    trigger('accordion', [
+      state('collapsed', style({
+        height: '0px',
+        overflow: 'hidden',
+        opacity: 0,
+        display: 'none'
+      })),
+      state('expanded', style({
+        height: '*',
+        overflow: 'hidden',
+        opacity: 1
+      })),
+      transition('collapsed <=> expanded', [
+        animate('300ms ease-in-out')
+      ])
+    ])
+  ]
 })
 export class HeaderNavbarComponent implements OnInit {
-
+  message$: Observable<any> = new Observable<any>();
+  cat1: boolean = false;
+  cat2: boolean = false;
+  cat3: boolean = false;
+  cat4: boolean = false;
+  openNotification: boolean = false;
+  private clickListener: () => void;
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
-    if(temp)
-      {
-        temp = JSON.parse(temp)
-        temp = temp.core.showSidebar
-        if (temp == true && screenWidth < 768) {
-          if (localStorage.getItem('toggeledAutomatically') != 'true') {
-            localStorage.setItem('toggeledAutomatically', 'true')
-            this.sidebarCollapse()
-          }
+    if (temp) {
+      temp = JSON.parse(temp)
+      temp = temp.core.showSidebar
+      if (temp == true && screenWidth < 768) {
+        if (localStorage.getItem('toggeledAutomatically') != 'true') {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
         }
       }
+    }
   }
 
 
@@ -52,21 +78,31 @@ export class HeaderNavbarComponent implements OnInit {
     private route: ActivatedRoute,
     private companyService: CompanyService,
     private toastService: MessageService,
-
-    @Inject(PLATFORM_ID) private platformId: Object
+    private msg: Messaging,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private elRef: ElementRef, private renderer: Renderer2
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
 
     if (!this.loggedInUser) {
       this.loggedInUser = this.userService.getLoginData();
-      
+
       // Ensure that loggedInUser is an object
       if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
         this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
       } else {
         console.error('Logged in user data is not an object:', this.loggedInUser);
       }
+    }
+  }
+
+  onDocumentClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+    const clickedInside = this.elRef.nativeElement.contains(targetElement);
+    if (!clickedInside) {
+      this.openNotification = false;
     }
   }
 
@@ -112,16 +148,17 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
+  private firestore: Firestore = inject(Firestore);
 
   ngOnInit(): void {
     this.Temppage = this.router.url;
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
       let temp: any = localStorage.getItem("loginData")
-      if(temp)
-        {
-          this.userDetails = JSON.parse(temp)
-        }
+      if (temp) {
+        this.userDetails = JSON.parse(temp)
+        this.getNotifications()
+      }
       this.firstName = this.userDetails?.user ? this.userDetails?.user.firstName : this.userDetails?.firstName
       this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
@@ -155,17 +192,56 @@ export class HeaderNavbarComponent implements OnInit {
 
   handleInitialLoading() {
     if (typeof window !== 'undefined') {
-    const screenWidth = window.innerWidth;
-    let temp: any = localStorage.getItem(('hiperbrains-state'))
-    temp = JSON.parse(temp)
-    temp = temp?.core?.showSidebar
-    if (temp == true && screenWidth < 768) {
-      if (localStorage.getItem('toggeledAutomatically') != 'true') {
-        localStorage.setItem('toggeledAutomatically', 'true')
-        this.sidebarCollapse()
+      const screenWidth = window.innerWidth;
+      let temp: any = localStorage.getItem(('hiperbrains-state'))
+      temp = JSON.parse(temp)
+      temp = temp?.core?.showSidebar
+      if (temp == true && screenWidth < 768) {
+        if (localStorage.getItem('toggeledAutomatically') != 'true') {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
       }
     }
   }
+
+  notificationData: { [key: string]: any[] } = {}
+  allNotification: any[] = [];
+
+  getNotifications() {
+    this.message$ = new Observable((sub) => onMessage(this.msg, (msg) =>
+      sub.next(msg))).pipe(
+        tap((msg) => {
+          console.log("My Firebase Cloud Message", msg);
+        })
+      );
+    const userProfileCollection = collection(this.firestore, 'notifications');
+    console.log(collectionData(userProfileCollection) as Observable<any>);
+    let loggedInUserID = this.loggedInUser?.companyID ? this.loggedInUser?.userID : this.loggedInUser.user.userID
+    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
+      snapshot.docChanges().forEach((change) => {
+        console.log(change.doc.data())
+        if(change.doc.data().UserId == loggedInUserID){
+        this.allNotification.push(change.doc.data())
+        }
+      });
+
+      console.log("allNotification", this.allNotification)
+      this.notificationData = this.allNotification.reduce((acc, item) => {
+        if (!acc[item.CategoryId]) {
+          acc[item.CategoryId] = [];
+        }
+        acc[item.CategoryId].push(item);
+        return acc;
+      }, {} as any);
+
+      console.log("group by category", this.notificationData)
+    });
+
+    onMessage(this.msg, (payload) => {
+      console.log('Message received. ', payload);
+      // ...
+    });
   }
 
 
@@ -202,4 +278,64 @@ export class HeaderNavbarComponent implements OnInit {
     this.userService.clearLoginUser();
     this.router.navigate(['/home']);
   }
+
+  timeAgo(timestamp: { seconds: number, nanoseconds: number }) {
+    const seconds = timestamp.seconds;
+    const nanoseconds = timestamp.nanoseconds;
+
+    // Convert seconds and nanoseconds to milliseconds
+    const timeInMillis = seconds * 1000 + Math.floor(nanoseconds / 1000000);
+
+    // Create a Date object from the timestamp
+    const date = new Date(timeInMillis);
+
+    // Get the current time
+    const now = new Date();
+
+    // Calculate the difference in milliseconds
+    const diff = now.getTime() - date.getTime();
+
+    // Calculate time differences
+    const secondsAgo = Math.floor(diff / 1000);
+    const minutesAgo = Math.floor(secondsAgo / 60);
+    const hoursAgo = Math.floor(minutesAgo / 60);
+    const daysAgo = Math.floor(hoursAgo / 24);
+    const weeksAgo = Math.floor(daysAgo / 7);
+    const monthsAgo = Math.floor(daysAgo / 30);
+    const yearsAgo = Math.floor(daysAgo / 365);
+
+    // Return the appropriate time ago string
+    if (yearsAgo > 0) {
+      return yearsAgo + "y ago";
+    } else if (monthsAgo > 0) {
+      return monthsAgo + "m ago";
+    } else if (weeksAgo > 0) {
+      return weeksAgo + "w ago";
+    } else if (daysAgo > 0) {
+      return daysAgo + "d ago";
+    } else if (hoursAgo > 0) {
+      return hoursAgo + "h ago";
+    } else if (minutesAgo > 0) {
+      return minutesAgo + "m ago";
+    } else {
+      return secondsAgo + "s ago";
+    }
+  }
+
+  toggleMoreNotifications(catID: number) {
+    if (catID == 1) {
+      this.cat1 = !this.cat1;
+      this.cat2 = this.cat3 = this.cat4 = false;
+    } else if (catID == 2) {
+      this.cat2 = !this.cat2;
+      this.cat1 = this.cat3 = this.cat4 = false;
+    } else if (catID == 3) {
+      this.cat3 = !this.cat3;
+      this.cat2 = this.cat1 = this.cat4 = false;
+    } else if (catID == 4) {
+      this.cat4 = !this.cat4;
+      this.cat2 = this.cat3 = this.cat1 = false;
+    }
+  }
+
 }

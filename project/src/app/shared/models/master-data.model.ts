@@ -104,6 +104,11 @@ export interface IgradingSystem {
     gradingSystemName: string;
 }
 
+export interface INotificationCategory {
+    id: number;
+    categoryName: string;
+}
+
 
 export interface IMasterData {
     [x: string]: any;
@@ -126,4 +131,5 @@ export interface IMasterData {
     interviewRoundTypes: InterviewRoundTypes[];
     interviewerDesignations: InterviewerDesignations[]; 
     gradingSystem: IgradingSystem[]; 
+    notificationCategory: INotificationCategory[];
 }

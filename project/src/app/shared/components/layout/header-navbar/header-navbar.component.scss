@@ -34,20 +34,23 @@
 }
     
 .notification-dropdown{
-    min-width: 350px;
-    padding: 0;
-}
-.notification-dropdown::before{
-    content: '';
-    right: 9px;
-    top: -10px;
+    min-width: 450px;
+    padding: 10px;
     position: absolute;
-    width: 0;
-    height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-bottom: 15px solid #ff8181;
+    background-color: #f9f9f9;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    right: 0;
+
+  a {
+    color: black;
+    padding: 5px 13px 8px 13px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
   }
+}
+
 .nfn-header{
   background:#ff8181;
   padding: 7px 10px 7px 10px;
@@ -129,6 +132,56 @@
     border-left: 0.3em solid transparent;
   }
 
+  .ntf-right {
+    color: red;
+    background-color: #FFE0E0;
+    padding: 5px;
+    border-radius: 25px;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .ntf-mid{
+
+    label {
+        color: black;
+        font-weight: 600;
+        margin-bottom: unset;
+        font-size: 15px;
+    }
+
+    p{
+        font-size: 13px;
+        font-weight: 400;
+        line-height: unset;
+        margin: unset;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+  }
+
+  .cards{
+    color: #0465CB
+  }
+
+  .interview{
+    color: #138808
+  }
+
+  .user{
+    color: #CD0812
+  }
+
+  .job {
+    color: #EF8011;
+  }
+
+  hr {
+    // margin: auto;
+    width: 96%;
+  }
   .container-interviewer {
     display: flex;
     width: 100%;
@@ -137,4 +190,43 @@
 
   .nav-item {
     font-weight: 500;
+  }
+
+  .timestamp{
+    font-size: 11px;
+    color: #92929D;
+    text-align: end;
+  }
+
+  .company{
+    color: #1BA80F;
+    background: #EAFFE8;
+    border: 1px solid #DDFFDA;
+    padding: 5px 10px;
+    border-radius: 30px;
+  }
+
+  .job-desc{
+    color: #5F5C5C;
+    font-weight: 400;
+  }
+
+  .profile-view {
+    color: #5F5C5C;
+    font-weight: 400;
+
+    .viewer-name {
+      font-weight: 500;
+      color: #000;
+    }
+
+    .company-name {
+      color: #1BA80F;
+      font-weight: 500;
+    }
+  }
+
+  .no-notification{
+    font-size: 16px;
+    text-align: center;
   }

@@ -20,56 +20,12 @@
             </div>
         </div>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'" style="display: flex;
-            justify-content: start;
-            align-items: center;
-            width: 100%;">
-
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'" style="display: flex; justify-content: start; align-items: center; width: 100%;">
                 <li *ngFor="let data of getRoleBasedList(loggedInUser?.userType)" class="nav-item">
                     <a class="nav-link" aria-current="page" [routerLink]="data.route">{{data.name}}</a>
                 </li>
-
-
-                <!-- <li class="nav-item">
-                    <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
-                </li>
-                <li class="nav-item" *ngIf="loggedInUser?.userType === 'CANDIDATE'">
-                    <a class="nav-link" aria-current="page" routerLink="/coming-soon">My Jobs</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/coming-soon">Tests</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'CANDIDATE'"
-                        routerLink="/jobseeker/interviews">Interviews</a>
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN'"
-                        routerLink="/company/interviews">Interviews</a>
-                </li>
-                <li class="nav-item" *ngIf="loggedInUser?.userType !== 'CANDIDATE'">
-                    <a class="nav-link" aria-current="page" routerLink="/company/job-seeker">Job Seekers</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/coming-soon">Library</a>
-                </li>
-                <li  class="nav-item"
-                    *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
-                    <a class="nav-link" routerLink="/coming-soon">Pricing</a>
-                </li>
-                <li *ngIf="feature !== 'interviewer'" class="nav-item">
-                    <a class="nav-link" routerLink="/company/users">Users</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'CANDIDATE'"
-                        routerLink="/jobseeker/set-availability">Set Availability</a>
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN'"
-                        routerLink="/company/set-availability">Set Availability</a>
-                    <a class="nav-link" *ngIf="feature === 'interviewer'" routerLink="/interviewer/set-availability">Set
-                        Availability</a>
-                </li> -->
             </ul>
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0" style="display: flex;
-            align-items: center;    width: 50%;
-    justify-content: end;">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0" style="display: flex; align-items: center; width: 50%; justify-content: end;">
                 <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                     <a class="nav-link active" aria-current="page" href="#"></a>
                 </li>
@@ -78,38 +34,106 @@
                 </li>
                 <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                     <div class="navdropdown">
-                        <a class="nav-link">
+                        <a class="nav-link" (click)="openNotification = !openNotification">
                             <i pbadge="" value="2"
                                 class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span
-                                    class="p-badge p-component p-badge-no-gutter p-badge-danger">2</span></i>
+                                    class="p-badge p-component p-badge-no-gutter p-badge-danger">{{this.allNotification.length}}</span></i>
                         </a>
-                        <div class="navdropdown-content notification-dropdown">
-                            <div class="nfn-header">
-                                <p>2 New<span style="font-weight: 300;">&nbsp;Notifications</span><button pButton
-                                        class="nfn-btn" label="View All"></button></p>
-                            </div>
-                            <div class="nfn-body">
-                                <div class="nfn-item">
-                                    <div class="row">
-                                        <div class="col-lg-2 text-center"><i class="pi pi-verified"></i></div>
-                                        <div class="col-lg-10">
-                                            <h6>Email Verified<span>9:08 AM</span></h6>
-                                            <p>Your email has been verified</p>
+                        <div class="notification-dropdown" *ngIf="openNotification">
+                            <ng-container *ngIf="allNotification.length == 0">
+                                <div class="no-notification">
+                                    No Notifications
+                                </div>
+                            </ng-container>
+                            <ng-container *ngFor="let notification of notificationData | keyvalue; let last = last">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-1">
+                                        @if(+notification.key == 1){
+                                        <span class="material-symbols-outlined interview">
+                                            list_alt
+                                        </span>
+                                        } @else if(+notification.key == 2){
+                                        <span class="material-symbols-outlined user">
+                                            person_add
+                                        </span>
+                                        } @else if(+notification.key == 3){
+                                        <span class="material-symbols-outlined job">
+                                            business_center
+                                        </span>
+                                        } @else {
+                                        <span class="material-symbols-outlined cards">
+                                            add_card
+                                        </span>
+                                        }
+                                    </div>
+                                    <div class="col-lg-8 ntf-mid">
+                                        <label>{{+notification.key | idToNamePipe : "notificationID" | async}}</label>
+                                        <p></p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <div class="ntf-right" (click)="toggleMoreNotifications(+notification.key)">
+                                            <span>{{notification.value.length}} New</span>
                                         </div>
                                     </div>
+                                    
                                 </div>
-                                <div class="nfn-item">
-                                    <div class="row">
-                                        <div class="col-lg-2 text-center"><i class="pi pi-money-bill"></i></div>
-                                        <div class="col-lg-10">
-                                            <h6>Plan Activated<span>9:08 AM</span></h6>
-                                            <p>Your basic plan has been activated</p>
+                                <ng-container *ngFor="let notiData of notification.value; let lastChild = last">
+                                        <div class="row p-2 align-items-center" [@accordion]="+notification.key == 1 && cat1 ? 'expanded' : 'collapsed'">
+                                           <div class="col-lg-10">
+                                                    <div>
+                                                        {{notiData.JobTitle}}
+                                                    </div>
+                                                    <div class="job-desc">
+                                                        {{notiData.Message}}
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-lg-2 timestamp">
+                                                    {{this.timeAgo(notiData.NotificationTime)}}
+                                                </div>
+                                                <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2">
                                         </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
+                                        
+                                        <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 2 && cat2 ? 'expanded' : 'collapsed'" >
+                                            <div class="col-lg-10">
+                                                <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
+                                            </div>
+                                            <div class="col-lg-2 timestamp">
+                                                {{this.timeAgo(notiData.NotificationTime)}}
+                                            </div>
+                                            <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2">
+                                        </div>
+                                        
+                                            <div class="row p-2 align-items-center" [@accordion]="+notification.key == 3 && cat3 ? 'expanded' : 'collapsed'" >
+                                                <div class="col-lg-10">
+                                                    <div class="d-flex align-items-center">
+                                                        {{notiData.JobTitle}} <div class="company ms-2">{{notiData.CompanyName}}</div>
+                                                    </div>
+                                                    <div class="job-desc">
+                                                        {{notiData.Message}}
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-lg-2 timestamp">
+                                                    {{this.timeAgo(notiData.NotificationTime)}}
+                                                </div>
+                                                <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" >
+                                            </div>
+                                       
+                                            <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'">
+                                                <div class="col-lg-10">
+                                                    Received a payment of {{notiData.PaymentAmount}} from {{notiData.CompanyName}}.
+                                                </div>
+                                                <div class="col-lg-2 timestamp">
+                                                    {{this.timeAgo(notiData.NotificationTime)}}
+                                                </div>
+                                                <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" >
+                                            </div>
+                                        
+                                        
+                                </ng-container>
+                                <hr *ngIf="!last" class="mt-2 mx-auto mb-2">
+                            </ng-container>
                         </div>
                     </div>
                 </li>
@@ -120,7 +144,6 @@
                     <div class="navdropdown">
                         <div class="usernav" style="display: flex;
                         align-items: center;"><img [src]="images.dummy" class="user-img">
-                            <!-- <span>{{ firstName | titlecase }}&nbsp;{{lastName | titlecase}}</span> -->
                         </div>
                         <div class="navdropdown-content topbar-dropdown">
                             <div class="tbr-body">

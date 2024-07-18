@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { Component, inject, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
@@ -18,9 +18,9 @@ import { CandidateService } from './features/candidate/candidate.service';
 import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from './features/interviewer/interviewer.service';
 import { lastValueFrom } from 'rxjs';
-// import { BrowserModule } from '@angular/platform-browser';
-// import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-
+// import { getMessaging, getToken } from '@angular/fire/messaging';
+import { Messaging, getToken, onMessage, deleteToken } from "@angular/fire/messaging";
+import { Observable, tap } from "rxjs";
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -40,12 +40,14 @@ import { lastValueFrom } from 'rxjs';
   host: { ngSkipHydration: 'true' },
 })
 export class AppComponent implements OnInit {
+  private messaging = inject(Messaging);
   title = 'hiperbrains-ui';
   private script!: HTMLScriptElement;
   loginData: any = '';
   companyyID: any;
   companyyCode: string = '';
   isSufficientCreditJobModal = false;
+  message$: Observable<any> = new Observable();
 
   constructor(
     private router: Router,
@@ -57,9 +59,13 @@ export class AppComponent implements OnInit {
     private jobPostService: JobPostService,
     private loadingService: LoadingSpinnerService,
     private roleService: CompanyService,
-
+    private msg: Messaging
   ) {
+    if (isPlatformBrowser(this.platformId)) {
+      this.requestNotificationPermission();
+    }
   }
+
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -278,7 +284,7 @@ export class AppComponent implements OnInit {
           default:
 
             if (!sessionStorage.getItem('rolePrivilage')) {
-            console.log('inside 3rd case if');
+              console.log('inside 3rd case if');
 
               this.loadingService.showLoading()
               let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
@@ -296,11 +302,11 @@ export class AppComponent implements OnInit {
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
-            console.log('inside 4th case if');
+              console.log('inside 4th case if');
 
               this.navigateTo('/company/dashboard');
             } else {
-            console.log('inside 4th case else');
+              console.log('inside 4th case else');
 
               // alert(data);f
               let featureCode = '';
@@ -412,4 +418,39 @@ export class AppComponent implements OnInit {
     return temp[0]
   }
 
-}
+  async requestNotificationPermission() {
+    Notification.requestPermission().then(
+      (notificationPermissions: NotificationPermission) => {
+        if (notificationPermissions === "granted") {
+          console.log("Granted");
+        }
+        if (notificationPermissions === "denied") {
+          console.log("Denied");
+        }
+      });
+
+    navigator.serviceWorker
+      .register("/assets/firebase-messaging-sw.js", {
+        type: "module",
+      })
+      .then((serviceWorkerRegistration) => {
+        getToken(this.msg, {
+          vapidKey: `BB2RSX4Ctwb2_rszqfO5TgqfsfKsx8i7Ipkqv3YT2PNf8WDa5TRX1i-FJ-aIQ-7dIiY4X1Rnbh9crwfLEWNtTyg`,
+          serviceWorkerRegistration: serviceWorkerRegistration,
+        }).then((x) => {
+          console.log('my fcm token', x);
+          sessionStorage.setItem('FCM_TOKEN', x)
+        });
+      });
+      this.message$ = new Observable((sub) => onMessage(this.msg, (msg) =>
+        sub.next(msg))).pipe(
+          tap((msg) => {
+            console.log("My Firebase Cloud Message", msg);
+          })
+        );
+    console.log(this.message$)
+  }
+
+};
+
+

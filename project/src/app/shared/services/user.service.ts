@@ -160,11 +160,9 @@ export class UserService {
       'timerDurationInSeconds',
     ];
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.clear();
-      // localStorage.clear()
+     
       this.clearLocalStorageExcept(keysToExclude);
-      sessionStorage.removeItem('userEmail');
-      sessionStorage.removeItem(tokenKey);
+      this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
       if (!route)
         setTimeout(() => {
@@ -186,6 +184,24 @@ export class UserService {
     keysToRemove.forEach((key) => {
       localStorage.removeItem(key);
     });
+  }
+
+  clearSessionStorageExcept(keysToKeep: string[]) {
+    // Store the values of the keys you want to keep
+    const valuesToKeep: any = {};
+    keysToKeep.forEach(key => {
+      const value = sessionStorage.getItem(key);
+      if (value !== null) {
+        valuesToKeep[key] = value;
+      }
+    });
+  
+    // Clear all session storage
+    sessionStorage.clear();
+    // Restore the saved values back to session storage
+    for (const key in valuesToKeep) {
+      sessionStorage.setItem(key, valuesToKeep[key]);
+    }
   }
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
