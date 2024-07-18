@@ -239,7 +239,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   checkMobileVerified() {
     if(this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value && (this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value||"").length > 3)
       {
-      this.loadingService.showLoading();
+      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
       this.loginData["mobile"] = phoneno;
@@ -252,9 +252,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           else {
             this.isVerified = 'notverified';
           }
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
       },(error) => {
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -810,6 +810,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateBasicDetails(){
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     //console.log("update details", this.editCompanyProfileForm?.controls?.basicDetails)
     this.currentCompany.aboutCompany = this.editCompanyProfileForm?.controls?.basicDetails.value.aboutCompany;
     this.currentCompany.industryID = this.editCompanyProfileForm?.controls?.basicDetails.value.industryId;

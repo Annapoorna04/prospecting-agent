@@ -75,7 +75,7 @@
                                        (OnIsRequiredChange)="requiredFlagChange($event)"
                                        (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                                       <app-country-picker
+                                       <app-country-picker [isRequired]="true"
                                        [defaultCountry]="selectedCountry" 
                                        [isCanada]="isCanada"
                                        [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"

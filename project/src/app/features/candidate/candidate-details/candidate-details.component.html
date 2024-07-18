@@ -52,6 +52,7 @@
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
+                                                    [isRequired]="true"
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
@@ -65,7 +66,7 @@
                                         <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
-                                                <app-country-picker
+                                                <app-country-picker [isRequired]="true"
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
@@ -76,7 +77,7 @@
                                         <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
-                                                <app-country-picker
+                                                <app-country-picker 
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>

@@ -209,7 +209,7 @@ export class HeaderNavbarComponent implements OnInit {
   allNotification: any[] = [];
 
   getNotifications() {
-    this.message$ = new Observable((sub) => onMessage(this.msg, (msg) =>
+    this.message$ = new Observable((sub) => onMessage(this.msg, (msg:any) =>
       sub.next(msg))).pipe(
         tap((msg) => {
           console.log("My Firebase Cloud Message", msg);
@@ -239,7 +239,7 @@ export class HeaderNavbarComponent implements OnInit {
       console.log("group by category", this.notificationData)
     });
 
-    onMessage(this.msg, (payload) => {
+    onMessage(this.msg, (payload: any) => {
       console.log('Message received. ', payload);
       // ...
     });

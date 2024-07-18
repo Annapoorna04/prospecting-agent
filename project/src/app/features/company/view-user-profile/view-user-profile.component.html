@@ -381,7 +381,7 @@
                   <label>Phone number<span class="mandatory">*</span></label>
                   <div class="row">
                      <div class="panel-group" id="accordion">
-                        <app-country-picker [defaultCountry]="basicDetailsFormGroup.controls.phoneISDCode.value"
+                        <app-country-picker [isRequired]="true" [defaultCountry]="basicDetailsFormGroup.controls.phoneISDCode.value"
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true"
                            (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"></app-country-picker>
@@ -518,7 +518,8 @@
                <div class="col-lg-12 mb-2 companyprofile-location-popup">
                   <button pButton type="submit" class="p-button-primary me-2" (click)="onUpdate()"
                      label="Update"></button>
-
+                     <button pButton type="button" label="Cancel" (click)="visible = false"
+                     class="p-button-outlined p-button-tertiary"></button>
                </div>
             </div>
          </form>

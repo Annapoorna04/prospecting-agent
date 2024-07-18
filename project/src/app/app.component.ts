@@ -291,7 +291,7 @@ export class AppComponent implements OnInit {
               let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
               this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
               let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-                return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+                return userWisePrivilage?.data?.companyUserRoleIDs?.some((id: any) => id === e.companyRoleID)
               })
               await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
               window.location.reload()
@@ -379,9 +379,9 @@ export class AppComponent implements OnInit {
       })
     }
 
-    if (userWiseData.length > 0) {
+    if (+(!!userWiseData?.length) > 0) {
       userWiseData.forEach((e: any) => {
-        let index = roleList.findIndex((daataa: any) => e.featureID == daataa.featureID)
+        let index = roleList?.findIndex((daataa: any) => e.featureID == daataa.featureID) || -1
         if (index == -1) {
           let fo = <any>{ ...e }
           fo.name = this.getFeatureName(fo.featureID).featureName
@@ -437,12 +437,12 @@ export class AppComponent implements OnInit {
         getToken(this.msg, {
           vapidKey: `BB2RSX4Ctwb2_rszqfO5TgqfsfKsx8i7Ipkqv3YT2PNf8WDa5TRX1i-FJ-aIQ-7dIiY4X1Rnbh9crwfLEWNtTyg`,
           serviceWorkerRegistration: serviceWorkerRegistration,
-        }).then((x) => {
+        }).then((x: any) => {
           console.log('my fcm token', x);
           sessionStorage.setItem('FCM_TOKEN', x)
         });
       });
-      this.message$ = new Observable((sub) => onMessage(this.msg, (msg) =>
+      this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
         sub.next(msg))).pipe(
           tap((msg) => {
             console.log("My Firebase Cloud Message", msg);

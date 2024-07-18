@@ -1524,7 +1524,7 @@
                             <label>Mobile Number</label>
                             <div class="row">
                                 <div class="panel-group" id="accordion">
-                                    <app-country-picker
+                                    <app-country-picker [isRequired]="true"
                                         [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
                                         [defaultCountry]="selectedCountry"
                                         [defaultNumber]="candidateFormGroup.value.mobile" 

@@ -258,10 +258,10 @@ export class CandidateProfileComponent implements OnInit {
 
         //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
-        this.initializeDialogueFormGroups()
+        this.initializeDialogueFormGroups();
         if(!!this.loginData?.user?.mobile) {
-          const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
-          this.candidateFormGroup?.get('mobile').setValue(mobileNo);
+          const mobileNo = this.loginData?.mobile?.startsWith('+') ? this.loginData?.user?.mobile?.split('-')[1] : this.loginData?.user?.mobile; 
+          this.candidateFormGroup?.get('mobile')?.setValue(mobileNo);
         }
 
       },
