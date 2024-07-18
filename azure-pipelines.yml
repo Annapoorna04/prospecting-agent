@@ -1,0 +1,36 @@
+# Node.js
+# Build a general Node.js project with npm.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+- develop
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+- task: UseNode@1
+  inputs:
+    versionSpec: '18.x'
+    addToPath: true
+
+- task: Npm@1
+  inputs:
+    command: 'install'
+    workingDir: '$(Build.SourcesDirectory)'
+    verbose: false
+
+- task: Npm@1
+  inputs:
+    command: 'custom'
+    workingDir: '$(Build.SourcesDirectory)'
+    customCommand: 'install -g @angular/cli'
+    verbose: false
+
+- task: CmdLine@2
+  inputs:
+    script: 'ng build --configuration=qa --output-hashing=all'
+    workingDirectory: '$(Build.SourcesDirectory)'
+    failOnStandardError: true
+
