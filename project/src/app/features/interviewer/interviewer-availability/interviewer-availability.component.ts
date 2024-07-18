@@ -129,7 +129,7 @@ export class InterviewerAvailabilityComponent implements OnInit {
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        this.apiCallMade = true;
+        // this.apiCallMade = true;
         this.fetchedData = null
         if(this.isRescheduled){
           this.setAvailabilityForReschedule(ev, mode)

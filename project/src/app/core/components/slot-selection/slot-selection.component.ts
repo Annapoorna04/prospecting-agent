@@ -70,6 +70,7 @@ export class SlotSelectionComponent {
                 acc[item.date].push(item);
                 return acc;
               }, {} as any);
+              console.log(this.groupedByDate)
             }
           }, error: (err: Error) => {
             this.spinnerService.hideLoading();
@@ -184,6 +185,14 @@ export class SlotSelectionComponent {
 
   isActive(slot: any, time: any): boolean {
     return this.activeTimes.some(active => active.slot === slot && active.time === time);
+  }
+
+  isGroupedByDateEmpty(): boolean {
+    return Object.keys(this.groupedByDate).length === 0;
+  }
+
+  login(){
+    this.onHomeRoute();
   }
 
 }

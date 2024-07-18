@@ -17,6 +17,11 @@
          </div>
          <hr>
          <div class="main_slots">
+            <ng-container *ngIf="isGroupedByDateEmpty()">
+               <div style="font-size: large;">
+                  Please set your availability.
+               </div>
+            </ng-container>
             <ng-container *ngFor="let slot of groupedByDate | keyvalue">
                <div class="row mt-4">
                   <div class="col-md-2">
@@ -35,7 +40,11 @@
          </div>
          <hr>
          <div class="d-flex justify-content-end">
-            <button pButton type="button" label="Submit" class="p-button-primary me-2" (click)="submit()"></button>
+            @if(isGroupedByDateEmpty()){
+               <button pButton type="button" label="Login" class="p-button-primary me-2" (click)="login()"></button>
+            } @else {
+               <button pButton type="button" label="Submit" class="p-button-primary me-2" (click)="submit()"></button>
+            }
             <button type="button" class="p-button-link" (click)="onHomeRoute()">Cancel</button>
          </div>
       </main>

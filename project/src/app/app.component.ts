@@ -430,7 +430,7 @@ export class AppComponent implements OnInit {
       });
 
     navigator.serviceWorker
-      .register("/assets/firebase-messaging-sw.js", {
+      .register("/firebase-messaging-sw.js", {
         type: "module",
       })
       .then((serviceWorkerRegistration) => {
