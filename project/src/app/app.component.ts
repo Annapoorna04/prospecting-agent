@@ -283,21 +283,21 @@ export class AppComponent implements OnInit {
 
           default:
 
-            if (!sessionStorage.getItem('rolePrivilage')) {
-              console.log('inside 3rd case if');
+            // if (!sessionStorage.getItem('rolePrivilage')) {
+            // console.log('inside 3rd case if');
 
-              this.loadingService.showLoading()
-              let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
-              let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
-              this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
-              let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-                return userWisePrivilage?.data?.companyUserRoleIDs?.some((id: any) => id === e.companyRoleID)
-              })
-              await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
-              window.location.reload()
-              this.loadingService.hideLoading()
-              return
-            }
+            //   this.loadingService.showLoading()
+            //   let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
+            //   let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
+            //   this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
+            //   let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
+            //     return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
+            //   })
+            //   await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
+            //   window.location.reload()
+            //   this.loadingService.hideLoading()
+            //   return
+            // }
 
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))

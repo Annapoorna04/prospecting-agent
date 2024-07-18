@@ -73,42 +73,92 @@ export class RoleManagementComponent implements OnInit {
 
     this.getRolesAndPrivileges()
   }
-
-  featuresList: any
-
-  getRolesAndPrivileges() {
+  featuresList: any = []
+  initialFeaturesList: any = []
+  filteredFeatureList: any = []
+  async getRolesAndPrivileges() {
     this.loadingService.showLoading();
-    this.featuresList = lastValueFrom(this.companyService.getallcompanyfeaturesActivity())
-
+    this.allRoles = []
+    this.featuresList = await lastValueFrom(this.companyService.getallcompanyfeaturesActivity())
     forkJoin({
-      companyFeatures: this.companyService.getallcompanyfeatures(),
+      // companyFeatures: this.companyService.getallcompanyfeatures(),
       allRoles: this.companyService.getallrolesandprivilege(this.loginData.companyID),
     })
       .pipe(
         map(
           (response: {
-            companyFeatures: any;
+            // companyFeatures: any;
             allRoles: any;
           }) => {
             this.loadingService.hideLoading();
-            console.log(this.featuresList);
+            this.featuresList = this.featuresList.data
 
-            this.companyFeatures = response.companyFeatures.data.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID);
-            let roleData = this.companyFeatures;
-            roleData.forEach((data: any) => {
-              data.activity = ''
-            })
-            this.addRoleData = {
-              featurePrivileges: roleData,
-              companyRoleName: '',
-              description: ''
-            }
-            this.allRoles = response.allRoles.data.map((role: any) => {
-              return {
-                ...role,
-                featurePrivilegeList: role.featurePrivilegeList.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID)
-              };
+
+            this.allRoles = response?.allRoles?.data
+
+            // console.log(this.featuresList);
+
+            let temp: any = this.transformRoles(this.allRoles)
+
+            temp.forEach((e: any) => {
+              e.featuresActivities.forEach((innere: any) => {
+                let ind = this.featuresList.findIndex((data: any) => data.companyFeatureId == innere.companyFeatureId);
+                if (ind > -1) {
+                  innere.companyFeatureName = this.featuresList[ind].companyFeatureName;
+                }
+                innere.selectedFeature = []
+                innere.features.forEach((dat: any) => {
+                  innere.selectedFeature.push(dat?.companyActivityId)
+                })
+              });
             });
+
+            this.allRoles = temp
+            this.initialFeaturesList = JSON.parse(JSON.stringify(this.featuresList))
+            this.filteredFeatureList = JSON.parse(JSON.stringify(this.featuresList))
+
+            let restructuredData: any = {}
+            console.log(this.allRoles);
+            
+            this.allRoles.forEach((e:any)=>{
+              e?.featuresActivities.sort((a:any,b:any)=>  a?.companyFeatureId - b?.companyFeatureId)
+            })
+
+            this.filteredFeatureList.forEach((item: any) => {
+              const { companyFeatureId } = item;
+              if (!restructuredData[companyFeatureId]) {
+                restructuredData[companyFeatureId] = [];
+              }
+              restructuredData[companyFeatureId].push(item);
+            });
+            const restructuredArray = Object.keys(restructuredData).map(key => ({
+              [key]: restructuredData[key]
+            }));
+
+            this.filteredFeatureList.forEach((item: any) => {
+              const { companyFeatureId } = item;
+              restructuredData[companyFeatureId] = item;
+            });
+            this.filteredFeatureList = restructuredData
+            // console.log(this.filteredFeatureList);
+
+
+            // this.companyFeatures = response.companyFeatures.data.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID);
+            // let roleData = this.companyFeatures;
+            // roleData.forEach((data: any) => {
+            //   data.activity = ''
+            // })
+            // this.addRoleData = {
+            //   featurePrivileges: roleData,
+            //   companyRoleName: '',
+            //   description: ''
+            // }
+            // this.allRoles = response.allRoles.data.map((role: any) => {
+            //   return {
+            //     ...role,
+            //     featurePrivilegeList: role.featurePrivilegeList.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID)
+            //   };
+            // });
           }
         )
       ).subscribe({
@@ -126,12 +176,127 @@ export class RoleManagementComponent implements OnInit {
       });
   }
 
+  getFeatureValueList(id: any) {
+    let temp = JSON.parse(JSON.stringify(this.featuresList))
+    temp = temp.filter((e: any) => {
+      return e?.companyFeatureId == id
+    })
+    return temp[0]?.featuresActivities
+  }
+
+  transformRoles(roles: any[]): any[] {
+    const transformedRoles: any[] = [];
+
+    roles.forEach(role => {
+      const privilegeMap: Map<number, any[]> = new Map();
+
+      role.featurePrivilegeList.forEach((privilege: any) => {
+        const { featureID, companyActivityId, activity } = privilege;
+
+        if (!privilegeMap.has(featureID)) {
+          privilegeMap.set(featureID, []);
+        }
+
+        const featurePrivileges = privilegeMap.get(featureID)!;
+
+        featurePrivileges.push({
+          companyActivityId,
+          companyActivityName: activity
+        });
+      });
+
+      const featureGroups = Array.from(privilegeMap.entries()).map(([featureID, activities]) => ({
+        companyFeatureId: featureID,
+        features: activities
+      }));
+
+      transformedRoles.push({
+        associatedUsers: role.associatedUsers,
+        companyRoleID: role.companyRoleID,
+        companyRoleName: role.companyRoleName,
+        description: role.description,
+        featuresActivities: featureGroups,
+      });
+    });
+
+    return transformedRoles;
+  }
+
+
+
   customSort(event: any) {
-    //console.log(event);
+    console.log(event);
+  }
+
+  checkNoAccess(e: any, val: any) {
+    console.log(e);
+    console.log(val);
+
+    if (e?.itemValue?.companyActivityName == 'No Access') {
+      val.featurePrivileges = [e?.itemValue?.companyActivityId]
+    } else {
+      const noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
+      if (noAccessIndex !== -1) {
+        const noAccessId = val.featuresActivities[noAccessIndex].companyActivityId;
+        val.featurePrivileges = val.featurePrivileges.filter((id: any) => id !== noAccessId);
+      }
+    }
+  }
+
+  checkNoAccessTableData(e: any, val: any, role: any) {
+    console.log(e);
+    console.log(val);
+
+    if (e?.itemValue?.companyActivityName == 'No Access') {
+      val.selectedFeature = [e?.itemValue?.companyActivityId]
+    } else {
+      // console.log(this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities);
+      let noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
+      // console.log(noAccessIndex);
+      if (noAccessIndex !== -1) {
+        noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex].companyActivityId
+        // const noAccessId = val.selectedFeature[noAccessIndex];
+        val.selectedFeature = val.selectedFeature.filter((id: any) => id !== noAccessIndex);
+      }
+    }
+    this.updateRole(val, role)
+  }
+
+  updateRole(data: any, role: any) {
+    // console.log(data);
+    // console.log(role);
+
+    let formObject: any = {}
+    formObject.companyRoleID = role?.companyRoleID
+    formObject.featureID = data?.companyFeatureId
+    formObject.companyActivityIds = data?.selectedFeature
+    formObject.updatedBy = this.loginData.email;
+
+    this.loadingService.showLoading();
+    this.companyService.updatecompanyroleprivileges(formObject).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Success - User Roles',
+            severity: 'success',
+            detail: 'Role updated successfully!',
+          });
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - User Roles',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+        this.getRolesAndPrivileges();
+      }
+    })
   }
 
   onPageChange(e: any) {
-    //console.log(e)
+    console.log(e)
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
   }
@@ -144,6 +309,7 @@ export class RoleManagementComponent implements OnInit {
   ]
 
   deleteRole(roles: any) {
+
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this role?',
       header: 'Confirmation',
@@ -205,12 +371,22 @@ export class RoleManagementComponent implements OnInit {
 
   closeRoleAddPopup() {
     this.roleAddPopup = false
+    this.featuresList = JSON.parse(JSON.stringify(this.initialFeaturesList))
+    this.addRoleData.name = ''
+    this.addRoleData.description = ''
     this.roleAddForm.reset()
   }
 
   addRole() {
-    let addRolePayload = JSON.parse(JSON.stringify(this.addRoleData));
-    if (addRolePayload.featurePrivileges.find((feature: any) => feature.activity === '') || addRolePayload.description === '' || addRolePayload.companyRoleName === '') {
+
+    // console.log(this.featuresList);
+    const emptyPrivileges = [];
+    for (const feature of this.featuresList) {
+      if (feature.featurePrivileges.length === 0) {
+        emptyPrivileges.push(feature);
+      }
+    }
+    if (emptyPrivileges.length > 1 || this.addRoleData.description === '' || this.addRoleData.companyRoleName === '') {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Add Role',
@@ -218,9 +394,32 @@ export class RoleManagementComponent implements OnInit {
       })
       return;
     }
-    addRolePayload.featurePrivileges.forEach((feature: any) => {
-      delete feature.featureName
+    let temp: any = []
+    this.featuresList.forEach((e: any) => {
+      e?.featurePrivileges.forEach((innere: any) => {
+        let fo: any = {}
+        fo.companyActivityId = innere
+        fo.featureID = e.companyFeatureId
+        temp.push(fo)
+      })
     })
+
+    // console.log(temp);
+    this.addRoleData.featurePrivileges = temp
+
+    // return
+    let addRolePayload = JSON.parse(JSON.stringify(this.addRoleData));
+    // if (addRolePayload.featurePrivileges.find((feature: any) => feature.activity === '') || addRolePayload.description === '' || addRolePayload.companyRoleName === '') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Error - Add Role',
+    //     detail: 'Please enter all the details!'
+    //   })
+    //   return;
+    // }
+    // addRolePayload.featurePrivileges.forEach((feature: any) => {
+    //   delete feature.featureName
+    // })
     addRolePayload.companyID = this.loginData.companyID;
     this.loadingService.showLoading()
     this.companyService.addcompanyrole(addRolePayload).subscribe({

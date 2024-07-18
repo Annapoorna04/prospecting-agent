@@ -51,7 +51,7 @@ export class CommonService {
   createSignUpForm(): FormGroup<ISignUpFormGroup> {
     return new FormGroup<ISignUpFormGroup>({
       companyName: new FormControl(''),
-      countryID: new FormControl(0, [Validators.required]),
+      countryID: new FormControl(null, [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
@@ -66,7 +66,7 @@ export class CommonService {
     return new FormGroup<ICandidateSignUpFormGroup>({
       mobile: new FormControl(''),
       phoneISDCode: new FormControl(null, [Validators.required]),
-      countryID: new FormControl(0, [Validators.required]),
+      countryID: new FormControl(null, [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),

@@ -89,6 +89,10 @@ export class CompanyService {
     }
   }
 
+  getallcompanyfeaturesActivity() {
+    const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatureactivity`;
+    return this.http.get<any>(url)
+  }
 
 
   createCompanyForm(): Observable<{
@@ -1021,10 +1025,6 @@ export class CompanyService {
     return this.http.get<any>(url)
   }
 
-  getallcompanyfeaturesActivity() {
-    const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatureactivity`;
-    return this.http.get<any>(url)
-  }
 
   addcompanyrole(body: any) {
     const url = `${environment.aggBaseUrl}/Company/addcompanyrole`;

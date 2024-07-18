@@ -6,6 +6,7 @@ import { CompanyFeatures } from '../../models/company.model';
 import { UserService } from '../../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'hb-update-user',
@@ -16,7 +17,7 @@ export class UpdateUserComponent implements OnInit {
 
   statusValue: any;
   companyFeatures: any[] = [];
-
+  selectedValue: any = []
   accessLabelValueList = [
     { name: 'View', value: 'VIEW' },
     { name: 'Update', value: 'UPDATE' },
@@ -31,10 +32,10 @@ export class UpdateUserComponent implements OnInit {
     "NO ACCESS": 0
   };
 
-  fetchedId: number | null  = null
+  fetchedId: number | null = null
   loginData: any
   allRoles: any
-  userData:any;
+  userData: any;
 
   constructor(
     private route: ActivatedRoute,
@@ -54,13 +55,13 @@ export class UpdateUserComponent implements OnInit {
       firstName: ''
     }
   }
-
+  featuresList: any = []
   ngOnInit(): void {
     this.loadingService.showLoading()
-    if(this.fetchedId){
+    if (this.fetchedId) {
       this.companyService.getcompanyuserdetails(this.fetchedId).subscribe({
-        next: (res: any) => { 
-          if(res.success) {
+        next: (res: any) => {
+          if (res.success) {
             this.loadingService.hideLoading();
             this.userData = res.data;
           }
@@ -80,25 +81,26 @@ export class UpdateUserComponent implements OnInit {
         detail: "User ID not found!",
       });
     }
-    
-    this.companyService.getallcompanyfeatures().subscribe({
-      next: (res: any) => {
-        this.companyFeatures = res.data;
-        this.companyFeatures.forEach((feature: any) => {
-          feature.activity = '';
-        })
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error - User Update',
-          detail: this.userService.getErrorMassage()
-        });
-      }
-    })
+
+    // this.companyService.getallcompanyfeatures().subscribe({
+    //   next: (res: any) => {
+    //     this.companyFeatures = res.data;
+    //     this.companyFeatures.forEach((feature: any) => {
+    //       feature.activity = '';
+    //     })
+    //   }, error: (err: Error) => {
+    //     this.toastService.add({
+    //       severity: 'error',
+    //       summary: 'Error - User Update',
+    //       detail: this.userService.getErrorMassage()
+    //     });
+    //   }
+    // })
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
         this.allRoles = res.data
+        this.fetchPrivilageList()
       }, error: (err: Error) => {
         this.toastService.add({
           severity: 'error',
@@ -109,8 +111,78 @@ export class UpdateUserComponent implements OnInit {
     })
   }
 
-  onUpdateUser(){
-    if(this.userData.firstName == '' || this.userData.lastName == '' || this.userData.companyUserRoleIDs.length < 1){
+  fetchPrivilageList() {
+    this.loadingService.showLoading()
+    this.companyService.getallcompanyfeaturesActivity().subscribe((e: any) => {
+      this.featuresList = e.data
+      this.featuresList = this.featuresList.map((e: any) => {
+        let fo = { ...e }
+        fo.privilage = []
+        return fo
+      })
+
+
+      ////// if companyUserActivities is empty
+
+      let selectedRoles: any = [];
+      this.userData?.companyUserRoleIDs.forEach((id: any) => {
+        let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+        if (role) {
+          selectedRoles.push(role);
+        }
+      });
+      selectedRoles.forEach((e: any) => {
+        e?.featurePrivilegeList.forEach((data: any) => {
+          let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID)
+          if (ind != -1) {
+            if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+              this.featuresList[ind].privilage.push(data.companyActivityId);
+            }
+          }
+        })
+      })
+
+      ////// if companyUserActivities is not empty
+
+      // let temp: any = []
+      // this.userData?.companyUserActivities.forEach((e: any) => {
+      // })
+
+      this.loadingService.hideLoading()
+    })
+  }
+
+  checkNoAccessTableData(e: any, val: any) {
+    console.log(e);
+    console.log(val);
+
+    if (e?.itemValue?.companyActivityName == 'No Access') {
+      val.privilage = [e?.itemValue?.companyActivityId]
+    } else {
+      let noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
+      console.log(noAccessIndex);
+      if (noAccessIndex !== -1) {
+        noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId
+        val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
+      }
+    }
+
+  }
+
+  onUpdateUser() {
+
+    for (let e of this.featuresList) {
+      if (e?.privilage.length === 0) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Update User',
+          detail: 'Please enter all the fields!'
+        });
+        return;
+      }
+    }
+
+    if (this.userData.firstName == '' || this.userData.lastName == '' || this.userData.companyUserRoleIDs.length < 1) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Update User',
@@ -118,10 +190,14 @@ export class UpdateUserComponent implements OnInit {
       })
       return;
     }
+
+    // console.log(this.preparePayload());
+    // return
+
     this.loadingService.showLoading();
     this.companyService.updatecompanyuser(this.preparePayload()).subscribe({
       next: (res: any) => {
-        if(res.success) {
+        if (res.success) {
           this.loadingService.hideLoading();
           this.router.navigate(['/company/users']);
           setTimeout(() => {
@@ -143,8 +219,8 @@ export class UpdateUserComponent implements OnInit {
     })
   }
 
-  preparePayload(){
-    let companyUserActivitiesModel = this.userData.companyUserActivities;
+  preparePayload() {
+    let companyUserActivitiesModel = this.getUserPrivilage()
     let companyRoleIDs = this.userData.companyUserRoleIDs;
     let firstName = this.userData.firstName;
     let lastName = this.userData.lastName;
@@ -162,31 +238,73 @@ export class UpdateUserComponent implements OnInit {
     }
   }
 
-  getFeatureName(id: number){
-    return this.companyFeatures.find((feature: any) => feature?.featureID === id)?.featureName;
-  }
-
-  onRoleClick(id: number){
-    this.companyService.getprivilegeforroles(this.userData.companyUserRoleIDs).subscribe({
-      next: (res: any) => {
-        console.log(res)
-        const allFeaturePrivileges = res.data.flatMap((role: any) => role.featurePrivileges);
-        const mergedPrivileges = allFeaturePrivileges.reduce((acc: { [x: string]: any; }, privilege: { featureID: any; activity: any; }) => {
-          const { featureID, activity } = privilege;
-          if (!acc[featureID] || this.activityHierarchy[activity] > this.activityHierarchy[acc[featureID].activity]) {
-            acc[featureID] = privilege;
-          }
-          return acc;
-        }, {});
-        const mergedPrivilegesArray = Object.values(mergedPrivileges);
-        this.userData.companyUserActivities = mergedPrivilegesArray
-        console.log(mergedPrivilegesArray)
-      }, error: (err: Error) => {
-        this.userData.companyUserActivities.forEach((feature: any) => {
-          feature.activity = ''
+  getUserPrivilage() {
+    let temp: any = []
+    this.featuresList.forEach((e: any) => {
+      if (e?.privilage.length > 0) {
+        e?.privilage.forEach((innere: any) => {
+          let fo: any = {}
+          fo.featureID = e?.companyFeatureId
+          fo.companyActivityId = innere
+          temp.push(fo)
         })
       }
     })
+    return temp
+  }
+
+  getFeatureName(id: number) {
+    return this.companyFeatures.find((feature: any) => feature?.featureID === id)?.featureName;
+  }
+
+  onRoleClick(id: number) {
+    console.log(this.userData.companyUserRoleIDs);
+    console.log(this.allRoles);
+
+    this.featuresList.forEach((e: any) => {
+      e.privilage = []
+    })
+
+    let selectedRoles: any = [];
+    this.userData?.companyUserRoleIDs.forEach((id: any) => {
+      let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+      if (role) {
+        selectedRoles.push(role);
+      }
+    });
+    selectedRoles.forEach((e: any) => {
+      e?.featurePrivilegeList.forEach((data: any) => {
+        let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID)
+        if (ind != -1) {
+          if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+            this.featuresList[ind].privilage.push(data.companyActivityId);
+          }
+        }
+      })
+    })
+
+    console.log(this.featuresList);
+
+    // this.companyService.getprivilegeforroles(this.userData.companyUserRoleIDs).subscribe({
+    //   next: (res: any) => {
+    //     console.log(res)
+    //     // const allFeaturePrivileges = res.data.flatMap((role: any) => role.featurePrivileges);
+    //     // const mergedPrivileges = allFeaturePrivileges.reduce((acc: { [x: string]: any; }, privilege: { featureID: any; activity: any; }) => {
+    //     //   const { featureID, activity } = privilege;
+    //     //   if (!acc[featureID] || this.activityHierarchy[activity] > this.activityHierarchy[acc[featureID].activity]) {
+    //     //     acc[featureID] = privilege;
+    //     //   }
+    //     //   return acc;
+    //     // }, {});
+    //     // const mergedPrivilegesArray = Object.values(mergedPrivileges);
+    //     // this.userData.companyUserActivities = mergedPrivilegesArray
+    //     // console.log(mergedPrivilegesArray)
+    //   }, error: (err: Error) => {
+    //     this.userData.companyUserActivities.forEach((feature: any) => {
+    //       feature.activity = ''
+    //     })
+    //   }
+    // })
   }
 
 }
