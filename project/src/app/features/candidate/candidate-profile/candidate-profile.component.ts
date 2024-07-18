@@ -14,6 +14,7 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { environment } from '../../../../environments/environment';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -21,6 +22,14 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileComponent implements OnInit {
+  isVerified = '';
+  otpPopup:boolean = false;
+  selectedCountry: any;
+  isCanada: boolean = false;
+  visible: boolean = false;
+  number: string = '';
+  isPhoneValid = false;
+
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false
@@ -47,7 +56,6 @@ export class CandidateProfileComponent implements OnInit {
   filteredFormatedCityForCareerBreak: any[] = []
   filteredFormatedCityForJobPreferance: any[] = []
   filter = true
-  visible = false
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
   imageData: any
@@ -130,7 +138,6 @@ export class CandidateProfileComponent implements OnInit {
 
   candidateFormGroup: any
   professionalDetailsFormGroup: any
-  selectedCountry: any
   isTelValid = false
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -176,6 +183,7 @@ export class CandidateProfileComponent implements OnInit {
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
     private sanitizer: DomSanitizer,
+    private otpVerificationService: OtpVerificationService,
     private spinnerService: LoadingSpinnerService) {
   }
 
@@ -186,6 +194,15 @@ export class CandidateProfileComponent implements OnInit {
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
+      this.masterData?.countries?.forEach((e: any) => {
+        if (e.countryID == this.loginData?.countryID) {
+          this.selectedCountry = e.isdCode
+          if (e.countryName == "Canada") {
+            this.isCanada = true
+          }
+          
+        }
+    });
       this.languages = this.masterData.languages
       this.industry = masterData.industries
       this.masterData.cities.forEach((cityData: any) => {
@@ -254,6 +271,77 @@ export class CandidateProfileComponent implements OnInit {
         });
       }
     });
+  }
+
+  checkMobileVerified() {
+    if(this.candidateFormGroup?.get('mobile').value && (this.candidateFormGroup?.get('mobile').value ||"").length > 3)
+      {
+      this.spinnerService.showLoading();
+      const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value}`  
+      const phoneNumber = encodeURIComponent(phoneno);
+      this.loginData["user"]["mobile"] = phoneno;
+      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        this.spinnerService.hideLoading();
+      },(error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Mobile Verification',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      });
+    }
+  }
+
+  onVerifyClick(){
+    if(this.candidateFormGroup?.get('mobile')?.value)
+    {
+      this.spinnerService.showLoading();
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile').value}`).subscribe(res =>{
+        // console.log(res);
+        this.otpPopup = true;
+        // this.toastService.add({
+        //   severity: 'success',
+        //   summary: 'Send OTP',
+        //   detail: `OTP has been send successfully.`
+        // });
+        this.spinnerService.hideLoading();
+      },(error) => {
+        this.spinnerService.hideLoading();
+        // this.otpPopup = true;
+            this.toastService.add({
+              summary: 'Send OTP',
+              severity: 'error',
+              detail: `Error ${error.message}`,
+            })
+          })
+    }
+  }
+
+  closingOtpPopup(event: boolean) {
+    this.otpPopup = false;
+    if(event)
+      {
+        this.checkMobileVerified();
+      }
+  }
+
+  updateValue(e: any) { 
+    if(!e.validNumber)
+      this.isVerified = '';
+    this.candidateFormGroup?.get('mobile')?.setValue(e.number);
+    this.candidateFormGroup?.get('phoneISDCode')
+      ?.setValue(e.countryCode.substring(1));
+    this.number = e.countryCode + '-' + e.number;
+    this.isPhoneValid = e.validNumber;
   }
 
   @HostListener('window:resize', ['$event'])
@@ -418,7 +506,7 @@ export class CandidateProfileComponent implements OnInit {
 
   updateTelValue(e: any) {
     //console.log(e);
-    this.candidateFormGroup?.get('phone')?.setValue(e.number)
+    this.candidateFormGroup?.get('mobile')?.setValue(e.number)
     this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode.substring(1))
     this.isTelValid = e.validNumber
   }
@@ -1481,7 +1569,15 @@ export class CandidateProfileComponent implements OnInit {
   showBasicUpdateData = false
 
   updateBasicDetails() {
-
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.spinnerService.showLoading()
 
     let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }

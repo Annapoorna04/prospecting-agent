@@ -26,7 +26,7 @@ export class ViewUserProfileComponent {
   selectedCountry: any;
   isCanada: boolean = false;
   masterData: any;
-  visible!: boolean;
+  visible: boolean=false;
   gender = [
     {
       genderName: 'Male',
@@ -287,6 +287,15 @@ export class ViewUserProfileComponent {
 
   onUpdate() {
     // this.visible = false;
+    if(this.isVerified !== 'verified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.basicDetailsFormGroup.markAllAsTouched()
     if (this.basicDetailsFormGroup.invalid) {
       return
