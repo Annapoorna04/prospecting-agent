@@ -1799,9 +1799,9 @@ export class CalendarNewComponent implements OnInit {
     // let newResult = []
     // newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
     // formObject.userAvailabilityDateTime = newResult
-
-    formObject.userAvailabilityDateTime = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate).userAvailabilityDateTime
-    formObject.userAvailabilityDayTime = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate).userAvailabilityDayTime
+    let fp = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = fp.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = fp.userAvailabilityDayTime
     formObject.dataChangedToUtc = true
 
     // console.log(formObject);
@@ -1847,6 +1847,21 @@ export class CalendarNewComponent implements OnInit {
       }
     })
 
+
+
+    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(e?.date)
+      return fo
+    })
+
+
+    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(e?.date)
+      return fo
+    })
+
     console.log({ initialData });
     console.log({ finlaData });
 
@@ -1889,19 +1904,11 @@ export class CalendarNewComponent implements OnInit {
 
   convertToDateISOString(dateString: any): string {
     if (typeof dateString == 'object') {
-      const dateObj = new Date(dateString);
-      let utcDate = new Date(Date.UTC(
-        dateObj.getUTCFullYear(),
-        dateObj.getUTCMonth(),
-        dateObj.getUTCDate(),
-        0, // Set hours to 0 (midnight UTC)
-        0, // Set minutes to 0
-        0, // Set seconds to 0
-        0  // Set milliseconds to 0
-      ));
-
-      // Format as ISO string
-      return utcDate.toISOString();
+      let dateObj = new Date(dateString);
+      dateObj.setDate(dateObj.getDate() + 1);
+      dateObj.setUTCHours(0, 0, 0, 0);
+      let midnightUTCString = dateObj.toISOString();
+      return midnightUTCString;
     } else {
 
       if (dateString.includes('T')) {

@@ -2351,6 +2351,7 @@
 <input type="file" hidden #imageUpload [value]="isImageUploaded" accept="'.png, .jpg, .jpeg, .webp'"
     (change)="handleFileUpload($event)" />
 
+
 @if(activeSection == 1){
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
     [resizable]="false">

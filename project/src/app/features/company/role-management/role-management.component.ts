@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder} from '@angular/forms';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { Subscription, debounceTime, forkJoin, map } from 'rxjs';
+import { Subscription, debounceTime, forkJoin, lastValueFrom, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ICompany } from '../../../core/interfaces/company';
 import { IAppState } from '../../../core/store/core.state';
@@ -36,9 +36,9 @@ export class RoleManagementComponent implements OnInit {
     private confirmationService: ConfirmationService,
     private userService: UserService
   ) {
-    if(this.loginData)
-    this.loginData = JSON.parse(this.loginData),
-      this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
+    if (this.loginData)
+      this.loginData = JSON.parse(this.loginData),
+        this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
   }
 
   currentCompany!: ICompany | null;
@@ -74,8 +74,12 @@ export class RoleManagementComponent implements OnInit {
     this.getRolesAndPrivileges()
   }
 
+  featuresList: any
+
   getRolesAndPrivileges() {
     this.loadingService.showLoading();
+    this.featuresList = lastValueFrom(this.companyService.getallcompanyfeaturesActivity())
+
     forkJoin({
       companyFeatures: this.companyService.getallcompanyfeatures(),
       allRoles: this.companyService.getallrolesandprivilege(this.loginData.companyID),
@@ -87,6 +91,8 @@ export class RoleManagementComponent implements OnInit {
             allRoles: any;
           }) => {
             this.loadingService.hideLoading();
+            console.log(this.featuresList);
+
             this.companyFeatures = response.companyFeatures.data.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID);
             let roleData = this.companyFeatures;
             roleData.forEach((data: any) => {
