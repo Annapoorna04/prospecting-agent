@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-import { getMessaging } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-sw.js";
-import { onBackgroundMessage } from "firebase/messaging/sw";
+import { getMessaging, onBackgroundMessage } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-sw.js";
+// import { onBackgroundMessage } from "firebase/messaging/sw";
 
 const firebaseApp = initializeApp({
    apiKey: "AIzaSyCQ7RZjfJM5W3jwmuVemWBpmNDCof8C4pw",
