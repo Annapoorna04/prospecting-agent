@@ -345,7 +345,7 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('phoneISDCode')
       ?.setValue(e.countryCode.substring(1));
-    this.selectedCountry = e.number;
+    // this.selectedCountry = e.number;
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
   }

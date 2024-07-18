@@ -1166,7 +1166,7 @@ export class CandidateDetailsComponent implements OnInit {
     if(!e.validNumber)
       this.isVerified = '';
     this.candidateFormGroup?.get('phone')?.setValue(e.number);
-    this.selectedCountry = e.number;
+    // this.selectedCountry = e.number;
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
   }

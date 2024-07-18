@@ -258,7 +258,7 @@ export class InterviewerDetailsComponent implements OnInit {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
-      this.masterData.cities?.forEach((cityData: any) => {
+      this.masterData.cities.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
         })
@@ -295,7 +295,7 @@ export class InterviewerDetailsComponent implements OnInit {
     if (this.editorComponent && this.editorComponent.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
-    this.obs = this.interviewerFormGroup.controls['address'].valueChanges
+    this.obs = this.interviewerFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         //console.log("searched data", data);
@@ -1035,7 +1035,7 @@ export class InterviewerDetailsComponent implements OnInit {
     if(!e.validNumber)
       this.isVerified = '';
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
-    this.selectedCountry = e.number;
+    // this.selectedCountry = e.number;
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.isMobileValid = e.validNumber;
   }

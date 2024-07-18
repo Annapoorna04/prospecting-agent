@@ -217,7 +217,8 @@ export class HeaderNavbarComponent implements OnInit {
       );
     const userProfileCollection = collection(this.firestore, 'notifications');
     console.log(collectionData(userProfileCollection) as Observable<any>);
-    let loggedInUserID = this.loggedInUser?.companyID ? this.loggedInUser?.userID : this.loggedInUser.user.userID
+    let loginData: any = this.userService.getLoginData()
+    let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
     onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
       snapshot.docChanges().forEach((change) => {
         console.log(change.doc.data())
