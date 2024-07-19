@@ -1588,14 +1588,22 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   // }
 
   focusTextField() {
-    //console.log(this.selectedCountry)
-    //console.log(this.filteredCountryList)
+    // console.log(this.selectedCountry)
+    // console.log(this.filteredCountryList)
     this.verifybutton = '';
     if (!this.selectedCountry) {
       this.valid = false;
       this.filteredCountryList = [...this.countryList];
       this.updateValue.emit({
         countryCode: null,
+        number: null,
+        validNumber: this.valid,
+        countryDetail: null,
+      });
+    }
+    else {
+      this.updateValue.emit({
+        countryCode: this.selectedCountry?.dial_code,
         number: null,
         validNumber: this.valid,
         countryDetail: null,

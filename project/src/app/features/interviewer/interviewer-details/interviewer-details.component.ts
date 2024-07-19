@@ -277,9 +277,12 @@ export class InterviewerDetailsComponent implements OnInit {
         this.activeSection = params.id
         if (this.activeSection == 1) {
           this.buildFristPageData();
+          
           if(!!this.loginData?.user?.mobile) {
-            const mobileNo = this.loginData?.user?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
-            this.interviewerFormGroup?.controls?.additionalDetails?.controls?.phoneNumber?.setValue(mobileNo);
+            const mblno = this.loginData?.user?.mobile?.split("-")[1];
+            const isdcode = this.loginData?.user?.mobile?.split("-")[0].slice(1);
+            this.selectedCountry = isdcode;
+            this.interviewerFormGroup?.controls?.additionalDetails?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode});
             this.checkMobileVerified();
           }
         }
@@ -321,23 +324,25 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   checkMobileVerified() {
-    if (!!this.interviewerFormGroup?.value?.mobile && this.interviewerFormGroup?.value?.mobile.length > 3) {
-      this.loadingService.showLoading();
-
-      const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`);
-      this.loginData.user.mobile = this.interviewerFormGroup.value.mobile;
-      localStorage.setItem("loginData", JSON.stringify(this.loginData));
-
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
-        if (res.data) {
-          this.isVerified = 'verified';
-        }
-        else {
-          this.isVerified = 'notverified';
-        }
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
+    if(!!this.interviewerFormGroup?.value?.mobile && this.interviewerFormGroup?.value?.mobile.length > 3 )
+      {
+      // this.loadingService.showLoading();
+      const phone = `+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`;
+      const phoneNumber = encodeURIComponent(phone);
+      
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
+        if(res.data)
+          {
+            this.isVerified = 'verified';
+            this.loginData.user.mobile = phone;
+            localStorage.setItem("loginData",JSON.stringify(this.loginData));       
+          }
+          else {
+            this.isVerified = 'notverified';
+          }
+        // this.loadingService.hideLoading();
+      },(error) => {
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -1032,8 +1037,8 @@ export class InterviewerDetailsComponent implements OnInit {
     if(!e.validNumber)
       this.isVerified = '';
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
-    // this.selectedCountry = e.number;
-    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
+    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode.slice(1));
+    this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
   }
 

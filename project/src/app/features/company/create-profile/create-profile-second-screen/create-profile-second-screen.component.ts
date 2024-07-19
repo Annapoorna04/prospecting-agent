@@ -100,18 +100,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
-      this.masterData?.countries?.forEach((e: any) => {
-        if (e.countryID == this.loginData?.countryID) {
-          this.selectedCountry = e.isdCode
-          if (e.countryName == "Canada") {
-            this.isCanada = true
-          }
-          
-        }
-      })
+    
+
+
+
       if(!!this.loginData?.mobile) {
-        const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
-        this.createCompanyUserForm.controls.phoneNumber.setValue(mobileNo);
+        const mblno = this.loginData?.mobile?.split("-")[1];
+        const isdcode = this.loginData?.mobile?.split("-")[0].slice(1);
+        this.selectedCountry = isdcode;
+        this.createCompanyUserForm?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
       }
     
     });
@@ -147,22 +144,23 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     
     if(this.createCompanyUserForm.get('phoneNumber')?.value && (this.createCompanyUserForm.get('phoneNumber')?.value||"").length > 3)
       {
-      this.loadingService.showLoading();
+      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
-      this.loginData["mobile"] = phoneno;
-      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
         if(res.data)
           {
             this.isVerified = 'verified';
+            this.loginData["mobile"] = phoneno;
+            localStorage.setItem("loginData",JSON.stringify(this.loginData));
           }
           else {
             this.isVerified = 'notverified';
           }
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
       },(error) => {
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -338,7 +336,8 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     if(!e.validNumber)
       this.isVerified = '';
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number);
-    this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode);
+    this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
+    this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
   }

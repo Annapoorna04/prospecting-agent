@@ -108,9 +108,14 @@ export class OtpVerificationComponent implements OnInit {
 
   cancel(status: boolean = false){
     this.failed = false;
+    this.success = false;
     // this.userEnteredOtp = '';
     this.ngOtpInputRef?.setValue('');
     this.otpError = '';
     this.cancellation.emit(status);
+  }
+
+  ngOnDestroy(){
+    this.success = false;
   }
 }

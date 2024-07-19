@@ -315,7 +315,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    this.obs = this.candidateFormGroup.controls['address'].valueChanges
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
         //console.log("searched data", data);
@@ -1628,7 +1628,7 @@ export class CandidateDetailsComponent implements OnInit {
     
     if(this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3)
       {
-      this.loadingService.showLoading();
+      // this.loadingService.showLoading();
 
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
@@ -1638,9 +1638,9 @@ export class CandidateDetailsComponent implements OnInit {
         else {
           this.isVerified = 'notverified';
         }
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
       }, (error) => {
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',

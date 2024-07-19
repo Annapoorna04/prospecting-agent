@@ -100,7 +100,7 @@
                       (OnIsRequiredChange)="requiredFlagChange($event)"
                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                    <app-country-picker [defaultCountry]="selectedCountry" [isCanada]="isCanada" [isRequired]="true"
+                    <app-country-picker [defaultCountry]="this.selectedCountry" [isCanada]="isCanada" [isRequired]="true"
                       [formControlTouched]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.touched" [defaultNumber]="companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value || ''"
                       (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"></app-country-picker>
 

@@ -142,15 +142,15 @@ export class ViewUserProfileComponent {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
-      this.masterData?.countries?.forEach((e: any) => {
-        if (e.countryID == this.loginData?.countryID) {
-          this.selectedCountry = e.isdCode
-          if (e.countryName == "Canada") {
-            this.isCanada = true
-          }
+    //   this.masterData?.countries?.forEach((e: any) => {
+    //     if (e.countryID == this.loginData?.countryID) {
+    //       this.selectedCountry = e.isdCode
+    //       if (e.countryName == "Canada") {
+    //         this.isCanada = true
+    //       }
           
-        }
-    });
+    //     }
+    // });
   });
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
 
@@ -181,7 +181,7 @@ export class ViewUserProfileComponent {
   checkMobileVerified() {
     if(this.basicDetailsFormGroup?.controls?.phoneNumber?.value && (this.basicDetailsFormGroup?.controls?.phoneNumber?.value||"").length > 3)
       {
-      this.loadingService.showLoading();
+      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.basicDetailsFormGroup.controls.phoneNumber.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
       this.loginData["mobile"] = phoneno;
@@ -194,9 +194,9 @@ export class ViewUserProfileComponent {
           else {
             this.isVerified = 'notverified';
           }
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
       },(error) => {
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -210,7 +210,7 @@ export class ViewUserProfileComponent {
     if(this.basicDetailsFormGroup?.controls?.phoneNumber?.value)
     {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`).subscribe(res =>{
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -276,6 +276,11 @@ export class ViewUserProfileComponent {
         this.setStates(this.fetchedData?.countryID);
         this.setCities(this.fetchedData?.stateID);
         this.setPhoneNumber();
+        const mblno = this.fetchedData?.mobile?.split("-")[1];
+        const isdcode = this.fetchedData?.mobile?.split("-")[0].slice(1);
+
+        this.basicDetailsFormGroup.patchValue({phoneNumber: mblno, phoneISDCode: isdcode});
+        this.selectedCountry = isdcode;
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -467,6 +472,7 @@ export class ViewUserProfileComponent {
     this.basicDetailsFormGroup
       ?.get('phoneISDCode')
       ?.setValue(e.countryCode.substring(1));
+      this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
   }

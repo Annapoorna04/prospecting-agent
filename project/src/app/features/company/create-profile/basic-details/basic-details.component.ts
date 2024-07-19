@@ -1,3 +1,4 @@
+// nukkis@ikomunia.pl
 import {
   Component,
   ElementRef,
@@ -279,14 +280,19 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             countryID: this.countryId,
           });
 
-          this.masterData?.countries?.forEach((e: any) => {
-            if (e.countryID == this.loginData?.countryID) {
-              this.selectedCountry = e.isdCode
-              if (e.countryName == "Canada") {
-                this.isCanada = true
-              }
-            }
-          })
+          // this.masterData?.countries?.forEach((e: any) => {
+          //   if (e.countryID == this.loginData?.countryID) {
+          //     this.selectedCountry = e.isdCode
+          //     this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.isdCode);
+          //     if (e.countryName == "Canada") {
+          //       this.isCanada = true
+          //     }
+          //   }
+          // })
+          
+  
+        
+        
 
           //console.log("isCanada", this.isCanada);
 
@@ -297,16 +303,32 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap(() => {
           return this.store.pipe(select(selectLoggedInUser)).pipe(
-            tap((user) => {
-              // this.companyProfileForm.controls.additionalDetails.controls.mobileNumber.setValue(user?.mobile ?? '');
-              this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(
-                user?.phone ?? ''
-              );
-              
+            tap((user) => {  
               if(!!this.loginData?.mobile) {
-                const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
-                this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(mobileNo);
+                const mblno = this.loginData?.mobile?.split("-")[1];
+                const isdcode = this.loginData?.mobile?.split("-")[0].slice(1);
+                this.companyProfileForm?.controls?.additionalDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
+                this.selectedCountry = isdcode;
+                this.checkMobileVerified();
               }
+              else {
+                this.masterData?.countries?.forEach((e: any) => {
+                  if (e.countryID == user?.countryID) {
+                    this.selectedCountry = e.isdCode
+                    this.companyProfileForm?.controls?.additionalDetails.patchValue({ phoneISDCode: this.selectedCountry})
+                    this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.isdCode);
+                    if (e.countryName == "Canada") {
+                      this.isCanada = true
+                    }
+                  }
+                })
+              //     this.companyProfileForm.controls.additionalDetails.controls.phoneISDCode.setValue(user?.mobile ?? '');
+              // this.companyProfileForm.controls.additionalDetails.controls.phoneNumber.setValue(
+              //   user?.phone ?? ''
+              // );
+              }
+              
+           
             
               //console.log('-------------------here inside oninit pipe');
 
@@ -433,7 +455,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     if(this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber'))
     {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.companyProfileForm.controls.additionalDetails.get('phoneISDCode')?.value}-${this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value}`).subscribe(res =>{
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -466,22 +488,27 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     
     if(this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.value && (this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.value||"").length > 3)
       {
-      this.loadingService.showLoading();
+      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
-      this.loginData["mobile"] = phoneno;
-      localStorage.setItem("loginData",JSON.stringify(this.loginData));
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
         if(res.data)
           {
             this.isVerified = 'verified';
+            this.loginData["mobile"] = phoneno;
+            localStorage.setItem("loginData",JSON.stringify(this.loginData));
           }
           else {
             this.isVerified = 'notverified';
+            // this.toastService.add({
+            //   summary: 'Mobile Verification',
+            //   severity: 'warn',
+            //   detail: 'Please verify your mobile.',
+            // });
           }
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
       },(error) => {
-        this.loadingService.hideLoading();
+        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -512,11 +539,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     //console.log(e);
     if(!e.validNumber)
     this.isVerified = '';
-    this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.setValue(e.number)
-    this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.countryCode)
-    this.isPhoneValid = e.validNumber
+    this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')?.setValue(e.number);
+    this.companyProfileForm?.controls?.additionalDetails?.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
+    // if(!!!e.number)
+      // debugger;
+    this.selectedCountry = e.countryCode.substring(1);
+    this.isPhoneValid = e.validNumber;
 
-    //console.log(this.companyProfileForm)
+    console.log(this.companyProfileForm)
   }
 
   requiredFlagChange(isRequired: boolean) {
@@ -621,7 +651,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     // additionalDetailsFormGroup.get('aboutCompany')?.setValidators([,Validators.minLength(20)])
     const currentCountryIsd =
       this.isdCodes?.find((i) => i.countryID === this.countryId)?.isdCode ?? 1;
-    additionalDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
+    // additionalDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
     // additionalDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
 
     // additionalDetailsFormGroup.get('phoneISDCode')?.disable();

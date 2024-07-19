@@ -194,15 +194,15 @@ export class CandidateProfileComponent implements OnInit {
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
-      this.masterData?.countries?.forEach((e: any) => {
-        if (e.countryID == this.loginData?.countryID) {
-          this.selectedCountry = e.isdCode
-          if (e.countryName == "Canada") {
-            this.isCanada = true
-          }
+    //   this.masterData?.countries?.forEach((e: any) => {
+    //     if (e.countryID == this.loginData?.countryID) {
+    //       this.selectedCountry = e.isdCode
+    //       if (e.countryName == "Canada") {
+    //         this.isCanada = true
+    //       }
           
-        }
-    });
+    //     }
+    // });
       this.languages = this.masterData.languages
       this.industry = masterData.industries
       this.masterData.cities.forEach((cityData: any) => {
@@ -242,7 +242,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userQualifications = this.candidatePayload.data.userQualifications;
-
+        
         this.currentCompanies = this.currentCompanies.map((dat: any) => {
           let formObject = <any>{ ...dat }
           let projectArray: any[] = []
@@ -259,11 +259,10 @@ export class CandidateProfileComponent implements OnInit {
         //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups();
-        if(!!this.loginData?.user?.mobile) {
-          const mobileNo = this.loginData?.mobile?.startsWith('+') ? this.loginData?.user?.mobile?.split('-')[1] : this.loginData?.user?.mobile; 
-          this.candidateFormGroup?.get('mobile')?.setValue(mobileNo);
-        }
-
+        // if(!!this.loginData?.user?.mobile) {
+        //   const mobileNo = this.loginData?.user?.mobile?.startsWith('+') ? this.loginData?.user?.mobile?.split('-')[1] : this.loginData?.user?.mobile; 
+        //   this.candidateFormGroup?.get('mobile')?.setValue(mobileNo);
+        // }
       },
       error: (error: any) => {
         console.error('An error occurred:', error);
@@ -279,12 +278,13 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   checkMobileVerified() {
+  
     if(this.candidateFormGroup?.get('mobile').value && (this.candidateFormGroup?.get('mobile').value ||"").length > 3)
       {
-      this.spinnerService.showLoading();
+      // this.spinnerService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
-      this.loginData["user"]["mobile"] = phoneno;
+      this.loginData["user"]["mobile"] = this.candidateFormGroup?.get('mobile')?.value;
       localStorage.setItem("loginData",JSON.stringify(this.loginData));
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
         if(res.data)
@@ -294,9 +294,9 @@ export class CandidateProfileComponent implements OnInit {
           else {
             this.isVerified = 'notverified';
           }
-        this.spinnerService.hideLoading();
+        // this.spinnerService.hideLoading();
       },(error) => {
-        this.spinnerService.hideLoading();
+        // this.spinnerService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -310,7 +310,7 @@ export class CandidateProfileComponent implements OnInit {
     if(this.candidateFormGroup?.get('mobile')?.value)
     {
       this.spinnerService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile').value}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.candidateFormGroup?.get('phoneISDCode').value}-${this.candidateFormGroup?.get('mobile').value}`).subscribe(res =>{
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -348,6 +348,7 @@ export class CandidateProfileComponent implements OnInit {
     // this.selectedCountry = e.number;
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
+    console.log(this.candidateFormGroup)
   }
 
   @HostListener('window:resize', ['$event'])
@@ -415,8 +416,8 @@ export class CandidateProfileComponent implements OnInit {
 
 
   async initializeDialogueFormGroups() {
-
-
+    console.log(this.userDetails)
+    let mobileisd = this.user.mobile.split("-")[0];
     this.candidateFormGroup = new FormGroup({
 
       userID: new FormControl(this.userDetails?.userID ? this.userDetails?.userID : this.loginData?.user.userID),
@@ -430,28 +431,33 @@ export class CandidateProfileComponent implements OnInit {
       executiveSummary: new FormControl(this.userDetails?.executiveSummary ? this.userDetails?.executiveSummary : ''),
       email: new FormControl(this.userDetails?.email ? this.userDetails?.email : this.loginData?.user?.email),
       countryID: new FormControl(this.userDetails?.countryID ? this.userDetails?.countryID : this.loginData?.user.countryID),
-      mobile: new FormControl(this.userDetails?.mobile ? this.userDetails?.mobile : this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
+      mobile: new FormControl(this.user?.mobile ? this.user.mobile.startsWith('+') ? this.user.mobile.split('-')[1] : this.user.mobile :  ''),
       phone: new FormControl(this.telephoneNumber ? this.telephoneNumber.startsWith('+') ? this.telephoneNumber.split('-')[1] : this.loginData?.user.phone : ''),
-      phoneISDCode: new FormControl(),
+      phoneISDCode: new FormControl(mobileisd),
       mobileISDCode: new FormControl(this.userDetails?.mobileISDCode ? this.userDetails?.mobileISDCode : ''),
       isFresher: new FormControl(this.userDetails?.overallExperience > 0 ? false : true),
       overallExperience: new FormControl(this.userDetails?.overallExperience ? this.userDetails?.overallExperience : '', { nonNullable: true, validators: [Validators.required] }),
     })
-    let temp = this.telephoneNumber.split('-')[0]
-
-    this.candidateFormGroup.patchValue({ phoneISDCode: temp.substring(1) })
-
+    // let temp = this.telephoneNumber.split('-')[0]
+  
     this.setStates(this.candidateFormGroup.value.countryID)
 
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === this.candidateFormGroup.value.stateID)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+    this.selectedCountry = this.candidateFormGroup.value.phoneISDCode.slice(1);
 
-    this.masterData?.countries?.forEach((e: any) => {
-      if (e.countryID == this.candidateFormGroup.value.countryID) {
-        this.selectedCountry = e.isdCode
-      }
-    })
+    mobileisd = this.user.mobile.split("-")[0];
+    this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd })
+
+    this.candidateFormGroup.patchValue({phoneISDCode: mobileisd})
+    // this.masterData?.countries?.forEach((e: any) => {
+    //   if (e.countryID == this.candidateFormGroup.value.countryID) {
+
+    //     this.selectedCountry = e.isdCode
+    //   }
+    // })
+    // this.selectedCountry = mobileisd;
 
 
 
@@ -1480,11 +1486,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   closeModal() {
-    this.initializeDialogueFormGroups();
-    if(!!this.loginData?.user?.mobile) {
-      const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.user?.mobile.split('-')[1] : this.loginData?.user?.mobile; 
-      this.candidateFormGroup?.get('mobile').setValue(mobileNo);
-    }
+    this.initializeDialogueFormGroups()
   }
 
   userProjects: any

@@ -134,17 +134,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         //console.log('benefits', this.companyBenefits);
         this.currentUser = user;
         this.masterData = masterData;
-        this.masterData?.countries?.forEach((e: any) => {
-          if (e.countryID == this.loginData?.countryID) {
-            this.editCompanyProfileForm?.controls?.basicDetails?.controls.phoneISDCode.setValue(e.isdCode);
+      //   this.masterData?.countries?.forEach((e: any) => {
+      //     if (e.countryID == this.loginData?.countryID) {
+      //       this.editCompanyProfileForm?.controls?.basicDetails?.controls.phoneISDCode.setValue(e.isdCode);
             
-            this.selectedCountry = e.isdCode;
-            if (e.countryName == "Canada") {
-              this.isCanada = true
-            }
+      //       this.selectedCountry = e.isdCode;
+      //       if (e.countryName == "Canada") {
+      //         this.isCanada = true
+      //       }
             
-          }
-      });
+      //     }
+      // });
       })
     ).subscribe();
 
@@ -153,7 +153,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         if(response.success){
           this.loadingService.hideLoading();
           this.currentCompany = response.data;
-          this.currentCompany["phone"] = this.loginData.mobile;
           this.companyBenefits =[ ...response.data.companyBenefits];
           // this.locations = response.data.companyLocations;
           this.updateLocation()
@@ -162,6 +161,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentCompany.companyLogoUrl = this.companyLogoUrl
           this.clonedCompanyDetails = JSON.parse(JSON.stringify(this.currentCompany))
           this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
+
           this.countryId = this.loginData?.countryID ?? 0;
           this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));        
@@ -170,10 +170,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isImageValid(`${this.companyLogoUrl}`).then((e:any)=>{
             this.validImage = e
           })
-          if(!!this.loginData?.mobile) {
-            const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
-            this.editCompanyProfileForm?.controls?.basicDetails.controls.phoneNumber.setValue(mobileNo);
-          }
+          const mblno = this.currentCompany?.phone?.split("-")[1];
+          const isdcode = this.currentCompany?.phone?.split("-")[0].slice(1);
+  
+          this.selectedCountry = isdcode;
+          this.editCompanyProfileForm?.controls?.basicDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
+          // if(!!this.loginData?.mobile) {
+          //   const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
+          //   this.editCompanyProfileForm?.controls?.basicDetails.controls.phoneNumber.setValue(mobileNo);
+          // }
+
         //console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
@@ -955,6 +961,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.isVerified = '';
     this.editCompanyProfileForm.controls.basicDetails.get('phoneNumber')?.setValue(e.number);
     this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
+    this.selectedCountry = e.countryCode.substring(1);
     this.currentCompany["phone"] = this.loginData.mobile; 
     this.phone = e.countryCode + '-' + e.number; 
     this.isPhoneValid = e.validNumber
