@@ -78,7 +78,7 @@
                                     
                                 </div>
                                 <ng-container *ngFor="let notiData of notification.value; let lastChild = last">
-                                        <div class="row p-2 align-items-center" [@accordion]="+notification.key == 1 && cat1 ? 'expanded' : 'collapsed'">
+                                        <div class="row p-2 align-items-center" [@accordion]="+notification.key == 1 && cat1 ? 'expanded' : 'collapsed'" style="cursor: pointer" (click)="onNotificationClick(notiData)">
                                            <div class="col-lg-10">
                                                     <div>
                                                         {{notiData.JobTitle}}
@@ -94,7 +94,7 @@
                                                 <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2">
                                         </div>
                                         
-                                        <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 2 && cat2 ? 'expanded' : 'collapsed'" >
+                                        <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 2 && cat2 ? 'expanded' : 'collapsed'" style="cursor: pointer" (click)="onNotificationClick(notiData)" >
                                             <div class="col-lg-10">
                                                 <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
                                             </div>
@@ -104,7 +104,7 @@
                                             <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2">
                                         </div>
                                         
-                                            <div class="row p-2 align-items-center" [@accordion]="+notification.key == 3 && cat3 ? 'expanded' : 'collapsed'" >
+                                            <div class="row p-2 align-items-center" [@accordion]="+notification.key == 3 && cat3 ? 'expanded' : 'collapsed'" style="cursor: pointer" (click)="onNotificationClick(notiData)" >
                                                 <div class="col-lg-10">
                                                     <div class="d-flex align-items-center">
                                                         {{notiData.JobTitle}} <div class="company ms-2">{{notiData.CompanyName}}</div>
@@ -120,7 +120,7 @@
                                                 <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" >
                                             </div>
                                        
-                                            <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'">
+                                            <div class="row p-2 align-items-center profile-view" [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'" style="cursor: pointer" (click)="onNotificationClick(notiData)">
                                                 <div class="col-lg-10">
                                                     Received a payment of {{notiData.PaymentAmount}} from {{notiData.CompanyName}}.
                                                 </div>

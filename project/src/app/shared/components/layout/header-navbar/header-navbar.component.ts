@@ -12,7 +12,7 @@ import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { CompanyService } from '../../../../features/company/services/company.service';
-import { collection, collectionData, Firestore, onSnapshot } from '@angular/fire/firestore';
+import { collection, collectionData, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Messaging, onMessage } from '@angular/fire/messaging';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
@@ -221,20 +221,16 @@ export class HeaderNavbarComponent implements OnInit {
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
     onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
       snapshot.docChanges().forEach((change) => {
-        console.log(change.doc.data())
+        // console.log(change.doc.id,change.doc.data())
         if(change.doc.data().UserId == loggedInUserID){
-        this.allNotification.push(change.doc.data())
+        let data = change.doc.data();
+        data.id = change.doc.id;
+        this.allNotification.push(data)
         }
       });
 
       console.log("allNotification", this.allNotification)
-      this.notificationData = this.allNotification.reduce((acc, item) => {
-        if (!acc[item.CategoryId]) {
-          acc[item.CategoryId] = [];
-        }
-        acc[item.CategoryId].push(item);
-        return acc;
-      }, {} as any);
+      this.groupNotifitaions();
 
       console.log("group by category", this.notificationData)
     });
@@ -243,6 +239,19 @@ export class HeaderNavbarComponent implements OnInit {
       console.log('Message received. ', payload);
       // ...
     });
+
+    
+  }
+
+  groupNotifitaions() {
+    this.allNotification = this.allNotification.filter(notification => !notification.IsSeen)
+      this.notificationData = this.allNotification.reduce((acc, item) => {
+        if (!acc[item.CategoryId]) {
+          acc[item.CategoryId] = [];
+        }
+        acc[item.CategoryId].push(item);
+        return acc;
+      }, {} as any);
   }
 
 
@@ -338,5 +347,40 @@ export class HeaderNavbarComponent implements OnInit {
       this.cat2 = this.cat3 = this.cat1 = false;
     }
   }
+
+  onNotificationClick(notificationData: any){
+    console.log(notificationData)
+    this.handleNotificationClick(notificationData.id);
+    if(notificationData.CategoryId === 1){
+      if(this.loggedInUser?.userType == 'CANDIDATE'){
+        this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+      } else if(this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER'){
+        this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
+      } else {
+        this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
+      }
+    } else if(notificationData.CategoryId === 3){
+      if(this.loggedInUser?.userType == 'CANDIDATE'){
+        this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+      } else if(this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER'){
+
+      } else {
+        this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
+      }
+    }
+    this.openNotification = false;
+    
+  }
+
+  async handleNotificationClick(id: any) {
+    try {
+        const notificationDoc = doc(this.firestore, 'notifications', id);
+        await updateDoc(notificationDoc, { IsSeen: true });
+        this.allNotification = this.allNotification.filter(data => data.id != id)
+        this.groupNotifitaions();
+    } catch (error) {
+        console.error('Error updating notification:', error);
+    }
+};
 
 }
