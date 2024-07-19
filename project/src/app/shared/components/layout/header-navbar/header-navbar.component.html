@@ -37,7 +37,7 @@
                         <a class="nav-link" (click)="openNotification = !openNotification">
                             <i pbadge="" value="2"
                                 class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span
-                                    class="p-badge p-component p-badge-no-gutter p-badge-danger">{{this.allNotification.length}}</span></i>
+                                    class="p-badge p-component p-badge-no-gutter p-badge-danger" *ngIf="this.allNotification.length > 0">{{this.allNotification.length}}</span></i>
                         </a>
                         <div class="notification-dropdown" *ngIf="openNotification">
                             <ng-container *ngIf="allNotification.length == 0">
