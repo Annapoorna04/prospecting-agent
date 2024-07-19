@@ -168,56 +168,56 @@ export class SlotSelectionComponent {
 
 
 
-    // this.spinnerService.showLoading();
-    // if (this.isRescheduled) {
-    //   let payload = {
-    //     selectedSlotEmail: this.submitPayload.emailSlot,
-    //     userID: this.paramsBody.userID,
-    //     jobPostID: this.paramsBody.jobPostID,
-    //     level: 0,
-    //   }
-    //   this.commonService.submitpreferredslotsforreschedule(payload).subscribe({
-    //     next: (res: any) => {
-    //       if (res.success) {
-    //         this.spinnerService.hideLoading();
-    //         this.onHomeRoute();
-    //         this.toastService.add({
-    //           severity: 'success',
-    //           summary: 'Success',
-    //           detail: 'Time slot updated successfully!'
-    //         });
-    //       }
-    //     }, error: (err: any) => {
-    //       this.spinnerService.hideLoading();
-    //       this.toastService.add({
-    //         severity: 'error',
-    //         summary: 'Error',
-    //         detail: this.userService.getErrorMassage()
-    //       });
-    //     }
-    //   })
-    // } else {
-    //   this.commonService.candidatesubmitslots(this.submitPayload).subscribe({
-    //     next: (res: any) => {
-    //       if (res.success) {
-    //         this.spinnerService.hideLoading();
-    //         this.onHomeRoute();
-    //         this.toastService.add({
-    //           severity: 'success',
-    //           summary: 'Success',
-    //           detail: 'Time slot updated successfully!'
-    //         });
-    //       }
-    //     }, error: (err: any) => {
-    //       this.spinnerService.hideLoading();
-    //       this.toastService.add({
-    //         severity: 'error',
-    //         summary: 'Error',
-    //         detail: this.userService.getErrorMassage()
-    //       });
-    //     }
-    //   })
-    // }
+    this.spinnerService.showLoading();
+    if (this.isRescheduled) {
+      let payload = {
+        selectedSlotEmail: this.submitPayload.emailSlot,
+        userID: this.paramsBody.userID,
+        jobPostID: this.paramsBody.jobPostID,
+        level: 0,
+      }
+      this.commonService.submitpreferredslotsforreschedule(payload).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.spinnerService.hideLoading();
+            this.onHomeRoute();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Time slot updated successfully!'
+            });
+          }
+        }, error: (err: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      })
+    } else {
+      this.commonService.candidatesubmitslots(this.submitPayload).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.spinnerService.hideLoading();
+            this.onHomeRoute();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Time slot updated successfully!'
+            });
+          }
+        }, error: (err: any) => {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      })
+    }
   }
 
   isActive(slot: any, time: any): boolean {
