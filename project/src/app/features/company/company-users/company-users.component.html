@@ -28,7 +28,7 @@
             <!-- bulk upload----------------------------------------------------------------------------- -->
             <!-- TODO: Work on Bulk Upload in Future -->
             <div class="tile mt-3"
-                *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'">
+                *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'View')">
                 <label class="mb-3" style="color: black; font-size: 18px;">Bulk Upload</label>
                 <form action="">
                     <div class="row g-4 align-items-center">
@@ -228,8 +228,9 @@
                                     <p-sortIcon field="roleName"></p-sortIcon>
                                 </th>
                                 <th style="width:20%;text-align: center;">Status</th>
-                                <!-- *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'" -->
-                                <th style="width:20%;text-align: center;">Action </th>
+                                <th style="width:20%;text-align: center;"
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Delete') ">
+                                    Action </th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-user let-i="rowIndex">
@@ -247,9 +248,11 @@
                                         <span style="color: #1BA80F;cursor: pointer;"
                                             (click)="showAssignRolePopup()">Assign Role</span>
                                     </ng-container> -->
-                                    <ng-container *ngIf="user?.companyUserRoleIDs?.length > 0">
-                                        <span *ngFor="let data of user?.companyUserRoleIDs;let last = last">
-                                            {{getRoleId(data,'')}}<span *ngIf="!last">,</span>
+                                    <ng-container *ngIf="user?.companyUserRoles?.length > 0">
+                                        <span *ngFor="let data of user?.companyUserRoles;let last = last">
+                                            {{getRoleId(data.companyUserRoleID,'')}}
+                                            <!-- {{data?.companyRoleName}} -->
+                                            <span *ngIf="!last">,</span>
                                         </span>
                                     </ng-container>
                                     <ng-container *ngIf="user?.companyUserRoleIDs?.length == 0">
@@ -271,8 +274,8 @@
                                         </span>
                                     </span>
                                 </td>
-                                <!-- *ngIf="companyService.getRoleMAnagementPrivalage(3) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(3) != 'VIEW'" -->
-                                <td>
+                                <!-- -->
+                                <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update' )">
                                     <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
                                         @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
                                         this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
@@ -291,8 +294,9 @@
                                                 </span> -->
                                         @if(this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN'){
                                         @if(user.isActive){
-                                        <!-- *ngIf="companyService.getRoleMAnagementPrivalage(3) == 'UPDATE/DELETE'" -->
-                                        <button class="me-2 p-button-danger actionButtons" type="button" pButton
+                                        <!--  -->
+                                        <button *ngIf="companyService.getRoleManagementPrivilege(3,'Delete')"
+                                            class="me-2 p-button-danger actionButtons" type="button" pButton
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
                                             label="Deactivate"></button>
                                         } @else {

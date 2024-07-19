@@ -24,7 +24,7 @@ export class SidebarComponent {
   dashboardLink: string | null = null;
   temporaryPass: string | null = null;
   Temppage?: string;
-
+  loggedUser:any
   constructor(private store: Store<IAppState>, private rotuer: Router, public companySerice: CompanyService, @Inject(PLATFORM_ID) private platformId: Object) {
 
   }
@@ -39,6 +39,9 @@ export class SidebarComponent {
     });
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
+      this.loggedUser = localStorage.getItem('loginData')
+      this.loggedUser = JSON.parse(this.loggedUser)
+      this.loggedUser = this.loggedUser.userType[0]
     }
   }
 

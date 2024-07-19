@@ -140,9 +140,9 @@
 </div>
 
 <div class="pt-2">
-
+<!-- *ngIf="isCompanyUser ? (companySerice.getRoleManagementPrivilege(7) !== 'No Access' && companySerice.getRoleManagementPrivilege(7) !== 'View') : true" -->
     <button
-        *ngIf="isCompanyUser ? (companySerice.getRoleMAnagementPrivalage(7) !== 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(7) !== 'VIEW') : true"
+        
         pButton type="submit" class="p-button-primary" [disabled]="disableSave" label="Save" (click)="preparePayload()">
     </button>
 </div>

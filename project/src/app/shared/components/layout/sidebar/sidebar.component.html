@@ -21,28 +21,28 @@
                     <span class="nav-link-text">Dashboard</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(4) != 'NO ACCESS' " class="nav-item">
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(4,'No Access' ) " class="nav-item">
                 <a class="nav-link" routerLink="/company/job-seeker" routerLinkActive="active"
                     [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
                     <span class="nav-link-icon"><i class="pi pi-user"></i></span>
                     <span class="nav-link-text">Job Seekers</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(5) != 'NO ACCESS' " class="nav-item">
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(5,'No Access' ) " class="nav-item">
                 <a class="nav-link" routerLink="/company/interviews" routerLinkActive="active"
                     [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
                     <span class="nav-link-icon"><i class="pi pi-briefcase"></i></span>
                     <span class="nav-link-text">Interviews</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(8) != 'NO ACCESS' " class="nav-item">
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(8,'No Access' ) " class="nav-item">
                 <a class="nav-link" routerLink="/company/interviewers" routerLinkActive="active"
                     [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
                     <span class="nav-link-icon"><i class="pi pi-user"></i></span>
                     <span class="nav-link-text">Interviewers</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(6) != 'NO ACCESS' " class="nav-item">
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(6,'No Access' ) " class="nav-item">
                 <a class="nav-link" routerLink="/company/payments" routerLinkActive="active"
                     [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
                     <span class="nav-link-icon"><i class="pi pi-money-bill"></i></span>
@@ -55,7 +55,7 @@
                     <span class="nav-link-text">Reports</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(9) != 'NO ACCESS' " class="nav-item">
+            <li *ngIf="loggedUser == 'COMPANY_ADMIN' " class="nav-item">
                 <a class="nav-link" routerLink="/company/role-management" routerLinkActive="active"
                     [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
                     <span class="nav-link-icon"><i class="pi pi-users"></i></span>

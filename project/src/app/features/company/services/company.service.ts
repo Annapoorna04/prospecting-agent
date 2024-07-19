@@ -61,21 +61,28 @@ export class CompanyService {
   }
 
 
-  getRoleMAnagementPrivalage(featureId: any) {
+  getRoleManagementPrivilege(featureId: any, featurename?: any): boolean {
     if (isPlatformBrowser(this.platformId)) {
-      let temp = sessionStorage.getItem('rolePrivilage')
-      let roleTemp;
-      if (temp)
-        roleTemp = JSON.parse(temp)
-      if (roleTemp) {
-
-        let newTemp = JSON.parse(JSON.stringify(roleTemp))
-        newTemp = newTemp.filter((e: any) => {
-          return e.featureID == featureId
-        })
-        return newTemp[0].activity
+      let temp: any = localStorage.getItem('loginData');
+      if (temp) {
+        if(JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN'){
+          return featurename;
+        }
+        let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
+        if (roleTemp && Array.isArray(roleTemp)) {
+          let newTemp = roleTemp.filter((e: any) => e.featureID == featureId);
+          if (newTemp.length === 0) {
+            return false;
+          } else {
+            if (featurename) {
+              let activityExists = newTemp.some((e: any) => e.activityName === featurename);
+              return activityExists;
+            }
+          }
+        }
       }
     }
+    return false; // Default return in case conditions above are not met
   }
 
   getCompanyUser(userId: any) {
@@ -84,8 +91,9 @@ export class CompanyService {
 
   getRolePrivilageList() {
     if (isPlatformBrowser(this.platformId)) {
-      let temp: any = sessionStorage.getItem('rolePrivilage')
-      return temp ? JSON.parse(temp) : null
+      let temp: any = localStorage.getItem('loginData')
+      temp = JSON.parse(temp)
+      return temp?.userFeatureActivityDTOs ? temp?.userFeatureActivityDTOs : null
     }
   }
 
@@ -695,8 +703,8 @@ export class CompanyService {
     let temp = data.data ? data.data : data
 
     let result: any = {
-        userAvailabilityDateTime: [],
-        userAvailabilityDayTime: []
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
     }
 
     temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
@@ -755,20 +763,20 @@ export class CompanyService {
     })
 
     temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
-        let fo: any = {}
-        fo.day = e.day
+      let fo: any = {}
+      fo.day = e.day
 
-        let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
-        dayIndex = dayIndex == 6 ? 0 : dayIndex + 1
+      let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
+      dayIndex = dayIndex == 6 ? 0 : dayIndex + 1
 
-        fo.availabilityTimeDTO = []
-        e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
-            if (te?.startTime !== te?.endTime) {
-                let convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
-                let convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
+      fo.availabilityTimeDTO = []
+      e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
+        if (te?.startTime !== te?.endTime) {
+          let convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
+          let convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
 
-                convertedStartTime = this.roundTime(convertedStartTime)
-                convertedEndTime = this.roundTime(convertedEndTime)
+          convertedStartTime = this.roundTime(convertedStartTime)
+          convertedEndTime = this.roundTime(convertedEndTime)
 
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
@@ -803,7 +811,7 @@ export class CompanyService {
 
     return result
 
-}
+  }
 
   roundTime(time: string): string {
     const momentTime = moment(time, 'hh:mm A');

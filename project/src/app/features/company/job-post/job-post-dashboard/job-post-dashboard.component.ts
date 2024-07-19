@@ -189,10 +189,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }
     })
 
-    const roleManagementPrivilege = this.companySerice.getRoleMAnagementPrivalage(2); // Assuming 2 is the featureID
+    const roleManagementPrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Company Close'); // Assuming 2 is the featureID
     console.log(roleManagementPrivilege)
 
-    if (roleManagementPrivilege != 'UPDATE/DELETE') {
+    if (roleManagementPrivilege) {
       Object.keys(this.items).forEach(key => {
         this.items[key] = this.items[key].filter((item: any) => {
           return item.label !== 'Close' && item.label !== 'Delete';

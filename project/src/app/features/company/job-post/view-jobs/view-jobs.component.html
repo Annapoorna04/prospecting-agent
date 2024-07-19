@@ -374,7 +374,7 @@
                                 <hb-view-applied-candidate [jobId]="jobPostID"></hb-view-applied-candidate>
                             </div>
                         </p-tabPanel>
-                        <p-tabPanel header="Interviews">
+                        <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Interview Details')" header="Interviews">
                             <div *ngIf="activeTabIndex == 2">
                                 <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID"
                                     [fromInnerTab]="true"></hb-interviews>

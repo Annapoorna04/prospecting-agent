@@ -64,6 +64,11 @@ export class UpdateUserComponent implements OnInit {
           if (res.success) {
             this.loadingService.hideLoading();
             this.userData = res.data;
+            this.userData.companyUserRoles = this.userData?.companyUserRoles?.map((e: any) => {
+              return e?.companyUserRoleID
+            })
+            console.log(this.userData.companyUserRoles);
+
           }
         }, error: (err: Error) => {
           this.loadingService.hideLoading();
@@ -124,29 +129,41 @@ export class UpdateUserComponent implements OnInit {
 
       ////// if companyUserActivities is empty
 
-      let selectedRoles: any = [];
-      this.userData?.companyUserRoleIDs.forEach((id: any) => {
-        let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
-        if (role) {
-          selectedRoles.push(role);
-        }
-      });
-      selectedRoles.forEach((e: any) => {
-        e?.featurePrivilegeList.forEach((data: any) => {
-          let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID)
+      if (!this.userData?.companyUserActivities || this.userData?.companyUserActivities?.length == 0) {
+        let selectedRoles: any = [];
+        this.userData?.companyUserRoles.forEach((id: any) => {
+          let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+          if (role) {
+            selectedRoles.push(role);
+          }
+        });
+        selectedRoles.forEach((e: any) => {
+          e?.featurePrivilegeList.forEach((data: any) => {
+            let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID)
+            if (ind != -1) {
+              if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+                this.featuresList[ind].privilage.push(data.companyActivityId);
+              }
+            }
+          })
+        })
+      } else {
+        this.userData?.companyUserActivities.forEach((e: any) => {
+          let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == e?.featureID)
           if (ind != -1) {
-            if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
-              this.featuresList[ind].privilage.push(data.companyActivityId);
+            if (!this.featuresList[ind].privilage.includes(e.companyActivityId)) {
+              this.featuresList[ind].privilage.push(e.companyActivityId);
             }
           }
         })
-      })
+      }
+
+      console.log(this.featuresList);
+
+
 
       ////// if companyUserActivities is not empty
 
-      // let temp: any = []
-      // this.userData?.companyUserActivities.forEach((e: any) => {
-      // })
 
       this.loadingService.hideLoading()
     })
@@ -181,8 +198,9 @@ export class UpdateUserComponent implements OnInit {
         return;
       }
     }
+    console.log(this.userData);
 
-    if (this.userData.firstName == '' || this.userData.lastName == '' || this.userData.companyUserRoleIDs.length < 1) {
+    if (this.userData.firstName == '' || this.userData.lastName == '' || this.userData.companyUserRoles.length < 1) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Update User',
@@ -207,6 +225,11 @@ export class UpdateUserComponent implements OnInit {
               detail: 'User details successfully updated!'
             });
           })
+          if (this.preparePayload().modifiedBy == this.userData?.email) {
+            sessionStorage.clear()
+            localStorage.clear()
+            this.router.navigateByUrl('login/company');
+          }
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
@@ -221,7 +244,7 @@ export class UpdateUserComponent implements OnInit {
 
   preparePayload() {
     let companyUserActivitiesModel = this.getUserPrivilage()
-    let companyRoleIDs = this.userData.companyUserRoleIDs;
+    let companyRoleIDs = this.userData.companyUserRoles;
     let firstName = this.userData.firstName;
     let lastName = this.userData.lastName;
     let userID = Number(this.fetchedId);
@@ -258,7 +281,7 @@ export class UpdateUserComponent implements OnInit {
   }
 
   onRoleClick(id: number) {
-    console.log(this.userData.companyUserRoleIDs);
+    console.log(this.userData.companyUserRoles);
     console.log(this.allRoles);
 
     this.featuresList.forEach((e: any) => {
@@ -266,7 +289,7 @@ export class UpdateUserComponent implements OnInit {
     })
 
     let selectedRoles: any = [];
-    this.userData?.companyUserRoleIDs.forEach((id: any) => {
+    this.userData?.companyUserRoles.forEach((id: any) => {
       let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
       if (role) {
         selectedRoles.push(role);

@@ -131,10 +131,9 @@
                         Export Excel
                      </span>
                   </button>
-                  <button
-                     *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"
-                     pButton class="me-1" label="Post Job" icon="pi pi-plus"
-                     style="background: #1BA80F;border-radius: 4px;" (click)="postJob()"></button>
+                  <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Create') " pButton class="me-1"
+                     label="Post Job" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
+                     (click)="postJob()"></button>
                   <a routerLink="/"><span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
                         home
                      </span></a>
@@ -173,8 +172,7 @@
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
 
-               <div
-                  *ngIf="companySerice.getRoleMAnagementPrivalage(2) != 'NO ACCESS' && companySerice.getRoleMAnagementPrivalage(2) != 'VIEW'"
+               <div *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Update')"
                   style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                     
                   </p-menu> -->
@@ -211,12 +209,14 @@
                         <input id="-selection" type="checkbox" style="width: 16px; height: 16px;" />
                         <div style="max-width: 200px;font-size: 18px;font-weight: 600; cursor: pointer;white-space: nowrap;
                         overflow: hidden;
-                        text-overflow: ellipsis;" (click)="onJobTitleClick(data?.jobPostID)">{{data?.title}}</div>
+                        text-overflow: ellipsis;"
+                           (click)="companySerice.getRoleManagementPrivilege(2,'Company Job Details')  ? onJobTitleClick(data?.jobPostID) : ''">
+                           {{data?.title}}</div>
                      </div>
                      <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
                         {{data?.jobPostCode}})</div>
                      <div style="color: #92929D;"
-                        (click)=" data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : ''">
+                        (click)="companySerice.getRoleManagementPrivilege(2,'Company Interview Details') ? data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : '' : ''">
                         Candidate Applied: <span
                            style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;"
                            [ngStyle]="{'cursor': data?.candidatesAppliedCount > 0 ? 'pointer' : 'not-allowed'}">

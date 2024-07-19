@@ -909,8 +909,8 @@ export class CalendarNewComponent implements OnInit {
         //     this.deleteAvailibility(arg?.date);
         //   });
         // }
-
-        if (this.isCompanyUser ? (this.companySerice.getRoleMAnagementPrivalage(7) !== 'NO ACCESS' && this.companySerice.getRoleMAnagementPrivalage(7) !== 'VIEW') : true) {
+  
+        // if (this.isCompanyUser ? (this.companySerice.getRoleManagementPrivilege(7) !== 'No Access' && this.companySerice.getRoleManagementPrivilege(7) !== 'View') : true) {
           const weekButton = this.renderer.createElement('span');
           // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
           this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
@@ -977,7 +977,7 @@ export class CalendarNewComponent implements OnInit {
 
 
 
-        }
+        // }
 
 
         let isMenuVisible = false;

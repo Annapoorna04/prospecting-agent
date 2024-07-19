@@ -725,51 +725,75 @@ export class InterviewsComponent implements OnInit {
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
-        this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
+        // this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
+        //   next: (res: any) => {
+        //     console.log(res)
+        //     if(res.data){
+        //       this.router.navigate([`company/reschedule-set-availability`],  {
+        //         queryParams: {
+        //           interviewScheduleID: interviewData.interviewScheduleID,
+        //           candidateUserID: interviewData.candidateID,
+        //           interviewerUserID: interviewData.interviewerID,
+        //           jobPostID: interviewData.jobPostID
+        //         }
+        //       })
+        //     } else {
+        //       let data = {
+        //           interviewScheduleID: interviewData.interviewScheduleID,
+        //           candidateUserID: interviewData.candidateID,
+        //           interviewerUserID: interviewData.interviewerID,
+        //           jobPostID: interviewData.jobPostID,
+        //           userID: this.loginData.userID,
+        //       }
+        //       this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
+        //         next: (res: any) => {
+        //           if(res.success) {
+        //             this.toastService.add({
+        //               severity: 'Success',
+        //               summary: 'Success - Reschdule Interview',
+        //               detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+        //             })
+        //           }
+        //         }, error: (err: any) => {
+        //           this.toastService.add({
+        //             severity: 'error',
+        //             summary: 'Error - Reschdule Interview',
+        //             detail: this.userService.getErrorMassage()
+        //           })
+        //         }
+        //       })
+        //     }
+        //   }, error: (err: Error) => {
+        //     this.loader.hideLoading();
+        //     this.toastService.add({
+        //       severity: 'error',
+        //       summary: 'Error - Reschdule Interview',
+        //       detail: this.userService.getErrorMassage()
+        //     });
+        //   }
+        // })
+        let data = {
+            interviewScheduleID: interviewData.interviewScheduleID,
+            candidateUserID: interviewData.candidateID,
+            interviewerUserID: interviewData.interviewerID,
+            jobPostID: interviewData.jobPostID,
+            userID: this.loginData.userID,
+        }
+        this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
           next: (res: any) => {
-            console.log(res)
-            if(res.data){
-              this.router.navigate([`company/reschedule-set-availability`],  {
-                queryParams: {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID
-                }
-              })
-            } else {
-              let data = {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID,
-                  userID: this.loginData.userID,
-              }
-              this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
-                next: (res: any) => {
-                  if(res.success) {
-                    this.toastService.add({
-                      severity: 'Success',
-                      summary: 'Success - Reschdule Interview',
-                      detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
-                    })
-                  }
-                }, error: (err: any) => {
-                  this.toastService.add({
-                    severity: 'error',
-                    summary: 'Error - Reschdule Interview',
-                    detail: this.userService.getErrorMassage()
-                  })
-                }
+            if(res.success) {
+              this.toastService.add({
+                severity: 'Success',
+                summary: 'Success - Reschdule Interview',
+                detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
               })
             }
-          }, error: (err: Error) => {
-            this.loader.hideLoading();
+          }, error: (err: any) => {
             this.toastService.add({
               severity: 'error',
               summary: 'Error - Reschdule Interview',
               detail: this.userService.getErrorMassage()
-            });
+            })
           }
         })
       },

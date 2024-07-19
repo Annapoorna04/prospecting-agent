@@ -26,9 +26,8 @@
 
             <div class="companyUser__title mt-3">
                 <form [formGroup]="searchForm" class="companyUser__content ">
-
-                    <div *ngIf="companyService.getRoleMAnagementPrivalage(9) != 'NO ACCESS' && companyService.getRoleMAnagementPrivalage(9) != 'VIEW'"
-                        style="width: 100%;display: flex;justify-content: end;padding-bottom: 10px;">
+                    <!-- *ngIf="companyService.getRoleManagementPrivilege(9) != 'No Access' && companyService.getRoleManagementPrivilege(9) != 'View'" -->
+                    <div style="width: 100%;display: flex;justify-content: end;padding-bottom: 10px;">
                         <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Role"
                             class="p-button-primary " (click)="roleAddPopup = true"></button>
                     </div>
@@ -76,7 +75,7 @@
                                         {{feature.companyFeatureName}}
                                     </th>
                                 </ng-container>
-                                <!-- *ngIf="companyService.getRoleMAnagementPrivalage(9) == 'UPDATE/DELETE'" -->
+                                <!-- *ngIf="companyService.getRoleManagementPrivilege(9) == 'Delete'" -->
                                 <th
                                     style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Action </th>
@@ -105,7 +104,7 @@
                                     </div>
                                 </td>
 
-                                <!-- [disabled]="companyService.getRoleMAnagementPrivalage(9) == 'NO ACCESS' || companyService.getRoleMAnagementPrivalage(9) == 'VIEW'" -->
+                                <!--  -->
 
                                 @if(roles?.featuresActivities){
                                 <ng-container *ngFor="let featurePrivilege of roles.featuresActivities">
@@ -130,7 +129,7 @@
                                     </td>
                                 </ng-container>
                                 }
-                                <!-- *ngIf="companyService.getRoleMAnagementPrivalage(9) == 'UPDATE/DELETE'" -->
+                                <!-- *ngIf="companyService.getRoleManagementPrivilege(9) == 'Delete'" -->
                                 <td>
                                     <span class="material-symbols-outlined" pTooltip="Delete Role" tooltipPosition="top"
                                         (click)="deleteRole(roles)">

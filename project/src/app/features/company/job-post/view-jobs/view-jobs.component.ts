@@ -186,7 +186,8 @@ export class ViewJobsComponent implements OnInit {
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    public companySerice: CompanyService,
   ) {
 
     this.companyID = this.clientPage ? null : this.userService.getLoginData()

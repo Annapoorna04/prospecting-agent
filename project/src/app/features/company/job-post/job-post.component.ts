@@ -319,7 +319,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
   handleActionEvents(event: any) {
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
-    } else if (event.action.toLowerCase() === 'view') {
+    } else if (event.action.toLowerCase() === 'View') {
       this.router.navigate([
         'company',
         'jobs',

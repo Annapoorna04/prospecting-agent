@@ -115,7 +115,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
       { name: 'PRICING', route: '/company/payments', featureId: 6 },
       { name: 'USERS', route: '/company/users', featureId: 3 },
-      { name: 'SET AVAILABILITY', route: '/company/set-availability', featureId: 7 }
+      { name: 'SET AVAILABILITY', route: '/company/set-availability' }
     ],
 
     CANDIDATE: [
@@ -174,11 +174,12 @@ export class HeaderNavbarComponent implements OnInit {
     this.handleInitialLoading()
 
     let rolePrivilageList = this.companyService.getRolePrivilageList()
+    console.log({ rolePrivilageList });
 
     if (rolePrivilageList) {
       this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter((menu: any) => {
         const privilege = rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
-        return !privilege || privilege.activity !== 'NO ACCESS';
+        return !privilege || privilege.activityName !== 'No Access';
       });
     }
 
@@ -209,7 +210,7 @@ export class HeaderNavbarComponent implements OnInit {
   allNotification: any[] = [];
 
   getNotifications() {
-    this.message$ = new Observable((sub) => onMessage(this.msg, (msg:any) =>
+    this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
       sub.next(msg))).pipe(
         tap((msg) => {
           console.log("My Firebase Cloud Message", msg);
@@ -224,7 +225,7 @@ export class HeaderNavbarComponent implements OnInit {
         // console.log(change.doc.id,change.doc.data())
         if(change.doc.data().UserId == loggedInUserID){
         let data = change.doc.data();
-        data.id = change.doc.id;
+        data.id = change.doc.id;  
         this.allNotification.push(data)
         }
       });
