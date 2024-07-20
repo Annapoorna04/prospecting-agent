@@ -20,6 +20,7 @@ import moment from 'moment';
 import { ActivatedRoute } from '@angular/router';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { NewCalendarConversionService } from './newCalendarConversion.service';
+import { NewConversionService } from '../weekly-hours/new-timeConversion.service';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -48,7 +49,7 @@ interface CustomRRuleOptions {
   selector: 'hb-calendar-new',
   templateUrl: './calendar-new.component.html',
   styleUrls: ['./calendar-new.component.scss'],
-  providers: [NewCalendarConversionService]
+  providers: [NewCalendarConversionService, NewConversionService]
 
 })
 export class CalendarNewComponent implements OnInit {
@@ -195,6 +196,7 @@ export class CalendarNewComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private candidateService: CandidateService,
     public companySerice: CompanyService,
+    private converisonSrvc: NewConversionService,
     private conversionSrvc: NewCalendarConversionService
   ) {
     if (isPlatformBrowser(this.platformId)) {
@@ -909,71 +911,71 @@ export class CalendarNewComponent implements OnInit {
         //     this.deleteAvailibility(arg?.date);
         //   });
         // }
-  
+
         // if (this.isCompanyUser ? (this.companySerice.getRoleManagementPrivilege(7) !== 'No Access' && this.companySerice.getRoleManagementPrivilege(7) !== 'View') : true) {
-          const weekButton = this.renderer.createElement('span');
-          // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
-          this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
-          this.renderer.setStyle(weekButton, 'width', '100%');
-          this.renderer.setStyle(weekButton, 'cursor', 'pointer');
-          this.renderer.setStyle(weekButton, 'padding', '2px');
-          this.renderer.appendChild(menuDiv, weekButton);
-          this.renderer.listen(weekButton, 'mouseenter', () => {
-            this.renderer.setStyle(weekButton, 'backgroundColor', '#E0E0E0');
+        const weekButton = this.renderer.createElement('span');
+        // this.renderer.setProperty(weekButton, 'innerHTML', `${hasDayAvailibility ? 'Edit' : 'Add'} all ${day}s`);
+        this.renderer.setProperty(weekButton, 'innerHTML', `Edit all ${day}s`);
+        this.renderer.setStyle(weekButton, 'width', '100%');
+        this.renderer.setStyle(weekButton, 'cursor', 'pointer');
+        this.renderer.setStyle(weekButton, 'padding', '2px');
+        this.renderer.appendChild(menuDiv, weekButton);
+        this.renderer.listen(weekButton, 'mouseenter', () => {
+          this.renderer.setStyle(weekButton, 'backgroundColor', '#E0E0E0');
+        });
+        this.renderer.listen(weekButton, 'mouseleave', () => {
+          this.renderer.setStyle(weekButton, 'backgroundColor', '');
+        });
+
+        this.renderer.listen(weekButton, 'click', (e: any) => {
+          // ////console.log('Week Availability clicked for week:', day);
+          this.addUpdateWeekAvailability(day);
+        });
+
+
+
+        // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
+        const saveButton = this.renderer.createElement('span');
+
+        this.renderer.setProperty(saveButton, 'innerHTML', `Edit date availability`);
+        this.renderer.setStyle(saveButton, 'width', '100%');
+        this.renderer.setStyle(saveButton, 'cursor', 'pointer');
+
+        this.renderer.setStyle(saveButton, 'padding', '2px');
+
+        this.renderer.appendChild(menuDiv, saveButton);
+
+        this.renderer.listen(saveButton, 'mouseenter', () => {
+          this.renderer.setStyle(saveButton, 'backgroundColor', '#E0E0E0');
+        });
+        this.renderer.listen(saveButton, 'mouseleave', () => {
+          this.renderer.setStyle(saveButton, 'backgroundColor', '');
+        });
+
+        this.renderer.listen(saveButton, 'click', (e: any) => {
+          this.addUpdateDayAvailability(arg?.date);
+        });
+
+        if (this.has1212Data(new Date(arg.date))) {
+          const resetButton = this.renderer.createElement('span');
+          this.renderer.setProperty(resetButton, 'innerHTML', `Reset to weekly`);
+          this.renderer.setStyle(resetButton, 'width', '100%');
+          this.renderer.setStyle(resetButton, 'cursor', 'pointer');
+          this.renderer.setStyle(resetButton, 'padding', '2px');
+          this.renderer.appendChild(menuDiv, resetButton);
+          this.renderer.listen(resetButton, 'mouseenter', () => {
+            this.renderer.setStyle(resetButton, 'backgroundColor', '#E0E0E0');
           });
-          this.renderer.listen(weekButton, 'mouseleave', () => {
-            this.renderer.setStyle(weekButton, 'backgroundColor', '');
+          this.renderer.listen(resetButton, 'mouseleave', () => {
+            this.renderer.setStyle(resetButton, 'backgroundColor', '');
           });
 
-          this.renderer.listen(weekButton, 'click', (e: any) => {
+          this.renderer.listen(resetButton, 'click', (e: any) => {
             // ////console.log('Week Availability clicked for week:', day);
-            this.addUpdateWeekAvailability(day);
+            this.resetAvailability(arg.date);
           });
 
-
-
-          // this.renderer.setProperty(saveButton, 'innerHTML', `${hasDateAvailability ? 'Edit' : 'Add'} date availability`);
-          const saveButton = this.renderer.createElement('span');
-
-          this.renderer.setProperty(saveButton, 'innerHTML', `Edit date availability`);
-          this.renderer.setStyle(saveButton, 'width', '100%');
-          this.renderer.setStyle(saveButton, 'cursor', 'pointer');
-
-          this.renderer.setStyle(saveButton, 'padding', '2px');
-
-          this.renderer.appendChild(menuDiv, saveButton);
-
-          this.renderer.listen(saveButton, 'mouseenter', () => {
-            this.renderer.setStyle(saveButton, 'backgroundColor', '#E0E0E0');
-          });
-          this.renderer.listen(saveButton, 'mouseleave', () => {
-            this.renderer.setStyle(saveButton, 'backgroundColor', '');
-          });
-
-          this.renderer.listen(saveButton, 'click', (e: any) => {
-            this.addUpdateDayAvailability(arg?.date);
-          });
-
-          if (this.has1212Data(new Date(arg.date))) {
-            const resetButton = this.renderer.createElement('span');
-            this.renderer.setProperty(resetButton, 'innerHTML', `Reset to weekly`);
-            this.renderer.setStyle(resetButton, 'width', '100%');
-            this.renderer.setStyle(resetButton, 'cursor', 'pointer');
-            this.renderer.setStyle(resetButton, 'padding', '2px');
-            this.renderer.appendChild(menuDiv, resetButton);
-            this.renderer.listen(resetButton, 'mouseenter', () => {
-              this.renderer.setStyle(resetButton, 'backgroundColor', '#E0E0E0');
-            });
-            this.renderer.listen(resetButton, 'mouseleave', () => {
-              this.renderer.setStyle(resetButton, 'backgroundColor', '');
-            });
-
-            this.renderer.listen(resetButton, 'click', (e: any) => {
-              // ////console.log('Week Availability clicked for week:', day);
-              this.resetAvailability(arg.date);
-            });
-
-          }
+        }
 
 
 
@@ -1890,15 +1892,24 @@ export class CalendarNewComponent implements OnInit {
     console.log({ finalUtc });
 
 
-    let filteredData = this.conversionSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+    // let filteredData = this.conversionSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+
+    // filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
+    //   let fo = { ...e }
+    //   fo.date = this.convertToDateISOString(e?.date)
+    //   return fo
+    // })
+    // console.log({ filteredData });
+
+    let filteredData = this.converisonSrvc.adjustAvailabilityData(initialUtc, finalUtc)
 
     filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
       let fo = { ...e }
       fo.date = this.convertToDateISOString(e?.date)
       return fo
     })
-    console.log({ filteredData });
 
+    console.log({ filteredData });
     return filteredData
   }
 

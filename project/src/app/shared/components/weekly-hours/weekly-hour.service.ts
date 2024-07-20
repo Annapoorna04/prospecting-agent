@@ -596,9 +596,27 @@ export class AvailabilityService {
         return temp
     }
 
+    sortAvailabilityData(temp: any) {
+        temp.userAvailabilityDateTime.forEach((item: any) => {
+            item.availabilityTimeDTO.sort((a: any, b: any) => this.compareTimeA(a.startTime, b.startTime));
+        });
+
+        temp.userAvailabilityDayTime.forEach((item: any) => {
+            item.availabilityTimeDTO.sort((a: any, b: any) => this.compareTimeA(a.startTime, b.startTime));
+        });
+
+        return temp
+    }
+
+    compareTimeA(timeA: string, timeB: string) {
+        const dateA = new Date('1970/01/01 ' + timeA);
+        const dateB = new Date('1970/01/01 ' + timeB);
+        return dateA.getTime() - dateB.getTime();
+    }
+
 
     getCurrentTimezoneDateTimeset(data: any) {
-        let temp = data
+        let temp = this.sortAvailabilityData(data)
 
         let result: any = {
             userAvailabilityDateTime: [],
@@ -607,7 +625,7 @@ export class AvailabilityService {
 
         temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
             let fo: any = {}
-            fo.date = e.date
+            fo.date = JSON.parse(JSON.stringify(e?.date))
             fo.availabilityTimeDTO = []
             e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
                 let convertedStartTime = null
@@ -626,7 +644,7 @@ export class AvailabilityService {
 
                     if (convertedEndTime == "12:00 AM") {
                         let newFo: any = {}
-                        const dateTime = DateTime.fromISO(e.date);
+                        const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(e?.date)));
                         newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
                         newFo.availabilityTimeDTO = [
                             { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
@@ -638,25 +656,30 @@ export class AvailabilityService {
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 AM"
                         let newFo: any = {}
-                        const dateTime = DateTime.fromISO(e.date);
+                        const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(e?.date)));
                         fo.date = dateTime.minus({ days: 1 }).toUTC().toString();
-                        newFo.date = e.date
+                        newFo.date = JSON.parse(JSON.stringify(e?.date))
                         newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
-                        result.userAvailabilityDateTime.push(newFo)
+                        result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(newFo)))
                     } else {
                         innerFo.endTime = convertedEndTime
                     }
                     fo.availabilityTimeDTO.push(innerFo)
+                    if (e.availabilityTimeDTO.length > 1) {
+                        result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(fo)))
+                        fo.date = JSON.parse(JSON.stringify(e?.date))
+                        fo.availabilityTimeDTO = []
+                    }
                 }
             })
-            result.userAvailabilityDateTime.push(fo)
+            result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(fo)))
         })
 
         temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
             let fo: any = {}
-            fo.day = e.day
+            fo.day = JSON.parse(JSON.stringify(e.day))
 
             let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
             dayIndex = dayIndex == 0 ? 6 : dayIndex - 1
@@ -680,7 +703,7 @@ export class AvailabilityService {
                         newFo.availabilityTimeDTO = [
                             { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
                         ]
-                        result.userAvailabilityDayTime.push(newFo)
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(newFo)))
                         return
                     }
 
@@ -688,16 +711,21 @@ export class AvailabilityService {
                         innerFo.endTime = "12:00 AM"
                         let newFo: any = {}
                         fo.day = this.weekDays[dayIndex].name
-                        newFo.day = e?.day
+                        newFo.day = JSON.parse(JSON.stringify(e.day))
                         newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
-                        result.userAvailabilityDayTime.push(newFo)
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(newFo)))
                     } else {
                         innerFo.endTime = convertedEndTime
                     }
-                    fo.availabilityTimeDTO.push(innerFo)
+                    fo.availabilityTimeDTO.push(JSON.parse(JSON.stringify(innerFo)))
 
+                    if (e.availabilityTimeDTO.length > 1) {
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(fo)))
+                        fo.day = JSON.parse(JSON.stringify(e?.day))
+                        fo.availabilityTimeDTO = []
+                    }
 
                     // if (this.checkTime(convertedStartTime, convertedEndTime)) {
                     //     innerFo.endTime = "12:00 AM"
