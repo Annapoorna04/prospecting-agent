@@ -70,7 +70,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      const loginData:any = this.userService.getLoginData();
+      const loginData: any = this.userService.getLoginData();
       // if(loginData.token ) {
       //   sessionStorage.setItem('auth-token',loginData.token)
       // }
@@ -370,7 +370,7 @@ export class AppComponent implements OnInit {
     if (loginData.userType[0] !== 'COMPANY_ADMIN') {
       let route = this.COMPANY_MAIN_ROUTES.find((route: any) => data.startsWith(route.route));
       console.log(route);
-      
+
       if (!route) {
         return false;
       }
@@ -398,7 +398,6 @@ export class AppComponent implements OnInit {
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },
     { route: '/company/users/view-user', activityId: 10, featureId: 3 },
     { route: '/company/create-user', activityId: 6, featureId: 3 },
-    { route: '/company/view-user', activityId: 6 , featureId: 3 }, 
     { route: '/company/job-seeker', activityId: 6, featureId: 4 },
     { route: '/company/job-seeker-profile', activityId: 6, featureId: 4 },
     { route: '/company/interviewer-profile', activityId: 9, featureId: 8 },
@@ -411,6 +410,7 @@ export class AppComponent implements OnInit {
     { route: '/company/job-seeker', featureId: 4 },
     { route: '/company/payments', featureId: 6 },
     { route: '/company/users', featureId: 3 },
+    { route: '/company/view-user', featureId: 3 },
     { route: '/company/dashboard' },
     { route: '/company/set-availability' },
     { route: '/company/reschedule-set-availability' },

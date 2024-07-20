@@ -620,14 +620,18 @@ export class WeeklyHoursComponent implements OnInit {
     // formObject.userAvailabilityDateTime = newResult
 
     // //console.log(this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate))
-    formObject.userAvailabilityDateTime = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate).userAvailabilityDateTime
-    formObject.userAvailabilityDayTime = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate).userAvailabilityDayTime
+
+    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime
     formObject.dataChangedToUtc = true
-    // //console.log(formObject);
+
+    // console.log(formObject);
     // return
 
     this.payload.emit(formObject);
   }
+
 
   finalPayload(newDateData: any, newDayData: any, initialDateData: any, initialDayData: any) {
     let initialData: any = { userAvailabilityDateTime: initialDateData, userAvailabilityDayTime: [] }
@@ -693,7 +697,8 @@ export class WeeklyHoursComponent implements OnInit {
     //console.log({ finalUtc });
 
 
-    let filteredData = this.converisonSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+    // let filteredData = this.converisonSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+    let filteredData = this.converisonSrvc.adjustAvailabilityData(initialUtc, finalUtc)
 
     filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
       let fo = { ...e }
@@ -701,7 +706,7 @@ export class WeeklyHoursComponent implements OnInit {
       return fo
     })
 
-    //console.log({filteredData});
+    //console.log({ filteredData });
 
     return filteredData
   }

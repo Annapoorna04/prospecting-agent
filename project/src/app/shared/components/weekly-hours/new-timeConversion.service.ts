@@ -4,6 +4,70 @@ import { Injectable } from "@angular/core";
 @Injectable()
 export class NewConversionService {
 
+    adjustAvailabilityData(initialData: any, finalData: any): any {
+        const adjustedData: any = {
+            userAvailabilityDateTime: [],
+            userAvailabilityDayTime: []
+        };
+
+        // Process userAvailabilityDateTime
+        for (const initial of initialData.userAvailabilityDateTime) {
+            const foundInFinal = finalData.userAvailabilityDateTime.find((final: any) => final.date === initial.date);
+
+            if (!foundInFinal) {
+                // Case 1: Deleted from finalData
+                adjustedData.userAvailabilityDateTime.push({ date: initial.date, availabilityTimeDTO: [] });
+            } else if (!this.arraysAreEqual(initial.availabilityTimeDTO, foundInFinal.availabilityTimeDTO)) {
+                // Case 3: Modified in finalData
+                adjustedData.userAvailabilityDateTime.push(foundInFinal);
+            }
+            // Case 4: No change (do nothing)
+        }
+
+        // Check for newly added dates in finalData
+        for (const final of finalData.userAvailabilityDateTime) {
+            const foundInInitial = initialData.userAvailabilityDateTime.find((initial: any) => initial.date === final.date);
+            if (!foundInInitial) {
+                // Case 2: Newly added in finalData
+                adjustedData.userAvailabilityDateTime.push(final);
+            }
+        }
+
+        // Process userAvailabilityDayTime similarly
+        for (const initial of initialData.userAvailabilityDayTime) {
+            const foundInFinal = finalData.userAvailabilityDayTime.find((final: any) => final.day === initial.day);
+
+            if (!foundInFinal) {
+                adjustedData.userAvailabilityDayTime.push({ day: initial.day, availabilityTimeDTO: [] });
+            } else if (!this.arraysAreEqual(initial.availabilityTimeDTO, foundInFinal.availabilityTimeDTO)) {
+                adjustedData.userAvailabilityDayTime.push(foundInFinal);
+            }
+        }
+
+        for (const final of finalData.userAvailabilityDayTime) {
+            const foundInInitial = initialData.userAvailabilityDayTime.find((initial: any) => initial.day === final.day);
+            if (!foundInInitial) {
+                adjustedData.userAvailabilityDayTime.push(final);
+            }
+        }
+
+        return adjustedData;
+    }
+
+    // Helper function to compare arrays of availabilityTimeDTO
+    arraysAreEqual(arr1: any[], arr2: any[]): boolean {
+        if (arr1.length !== arr2.length) return false;
+        for (let i = 0; i < arr1.length; i++) {
+            if (JSON.stringify(arr1[i]) !== JSON.stringify(arr2[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Example usage:
+
+
     compareAvailabilityDataSets(initialData: any, currentData: any): any {
         // Deep clone initial and current data to avoid mutating original objects
         let initialTemp: any = JSON.parse(JSON.stringify(initialData));

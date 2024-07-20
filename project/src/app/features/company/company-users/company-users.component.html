@@ -28,9 +28,9 @@
             <!-- bulk upload----------------------------------------------------------------------------- -->
             <!-- TODO: Work on Bulk Upload in Future -->
             <div class="tile mt-3"
-                *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'View')">
+                *ngIf="companyService.getRoleManagementPrivilege(3,'Update')">
                 <label class="mb-3" style="color: black; font-size: 18px;">Bulk Upload</label>
-                <form action="">
+                <form  action="">
                     <div class="row g-4 align-items-center">
                         <div class="col-lg-4 col-md-5 col-12 d-flex flex-lg-row flex-md-row flex-column">
                             <div class="input-group ">
@@ -50,7 +50,7 @@
                         <div class="col-lg-4 col-md-4 col-12">
                             <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
                         </div>
-                        <div
+                        <div 
                             class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
                             <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Invite User"
                                 class="p-button-primary " routerLink="/company/users/add-user"></button>
@@ -229,7 +229,7 @@
                                 </th>
                                 <th style="width:20%;text-align: center;">Status</th>
                                 <th style="width:20%;text-align: center;"
-                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Delete') ">
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Delete')">
                                     Action </th>
                             </tr>
                         </ng-template>

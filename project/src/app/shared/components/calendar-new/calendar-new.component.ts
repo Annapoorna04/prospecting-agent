@@ -1804,8 +1804,8 @@ export class CalendarNewComponent implements OnInit {
     formObject.userAvailabilityDayTime = fp.userAvailabilityDayTime
     formObject.dataChangedToUtc = true
 
-    // console.log(formObject);
-    // return
+    console.log(formObject);
+    return
 
     this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
     this.payload.emit(formObject);
@@ -2132,13 +2132,4 @@ export class CalendarNewComponent implements OnInit {
     const secondDate = new Date('2000-01-01 ' + secondTime);
     return firstDate.getTime() >= secondDate.getTime();
   }
-
-
-
-
-
-
-
-
-
 }

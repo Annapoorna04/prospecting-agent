@@ -91,7 +91,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
           });
         } else {
           console.log('else part');
-          if(!this.isRescheduled){
+          if (!this.isRescheduled) {
             this.router.navigate([], {
               relativeTo: this.activatedRoute,
               queryParams: {}, // Clear query params
@@ -123,13 +123,13 @@ export class CompanySetAvailabilityComponent implements OnInit {
     this.setAvailabilityNormal(ev, mode)
   }
 
-  setAvailabilityNormal(ev: ISetAvailability, mode:any){
+  setAvailabilityNormal(ev: ISetAvailability, mode: any) {
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        // this.apiCallMade = true;
+        this.apiCallMade = true;
         this.fetchedData = null
-        if(this.isRescheduled){
+        if (this.isRescheduled) {
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
@@ -143,7 +143,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
     });
   }
 
-  setAvailabilityForReschedule(ev: ISetAvailability, mode: any){
+  setAvailabilityForReschedule(ev: ISetAvailability, mode: any) {
     let data: {
       interviewScheduleID: number,
       candidateUserID: number,
@@ -165,7 +165,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
     });
     this.commonService.rescheduleInterview(data).subscribe({
       next: (data: any) => {
-        if(data.success){
+        if (data.success) {
           this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         }
       }, error: (err: any) => {

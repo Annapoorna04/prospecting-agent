@@ -567,6 +567,7 @@ export class AvailabilityService {
         })
 
         let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
+        let dayWiseData = JSON.parse(JSON.stringify(temp.userAvailabilityDayTime))
         temp.userAvailabilityDateTime = []
         nedData.forEach((e: any) => {
             let fo: any = {}
@@ -578,18 +579,32 @@ export class AvailabilityService {
             temp.userAvailabilityDateTime.push(fo)
         })
 
+        temp.userAvailabilityDayTime = []
+        dayWiseData.forEach((e: any) => {
+            let fo: any = {}
+            fo.day = e.day
+            fo.availabilityTimeDTO = e.availabilityTimeDTO
+
+            let ind = temp.userAvailabilityDayTime.findIndex((dat: any) => dat?.day == e?.day)
+            if (ind == -1) {
+                temp.userAvailabilityDayTime.push(fo)
+            } else {
+                temp.userAvailabilityDayTime[ind].availabilityTimeDTO = [...temp.userAvailabilityDayTime[ind].availabilityTimeDTO, ...e?.availabilityTimeDTO]
+            }
+        })
+
         return temp
     }
 
 
     getCurrentTimezoneDateTimeset(data: any) {
         let temp = data
-    
+
         let result: any = {
-          userAvailabilityDateTime: [],
-          userAvailabilityDayTime: []
+            userAvailabilityDateTime: [],
+            userAvailabilityDayTime: []
         }
-    
+
         temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
             let fo: any = {}
             fo.date = e.date
@@ -638,7 +653,7 @@ export class AvailabilityService {
             })
             result.userAvailabilityDateTime.push(fo)
         })
-    
+
         temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
             let fo: any = {}
             fo.day = e.day
@@ -657,6 +672,18 @@ export class AvailabilityService {
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
+
+
+                    if (convertedEndTime == "12:00 AM") {
+                        let newFo: any = {}
+                        newFo.day = this.weekDays[dayIndex].name
+                        newFo.availabilityTimeDTO = [
+                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDayTime.push(newFo)
+                        return
+                    }
+
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 AM"
                         let newFo: any = {}
@@ -670,11 +697,26 @@ export class AvailabilityService {
                         innerFo.endTime = convertedEndTime
                     }
                     fo.availabilityTimeDTO.push(innerFo)
+
+
+                    // if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                    //     innerFo.endTime = "12:00 AM"
+                    //     let newFo: any = {}
+                    //     fo.day = this.weekDays[dayIndex].name
+                    //     newFo.day = e?.day
+                    //     newFo.availabilityTimeDTO = [
+                    //         { startTime: "12:00 AM", endTime: convertedEndTime }
+                    //     ]
+                    //     result.userAvailabilityDayTime.push(newFo)
+                    // } else {
+                    //     innerFo.endTime = convertedEndTime
+                    // }
+                    // fo.availabilityTimeDTO.push(innerFo)
                 }
             })
             result.userAvailabilityDayTime.push(fo)
         })
-    
+
         return result
 
     }
