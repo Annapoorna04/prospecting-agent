@@ -187,10 +187,23 @@ export class CandidateProfileComponent implements OnInit {
     private spinnerService: LoadingSpinnerService) {
   }
 
+  openBasicUpdateModal() {
+    this.showBasicUpdateData = true;
+    this.modalType = 'Basic Details';
+    if(!!this.loginData?.user?.mobile) {
+      const codenmobile = this.loginData?.user?.mobile?.split("-");
+      const mblno = codenmobile[1];
+      const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+      this.selectedCountry = isdcode;
+      this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+    }
+  }
+
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData()
     //console.log('login data', this.loginData);
+   
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
@@ -259,10 +272,18 @@ export class CandidateProfileComponent implements OnInit {
         //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups();
-        // if(!!this.loginData?.user?.mobile) {
-        //   const mobileNo = this.loginData?.user?.mobile?.startsWith('+') ? this.loginData?.user?.mobile?.split('-')[1] : this.loginData?.user?.mobile; 
-        //   this.candidateFormGroup?.get('mobile')?.setValue(mobileNo);
-        // }
+        if(this.user?.mobile){
+          this.loginData["user"]["mobile"] = this.user?.mobile;
+          localStorage.setItem("loginData",JSON.stringify(this.loginData));
+        }
+      
+        if(!!this.loginData?.user?.mobile) {
+              const codenmobile = this.loginData?.user?.mobile?.split("-");
+            const mblno = codenmobile[1];
+            const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+            this.selectedCountry = isdcode;
+          this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+        }
       },
       error: (error: any) => {
         console.error('An error occurred:', error);
@@ -284,12 +305,12 @@ export class CandidateProfileComponent implements OnInit {
       // this.spinnerService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
-      this.loginData["user"]["mobile"] = this.candidateFormGroup?.get('mobile')?.value;
-      localStorage.setItem("loginData",JSON.stringify(this.loginData));
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
         if(res.data)
           {
             this.isVerified = 'verified';
+            this.loginData["user"]["mobile"] = phoneno;
+            localStorage.setItem("loginData",JSON.stringify(this.loginData));
           }
           else {
             this.isVerified = 'notverified';
@@ -344,8 +365,8 @@ export class CandidateProfileComponent implements OnInit {
       this.isVerified = '';
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('phoneISDCode')
-      ?.setValue(e.countryCode.substring(1));
-    // this.selectedCountry = e.number;
+      ?.setValue(e?.countryCode?.substring(1));
+    this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
     console.log(this.candidateFormGroup)
@@ -378,6 +399,17 @@ export class CandidateProfileComponent implements OnInit {
 
   editSkillsModal() {
 
+  }
+
+  cancelModalEdit() {
+    this.showBasicUpdateData = false
+    if(!!this.loginData?.user?.mobile) {
+      const codenmobile = this.loginData?.user?.mobile?.split("-");
+      const mblno = codenmobile[1];
+      const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+      this.selectedCountry = isdcode;
+      this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+    }
   }
 
   setBasicDetailsObtained() {
@@ -445,7 +477,7 @@ export class CandidateProfileComponent implements OnInit {
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === this.candidateFormGroup.value.stateID)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
-    this.selectedCountry = this.candidateFormGroup.value.phoneISDCode.slice(1);
+    // this.selectedCountry = this.candidateFormGroup.value.phoneISDCode.slice(1);
 
     mobileisd = this.user.mobile.split("-")[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd })
@@ -518,8 +550,8 @@ export class CandidateProfileComponent implements OnInit {
 
   updateTelValue(e: any) {
     //console.log(e);
-    this.candidateFormGroup?.get('mobile')?.setValue(e.number)
-    this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode.substring(1))
+    this.candidateFormGroup?.get('phone')?.setValue(e.number)
+    this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode?.substring(1))
     this.isTelValid = e.validNumber
   }
 

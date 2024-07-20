@@ -305,8 +305,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           return this.store.pipe(select(selectLoggedInUser)).pipe(
             tap((user) => {  
               if(!!this.loginData?.mobile) {
-                const mblno = this.loginData?.mobile?.split("-")[1];
-                const isdcode = this.loginData?.mobile?.split("-")[0].slice(1);
+                const codenmobile = this.loginData?.mobile?.split("-");
+                const mblno = codenmobile[1];
+                const isdcode = this.loginData?.mobile?.startsWith('+')?(codenmobile[0].slice(1)):(codenmobile[0]);                
                 this.companyProfileForm?.controls?.additionalDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
                 this.selectedCountry = isdcode;
                 this.checkMobileVerified();

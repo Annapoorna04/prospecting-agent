@@ -105,8 +105,9 @@ export class CreateProfileSecondScreenComponent implements OnInit {
 
 
       if(!!this.loginData?.mobile) {
-        const mblno = this.loginData?.mobile?.split("-")[1];
-        const isdcode = this.loginData?.mobile?.split("-")[0].slice(1);
+        const codenmobile = this.loginData?.mobile?.split("-");
+        const mblno = codenmobile[1];
+        const isdcode = (this.loginData?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
         this.selectedCountry = isdcode;
         this.createCompanyUserForm?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
       }

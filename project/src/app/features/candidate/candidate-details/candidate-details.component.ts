@@ -266,7 +266,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
-      this.masterData.cities.forEach((cityData: any) => {
+      this.masterData.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
         })
@@ -1165,7 +1165,7 @@ export class CandidateDetailsComponent implements OnInit {
     //console.log(e);
     if(!e.validNumber)
       this.isVerified = '';
-    this.candidateFormGroup?.get('phone')?.setValue(e.number);
+    this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     // this.selectedCountry = e.number;
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber

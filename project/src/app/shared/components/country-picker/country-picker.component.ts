@@ -12,10 +12,11 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { debounceTime, Observable, Subject, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-country-picker',
@@ -23,7 +24,7 @@ import { InterviewerService } from '../../../features/interviewer/interviewer.se
   styleUrls: ['./country-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class CountryPickerComponent implements OnInit,OnChanges {
+export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() notDisableForVerifiedToo: boolean = false;
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
@@ -40,6 +41,10 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   @Output() isValidNumber = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
   @Input() verifybutton: string = '';
+
+  fb: FormGroup = new FormGroup({
+    searchControl: new FormControl('',[Validators.required])
+  })  
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
@@ -1528,12 +1533,21 @@ export class CountryPickerComponent implements OnInit,OnChanges {
     },
   ];
 
-  constructor(private http: HttpClient, private interviewerService: InterviewerService) { }
+  constructor(private http: HttpClient, private interviewerService: InterviewerService) {
+    this.fb.get('searchControl')?.valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((value: any) => {
+        this.validateInput(value)
+      });
+
+  }
 
   ngOnInit(): void {
     // this.interviewerService.isPhoneVerified$.pipe(takeUntil(this._destroy)).subscribe((isVerified:string)=>{
     //   this.verifybutton = isVerified;
     // })
+
+
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {
@@ -1568,7 +1582,7 @@ export class CountryPickerComponent implements OnInit,OnChanges {
 
         this.selectedCountry = temp[0];
         if (this.defaultNumber) {
-          this.textVal = this.defaultNumber;
+          this.fb.get('searchControl')?.setValue(this.defaultNumber)
           this.validateInput(this.defaultNumber);
         }
       }
@@ -1609,7 +1623,8 @@ export class CountryPickerComponent implements OnInit,OnChanges {
         countryDetail: null,
       });
     }
-    this.textVal = null;
+    // this.textVal = null;
+    this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
       setTimeout(() => {
         this.phoneNumberSection?.nativeElement.focus();
@@ -1618,28 +1633,31 @@ export class CountryPickerComponent implements OnInit,OnChanges {
   }
 
   validateInput(e: any) {
+    console.log(e);
+    console.log(this.selectedCountry);
+    this.fb.markAllAsTouched()
     if (this.selectedCountry) {
       try {
         this.valid = this.phoneUtil.isValidNumberForRegion(
           this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2),
           this.selectedCountry.cca2
         );
-        if(this.valid) {
+        if (this.valid) {
           this.updateValue.emit({
             countryCode: this.selectedCountry.dial_code,
-            number: this.textVal,
+            number: this.fb.get('searchControl')?.value,
             validNumber: this.valid,
             countryDetail: this.selectedCountry,
           });
           this.isValidNumber.emit(true);
-          
+
         }
       } catch (_) {
         this.valid = false;
       }
       this.updateValue.emit({
         countryCode: this.selectedCountry.dial_code,
-        number: this.textVal,
+        number: this.fb.get('searchControl')?.value,
         validNumber: this.valid,
         countryDetail: this.selectedCountry,
       });
@@ -1706,19 +1724,25 @@ export class CountryPickerComponent implements OnInit,OnChanges {
 
   handleBlur(event: any) {
     console.log('element blurred');
-    
+
     this.elementBlurred = true;
   }
-  
-  ngOnChanges(changes: SimpleChanges): void {     
+
+  ngOnChanges(changes: SimpleChanges): void {
+
     if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
       this.selectedCountry = changes["defaultCountry"].currentValue
       //console.log(this.selectedCountry)
       this.ngOnInit()
     }
+    if (this.defaultNumber) {
+      this.fb.get('searchControl')?.setValue(this.defaultNumber)
+      this.validateInput(this.defaultNumber);
+    }
+    
   }
 
-  verifyClick(){
+  verifyClick() {
     this.verify.emit()
   }
 

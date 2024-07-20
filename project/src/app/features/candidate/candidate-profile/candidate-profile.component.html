@@ -151,7 +151,7 @@
                     <div class="d-flex justify-content-end">
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
-                            (click)="modalType = 'Basic Details' " (click)="showBasicUpdateData = true" pInputText
+                            (click)="openBasicUpdateModal()" pInputText
                             pTooltip="Edit" tooltipPosition="bottom">
                         </button>
                     </div>
@@ -382,7 +382,7 @@
                         </div>
 
                         <p-menu class="candidate-update-menu" #menu [model]="jobSeekerItems" [popup]="true"></p-menu>
-                        {{userJobPreferences.length}}
+                        <!-- {{userJobPreferences.length}} -->
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
                             (click)="modalType = 'Job Preferance'"
@@ -1773,7 +1773,7 @@
     <ng-template pTemplate="footer">
         <div class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
             <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-                style="color: #1ba80f" (click)="showBasicUpdateData = false"></button>
+                style="color: #1ba80f" (click)="cancelModalEdit()"></button>
             <button pButton type="submit" class="p-button-primary "
                 [disabled]="candidateFormGroup.invalid && professionalDetailsFormGroup.invalid " label='Update'
                 (click)="updateBasicDetails()"></button>

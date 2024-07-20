@@ -22,6 +22,7 @@ export class OtpVerificationService {
 }
 
 sendotp(mobile: string):Observable<DataResponseType<boolean>>{
+  this.loginData = this.userService.getLoginData();
   const url = `${environment.aggBaseUrl}/Common/sendotp`;
   let payload = {
     userID: this.loginData?.user?.userID || this.loginData?.userID || null,

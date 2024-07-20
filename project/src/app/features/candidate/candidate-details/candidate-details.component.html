@@ -53,7 +53,7 @@
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
                                                     [isRequired]="true"
-                                                    [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
+                                                    [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
                                                     [disableBothField]="true" [verifybutton]="this.isVerified" (updateValue)="updateMobileValue($event)"

@@ -166,21 +166,21 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));        
           this.setStates(response.data.countryId);
-          this.setPhoneNumber();
+          // this.setPhoneNumber();
           this.isImageValid(`${this.companyLogoUrl}`).then((e:any)=>{
             this.validImage = e
           })
-          const mblno = this.currentCompany?.phone?.split("-")[1];
-          const isdcode = this.currentCompany?.phone?.split("-")[0].slice(1);
-  
-          this.selectedCountry = isdcode;
-          this.editCompanyProfileForm?.controls?.basicDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
-          // if(!!this.loginData?.mobile) {
-          //   const mobileNo = this.loginData?.mobile.startsWith('+') ? this.loginData?.mobile.split('-')[1] : this.loginData?.mobile; 
-          //   this.editCompanyProfileForm?.controls?.basicDetails.controls.phoneNumber.setValue(mobileNo);
-          // }
 
-        //console.log("basic details", this.editCompanyProfileForm)
+         this.loginData.mobile = this.currentCompany.phone;
+          if(!!this.loginData?.mobile) {
+            const codenmobile = this.currentCompany?.phone?.split("-");
+            const mblno = codenmobile[1];
+            const isdcode = (this.currentCompany?.phone?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+            this.selectedCountry = isdcode;
+            this.editCompanyProfileForm?.controls?.basicDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
+          }
+
+        // console.log("basic details", this.editCompanyProfileForm)
         }
       }, error: (error) => {
         this.loadingService.hideLoading();
@@ -248,12 +248,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value}`  
       const phoneNumber = encodeURIComponent(phoneno);
-      this.loginData["mobile"] = phoneno;
-      localStorage.setItem("loginData",JSON.stringify(this.loginData));
+      
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
         if(res.data)
           {
             this.isVerified = 'verified';
+            this.loginData["mobile"] = phoneno;
+            localStorage.setItem("loginData",JSON.stringify(this.loginData));
           }
           else {
             this.isVerified = 'notverified';
@@ -303,7 +304,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       }
   }
 
-
   setPhoneNumber(){
     var match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
           if (match) {
@@ -318,8 +318,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   toggleBasicDetailsModal() {
     //console.log("details",this.editCompanyProfileForm?.controls?.basicDetails)
-    this.setPhoneNumber();
+    // this.setPhoneNumber();
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
+    // debugger;
+    if(!!this.loginData?.mobile) {
+      const codenmobile = this.loginData?.mobile?.split("-");
+      const mblno = codenmobile[1];
+      const isdcode = (this.loginData?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+      this.selectedCountry = isdcode;
+      this.editCompanyProfileForm?.controls?.basicDetails.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
+    }
   }
 
   toggleAccountDetailsModal() {
