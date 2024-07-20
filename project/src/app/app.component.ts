@@ -53,6 +53,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private toastService: MessageService,
     private route: ActivatedRoute,
+    private companySerice: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private userService: UserService,
     private paymentService: PaymentService,
@@ -136,7 +137,7 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        //console.log('from app init');
+        ////console.log('from app init');
 
         this.handleRoute(this.router.url);
       }
@@ -150,9 +151,9 @@ export class AppComponent implements OnInit {
       if (logdata)
         loginData = JSON.parse(logdata)
 
-      //console.log('from app');
-      //console.log(loginData);
-      //console.log(loginData?.userType[0]);
+      ////console.log('from app');
+      ////console.log(loginData);
+      ////console.log(loginData?.userType[0]);
 
 
       let afterLoginRestictedRoutes = ['/signup', '/jobs', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
@@ -175,18 +176,18 @@ export class AppComponent implements OnInit {
             switch (true) {
 
               case !loginData.userDetail:
-                //console.log('CANDIDATE case1', true)
+                ////console.log('CANDIDATE case1', true)
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
 
               case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
-                //console.log('CANDIDATE case2', true)
+                ////console.log('CANDIDATE case2', true)
 
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
               case !loginData.isKYC || loginData.isKYC == false:
-                //console.log('CANDIDATE case3', true)
+                ////console.log('CANDIDATE case3', true)
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
                 break;
 
@@ -194,11 +195,11 @@ export class AppComponent implements OnInit {
                 if (
                   candidateRestrictedRoutes.some((route) => data.startsWith(route))
                 ) {
-                  //console.log('form default if')
+                  ////console.log('form default if')
                   this.navigateTo('/jobseeker/candidate-dashboard');
                 }
                 else {
-                  //console.log('form default else')
+                  ////console.log('form default else')
                   if (sessionStorage.getItem('redirectLink')) {
                     let temp: any = sessionStorage.getItem('redirectLink')
                     this.navigateTo(temp)
@@ -215,26 +216,26 @@ export class AppComponent implements OnInit {
 
           //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
           case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
-            //console.log('logindata', loginData);
+            ////console.log('logindata', loginData);
             let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
 
 
             switch (true) {
               case !loginData?.userDetail:
-                //console.log('interviewer case1', true)
+                ////console.log('interviewer case1', true)
                 this.navigateTo('/interviewer/registration/1');
                 break;
 
               case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
-                //console.log(this.loginData);
+                ////console.log(this.loginData);
 
-                //console.log('CANDIDATE case2', true)
+                ////console.log('CANDIDATE case2', true)
                 this.navigateTo('/interviewer/registration/2');
 
                 break;
 
               case !loginData.isKYC || loginData.isKYC == false:
-                //console.log('CANDIDATE case3', true)
+                ////console.log('CANDIDATE case3', true)
 
                 this.navigateTo('/interviewer/registration/3');
                 break;
@@ -244,11 +245,11 @@ export class AppComponent implements OnInit {
                 if (
                   interviewerRestrictedRoutes.some((route) => data.startsWith(route))
                 ) {
-                  //console.log('form default if')
+                  ////console.log('form default if')
                   this.navigateTo('/interviewer/dashboard');
                 }
                 else {
-                  //console.log('form default else')
+                  ////console.log('form default else')
                   this.navigateTo(data);
                 }
             }
@@ -265,7 +266,7 @@ export class AppComponent implements OnInit {
             break;
 
           case !this.userService.isPaymentDone():
-            console.log('inside first case');
+            //console.log('inside first case');
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
             } else {
@@ -276,37 +277,22 @@ export class AppComponent implements OnInit {
           case loginData.userProfileID == 0 &&
             loginData.companyID > 0 &&
             loginData.userType[0] == 'COMPANY_USER':
-            console.log('inside second case');
+            //console.log('inside second case');
 
             this.navigateTo('/company/create-user');
             break;
 
           default:
-
-            // if (!sessionStorage.getItem('rolePrivilage')) {
-            // console.log('inside 3rd case if');
-
-            //   this.loadingService.showLoading()
-            //   let userWisePrivilage = await lastValueFrom(this.roleService.getcompanyuserdetails(loginData.userID))
-            //   let roleWisePrivilage = await lastValueFrom(this.roleService.getallrolesandprivilege(loginData.companyID))
-            //   this.companyFeature = await lastValueFrom(this.roleService.getallcompanyfeatures())
-            //   let applicableRoleData = roleWisePrivilage.data.filter((e: any) => {
-            //     return userWisePrivilage.data.companyUserRoleIDs.some((id: any) => id === e.companyRoleID)
-            //   })
-            //   await this.getHighestPrivilege(userWisePrivilage.data.companyUserActivities, applicableRoleData)
-            //   window.location.reload()
-            //   this.loadingService.hideLoading()
-            //   return
-            // }
-
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
-              console.log('inside 4th case if');
-
               this.navigateTo('/company/dashboard');
-            } else {
-              console.log('inside 4th case else');
+            }
+            else {
+              if (!this.checkRoutePrivilage(data)) {
+                this.navigateTo('/company/dashboard');
+                return
+              }
 
               // alert(data);f
               let featureCode = '';
@@ -340,13 +326,11 @@ export class AppComponent implements OnInit {
                   this.navigateTo('/company/dashboard');
                 }
               }
-
             }
-
             break;
         }
       } else {
-        if (data.startsWith('/company')) {
+        if (data.startsWith('/company') || data.startsWith('/interviewer') || data.startsWith('/jobseeker')) {
           this.navigateTo('/home');
         } else {
           this.navigateTo(data);
@@ -358,74 +342,91 @@ export class AppComponent implements OnInit {
     const urlTree: UrlTree = this.router.parseUrl(url);
     this.router.navigateByUrl(urlTree);
   }
-  companyFeature: any
-  getHighestPrivilege(userWiseData: any, roleWiseData: any) {
 
-    let roleList: any[] = []
+  // checkRoutePrivilage(data?: any) {
+  //   if (this.loginData.userType[0] !== 'COMPANY_ADMIN') {
+  //     let temp: any = this.COMPANY_MAIN_ROUTES.findIndex((route: any) => data.startsWith(route.route))
+  //     if (temp == -1) {
+  //       return false
+  //     } else {
+  //       if (this.COMPANY_MAIN_ROUTES[temp]?.featureID) {
+  //         if (!this.companySerice.getRoutePrivilage(this.COMPANY_MAIN_ROUTES[temp]?.featureID)) {
+  //           return false
+  //         }
+  //       }
+  //     }
+  //   }
+  //   return true
+  // }
 
-    if (roleWiseData.length > 0) {
-      roleWiseData.forEach((e: any) => {
-        console.log(e);
-        e.featurePrivilegeList.forEach((dat: any) => {
-          let index = roleList.findIndex((daataa: any) => daataa.featureID == dat.featureID)
-          if (index == -1) {
-            let fo = <any>{ ...dat }
-            fo.name = this.getFeatureName(fo.featureID).featureName
-            roleList.push(fo)
-          } else {
-            roleList[index].activity = this.checkOrder(roleList[index].activity, dat.activity)
-          }
-        })
-      })
+  checkRoutePrivilage(data?: any) {
+    // return true
+    let loginData: any = {}
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const logdata = localStorage.getItem('loginData');
+      if (logdata) loginData = JSON.parse(logdata)
     }
 
-    if (+(!!userWiseData?.length) > 0) {
-      userWiseData.forEach((e: any) => {
-        let index = roleList?.findIndex((daataa: any) => e.featureID == daataa.featureID) || -1
-        if (index == -1) {
-          let fo = <any>{ ...e }
-          fo.name = this.getFeatureName(fo.featureID).featureName
-          roleList.push(fo)
-        } else {
-          roleList[index].activity = this.checkOrder(roleList[index].activity, e.activity)
-        }
-      })
+    if (loginData.userType[0] !== 'COMPANY_ADMIN') {
+      let route = this.COMPANY_MAIN_ROUTES.find((route: any) => data.startsWith(route.route));
+      console.log(route);
+      
+      if (!route) {
+        return false;
+      }
+      if (route.adminAccessible) {
+        return false;
+      } else if (route.featureId && !route?.activityId) {
+        return this.companySerice.getRoutePrivilage(route.featureId, 'featureId');
+      } else if (route.activityId && route?.featureId) {
+        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId);
+      }
     }
-    sessionStorage.setItem('rolePrivilage', JSON.stringify(roleList))
+    return true;
   }
 
-  private accessOrder: any = {
-    'VIEW': 3,
-    'UPDATE': 2,
-    'NO ACCESS': 4,
-    'UPDATE/DELETE': 1
-  };
 
-  checkOrder(val1: any, val2: any): any {
-    const order1 = this.accessOrder[val1];
-    const order2 = this.accessOrder[val2];
-    if (order1 === undefined || order2 === undefined) {
-      throw new Error("Invalid values provided");
-    }
-    return order1 < order2 ? val1 : val2;
-  }
+  COMPANY_MAIN_ROUTES: any = [
+    { route: '/company/profile', adminAccessible: true },
+    { route: 'role-management', adminAccessible: true },
+    { route: '/company/jobs/post-job', activityId: 1, featureId: 2 },
+    { route: '/company/jobs/clone-jobs', activityId: 1, featureId: 2 },
+    { route: '/company/jobs/schedule-interview', activityId: 5, featureId: 2 },
+    { route: '/company/jobs/edit-jobs', activityId: 3, featureId: 2 },
+    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2 },
+    { route: '/company/users/add-user', activityId: 6, featureId: 3 },
+    { route: '/company/users/update-user', activityId: 10, featureId: 3 },
+    { route: '/company/users/view-user', activityId: 10, featureId: 3 },
+    { route: '/company/create-user', activityId: 6, featureId: 3 },
+    { route: '/company/view-user', activityId: 6 , featureId: 3 }, 
+    { route: '/company/job-seeker', activityId: 6, featureId: 4 },
+    { route: '/company/job-seeker-profile', activityId: 6, featureId: 4 },
+    { route: '/company/interviewer-profile', activityId: 9, featureId: 8 },
+    { route: '/company/view-interview', activityId: 6, featureId: 5 },
+    { route: '/company/view-interview/interviewer-feedback', activityId: 6, featureId: 5 },
+    { route: '/company/view-interview/candidate-feedback', activityId: 6, featureId: 5 },
+    { route: '/company/jobs', featureId: 2 },
+    { route: '/company/interviews', featureId: 5 },
+    { route: '/company/interviewers', featureId: 8 },
+    { route: '/company/job-seeker', featureId: 4 },
+    { route: '/company/payments', featureId: 6 },
+    { route: '/company/users', featureId: 3 },
+    { route: '/company/dashboard' },
+    { route: '/company/set-availability' },
+    { route: '/company/reschedule-set-availability' },
+    { route: '/company/reschedule-slot-selection' },
+    { route: '/company/view-profile' },
+  ]
 
-  getFeatureName(id: any) {
-    let temp = JSON.parse(JSON.stringify(this.companyFeature.data))
-    temp = temp.filter((e: any) => {
-      return e.featureID == id
-    })
-    return temp[0]
-  }
 
   async requestNotificationPermission() {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
         if (notificationPermissions === "granted") {
-          console.log("Granted");
+          //console.log("Granted");
         }
         if (notificationPermissions === "denied") {
-          console.log("Denied");
+          //console.log("Denied");
         }
       });
 
@@ -438,17 +439,17 @@ export class AppComponent implements OnInit {
           vapidKey: `BB2RSX4Ctwb2_rszqfO5TgqfsfKsx8i7Ipkqv3YT2PNf8WDa5TRX1i-FJ-aIQ-7dIiY4X1Rnbh9crwfLEWNtTyg`,
           serviceWorkerRegistration: serviceWorkerRegistration,
         }).then((x: any) => {
-          console.log('my fcm token', x);
+          //console.log('my fcm token', x);
           sessionStorage.setItem('FCM_TOKEN', x)
         });
       });
-      this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
-        sub.next(msg))).pipe(
-          tap((msg) => {
-            console.log("My Firebase Cloud Message", msg);
-          })
-        );
-    console.log(this.message$)
+    this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
+      sub.next(msg))).pipe(
+        tap((msg) => {
+          //console.log("My Firebase Cloud Message", msg);
+        })
+      );
+    //console.log(this.message$)
   }
 
 };

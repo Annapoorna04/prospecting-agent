@@ -226,9 +226,17 @@ export class UpdateUserComponent implements OnInit {
             });
           })
           if (this.preparePayload().modifiedBy == this.userData?.email) {
-            sessionStorage.clear()
-            localStorage.clear()
-            this.router.navigateByUrl('login/company');
+            // this.toastService.add({
+            //   severity: 'success',
+            //   summary: 'Success - Privilage Update',
+            //   detail: 'Please login again.'
+            // });
+            setTimeout(() => {
+              this.userService.clearLoginUser();
+              setTimeout(() => {
+                this.router.navigateByUrl('login/company');
+              }, 100)
+            }, 1000)
           }
         }
       }, error: (err: Error) => {
@@ -306,7 +314,16 @@ export class UpdateUserComponent implements OnInit {
       })
     })
 
-    console.log(this.featuresList);
+    this.featuresList.forEach((e: any) => {
+      if (e?.privilage.length > 1) {
+        let noaccessInd = e?.featuresActivities?.find((dat: any) => dat.companyActivityName == 'No Access');
+        if (noaccessInd) {
+          e.privilage = e.privilage.filter((daat: any) => {
+            return daat != noaccessInd.companyActivityId;
+          });
+        }
+      }
+    });
 
     // this.companyService.getprivilegeforroles(this.userData.companyUserRoleIDs).subscribe({
     //   next: (res: any) => {

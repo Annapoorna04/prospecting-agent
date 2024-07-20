@@ -65,7 +65,7 @@ export class CompanyService {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
-        if(JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN'){
+        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
           return featurename;
         }
         let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
@@ -82,7 +82,33 @@ export class CompanyService {
         }
       }
     }
-    return false; // Default return in case conditions above are not met
+    return false; // Default return in case conditions above are not met  
+  }
+
+  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any) {
+    if (isPlatformBrowser(this.platformId)) {
+      let temp: any = localStorage.getItem('loginData');
+      if (temp) {
+        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
+          return true;
+        }
+        let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
+        if (roleTemp && Array.isArray(roleTemp)) {
+          let newTemp = roleTemp.filter((e: any) => {
+            if (valueType == 'featureId') {
+              return e.featureID == idValue
+            } else {
+              return e.activityID == idValue && e?.featureID == idValue2
+            }
+          }
+          );
+          if (newTemp.length > 0 && newTemp[0]?.activityName != 'No Access') {
+            return true
+          }
+        }
+      }
+    }
+    return false
   }
 
   getCompanyUser(userId: any) {

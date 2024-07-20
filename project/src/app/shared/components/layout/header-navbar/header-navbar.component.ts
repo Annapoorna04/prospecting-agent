@@ -149,6 +149,7 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
   private firestore: Firestore = inject(Firestore);
+  rolePrivilageList: any
 
   ngOnInit(): void {
     this.Temppage = this.router.url;
@@ -173,15 +174,16 @@ export class HeaderNavbarComponent implements OnInit {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
 
-    let rolePrivilageList = this.companyService.getRolePrivilageList()
-    console.log({ rolePrivilageList });
+    this.rolePrivilageList = this.companyService.getRolePrivilageList()
+    console.log(this.rolePrivilageList);
 
-    if (rolePrivilageList) {
+    if (this.rolePrivilageList) {
       this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter((menu: any) => {
-        const privilege = rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
+        const privilege = this.rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
         return !privilege || privilege.activityName !== 'No Access';
       });
     }
+    console.log(this.RoleBasedMenu.COMPANY);
 
   }
   sidebarCollapse() {
@@ -215,7 +217,7 @@ export class HeaderNavbarComponent implements OnInit {
         tap((msg) => {
           console.log("My Firebase Cloud Message", msg);
         })
-      );
+      );  
     const userProfileCollection = collection(this.firestore, 'notifications');
     console.log(collectionData(userProfileCollection) as Observable<any>);
     let loginData: any = this.userService.getLoginData()
@@ -223,10 +225,10 @@ export class HeaderNavbarComponent implements OnInit {
     onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
       snapshot.docChanges().forEach((change) => {
         // console.log(change.doc.id,change.doc.data())
-        if(change.doc.data().UserId == loggedInUserID){
-        let data = change.doc.data();
-        data.id = change.doc.id;  
-        this.allNotification.push(data)
+        if (change.doc.data().UserId == loggedInUserID) {
+          let data = change.doc.data();
+          data.id = change.doc.id;
+          this.allNotification.push(data)
         }
       });
 
@@ -241,18 +243,18 @@ export class HeaderNavbarComponent implements OnInit {
       // ...
     });
 
-    
+
   }
 
   groupNotifitaions() {
     this.allNotification = this.allNotification.filter(notification => !notification.IsSeen)
-      this.notificationData = this.allNotification.reduce((acc, item) => {
-        if (!acc[item.CategoryId]) {
-          acc[item.CategoryId] = [];
-        }
-        acc[item.CategoryId].push(item);
-        return acc;
-      }, {} as any);
+    this.notificationData = this.allNotification.reduce((acc, item) => {
+      if (!acc[item.CategoryId]) {
+        acc[item.CategoryId] = [];
+      }
+      acc[item.CategoryId].push(item);
+      return acc;
+    }, {} as any);
   }
 
 
@@ -349,39 +351,39 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
-  onNotificationClick(notificationData: any){
+  onNotificationClick(notificationData: any) {
     console.log(notificationData)
     this.handleNotificationClick(notificationData.id);
-    if(notificationData.CategoryId === 1){
-      if(this.loggedInUser?.userType == 'CANDIDATE'){
+    if (notificationData.CategoryId === 1) {
+      if (this.loggedInUser?.userType == 'CANDIDATE') {
         this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
-      } else if(this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER'){
+      } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
         this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
       } else {
         this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
       }
-    } else if(notificationData.CategoryId === 3){
-      if(this.loggedInUser?.userType == 'CANDIDATE'){
+    } else if (notificationData.CategoryId === 3) {
+      if (this.loggedInUser?.userType == 'CANDIDATE') {
         this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
-      } else if(this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER'){
+      } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
 
       } else {
         this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
       }
     }
     this.openNotification = false;
-    
+
   }
 
   async handleNotificationClick(id: any) {
     try {
-        const notificationDoc = doc(this.firestore, 'notifications', id);
-        await updateDoc(notificationDoc, { IsSeen: true });
-        this.allNotification = this.allNotification.filter(data => data.id != id)
-        this.groupNotifitaions();
+      const notificationDoc = doc(this.firestore, 'notifications', id);
+      await updateDoc(notificationDoc, { IsSeen: true });
+      this.allNotification = this.allNotification.filter(data => data.id != id)
+      this.groupNotifitaions();
     } catch (error) {
-        console.error('Error updating notification:', error);
+      console.error('Error updating notification:', error);
     }
-};
+  };
 
 }
