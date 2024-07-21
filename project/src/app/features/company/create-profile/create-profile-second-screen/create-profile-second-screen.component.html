@@ -244,6 +244,6 @@
    </div>
 </div>
 <hb-email-footer></hb-email-footer>
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
    <hb-otp-verification  [phone]="this.createCompanyUserForm.get('phoneNumber')?.value" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
  </p-dialog>

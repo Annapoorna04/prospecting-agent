@@ -41,6 +41,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Output() isValidNumber = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
   @Input() verifybutton: string = '';
+  @Input() disabledCountryPicker: boolean = false;
 
   fb: FormGroup = new FormGroup({
     searchControl: new FormControl('',[Validators.required])

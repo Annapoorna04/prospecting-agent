@@ -587,6 +587,6 @@
 </form>
 <p-toast [breakpoints]="{'920px': {width: '90%', 'font-size': '14px'}}"></p-toast>
 
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
   <hb-otp-verification  [phone]="this.companyProfileForm.controls.additionalDetails.get('phoneNumber')?.value" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
 </p-dialog>
