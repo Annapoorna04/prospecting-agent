@@ -92,7 +92,7 @@ export class SlotSelectionComponent {
           candidateUserID: this.paramsBody.candidateUserID,
           interviewerUserID: this.paramsBody.interviewerUserID
         }
-        this.commonService.getpreferredslotsforreschedule(data, this.token).subscribe({
+        this.commonService.getpreferredslotsforreschedule(this.token).subscribe({
           next: (data: any) => {
             if (data.success) {
               this.spinnerService.hideLoading();
@@ -244,7 +244,7 @@ export class SlotSelectionComponent {
         level: 0,
         InterviewScheduleID: this.paramsBody.interviewScheduleID,
       }
-      this.commonService.submitpreferredslotsforreschedule(payload).subscribe({
+      this.commonService.submitpreferredslotsforreschedule(this.submitPayload).subscribe({
         next: (res: any) => {
           if (res.success) {
             this.spinnerService.hideLoading();

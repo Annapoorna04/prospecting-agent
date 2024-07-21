@@ -598,7 +598,7 @@ export class InterviewerDetailsComponent implements OnInit {
       kycDetailID: new FormControl(0),
       status: new FormControl('pending'),
       documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[a-zA-Z0-9-]{5,30}$/)] }),
+      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^(?!.*--)[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9]){4,29}$/)] }),
       photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
@@ -1585,6 +1585,19 @@ export class InterviewerDetailsComponent implements OnInit {
         //console.log(err);
       }
     })
+  }
+
+  onDOBChange(){
+    console.log(this.professionalDetailsFormGroup.get('dateOfBirth').value);
+    if(!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Age should be atleast 18 years.',
+        life: 3000
+      });
+      this.professionalDetailsFormGroup.get('dateOfBirth')?.setValue(null);
+    }
   }
 
 

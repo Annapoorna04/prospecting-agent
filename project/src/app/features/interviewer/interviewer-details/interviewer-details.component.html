@@ -251,7 +251,7 @@
                                     <div class="col-lg-4">
                                         <label>Date of Birth<span class="mandatory">*</span></label>
                                         <p-calendar formControlName="dateOfBirth" [showIcon]="true"
-                                            [maxDate]="todayDate"></p-calendar>
+                                            [maxDate]="todayDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
                                         <ng-container errorMessages>
                                             <small class="block text-danger"
                                                 *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.touched && professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required']">Please

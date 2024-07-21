@@ -164,13 +164,15 @@ export class RedirectedSetAvailability implements OnInit {
       jobPostID: 0,
       userID: 0
     }
+    let token: string = ''
     this.activatedRoute.queryParams.subscribe((params: any) => {
       data.interviewScheduleID = Number(params['interviewScheduleID']);
       data.candidateUserID = Number(params['id1']);
       data.interviewerUserID = Number(params['interviewerUserID']) ? Number(params['interviewerUserID']) : null;
       data.jobPostID = Number(params['jobPostID']);
+      token = params['token'];
     });
-    this.commonService.rescheduleInterview(data).subscribe({
+    this.commonService.rescheduleinterviewtoken(token).subscribe({
       next: (data: any) => {
         if(data.success) {
           this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });

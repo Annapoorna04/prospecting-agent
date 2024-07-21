@@ -171,16 +171,17 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/candidategetslots?token=${token}`);
   }
 
-  getpreferredslotsforreschedule(params: any, token: string) {
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule`, {
-      params: {
-        jobPostID: params.jobPostID,
-        candidateUserID: params.candidateUserID,
-        interviewerUserID: params.interviewerUserID
-      },
-      headers: headers
-    });
+   getpreferredslotsforreschedule(token: string) {
+    //  const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule?token=${token}`);
+    // return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule`, {
+    //   params: {
+    //     jobPostID: params.jobPostID,
+    //     candidateUserID: params.candidateUserID,
+    //     interviewerUserID: params.interviewerUserID
+    //   },
+    //   headers: headers
+    // });
   }
 
   candidatesubmitslots(data: any) {
@@ -229,6 +230,24 @@ export class CommonService {
     return this.http.post<any>(url, payload);
   }
 
+  rescheduleinterviewtoken(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/rescheduleinterviewtoken?token=${token}`)
+  }
+
+  isEighteenOrOlder(dobString: Date): boolean {
+    const dob = new Date(dobString);
+    const today = new Date();
+    const age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    const dayDiff = today.getDate() - dob.getDate();
+
+    // Check if the birthday has not occurred yet this year
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      return age - 1 >= 18;
+    } else {
+      return age >= 18;
+    }
+  }
   transform(time24: string): string {
     const [hours, minutes] = time24.split(':');
     let hour = parseInt(hours, 10);
