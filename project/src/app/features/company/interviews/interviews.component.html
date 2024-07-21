@@ -258,14 +258,14 @@
                               <div class="applied-jobs-head-img">
                                  <div
                                     style="padding:4px 12px;border-radius: 40px;background-color: #E5F8E3;display: flex;flex-direction: row;gap: 10px;">
-                                    <span *ngIf="companySerice.getRoleManagementPrivilege(8,'View')" class="material-symbols-outlined" pTooltip="View" tooltipPosition="top"
+                                    <span *ngIf="companySerice.getRoleManagementPrivilege(8,'View')"
+                                       class="material-symbols-outlined" pTooltip="View" tooltipPosition="top"
                                        (click)="onViewInterview(interviewData)"
                                        style="color: #1BA80F !important;cursor: pointer;">
                                        visibility
                                     </span>
 
-                                    <span
-                                       *ngIf="companySerice.getRoleManagementPrivilege(8,'Cancel')"
+                                    <span *ngIf="companySerice.getRoleManagementPrivilege(8,'Cancel')"
                                        class="material-symbols-outlined" pTooltip="Cancel Interview"
                                        tooltipPosition="top" (click)="onCancelInterview(interviewData)"
                                        [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
@@ -273,8 +273,7 @@
                                        cancel
                                     </span>
 
-                                    <span
-                                       *ngIf="companySerice.getRoleManagementPrivilege(8,'Reschedule')"
+                                    <span *ngIf="companySerice.getRoleManagementPrivilege(8,'Reschedule')"
                                        class="material-symbols-outlined" pTooltip="Reschedule Interview"
                                        tooltipPosition="left" (click)="rescheduleInterview(interviewData)"
                                        [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
@@ -290,10 +289,10 @@
                               style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
                               <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
-                                    {{interviewData?.inteviewDate |
+                                    {{ !interviewData?.localDate ? 'N/A' :interviewData?.localDate |
                                     date:'mediumDate'}}</div> |
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                    {{interviewData?.startTime}}</div> |
+                                    {{interviewData?.localTime ? interviewData?.localTime : 'N/A' }}</div> |
                                  <div
                                     style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
                                     <span>

@@ -103,7 +103,7 @@ export class InterviewsComponent implements OnInit {
 
   ];
 
-  interviewStatus = [  
+  interviewStatus = [
     { name: 'Shortlisted', value: 'AppShortlisted' },
     { name: 'NotShortlisted', value: 'NotShortlisted' },
     { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
@@ -149,7 +149,7 @@ export class InterviewsComponent implements OnInit {
       case 'OnHold':
         return 'On Hold';
       default:
-        return statusName; 
+        return statusName;
     }
   }
 
@@ -193,7 +193,7 @@ export class InterviewsComponent implements OnInit {
         if (this.fethedInterviewStatus == 'Cancelled') {
           this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany']
         }
-        else{
+        else {
           this.fethedInterviewStatus = [this.fethedInterviewStatus]
         }
       }
@@ -243,6 +243,9 @@ export class InterviewsComponent implements OnInit {
 
 
     })
+
+    // console.log(this.convertToUtc({ date: '2024-07-27T00:00:00Z', time: '9:15 PM' }))
+
     this.buildForm()
     this.fetchAllInterviews()
   }
@@ -312,6 +315,18 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
+  convertToUtc(data: any) {
+    try {
+      let temp = this.availabilityService.convertToTargetTimeZoneInterviews(data)
+      console.log(temp);
+
+      return { time: temp?.time, date: temp?.date }
+    } catch (e) {
+      return { time: data.time, date: data?.date }
+    }
+
+  }
+
   fetchAllInterviews() {
     this.loader.showLoading()
     this.service.getInterviews(this.filterForm.value).subscribe({
@@ -325,15 +340,18 @@ export class InterviewsComponent implements OnInit {
         this.interviewList = data.data.interviewSearchData;
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
-          formData.startTime = formData.startTime.split(' ');
-          if (formData.startTime.length > 2) {
-            formData.startTime.shift();
-            formData.startTime[0] = formData.startTime[0].split(':')
-            formData.startTime[0].pop()
-            formData.startTime[0] = formData.startTime[0].join(':')
-          }
-          formData.startTime = formData.startTime.join(' ')
-          formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          // formData.startTime = formData.startTime.split(' ');
+          // if (formData.startTime.length > 2) {
+          //   formData.startTime.shift();
+          //   formData.startTime[0] = formData.startTime[0].split(':')
+          //   formData.startTime[0].pop()
+          //   formData.startTime[0] = formData.startTime[0].join(':')
+          // }
+          // formData.startTime = formData.startTime.join(' ')
+          // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          let utcTime = this.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          formData.localDate = utcTime.date
+          formData.localTime = utcTime.time
           return formData
         })
         this.totalRecords = data.data.totalRecords;
@@ -715,7 +733,7 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  rescheduleInterview(interviewData: InterviewSchedule){
+  rescheduleInterview(interviewData: InterviewSchedule) {
     // this.reschedulePopup = true
     if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
@@ -773,15 +791,15 @@ export class InterviewsComponent implements OnInit {
         //   }
         // })
         let data = {
-            interviewScheduleID: interviewData.interviewScheduleID,
-            candidateUserID: interviewData.candidateID,
-            interviewerUserID: interviewData.interviewerID,
-            jobPostID: interviewData.jobPostID,
-            userID: this.loginData.userID,
+          interviewScheduleID: interviewData.interviewScheduleID,
+          candidateUserID: interviewData.candidateID,
+          interviewerUserID: interviewData.interviewerID,
+          jobPostID: interviewData.jobPostID,
+          userID: this.loginData.userID,
         }
         this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
           next: (res: any) => {
-            if(res.success) {
+            if (res.success) {
               this.toastService.add({
                 severity: 'Success',
                 summary: 'Success - Reschdule Interview',

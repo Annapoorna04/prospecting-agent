@@ -51,7 +51,7 @@ interface InterviewerModal {
   selector: 'hb-schedule-interview',
   templateUrl: './schedule-interview.component.html',
   styleUrl: './schedule-interview.component.scss',
-  providers: [NewCalendarConversionService]
+  providers: [NewCalendarConversionService, NewConversionService]
 })
 export class ScheduleInterviewComponent implements OnInit {
 
@@ -209,7 +209,7 @@ export class ScheduleInterviewComponent implements OnInit {
     private jobPostService: JobPostService,
     private candidateService: CandidateService,
     private toastService: MessageService,
-    private conversionSrvc: NewCalendarConversionService,
+    private conversionSrvc: NewConversionService,
     @Inject(PLATFORM_ID) private platformId: Object,
   ) {
 
@@ -1143,7 +1143,7 @@ export class ScheduleInterviewComponent implements OnInit {
     console.log({ finalUtc });
 
 
-    let filteredData = this.conversionSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
+    let filteredData = this.conversionSrvc.adjustAvailabilityData(initialUtc, finalUtc)
 
     filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
       let fo = { ...e }
@@ -1176,33 +1176,43 @@ export class ScheduleInterviewComponent implements OnInit {
   updateSlot() {
 
     if (this.addSlotType == 'candidate') {
-      console.log(this.newlyGenerateTimeSlots);
-      console.log(this.inititalSlotpopupSelectedDate);
-      console.log(this.getDateArray.value);
+      // console.log(this.newlyGenerateTimeSlots);
+      // console.log(this.inititalSlotpopupSelectedDate);
+      // console.log(this.getDateArray.value);
+      // console.log(this.initialCandidateAvailibility);
 
-      let temp = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
-      temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any) => {
-        let fo = { ...e }
-        if (this.convertToDateISOString(fo.date) == this.convertToDateISOString(this.inititalSlotpopupSelectedDate)) {
-          let indexa =
-            fo.availabilityTimeDTO = this.getDateArray.value
+      let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
+      let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
+      let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
+      let count = 0
+      finalData.userAvailabilityDateTime.forEach((innerE: any) => {
+        if (this.convertToDateISOString(innerE.date) == selectedDate) {
+          count++
+          innerE.availabilityTimeDTO = [...this.getDateArray.value]
         }
-        return fo
       })
+
+      if (count == 0) {
+        finalData.userAvailabilityDateTime.push(
+          {
+            date: selectedDate,
+            availabilityTimeDTO: [...this.getDateArray.value]
+          }
+        )
+      }
+
+      let finalResult = this.finalPayload(finalData, initialData)
 
       let logdata: any = localStorage.getItem('loginData');
       let loginData: any = logdata ? JSON.parse(logdata) : null;
       let formObject = <any>{}
       formObject.userAvailabilityDateTime = []
-      // formObject.userAvailabilityDateTime = this.finalPayload(temp,this.initialCandidateAvailibility).userAvailabilityDateTime
+      formObject.userAvailabilityDateTime = finalResult?.userAvailabilityDateTime
       formObject.userAvailabilityDayTime = []
       formObject.createdDate = new Date()
       formObject.userId = this.selectedCandidateId;
       formObject.createdBy = loginData?.email
-      let fo = <any>{}
-      fo.date = this.convertDate(this.inititalSlotpopupSelectedDate)
-      fo.availabilityTimeDTO = [...this.getDateArray.value]
-      formObject.userAvailabilityDateTime.push(fo)
+      formObject.dataChangedToUtc = true
       // console.log(formObject);
       // return
       this.availabilityServuce.setAvailability(formObject).subscribe({
@@ -1225,8 +1235,30 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
     else if (this.addSlotType == 'interviewer') {
-      console.log(this.newlyGenerateTimeSlots);
-      console.log(this.inititalSlotpopupSelectedDate);
+      // console.log(this.newlyGenerateTimeSlots);
+      // console.log(this.inititalSlotpopupSelectedDate);
+
+      let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
+      let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
+      let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
+      let count = 0
+      finalData.userAvailabilityDateTime.forEach((innerE: any) => {
+        if (this.convertToDateISOString(innerE.date) == selectedDate) {
+          count++
+          innerE.availabilityTimeDTO = [...this.getDateArray.value]
+        }
+      })
+
+      if (count == 0) {
+        finalData.userAvailabilityDateTime.push(
+          {
+            date: selectedDate,
+            availabilityTimeDTO: [...this.getDateArray.value]
+          }
+        )
+      }
+
+      let finalResult = this.finalPayload(finalData, initialData)
 
       let logdata: any = localStorage.getItem('loginData');
       let loginData: any = logdata ? JSON.parse(logdata) : null;
@@ -1236,10 +1268,11 @@ export class ScheduleInterviewComponent implements OnInit {
       formObject.createdDate = new Date()
       formObject.userId = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.userID;
       formObject.createdBy = loginData?.email
-      let fo = <any>{}
-      fo.date = this.convertDate(this.inititalSlotpopupSelectedDate)
-      fo.availabilityTimeDTO = [...this.getDateArray.value]
-      formObject.userAvailabilityDateTime.push(fo)
+
+      formObject.userAvailabilityDateTime = finalResult?.userAvailabilityDateTime
+      formObject.userAvailabilityDayTime = []
+      formObject.dataChangedToUtc = true
+
       console.log(formObject);
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {

@@ -119,9 +119,9 @@ export class RoleManagementComponent implements OnInit {
 
             let restructuredData: any = {}
             console.log(this.allRoles);
-            
-            this.allRoles.forEach((e:any)=>{
-              e?.featuresActivities.sort((a:any,b:any)=>  a?.companyFeatureId - b?.companyFeatureId)
+
+            this.allRoles.forEach((e: any) => {
+              e?.featuresActivities.sort((a: any, b: any) => a?.companyFeatureId - b?.companyFeatureId)
             })
 
             this.filteredFeatureList.forEach((item: any) => {
@@ -229,13 +229,31 @@ export class RoleManagementComponent implements OnInit {
   }
 
   checkNoAccess(e: any, val: any) {
-    console.log(e);
-    console.log(val);
+    // console.log(e);
+    // console.log(val);
 
     if (e?.itemValue?.companyActivityName == 'No Access') {
       val.featurePrivileges = [e?.itemValue?.companyActivityId]
     } else {
       const noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
+      let createIndex: any
+      if (val?.companyFeatureName == 'Job Posting') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+      }
+
+      if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'View');
+      }
+
+      if (val?.companyFeatureName == 'Interviewer Management') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
+      }
+
+      const newActivityId = val.featuresActivities[createIndex].companyActivityId;
+      if (!val.featurePrivileges.includes(newActivityId)) {
+        val.featurePrivileges.push(newActivityId);
+      }
+
       if (noAccessIndex !== -1) {
         const noAccessId = val.featuresActivities[noAccessIndex].companyActivityId;
         val.featurePrivileges = val.featurePrivileges.filter((id: any) => id !== noAccessId);
@@ -244,21 +262,41 @@ export class RoleManagementComponent implements OnInit {
   }
 
   checkNoAccessTableData(e: any, val: any, role: any) {
-    console.log(e);
-    console.log(val);
+    // console.log(e);
+    // console.log(val);
+    // console.log(this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities);
+
 
     if (e?.itemValue?.companyActivityName == 'No Access') {
       val.selectedFeature = [e?.itemValue?.companyActivityId]
     } else {
-      // console.log(this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities);
       let noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
-      // console.log(noAccessIndex);
+      
+      let createIndex: any
+      if (val?.companyFeatureName == 'Job Posting') {
+        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+      }
+
+      if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
+        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'View');
+      }
+
+      if (val?.companyFeatureName == 'Interviewer Management') {
+        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
+      }
+
+      const newActivityId = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[createIndex].companyActivityId;
+      if (!val.selectedFeature.includes(newActivityId)) {
+        val.selectedFeature.push(newActivityId);
+      }
+     
       if (noAccessIndex !== -1) {
         noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex].companyActivityId
-        // const noAccessId = val.selectedFeature[noAccessIndex];
         val.selectedFeature = val.selectedFeature.filter((id: any) => id !== noAccessIndex);
       }
     }
+    // console.log(val);
+
     this.updateRole(val, role)
   }
 

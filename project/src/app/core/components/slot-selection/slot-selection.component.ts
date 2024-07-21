@@ -16,28 +16,32 @@ export class SlotSelectionComponent {
   // test = {
   //   "success": true, "statusCode": 200, "data": [
   //     { "startTime": "11:30", "endTime": "22:15", "slotType": "DATE", "date": "2024-06-26T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "09:30", "endTime": "10:30", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
+  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 183, "interviewerID": 379 },
+  //     { "startTime": "10:00", "endTime": "11:00", "slotType": "DATE", "date": "2024-06-28T12:30:00Z", "availabilityID": 184, "interviewerID": 380 },
+  //     { "startTime": "13:00", "endTime": "14:00", "slotType": "DATE", "date": "2024-06-28T13:30:00Z", "availabilityID": 185, "interviewerID": 381 },
+  //     { "startTime": "14:30", "endTime": "15:30", "slotType": "DATE", "date": "2024-06-28T14:30:00Z", "availabilityID": 186, "interviewerID": 382 },
+  //     { "startTime": "16:00", "endTime": "17:00", "slotType": "DATE", "date": "2024-06-28T15:30:00Z", "availabilityID": 187, "interviewerID": 383 },
+  //     { "startTime": "17:30", "endTime": "18:30", "slotType": "DATE", "date": "2024-06-28T16:30:00Z", "availabilityID": 188, "interviewerID": 384 },
+  //     { "startTime": "19:00", "endTime": "20:00", "slotType": "DATE", "date": "2024-06-28T17:30:00Z", "availabilityID": 189, "interviewerID": 385 },
+  //     { "startTime": "20:30", "endTime": "21:30", "slotType": "DATE", "date": "2024-06-28T18:30:00Z", "availabilityID": 190, "interviewerID": 386 },
+  //     { "startTime": "09:00", "endTime": "10:00", "slotType": "DATE", "date": "2024-06-28T19:30:00Z", "availabilityID": 191, "interviewerID": 387 },
+  //     { "startTime": "11:00", "endTime": "12:00", "slotType": "DATE", "date": "2024-06-28T20:30:00Z", "availabilityID": 192, "interviewerID": 388 },
+  //     { "startTime": "09:30", "endTime": "10:30", "slotType": "DATE", "date": "2024-06-28T21:30:00Z", "availabilityID": 193, "interviewerID": 389 },
   //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-28T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "WEEKLY", "date": "2024-06-28T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
+  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-28T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
   //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-27T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "WEEKLY", "date": "2024-06-27T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
+  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-27T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
   //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-29T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:30", "endTime": "09:30", "slotType": "WEEKLY", "date": "2024-06-29T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
+  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-29T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
   //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-30T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "05:30", "endTime": "11:30", "slotType": "WEEKLY", "date": "2024-06-30T00:00:00Z", "availabilityID": 0, "interviewerID": 378 }],
+  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-30T00:00:00Z", "availabilityID": 0, "interviewerID": 379 }
+  //   ]
+  //   ,
   //   "message": "Candidate Get Slots response data"
   // }
 
+  originalData: any
+  clonedOriginalData: any
   images = {
     logo: `${environment.imageSrc}/logo.png`,
     white_logo: `${environment.imageSrc}/logo-white.png`,
@@ -65,6 +69,8 @@ export class SlotSelectionComponent {
   }
   groupedByDate: { [key: string]: any[] } = {}
   ngOnInit() {
+
+
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-slot-selection' ? true : false
     this.spinnerService.showLoading();
     this.token = this.route.snapshot.queryParams['token'];
@@ -82,14 +88,39 @@ export class SlotSelectionComponent {
         });
 
         let data = {
-         jobPostID: this.paramsBody.jobPostID,
-         candidateUserID: this.paramsBody.candidateUserID,
-         interviewerUserID: this.paramsBody.interviewerUserID
+          jobPostID: this.paramsBody.jobPostID,
+          candidateUserID: this.paramsBody.candidateUserID,
+          interviewerUserID: this.paramsBody.interviewerUserID
         }
         this.commonService.getpreferredslotsforreschedule(data, this.token).subscribe({
           next: (data: any) => {
             if (data.success) {
               this.spinnerService.hideLoading();
+
+
+              this.originalData = data.data
+              this.originalData.forEach((e: any) => {
+                e['id'] = this.commonService.getRand()
+              })
+              this.clonedOriginalData = JSON.parse(JSON.stringify(this.originalData))
+
+              let utcConvertedSlot: any = []
+
+              this.clonedOriginalData.forEach((e: any) => {
+                let fo = { ...e }
+                utcConvertedSlot.push(...this.commonService.convertToUTC(fo))
+              })
+
+              this.clonedOriginalData = utcConvertedSlot.map((e: any) => {
+                let fo = { ...e }
+                fo.date = this.convertToDateISOString(fo.date)
+                return fo
+              })
+              console.log(this.clonedOriginalData);
+
+
+
+
               this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
                 if (!acc[item.date]) {
                   acc[item.date] = [];
@@ -113,6 +144,26 @@ export class SlotSelectionComponent {
           next: (data: any) => {
             if (data.success) {
               this.spinnerService.hideLoading();
+
+              this.originalData = data.data
+              this.originalData.forEach((e: any) => {
+                e['id'] = this.commonService.getRand()
+              })
+              this.clonedOriginalData = JSON.parse(JSON.stringify(this.originalData))
+
+              let utcConvertedSlot: any = []
+
+              this.clonedOriginalData.forEach((e: any) => {
+                let fo = { ...e }
+                utcConvertedSlot.push(...this.commonService.convertToUTC(fo))
+              })
+
+              this.clonedOriginalData = utcConvertedSlot.map((e: any) => {
+                let fo = { ...e }
+                fo.date = this.convertToDateISOString(fo.date)
+                return fo
+              })
+
               this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
                 if (!acc[item.date]) {
                   acc[item.date] = [];
@@ -140,7 +191,7 @@ export class SlotSelectionComponent {
         detail: 'Token Not Found!'
       });
     }
-    // this.groupedByDate = this.test.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+    // this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
     //   if (!acc[item.date]) {
     //     acc[item.date] = [];
     //   }
@@ -154,6 +205,9 @@ export class SlotSelectionComponent {
   }
 
   onSlotClick(slot: any, time: any) {
+    console.log(slot);
+    console.log(time);
+
     const index = this.activeTimes.findIndex(active => active.slot === slot && active.time === time);
     if (index === -1) {
       this.activeTimes.push({ slot, time });
@@ -167,8 +221,19 @@ export class SlotSelectionComponent {
 
   submit() {
     console.log(this.submitPayload);
+    let finalPayload: any = []
 
-
+    JSON.parse(JSON.stringify(this.submitPayload))?.emailSlot?.forEach((e: any) => {
+      let ind = this.originalData.findIndex((innere: any) => innere.id == e.id)
+      if (ind != -1) {
+        let innerInd = finalPayload.findIndex((insidee: any) => insidee.id == e.id)
+        if (innerInd == -1) {
+          finalPayload.push(this.originalData[ind])
+        }
+      }
+    })
+    this.submitPayload.emailSlot = finalPayload
+   
 
     this.spinnerService.showLoading();
     if (this.isRescheduled) {
@@ -231,8 +296,33 @@ export class SlotSelectionComponent {
     return Object.keys(this.groupedByDate).length === 0;
   }
 
-  login(){
+  login() {
     this.onHomeRoute();
+  }
+
+  convertToDateISOString(dateString: any): string {
+    if (typeof dateString == 'object') {
+      const dateObj = new Date(dateString);
+      let utcDate = new Date(Date.UTC(
+        dateObj.getUTCFullYear(),
+        dateObj.getUTCMonth(),
+        dateObj.getUTCDate(),
+        0, // Set hours to 0 (midnight UTC)
+        0, // Set minutes to 0
+        0, // Set seconds to 0
+        0  // Set milliseconds to 0
+      ));
+
+      // Format as ISO string
+      return utcDate.toISOString();
+    } else {
+
+      if (dateString.includes('T')) {
+        return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+      } else {
+        return `${dateString}T00:00:00.000Z`;
+      }
+    }
   }
 
 }

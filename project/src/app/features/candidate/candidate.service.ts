@@ -53,7 +53,7 @@ export class CandidateService {
             }
         }
         //console.log('constructed candidate service', this.masterData);
-    }  
+    }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
 
@@ -268,15 +268,20 @@ export class CandidateService {
     }
 
     setAvailability(payload: ISetAvailability) {
-        let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp: any = this.ChangeToUTC(payload)
-        temp = { ...originalTemp, ...temp }
-        temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`
+        let temp: any
+        if (!payload?.dataChangedToUtc) {
+            let originalTemp = JSON.parse(JSON.stringify(payload))
+            temp = this.ChangeToUTC(payload)
+            temp = { ...originalTemp, ...temp }
+            temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`
+        } else {
+            payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`)
+        }
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         // console.log(temp);
         // return of({})
-        return this.http.post<any>(url, temp);
+        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
 
@@ -969,8 +974,8 @@ export class CandidateService {
         return this.http.post<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule`, payload);
     }
 
-    cancelinterviewbycandidate(data: {interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number}) {
-        return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`,data)
+    cancelinterviewbycandidate(data: { interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number }) {
+        return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`, data)
     }
 }
 

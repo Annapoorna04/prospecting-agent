@@ -170,14 +170,34 @@ export class UpdateUserComponent implements OnInit {
   }
 
   checkNoAccessTableData(e: any, val: any) {
-    console.log(e);
-    console.log(val);
+    // console.log(e);
+    // console.log(val);
 
     if (e?.itemValue?.companyActivityName == 'No Access') {
       val.privilage = [e?.itemValue?.companyActivityId]
     } else {
       let noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
-      console.log(noAccessIndex);
+
+      let createIndex: any
+      if (val?.companyFeatureName == 'Job Posting') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+      }
+
+      if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'View');
+      }
+
+      if (val?.companyFeatureName == 'Interviewer Management') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
+      }
+      // console.log(createIndex);
+      
+
+      const newActivityId = val.featuresActivities[createIndex].companyActivityId;
+      if (!val.privilage.includes(newActivityId)) {
+        val.privilage.push(newActivityId);
+      }
+
       if (noAccessIndex !== -1) {
         noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId
         val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);

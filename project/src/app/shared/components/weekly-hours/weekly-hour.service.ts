@@ -532,14 +532,17 @@ export class AvailabilityService {
 
 
     setAvailability(payload: any) {
-        let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp: any = this.ChangeToUTC(payload)
-        temp = { ...originalTemp, ...temp }
-        temp.userID = payload.userID
+        let temp: any
+        if (!payload?.dataChangedToUtc) {
+            let originalTemp = JSON.parse(JSON.stringify(payload))
+            temp = this.ChangeToUTC(payload)
+            temp = { ...originalTemp, ...temp }
+            console.log(temp);
+        }
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         // console.log(temp);
         // return of({})
-        return this.http.post<any>(url, temp);
+        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
 
@@ -765,6 +768,72 @@ export class AvailabilityService {
         return convertedTime;
     }
 
+    convertToDateISOString(dateString: any): string {
+        if (typeof dateString == 'object') {
+            const dateObj = new Date(dateString);
+            let utcDate = new Date(Date.UTC(
+                dateObj.getUTCFullYear(),
+                dateObj.getUTCMonth(),
+                dateObj.getUTCDate(),
+                0, // Set hours to 0 (midnight UTC)
+                0, // Set minutes to 0
+                0, // Set seconds to 0
+                0  // Set milliseconds to 0
+            ));
 
+            // Format as ISO string
+            return utcDate.toISOString();
+        } else {
+
+            if (dateString.includes('T')) {
+                return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+            } else {
+                return `${dateString}T00:00:00.000Z`;
+            }
+        }
+    }
+
+
+    convertToTargetTimeZoneInterviews(datetimeObject: any) {
+        if (!datetimeObject || !datetimeObject.date || !datetimeObject.time || typeof datetimeObject.date !== 'string' || typeof datetimeObject.time !== 'string') {
+            return null; // Input validation: ensure date and time are present and of correct type
+        }
+
+        const { date, time } = datetimeObject;
+
+        // Convert the date to Luxon DateTime object in UTC
+        const datetimeUTC = DateTime.fromISO(date, { zone: 'UTC' });
+
+        // Convert the time to Luxon DateTime object in UTC
+        const timeUTC = DateTime.fromFormat(time, 'h:mm a', { zone: 'UTC' });
+
+        // Validate the datetime and time objects
+        if (!datetimeUTC.isValid || !timeUTC.isValid) {
+            return null; // Validation: Ensure valid date/time formats
+        }
+
+        // Combine the date and time into a single DateTime object in UTC
+        const combinedDateTimeUTC = datetimeUTC.set({
+            hour: timeUTC.hour,
+            minute: timeUTC.minute,
+            second: timeUTC.second,
+            millisecond: timeUTC.millisecond
+        });
+
+        // Get the current local timezone
+        const localTimeZone = DateTime.local().zoneName;
+
+        // Convert combinedDateTimeUTC to local timezone
+        const combinedDateTimeLocal = combinedDateTimeUTC.setZone(localTimeZone);
+
+        // Format the resulting date and time
+        const formattedDateTime = combinedDateTimeLocal.toFormat("yyyy-MM-dd'T'HH:mm:ssZZZ");
+        const formattedTime = timeUTC.setZone(localTimeZone).toFormat('h:mm a');
+
+        return {
+            date: this.convertToDateISOString(formattedDateTime).split('T')[0],
+            time: formattedTime
+        };
+    }
 
 }

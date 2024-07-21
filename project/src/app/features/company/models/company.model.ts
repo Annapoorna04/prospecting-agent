@@ -220,6 +220,8 @@ export interface InterviewSchedule {
   candidateFeedbackID: number;
   interviewerID: number;
   candidateID: number;
+  localTime:any,
+  localDate:any
 }
 
 export interface CandidateDetails {
