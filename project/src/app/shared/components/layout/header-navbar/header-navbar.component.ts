@@ -46,6 +46,11 @@ export class HeaderNavbarComponent implements OnInit {
   cat3: boolean = false;
   cat4: boolean = false;
   openNotification: boolean = false;
+  showAllNotification: boolean = false;
+  selectedNotifications: any
+  notificationCategory: number = 0;
+  markAs = [{name: 'Read'}, {name: 'Unread'}]
+  selectedMaskasAction: string = '';
   private clickListener: () => void;
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
@@ -247,7 +252,7 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   groupNotifitaions() {
-    this.allNotification = this.allNotification.filter(notification => !notification.IsSeen)
+    // this.allNotification = this.allNotification.filter(notification => !notification.IsSeen)
     this.notificationData = this.allNotification.reduce((acc, item) => {
       if (!acc[item.CategoryId]) {
         acc[item.CategoryId] = [];
@@ -353,7 +358,9 @@ export class HeaderNavbarComponent implements OnInit {
 
   onNotificationClick(notificationData: any) {
     console.log(notificationData)
-    this.handleNotificationClick(notificationData.id);
+    if(!notificationData.IsSeen){
+      this.handleNotificationClick(notificationData.id, notificationData);
+    }
     if (notificationData.CategoryId === 1) {
       if (this.loggedInUser?.userType == 'CANDIDATE') {
         this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
@@ -372,18 +379,52 @@ export class HeaderNavbarComponent implements OnInit {
       }
     }
     this.openNotification = false;
+    this.showAllNotification = false;
 
   }
 
-  async handleNotificationClick(id: any) {
+  async handleNotificationClick(id: any, notificationData: any, isSeen: boolean = true) {
     try {
-      const notificationDoc = doc(this.firestore, 'notifications', id);
-      await updateDoc(notificationDoc, { IsSeen: true });
       this.allNotification = this.allNotification.filter(data => data.id != id)
+      const notificationDoc = doc(this.firestore, 'notifications', id);
+       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
+    //   let filtered = this.allNotification.reduce((map, obj) => {
+    //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
+    //         map.set(obj.id, obj);
+    //     }
+    //     return map;
+    // }, new Map());
+    
+    // this.allNotification = Array.from(filtered.values());
       this.groupNotifitaions();
     } catch (error) {
       console.error('Error updating notification:', error);
     }
   };
 
+  onViewAllNotification(category: number){
+    this.notificationCategory = category;
+    this.showAllNotification = true
+    this.openNotification = false;
+  }
+
+  onCheckbox(event: any, category: number){
+    console.log({event: event, produc:this.selectedNotifications})
+    let isSeen = event.value == 'Read' ? true : false;
+    if(this.selectedNotifications){
+      this.selectedNotifications.forEach((notification: any) => {
+        this.handleNotificationClick(notification.id, notification, isSeen);
+      })
+      this.selectedNotifications = null;
+    }
+
+  }
+
+  getNotificationCount(category: number){
+    if(category == 0){
+      return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
+    } else {
+      return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;
+    }
+  }
 }
