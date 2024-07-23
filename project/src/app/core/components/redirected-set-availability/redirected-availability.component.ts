@@ -63,6 +63,10 @@ export class RedirectedSetAvailability implements OnInit {
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability' ? true : false
     console.log('this component loaded');
     this.index = 0;
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      this.token = params['token'];
+    });
+    console.log(this.token)
     const loginData = this.userService.getLoginData();
     if (typeof loginData === 'object') {
       this.fetchAvailability('aa')
@@ -71,7 +75,11 @@ export class RedirectedSetAvailability implements OnInit {
 
   fetchAvailability(mode?: any) {
     console.log(mode);
-
+    let token: string=''
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      this.token = params['token'];
+    });
+    console.log(token)
     this.loaderService.showLoading();
     this.companyService.getAvailabilityRedirect().subscribe({
       next: (data: any) => {
