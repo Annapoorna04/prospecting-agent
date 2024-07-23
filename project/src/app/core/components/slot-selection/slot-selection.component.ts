@@ -387,10 +387,7 @@ export class SlotSelectionComponent {
               })
               console.log(this.clonedOriginalData);
 
-
-
-
-              this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+              this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
                 if (!acc[item.date]) {
                   acc[item.date] = [];
                 }
@@ -432,8 +429,11 @@ export class SlotSelectionComponent {
                 fo.date = this.convertToDateISOString(fo.date)
                 return fo
               })
+              console.log(this.originalData);
+              console.log(this.clonedOriginalData);
 
-              this.groupedByDate = data.data.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+
+              this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
                 if (!acc[item.date]) {
                   acc[item.date] = [];
                 }
@@ -502,7 +502,7 @@ export class SlotSelectionComponent {
       }
     })
     this.submitPayload.emailSlot = finalPayload
-   
+
 
     this.spinnerService.showLoading();
     if (this.isRescheduled) {

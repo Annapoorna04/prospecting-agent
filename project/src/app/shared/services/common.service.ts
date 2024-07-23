@@ -171,7 +171,7 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/candidategetslots?token=${token}`);
   }
 
-   getpreferredslotsforreschedule(token: string) {
+  getpreferredslotsforreschedule(token: string) {
     //  const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule?token=${token}`);
     // return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule`, {
@@ -249,6 +249,9 @@ export class CommonService {
     }
   }
   transform(time24: string): string {
+    if (time24.includes('AM') || time24.includes('PM')) {
+      return time24; // Return the input string as it is
+    }
     const [hours, minutes] = time24.split(':');
     let hour = parseInt(hours, 10);
     const period = hour >= 12 ? 'PM' : 'AM';
@@ -261,8 +264,8 @@ export class CommonService {
 
     let fo: any = JSON.parse(JSON.stringify(data))
     let finalData: any = []
-    let convertedStartTime = this.convertToTargetTimeZone(this.transform(data?.startTime))
-    let convertedEndTime = this.convertToTargetTimeZone(this.transform(data?.endTime))
+    let convertedStartTime = this.convertToTargetTimeZone(this.transform(data?.startTimeString ? data?.startTimeString : data?.startTime))
+    let convertedEndTime = this.convertToTargetTimeZone(this.transform(data?.endTimeString ? data?.endTimeString : data?.endTime))
     convertedStartTime = this.roundTime(convertedStartTime)
     convertedEndTime = this.roundTime(convertedEndTime)
 
@@ -272,21 +275,50 @@ export class CommonService {
       const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(data?.date)));
       fo.date = dateTime.plus({ days: 1 }).toUTC().toString();
       newFo.date = JSON.parse(JSON.stringify(data?.date))
-      newFo.startTime = convertedStartTime
-      newFo.endTime = "12:00 AM"
+
+      if (newFo?.startTimeString) {
+        newFo.startTimeString = convertedStartTime
+      } else {
+        newFo.startTime = convertedStartTime
+      }
+
+      if (newFo?.endTimeString) {
+        newFo.endTimeString = "12:00 AM"
+      } else {
+        newFo.endTime = "12:00 AM"
+      }
+
       finalData.push(JSON.parse(JSON.stringify(newFo)))
 
-      fo.endTime = convertedEndTime
-      fo.startTime = "12:00 AM"
+      if (fo?.endTimeString) {
+        fo.endTimeString = convertedEndTime
+      } else {
+        fo.endTime = convertedEndTime
+      }
+
+      if (fo?.startTimeString) {
+        fo.startTimeString = "12:00 AM"
+      } else {
+        fo.startTime = "12:00 AM"
+      }
       finalData.push(JSON.parse(JSON.stringify(fo)))
 
     } else {
-      fo.endTime = convertedEndTime
-      fo.startTime = convertedStartTime
+
+      if (fo?.endTimeString) {
+        fo.endTimeString = convertedEndTime
+      } else {
+        fo.startTime = convertedEndTime
+      }
+
+      if (fo?.startTimeString) {
+        fo.startTimeString = convertedStartTime
+      } else {
+        fo.startTime = convertedStartTime
+      }
       finalData.push(JSON.parse(JSON.stringify(fo)))
     }
     return finalData
-
   }
 
 

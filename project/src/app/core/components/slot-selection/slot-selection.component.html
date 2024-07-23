@@ -31,7 +31,7 @@
                      <ng-container *ngFor="let time of slot.value">
                         <div class="main_slots_time" (click)="onSlotClick(slot, time)"
                            [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
-                           {{ time.startTime }} - {{ time.endTime }}
+                           {{ time.startTimeString }} - {{ time.endTimeString }}
                         </div>
                      </ng-container>
                   </div>
