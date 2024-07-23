@@ -32,7 +32,7 @@ export class AuthenticateComponent implements AfterViewInit {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
-    private router: Router,
+    private router: Router,  
     private renderer2: Renderer2,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,

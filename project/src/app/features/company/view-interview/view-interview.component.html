@@ -142,7 +142,7 @@
                                  <div class="row col-md-6 mt-2">
                                     <div class="col-md-5 label">Start time</div>
                                     <div class="col-md-6 label-text">:
-                                       {{this.interviewRoundDetails?.interviewDetails?.startTime || 'N/A'}}</div>
+                                       {{this.interviewRoundDetails?.interviewDetails?.localTime || 'N/A'}}</div>
                                  </div>
                               </div>
                               <div class="row">
@@ -154,7 +154,7 @@
                                  <div class="row col-md-6 mt-3">
                                     <div class="col-md-5 label">End time</div>
                                     <div class="col-md-6 label-text">:
-                                       {{this.interviewRoundDetails?.interviewDetails?.endTime
+                                       {{this.interviewRoundDetails?.interviewDetails?.localEndTime
                                        || 'N/A'}}</div>
                                  </div>
                               </div>
@@ -162,7 +162,7 @@
                                  <div class="row col-md-6 mt-3">
                                     <div class="col-md-5 label">Date</div>
                                     <div class="col-md-6 label-text">:
-                                       {{this.interviewRoundDetails?.interviewDetails?.inteviewDate | date:'mediumDate' ||
+                                       {{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' ||
                                        'N/A'}}</div>
                                  </div>
                                  <div class="row col-md-6 mt-3">

@@ -186,13 +186,16 @@
                         <div
                             style="display: flex;justify-content: space-between;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
                             <div>Employee ({{totalRecords || 0}})</div>
-                            <div style="font-weight: 300 !important;font-size: 14px !important;cursor: pointer;"
-                                routerLink="/company/users">View All</div>
+                            <div style="font-weight: 300 !important;font-size: 14px !important;"
+                                [ngStyle]="{ 'cursor' : comapnyservice.getRoleManagementPrivilege(3,'View' ) ? 'pointer' : 'default'  }"
+                                (click)="comapnyservice.getRoleManagementPrivilege(3,'View' ) ? viewAllEmployee(): '' ">
+                                View All</div>
                         </div>
                         <div style="display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;">
                             <div *ngFor="let data of users">
                                 <div style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;"
-                                    style="cursor: pointer;" (click)="navigateToUserProfile(data?.userID)">
+                                    [ngStyle]="{ 'cursor' : comapnyservice.getRoleManagementPrivilege(3,'View' ) ? 'pointer' : 'default'  }"
+                                    (click)=" comapnyservice.getRoleManagementPrivilege(3,'View' ) ? navigateToUserProfile(data?.userID) : ''">
                                     <div>
                                         <img [src]="data?.profilePhoto"
                                             style="height: 70px;width: 70px;border-radius: 100%; " />
@@ -364,7 +367,7 @@
         </div>
         <hb-email-footer></hb-email-footer>
     </div>
-</div>
+</div>  
 
 
 <hb-spinner></hb-spinner>

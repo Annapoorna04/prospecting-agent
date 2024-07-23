@@ -108,36 +108,34 @@ export class UserService {
   getLoginUser(): string {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData');
-      if(loginData)
-        {
-          loginData = JSON.parse(loginData);
-          return loginData?.email ?? '';
-        } 
-        }
-        return '';
+      if (loginData) {
+        loginData = JSON.parse(loginData);
+        return loginData?.email ?? '';
+      }
+    }
+    return '';
   }
 
   getLoginData(): string | ILoginData {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData')
-      if(loginData)
-        {
-          loginData = JSON.parse(loginData)
-          return loginData ?? '';
-        }
-    } 
-     return '';
+      if (loginData) {
+        loginData = JSON.parse(loginData)
+        return loginData ?? '';
+      }
+    }
+    return '';
   }
 
   isCompanyCreated() {
     let loginData: any = localStorage.getItem('loginData');
-    if(loginData) {
-    loginData = JSON.parse(loginData);
-    if (loginData?.companyID === 0 || loginData?.companyID) {
-      return false;
-    } else return true;
-  }
-  return false;
+    if (loginData) {
+      loginData = JSON.parse(loginData);
+      if (loginData?.companyID === 0 || loginData?.companyID) {
+        return false;
+      } else return true;
+    }
+    return false;
   }
 
   setErrorMassage(errorMassage: string): void {
@@ -160,7 +158,7 @@ export class UserService {
       'timerDurationInSeconds',
     ];
     if (isPlatformBrowser(this.platformId)) {
-     
+
       this.clearLocalStorageExcept(keysToExclude);
       this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
@@ -195,7 +193,7 @@ export class UserService {
         valuesToKeep[key] = value;
       }
     });
-  
+
     // Clear all session storage
     sessionStorage.clear();
     // Restore the saved values back to session storage
@@ -259,9 +257,12 @@ export class UserService {
         break;
       case 'candidate':
         url += 'candidatelogin';
-        break;
+        break;  
       case 'interviewer':
         url += 'interviewerlogin';
+        break;
+      case 'superAdmin':
+        url += 'superAdminLogin';
         break;
     }
 
@@ -317,10 +318,9 @@ export class UserService {
 
   public hasCompanyProfile() {
     let loginData: any = localStorage.getItem('loginData');
-    if(loginData)
-    { 
+    if (loginData) {
       loginData = JSON.parse(loginData);
-    return loginData.companyID;
+      return loginData.companyID;
     }
     return null;
   }
@@ -344,19 +344,19 @@ export class UserService {
 
     if (isPlatformBrowser(this.platformId)) {
       loginData = localStorage.getItem('loginData');
-      if(loginData){
+      if (loginData) {
 
         loginData = JSON.parse(loginData);
-  
+
         // &&        Yo function is for cecking if the subscription expires>
         //   !this.paypalService.hasTimestampPassed(
         //     loginData?.subscriptionExpiryDate
         //   )
-  
+
         if (
           loginData?.subscriptionID &&
           loginData?.subscriptionExpiryDate
-         
+
         ) {
           // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
           //   return false;

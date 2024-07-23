@@ -436,12 +436,14 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   scheduleInterview() {
+
     if (
       this.selectedCandidateAvailability == null ||
       this.seelctedCandidateInterviewDate == null ||
       this.selectedInterviewerAvailability == null ||
       this.selectedInteviewer == null ||
-      this.seelctedInterviewerInterviewDate == null) {
+      this.seelctedInterviewerInterviewDate == null
+    ) {
       this.toastService.add({
         severity: 'error',
         summary: 'Availability error',
@@ -450,6 +452,7 @@ export class ScheduleInterviewComponent implements OnInit {
       });
       return
     }
+
 
     if (this.seelctedCandidateInterviewDate != this.seelctedInterviewerInterviewDate) {
       this.toastService.add({
@@ -461,7 +464,9 @@ export class ScheduleInterviewComponent implements OnInit {
       return
     }
 
-    if (this.seelctedCandidateInterviewDate != this.seelctedInterviewerInterviewDate) {
+
+    if (this.selectedInterviewerAvailability.startTime != this.selectedCandidateAvailability.startTime ||
+      this.selectedInterviewerAvailability.endTime != this.selectedCandidateAvailability.endTime) {
       this.toastService.add({
         severity: 'error',
         summary: 'Availability error',
@@ -533,6 +538,9 @@ export class ScheduleInterviewComponent implements OnInit {
 
     formObject.isActive = true
     formObject.isDeleted = true
+
+    console.log(formObject);
+    return
 
     this.loader.showLoading()
 
@@ -656,6 +664,13 @@ export class ScheduleInterviewComponent implements OnInit {
 
     if (this.filteredCanddiateAvailibility.length == 0) {
       this.canddiateItems = [
+        // {
+        //   label: 'Update slots',
+        //   command: (data: any) => {
+        //     this.showSlotPopup = true
+        //     this.fetchSlotsAlowedDate('candidate')
+        //   },
+        // },
         {
           label: 'Request for availability',
           command: (data: any) => {
@@ -815,6 +830,13 @@ export class ScheduleInterviewComponent implements OnInit {
 
           if (this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.length == 0) {
             this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
+              // {
+              //   label: 'Update slots',
+              //   command: (data: any) => {
+              //     this.showSlotPopup = true
+              //     this.fetchSlotsAlowedDate('interviewer', index)
+              //   },
+              // },
               {
                 label: 'Request for availability',
                 command: (data: any) => {

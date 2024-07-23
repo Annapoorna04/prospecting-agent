@@ -121,7 +121,7 @@ export class CompanyDashboardComponent implements OnInit {
     private store: Store<IAppState>,
     private toastService: MessageService,
     private loaderService: LoadingSpinnerService,
-    private comapnyservice: CompanyService,
+    public comapnyservice: CompanyService,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
 
@@ -147,6 +147,10 @@ export class CompanyDashboardComponent implements OnInit {
       }
     }
 
+  }
+
+  viewAllEmployee(){
+    this.router.navigate(['/company/users'])
   }
 
   calendarOptions: CalendarOptions = {

@@ -4,11 +4,21 @@
     <div class="row">
       <div class="col-md-12 mt-4 mb-4">
         <div class="home-breadcrum">
-          <a routerLink="/"><i class="pi pi-home"></i> Home</a> / {{(page === 'signup') ? 'Signup' : 'Login'}} 
+          <a routerLink="/"><i class="pi pi-home"></i> Home</a> / {{(page === 'signup') ? 'Signup' : 'Login'}}
         </div>
       </div>
     </div>
     <div class="row">
+
+      <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.superAdmin">
+        <h3 class="main-title">For Superadmin</h3>
+        <p>
+          The leading technical evaluation and remote interviewing solution for
+          all of your hiring needs. Build high-performing teams from start to
+          finish from any location.
+        </p>
+        <img [src]="images.compbg" style="width: 100%" />
+      </div>
       <!-- For Company ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.company">
         <h3 class="main-title">For Company</h3>
@@ -17,10 +27,7 @@
           all of your hiring needs. Build high-performing teams from start to
           finish from any location.
         </p>
-        <img
-        [src]="images.compbg" 
-          style="width: 100%"
-        />
+        <img [src]="images.compbg" style="width: 100%" />
       </div>
       <!-- For Candidate ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.candidate">
@@ -28,10 +35,7 @@
         <p>
           Practice coding, prepare for interviews, and get hired.
         </p>
-        <img
-        [src]="images.jobseeker"
-          style="width: 90%"
-        />
+        <img [src]="images.jobseeker" style="width: 90%" />
       </div>
       <!-- For Interviewer ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.interviewer">
@@ -39,17 +43,14 @@
         <p>
           Practice coding, prepare for interviews, and get hired.
         </p>
-        <img
-        [src]="images.interviewerimg" 
-          style="width: 90%"
-        />
+        <img [src]="images.interviewerimg" style="width: 90%" />
       </div>
       <div class="col-lg-6 col-md-12">
         <p-tabView [(activeIndex)]="tabIndex" (onChange)="changeTab($event)">
           <p-tabPanel header="Login">
             <hb-login></hb-login>
           </p-tabPanel>
-          <p-tabPanel header="Sign Up">
+          <p-tabPanel *ngIf="pageType != pageTypes.superAdmin" header="Sign Up">
             <hb-signup></hb-signup>
           </p-tabPanel>
         </p-tabView>

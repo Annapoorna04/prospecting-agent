@@ -70,9 +70,9 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      const loginData:any = this.userService.getLoginData();
-      if(loginData.token ) {
-        sessionStorage.setItem('auth-token',loginData.token)
+      const loginData: any = this.userService.getLoginData();
+      if (loginData.token) {
+        sessionStorage.setItem('auth-token', loginData.token)
       }
       else {
         sessionStorage.removeItem('auth-token')
@@ -387,6 +387,7 @@ export class AppComponent implements OnInit {
 
 
   COMPANY_MAIN_ROUTES: any = [
+    { route: '/company/view-profile', adminAccessible: true }, ///company profile
     { route: '/company/profile', adminAccessible: true },
     { route: 'role-management', adminAccessible: true },
     { route: '/company/jobs/post-job', activityId: 1, featureId: 2 },
@@ -410,12 +411,11 @@ export class AppComponent implements OnInit {
     { route: '/company/job-seeker', featureId: 4 },
     { route: '/company/payments', featureId: 6 },
     { route: '/company/users', featureId: 3 },
-    { route: '/company/view-user', featureId: 3 },
+    { route: '/company/view-user' },
     { route: '/company/dashboard' },
     { route: '/company/set-availability' },
     { route: '/company/reschedule-set-availability' },
     { route: '/company/reschedule-slot-selection' },
-    { route: '/company/view-profile' },
   ]
 
 

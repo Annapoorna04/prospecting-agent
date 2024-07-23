@@ -286,11 +286,10 @@
                               style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
                               <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
-                                    {{interviewData?.inteviewDate |
+                                    {{ !interviewData?.localDate ? 'N/A' :interviewData?.localDate |
                                     date:'mediumDate'}}</div> |
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                    {{interviewData?.startTime}}
-                                 </div> |
+                                    {{interviewData?.localTime ? interviewData?.localTime : 'N/A' }}</div> |
                                  <div
                                     style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
                                     <span>

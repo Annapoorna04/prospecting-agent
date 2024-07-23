@@ -381,15 +381,18 @@ export class InterviewsComponent implements OnInit {
         this.interviewList = data.data.interviewSearchData;
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
-          formData.startTime = formData.startTime.split(' ');
-          if (formData.startTime.length > 2) {
-            formData.startTime.shift();
-            formData.startTime[0] = formData.startTime[0].split(':')
-            formData.startTime[0].pop()
-            formData.startTime[0] = formData.startTime[0].join(':')
-          }
-          formData.startTime = formData.startTime.join(' ')
-          formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          // formData.startTime = formData.startTime.split(' ');
+          // if (formData.startTime.length > 2) {
+          //   formData.startTime.shift();
+          //   formData.startTime[0] = formData.startTime[0].split(':')
+          //   formData.startTime[0].pop()
+          //   formData.startTime[0] = formData.startTime[0].join(':')
+          // }
+          // formData.startTime = formData.startTime.join(' ')
+          // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          formData.localDate = utcTime.date
+          formData.localTime = utcTime.time
           return formData
         })
         for (let i = 1; i <= data.data.totalPages; i++) {

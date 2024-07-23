@@ -241,6 +241,35 @@ export class LoginComponent {
                 this.router.navigate(['/interviewer/dashboard']);
               }
             }
+            else if (this.pageType.toUpperCase().includes('SUPERADMIN')) {
+
+              if (!response.data?.isEmailConfirmed) {
+                this.router.navigate(['/verify-email'], {
+                  queryParams: { email },
+                });
+                return;
+              }
+              this.userService.saveToken(response?.data?.token);
+              this.userService.setLoginUser(email);
+              if (response['data']?.usersData?.isTemporaryPassword == true) {
+                localStorage.setItem('TempPassword', JSON.stringify(true));
+                this.router.navigate(['/changetemppassword'])
+                return;
+              }
+              localStorage.setItem(
+                'loginData',
+                JSON.stringify({ ...response?.data, userID: response?.data?.user?.userID })
+              );
+              this.store.dispatch(
+                setCurrentSessionAction({ session: pageTypeConstants.interviewer })
+              );
+              this.interviewerService.initializeVariables();
+              if (
+                response?.data?.user?.userID > 0
+              ) {
+                this.router.navigate(['/superAdmin/dashboard']);
+              }
+            }
           } else {
             this.router.navigate(['verify-email'], {
               queryParams: { email: this.loginForm.get('email')?.value },

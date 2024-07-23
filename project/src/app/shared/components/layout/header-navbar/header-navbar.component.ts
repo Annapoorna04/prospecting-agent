@@ -49,7 +49,7 @@ export class HeaderNavbarComponent implements OnInit {
   showAllNotification: boolean = false;
   selectedNotifications: any
   notificationCategory: number = 0;
-  markAs = [{name: 'Read'}, {name: 'Unread'}]
+  markAs = [{ name: 'Read' }, { name: 'Unread' }]
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   @HostListener('window:resize', ['$event'])
@@ -67,7 +67,7 @@ export class HeaderNavbarComponent implements OnInit {
       }
     }
   }
-
+  
 
 
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
@@ -81,7 +81,7 @@ export class HeaderNavbarComponent implements OnInit {
     private router: Router,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
-    private companyService: CompanyService,
+    public companyService: CompanyService,
     private toastService: MessageService,
     private msg: Messaging,
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -90,6 +90,7 @@ export class HeaderNavbarComponent implements OnInit {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
     this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
+    console.log(this.loggedInUser);
 
     if (!this.loggedInUser) {
       this.loggedInUser = this.userService.getLoginData();
@@ -100,7 +101,10 @@ export class HeaderNavbarComponent implements OnInit {
       } else {
         console.error('Logged in user data is not an object:', this.loggedInUser);
       }
+      console.log(this.loggedInUser);
+
     }
+
   }
 
   onDocumentClick(event: Event) {
@@ -222,7 +226,7 @@ export class HeaderNavbarComponent implements OnInit {
         tap((msg) => {
           console.log("My Firebase Cloud Message", msg);
         })
-      );  
+      );
     const userProfileCollection = collection(this.firestore, 'notifications');
     console.log(collectionData(userProfileCollection) as Observable<any>);
     let loginData: any = this.userService.getLoginData()
@@ -358,7 +362,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   onNotificationClick(notificationData: any) {
     console.log(notificationData)
-    if(!notificationData.IsSeen){
+    if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
     if (notificationData.CategoryId === 1) {
@@ -387,31 +391,31 @@ export class HeaderNavbarComponent implements OnInit {
     try {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
-       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-    //   let filtered = this.allNotification.reduce((map, obj) => {
-    //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
-    //         map.set(obj.id, obj);
-    //     }
-    //     return map;
-    // }, new Map());
-    
-    // this.allNotification = Array.from(filtered.values());
+      await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
+      //   let filtered = this.allNotification.reduce((map, obj) => {
+      //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
+      //         map.set(obj.id, obj);
+      //     }
+      //     return map;
+      // }, new Map());
+
+      // this.allNotification = Array.from(filtered.values());
       this.groupNotifitaions();
     } catch (error) {
       console.error('Error updating notification:', error);
     }
   };
 
-  onViewAllNotification(category: number){
+  onViewAllNotification(category: number) {
     this.notificationCategory = category;
     this.showAllNotification = true
     this.openNotification = false;
   }
 
-  onCheckbox(event: any, category: number){
-    console.log({event: event, produc:this.selectedNotifications})
+  onCheckbox(event: any, category: number) {
+    console.log({ event: event, produc: this.selectedNotifications })
     let isSeen = event.value == 'Read' ? true : false;
-    if(this.selectedNotifications){
+    if (this.selectedNotifications) {
       this.selectedNotifications.forEach((notification: any) => {
         this.handleNotificationClick(notification.id, notification, isSeen);
       })
@@ -420,8 +424,8 @@ export class HeaderNavbarComponent implements OnInit {
 
   }
 
-  getNotificationCount(category: number){
-    if(category == 0){
+  getNotificationCount(category: number) {
+    if (category == 0) {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
       return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;

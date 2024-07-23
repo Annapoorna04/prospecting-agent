@@ -7,6 +7,7 @@ import { CompanyService } from '../services/company.service';
 import { CandidateDetails, JobDetails } from '../models/company.model';
 import { UserService } from '../../../shared/services/user.service';
 import { filter } from 'rxjs';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-view-interview',
@@ -33,6 +34,7 @@ export class ViewInterviewComponent {
     private toastService: MessageService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
+    private availabilityService: AvailabilityService
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[1]
@@ -76,13 +78,24 @@ export class ViewInterviewComponent {
         this.jobDetails = data.data?.jobDetails;
         this.items = []
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[0]
+        let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+        this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
+        this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+        this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+        
         data.data.interviewRoundDetails.forEach((item: any, index: number) => {
           this.items.push({
             label: `Round ${index + 1}`,
             command: (event: any) => {
-              console.log(event)
+              // console.log(event)
+
               this.interviewRoundDetails = item
-              console.log(this.interviewRoundDetails)
+              let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+              this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+              this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+              this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+              
+              // console.log(this.interviewRoundDetails)
             }
           })
         })

@@ -1003,6 +1003,8 @@ export type TJobSeekerInterviewSchedule = {
             startTime?: string,
             profilePhoto?: string,
             notProfilePhoto?: string
+            localDate?: string | null,
+            localTime?: string | null
         }
     >
 }

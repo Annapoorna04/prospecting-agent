@@ -73,6 +73,18 @@ export class AvailabilityService {
         );
     }
 
+    convertToUtc(data: any) {
+        try {
+          let temp = this.convertToTargetTimeZoneInterviews(data)
+          console.log(temp);
+    
+          return { time: temp?.time, date: temp?.date }
+        } catch (e) {
+          return { time: data.time, date: data?.date }
+        }
+    
+      }
+
     cleanAndMergeAvailability(data: any): any {
         let temp: any = JSON.parse(JSON.stringify(data));
 

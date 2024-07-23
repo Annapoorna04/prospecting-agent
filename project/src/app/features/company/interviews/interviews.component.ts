@@ -250,6 +250,7 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
+
   generateArray() {
     let array = [];
     for (let i = 0; i <= 10; i++) {
@@ -315,17 +316,7 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
-  convertToUtc(data: any) {
-    try {
-      let temp = this.availabilityService.convertToTargetTimeZoneInterviews(data)
-      console.log(temp);
-
-      return { time: temp?.time, date: temp?.date }
-    } catch (e) {
-      return { time: data.time, date: data?.date }
-    }
-
-  }
+  
 
   fetchAllInterviews() {
     this.loader.showLoading()
@@ -349,7 +340,7 @@ export class InterviewsComponent implements OnInit {
           // }
           // formData.startTime = formData.startTime.join(' ')
           // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
-          let utcTime = this.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
           formData.localDate = utcTime.date
           formData.localTime = utcTime.time
           return formData

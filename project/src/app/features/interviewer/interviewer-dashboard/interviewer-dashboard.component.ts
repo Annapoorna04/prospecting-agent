@@ -17,6 +17,7 @@ import moment from 'moment';
 import { MessageService } from 'primeng/api';
 import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-interviewer-dashboard',
@@ -75,7 +76,8 @@ export class InterviewerDashboardComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private interviewerService: InterviewerService,
     private cdr: ChangeDetectorRef,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private availabilityService: AvailabilityService
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.loginData = this.userServuce.getLoginData()
@@ -156,6 +158,10 @@ export class InterviewerDashboardComponent implements OnInit {
           this.interviewList = res.data.externalInterviewerTodayList;
           this.upcomingInterview = res.data.upcommingInterviewList;
           this.upcomingInterview.forEach(x => {
+            let utcTime = this.availabilityService.convertToUtc({ date: x?.inteviewDate, time: x?.startTime })
+            x.localDate = utcTime.date
+            x.localTime = utcTime.time
+                
             let link = environment.companyProfileImg + `${x.containerName}` + `/${x.profilePhoto}`
             this.commonService.isImageValid(link).then((e) => {
               if (e) {

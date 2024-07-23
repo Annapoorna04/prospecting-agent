@@ -14,30 +14,299 @@ import { CommonService } from '../../../shared/services/common.service';
 export class SlotSelectionComponent {
 
   // test = {
-  //   "success": true, "statusCode": 200, "data": [
-  //     { "startTime": "11:30", "endTime": "22:15", "slotType": "DATE", "date": "2024-06-26T11:30:00Z", "availabilityID": 182, "interviewerID": 378 },
-  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "DATE", "date": "2024-06-28T11:30:00Z", "availabilityID": 183, "interviewerID": 379 },
-  //     { "startTime": "10:00", "endTime": "11:00", "slotType": "DATE", "date": "2024-06-28T12:30:00Z", "availabilityID": 184, "interviewerID": 380 },
-  //     { "startTime": "13:00", "endTime": "14:00", "slotType": "DATE", "date": "2024-06-28T13:30:00Z", "availabilityID": 185, "interviewerID": 381 },
-  //     { "startTime": "14:30", "endTime": "15:30", "slotType": "DATE", "date": "2024-06-28T14:30:00Z", "availabilityID": 186, "interviewerID": 382 },
-  //     { "startTime": "16:00", "endTime": "17:00", "slotType": "DATE", "date": "2024-06-28T15:30:00Z", "availabilityID": 187, "interviewerID": 383 },
-  //     { "startTime": "17:30", "endTime": "18:30", "slotType": "DATE", "date": "2024-06-28T16:30:00Z", "availabilityID": 188, "interviewerID": 384 },
-  //     { "startTime": "19:00", "endTime": "20:00", "slotType": "DATE", "date": "2024-06-28T17:30:00Z", "availabilityID": 189, "interviewerID": 385 },
-  //     { "startTime": "20:30", "endTime": "21:30", "slotType": "DATE", "date": "2024-06-28T18:30:00Z", "availabilityID": 190, "interviewerID": 386 },
-  //     { "startTime": "09:00", "endTime": "10:00", "slotType": "DATE", "date": "2024-06-28T19:30:00Z", "availabilityID": 191, "interviewerID": 387 },
-  //     { "startTime": "11:00", "endTime": "12:00", "slotType": "DATE", "date": "2024-06-28T20:30:00Z", "availabilityID": 192, "interviewerID": 388 },
-  //     { "startTime": "09:30", "endTime": "10:30", "slotType": "DATE", "date": "2024-06-28T21:30:00Z", "availabilityID": 193, "interviewerID": 389 },
-  //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-28T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-28T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
-  //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-27T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-27T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
-  //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-29T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-29T00:00:00Z", "availabilityID": 0, "interviewerID": 379 },
-  //     { "startTime": "07:30", "endTime": "08:30", "slotType": "WEEKLY", "date": "2024-06-30T00:00:00Z", "availabilityID": 0, "interviewerID": 378 },
-  //     { "startTime": "08:00", "endTime": "09:00", "slotType": "WEEKLY", "date": "2024-06-30T00:00:00Z", "availabilityID": 0, "interviewerID": 379 }
-  //   ]
-  //   ,
-  //   "message": "Candidate Get Slots response data"
+  //   "success": true,
+  //   "statusCode": 200,
+  //   "data": [
+  //     {
+  //       "startTime": "04:00:00",
+  //       "endTime": "05:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "05:00:00",
+  //       "endTime": "06:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "06:00:00",
+  //       "endTime": "07:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "07:00:00",
+  //       "endTime": "08:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "08:00:00",
+  //       "endTime": "09:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "09:00:00",
+  //       "endTime": "10:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "10:00:00",
+  //       "endTime": "11:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "11:00:00",
+  //       "endTime": "12:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "12:00:00",
+  //       "endTime": "13:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-24T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "04:00:00",
+  //       "endTime": "05:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "05:00:00",
+  //       "endTime": "06:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "06:00:00",
+  //       "endTime": "07:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "07:00:00",
+  //       "endTime": "08:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "08:00:00",
+  //       "endTime": "09:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "09:00:00",
+  //       "endTime": "10:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "10:00:00",
+  //       "endTime": "11:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "11:00:00",
+  //       "endTime": "12:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "12:00:00",
+  //       "endTime": "13:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-25T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "04:00:00",
+  //       "endTime": "05:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "05:00:00",
+  //       "endTime": "06:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "06:00:00",
+  //       "endTime": "07:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "07:00:00",
+  //       "endTime": "08:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "08:00:00",
+  //       "endTime": "09:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "09:00:00",
+  //       "endTime": "10:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "10:00:00",
+  //       "endTime": "11:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "11:00:00",
+  //       "endTime": "12:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "12:00:00",
+  //       "endTime": "13:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-26T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "04:00:00",
+  //       "endTime": "05:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "05:00:00",
+  //       "endTime": "06:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "06:00:00",
+  //       "endTime": "07:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "07:00:00",
+  //       "endTime": "08:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "08:00:00",
+  //       "endTime": "09:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "09:00:00",
+  //       "endTime": "10:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "10:00:00",
+  //       "endTime": "11:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "11:00:00",
+  //       "endTime": "12:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     },
+  //     {
+  //       "startTime": "12:00:00",
+  //       "endTime": "13:00:00",
+  //       "slotType": "WEEKLY",
+  //       "date": "2024-07-29T00:00:00Z",
+  //       "availabilityID": 0,
+  //       "interviewerID": 501
+  //     }
+  //   ],
+  //   "message": "Candidate Get Slots response data"
   // }
 
   originalData: any

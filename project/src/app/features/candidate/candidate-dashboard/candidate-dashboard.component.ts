@@ -144,16 +144,19 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
       let formObject = { ...e }
-      formObject.startTime = formObject.startTime.split(' ');
-      if(formObject.startTime.length > 2)
-        {
-          formObject.startTime.shift();
-          formObject.startTime[0]= formObject.startTime[0].split(':')
-          formObject.startTime[0].pop()
-          formObject.startTime[0] = formObject.startTime[0].join(':')
-        }
-      formObject.startTime = formObject.startTime.join(' ')
-      formObject.startTime = this.availabilityService.convertToTargetTimeZoneSet(formObject.startTime);
+      // formObject.startTime = formObject.startTime.split(' ');
+      // if(formObject.startTime.length > 2)
+      //   {
+      //     formObject.startTime.shift();
+      //     formObject.startTime[0]= formObject.startTime[0].split(':')
+      //     formObject.startTime[0].pop()
+      //     formObject.startTime[0] = formObject.startTime[0].join(':')
+      //   }
+      // formObject.startTime = formObject.startTime.join(' ')
+      // formObject.startTime = this.availabilityService.convertToTargetTimeZoneSet(formObject.startTime);
+      let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
+      formObject.localDate = utcTime.date
+      formObject.localTime = utcTime.time
           
       
         if (formObject?.blobContainerName && formObject?.profilePhoto) {
