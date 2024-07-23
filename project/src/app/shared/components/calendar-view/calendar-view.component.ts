@@ -944,9 +944,20 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     }
   }
 
-  isTimeGreaterThan(firstTime: any, secondTime: any) {
+  isTimeGreaterThan(firstTime:any, secondTime:any) {
+    // Check if secondTime is '12:00 AM'
+    if (secondTime.trim() === firstTime.trim()) {
+      return false;
+    }
+    if (secondTime.trim() === '12:00 AM') {
+      return false;
+    }
+  
+    // Create Date objects for comparison
     const firstDate = new Date('2000-01-01 ' + firstTime);
     const secondDate = new Date('2000-01-01 ' + secondTime);
+  
+    // Compare the times
     return firstDate.getTime() >= secondDate.getTime();
   }
 

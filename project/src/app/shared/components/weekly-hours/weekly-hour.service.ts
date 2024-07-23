@@ -75,15 +75,15 @@ export class AvailabilityService {
 
     convertToUtc(data: any) {
         try {
-          let temp = this.convertToTargetTimeZoneInterviews(data)
-          console.log(temp);
-    
-          return { time: temp?.time, date: temp?.date }
+            let temp = this.convertToTargetTimeZoneInterviews(data)
+            console.log(temp);
+
+            return { time: temp?.time, date: temp?.date }
         } catch (e) {
-          return { time: data.time, date: data?.date }
+            return { time: data.time, date: data?.date }
         }
-    
-      }
+
+    }
 
     cleanAndMergeAvailability(data: any): any {
         let temp: any = JSON.parse(JSON.stringify(data));
@@ -431,11 +431,18 @@ export class AvailabilityService {
     }
 
     checkTime(start: any, end: any) {
+        if (end.trim() === '12:00 AM') {
+            return false;
+        }
+        // Parse times using moment.js
         const startTime = moment(start, 'HH:mm A');
         const endTime = moment(end, 'HH:mm A');
+        // Check if startTime is after endTime (spans midnight)
         const spansMidnight = startTime.isAfter(endTime);
+
         return spansMidnight;
     }
+
 
     generateTimeArray(): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
@@ -451,7 +458,7 @@ export class AvailabilityService {
                 times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
             }
         }
-        times.push({ name: `11:59 PM`, value: `23:59` });
+        // times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
 

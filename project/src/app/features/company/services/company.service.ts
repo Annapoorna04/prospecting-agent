@@ -624,6 +624,24 @@ export class CompanyService {
       temp = { ...originalTemp, ...temp }
       console.log(temp);
     }
+    // payload.userAvailabilityDayTime = [
+    //   {
+    //     availabilityTimeDTO: [],
+    //     day: "Monday"
+    //   },
+    // ]
+    // payload.userAvailabilityDateTime = [
+    //   {
+    //     availabilityTimeDTO: [],
+    //     date: "2024-08-30T00:00:00Z",
+    //     weeklyReset: true
+    //   },
+    //   {
+    //     availabilityTimeDTO: [],
+    //     date: "2024-07-23T00:00:00Z",
+    //     weeklyReset: true
+    //   },
+    // ]
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
     // console.log(temp);
     // return of({})
@@ -863,17 +881,17 @@ export class CompanyService {
   }
 
   checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+        return false;
+    }
+    // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
     const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
     const spansMidnight = startTime.isAfter(endTime);
 
-    //console.log(startTime.toString());
-    //console.log(endTime.toString());
-    //console.log(spansMidnight);
-
-
     return spansMidnight;
-  }
+}
 
   generateTimeArray(): { name: string, value: string }[] {
     const times: { name: string, value: string }[] = [];

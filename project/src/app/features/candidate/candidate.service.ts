@@ -277,6 +277,7 @@ export class CandidateService {
         } else {
             payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`)
         }
+   
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         // console.log(temp);
@@ -696,9 +697,15 @@ export class CandidateService {
     }
 
     checkTime(start: any, end: any) {
+        if (end.trim() === '12:00 AM') {
+            return false;
+        }
+        // Parse times using moment.js
         const startTime = moment(start, 'HH:mm A');
         const endTime = moment(end, 'HH:mm A');
+        // Check if startTime is after endTime (spans midnight)
         const spansMidnight = startTime.isAfter(endTime);
+
         return spansMidnight;
     }
 

@@ -329,7 +329,7 @@ export class CommonService {
       timeUTC = DateTime.fromFormat(time, format, { zone: 'UTC' });
       if (timeUTC.isValid) {
         break;
-      }
+      }  
     }
     if (!timeUTC.isValid) {
       return null;
@@ -339,11 +339,17 @@ export class CommonService {
   }
 
   checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+        return false;
+    }
+    // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
     const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
     const spansMidnight = startTime.isAfter(endTime);
+
     return spansMidnight;
-  }
+}
 
 
   roundTime(time: string): string {

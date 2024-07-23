@@ -716,11 +716,17 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+        return false;
+    }
+    // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
     const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
     const spansMidnight = startTime.isAfter(endTime);
+
     return spansMidnight;
-  }
+}
 
   convertToTargetTimeZoneSet(time: string) {
     const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
@@ -971,16 +977,28 @@ export class WeeklyHoursComponent implements OnInit {
           severity: 'error',
           summary: 'Invalid time error',
           detail: `Selected time slot already exists.`,
-          life: 2500
+          life: 2500  
         });
         this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
       }
     }
   }
 
-  isTimeGreaterThan(firstTime: any, secondTime: any) {
+  isTimeGreaterThan(firstTime:any, secondTime:any) {
+    // Check if secondTime is '12:00 AM'
+    if (secondTime.trim() === firstTime.trim()) {
+      return true;
+    }
+    
+    if (secondTime.trim() === '12:00 AM') {
+      return false;
+    }
+  
+    // Create Date objects for comparison
     const firstDate = new Date('2000-01-01 ' + firstTime);
     const secondDate = new Date('2000-01-01 ' + secondTime);
+  
+    // Compare the times
     return firstDate.getTime() >= secondDate.getTime();
   }
 
