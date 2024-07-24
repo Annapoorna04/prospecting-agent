@@ -23,6 +23,7 @@ import { A404PageComponent } from './components/a404-page/a404-page.component';
 import { RedirectedSetAvailability } from './components/redirected-set-availability/redirected-availability.component';
 import { SlotSelectionComponent } from './components/slot-selection/slot-selection.component';
 import { SetPassword } from './components/setPassword/set-password.component';
+import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
 
 
 @NgModule({
@@ -41,7 +42,8 @@ import { SetPassword } from './components/setPassword/set-password.component';
     A404PageComponent,
     RedirectedSetAvailability,
     SlotSelectionComponent,
-    SetPassword
+    SetPassword,
+    BotInterviewComponent
   ],
   imports: [
     SharedModule,

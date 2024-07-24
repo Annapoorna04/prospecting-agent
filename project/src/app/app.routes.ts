@@ -18,6 +18,7 @@ import { SlotSelectionComponent } from './core/components/slot-selection/slot-se
 import { SetPassword } from './core/components/setPassword/set-password.component';
 import { CandidateJobsComponent } from './features/candidate/candidate-jobs/candidate-jobs.component';
 import { CandidateJobDetailsComponent } from './features/candidate/candidate-job-details/candidate-job-details.component';
+import { BotInterviewComponent } from './core/components/bot-interview/bot-interview.component';
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 
@@ -118,6 +119,9 @@ export const routes: Routes = [
   },
   {
     path: 'reschedule-slot-selection', component: SlotSelectionComponent,
+  },
+  {
+    path: 'bot-interview', component: BotInterviewComponent,
   },
   {
     path: '404', component: A404PageComponent
