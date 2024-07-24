@@ -496,8 +496,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         if(res.data)
           {
             this.isVerified = 'verified';
-            this.loginData["mobile"] = phoneno;
-            localStorage.setItem("loginData",JSON.stringify(this.loginData));
+            let loginData: any = this.userService.getLoginData();
+            this.isVerified = 'verified';
+            loginData.mobile = phoneno
+            // this.loginData["mobile"] = phoneno;
+            
+            localStorage.setItem("loginData",JSON.stringify(loginData));
+            // this.loginData["mobile"] = phoneno;
+            // localStorage.setItem("loginData",JSON.stringify(this.loginData));
           }
           else {
             this.isVerified = 'notverified';
