@@ -1436,6 +1436,7 @@ export class InterviewerDetailsComponent implements OnInit {
   skipVerification() {
     let userDetailObject = { ...this.loginData, userID: this.loginData.user.userID, isKYC: true }
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+    this.loginData = userDetailObject;
     this.router.navigate(['/interviewer/dashboard'])
   }
 

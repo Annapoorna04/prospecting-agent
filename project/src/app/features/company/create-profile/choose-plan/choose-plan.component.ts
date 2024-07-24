@@ -123,6 +123,7 @@ export class ChoosePlanComponent implements OnInit {
         temp.subscriptionID = this.subscriptionId
         temp.isSubscriptionExpired = false
         localStorage.setItem('loginData', JSON.stringify(temp))
+        this.loginData = temp;
         this.router.navigate(['/company/dashboard'])
       },
       error: (error: any) => {

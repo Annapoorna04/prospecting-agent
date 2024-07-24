@@ -734,6 +734,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               formObject.companyCode = response?.data.companyCode;
               formObject.companyID = response.data.companyID;
               localStorage.setItem('loginData', JSON.stringify(formObject));
+              this.loginData = formObject;
 
               this.toastService.add({
                 summary: 'Create Profile',

@@ -308,6 +308,7 @@ export class PaymentCheckoutComponent implements OnInit {
     formObject.subscriptionID = this.subscriptionId
     formObject.subscriptionExpiryDate = this.transactionDetail.expiryDate
     localStorage.setItem('loginData', JSON.stringify(formObject))
+    this.loginData = formObject;
 
     if (data) {
       localStorage.setItem('payment-transaction-detils', JSON.stringify(data))
@@ -370,6 +371,7 @@ export class PaymentCheckoutComponent implements OnInit {
         formObject2.subscriptionID = this.subscriptionId
         formObject2.subscriptionExpiryDate = this.transactionDetail.expiryDate
         localStorage.setItem('loginData', JSON.stringify(formObject2))
+        this.loginData = formObject2;
         this.visible = true
         this.loadingService.hideLoading();
 

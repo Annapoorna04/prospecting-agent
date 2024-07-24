@@ -69,7 +69,20 @@ export class UserService {
   }
 
   login2FA(payload: {email: string, userType: string, mfaCode: string}) {
-    const url = `${this.aggBaseUrl}/Account/interviewerlogin2FA`;
+    let endPoint:string = '';
+    switch(payload.userType)
+    { 
+      case userRoleConstants.interviewerExternal:
+        endPoint = 'interviewerlogin2FA';
+        break;
+      case userRoleConstants.candidate:
+        endPoint = 'CandidateLogin2FA';
+        break;
+      default: 
+      endPoint = 'CompanyLogin2FA'  
+      break;
+    }
+    const url = `${this.aggBaseUrl}/Account/${endPoint}`;
     return this.http.post<any>(url,payload);
   }
 

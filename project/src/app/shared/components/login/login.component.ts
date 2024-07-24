@@ -192,7 +192,7 @@ export class LoginComponent {
                 });
                 return;
               }
-              localStorage.setItem('loginData', JSON.stringify(response.data))
+              localStorage.setItem('loginData', JSON.stringify(response.data));
               this.userService.saveToken(response?.data?.token);
               this.userService.setLoginUser(email);
               const currentCandidate = {
