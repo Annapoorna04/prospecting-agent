@@ -150,12 +150,14 @@ export class CandidateProfileViewComponent implements OnInit {
   }
 
   downloadDocument() {
+    if (typeof document !== 'undefined') {
     const link = document.createElement('a');
     link.href = this.pdfUrl;
     link.download = this.getFileNameFromUrl(this.pdfUrl);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    }
   }
 
   getFileNameFromUrl(url: string): string {

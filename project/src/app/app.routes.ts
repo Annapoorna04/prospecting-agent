@@ -18,6 +18,8 @@ import { SlotSelectionComponent } from './core/components/slot-selection/slot-se
 import { SetPassword } from './core/components/setPassword/set-password.component';
 import { CandidateJobsComponent } from './features/candidate/candidate-jobs/candidate-jobs.component';
 import { CandidateJobDetailsComponent } from './features/candidate/candidate-job-details/candidate-job-details.component';
+import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
+import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -95,6 +97,14 @@ export const routes: Routes = [
   },
   {
     path: 'setpassword', component: SetPassword,
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'multifactor-authentication', component: MultiFactorAuthenticationComponent
+    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
+  },
+  {
+    path: 'mfa-authenticator/:type', component: MfAuthenticatorComponent
     // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {

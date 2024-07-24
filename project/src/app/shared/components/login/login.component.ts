@@ -105,6 +105,7 @@ export class LoginComponent {
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')  
       const loginPayload: ILoginRequestPayload = { email, password, userType, fCMToken };
+      this.userService.loginPayload.next({email,userType});
       // Show the loading spinner
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
@@ -113,6 +114,7 @@ export class LoginComponent {
 
           //console.log(response);
           if (response?.success && response.statusCode === 200) {
+            // localStorage.setItem('mfaActivated','false');
             if (this.pageType.toUpperCase().includes('COMPANY')) {
 
 
@@ -241,44 +243,16 @@ export class LoginComponent {
                 this.router.navigate(['/interviewer/dashboard']);
               }
             }
-            else if (this.pageType.toUpperCase().includes('SUPERADMIN')) {
-
-              if (!response.data?.isEmailConfirmed) {
-                this.router.navigate(['/verify-email'], {
-                  queryParams: { email },
-                });
-                return;
-              }
-              this.userService.saveToken(response?.data?.token);
-              this.userService.setLoginUser(email);
-              if (response['data']?.usersData?.isTemporaryPassword == true) {
-                localStorage.setItem('TempPassword', JSON.stringify(true));
-                this.router.navigate(['/changetemppassword'])
-                return;
-              }
-              localStorage.setItem(
-                'loginData',
-                JSON.stringify({ ...response?.data, userID: response?.data?.user?.userID })
-              );
-              this.store.dispatch(
-                setCurrentSessionAction({ session: pageTypeConstants.interviewer })
-              );
-              this.interviewerService.initializeVariables();
-              if (
-                response?.data?.user?.userID > 0
-              ) {
-                this.router.navigate(['/superAdmin/dashboard']);
-              }
-            }
-          } else {
+          }
+          else if(response?.statusCode === 307) {
+            // localStorage.setItem('mfaActivated','true');
+            this.router.navigate([`/mfa-authenticator/${this.pageType}`]);
+          }
+          else {
+            // localStorage.setItem('mfaActivated','false');
             this.router.navigate(['verify-email'], {
               queryParams: { email: this.loginForm.get('email')?.value },
             });
-            // this.toastService.add({
-            //   summary: 'Login Failed',
-            //   severity: 'Error',
-            //   detail: 'Login Failed for the given username and/or password. Please try again.'
-            // });
           }
         },
         error: (error) => {

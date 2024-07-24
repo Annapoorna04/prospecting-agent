@@ -440,6 +440,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
   downloadAsPDF() {
+    if (typeof document !== 'undefined') {
     const content = this.contentToConvert.nativeElement.innerHTML;
     // Create a hidden iframe
     const iframe = document.createElement('iframe');
@@ -455,6 +456,7 @@ export class PaymentCheckoutComponent implements OnInit {
     // }
     // Remove the iframe
     document.body.removeChild(iframe);
+    }
   }
 
 

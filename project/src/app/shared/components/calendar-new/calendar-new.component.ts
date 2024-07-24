@@ -991,12 +991,14 @@ export class CalendarNewComponent implements OnInit {
         });
 
         // Hide menu on blur (click outside)
+        if (typeof document !== 'undefined') {
         document.addEventListener('click', (e: any) => {
           if (!menuDiv.contains(e.target) && !span.contains(e.target)) {
             this.renderer.setStyle(menuDiv, 'display', 'none');
             isMenuVisible = false;
           }
         });
+      }
 
         this.renderer.listen(arg.el, 'mouseenter', () => {
           const localSelectedStartDate = new Date(this.selectedStartDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));

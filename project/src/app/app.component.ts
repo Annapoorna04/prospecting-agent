@@ -21,6 +21,7 @@ import { lastValueFrom } from 'rxjs';
 // import { getMessaging, getToken } from '@angular/fire/messaging';
 import { Messaging, getToken, onMessage, deleteToken } from "@angular/fire/messaging";
 import { Observable, tap } from "rxjs";
+import { authInterceptorProviders } from './core/helpers/auth.interceptor';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -36,6 +37,7 @@ import { Observable, tap } from "rxjs";
     CandidateSharedService,
     JobPostService,
     PostJobService,
+    authInterceptorProviders
   ],
   host: { ngSkipHydration: 'true' },
 })
@@ -135,7 +137,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.router.events.subscribe((event) => {
+    this.router.events.subscribe((event:any) => {
       if (event instanceof NavigationEnd) {
         ////console.log('from app init');
 

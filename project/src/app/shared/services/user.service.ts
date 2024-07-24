@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import * as CryptoJS from 'crypto-js';
 import { IAppState } from '../../../app/core/store/core.state';
@@ -24,6 +24,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { PaymentService } from '../../features/company/services/payment.service';
 import { Router } from '@angular/router';
 import { ILoginData } from '../../features/company/models/company.model';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 /**
  * Key variables can be moved to environment files
@@ -41,6 +42,9 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
+  loginPayload = new BehaviorSubject<any>('');
+  loginPayload$ = this.loginPayload.asObservable();
+
   constructor(
     private http: HttpClient,
     private store: Store<IAppState>,
@@ -52,6 +56,62 @@ export class UserService {
       .select(selectLoggedInUser)
       .subscribe((user) => (this.loggedInUser = user));
   }
+
+
+  MFASetup(email: string): Observable<DataResponseType<{authenticatorKey: string}>> {
+    const url = `${this.aggBaseUrl}/Account/MFASetup?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+  postMFAClient(payload: {code: string,email: string}) {
+    const url = `${this.aggBaseUrl}/Account/MFAClient`;
+    return this.http.post<any>(url,payload);
+  }
+
+  login2FA(payload: {email: string, userType: string, mfaCode: string}) {
+    const url = `${this.aggBaseUrl}/Account/interviewerlogin2FA`;
+    return this.http.post<any>(url,payload);
+  }
+
+  checkMFA(email: string): Observable<any>{
+    const url = `${this.aggBaseUrl}/Common/CheckMFA?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+  verifyMFA(): Observable<any> {
+    const url = `${this.aggBaseUrl}/api/verify-mfa`;
+    return this.http.post<any>(url, { code: this.loggedInUser?.phone });
+  }
+
+  disableMfa(email: string):Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/DisableMfa?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+
+  
+  navigateToDashboard() {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const logdata = localStorage.getItem('loginData');
+      let loginData: any = {}
+      if (logdata)
+        loginData = JSON.parse(logdata)
+      let userType: any = loginData?.userType?.[0];
+      
+      switch(userType) {
+        case userRoleConstants.companyAdmin:
+        this.router.navigate(['/company/dashboard']);
+        break;
+      case userRoleConstants.candidate:
+        this.router.navigate(['/jobseeker/candidate-dashboard']);
+        break;
+      case userRoleConstants.interviewerExternal:
+        this.router.navigate(['/interviewer/dashboard']);
+        break;  
+      default:
+    }
+  }
+}
 
   verifyRecaptcha(token: string) {
     const url = `http://192.168.1.193:3000/verify-recaptcha`;
@@ -144,7 +204,7 @@ export class UserService {
     }
   }
 
-  getErrorMassage(): string {
+   getErrorMassage(): string {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem('errorMassage') ?? '';
     } else return '';

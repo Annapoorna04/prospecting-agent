@@ -273,6 +273,7 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   highlightDates() {
+    if (typeof document !== 'undefined') {
     const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
     allDates.forEach(dateElement => {
       const dateString = dateElement?.textContent?.trim();
@@ -289,6 +290,7 @@ export class InterviewerDashboardComponent implements OnInit {
         }
       }
     });
+  }
   }
 
   onMonthChange(event: any) {

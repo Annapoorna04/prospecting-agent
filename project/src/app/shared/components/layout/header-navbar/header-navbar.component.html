@@ -191,6 +191,10 @@
                                 </ng-template>
                                 <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/changepassword"><i
                                         class="pi pi-key"></i>Change Password</a>
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/multifactor-authentication">
+                                            <i class="pi pi-lock"></i>
+                                                <span>Two-factor authentication</span>
+                                        </a>      
                                 <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/contact-us"><i
                                         class="pi pi-envelope"></i>Contact Us</a>
                                 <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>

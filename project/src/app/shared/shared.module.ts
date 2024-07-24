@@ -66,6 +66,9 @@ import { ViewInterviewComponent } from '../features/company/view-interview/view-
 import { TooltipComponent } from './components/tooltip/tooltip.component';
 import { OtpVerificationComponent } from './components/otp-verification/otp-verification.component';
 import { NgOtpInputModule } from 'ng-otp-input';
+import { MultiFactorAuthenticationComponent } from '../core/components/multi-factor-authentication/multi-factor-authentication.component';
+import { MfAuthenticatorComponent } from '../core/components/mf-authenticator/mf-authenticator.component';
+import { QRCodeModule } from 'angularx-qrcode';
 
 @NgModule({
   declarations: [
@@ -118,7 +121,9 @@ import { NgOtpInputModule } from 'ng-otp-input';
     CalendarNewComponent,
     ViewInterviewComponent,
     TooltipComponent,
-    OtpVerificationComponent
+    OtpVerificationComponent,
+    MultiFactorAuthenticationComponent,
+    MfAuthenticatorComponent
   ],
   imports: [
     FullCalendarModule,
@@ -130,6 +135,7 @@ import { NgOtpInputModule } from 'ng-otp-input';
     //  HttpClientModule,
     ReactiveFormsModule,
     IntlInputPhoneModule,
+    QRCodeModule,
     PaginatorModule,
     QuillModule.forRoot(),
     MbscModule,
@@ -152,6 +158,7 @@ import { NgOtpInputModule } from 'ng-otp-input';
     FormsModule,
     CommonModule,
     RouterModule,
+    QRCodeModule,
     PrimeNgModule,
     NumberRangeDirective,
     //  HttpClientModule,
@@ -201,7 +208,9 @@ import { NgOtpInputModule } from 'ng-otp-input';
     ViewInterviewComponent,
     TooltipComponent,
     OtpVerificationComponent,
-    NgOtpInputModule
+    NgOtpInputModule,
+    MultiFactorAuthenticationComponent,
+    MfAuthenticatorComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })
