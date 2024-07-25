@@ -270,7 +270,7 @@
                                             optionLabel="name" optionValue="name" [maxSelectedLabels]="8"
                                             (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
                                         </p-multiSelect> -->
-                                        <p-autoComplete formControlName="language" [suggestions]="Languageitemss"
+                                        <p-autoComplete [formControlName]="'language'" [suggestions]="Languageitemss"
                                             class="languageAutoComplete" (completeMethod)="filterLanguage($event)"
                                             [multiple]="true" class="lang-auto"></p-autoComplete>
 

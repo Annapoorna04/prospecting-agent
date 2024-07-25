@@ -508,7 +508,7 @@ export class CandidateDetailsComponent implements OnInit {
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       maritalStatus: new FormControl(''),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
 
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
@@ -921,7 +921,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   async submitCandidateDetails() {
     if (this.activeSection == 1) {
-      if(this.isVerified !== 'verified') {
+      if (this.isVerified !== 'verified') {
         this.toastService.add({
           severity: 'error',
           summary: 'Verification',
@@ -1163,7 +1163,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   updateMobileValue(e: any) {
     //console.log(e);
-    if(!e.validNumber)
+    if (!e.validNumber)
       this.isVerified = '';
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     // this.selectedCountry = e.number;
@@ -1208,7 +1208,11 @@ export class CandidateDetailsComponent implements OnInit {
 
   selectedItems: any[] | undefined;
 
-  Languageitemss: any;
+  Languageitemss: any = ["Nepali", "English", "Spanish"];
+
+  clearValue() {
+    this.Languageitemss = null;
+  }
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
@@ -1231,6 +1235,8 @@ export class CandidateDetailsComponent implements OnInit {
         detail: `Language not available`
       });
     }
+    console.log(this.Languageitemss);
+
   }
 
   generateYears() {
@@ -1626,9 +1632,8 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   checkMobileVerified() {
-    
-    if(this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3)
-      {
+
+    if (this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3) {
       // this.loadingService.showLoading();
 
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
@@ -1658,9 +1663,9 @@ export class CandidateDetailsComponent implements OnInit {
       this.checkMobileVerified();
   }
 
-  onDOBChange(){
+  onDOBChange() {
     console.log(this.professionalDetailsFormGroup.get('dateOfBirth').value);
-    if(!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)){
+    if (!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',

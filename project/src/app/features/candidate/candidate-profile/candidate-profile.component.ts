@@ -23,7 +23,7 @@ import { OtpVerificationService } from '../../../shared/components/otp-verificat
 })
 export class CandidateProfileComponent implements OnInit {
   isVerified = '';
-  otpPopup:boolean = false;
+  otpPopup: boolean = false;
   selectedCountry: any;
   isCanada: boolean = false;
   visible: boolean = false;
@@ -190,12 +190,12 @@ export class CandidateProfileComponent implements OnInit {
   openBasicUpdateModal() {
     this.showBasicUpdateData = true;
     this.modalType = 'Basic Details';
-    if(!!this.loginData?.user?.mobile) {
+    if (!!this.loginData?.user?.mobile) {
       const codenmobile = this.loginData?.user?.mobile?.split("-");
       const mblno = codenmobile[1];
-      const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+      const isdcode = (this.loginData?.user?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
       this.selectedCountry = isdcode;
-      this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+      this.candidateFormGroup?.patchValue({ mobile: mblno, phoneISDCode: isdcode });
     }
   }
 
@@ -203,19 +203,19 @@ export class CandidateProfileComponent implements OnInit {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData()
     //console.log('login data', this.loginData);
-   
+
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData
-    //   this.masterData?.countries?.forEach((e: any) => {
-    //     if (e.countryID == this.loginData?.countryID) {
-    //       this.selectedCountry = e.isdCode
-    //       if (e.countryName == "Canada") {
-    //         this.isCanada = true
-    //       }
-          
-    //     }
-    // });
+      //   this.masterData?.countries?.forEach((e: any) => {
+      //     if (e.countryID == this.loginData?.countryID) {
+      //       this.selectedCountry = e.isdCode
+      //       if (e.countryName == "Canada") {
+      //         this.isCanada = true
+      //       }
+
+      //     }
+      // });
       this.languages = this.masterData.languages
       this.industry = masterData.industries
       this.masterData.cities.forEach((cityData: any) => {
@@ -255,7 +255,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userQualifications = this.candidatePayload.data.userQualifications;
-        
+
         this.currentCompanies = this.currentCompanies.map((dat: any) => {
           let formObject = <any>{ ...dat }
           let projectArray: any[] = []
@@ -272,17 +272,17 @@ export class CandidateProfileComponent implements OnInit {
         //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups();
-        if(this.user?.mobile){
+        if (this.user?.mobile) {
           this.loginData["user"]["mobile"] = this.user?.mobile;
-          localStorage.setItem("loginData",JSON.stringify(this.loginData));
+          localStorage.setItem("loginData", JSON.stringify(this.loginData));
         }
-      
-        if(!!this.loginData?.user?.mobile) {
-              const codenmobile = this.loginData?.user?.mobile?.split("-");
-            const mblno = codenmobile[1];
-            const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
-            this.selectedCountry = isdcode;
-          this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+
+        if (!!this.loginData?.user?.mobile) {
+          const codenmobile = this.loginData?.user?.mobile?.split("-");
+          const mblno = codenmobile[1];
+          const isdcode = (this.loginData?.user?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+          this.selectedCountry = isdcode;
+          this.candidateFormGroup?.patchValue({ mobile: mblno, phoneISDCode: isdcode });
         }
       },
       error: (error: any) => {
@@ -299,24 +299,22 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   checkMobileVerified() {
-  
-    if(this.candidateFormGroup?.get('mobile').value && (this.candidateFormGroup?.get('mobile').value ||"").length > 3)
-      {
+
+    if (this.candidateFormGroup?.get('mobile').value && (this.candidateFormGroup?.get('mobile').value || "").length > 3) {
       // this.spinnerService.showLoading();
-      const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value}`  
+      const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value}`
       const phoneNumber = encodeURIComponent(phoneno);
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
-        if(res.data)
-          {
-            this.isVerified = 'verified';
-            this.loginData["user"]["mobile"] = phoneno;
-            localStorage.setItem("loginData",JSON.stringify(this.loginData));
-          }
-          else {
-            this.isVerified = 'notverified';
-          }
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
+        if (res.data) {
+          this.isVerified = 'verified';
+          this.loginData["user"]["mobile"] = phoneno;
+          localStorage.setItem("loginData", JSON.stringify(this.loginData));
+        }
+        else {
+          this.isVerified = 'notverified';
+        }
         // this.spinnerService.hideLoading();
-      },(error) => {
+      }, (error) => {
         // this.spinnerService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
@@ -327,11 +325,10 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  onVerifyClick(){
-    if(this.candidateFormGroup?.get('mobile')?.value)
-    {
+  onVerifyClick() {
+    if (this.candidateFormGroup?.get('mobile')?.value) {
       this.spinnerService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.candidateFormGroup?.get('phoneISDCode').value}-${this.candidateFormGroup?.get('mobile').value}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.candidateFormGroup?.get('phoneISDCode').value}-${this.candidateFormGroup?.get('mobile').value}`).subscribe(res => {
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -340,28 +337,27 @@ export class CandidateProfileComponent implements OnInit {
         //   detail: `OTP has been send successfully.`
         // });
         this.spinnerService.hideLoading();
-      },(error) => {
+      }, (error) => {
         this.spinnerService.hideLoading();
         // this.otpPopup = true;
-            this.toastService.add({
-              summary: 'Send OTP',
-              severity: 'error',
-              detail: `Error ${error.message}`,
-            })
-          })
+        this.toastService.add({
+          summary: 'Send OTP',
+          severity: 'error',
+          detail: `Error ${error.message}`,
+        })
+      })
     }
   }
 
   closingOtpPopup(event: boolean) {
     this.otpPopup = false;
-    if(event)
-      {
-        this.checkMobileVerified();
-      }
+    if (event) {
+      this.checkMobileVerified();
+    }
   }
 
-  updateValue(e: any) { 
-    if(!e.validNumber)
+  updateValue(e: any) {
+    if (!e.validNumber)
       this.isVerified = '';
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('phoneISDCode')
@@ -403,12 +399,12 @@ export class CandidateProfileComponent implements OnInit {
 
   cancelModalEdit() {
     this.showBasicUpdateData = false
-    if(!!this.loginData?.user?.mobile) {
+    if (!!this.loginData?.user?.mobile) {
       const codenmobile = this.loginData?.user?.mobile?.split("-");
       const mblno = codenmobile[1];
-      const isdcode = (this.loginData?.user?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+      const isdcode = (this.loginData?.user?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
       this.selectedCountry = isdcode;
-      this.candidateFormGroup?.patchValue({mobile: mblno, phoneISDCode: isdcode});
+      this.candidateFormGroup?.patchValue({ mobile: mblno, phoneISDCode: isdcode });
     }
   }
 
@@ -463,7 +459,7 @@ export class CandidateProfileComponent implements OnInit {
       executiveSummary: new FormControl(this.userDetails?.executiveSummary ? this.userDetails?.executiveSummary : ''),
       email: new FormControl(this.userDetails?.email ? this.userDetails?.email : this.loginData?.user?.email),
       countryID: new FormControl(this.userDetails?.countryID ? this.userDetails?.countryID : this.loginData?.user.countryID),
-      mobile: new FormControl(this.user?.mobile ? this.user.mobile.startsWith('+') ? this.user.mobile.split('-')[1] : this.user.mobile :  ''),
+      mobile: new FormControl(this.user?.mobile ? this.user.mobile.startsWith('+') ? this.user.mobile.split('-')[1] : this.user.mobile : ''),
       phone: new FormControl(this.telephoneNumber ? this.telephoneNumber.startsWith('+') ? this.telephoneNumber.split('-')[1] : this.loginData?.user.phone : ''),
       phoneISDCode: new FormControl(mobileisd),
       mobileISDCode: new FormControl(this.userDetails?.mobileISDCode ? this.userDetails?.mobileISDCode : ''),
@@ -471,7 +467,7 @@ export class CandidateProfileComponent implements OnInit {
       overallExperience: new FormControl(this.userDetails?.overallExperience ? this.userDetails?.overallExperience : '', { nonNullable: true, validators: [Validators.required] }),
     })
     // let temp = this.telephoneNumber.split('-')[0]
-  
+
     this.setStates(this.candidateFormGroup.value.countryID)
 
     this.cities = this.masterData?.cities
@@ -482,7 +478,7 @@ export class CandidateProfileComponent implements OnInit {
     mobileisd = this.user.mobile.split("-")[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd })
 
-    this.candidateFormGroup.patchValue({phoneISDCode: mobileisd})
+    this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd })
     // this.masterData?.countries?.forEach((e: any) => {
     //   if (e.countryID == this.candidateFormGroup.value.countryID) {
 
@@ -501,8 +497,7 @@ export class CandidateProfileComponent implements OnInit {
       gender: new FormControl(this.userDetails?.gender ? this.userDetails?.gender : '', { nonNullable: true, validators: [Validators.required] }),
       maritalStatus: new FormControl(this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''),
       dateOfBirth: new FormControl(this.userDetails?.dateOfBirth ? new Date(this.userDetails?.dateOfBirth) : '', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl(this.userDetails?.language ? this.userDetails?.language.split(',') : '', { nonNullable: true, validators: [Validators.required] }),
-
+      language: new FormControl(this.userDetails?.language ? [...this.userDetails?.language] : [], { nonNullable: true, validators: [Validators.required] }),
     })
 
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
@@ -1471,8 +1466,8 @@ export class CandidateProfileComponent implements OnInit {
       }
     ];
 
-    this.experienceFormArray.controls.forEach((data, index)=> {
-      if(this.experienceFormArray.controls[index].get('isWorkingCurrently')){
+    this.experienceFormArray.controls.forEach((data, index) => {
+      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
         this.experienceFormArray.controls[index].get('endDate')?.disable()
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
       } else {
@@ -1613,7 +1608,7 @@ export class CandidateProfileComponent implements OnInit {
   showBasicUpdateData = false
 
   updateBasicDetails() {
-    if(this.isVerified !== 'verified') {
+    if (this.isVerified !== 'verified') {
       this.toastService.add({
         severity: 'error',
         summary: 'Verification',
@@ -1689,7 +1684,7 @@ export class CandidateProfileComponent implements OnInit {
   viewResume() {
     if (!this.pdfUrl) return
     //console.log(this.pdfUrl);
-    
+
     window.open(this.pdfUrl, '_blank');
     // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }

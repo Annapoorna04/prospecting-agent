@@ -1753,7 +1753,7 @@
 
                         <div class="col-lg-8">
                             <label>Language<span class="mandatory">*</span></label>
-                            <p-autoComplete formControlName="language" [suggestions]="Languageitemss"
+                            <p-autoComplete [formControlName]="'language'" [suggestions]="Languageitemss"
                                 class="languageAutoComplete" (completeMethod)="filterLanguage($event)" [multiple]="true"
                                 class="lang-auto"></p-autoComplete>
 

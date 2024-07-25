@@ -51,12 +51,12 @@
                                         <label>Mobile Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
-                                                <app-country-picker
-                                                    [isRequired]="true"
+                                                <app-country-picker [isRequired]="true"
                                                     [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
-                                                    [disableBothField]="true" [verifybutton]="this.isVerified" (updateValue)="updateMobileValue($event)"
+                                                    [disableBothField]="true" [verifybutton]="this.isVerified"
+                                                    (updateValue)="updateMobileValue($event)"
                                                     (verify)="onVerifyClick()"></app-country-picker>
                                             </div>
                                         </div>
@@ -77,7 +77,7 @@
                                         <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
-                                                <app-country-picker 
+                                                <app-country-picker
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
@@ -329,7 +329,8 @@
                                     <div class="col-lg-4">
                                         <label>Date of Birth<span class="mandatory">*</span></label>
                                         <p-calendar formControlName="dateOfBirth" [showIcon]="true"
-                                            [maxDate]="todayDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
+                                            [maxDate]="todayDate" (ngModelChange)="onDOBChange()"
+                                            (onSelect)="onDOBChange()"></p-calendar>
                                         <ng-container errorMessages>
                                             <small class="block text-danger"
                                                 *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.touched && professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required']">Please
@@ -348,7 +349,9 @@
                                             optionLabel="name" optionValue="name" [maxSelectedLabels]="8"
                                             (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
                                         </p-multiSelect> -->
-                                        <p-autoComplete formControlName="language" [suggestions]="Languageitemss"
+                                        <!-- {{Languageitemss | json}} -->
+                                        <!-- formControlName="language" -->
+                                        <p-autoComplete [formControlName]="'language'" [suggestions]=" Languageitemss"
                                             class="languageAutoComplete" (completeMethod)="filterLanguage($event)"
                                             [multiple]="true" class="lang-auto"></p-autoComplete>
 
@@ -2354,7 +2357,7 @@
 
 @if(activeSection == 1){
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
-    [resizable]="false"  [modal]="true">
+    [resizable]="false" [modal]="true">
     <hb-otp-verification [phone]="candidateFormGroup?.value?.mobile" [countryCode]="selectedCountry"
         (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
 </p-dialog>

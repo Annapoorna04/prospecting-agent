@@ -69,7 +69,7 @@ import { NgOtpInputModule } from 'ng-otp-input';
 import { MultiFactorAuthenticationComponent } from '../core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from '../core/components/mf-authenticator/mf-authenticator.component';
 import { QRCodeModule } from 'angularx-qrcode';
-
+import { AutoCompleteModule } from 'primeng/autocomplete';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -141,7 +141,8 @@ import { QRCodeModule } from 'angularx-qrcode';
     MbscModule,
     PdfJsViewerModule,
     NgxDocViewerModule,
-    NgOtpInputModule
+    NgOtpInputModule,
+    AutoCompleteModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
@@ -210,7 +211,8 @@ import { QRCodeModule } from 'angularx-qrcode';
     OtpVerificationComponent,
     NgOtpInputModule,
     MultiFactorAuthenticationComponent,
-    MfAuthenticatorComponent
+    MfAuthenticatorComponent,
+    AutoCompleteModule
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

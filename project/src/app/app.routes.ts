@@ -40,8 +40,10 @@ export const routes: Routes = [
     path: 'superAdmin', canActivate: [HomeGuard], loadChildren: () => import('./features/superadmin/superadmin.module').then(m => m.SuperAdminModule),
   },
   {
+    path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
+  },
+  {
     path: 'jobs', component: CandidateJobsComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'jobs/career/:companyId', component: CandidateJobsComponent,

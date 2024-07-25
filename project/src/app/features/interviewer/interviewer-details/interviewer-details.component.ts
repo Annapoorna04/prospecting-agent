@@ -530,7 +530,7 @@ export class InterviewerDetailsComponent implements OnInit {
     this.professionalDetailsFormGroup = new FormGroup({
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
 
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
