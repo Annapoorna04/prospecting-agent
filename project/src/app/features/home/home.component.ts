@@ -8,6 +8,7 @@ import { selectLoggedInUser } from '../../core/store/core.selectors';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../shared/services/user.service';
+import { MessageService } from 'primeng/api';
 
 const IMAGEDATA = [
   {
@@ -52,6 +53,7 @@ export class HomeComponent implements OnInit {
     private store: Store<IAppState>,
     private router: Router,
     private userService: UserService,
+    private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
@@ -63,16 +65,29 @@ export class HomeComponent implements OnInit {
       this.userData = userData
       if (!this.userData && isPlatformBrowser(this.platformId)) {
         let loginData: any = localStorage.getItem('loginData')
-        if(loginData)
-          {
-            loginData = JSON.parse(loginData)
-    
-            if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
-              this.userData = loginData
-            }
+        if (loginData) {
+          loginData = JSON.parse(loginData)
+
+          if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+            this.userData = loginData
           }
+        }
       }
     })
+    if (this.isBrowser) {
+      if (sessionStorage.getItem('showUnauthorized') && sessionStorage.getItem('showUnauthorized') == 'true') {
+        setTimeout(()=>{
+          this.toastService.add({
+            summary: 'Unauthorized or session expired',
+            severity: 'error',
+            detail: 'Please login again.'
+          });
+          sessionStorage.removeItem('showUnauthorized')
+        },100)
+      }
+    }
   }
+
+
 
 }

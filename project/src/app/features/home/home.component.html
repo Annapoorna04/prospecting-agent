@@ -1,13 +1,13 @@
 <ng-container *ngIf="isBrowser">
     <div class="container">
         <div class="row mt-4">
-            <div class="col-lg-4 col-md-6">
+            <div class="col-lg-4 col-md-6">  
                 <h2 class="mtc"><img [src]="images.banner2" class="logo"></h2>
             </div>
             <div class="col-lg-8 col-md-6 text-right" *ngIf="userData===null">
                 <div class="navdropdown me-2">
                     <button pButton type="button" label="Login" class="p-button-outlined p-button-tertiary"
-                        icon="pi pi-chevron-down" iconPos="right"></button>
+                        icon="pi pi-chevron-down" iconPos="right"></button>  
                     <div class="navdropdown-content">
                         <a routerLink="/login/company"><img [src]="images.companyDown">&nbsp;Company</a>
                         <a routerLink="/login/candidate"><img [src]="images.jobDown">&nbsp;Jobseeker</a>
@@ -314,4 +314,5 @@
         </div>
     </section>
     <hb-email-footer></hb-email-footer>
+    <p-toast></p-toast>
 </ng-container>

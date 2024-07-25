@@ -21,7 +21,7 @@ import { lastValueFrom } from 'rxjs';
 // import { getMessaging, getToken } from '@angular/fire/messaging';
 import { Messaging, getToken, onMessage, deleteToken } from "@angular/fire/messaging";
 import { Observable, tap } from "rxjs";
-import { authInterceptorProviders } from './core/helpers/auth.interceptor';
+// import { authInterceptorProviders } from './core/helpers/auth.interceptor';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -37,7 +37,7 @@ import { authInterceptorProviders } from './core/helpers/auth.interceptor';
     CandidateSharedService,
     JobPostService,
     PostJobService,
-    authInterceptorProviders
+    // authInterceptorProviders
   ],
   host: { ngSkipHydration: 'true' },
 })

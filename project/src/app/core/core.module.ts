@@ -11,9 +11,9 @@ import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
-import { authInterceptorProviders } from './helpers/auth.interceptor';
+// import { authInterceptorProviders } from './helpers/auth.interceptor';
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
-import { errorInterceptorProviders } from './helpers/error.interceptor';
+// import { errorInterceptorProviders } from './helpers/error.interceptor';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { FormsModule } from '@angular/forms';
@@ -62,8 +62,8 @@ import { BotInterviewComponent } from './components/bot-interview/bot-interview.
     // }),
   ],
   providers: [
-    authInterceptorProviders,
-    errorInterceptorProviders
+    // authInterceptorProviders,
+    // errorInterceptorProviders
   ],
   exports: [
     SharedModule,

@@ -1,49 +1,47 @@
-import { Injectable, Injector } from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor,
-  HTTP_INTERCEPTORS
-} from '@angular/common/http';
-import { catchError, Observable, throwError } from 'rxjs';
-import { Router } from '@angular/router';
+
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { UserService } from '../../shared/services/user.service';
-import { environment } from '../../../environments/environment';
+import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { IError } from '../store/errors/error.reducer';
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+export const demoInterceptor: HttpInterceptorFn = (req, next) => {
+  const userSrvc = inject(UserService);
+  let router = inject(Router)
+  let toastService = inject(MessageService)
+  let errorMessage = '';
 
-  constructor(private injector: Injector, private userService: UserService) {}
 
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    //console.log('Test Interceptor!');
-    let authReq = request;
-    /**
-     * Clone Request with adding Token
-     */
-    const token = this.userService.getToken();
+  let tokenData: any = userSrvc.getLoginData()
+  // console.log({ tokenData });
+  // console.log({ 'req': req.url });
 
-    if (token != null) {
-      authReq = request.clone({ headers: request.headers.append(environment.tokenHeaderKey, `Bearer ${token}`) });
-      // authReq = request.clone({ setHeaders: { 'Authorization': `Bearer ${token}` }});
+  const authReq = req.url.includes('paypal') ? req : req.clone({
+    setHeaders: {
+      Authorization: `Bearer ${tokenData?.token}`
     }
+  });
 
-    return next.handle(authReq)
-      .pipe(catchError(error => {
-        /**
-         * If Request response status is 'UNAUTHORIZED'
-         * signout user and redirect to login page
-         */
-        if ( error?.error?.error.status === 'UNAUTHORIZED' ) {
-          this.userService.clearLoginUser();
-          this.injector.get(Router).navigateByUrl('/');
+  return next(authReq).pipe(
+    catchError((err: any) => {
+      // console.log({ authReq });
+      if (!req.url.includes('paypal')) {
+        if (err instanceof HttpErrorResponse) {
+          if (err.status === 401) {
+            userSrvc.toastMessage('Unauthorized', 'error', 'Please login again.')
+            userSrvc.clearLoginUser('true')
+          } else {
+            console.error('HTTP error:', err);
+            userSrvc.setErrorMassage(err.error.message)
+          }
+        } else {
+          console.error('unknown error:', err);
+          userSrvc.setErrorMassage(err.error.message)
         }
-        return throwError(error.error);
-      }));
-  }
-}
-
-export const authInterceptorProviders = [
-  { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
-];
+      }
+      return throwError(() => err);
+    })
+  );;
+};

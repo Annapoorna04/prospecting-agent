@@ -25,6 +25,7 @@ import { PaymentService } from '../../features/company/services/payment.service'
 import { Router } from '@angular/router';
 import { ILoginData } from '../../features/company/models/company.model';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { MessageService } from 'primeng/api';
 
 /**
  * Key variables can be moved to environment files
@@ -50,6 +51,7 @@ export class UserService {
     private store: Store<IAppState>,
     private router: Router,
     private paypalService: PaymentService,
+    private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.store
@@ -58,35 +60,34 @@ export class UserService {
   }
 
 
-  MFASetup(email: string): Observable<DataResponseType<{authenticatorKey: string}>> {
+  MFASetup(email: string): Observable<DataResponseType<{ authenticatorKey: string }>> {
     const url = `${this.aggBaseUrl}/Account/MFASetup?email=${email}`;
     return this.http.get<any>(url);
   }
 
-  postMFAClient(payload: {code: string,email: string}) {
+  postMFAClient(payload: { code: string, email: string }) {
     const url = `${this.aggBaseUrl}/Account/MFAClient`;
-    return this.http.post<any>(url,payload);
+    return this.http.post<any>(url, payload);
   }
 
-  login2FA(payload: {email: string, userType: string, mfaCode: string}) {
-    let endPoint:string = '';
-    switch(payload.userType)
-    { 
+  login2FA(payload: { email: string, userType: string, mfaCode: string }) {
+    let endPoint: string = '';
+    switch (payload.userType) {
       case userRoleConstants.interviewerExternal:
         endPoint = 'interviewerlogin2FA';
         break;
       case userRoleConstants.candidate:
         endPoint = 'CandidateLogin2FA';
         break;
-      default: 
-      endPoint = 'CompanyLogin2FA'  
-      break;
+      default:
+        endPoint = 'CompanyLogin2FA'
+        break;
     }
     const url = `${this.aggBaseUrl}/Account/${endPoint}`;
-    return this.http.post<any>(url,payload);
+    return this.http.post<any>(url, payload);
   }
 
-  checkMFA(email: string): Observable<any>{
+  checkMFA(email: string): Observable<any> {
     const url = `${this.aggBaseUrl}/Common/CheckMFA?email=${email}`;
     return this.http.get<any>(url);
   }
@@ -96,13 +97,13 @@ export class UserService {
     return this.http.post<any>(url, { code: this.loggedInUser?.phone });
   }
 
-  disableMfa(email: string):Observable<any> {
+  disableMfa(email: string): Observable<any> {
     const url = `${this.aggBaseUrl}/Account/DisableMfa?email=${email}`;
     return this.http.get<any>(url);
   }
 
 
-  
+
   navigateToDashboard() {
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
@@ -110,21 +111,21 @@ export class UserService {
       if (logdata)
         loginData = JSON.parse(logdata)
       let userType: any = loginData?.userType?.[0];
-      
-      switch(userType) {
+
+      switch (userType) {
         case userRoleConstants.companyAdmin:
-        this.router.navigate(['/company/dashboard']);
-        break;
-      case userRoleConstants.candidate:
-        this.router.navigate(['/jobseeker/candidate-dashboard']);
-        break;
-      case userRoleConstants.interviewerExternal:
-        this.router.navigate(['/interviewer/dashboard']);
-        break;  
-      default:
+          this.router.navigate(['/company/dashboard']);
+          break;
+        case userRoleConstants.candidate:
+          this.router.navigate(['/jobseeker/candidate-dashboard']);
+          break;
+        case userRoleConstants.interviewerExternal:
+          this.router.navigate(['/interviewer/dashboard']);
+          break;
+        default:
+      }
     }
   }
-}
 
   verifyRecaptcha(token: string) {
     const url = `http://192.168.1.193:3000/verify-recaptcha`;
@@ -200,6 +201,14 @@ export class UserService {
     return '';
   }
 
+  toastMessage(summary: any, severity: any, detail: any) {
+    this.toastService.add({
+      summary: summary,
+      severity: severity,
+      detail: detail
+    });
+  }
+
   isCompanyCreated() {
     let loginData: any = localStorage.getItem('loginData');
     if (loginData) {
@@ -217,13 +226,13 @@ export class UserService {
     }
   }
 
-   getErrorMassage(): string {
+  getErrorMassage(): string {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem('errorMassage') ?? '';
     } else return '';
   }
 
-  clearLoginUser(route?: string): void {
+  clearLoginUser(showUnauthorized?: string): void {
     const keysToExclude = [
       'payment-transaction-detils',
       'errorPaymentApi',
@@ -235,10 +244,10 @@ export class UserService {
       this.clearLocalStorageExcept(keysToExclude);
       this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
-      if (!route)
-        setTimeout(() => {
-          this.router.navigateByUrl('/home');
-        }, 5);
+      sessionStorage.setItem('showUnauthorized', showUnauthorized ? showUnauthorized : 'false')
+      setTimeout(() => {
+        this.router.navigateByUrl('/home');
+      }, 5);
     }
   }
 
@@ -330,7 +339,7 @@ export class UserService {
         break;
       case 'candidate':
         url += 'candidatelogin';
-        break;  
+        break;
       case 'interviewer':
         url += 'interviewerlogin';
         break;
