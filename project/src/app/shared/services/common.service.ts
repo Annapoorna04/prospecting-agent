@@ -234,7 +234,7 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/rescheduleinterviewtoken?token=${token}`)
   }
 
-  isEighteenOrOlder(dobString: Date): boolean {
+  isEighteenOrOlder(dobString: Date | string): boolean {
     const dob = new Date(dobString);
     const today = new Date();
     const age = today.getFullYear() - dob.getFullYear();

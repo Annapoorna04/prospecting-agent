@@ -13,6 +13,7 @@ import { CompanyService } from '../../services/company.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
 import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
+import { CommonService } from '../../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
@@ -61,7 +62,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     modifiedBy: new FormControl(''),
     modifiedDate: new FormControl(''),
     isActive: new FormControl(''),
-    dateOfBirth: new FormControl('', [Validators.required]),
+    dateOfBirth: new FormControl('', {validators: [Validators.required]}),
     overallExperience: new FormControl(0, [Validators.required]),
     yearsOfExperience: new FormControl(0, [Validators.required]),
   });
@@ -91,6 +92,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     private userService: UserService,
     private companyService: CompanyService,
     private toastService: MessageService,
+    private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private otpVerificationService: OtpVerificationService
   ) {}
@@ -388,5 +390,19 @@ export class CreateProfileSecondScreenComponent implements OnInit {
 
     const fileExtension = fileName.split('.').pop()?.toLowerCase();
     return !!fileExtension && allowedExtensions.includes('.' + fileExtension);
+  }
+
+  onDOBChange(){
+    if(this.createCompanyUserForm.get('dateOfBirth')?.value){
+      if(!this.commonService.isEighteenOrOlder(this.createCompanyUserForm.get('dateOfBirth')?.value || '')){
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Age should be atleast 18 years.',
+          life: 3000
+        });
+        this.createCompanyUserForm.get('dateOfBirth')?.setValue(null);
+      }
+    }
   }
 }

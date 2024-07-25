@@ -42,6 +42,15 @@ footer {
       color: #999999;
       font-size: 30px;
    }
+
+   label {
+      color: black;
+      margin-bottom: unset;
+   }
+
+   .p-button-text{
+      color: #1BA80F;
+   }
 }
 
 main {
@@ -118,4 +127,17 @@ video {
    border: 5px solid #7D5260;
    width: 38px;
    font-weight: 600;
+}
+
+.terms {
+   padding: 30px 70px;
+
+   label {
+      color: #1BA80F;
+   }
+
+   .agg {
+      font-size: 16px;
+      font-weight: 500;
+   }
 }

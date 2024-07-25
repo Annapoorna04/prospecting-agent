@@ -19,6 +19,8 @@ export class BotInterviewComponent {
 
   @ViewChild("videoElement") public videoElement!: ElementRef;
   private stream: MediaStream | null = null;
+  viewTermAndConditions: boolean = true;
+  TandCChecked: boolean = false;
 
   skillset = [{
     label: 'JAVA',
@@ -62,7 +64,7 @@ export class BotInterviewComponent {
   }
 
   async ngAfterViewInit() {
-    await this.setupDevicesid();
+    // await this.setupDevicesid();
   }
 
   async setupDevicesid() {
@@ -111,5 +113,10 @@ export class BotInterviewComponent {
       });
       return;
     }
+  }
+
+  async acceptTandC(){
+    this.viewTermAndConditions = false;
+    await this.setupDevicesid();
   }
 }

@@ -315,6 +315,8 @@ export class CompanyDashboardComponent implements OnInit {
         return formObject
       })
       this.loaderService.hideLoading()
+    }, error => {
+      this.loaderService.hideLoading()
     });
   }
 

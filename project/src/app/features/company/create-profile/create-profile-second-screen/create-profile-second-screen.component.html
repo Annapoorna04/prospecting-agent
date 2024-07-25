@@ -97,7 +97,7 @@
                                     placeholder="Select" [control]="createCompanyUserForm.controls['departmentID']"
                                     [showClear]="false" label="Department" [required]="true" [options]="masterData?.departments ?? []"
                                     requiredErrorMessage="Please select Department.">
-                                 </hb-dropdown>
+                                 </hb-dropdown> 
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
@@ -106,14 +106,18 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
-                                    [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate">
-                                    <ng-container errorMessages>
+                                 <label>Date of Birth<span class="mandatory">*</span></label>
+                                        <p-calendar formControlName="dateOfBirth" [showIcon]="true" placeholder="Select Date of Birth"
+                                            [maxDate]="maxDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
+                                 <!-- <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
+                                    [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate"
+                                    (ngModelChange)="onDOBChange()" (handleSelectEvent)="onDOBChange()">
+                                    <ng-container errorMessages> -->
                                        <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.controls.dateOfBirth?.errors?.['required']">Please
+                                          *ngIf="createCompanyUserForm.get('dateOfBirth')?.touched && createCompanyUserForm.get('dateOfBirth')?.errors?.['required']">Please
                                           select DOB.</small>
-                                    </ng-container>
-                                 </hb-calendar-input>
+                                    <!-- </ng-container> -->
+                                 <!-- </hb-calendar-input> -->
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <label>Country<span class="mandatory">*</span></label>
