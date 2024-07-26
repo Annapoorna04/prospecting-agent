@@ -149,7 +149,7 @@ export class CompanyDashboardComponent implements OnInit {
 
   }
 
-  viewAllEmployee(){
+  viewAllEmployee() {
     this.router.navigate(['/company/users'])
   }
 
@@ -315,9 +315,10 @@ export class CompanyDashboardComponent implements OnInit {
         return formObject
       })
       this.loaderService.hideLoading()
-    }, error => {
-      this.loaderService.hideLoading()
-    });
+    },
+      (error: any) => {
+        this.loaderService.hideLoading()
+      });
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
@@ -754,7 +755,7 @@ export class CompanyDashboardComponent implements OnInit {
     const sum = this.jobCardData.ACTIVE + this.jobCardData.CLOSED + this.jobCardData.ONHOLD + this.jobCardData.CANCELLED;
     return sum
   }
-  
+
   getJobInterviewTotal() {
     const sum = this.interviewCardData.FinalSelection + this.interviewCardData.Cancelled +
       this.interviewCardData.InterviewCompleted + this.interviewCardData.InterviewScheduled;

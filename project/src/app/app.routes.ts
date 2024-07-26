@@ -39,6 +39,9 @@ export const routes: Routes = [
   {
     path: 'superAdmin', canActivate: [HomeGuard], loadChildren: () => import('./features/superadmin/superadmin.module').then(m => m.SuperAdminModule),
   },
+  // {
+  //   path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
+  // },
   {
     path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
   },

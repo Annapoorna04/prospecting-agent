@@ -1580,7 +1580,7 @@ export class CandidateProfileComponent implements OnInit {
     // }).slice(0, 100);  
   }
 
-  Languageitemss: any;
+  Languageitemss: any[] = [];
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
@@ -1596,7 +1596,7 @@ export class CandidateProfileComponent implements OnInit {
       }
     })
     if (matchFound == 0) {
-      this.Languageitemss = null
+      this.Languageitemss = []
       this.toastService.add({
         severity: 'warn',
         summary: 'Input error',

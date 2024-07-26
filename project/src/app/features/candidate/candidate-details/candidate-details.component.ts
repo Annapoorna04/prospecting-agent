@@ -1228,7 +1228,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
     })
     if (matchFound == 0) {
-      this.Languageitemss = null
+      this.Languageitemss = []
       this.toastService.add({
         severity: 'warn',
         summary: 'Input error',

@@ -550,8 +550,8 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.isActive = true
     formObject.isDeleted = true
 
-    console.log(formObject);
-    return
+    // console.log(formObject);
+    // return
 
     this.loader.showLoading()
 

@@ -1097,13 +1097,13 @@ export class InterviewerDetailsComponent implements OnInit {
 
   pSearch(e: any) {
     //console.log('from search', e)
-  }
+  }  
 
 
 
   selectedItems: any[] | undefined;
 
-  Languageitemss: any;
+  Languageitemss: any[] = [];
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
@@ -1119,7 +1119,7 @@ export class InterviewerDetailsComponent implements OnInit {
       }
     })
     if (matchFound == 0) {
-      this.Languageitemss = null
+      this.Languageitemss = []
       this.toastService.add({
         severity: 'warn',
         summary: 'Input error',
