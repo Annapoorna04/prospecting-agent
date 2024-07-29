@@ -236,6 +236,7 @@
     .job-desc{
       font-weight: 600 !important;
     }
+    background-color: #e2f9e1;
 
 }
 
@@ -264,6 +265,14 @@ tr {
 }
 
 tr:last-child {
+  border-bottom: none;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #d1d1d1;
+}
+
+.border-bottom:last-child {
   border-bottom: none;
 }
 

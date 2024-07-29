@@ -241,10 +241,10 @@ export class HeaderNavbarComponent implements OnInit {
         }
       });
 
-      console.log("allNotification", this.allNotification)
+      // console.log("allNotification", this.allNotification)
       this.groupNotifitaions();
 
-      console.log("group by category", this.notificationData)
+      // console.log("group by category", this.notificationData)
     });
 
     onMessage(this.msg, (payload: any) => {
