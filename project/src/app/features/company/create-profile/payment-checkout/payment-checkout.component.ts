@@ -8,12 +8,12 @@ import { PaymentService } from '../../services/payment.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 // import html2pdf from 'html2pdf.js';
 import { MessageService } from 'primeng/api';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../../../shared/services/user.service';
 import { ToastrService } from 'ngx-toastr';
 import { lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
-
+import html2pdf from 'html2pdf.js';
 @Component({
   selector: 'hb-payment-checkout',
   templateUrl: './payment-checkout.component.html',
@@ -42,7 +42,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
 
   visible = false
-
+  errorVisible = false
   transactionDetail = {
     transactionDate: new Date(),
     transactionNumber: null,
@@ -63,6 +63,8 @@ export class PaymentCheckoutComponent implements OnInit {
   subscriptionId: number = 0
   count = 0
   currentUser: any
+  subscriptionDetail: any
+  selectedSubscription: any
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -72,6 +74,7 @@ export class PaymentCheckoutComponent implements OnInit {
     private toastService: MessageService,
     private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(DOCUMENT) private document: Document,
     private toastr: ToastrService,
     private roleService: CompanyService,
     private render: Renderer2) {
@@ -79,8 +82,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       this.currentUser = localStorage.getItem('loginData')
-      if(this.currentUser) 
-      this.currentUser = JSON.parse(this.currentUser)
+      if (this.currentUser)
+        this.currentUser = JSON.parse(this.currentUser)
       this.currentUser = this.currentUser.email
 
       if (localStorage.getItem(`${this.currentUser}timerDurationInSeconds`) && this.userService.getTimer(this.currentUser) == 'Timer expired') {
@@ -90,8 +93,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
       if (localStorage.getItem(`${this.currentUser}paymentcount`)) {
         let temp: any = localStorage.getItem(`${this.currentUser}paymentcount`)
-        if(temp)
-        temp = JSON.parse(temp)
+        if (temp)
+          temp = JSON.parse(temp)
         temp = Number(temp)
         this.count = temp
         if (this.count > 10) {
@@ -112,24 +115,137 @@ export class PaymentCheckoutComponent implements OnInit {
         }
       }
       this.loginData = localStorage.getItem('loginData')
-      if(this.loginData)
-      this.loginData = JSON.parse(this.loginData)
+      if (this.loginData)
+        this.loginData = JSON.parse(this.loginData)
     }
   }
-
-
+  transactionStatus: any
+  paymentId: any
+  receivedSubriptionId: any
   ngOnInit(): void {
-    alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
-    this.route.params.subscribe((params: any) => {
-      this.subscriptionId = +params.id
-    })
+    if (isPlatformBrowser(this.platformId)) {
 
-    this.route.queryParamMap.subscribe((e: any) => {
-      this.routeData = e.params
-      this.transactionDetail.amountPaid = `${this.routeData.amount}/${this.toTitleCase(this.routeData?.subscription_type)}`
-      this.transactionDetail.expiryDate = this.calculateNewDate(this.transactionDetail.purchaseDate, this.routeData.subscription_type)
+      this.route.params.subscribe((params: any) => {
+        this.subscriptionId = params.id
+      })
+      this.loadingService.showLoading()
+      this.paypalService.fetchSubscriptionPlan().subscribe({
+        next: (response: any) => {
+          this.route.queryParamMap.subscribe((e: any) => {
+            this.routeData = e.params
+            this.transactionStatus = this.routeData.payment_status
+            if (this.transactionStatus == 'success') {
+              this.handleSuccess()
+            } else if (this.transactionStatus == 'error') {
+              this.handleError()
+            }
+            if (!this.routeData?.payment_status) {
+              alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
+            }
+          })
+
+          this.subscriptionDetail = response.data
+
+          this.route.params.subscribe((e: any) => {
+            console.log(e);
+            if (e?.id) {
+              this.receivedSubriptionId = e.id
+            }
+          })
+          // console.log(this.subscriptionDetail);
+          // console.log(this.receivedSubriptionId);
+
+          this.subscriptionDetail.forEach((e: any) => {
+            e?.subscriptions.forEach((dat: any) => {
+              if (dat?.subscriptionID == this.receivedSubriptionId) {
+                this.selectedSubscription = dat
+              }
+            })
+          })
+          console.log(this.selectedSubscription);
+          this.loadingService.hideLoading()
+
+        },
+        error: (err: any) => {
+          this.loadingService.hideLoading()
+
+        }
+      })
+
+      // this.renderPaypal()
+    }
+  }
+  fetchedPaymentDetails: any
+  handleSuccess() {
+    this.paymentId = this.routeData.paymentid
+    this.loadingService.showLoading()
+
+    this.paypalService.getPaymentDetails(this.paymentId).subscribe({
+      next: (data: any) => {
+        let loginData: any = this.userService.getLoginData()
+        this.fetchedPaymentDetails = data?.data
+
+        this.payloadDetails = sessionStorage.getItem('payloadDetails')
+        this.payloadDetails = JSON.parse(this.payloadDetails)
+
+        console.log('fetchedPaymentDetails', this.fetchedPaymentDetails);
+        console.log('payloadDetails', this.payloadDetails);
+
+        if (!this.payloadDetails || loginData?.companyCode != this.fetchedPaymentDetails?.companyCode) {
+          this.toastService.add({
+            summary: 'Payment error',
+            severity: 'error',
+            detail: 'Invalid payment id.',
+          });
+          this.visible = false
+          this.resetRoute()
+        } else {
+
+          let formObject: any = {}
+
+          formObject.paymentId = this.paymentId
+          formObject.subscriptionID = this.payloadDetails?.subscriptionID
+          formObject.companyCode = this.payloadDetails?.companyCode
+          formObject.amount = this.payloadDetails?.amount
+          formObject.createdBy = this.payloadDetails?.createdBy
+          formObject.userID = this.payloadDetails?.userID
+          formObject.companyID = this.payloadDetails?.companyID
+          formObject.subscriptionStatus = 'Paid'
+
+          this.paypalService.savePaymentDetails(this.paymentId, formObject).subscribe({
+            next: (data: any) => {
+              this.visible = true
+              loginData.subscriptionID = this.payloadDetails?.subscriptionID
+              loginData.subscriptionExpiryDate = this.payloadDetails?.subscriptionExpiryDate
+              loginData.isSubscriptionExpired = false
+              localStorage.setItem('loginData', JSON.stringify(loginData))
+              sessionStorage.removeItem('payloadDetails')
+              this.loadingService.hideLoading()
+            }, error: (err: any) => {
+              this.loadingService.hideLoading()
+            }
+          })
+        }
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading()
+      }
     })
-    this.renderPaypal()
+  }
+
+  resetRoute() {
+    const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
+    this.router.navigate([currentPath], { queryParams: {} });
+  }
+
+  handleError() {
+    this.errorVisible = true
+  }
+
+  getSubName(data: any) {
+    if (!data) return ''
+    data.split('_')
+    return data[0]
   }
 
   renderPaypal() {
@@ -320,19 +436,21 @@ export class PaymentCheckoutComponent implements OnInit {
         amount: this.routeData?.amount,
         createdBy: this.loginData?.email,
         subscriptionID: this.subscriptionId,
+        subscriptionExpiryDate: this.transactionDetail.expiryDate,
         userID: this.loginData?.userID,
         companyID: this.loginData?.companyID.toString(),
         transactionID: this.paymentDetails?.orderID,
         paymentStatus: this.capturedDetails?.status,
         transactionFee: this.fetchedOrderDetails?.purchase_units[0]?.payments?.captures[0]?.seller_receivable_breakdown?.paypal_fee.value,
         subscriptionStatus: 'active',
-        subscriptionExpiryDate: this.transactionDetail.expiryDate,
         transactionDate: new Date(this.fetchedDetails.create_time).toISOString()
       }))
     }
     this.loadingService.hideLoading();
 
   }
+
+
 
   toTitleCase(str: string) {
     return str.replace(
@@ -359,14 +477,13 @@ export class PaymentCheckoutComponent implements OnInit {
     this.paypalService.createPaymentIntent(payload).subscribe({
       next: (data: any) => {
         let temp: any = localStorage.getItem('loginData')
-        if(temp)
-        temp = JSON.parse(temp)
+        if (temp)
+          temp = JSON.parse(temp)
         let formObject = { ...temp }
         formObject.subscriptionID = this.subscriptionId
         formObject.isSubscriptionExpired = false
 
         localStorage.setItem('loginData', JSON.stringify(formObject))
-
         let formObject2 = { ...temp }
         formObject2.subscriptionID = this.subscriptionId
         formObject2.subscriptionExpiryDate = this.transactionDetail.expiryDate
@@ -374,7 +491,6 @@ export class PaymentCheckoutComponent implements OnInit {
         this.loginData = formObject2;
         this.visible = true
         this.loadingService.hideLoading();
-
         // this.downloadAsPDF()
         localStorage.removeItem('payment-transaction-detils')
       },
@@ -440,25 +556,21 @@ export class PaymentCheckoutComponent implements OnInit {
     }
   }
 
+  downloadPDF() {
+    const element = this.contentToConvert.nativeElement;
+    const originalDisplay = element.style.display;
+    element.style.display = 'block';
+    const options = {
+      margin: [10, 10],
+      filename: `${this.fetchedPaymentDetails?.companyCode}_${this.selectedSubscription?.subscriptionName}_Receipt.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
 
-  downloadAsPDF() {
-    if (typeof document !== 'undefined') {
-    const content = this.contentToConvert.nativeElement.innerHTML;
-    // Create a hidden iframe
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-    // Set iframe content if contentDocument is available
-    // if (iframe.contentDocument) {
-    //   iframe.contentDocument.body.innerHTML = content;
-    //   // Generate PDF from iframe content
-    //   html2pdf().from(iframe.contentDocument.body).save('document.pdf');
-    // } else {
-    //   console.error('Failed to create PDF. iframe.contentDocument is null.');
-    // }
-    // Remove the iframe
-    document.body.removeChild(iframe);
-    }
+    html2pdf().from(element).set(options).save().finally(() => {
+      element.style.display = originalDisplay;
+    });
   }
 
 
@@ -530,6 +642,70 @@ export class PaymentCheckoutComponent implements OnInit {
       return e.featureID == id
     })
     return temp[0]
+  }
+
+  payloadDetails: any
+
+  stripeCheckout() {
+    if (isPlatformBrowser(this.platformId)) {
+      console.log(this.selectedSubscription);
+
+      let loginData: any = this.userService.getLoginData()
+      let fo: any = {}
+      fo.subscriptionID = this.selectedSubscription?.subscriptionID
+      const { protocol, host } = this.document.location;
+      let baseurl = `${protocol}//${host}/`;
+      fo.Domain = baseurl
+      fo.companyCode = loginData?.companyCode
+      fo.currency = this.selectedSubscription?.currency
+      fo.amount = this.selectedSubscription?.amount
+      fo.createdBy = loginData?.email
+      fo.userID = loginData?.userID
+      fo.companyID = loginData?.companyID.toString()
+      fo.transactionID = 'Hiperbrain'
+      fo.paymentStatus = 'Hiperbrain'
+      fo.transactionFee = "0.0"
+      fo.subscriptionStatus = 'Hiperbrain'
+      fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.selectedSubscription.subscriptionType.toLowerCase())))
+      fo.transactionDate = this.convertToDateISOString(new Date())
+
+      this.payloadDetails = JSON.parse(JSON.stringify(fo))
+      sessionStorage.setItem('payloadDetails', JSON.stringify(this.payloadDetails))
+
+      console.log(fo);
+      this.loadingService.showLoading()
+      this.paypalService.stripeCheckout(fo).subscribe({
+        next: (data: any) => {
+          this.loadingService.hideLoading()
+          if (isPlatformBrowser(this.platformId)) {
+            window.location.href = data.message;
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.loadingService.hideLoading()
+        }
+      })
+
+    }
+
+  }
+
+  convertToDateISOString(dateString: any): string {
+    if (typeof dateString == 'object') {
+      let dateObj = new Date(dateString);
+      dateObj.setDate(dateObj.getDate() + 1);
+      dateObj.setUTCHours(0, 0, 0, 0);
+      let midnightUTCString = dateObj.toISOString();
+      return midnightUTCString;
+    } else {
+
+      if (dateString.includes('T')) {
+        return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+      } else {
+        return `${dateString}T00:00:00.000Z`;
+      }
+    }
   }
 
 

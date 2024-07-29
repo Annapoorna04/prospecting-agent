@@ -56,7 +56,7 @@
     "express": "^4.18.2",
     "file-saver": "^2.0.5",
     "google-libphonenumber": "^3.2.33",
-    "html2pdf.js": "^0.10.1",
+    "html2pdf.js": "^0.9.0",
     "intl-input-phone": "^0.0.9",
     "luxon": "^3.4.4",
     "moment": "^2.30.1",

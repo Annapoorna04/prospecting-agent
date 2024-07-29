@@ -1,6 +1,6 @@
 <hb-email-header></hb-email-header>
 
-<div class="tile">
+<div class="tile" style="min-height: 90vh;">
     <div style="padding: 30px;padding-bottom: 0px;">
         <div class="payment-head">
             <div class="head-title">
@@ -12,8 +12,9 @@
         </div>
         <div class="tile" style="margin: 20px 0px;">
             <div class="payment-body-desc">
-                You have choosen {{routeData?.plan_type | lowercase}} plan - <span
-                    style="font-size: 12px;color:black">Your Credit Card will charge on {{routeData?.subscription_type |
+                You have choosen {{getSubName(selectedSubscription?.subscriptionName) | lowercase}} plan - <span
+                    style="font-size: 12px;color:black">Your Credit Card will charge on
+                    {{selectedSubscription?.subscriptionType |
                     titlecase}} Basis</span>
             </div>
             <div class="payment-body-sub-body">
@@ -23,15 +24,16 @@
                             <img [src]="images.credit">
                         </div>
                         <div class="col-lg-9">
-                            <h5 class="h5-override">{{routeData?.total_creds | lowercase}} Credits +</h5>
-                            <p *ngIf="routeData?.subscription_type != 'free' ">{{routeData?.total_free_creds |
-                                lowercase}} free credits</p>
+                            <h5 class="h5-override">{{selectedSubscription?.credit }} Credits +</h5>
+                            <p *ngIf="selectedSubscription?.subscription_type != 'free' ">
+                                {{selectedSubscription?.freeCredit }} free credits</p>
                         </div>
                     </div>
                 </div>
                 <div class="payment-body-content-amount">
-                    $&nbsp;{{routeData?.amount | lowercase}}&nbsp;/<span
-                        class="payment-body-sub-type">{{routeData?.subscription_type | titlecase}}</span>
+                    $&nbsp;{{selectedSubscription?.amount }}&nbsp;/<span
+                        class="payment-body-sub-type">{{selectedSubscription?.subscriptionType == 'MONTHLY' ? 'Month' :
+                        'Year'}}</span>
                 </div>
             </div>
         </div>
@@ -42,190 +44,31 @@
 
         <div style="padding: 30px; padding-top: 10px;">
 
-            <div class="row">
+            <!-- <div class="row">
                 <div class="col-lg-12 mt-4">
                     <div class="head-title" style="margin-bottom : 10px;">
                         Select your payment method
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <div class="row">
 
-                <div #paymentRef>
+                <!-- <div #paymentRef>
 
-                </div>
-
-                <!-- <div >
-                  <div>
-                    <label>Payment Details</label>
-                    <pre #paymentDetailsSection></pre>
-                  </div>
-                  
-                  <div>
-                    <label>Fetched Details</label>
-                    <pre #fetchedDetailsSection></pre>
-                  </div>
-                  
-                  <div>
-                    <label>Captured Details</label>
-                    <pre #capturedDetailsSection></pre>
-                  </div>
                 </div> -->
-                <!--                 
-                <div style="background-color: rgb(208, 211, 210); padding: 20px;">
-                  
-                  <div style="padding: 10px 0px;">
-                    <button (click)="generateToken()" >Generate access token</button>
-                  </div>
-                
-                
-                  <div>
-                    <label>Login Details</label>
-                    <pre #loginDetailSection></pre>
-                  </div>
-                
-                  <div >
-                    <button (click)="getOrderDetails()" >Get Order Detail</button>
-                  </div>
-                
-                  <div>
-                    <label>Order Details</label>
-                    <pre #fetchedOrderSection></pre>
-                  </div>
-                
-                </div> -->
-
-
-                <!-- <div class="col-lg-12">
-                    <div class="cc-selector">
-                        <input checked="checked" id="visa" type="radio" name="credit-card" value="visa" />
-                        <label class="drinkcard-cc visa" for="visa"></label>
-                        <input id="mastercard" type="radio" name="credit-card" value="mastercard" />
-                        <label class="drinkcard-cc mastercard" for="mastercard"></label>
-                        <input id="paypal" type="radio" name="credit-card" value="paypal" />
-                        <label class="drinkcard-cc paypal" for="paypal"></label>
-                    </div>
-                </div> -->
-
-                <!-- <form [formGroup]="paymentForm">
-                    <div class="row">
-                        <div class="col-lg-12" style="position: relative;">
-                            <hb-textinput ngDefaultControl [required]="true" label="Card Number"  
-                                requiredErrorMessage="Please enter your card number." [formControlName]="'cardNumber'"
-                                appCardFormat appBlockCopyPaste (ngModelChange)="validateCard($event)" >
-                             
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'cardNumber')">Please enter your card
-                                        number.
-                                    </small>
-                                    <small class="block text-danger"
-                                        *ngIf="(paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors?.['invalidCard']) || invalidCard">
-                                        Invalid Card number.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
-                             <div style="position: absolute; left: 80%;" [ngStyle]="(paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors?.['invalidCard']) || invalidCard ? {'top': '35%'} : {'top': '45%'} " >
-                                {{cardtype}}
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="Expiration Date"
-                                requiredErrorMessage="Please enter card expiration date." [inputType]="'dateMonth'"
-                                [formControlName]="'expirationDate'" [placeholder]="'MM/YY'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'expirationDate')">Please
-                                        enter card expiration date.</small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="CVV Code" [inputType]="'number'"
-                                requiredErrorMessage="Please enter CVV Code" [formControlName]="'cvv'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'cvv')">Please
-                                        enter your CVV Code.
-                                    </small>
-                                    <small class="block text-danger"
-                                        *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors?.['pattern']">Invalid
-                                        CVV Code.
-                                    </small>
-
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-                        <div class="col-lg-12">
-                            <hb-textinput ngDefaultControl [required]="true" label="Card holder name"
-                                requiredErrorMessage="Please enter your card holder name."
-                                [formControlName]="'cardHolderName'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'cardHolderName')">Please enter your
-                                        card holder name.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="Country" type="country"
-                                requiredErrorMessage="Please enter card country." [formControlName]="'country'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'country')">Please
-                                        enter card country.</small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="State"
-                                requiredErrorMessage="Please enter state" [formControlName]="'state'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'cvv')">Please
-                                        enter your state.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl [required]="true" label="Street Address" type="date"
-                                requiredErrorMessage="Please enter card Street address."
-                                [formControlName]="'streetAddress'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'streetAddress')">Please
-                                        enter card Street address.</small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-                        <div class="col-lg-6 col-md-6">
-                            <hb-textinput ngDefaultControl label="Pincode" [required]="true" [inputType]="'number'"
-                                requiredErrorMessage="Please enter pincode" [formControlName]="'pincode'">
-                                <ng-container nextErrorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="requiredErrorCondition(paymentForm,'pincode')">Please
-                                        enter your pincode.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
-
-                    </div>
-                </form> -->
-
 
                 <div class="container">
                     <div class="row">
-                        <div class="col-lg-12 mt-4">
-                            <!-- <button pButton type="button" label="Continue" class="p-button-primary  me-2"
-                                (click)="submitPayment()"></button> -->
-                            <button pButton type="button" label="Back" class="p-button p-button-danger"
+                        <div style="display: flex;gap: 10px;">
+
+                            <button pButton type="button" label="Change Plan" class="p-button p-button-danger"
                                 (click)="onBackClick()"></button>
+
+                            <button pButton [disabled]="!selectedSubscription" type="button" label="Proceed to checkout"
+                                class="p-button-primary  me-2" (click)="stripeCheckout()"></button>
+
+
                         </div>
                     </div>
                 </div>
@@ -250,7 +93,7 @@
                     Payment Successful
                 </div>
                 <div style="color: #627E9A;font-size: 20px;">
-                    {{transactionDetail.transactionDate | date:'dd-MM-YYYY'}}
+                    {{payloadDetails?.transactionDate | date:'dd-MM-YYYY'}}
                 </div>
             </div>
 
@@ -259,43 +102,45 @@
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Transaction&nbsp;Number&nbsp;:
                     </div>
-                    <div class="col-lg-6 col-md-6">
-                        {{transactionDetail.transactionNumber}}
+                    <div class="col-lg-6 col-md-6 text-wrapper">
+                        {{fetchedPaymentDetails?.transactionID}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Payment&nbsp;Status&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        {{transactionDetail.paymentStatus | titlecase}}
+                        <!-- {{payloadDetails?.paymentStatus | titlecase}} -->
+                        {{'Paid'}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Amount&nbsp;Paid&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        ${{transactionDetail.amountPaid}}
+                        ${{payloadDetails?.amount}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Payment&nbsp;Mode&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        {{transactionDetail.paymentMode | titlecase}}
+                        <!-- {{payloadDetails?.paymentMode | titlecase}} -->
+                        {{'Card'}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Purchase&nbsp;Date&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        {{transactionDetail.purchaseDate | date:'dd-MM-YYYY'}}
+                        {{payloadDetails?.transactionDate | date:'dd-MM-YYYY'}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                         Expiry&nbsp;Date&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        {{transactionDetail.expiryDate | date:'dd-MM-YYYY'}}
+                        {{payloadDetails?.subscriptionExpiryDate | date:'dd-MM-YYYY'}}
                     </div>
 
                 </div>
@@ -305,7 +150,7 @@
                 <div class="row">
                     <div class="col-lg-12 mt-4" style="width: 100%; justify-content: center;display:flex">
                         <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
-                            class="p-button-primary  me-2" style="margin: 10px;" (click)="downloadAsPDF()"></button>
+                            class="p-button-primary  me-2" style="margin: 10px;" (click)="downloadPDF()"></button>
                         <button pButton type="button" label="Go to Dashboard" class=" p-button-secondary"
                             style="color: white !important;margin: 10px;" (click)="goTodashboard()"></button>
                     </div>
@@ -314,6 +159,46 @@
         </div>
     </ng-template>
 </p-dialog>
+
+<p-dialog [(visible)]="errorVisible" [closable]="false" [breakpoints]="{'960px': '75vw', '640px': '100vw'}"
+    [style]="{width: '40vw'}" [modal]="true" [baseZIndex]="10000">
+    <ng-template pTemplate="headless">
+        <div style="padding:20px;
+        z-index: 999999;
+        background: white;">
+
+            <div
+                style="display: flex;flex-direction: column; justify-content: center; align-items: center;width: 100%;gap: 10px;">
+                <i class="pi pi-times-circle" style="font-size: 3rem; color:#d50e0e ;"></i>
+                <div class="head-title">
+                    Payment Error
+                </div>
+
+            </div>
+
+            <div
+                style="display: flex;flex-direction: column; justify-content: center; align-items: center;width: 100%;gap: 10px;">
+                <div class="font-size: 1rem; mt-2">
+                    Sorry we couldn't process your payment.
+                </div>
+
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12 mt-4" style="width: 100%; justify-content: center;display:flex">
+                        <!-- <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
+                            class="p-button-primary  me-2" style="margin: 10px;" (click)="downloadAsPDF()"></button> -->
+                        <button pButton type="button" label="Continue" class=" p-button-primary"
+                            style="color: white !important;margin: 10px;" (click)="errorVisible = false"
+                            (click)="resetRoute()"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
 
 <div style="padding:20px;display: none;" #contentToConvert>
 
@@ -324,7 +209,7 @@
             Payment Successful
         </div>
         <div style="color: #627E9A;font-size: 20px;">
-            {{transactionDetail.transactionDate | date:'dd-MM-YYYY'}}
+            {{payloadDetails?.transactionDate | date:'dd-MM-YYYY'}}
         </div>
     </div>
 
@@ -334,42 +219,44 @@
                 Transaction&nbsp;Number&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{transactionDetail.transactionNumber}}
+                {{fetchedPaymentDetails?.transactionID}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                 Payment&nbsp;Status&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{transactionDetail.paymentStatus | titlecase}}
+                <!-- {{payloadDetails?.paymentStatus | titlecase}} -->
+                {{'Paid'}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                 Amount&nbsp;Paid&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                ${{transactionDetail.amountPaid}}
+                ${{payloadDetails?.amount}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                 Payment&nbsp;Mode&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{transactionDetail.paymentMode | titlecase}}
+                <!-- {{payloadDetails?.paymentMode | titlecase}} -->
+                {{'Card'}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                 Purchase&nbsp;Date&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{transactionDetail.purchaseDate | date:'dd-MM-YYYY'}}
+                {{payloadDetails?.transactionDate | date:'dd-MM-YYYY'}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                 Expiry&nbsp;Date&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{transactionDetail.expiryDate | date:'dd-MM-YYYY'}}
+                {{payloadDetails?.subscriptionExpiryDate | date:'dd-MM-YYYY'}}
             </div>
 
         </div>

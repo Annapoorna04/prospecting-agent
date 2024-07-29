@@ -33,21 +33,21 @@ export class ChoosePlanComponent implements OnInit {
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
-  loginData: any 
-  subscriptionId:any
+  loginData: any
+  subscriptionId: any
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private paypalService:PaymentService,
-  ) { 
+    private paypalService: PaymentService,
+  ) {
 
-    if(isPlatformBrowser(this.platformId)){
+    if (isPlatformBrowser(this.platformId)) {
       this.loginData = localStorage.getItem('loginData')
-      if(this.loginData)
-      this.loginData = JSON.parse(this.loginData)
+      if (this.loginData)
+        this.loginData = JSON.parse(this.loginData)
       // if(this.loginData?.subscriptionID && this.loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(this.loginData?.subscriptionExpiryDate) )
       // {
       //   this.toastService.add({
@@ -60,10 +60,10 @@ export class ChoosePlanComponent implements OnInit {
     }
   }
 
-  test(){
-    this.paymentService.createPaymentIntent({}).subscribe((e:any)=>{
+  test() {
+    this.paymentService.createPaymentIntent({}).subscribe((e: any) => {
       //console.log(e);
-      
+
     })
   }
 
@@ -73,8 +73,7 @@ export class ChoosePlanComponent implements OnInit {
     this.loadingService.showLoading();
   }
 
-  ngAfterViewInit()
-  {
+  ngAfterViewInit() {
     this.paymentService.fetchSubscriptionPlan().subscribe({
       next: (response: any) => {
         //console.log(response)
@@ -137,7 +136,7 @@ export class ChoosePlanComponent implements OnInit {
   onSave() {
     let temp = this.selectedTab != 'FREE' ? this.selectedSubscriptionType == 'monthly' ? 0 : 1 : 0
 
-    if(this.selectedTab == 'FREE'){
+    if (this.selectedTab == 'FREE') {
       let formObject = {
         companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
         currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
@@ -159,16 +158,18 @@ export class ChoosePlanComponent implements OnInit {
 
 
     if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
-      this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`], {
-        queryParams: {
-          plan_type: this.selectedTab,
-          amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
-          currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
-          subscription_type: this.selectedSubscriptionType,
-          total_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.credit,
-          total_free_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.freeCredit,
-        },
-      })
+      this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`])
+
+      // , {
+      //   queryParams: {
+      //     plan_type: this.selectedTab,
+      //     amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
+      //     currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
+      //     subscription_type: this.selectedSubscriptionType,
+      //     total_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.credit,
+      //     total_free_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.freeCredit,
+      //   },
+      // }
     }
     else {
       this.toastService.add({

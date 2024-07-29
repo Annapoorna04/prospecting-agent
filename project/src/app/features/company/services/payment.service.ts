@@ -33,7 +33,7 @@ export class PaymentService {
         const currentDate = new Date();
         return targetDate < currentDate;
     }
-    
+
 
     updatePaymentSubject(newValue: boolean) {
         this.paymentErrorHaldlingSubject.next(newValue);
@@ -41,6 +41,12 @@ export class PaymentService {
 
     fetchSubscriptionPlan() {
         return this.http.get<any>(`${environment.aggBaseUrl}/Common/getsubscription`).pipe(map((response: any) => {
+            return response
+        }))
+    }
+
+    stripeCheckout(payload: any) {
+        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/createpayment`, payload).pipe(map((response: any) => {
             return response
         }))
     }
@@ -59,6 +65,13 @@ export class PaymentService {
         return this.http.post<any>(`${environment.aggBaseUrl}/payment/createpaymentandsubscription`, body)
     }
 
+    getPaymentDetails(paymentId: any) {
+        return this.http.get<any>(`${environment.aggBaseUrl}/Payment/getPaymentDetails?paymentId=${paymentId}`,)
+    }
+
+    savePaymentDetails(paymentId: any,body:any) {
+        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success?paymentId=${paymentId}`,body)
+    }
 
     private readonly retryDelay = 5000;
 
@@ -88,7 +101,7 @@ export class PaymentService {
         return this.http.get(`https://api-m.sandbox.paypal.com/v2/checkout/orders/${data}`, { headers });
     }
 
-    getDataForPayment(){
+    getDataForPayment() {
         return this.http.get<any>(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionDetails?companycode=codehimalaya9873`).pipe(map((response: any) => {
             return response
         }))
