@@ -121,11 +121,11 @@
                         ${{payloadDetails?.amount}}
                     </div>
 
-                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
+                    <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;"> 
                         Payment&nbsp;Mode&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        <!-- {{payloadDetails?.paymentMode | titlecase}} -->
+                        {{fetchedPaymentDetails?.payment_method_types[0] | titlecase}}
                         {{'Card'}}
                     </div>
 
@@ -241,8 +241,8 @@
                 Payment&nbsp;Mode&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                <!-- {{payloadDetails?.paymentMode | titlecase}} -->
-                {{'Card'}}
+                {{fetchedPaymentDetails?.payment_method_types[0] | titlecase}}
+                <!-- {{'Card'}} -->
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
