@@ -191,7 +191,7 @@ export class PaymentCheckoutComponent implements OnInit {
         console.log('fetchedPaymentDetails', this.fetchedPaymentDetails);
         console.log('payloadDetails', this.payloadDetails);
 
-        if (!this.payloadDetails || loginData?.companyCode != this.fetchedPaymentDetails?.companyCode) {
+        if (!this.payloadDetails || loginData?.companyCode != this.fetchedPaymentDetails?.paymentSubscription?.companyCode) {
           this.toastService.add({
             summary: 'Payment error',
             severity: 'error',

@@ -103,7 +103,7 @@
                         Transaction&nbsp;Number&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6 text-wrapper">
-                        {{fetchedPaymentDetails?.transactionID}}
+                        {{fetchedPaymentDetails?.paymentSubscription?.transactionID}}
                     </div>
 
                     <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
@@ -125,7 +125,7 @@
                         Payment&nbsp;Mode&nbsp;:
                     </div>
                     <div class="col-lg-6 col-md-6">
-                        {{fetchedPaymentDetails?.payment_method_types[0] | titlecase}}
+                        {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | titlecase}}
                         {{'Card'}}
                     </div>
 
@@ -219,7 +219,7 @@
                 Transaction&nbsp;Number&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{fetchedPaymentDetails?.transactionID}}
+                {{fetchedPaymentDetails?.paymentSubscription?.transactionID}}
             </div>
 
             <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
@@ -241,7 +241,7 @@
                 Payment&nbsp;Mode&nbsp;:
             </div>
             <div class="col-lg-6 col-md-6">
-                {{fetchedPaymentDetails?.payment_method_types[0] | titlecase}}
+                {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | titlecase}}
                 <!-- {{'Card'}} -->
             </div>
 
