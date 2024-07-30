@@ -13,7 +13,7 @@ import { UserService } from '../../../../shared/services/user.service';
 import { ToastrService } from 'ngx-toastr';
 import { lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
-import html2pdf from 'html2pdf.js';
+// import html2pdf from 'html2pdf.js';
 @Component({
   selector: 'hb-payment-checkout',
   templateUrl: './payment-checkout.component.html',
@@ -65,6 +65,7 @@ export class PaymentCheckoutComponent implements OnInit {
   currentUser: any
   subscriptionDetail: any
   selectedSubscription: any
+  isBrowser = false
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -78,9 +79,9 @@ export class PaymentCheckoutComponent implements OnInit {
     private toastr: ToastrService,
     private roleService: CompanyService,
     private render: Renderer2) {
+    this.isBrowser = isPlatformBrowser(this.platformId)
 
-
-    if (isPlatformBrowser(this.platformId)) {
+    if (this.isBrowser) {
       this.currentUser = localStorage.getItem('loginData')
       if (this.currentUser)
         this.currentUser = JSON.parse(this.currentUser)
@@ -123,7 +124,7 @@ export class PaymentCheckoutComponent implements OnInit {
   paymentId: any
   receivedSubriptionId: any
   ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
+    if (this.isBrowser) {
 
       this.route.params.subscribe((params: any) => {
         this.subscriptionId = params.id
@@ -557,20 +558,22 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   downloadPDF() {
-    const element = this.contentToConvert.nativeElement;
-    const originalDisplay = element.style.display;
-    element.style.display = 'block';
-    const options = {
-      margin: [10, 10],
-      filename: `${this.fetchedPaymentDetails?.companyCode}_${this.selectedSubscription?.subscriptionName}_Receipt.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+    // if (this.isBrowser) {
+    //   const element = this.contentToConvert.nativeElement;
+    //   const originalDisplay = element.style.display;
+    //   element.style.display = 'block';
+    //   const options = {
+    //     margin: [10, 10],
+    //     filename: `${this.fetchedPaymentDetails?.companyCode}_${this.selectedSubscription?.subscriptionName}_Receipt.pdf`,
+    //     image: { type: 'jpeg', quality: 0.98 },
+    //     html2canvas: { scale: 2 },
+    //     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    //   };
 
-    html2pdf().from(element).set(options).save().finally(() => {
-      element.style.display = originalDisplay;
-    });
+    //   html2pdf().from(element).set(options).save().finally(() => {
+    //     element.style.display = originalDisplay;
+    //   });
+    // }
   }
 
 
