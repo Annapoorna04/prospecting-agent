@@ -27,7 +27,7 @@
                 [ngStyle]="{'background':(!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#EEEEEE':''}"
                 [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
             @if(verifybutton == 'verified'){
-            <span class="material-symbols-outlined verified" pTooltip="Verified" tooltipPosition="top">
+            <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
                 verified
             </span>
             } @else if(verifybutton == 'notverified'){

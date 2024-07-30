@@ -497,7 +497,7 @@ export class CandidateProfileComponent implements OnInit {
       gender: new FormControl(this.userDetails?.gender ? this.userDetails?.gender : '', { nonNullable: true, validators: [Validators.required] }),
       maritalStatus: new FormControl(this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''),
       dateOfBirth: new FormControl(this.userDetails?.dateOfBirth ? new Date(this.userDetails?.dateOfBirth) : '', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl(this.userDetails?.language ? [...this.userDetails?.language] : [], { nonNullable: true, validators: [Validators.required] }),
+      language: new FormControl(this.userDetails?.language ? this.userDetails?.language.split(',') : [], { nonNullable: true, validators: [Validators.required] }),
     })
 
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
@@ -1621,7 +1621,7 @@ export class CandidateProfileComponent implements OnInit {
 
     let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
     formObject.language = formObject?.language?.toString()
-    formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+    // formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
 
     if (this.imageData) {
       this.candidateService.updateCompanyUserProfile(this.imageData, formObject.userID).subscribe((data: any) => {
@@ -1635,7 +1635,8 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            this.ngOnInit();
+            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1659,7 +1660,8 @@ export class CandidateProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.location.reload();
+          this.ngOnInit();
+          // window.location.reload();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();

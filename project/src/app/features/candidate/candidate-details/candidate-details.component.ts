@@ -471,7 +471,6 @@ export class CandidateDetailsComponent implements OnInit {
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
     this.candidateFormGroup = new FormGroup({
-
       userID: new FormControl(this.loginData?.user.userID),
       phone: new FormControl(''),
       userProfileID: new FormControl(0),
@@ -936,10 +935,13 @@ export class CandidateDetailsComponent implements OnInit {
 
       if (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
+      // this.loadingService.hideLoading();
 
       let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
       formObject.language = formObject?.language?.toString()
-      formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+      // formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+      // console.log({formObject})
+      // return 
       this.candidateservice.candidateProfileCreation(formObject).subscribe({
         next: (data: any) => {
           this.toastService.add({
