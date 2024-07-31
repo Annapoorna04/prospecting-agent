@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { AuthenticateComponent } from './shared/components/authenticate/authenticate.component';
-import { AuthGuard } from './core/guards/auth.guard';
 import { roles } from './shared/constants/shared.constants';
 import { VerifyEmailComponent } from './core/components/verify-email/verify-email.component';
 import { ForgotPasswordComponent } from './core/components/forgot-password/forgot-password.component';
@@ -59,59 +58,45 @@ export const routes: Routes = [
   },
   {
     path: 'signup/:type', component: AuthenticateComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'login/:type', component: AuthenticateComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'verify-email', component: VerifyEmailComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route,
   },
   {
     path: 'forgot-password', component: ForgotPasswordComponent,
-    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
   },
   {
     path: 'verified', component: VerifiedComponent,
-    // TODO: Implement Guard to check if user is already logged in and ALLOW this route
   },
   {
     path: 'pending', component: PendingComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'expired', component: ExpiredComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'confirmemail', component: ConfirmEmailComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'changepassword', component: ChangePasswordComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'resetpassword', component: ResetPasswordComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'changetemppassword', component: ChangeTempPasswordComponent,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'setpassword', component: SetPassword,
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'multifactor-authentication', component: MultiFactorAuthenticationComponent
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'mfa-authenticator/:type', component: MfAuthenticatorComponent
-    // TODO: Implement Guard to check if user is already logged in and RESTRICT this route
   },
   {
     path: 'SetUserAvailability', component: RedirectedSetAvailability,

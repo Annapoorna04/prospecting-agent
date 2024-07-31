@@ -1336,7 +1336,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   setPhoto(idx: number) {
     this.isCaptured = true;
-    var image = new Image();
+    let image = new Image();
     image.src = this.captures[idx];
     this.drawImageToCanvas(image);
   }
@@ -1434,7 +1434,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   setPhotoid(idx: number) {
     this.isCapturedid = true;
-    var image = new Image();
+    let image = new Image();
     image.src = this.capturesid[idx];
     this.drawImageToCanvasid(image);
   }

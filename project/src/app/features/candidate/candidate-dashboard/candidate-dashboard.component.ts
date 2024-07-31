@@ -20,7 +20,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   date: Date[] | undefined;
   availabilityDates = ['2024-06-24', '2024-06-20'];
   scheduleDates = ['2024-06-27', '2024-06-22'];
-  // notAvailableDates = ['2024-06-28', '2024-06-19'];
   interviews: TJobSeekerInterviewSchedule = {
     todayInterview: [],
     upCommingInterview: []
@@ -56,7 +55,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
     private cdr: ChangeDetectorRef,
-    private element: ElementRef,
     private availabilityService: AvailabilityService,
     private commonService: CommonService) {
   }
@@ -65,7 +63,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
-        var loginData = JSON.parse(data);
+        let loginData = JSON.parse(data);
         this.userID = loginData?.user?.userID;
         this.user = {firstName: loginData?.user?.firstName,lastname: loginData?.user?.lastname};
         this.containerName = loginData?.user?.containerName;
@@ -144,16 +142,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
       let formObject = { ...e }
-      // formObject.startTime = formObject.startTime.split(' ');
-      // if(formObject.startTime.length > 2)
-      //   {
-      //     formObject.startTime.shift();
-      //     formObject.startTime[0]= formObject.startTime[0].split(':')
-      //     formObject.startTime[0].pop()
-      //     formObject.startTime[0] = formObject.startTime[0].join(':')
-      //   }
-      // formObject.startTime = formObject.startTime.join(' ')
-      // formObject.startTime = this.availabilityService.convertToTargetTimeZoneSet(formObject.startTime);
       let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
       formObject.localDate = utcTime.date
       formObject.localTime = utcTime.time
@@ -161,7 +149,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       
         if (formObject?.blobContainerName && formObject?.profilePhoto) {
           this.commonService.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
-            //console.log(e);
             if (e) {
               formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`
             }
@@ -230,8 +217,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   highlightDates() {
-    // console.log({tes:this.displayedYear},this.displayedMonth)
-    // Delay the execution to ensure the DOM is updated with the new month
     if (typeof document !== 'undefined') {
     const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
     allDates.forEach(dateElement => {
@@ -239,24 +224,15 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       if (dateString) {
         const day = parseInt(dateString, 10);
 
-        // Construct a date object for the cell based on the displayed month and year
         const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
         const formattedDate = this.formatDate(cellDate);
 
         dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
-
-        // console.log(`Checking date: ${formattedDate}`); // Debugging line
-
         if (this.availabilityDates.includes(formattedDate)) {
           dateElement.classList.add('available-date');
-          // console.log(`Available date: ${formattedDate}`); // Debugging line
         } else if (this.scheduleDates.includes(formattedDate)) {
           dateElement.classList.add('scheduled-date');
-          // console.log(`Scheduled date: ${formattedDate}`); // Debugging line
         }
-        //  else if (this.notAvailableDates.includes(formattedDate)) {
-        //   dateElement.classList.add('not-available-date');
-        // }
       }
     });
   }
@@ -354,7 +330,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         fo.availabilityTimeDTO = avail.availabilityTimeDTO;
         return fo;
       });
-      // console.log( {weekDaysDateList});
 
       availibilityRange.push(...weekDaysDateList);
     });

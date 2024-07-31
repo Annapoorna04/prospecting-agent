@@ -140,7 +140,7 @@ export class CompanyDashboardComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
-        var loginData = JSON.parse(data);
+        let loginData = JSON.parse(data);
         this.userID = loginData.userID
         this.companyID = loginData.companyID
         this.getDashboardSummary()

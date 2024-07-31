@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -13,7 +13,7 @@ import { RegisterValidators } from '../../../shared/validators/register-validato
   templateUrl: './set-password.component.html',
   styleUrl: './set-password.component.scss',
 })
-export class SetPassword implements OnInit {
+export class SetPassword {
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
   token: string = '';
@@ -40,7 +40,6 @@ export class SetPassword implements OnInit {
     private rotuer: Router,
     private loadingService: LoadingSpinnerService,
     private route: ActivatedRoute,
-    private userService: UserService
   ) {
 
     this.route.queryParams.subscribe((params: any) => {
@@ -65,7 +64,6 @@ export class SetPassword implements OnInit {
           },
           error: (error: any) => {
             let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-            //console.log(err);
             this.toastService.add({
               severity: 'error',
               summary: 'Error',
@@ -99,10 +97,6 @@ export class SetPassword implements OnInit {
     }),
   }, [RegisterValidators.match('password', 'confirmPassword')]);
 
-  ngOnInit() {
-
-  }
-
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
@@ -112,9 +106,7 @@ export class SetPassword implements OnInit {
   }
 
   resetPassword() {
-    //console.log('Reset Password Submit:', this.resetPasswordFormGroup.value);
     this.resetPasswordFormGroup.markAllAsTouched()
-    // Check if the form is valid before proceeding
 
     if (this.resetPasswordFormGroup.invalid) {
       this.toastService.add({
@@ -130,26 +122,6 @@ export class SetPassword implements OnInit {
       const payload = this.resetPasswordFormGroup.getRawValue();
       this.commonService.setPassword(payload).subscribe({
         next: (response: { success: any; message: any }) => {
-          //console.log('Reset password response:', response);
-          // if (response.success) {
-          //   setTimeout(() => {
-          //     this.loadingService.hideLoading();
-          //     this.visible = true;
-          //   }, 1000);
-          //   this.toastService.add({
-          //     severity: 'success',
-          //     summary: 'Set Password',
-          //     detail: response?.message,
-          //     life: 3000,
-          //   });
-          // } else {
-          //   this.toastService.add({
-          //     severity: 'error',
-          //     summary: 'Set Password',
-          //     detail: response?.message,
-          //     life: 3000,
-          //   });
-          // }
           this.toastService.add({
             severity: 'success',
             summary: 'Set Password',
@@ -160,8 +132,6 @@ export class SetPassword implements OnInit {
         },
         error: (error: any) => {
           let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-          //console.log(err);
-
           this.toastService.add({
             severity: 'error',
             summary: 'Reset Password',

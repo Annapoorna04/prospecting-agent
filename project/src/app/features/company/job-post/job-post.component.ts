@@ -11,7 +11,7 @@ import {
   debounceTime,
   distinctUntilChanged,
 } from 'rxjs';
-import { JobPostService, TJobPostNewResponse } from './job-post.service';
+import { JobPostService } from './job-post.service';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import {
   IJobPostLocation,
@@ -19,7 +19,7 @@ import {
   ISkill,
 } from './models/job-post.model';
 import { skills } from './enum/job-masters-enum';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -36,7 +36,6 @@ export class JobPostComponent implements OnInit, OnDestroy {
     private jobPostService: JobPostService,
     private store: Store<IAppState>,
     private router: Router,
-    private route: ActivatedRoute,
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
@@ -270,8 +269,6 @@ export class JobPostComponent implements OnInit, OnDestroy {
       
   }
 
-  inputdata() {}
-
   onFilterChange(selectedJobsFilter: string) {
     // if(selectedJobsFilter==='Hiring Manager')
     // this.activeJobPosts.filter((f:any)=>)
@@ -281,7 +278,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
     masterData: IMasterData,
     locations: IJobPostLocation[]
   ): string {
-    var locString = '';
+    let locString = '';
     locations.forEach((loc) => {
       const city =
         masterData?.cities?.find((d) => d.cityID === loc.cityID)?.cityName ??
@@ -307,7 +304,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
           skillID: index,
         } as ISkill;
       });
-    var skillString = '';
+    let skillString = '';
     jobPostSkills.forEach((js) => {
       const name =
         lstSkill.find((f) => Number(f.skillID) === js.skillID)?.skillName ?? '';

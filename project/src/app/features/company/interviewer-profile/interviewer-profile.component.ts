@@ -180,34 +180,19 @@ export class InterviewerProfileComponent implements OnInit {
   }
   editBasicDetailsModal() {
     this.showBasicDetailsModal = true;
-    this.setBasicDetailsObtained();
   }
 
-  editSkillsModal() {
-
-  }
-
-  setBasicDetailsObtained() {
-    // if (this.candidate) {
-    //   this.basicDetailsForm.patchValue(this.candidate);
-    // }
-  }
 
   shouldBasicDetailsDisable(): boolean {
     return false
   }
 
-  onSaveBasicDetails(): void {
-
-  }
 
   pdfUrl!: any
   viewResume() {
     if (!this.pdfUrl) return
-    //console.log(this.pdfUrl);
 
     window.open(this.pdfUrl, '_blank');
-    // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }
 
   paginationArray: any[] = []

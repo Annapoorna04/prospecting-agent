@@ -4,44 +4,20 @@
 }
 
 ::ng-deep .info-upcoming .available-date {
-   // background-color: #d4edda; /* Light green for available dates */
-   // border-radius: 50%;
    position: relative;
    border-radius: 30%;
    color: #60B40E;
  }
  
  ::ng-deep .info-upcoming .scheduled-date {
-   // background-color: #fff3cd; /* Light yellow for scheduled dates */
-   // border-radius: 30%;
    position: relative;
    border-radius: 30%;
    color: #EF8128;
  }
- 
-//  ::ng-deep  .not-available-date {
-//    // background-color: #f8d7da; /* Light red for not available dates */
-//    // position: relative;
-//    // border-radius: 30%;
-//    position: relative;
-//    border-radius: 30%;
-//    color: red;
-//  }
 
  ::ng-deep .info-upcoming .p-datepicker table td > span {
    border-radius: 30%;
  }
-
-//  ::ng-deep .not-available-date::before {
-//    content: "";
-//    height: 8px;
-//    width: 8px;
-//    border-radius: 50%;
-//    position: absolute;
-//    left: 35%;
-//    top: 0px;
-//    background-color: red;
-// }
 
 ::ng-deep .info-upcoming .scheduled-date::before {
    content: "";
@@ -109,7 +85,6 @@
    gap: 1rem;
    .dash-info {
       display: flex;
-      padding-left: 45px;
       justify-content: space-between;
       border-radius: 15px;
       cursor: pointer;

@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
@@ -10,9 +10,9 @@ import { IAppState } from '../../../core/store/core.state';
 import { ICountry, IQualification } from '../../../shared/models/master-data.model';
 import { EditJobModalTypes, RemoteLocationId } from './job-post-constants';
 import {
-  ICompanyBenefit, IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
+   IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
   IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
-  IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewType, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
+  IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
 } from './models/post-job.model';
 import { environment } from '../../../../environments/environment';
 import { catagories } from './enum/job-masters-enum';
@@ -196,7 +196,7 @@ export class PostJobService {
         const modifiedBy = 'SYSTEM';
         const modifiedDate = new Date();
 
-        var payload = {
+        let payload = {
           jobPostID: params.jobPostData.jobPostID,
           companyID: params.jobPostData.companyID,
           userID: user.userID,
@@ -253,8 +253,8 @@ export class PostJobService {
               f.cityID === params.locationControls.city.value
             );
 
-            var jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
-            var locationID = jobPostLocation?.locationID ?? 0;
+            let jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
+            let locationID = jobPostLocation?.locationID ?? 0;
 
             if ((jobPostLocationID === 0 || locationID == 0) && params.currentUpdateData) {
               jobPostLocationID = params.currentUpdateData.jobPostLocationID;
@@ -277,7 +277,7 @@ export class PostJobService {
             break;
           }
           case EditJobModalTypes.JobPostQualification: {
-            var jobPostQualificationID = params.jobPostData.jobPostQualifications.find(f =>
+            let jobPostQualificationID = params.jobPostData.jobPostQualifications.find(f =>
               f.qualificationID === params.qualificationControls.qualification.value &&
               f.specializationID === params.qualificationControls.specialization.value
             )?.jobPostQualificationID ?? 0;
@@ -307,7 +307,7 @@ export class PostJobService {
           }
           case EditJobModalTypes.JobPostSkill: {
             const skillvalue = params.isRequiredSkill ? params.formGroup.controls.requiredSkills.value : params.formGroup.controls.desiredSkills.value;
-            var jobSkillID = params.jobPostData.jobPostSkills.find(f => f.skillID === skillvalue && f.isRequired === params.isRequiredSkill)?.jobSkillID ?? 0;
+            let jobSkillID = params.jobPostData.jobPostSkills.find(f => f.skillID === skillvalue && f.isRequired === params.isRequiredSkill)?.jobSkillID ?? 0;
             if (jobSkillID === 0 && params.currentUpdateData) {
               jobSkillID = params.currentUpdateData.jobSkillID;
             }

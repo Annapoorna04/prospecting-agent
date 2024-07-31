@@ -379,13 +379,13 @@ export class InterviewsComponent implements OnInit {
 
   setValueCount(data: any) {
     if (data.length == 0) return
-    var temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[0])[0]
 
 
 
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
+        let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
           formObject[indexTemp].count = element.count
@@ -398,7 +398,7 @@ export class InterviewsComponent implements OnInit {
 
     if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
           formObject[indexTemp].count = element.count
@@ -413,7 +413,7 @@ export class InterviewsComponent implements OnInit {
 
     if (temp.startsWith('interviewType')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
+        let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
           formObject[indexTemp].count = element.count

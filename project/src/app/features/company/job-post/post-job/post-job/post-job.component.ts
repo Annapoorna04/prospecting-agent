@@ -740,7 +740,7 @@ export class PostJobComponent implements OnInit {
 
   addInterviewerRelativeExp(data: any) {
     this.jobPostInterviewerSkillsData[data.index].intRelExp = data.relativeIntExp ?? false;
-    this.jobPostInterviewModel[data.index].interviewRoundSkills.find(x => x.intRelExp == data.relativeIntExp ?? false);
+    this.jobPostInterviewModel[data.index].interviewRoundSkills.find(x => x.intRelExp == data.relativeIntExp);
   }
   addInterviewerMandatory(data: any) {
     // this.jobPostInterviewerSkillsData[data.index].isMandatory = data.isMandatory ?? false;

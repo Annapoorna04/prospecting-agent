@@ -192,7 +192,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     const roleManagementPrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Company Close'); // Assuming 2 is the featureID
     console.log(roleManagementPrivilege)
 
-    if (roleManagementPrivilege) {
+    if (!roleManagementPrivilege) {
       Object.keys(this.items).forEach(key => {
         this.items[key] = this.items[key].filter((item: any) => {
           return item.label !== 'Close' && item.label !== 'Delete';
@@ -260,7 +260,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     this.filterFormGroup = new FormGroup({
       pageSize: new FormControl(10),
-      sortBy: new FormControl('desc'),
+      sortBy: new FormControl('asc'),
     });
 
     if (isPlatformBrowser(this.platformId)) {
@@ -303,7 +303,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       jobPostedby: [],
       pageOffSet: 1,
       pageSize: 10,
-      sortByNew: true,
+      sortByNew: false,
       companyID: this.loginData.companyID,
     };
     this.filterParams.minDate.setFullYear(

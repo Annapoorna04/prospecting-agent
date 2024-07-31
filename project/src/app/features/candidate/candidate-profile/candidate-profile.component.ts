@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { CandidatePayload, UserData, UserDetails, UserEducation, UserEmployment, UserJobPreferences, UserLocationPreference, UserQualification, UserSkill, UserWorkPermit } from '../candidate';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CandidatePayload, UserData, UserEducation, UserLocationPreference, UserQualification, UserSkill, UserWorkPermit } from '../candidate';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -13,7 +13,7 @@ import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { environment } from '../../../../environments/environment';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
@@ -386,15 +386,8 @@ export class CandidateProfileComponent implements OnInit {
     });
   }
 
-  ngAfterViewInit() {
-  }
   editBasicDetailsModal() {
     this.showBasicDetailsModal = true;
-    this.setBasicDetailsObtained();
-  }
-
-  editSkillsModal() {
-
   }
 
   cancelModalEdit() {
@@ -408,18 +401,9 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  setBasicDetailsObtained() {
-    // if (this.candidate) {
-    //   this.basicDetailsForm.patchValue(this.candidate);
-    // }
-  }
 
   shouldBasicDetailsDisable(): boolean {
     return false
-  }
-
-  onSaveBasicDetails(): void {
-
   }
 
   resetBasicDetailsForm() {

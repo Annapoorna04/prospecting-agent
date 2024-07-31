@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
@@ -228,7 +228,7 @@ export class JobPostService {
         const modifiedBy = 'SYSTEM';
         const modifiedDate = new Date();
 
-        var payload = {
+        let payload = {
           jobPostID: params.jobPostData.jobPostID,
           companyID: params.jobPostData.companyID,
           userID: user.userID,
@@ -285,8 +285,8 @@ export class JobPostService {
                 f.cityID === params.locationControls.city.value
             );
 
-            var jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
-            var locationID = jobPostLocation?.locationID ?? 0;
+            let jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
+            let locationID = jobPostLocation?.locationID ?? 0;
 
             if (
               (jobPostLocationID === 0 || locationID == 0) &&
@@ -312,7 +312,7 @@ export class JobPostService {
             break;
           }
           case EditJobModalTypes.JobPostQualification: {
-            var jobPostQualificationID =
+            let jobPostQualificationID =
               params.jobPostData.jobPostQualifications.find(
                 (f) =>
                   f.qualificationID ===
@@ -348,7 +348,7 @@ export class JobPostService {
             const skillvalue = params.isRequiredSkill
               ? params.formGroup.controls.requiredSkills.value
               : params.formGroup.controls.desiredSkills.value;
-            var jobSkillID =
+            let jobSkillID =
               params.jobPostData.jobPostSkills.find(
                 (f) =>
                   f.skillID === skillvalue &&
