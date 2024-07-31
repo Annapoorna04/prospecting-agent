@@ -93,7 +93,7 @@ export class CandidateJobsComponent {
     this.clientPage = this.router.url.startsWith('/jobseeker') ? false : this.router.url.startsWith('/jobs') ? true : false
     this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
     this.pageOffSet = 1;
-    this.isSortByNew = true;
+    this.isSortByNew = false;
     this.selectedCity = [];
     this.selectedJob = null;
     this.salaryRange = [0, 100];
@@ -275,7 +275,7 @@ export class CandidateJobsComponent {
   sortJobs(option: string) {
     if (option !== this.toggleNewest.default) {
       this.toggleNewest.default = option;
-      this.isSortByNew = option === 'Newest';
+      this.isSortByNew = option === 'Oldest';
       this.onSearch(true);
     }
   }

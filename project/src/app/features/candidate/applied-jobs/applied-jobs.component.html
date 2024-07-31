@@ -97,7 +97,7 @@
       <p class="_title">Applied Jobs</p>
    </div>
    <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
-      *ngFor="let searchJobData of appliedJob.data.searchJobDataList | sortJobsByDate:order">
+      *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
       <!--  *ngFor="let searchJobData of searchJobDataList" -->
       <div class="d-flex justify-content-between align-items-center">
          <div class="d-flex flex-column">
@@ -157,14 +157,14 @@
          </div>
       </a>
       <div class="orange mt-4">
-         <ng-container *ngIf="page==='candidate-dashboard'">
-            Posted: {{searchJobData.postedDate | dateToText}}
+         <ng-container *ngIf="page==='candidate-jobs'">
+            Posted: {{searchJobData.postedDate || '' | dateToText}}
          </ng-container>
          <ng-container *ngIf="page==='applied-jobs'">
-            Applied: {{searchJobData.appliedDate | dateToText}}
+            Applied: {{searchJobData.appliedDate || '' | dateToText}}
          </ng-container>
          <ng-container *ngIf="page==='saved-jobs'">
-            Saved: {{searchJobData.savedDate | dateToText}}
+            Saved: {{searchJobData.savedDate || '' | dateToText}}
          </ng-container>
       </div>
    </div>
