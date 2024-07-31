@@ -218,7 +218,7 @@ export class CandidateProfileComponent implements OnInit {
       // });
       this.languages = this.masterData.languages
       this.industry = masterData.industries
-      this.masterData.cities.forEach((cityData: any) => {
+      this.masterData?.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
         })
@@ -365,7 +365,7 @@ export class CandidateProfileComponent implements OnInit {
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    console.log(this.candidateFormGroup)
+    // console.log(this.candidateFormGroup)
   }
 
   @HostListener('window:resize', ['$event'])
@@ -444,7 +444,7 @@ export class CandidateProfileComponent implements OnInit {
 
 
   async initializeDialogueFormGroups() {
-    console.log(this.userDetails)
+    console.log("test>>>>>>>>>>>>>>>",this.telephoneNumber)
     let mobileisd = this.user.mobile.split("-")[0];
     this.candidateFormGroup = new FormGroup({
 
@@ -460,7 +460,7 @@ export class CandidateProfileComponent implements OnInit {
       email: new FormControl(this.userDetails?.email ? this.userDetails?.email : this.loginData?.user?.email),
       countryID: new FormControl(this.userDetails?.countryID ? this.userDetails?.countryID : this.loginData?.user.countryID),
       mobile: new FormControl(this.user?.mobile ? this.user.mobile.startsWith('+') ? this.user.mobile.split('-')[1] : this.user.mobile : ''),
-      phone: new FormControl(this.telephoneNumber ? this.telephoneNumber.startsWith('+') ? this.telephoneNumber.split('-')[1] : this.loginData?.user.phone : ''),
+      phone: new FormControl(this.telephoneNumber ? this.telephoneNumber.startsWith('+') ? this.telephoneNumber.split('-')[1] : this.telephoneNumber : ''),
       phoneISDCode: new FormControl(mobileisd),
       mobileISDCode: new FormControl(this.userDetails?.mobileISDCode ? this.userDetails?.mobileISDCode : ''),
       isFresher: new FormControl(this.userDetails?.overallExperience > 0 ? false : true),
@@ -1622,6 +1622,8 @@ export class CandidateProfileComponent implements OnInit {
     let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
     formObject.language = formObject?.language?.toString()
     // formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+    // console.log("nepal",{formObject})
+    // return 
 
     if (this.imageData) {
       this.candidateService.updateCompanyUserProfile(this.imageData, formObject.userID).subscribe((data: any) => {
@@ -1635,8 +1637,8 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            this.ngOnInit();
-            // window.location.reload();
+            // this.ngOnInit();
+            window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1660,8 +1662,8 @@ export class CandidateProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          this.ngOnInit();
-          // window.location.reload();
+          // this.ngOnInit();
+          window.location.reload();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();

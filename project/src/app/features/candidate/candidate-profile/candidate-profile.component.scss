@@ -4,7 +4,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-bottom: 10px;
     justify-content: space-between !important;
+}
+
+::ng-deep .description-label p {
+  color: unset;
+  font-size: unset;
+  line-height: unset;
+  font-weight: unset;
 }
 
 .upload {

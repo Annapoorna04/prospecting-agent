@@ -234,7 +234,7 @@
                             </button>
 
                             <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-
+x
                             <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                 class="p-button-primary p-button-rounded view-details-rounded"
                                 (click)="modalType = 'skills'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
@@ -493,7 +493,7 @@
                                 <div class="grid-title">Description</div>
                                 <div class="grid-desc">
                                     <span class="colon">:</span>
-                                    <div [innerHTML]="userEducation.description"></div>
+                                    <div [innerHTML]="userEducation.description" class="description-label"></div>
                                 </div>
                             </div>
 
