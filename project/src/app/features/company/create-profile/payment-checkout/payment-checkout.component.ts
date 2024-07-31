@@ -164,7 +164,9 @@ export class PaymentCheckoutComponent implements OnInit {
             })
           })
           console.log(this.selectedSubscription);
-          this.loadingService.hideLoading()
+          if (!this.routeData?.payment_status) {
+            this.loadingService.hideLoading()
+          }
 
         },
         error: (err: any) => {
@@ -223,12 +225,23 @@ export class PaymentCheckoutComponent implements OnInit {
               sessionStorage.removeItem('payloadDetails')
               this.loadingService.hideLoading()
             }, error: (err: any) => {
+              this.toastService.add({
+                summary: 'Payment error',
+                severity: 'error',
+                detail: 'Invalid payment id.',
+              });
               this.loadingService.hideLoading()
             }
           })
         }
       },
       error: (err: any) => {
+        this.toastService.add({
+          summary: 'Payment error',
+          severity: 'error',
+          detail: 'Invalid payment id.',
+        });
+        this.resetRoute()
         this.loadingService.hideLoading()
       }
     })
@@ -241,6 +254,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   handleError() {
     this.errorVisible = true
+    this.loadingService.hideLoading()
   }
 
   getSubName(data: any) {
@@ -651,7 +665,6 @@ export class PaymentCheckoutComponent implements OnInit {
 
   stripeCheckout() {
     if (isPlatformBrowser(this.platformId)) {
-      console.log(this.selectedSubscription);
 
       let loginData: any = this.userService.getLoginData()
       let fo: any = {}

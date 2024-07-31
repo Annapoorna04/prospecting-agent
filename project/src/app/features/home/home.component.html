@@ -30,6 +30,9 @@
         </div>
     </div>
 
+    <!-- <button (click)="startRecording()" >Start recording </button>
+    <button (click)="stopRecording()">Stop recording </button> -->
+
     <p-carousel [value]="imagesData" class="home-slider">
         <ng-template let-data pTemplate="item">
             <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">

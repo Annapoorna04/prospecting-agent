@@ -24,6 +24,7 @@ import { RedirectedSetAvailability } from './components/redirected-set-availabil
 import { SlotSelectionComponent } from './components/slot-selection/slot-selection.component';
 import { SetPassword } from './components/setPassword/set-password.component';
 import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
+import { ScreenRecorderService } from '../shared/services/screen-recording.service';
 
 
 @NgModule({
@@ -64,6 +65,7 @@ import { BotInterviewComponent } from './components/bot-interview/bot-interview.
   providers: [
     // authInterceptorProviders,
     // errorInterceptorProviders
+    ScreenRecorderService
   ],
   exports: [
     SharedModule,

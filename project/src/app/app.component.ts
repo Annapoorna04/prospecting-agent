@@ -139,7 +139,6 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event:any) => {
       if (event instanceof NavigationEnd) {
-        ////console.log('from app init');
 
         this.handleRoute(this.router.url);
       }
@@ -152,11 +151,6 @@ export class AppComponent implements OnInit {
       let loginData: any = {}
       if (logdata)
         loginData = JSON.parse(logdata)
-
-      ////console.log('from app');
-      ////console.log(loginData);
-      ////console.log(loginData?.userType[0]);
-
 
       let afterLoginRestictedRoutes = ['/signup', '/jobs', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
         '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
@@ -172,24 +166,19 @@ export class AppComponent implements OnInit {
 
         switch (true) {
 
-          ////////////////job seeker routes guard /////////////////////////////
 
           case loginData?.userType?.[0] == 'CANDIDATE':
             switch (true) {
 
               case !loginData.userDetail:
-                ////console.log('CANDIDATE case1', true)
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
 
-              case !loginData?.educations || loginData?.educations?.length < 1: //!loginData.userEducation:
-                ////console.log('CANDIDATE case2', true)
-
+              case !loginData?.educations || loginData?.educations?.length < 1: 
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
               case !loginData.isKYC || loginData.isKYC == false:
-                ////console.log('CANDIDATE case3', true)
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
                 break;
 
@@ -197,11 +186,9 @@ export class AppComponent implements OnInit {
                 if (
                   candidateRestrictedRoutes.some((route) => data.startsWith(route))
                 ) {
-                  ////console.log('form default if')
                   this.navigateTo('/jobseeker/candidate-dashboard');
                 }
                 else {
-                  ////console.log('form default else')
                   if (sessionStorage.getItem('redirectLink')) {
                     let temp: any = sessionStorage.getItem('redirectLink')
                     this.navigateTo(temp)
@@ -214,31 +201,21 @@ export class AppComponent implements OnInit {
             }
             break;
 
-          ////////////////job seeker routes guard /////////////////////////////
-
-          //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
           case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
-            ////console.log('logindata', loginData);
             let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
 
 
             switch (true) {
               case !loginData?.userDetail:
-                ////console.log('interviewer case1', true)
                 this.navigateTo('/interviewer/registration/1');
                 break;
 
-              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: //!loginData.userEducation:
-                ////console.log(this.loginData);
-
-                ////console.log('CANDIDATE case2', true)
+              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: 
                 this.navigateTo('/interviewer/registration/2');
 
                 break;
 
               case !loginData.isKYC || loginData.isKYC == false:
-                ////console.log('CANDIDATE case3', true)
-
                 this.navigateTo('/interviewer/registration/3');
                 break;
 
@@ -247,28 +224,22 @@ export class AppComponent implements OnInit {
                 if (
                   interviewerRestrictedRoutes.some((route) => data.startsWith(route))
                 ) {
-                  ////console.log('form default if')
                   this.navigateTo('/interviewer/dashboard');
                 }
                 else {
-                  ////console.log('form default else')
                   this.navigateTo(data);
                 }
             }
 
 
             break;
-          //////////////// EXTERNAL_INTERVIEWER guard /////////////////////////////
-
-
-          ////////////////Company routes guard /////////////////////////////
+        
 
           case this.userService.hasCompanyProfile() == 0:
             this.navigateTo('/company/profile');
             break;
 
           case !this.userService.isPaymentDone():
-            //console.log('inside first case');
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
             } else {
@@ -279,7 +250,6 @@ export class AppComponent implements OnInit {
           case loginData.userProfileID == 0 &&
             loginData.companyID > 0 &&
             loginData.userType[0] == 'COMPANY_USER':
-            //console.log('inside second case');
 
             this.navigateTo('/company/create-user');
             break;
@@ -296,30 +266,12 @@ export class AppComponent implements OnInit {
                 return
               }
 
-              // alert(data);f
               let featureCode = '';
-              // if(data.includes('/jobs/edit-jobs'))
-              //   featureCode = 'EDITJOB'
+           
               if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
-              // else if(data.includes('/jobs/clone-jobs'))
-              //   featureCode = 'CLONEJOB'
-              // if(['/jobs/post-job','/jobs/clone-jobs','/jobs/edit-jobs'].includes(data.routes))
+   
               if (['/jobs/post-job'].includes(data.routes)) {
-                // if (checkCreditRoutes.some((route) => data.startsWith(route))) {
-                //   this.loadingService.showLoading();
-                //   this.jobPostService
-                //     ?.checkCreditSufficient(`${loginData.companyyCode}`, featureCode)
-                //     ?.subscribe((res) => {
-                //       this.loadingService.hideLoading();
-                //       if (res?.data) {
-                //         this.navigateTo(data);
-                //       } else {
-                //         this.navigateTo('/company/jobs?isCreditSufficient=false');
-                //       }
-                //     });
-                // } else {
-                //   this.navigateTo(data);
-                // }
+              
                 this.navigateTo(data);
               }
 
@@ -345,24 +297,8 @@ export class AppComponent implements OnInit {
     this.router.navigateByUrl(urlTree);
   }
 
-  // checkRoutePrivilage(data?: any) {
-  //   if (this.loginData.userType[0] !== 'COMPANY_ADMIN') {
-  //     let temp: any = this.COMPANY_MAIN_ROUTES.findIndex((route: any) => data.startsWith(route.route))
-  //     if (temp == -1) {
-  //       return false
-  //     } else {
-  //       if (this.COMPANY_MAIN_ROUTES[temp]?.featureID) {
-  //         if (!this.companySerice.getRoutePrivilage(this.COMPANY_MAIN_ROUTES[temp]?.featureID)) {
-  //           return false
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return true
-  // }
 
   checkRoutePrivilage(data?: any) {
-    // return true
     let loginData: any = {}
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
@@ -389,7 +325,7 @@ export class AppComponent implements OnInit {
 
 
   COMPANY_MAIN_ROUTES: any = [
-    { route: '/company/view-profile', adminAccessible: true }, ///company profile
+    { route: '/company/view-profile', adminAccessible: true },
     { route: '/company/profile', adminAccessible: true },
     { route: 'role-management', adminAccessible: true },
     { route: '/company/jobs/post-job', activityId: 1, featureId: 2 },
@@ -425,10 +361,8 @@ export class AppComponent implements OnInit {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
         if (notificationPermissions === "granted") {
-          //console.log("Granted");
         }
         if (notificationPermissions === "denied") {
-          //console.log("Denied");
         }
       });
 
@@ -441,17 +375,14 @@ export class AppComponent implements OnInit {
           vapidKey: `BB2RSX4Ctwb2_rszqfO5TgqfsfKsx8i7Ipkqv3YT2PNf8WDa5TRX1i-FJ-aIQ-7dIiY4X1Rnbh9crwfLEWNtTyg`,
           serviceWorkerRegistration: serviceWorkerRegistration,
         }).then((x: any) => {
-          //console.log('my fcm token', x);
           sessionStorage.setItem('FCM_TOKEN', x)
         });
       });
     this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
       sub.next(msg))).pipe(
         tap((msg) => {
-          //console.log("My Firebase Cloud Message", msg);
         })
       );
-    //console.log(this.message$)
   }
 
 };

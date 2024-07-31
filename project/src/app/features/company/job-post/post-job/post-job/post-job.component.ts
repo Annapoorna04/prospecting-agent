@@ -165,6 +165,14 @@ export class PostJobComponent implements OnInit {
       ],
     }
   }
+
+  numberOfQuestions = [{
+    label: 10
+  },{
+    label: 15
+  },{
+    label: 20
+  }]
   htmlText: any;
   constructor(
     private jobPostService: PostJobService,

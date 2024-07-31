@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../shared/services/user.service';
 import { MessageService } from 'primeng/api';
+import { ScreenRecorderService } from '../../shared/services/screen-recording.service';
 
 const IMAGEDATA = [
   {
@@ -54,6 +55,7 @@ export class HomeComponent implements OnInit {
     private router: Router,
     private userService: UserService,
     private toastService: MessageService,
+    private screenRecorderService: ScreenRecorderService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
@@ -76,18 +78,98 @@ export class HomeComponent implements OnInit {
     })
     if (this.isBrowser) {
       if (sessionStorage.getItem('showUnauthorized') && sessionStorage.getItem('showUnauthorized') == 'true') {
-        setTimeout(()=>{
+        setTimeout(() => {
           this.toastService.add({
             summary: 'Unauthorized or session expired',
             severity: 'error',
             detail: 'Please login again.'
           });
           sessionStorage.removeItem('showUnauthorized')
-        },100)
+        }, 100)
       }
     }
   }
 
+  private stream: MediaStream | null = null;
+  isRecording = false;
+
+
+  async startRecording(): Promise<void> {
+    try {
+      this.stream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'monitor' // Suggests capturing the entire screen
+        }
+      });
+
+      if (this.stream) {
+        this.screenRecorderService.startRecording(this.stream);
+        this.isRecording = true;
+
+        // Monitor the stream for changes
+        this.monitorStream();
+      }
+    } catch (error) {
+      console.error('Error starting screen recording:', error);
+    }
+  }
+
+  async stopRecording(): Promise<void> {
+    try {
+      if (this.stream) {
+        this.stream.getTracks().forEach(track => track.stop());
+        this.stream = null; // Clear the stream after stopping
+      }
+
+      const blob = await this.screenRecorderService.stopRecording();
+      const url = URL.createObjectURL(blob);
+
+      // Create a link element and simulate a click to download the recording
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'recording.webm';
+      document.body.appendChild(a); // Append to body for Firefox
+      a.click();
+      document.body.removeChild(a); // Remove the link from the document
+      URL.revokeObjectURL(url); // Clean up the URL object
+
+      this.isRecording = false;
+    } catch (error) {
+      console.error('Error stopping screen recording:', error);
+    }
+  }
+
+  monitorStream(): void {
+    if (!this.stream) return;
+
+    // Listen for the end of the stream
+    this.stream.getTracks().forEach(track => {
+      track.onended = () => {
+        console.log('Stream ended');
+        this.stopRecording();
+      };
+    });
+
+    // Handle stream errors
+    this.stream.addEventListener('inactive', () => {
+      console.log('Stream is inactive');
+      this.stopRecording();
+    });
+
+    // Listen for track removals
+    this.stream.addEventListener('ended', () => {
+      console.log('Stream ended');
+      this.stopRecording();
+    });
+  }
+
+  onTestStart() {
+    this.startRecording();
+  }
+
+  onTestStop() {
+    this.stopRecording();
+  }
 
 
 }
