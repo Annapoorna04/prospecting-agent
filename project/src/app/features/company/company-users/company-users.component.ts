@@ -42,9 +42,9 @@ export class CompanyUsersComponent {
     private confirmationService: ConfirmationService,
     private userService: UserService
   ) {
-    if(this.loginData)
-    this.loginData = JSON.parse(this.loginData),
-      this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
+    if (this.loginData)
+      this.loginData = JSON.parse(this.loginData),
+        this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
 
     this.userListForm = this.fb.group({
       data: new FormArray([])
@@ -197,7 +197,17 @@ export class CompanyUsersComponent {
       // this.pendingUsers = response.filter((d: any) => !d.isApproved);
       // //console.log('Pending Users List:', this.pendingUsers.length);
       // this.updatePendingUsersCount();
-    });
+    },
+      (error: any) => {
+        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
+        });
+        this.loadingService.hideLoading()
+      });
   }
 
   approveUser(index: any) {

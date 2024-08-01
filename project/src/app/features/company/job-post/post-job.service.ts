@@ -615,12 +615,12 @@ export class PostJobService {
 
 
   getAppliedJobSeeker(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/Company/getappliedcandidatesbyfilter`;
+    const url = `${environment.aggBaseUrl}/Company/getappliedcandidatesbyfilter?jobPostID=${requestPayload?.jobPostID}`;
     return this.http.post<any>(url, requestPayload);
   }
 
   getInterviews(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews`;
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews?jobPostID=${requestPayload?.jobPostID ? requestPayload?.jobPostID : 0 }`;
     return this.http.post<any>(url, requestPayload);
   }
 

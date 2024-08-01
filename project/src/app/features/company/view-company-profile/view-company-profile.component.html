@@ -954,7 +954,6 @@
                     class="p-button-outlined p-button-tertiary"></button>
             </ng-template>
         </p-dialog>
-        <hb-spinner></hb-spinner>
         <hb-email-footer></hb-email-footer>
     </div>
 </div>
@@ -974,5 +973,7 @@
 </p-dialog>
 
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
-   <hb-otp-verification  [phone]="this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value || ''" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+   <hb-otp-verification  [phone]="this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value || ''" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
  </p-dialog>
+
+ <hb-spinner></hb-spinner>

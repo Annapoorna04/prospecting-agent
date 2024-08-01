@@ -70,13 +70,12 @@
                     upload_file
                 </span>
                 Upload Resume</button>
-            <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>  
+            <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
         </div>
 
 
         <div style="display: flex;flex-direction: row;gap: 10px;">
-            <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application"
-                (click)="applyJob()"
+            <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application" (click)="applyJob()"
                 [disabled]="!checkedCheckbox"></button>
             <button pButton type="button" label="Back" class="p-button-danger"
                 (click)="showResumePopup = false"></button>
@@ -115,8 +114,10 @@
                             </div>
                             <div class="col-2" *ngIf="user==='candidate'">
                                 <!-- applyJob(searchJobData.jobPostID) -->
-                                <button *ngIf="!isApplied" (click)=" clientPage ? redirectToLogin('apply to') :  openApplyJobModal()" type="button" pButton
-                                    class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
+                                <button *ngIf="!isApplied"
+                                    (click)=" clientPage ? redirectToLogin('apply to') :  openApplyJobModal()"
+                                    type="button" pButton class="p-button-primary rounded-button me-2 ms-2"
+                                    [label]="'Apply'"></button>
                                 <button *ngIf="isApplied" type="button" pButton
                                     class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'Applied'"></button>
@@ -369,12 +370,14 @@
 
                     </p-tabPanel>
                     <ng-container *ngIf="user!=='candidate'">
-                        <p-tabPanel header="Job Seekers Applied">
+                        <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Interview Details')"
+                            header="Job Seekers Applied">
                             <div *ngIf="activeTabIndex == 1">
                                 <hb-view-applied-candidate [jobId]="jobPostID"></hb-view-applied-candidate>
                             </div>
                         </p-tabPanel>
-                        <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Interview Details')" header="Interviews">
+                        <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Interview Details')"
+                            header="Interviews">
                             <div *ngIf="activeTabIndex == 2">
                                 <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID"
                                     [fromInnerTab]="true"></hb-interviews>

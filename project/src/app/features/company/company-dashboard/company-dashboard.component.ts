@@ -15,6 +15,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { CompanyService } from '../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
+import { UserService } from '../../../shared/services/user.service';
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -122,6 +123,7 @@ export class CompanyDashboardComponent implements OnInit {
     private toastService: MessageService,
     private loaderService: LoadingSpinnerService,
     public comapnyservice: CompanyService,
+    private userSrvc: UserService,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
 
@@ -298,11 +300,11 @@ export class CompanyDashboardComponent implements OnInit {
       this.totalRecords = response?.data?.totalRecords
       this.users = this.users.map((e: any) => {
         let formObject = { ...e }
-        if (formObject?.container && formObject?.profilePhoto) {
-          this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
+        if (formObject?.containerName && formObject?.profilePhoto) {
+          this.isImageValid(environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`).then((e: any) => {
             console.log(e);
             if (e) {
-              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
+              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`
             }
             else {
               formObject['profilePhoto'] = this.imagess.dummy
@@ -770,10 +772,14 @@ export class CompanyDashboardComponent implements OnInit {
     })
   }
 
-  navigateToUserProfile(id: any) {
+  navigateToUserProfile(data: any) {
+    let loginData: any = this.userSrvc.getLoginData()
+    if (loginData?.userType[0] == 'COMPANY_USER' && data?.roleName == 'COMPANY_ADMIN') {
+      return
+    }
     this.router.navigate([`/company/view-user`], {
       queryParams: {
-        userId: id
+        userId: data?.userID
       }
     })
   }

@@ -189,13 +189,21 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }
     })
 
-    const roleManagementPrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Company Close'); // Assuming 2 is the featureID
-    console.log(roleManagementPrivilege)
+    const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Close'); // Assuming 2 is the featureID
+    const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Update'); // Assuming 2 is the featureID
+    console.log(companyClosePrivilage)
 
-    if (!roleManagementPrivilege) {
+    if (!companyClosePrivilage) {
       Object.keys(this.items).forEach(key => {
         this.items[key] = this.items[key].filter((item: any) => {
           return item.label !== 'Close' && item.label !== 'Delete';
+        });
+      });
+    }
+    if(!comapnyUpdatePrivilage){
+      Object.keys(this.items).forEach(key => {
+        this.items[key] = this.items[key].filter((item: any) => {
+          return item.label !== 'Update' && item.label !== 'Clone' && item.label !== 'Onhold' && item.label !== 'Edit' && item.label !== 'Reopen';
         });
       });
     }
@@ -271,6 +279,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.resetFilterParams();
+    if (this.fethedJobStatus) {
+      this.filterParams.status.push(this.fethedJobStatus)
+    }
     this.getJobs();
     this.setupCloseJobForm();
     this.closeJobForm.controls.radio.valueChanges.pipe(
@@ -480,8 +491,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //console.log('filter', this.filterParams);
   }
 
-  onJobTitleClick(jobPostID: number) {
-    this.router.navigate(['company', 'jobs', 'view-jobs', jobPostID]);
+  onJobTitleClick(data:any) {
+    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+    this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID]);
   }
 
   candidateAppliedClick(jobPostID: number) {

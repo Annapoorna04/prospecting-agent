@@ -12,6 +12,7 @@ import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
+import { MessageService } from 'primeng/api';
 
 
 @Component({
@@ -101,6 +102,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     public companySerice: CompanyService,
+    private toastService:MessageService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
@@ -257,7 +259,13 @@ export class ViewAppliedCandidateComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
+        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
+        });
         this.loader.hideLoading()
       }
     })

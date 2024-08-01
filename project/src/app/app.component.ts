@@ -137,7 +137,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.router.events.subscribe((event:any) => {
+    this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
 
         this.handleRoute(this.router.url);
@@ -174,7 +174,7 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
 
-              case !loginData?.educations || loginData?.educations?.length < 1: 
+              case !loginData?.educations || loginData?.educations?.length < 1:
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
@@ -210,7 +210,7 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/interviewer/registration/1');
                 break;
 
-              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1: 
+              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1:
                 this.navigateTo('/interviewer/registration/2');
 
                 break;
@@ -233,7 +233,6 @@ export class AppComponent implements OnInit {
 
 
             break;
-        
 
           case this.userService.hasCompanyProfile() == 0:
             this.navigateTo('/company/profile');
@@ -267,11 +266,11 @@ export class AppComponent implements OnInit {
               }
 
               let featureCode = '';
-           
+
               if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
-   
+
               if (['/jobs/post-job'].includes(data.routes)) {
-              
+
                 this.navigateTo(data);
               }
 
@@ -316,9 +315,12 @@ export class AppComponent implements OnInit {
         return false;
       } else if (route.featureId && !route?.activityId) {
         return this.companySerice.getRoutePrivilage(route.featureId, 'featureId');
-      } else if (route.activityId && route?.featureId) {
+      } else if (route.activityId && route?.featureId && !route?.checkMail) {
         return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId);
+      } else if (route.activityId && route?.featureId && route?.checkMail) {
+        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId , route?.checkMail);
       }
+
     }
     return true;
   }
@@ -332,7 +334,7 @@ export class AppComponent implements OnInit {
     { route: '/company/jobs/clone-jobs', activityId: 1, featureId: 2 },
     { route: '/company/jobs/schedule-interview', activityId: 5, featureId: 2 },
     { route: '/company/jobs/edit-jobs', activityId: 3, featureId: 2 },
-    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2 },
+    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2, checkMail: true },
     { route: '/company/users/add-user', activityId: 6, featureId: 3 },
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },
     { route: '/company/users/view-user', activityId: 10, featureId: 3 },

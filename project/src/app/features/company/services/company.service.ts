@@ -85,12 +85,19 @@ export class CompanyService {
     return false; // Default return in case conditions above are not met  
   }
 
-  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any) {
+  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any, checkMail?: any) {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
         if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
           return true;
+        }
+        if (checkMail) {
+          let sessionMail = sessionStorage.getItem('selectedJobPostedby')
+          let loginMail = JSON.parse(temp)?.email
+          if (sessionMail == loginMail) {
+            return true
+          }
         }
         let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
         if (roleTemp && Array.isArray(roleTemp)) {
@@ -882,7 +889,7 @@ export class CompanyService {
 
   checkTime(start: any, end: any) {
     if (end.trim() === '12:00 AM') {
-        return false;
+      return false;
     }
     // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
@@ -891,7 +898,7 @@ export class CompanyService {
     const spansMidnight = startTime.isAfter(endTime);
 
     return spansMidnight;
-}
+  }
 
   generateTimeArray(): { name: string, value: string }[] {
     const times: { name: string, value: string }[] = [];

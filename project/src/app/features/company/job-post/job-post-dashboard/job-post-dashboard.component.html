@@ -172,7 +172,8 @@
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
 
-               <div *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Update')"
+               <div
+                  *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Update') || companySerice.getRoleManagementPrivilege(2,'Company Close')"
                   style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                     
                   </p-menu> -->
@@ -210,9 +211,10 @@
                         <div style="max-width: 200px;font-size: 18px;font-weight: 600; cursor: pointer;white-space: nowrap;
                         overflow: hidden;
                         text-overflow: ellipsis;"
-                           (click)="companySerice.getRoleManagementPrivilege(2,'Company Job Details')  ? onJobTitleClick(data?.jobPostID) : ''">
+                           (click)="(companySerice.getRoleManagementPrivilege(2,'Company Job Details') || data?.postedBY == loginData?.email)  ? onJobTitleClick(data) : ''">
                            {{data?.title}}</div>
                      </div>
+
                      <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
                         {{data?.jobPostCode}})</div>
                      <div style="color: #92929D;"

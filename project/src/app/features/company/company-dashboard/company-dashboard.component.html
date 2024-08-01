@@ -195,7 +195,7 @@
                             <div *ngFor="let data of users">
                                 <div style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;"
                                     [ngStyle]="{ 'cursor' : comapnyservice.getRoleManagementPrivilege(3,'View' ) ? 'pointer' : 'default'  }"
-                                    (click)=" comapnyservice.getRoleManagementPrivilege(3,'View' ) ? navigateToUserProfile(data?.userID) : ''">
+                                    (click)=" comapnyservice.getRoleManagementPrivilege(3,'View' ) ? navigateToUserProfile(data) : ''">
                                     <div>
                                         <img [src]="data?.profilePhoto"
                                             style="height: 70px;width: 70px;border-radius: 100%; " />

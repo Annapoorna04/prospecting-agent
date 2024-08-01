@@ -352,7 +352,13 @@ export class InterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
+        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
+        });
         this.loader.hideLoading()
       }
     })
