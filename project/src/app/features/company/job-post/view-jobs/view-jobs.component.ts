@@ -558,4 +558,10 @@ export class ViewJobsComponent implements OnInit {
     this.activeTabIndex = index.index
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
   }
+
+  checkRole(): boolean{
+    if(this.loginData.userType[0]=='COMPANY_USER'){
+      return this.companySerice.getRoleManagementPrivilege(2,'Company Job Details');
+    } else return true;
+  }
 }

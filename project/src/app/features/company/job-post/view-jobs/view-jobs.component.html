@@ -133,7 +133,7 @@
                 <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
 
                     <p-tabPanel header="Job Details">
-                        <ng-container *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Job Details')">
+                        <ng-container *ngIf="checkRole()">
                             <div class="mt-4 job-details-part">
                                 <div class="grid-title">Industry</div>
                                 <div class="grid-desc">
@@ -313,9 +313,9 @@
                                 </div>
                             </div>
                         </ng-container>
-                        <ng-container *ngIf="!companySerice.getRoleManagementPrivilege(2,'Company Job Details')">
+                        <!-- <ng-container *ngIf="!companySerice.getRoleManagementPrivilege(2,'Company Job Details')">
                             You don't have access to view this details.
-                        </ng-container>
+                        </ng-container> -->
 
                     </p-tabPanel>
 
