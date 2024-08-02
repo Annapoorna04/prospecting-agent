@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -162,6 +162,9 @@ export class InterviewsComponent implements OnInit {
   typesTemp: any
   roundTemp: any
   statusTemp: any
+  slotSelectionPopup: boolean = false;
+  slotData: any;
+  interviewData: any;
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
@@ -738,12 +741,27 @@ export class InterviewsComponent implements OnInit {
           next: (res: any) => {
             console.log(res)
             if(res.data){
-              this.router.navigate([`interviewer/reschedule-set-availability`],  {
-                queryParams: {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID
+              // this.router.navigate([`interviewer/reschedule-set-availability`],  {
+              //   queryParams: {
+              //     interviewScheduleID: interviewData.interviewScheduleID,
+              //     candidateUserID: interviewData.candidateID,
+              //     interviewerUserID: interviewData.interviewerID,
+              //     jobPostID: interviewData.jobPostID
+              //   }
+              // })
+              this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, false).subscribe({
+                next: (res: any) => {
+                  if(res.success){
+                    this.slotSelectionPopup = true;
+                    this.slotData = res.data;
+                    this.interviewData = interviewData;
+                  } 
+                }, error: (err: Error) => {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error - Reschedule Interview',
+                    detail: this.userService.getErrorMassage()
+                  })
                 }
               })
             } else {
@@ -758,7 +776,7 @@ export class InterviewsComponent implements OnInit {
                 next: (res: any) => {
                   if(res.success) {
                     this.toastService.add({
-                      severity: 'Success',
+                      severity: 'success',
                       summary: 'Success - Reschdule Interview',
                       detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
                     })
@@ -785,6 +803,24 @@ export class InterviewsComponent implements OnInit {
       reject: () => {
       }
     })
+  }
+
+  showToastMessage(message: any){
+    this.toastService.add({
+      severity: message.severity,
+      summary: message.summary,
+      detail: message.detail
+    })
+  }
+
+  closePopup(){
+    this.slotSelectionPopup = false;
+  }
+
+  showLoading(event: any){
+    if(event){
+      this.loader.showLoading();
+    } else this.loader.hideLoading();
   }
 
 }

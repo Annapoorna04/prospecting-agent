@@ -1,14 +1,13 @@
-import { HttpClient, HttpHeaders, HttpRequest } from '@angular/common/http';
-import { Inject, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IMasterData } from '../models/master-data.model';
 import { RegisterValidators } from '../validators/register-validators';
-import { IChangePasswordForm, IChangePasswordFormGroup, IForgotPasswordForm, IResetPasswordForm, IResetPasswordFormGroup } from '../models/shared.models';
+import { IChangePasswordForm, IForgotPasswordForm, IResetPasswordForm } from '../models/shared.models';
 import { IAppState } from '../../core/store/core.state';
 import { Store, select } from '@ngrx/store';
-import { selectLoggedInUserEmail } from '../../core/store/core.selectors';
 import * as CryptoJS from 'crypto-js';
 import { UserService } from './user.service';
 import { ContactUsFormGroup } from '../models/contact.model';
@@ -30,7 +29,7 @@ export class CommonService {
   readonly secKey = environment.secKey;
   tempEmail: any;
 
-  constructor(private http: HttpClient, private store: Store<IAppState>, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
+  constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
     //console.log('email',this.tempEmail)
 
@@ -356,6 +355,14 @@ export class CommonService {
     const momentTime = moment(time, 'hh:mm A');
     const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
     return roundedTime.format('hh:mm A');
+  }
+
+  GetPreferredSlotsForReschedulePopup(jobPostID: number, candidateUserID: number, interviewerUserID: number, calledByCandidate: boolean) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/GetPreferredSlotsForReschedulePopup?jobPostID=${jobPostID}&candidateUserID=${candidateUserID}&interviewerUserID=${interviewerUserID}&calledByCandidate=${calledByCandidate}`)
+  }
+
+  SubmitPreferredSlotsForReschedulePopup(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/SubmitPreferredSlotsForReschedulePopup`, payload)
   }
 
 

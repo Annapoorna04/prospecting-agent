@@ -1,4 +1,3 @@
-// nukkis@ikomunia.pl
 import {
   Component,
   ElementRef,
@@ -52,7 +51,6 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { updateUserData } from '../../../../core/store/core.actions';
 import { selectLoggedInUser } from '../../../../core/store/core.selectors';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
 import { environment } from '../../../../../environments/environment';
 import {
   getDefaultMasterData,
@@ -61,12 +59,9 @@ import {
 import {
   ConfigurationOptions,
   ContentOptionsEnum,
-  CustomCountryModel,
 } from 'intl-input-phone';
 import { UserService } from '../../../../shared/services/user.service';
-import { NONE_TYPE } from '@angular/compiler';
 import { CountryService } from '../../services/country.service';
-import { isPlatformBrowser } from '@angular/common';
 import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 @Component({
   selector: 'hb-basic-details',
@@ -193,10 +188,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     private router: Router,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
-    private commonService: CommonService,
-    private coutrysrvc: CountryService,
-    private fb: FormBuilder,
-    private el: ElementRef,
     private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object,
 

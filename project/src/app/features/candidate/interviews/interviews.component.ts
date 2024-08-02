@@ -9,14 +9,13 @@ import { selectMasterData } from "../../../core/store/master-data/master-data.se
 import { getDefaultMasterData } from "../../../core/store/master-data/master-data.state";
 import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
-import { Route, Router } from "@angular/router";
+import { Router } from "@angular/router";
 import { PostJobService } from "../../company/job-post/post-job.service";
 import { InterviewSchedule } from "../../company/models/company.model";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { CandidateService } from "../candidate.service";
 import { UserService } from "../../../shared/services/user.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
-import moment from "moment";
 import { CommonService } from "../../../shared/services/common.service";
 
 @Component({
@@ -165,6 +164,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
   // selectDate: string = 'Last 12 months';
   selectDate: string = '';
   currentDate: Date = new Date();
+  slotSelectionPopup: boolean = false;
+  slotData: any;
+  interviewData: any;
 
   typesTemp: any
   statusTemp: any
@@ -732,12 +734,29 @@ export class JobSeekerInterviewsComponent implements OnInit {
           next: (res: any) => {
             console.log(res)
             if(res.data){
-              this.router.navigate([`jobseeker/reschedule-set-availability`],  {
-                queryParams: {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID
+              // this.router.navigate([`jobseeker/reschedule-set-availability`],  {
+              //   queryParams: {
+              //     interviewScheduleID: interviewData.interviewScheduleID,
+              //     candidateUserID: interviewData.candidateID,
+              //     interviewerUserID: interviewData.interviewerID,
+              //     jobPostID: interviewData.jobPostID
+              //   }
+              // })
+              this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
+                next: (res: any) => {
+                  if(res.data){
+                    if(res.success){
+                      this.slotSelectionPopup = true;
+                      this.slotData = res.data;
+                      this.interviewData = interviewData;
+                    } 
+                  } 
+                }, error: (err: Error) => {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error - Reschedule Interview',
+                    detail: this.userService.getErrorMassage()
+                  })
                 }
               })
             } else {
@@ -779,6 +798,24 @@ export class JobSeekerInterviewsComponent implements OnInit {
       reject: () => {
       }
     })
+  }
+
+  showToastMessage(message: any){
+    this.toastService.add({
+      severity: message.severity,
+      summary: message.summary,
+      detail: message.detail
+    })
+  }
+
+  closePopup(){
+    this.slotSelectionPopup = false;
+  }
+
+  showLoading(event: any){
+    if(event){
+      this.loader.showLoading();
+    } else this.loader.hideLoading();
   }
 
 }

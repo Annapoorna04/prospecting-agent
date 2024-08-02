@@ -70,6 +70,7 @@ import { MultiFactorAuthenticationComponent } from '../core/components/multi-fac
 import { MfAuthenticatorComponent } from '../core/components/mf-authenticator/mf-authenticator.component';
 import { QRCodeModule } from 'angularx-qrcode';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+import { SlotSelectionPopupComponent } from './components/slot-selection-popup/slot-selection-popup.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -123,7 +124,8 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
     TooltipComponent,
     OtpVerificationComponent,
     MultiFactorAuthenticationComponent,
-    MfAuthenticatorComponent
+    MfAuthenticatorComponent,
+    SlotSelectionPopupComponent
   ],
   imports: [
     FullCalendarModule,
@@ -212,7 +214,8 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
     NgOtpInputModule,
     MultiFactorAuthenticationComponent,
     MfAuthenticatorComponent,
-    AutoCompleteModule
+    AutoCompleteModule,
+    SlotSelectionPopupComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })
