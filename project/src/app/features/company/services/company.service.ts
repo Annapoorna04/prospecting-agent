@@ -85,7 +85,7 @@ export class CompanyService {
     return false; // Default return in case conditions above are not met  
   }
 
-  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any, checkMail?: any) {
+  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any, checkMail?: any, hasMultipleEntryPoint?: any) {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
@@ -105,7 +105,11 @@ export class CompanyService {
             if (valueType == 'featureId') {
               return e.featureID == idValue
             } else {
-              return e.activityID == idValue && e?.featureID == idValue2
+              if (hasMultipleEntryPoint) {
+                return roleTemp.some((item: any) => item.activityID == e.activityID && e?.featureID == idValue2);
+              } else {
+                return e.activityID == idValue && e?.featureID == idValue2
+              }
             }
           }
           );

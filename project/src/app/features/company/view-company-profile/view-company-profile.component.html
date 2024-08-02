@@ -353,9 +353,7 @@
                                                                     class="material-symbols-outlined me-2">
                                                                     location_on
                                                                 </span>
-                                                                {{ location.streetAddress && location.streetAddress + ",
-                                                                "
-                                                                }}{{ location.cityID | idToNamePipe : "cityID" | async
+                                                                {{ location.streetAddress && location.streetAddress }},{{ location.cityID | idToNamePipe : "cityID" | async
                                                                 }},
                                                                 {{ location.stateID | idToNamePipe : "stateID" | async
                                                                 }},

@@ -6,7 +6,6 @@ export const environment = {
     tokenHeaderKey: 'Authorization',
     tokenHeaderKeyNode: 'x-access-token',
     catpchaSiteKey: '6LfNmRskAAAAAEXFhOWMLR9sKT6dICwM285pJ5oz',
-    captchaSecretKey: '6LfNmRskAAAAAF0_GAZsFVr8GlQ9bWFK9FSDzoIY',
     captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
     imageSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/app-images',
     companyLogoSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/company-images/',

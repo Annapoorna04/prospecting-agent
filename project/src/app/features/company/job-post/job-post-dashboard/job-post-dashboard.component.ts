@@ -493,11 +493,19 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   onJobTitleClick(data:any) {
     sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
-    this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID]);
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=0`)
+
   }
 
-  candidateAppliedClick(jobPostID: number) {
-    this.router.navigateByUrl(`company/jobs/view-jobs/${jobPostID}?activeTab=1`)
+  candidateAppliedClick(data: any) {
+    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+    console.log('inside candidate applied');
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=1`)
+  }
+
+  redirectToInterview(data: any) {
+    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=2`)
   }
 
 

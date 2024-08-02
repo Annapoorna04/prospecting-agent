@@ -196,10 +196,14 @@ export class CompanyUserComponent implements OnInit {
     this.inviteUserForm.markAllAsTouched()
     if (this.inviteUserForm.invalid) {
       if (!this.inviteUserForm.value.companyRoleIDs?.length) this.showRoleError = true
-
       return
     }
     this.loadingService.showLoading();
+    let formObject: any = { ...this.inviteUserForm?.value }
+    formObject.IsPrivilegeModified = this.inviteUserForm.value?.companyRoleIDs && this.inviteUserForm.value?.companyRoleIDs?.length > 1 ? true : false
+
+    // console.log(formObject);
+    
     this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {

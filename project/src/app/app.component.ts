@@ -261,6 +261,12 @@ export class AppComponent implements OnInit {
             }
             else {
               if (!this.checkRoutePrivilage(data)) {
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Access denied',
+                  detail: `Please contact admin .`,
+                  life: 2500
+                });
                 this.navigateTo('/company/dashboard');
                 return
               }
@@ -317,8 +323,10 @@ export class AppComponent implements OnInit {
         return this.companySerice.getRoutePrivilage(route.featureId, 'featureId');
       } else if (route.activityId && route?.featureId && !route?.checkMail) {
         return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId);
-      } else if (route.activityId && route?.featureId && route?.checkMail) {
-        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId , route?.checkMail);
+      } else if (route.activityId && route?.featureId && route?.checkMail && !route?.hasMultipleEntryPoint) {
+        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId, route?.checkMail);
+      } else if (route.activityId && route?.featureId && route?.checkMail && route?.hasMultipleEntryPoint) {
+        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId, route?.checkMail, route?.hasMultipleEntryPoint);
       }
 
     }
@@ -334,7 +342,7 @@ export class AppComponent implements OnInit {
     { route: '/company/jobs/clone-jobs', activityId: 1, featureId: 2 },
     { route: '/company/jobs/schedule-interview', activityId: 5, featureId: 2 },
     { route: '/company/jobs/edit-jobs', activityId: 3, featureId: 2 },
-    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2, checkMail: true },
+    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2, checkMail: true, hasMultipleEntryPoint: [4, 5] },
     { route: '/company/users/add-user', activityId: 6, featureId: 3 },
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },
     { route: '/company/users/view-user', activityId: 10, featureId: 3 },

@@ -56,6 +56,8 @@ export class UpdateUserComponent implements OnInit {
     }
   }
   featuresList: any = []
+  cloneRolePrevilage: any;
+  clonedUserRoles: any;
   ngOnInit(): void {
     this.loadingService.showLoading()
     if (this.fetchedId) {
@@ -64,10 +66,21 @@ export class UpdateUserComponent implements OnInit {
           if (res.success) {
             this.loadingService.hideLoading();
             this.userData = res.data;
+            this.clonedUserRoles = this.userData.companyUserRoles.map((item: any) => item.companyUserRoleID);
             this.userData.companyUserRoles = this.userData?.companyUserRoles?.map((e: any) => {
               return e?.companyUserRoleID
             })
             console.log(this.userData.companyUserRoles);
+            this.cloneRolePrevilage = this.userData.companyUserActivities.map((item: any) => ({
+              featureID: item.featureID,
+              companyActivityId: item.companyActivityId
+            }));
+            console.log('cloned/', this.cloneRolePrevilage)
+
+
+
+            console.log(this.clonedUserRoles);
+
 
           }
         }, error: (err: Error) => {
@@ -191,7 +204,7 @@ export class UpdateUserComponent implements OnInit {
         createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
       }
       // console.log(createIndex);
-      
+
 
       const newActivityId = val.featuresActivities[createIndex].companyActivityId;
       if (!val.privilage.includes(newActivityId)) {
@@ -229,34 +242,47 @@ export class UpdateUserComponent implements OnInit {
       return;
     }
 
-    // console.log(this.preparePayload());
+
+    console.log('compare', this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()))
+    console.log('compareroles', this.compareData(this.clonedUserRoles, this.userData.companyUserRoles))
+    let isValueChange: boolean = false;
+
+    if (!this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()) || !this.compareData(this.clonedUserRoles, this.userData.companyUserRoles)) {
+      isValueChange = true
+    }
+    // console.log(this.preparePayload(isValueChange));
     // return
 
     this.loadingService.showLoading();
-    this.companyService.updatecompanyuser(this.preparePayload()).subscribe({
+    this.companyService.updatecompanyuser(this.preparePayload(isValueChange)).subscribe({
       next: (res: any) => {
         if (res.success) {
           this.loadingService.hideLoading();
           this.router.navigate(['/company/users']);
           setTimeout(() => {
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success - User Update',
-              detail: 'User details successfully updated!'
-            });
+            if (this.loginData.email != this.userData?.email) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - User Update',
+                detail: 'User details successfully updated!'
+              });
+            }
+            if (this.loginData.email == this.userData?.email) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - Privilage Update',
+                detail: 'Please login again.'
+              });
+            }
           })
-          if (this.preparePayload().modifiedBy == this.userData?.email) {
-            // this.toastService.add({
-            //   severity: 'success',
-            //   summary: 'Success - Privilage Update',
-            //   detail: 'Please login again.'
-            // });
+
+          if (this.loginData.email == this.userData?.email) {
             setTimeout(() => {
               this.userService.clearLoginUser();
               setTimeout(() => {
                 this.router.navigateByUrl('login/company');
               }, 100)
-            }, 1000)
+            }, 2000)
           }
         }
       }, error: (err: Error) => {
@@ -270,14 +296,15 @@ export class UpdateUserComponent implements OnInit {
     })
   }
 
-  preparePayload() {
+  preparePayload(isValueChange: boolean) {
     let companyUserActivitiesModel = this.getUserPrivilage()
     let companyRoleIDs = this.userData.companyUserRoles;
     let firstName = this.userData.firstName;
     let lastName = this.userData.lastName;
     let userID = Number(this.fetchedId);
     let status = this.userData.isActive;
-    let modifiedBy = this.loginData.email
+    let modifiedBy = this.loginData.email;
+    let IsPrivilegeModified = isValueChange;
     return {
       companyUserActivitiesModel,
       companyRoleIDs,
@@ -285,7 +312,8 @@ export class UpdateUserComponent implements OnInit {
       lastName,
       userID,
       status,
-      modifiedBy
+      modifiedBy,
+      IsPrivilegeModified
     }
   }
 
@@ -365,6 +393,30 @@ export class UpdateUserComponent implements OnInit {
     //     })
     //   }
     // })
+  }
+
+  compareData(arr1: any, arr2: any) {
+    // Step 1: Check if lengths are the same
+    if (arr1.length !== arr2.length) {
+      return false;
+    }
+
+    // Step 2: Sort the arrays by stringified version of objects
+    const sortedArr1 = arr1.slice().sort((a: any, b: any) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b))
+    );
+    const sortedArr2 = arr2.slice().sort((a: any, b: any) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b))
+    );
+
+    // Step 3: Compare each element
+    for (let i = 0; i < sortedArr1.length; i++) {
+      if (JSON.stringify(sortedArr1[i]) !== JSON.stringify(sortedArr2[i])) {
+        return false; // Found a difference
+      }
+    }
+
+    return true; // Arrays are equal
   }
 
 }

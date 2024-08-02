@@ -415,6 +415,8 @@ export class CompanyUsersComponent {
     console.log(user)
     let message: string = '';
     let status: string = '';
+    console.log(user);
+    let loginData:any = this.userService.getLoginData()
     if (isAdmin) {
       this.toastService.add({
         severity: 'error',
@@ -424,6 +426,17 @@ export class CompanyUsersComponent {
       });
       return
     }
+
+    if (loginData.email == user?.email) {
+      this.toastService.add({
+        severity: 'error',
+        detail: 'Cannot deactivate current logged user',
+        summary: 'User status change',
+        life: 3000
+      });
+      return
+    }
+
     if (user.isActive) {
       message = 'Do you want to deactivate this user?'
       status = 'inactive'

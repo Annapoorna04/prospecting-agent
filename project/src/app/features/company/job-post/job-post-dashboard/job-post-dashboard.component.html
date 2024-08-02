@@ -211,14 +211,14 @@
                         <div style="max-width: 200px;font-size: 18px;font-weight: 600; cursor: pointer;white-space: nowrap;
                         overflow: hidden;
                         text-overflow: ellipsis;"
-                           (click)="(companySerice.getRoleManagementPrivilege(2,'Company Job Details') || data?.postedBY == loginData?.email)  ? onJobTitleClick(data) : ''">
+                           (click)="(companySerice.getRoleManagementPrivilege(2,'Company Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Company Interview Details') )  ? onJobTitleClick(data) : ''">
                            {{data?.title}}</div>
                      </div>
 
                      <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;">(Job Code:
                         {{data?.jobPostCode}})</div>
                      <div style="color: #92929D;"
-                        (click)="companySerice.getRoleManagementPrivilege(2,'Company Interview Details') ? data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data?.jobPostID) : '' : ''">
+                        (click)="companySerice.getRoleManagementPrivilege(2,'Company Interview Details') ? data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data) : '' : ''">
                         Candidate Applied: <span
                            style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;"
                            [ngStyle]="{'cursor': data?.candidatesAppliedCount > 0 ? 'pointer' : 'not-allowed'}">
