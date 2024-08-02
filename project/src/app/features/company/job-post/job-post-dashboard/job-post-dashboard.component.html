@@ -173,26 +173,31 @@
                </div> -->
 
                <div
-                  *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Update') || companySerice.getRoleManagementPrivilege(2,'Company Close')"
+                  *ngIf="companySerice.getRoleManagementPrivilege(2,'Company Update') || companySerice.getRoleManagementPrivilege(2,'Company Close') || data?.postedBY == loginData?.email"
                   style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                     
                   </p-menu> -->
-                  <p-menu #menu [model]="items[data.status]" [popup]="true">
-                     <ng-template pTemplate="item" let-item>
-                        <div style="padding: 10px; cursor: pointer; background-color: #fff;"
-                           (click)="onActionClick(item.label, data?.jobPostID)">
-                           <div class="hover-div">
-                              <span> {{ item?.label }}</span>
-                           </div>
-                        </div>
 
-                     </ng-template>
-                  </p-menu>
-                  <div (click)="menu.toggle($event)" style="cursor: pointer;">
-                     <span class="material-symbols-outlined">
-                        more_vert
-                     </span>
-                  </div>
+                  <ng-container *ngIf="data?.menuItemList?.length > 0">
+                     <p-menu #menu [model]="data?.menuItemList" [popup]="true">
+                        <ng-template pTemplate="item" let-item>
+                           <div style="padding: 10px; cursor: pointer; background-color: #fff;"
+                              (click)="onActionClick(item.label, data)">
+                              <div class="hover-div">
+                                 <span> {{ item?.label }}</span>
+                              </div>
+                           </div>
+
+                        </ng-template>
+                     </p-menu>
+                     <div (click)="menu.toggle($event)" style="cursor: pointer;">
+                        <span class="material-symbols-outlined">
+                           more_vert
+                        </span>
+                     </div>
+                  </ng-container>
+
+
 
                   <!-- <p-menu class="dash-menu" #menu [model]="items" [popup]="true"></p-menu>
                      <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"

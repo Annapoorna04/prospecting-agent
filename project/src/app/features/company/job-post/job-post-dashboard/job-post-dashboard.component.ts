@@ -188,38 +188,20 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.checkedJobStatus[this.fethedJobStatus] = true
       }
     })
-
-    const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Close'); // Assuming 2 is the featureID
-    const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Update'); // Assuming 2 is the featureID
-    console.log(companyClosePrivilage)
-
-    if (!companyClosePrivilage) {
-      Object.keys(this.items).forEach(key => {
-        this.items[key] = this.items[key].filter((item: any) => {
-          return item.label !== 'Close' && item.label !== 'Delete';
-        });
-      });
-    }
-    if(!comapnyUpdatePrivilage){
-      Object.keys(this.items).forEach(key => {
-        this.items[key] = this.items[key].filter((item: any) => {
-          return item.label !== 'Update' && item.label !== 'Clone' && item.label !== 'Onhold' && item.label !== 'Edit' && item.label !== 'Reopen';
-        });
-      });
-    }
   }
 
 
-  onActionClick(mode: string, jobPostID: number) {
-    this.currentJobPostID = jobPostID
+  onActionClick(mode: string, data: any) {
+    this.currentJobPostID = data?.jobPostID
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     if (mode === 'Edit') {
-      this.router.navigate(['company', 'jobs', 'edit-jobs', jobPostID]);
+      this.router.navigate(['company', 'jobs', 'edit-jobs', data?.jobPostID]);
     } else if (mode === 'Clone') {
-      this.router.navigate(['company', 'jobs', 'clone-jobs', jobPostID]);
+      this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]);
     } else if (mode === 'Close') {
       this.closeJobPostModal = true;
     } else if (mode === 'Delete') {
-      this.deleteJobPost(jobPostID);
+      this.deleteJobPost(data?.jobPostID);
     } else {
       if (mode === 'Reopen') mode = 'REOPEN';
       if (mode === 'Onhold') mode = 'ONHOLD'
@@ -327,9 +309,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   getJobs() {
     this.loadingService.showLoading();
 
-    let ind:any = this.filterParams.status.findIndex((e:any)=> e == 'OPEN')
+    let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
 
-    if(ind != -1){
+    if (ind != -1) {
       this.filterParams.status[ind] = 'ACTIVE'
     }
 
@@ -365,6 +347,39 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             { length: response?.data?.totalPages },
             (_, i) => i + 1
           );
+
+
+          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Close');
+          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Update');
+
+          let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
+          jobData.forEach((e: any) => {
+            let itemList: any = [...this.items[e.status]]
+            if (e?.postedBY != this.loginData?.email) {
+              if (companyClosePrivilage) {
+                itemList = itemList.filter((item: any) => {
+                  return item.label == 'Close' || item.label == 'Delete';
+                });
+              }
+              if (comapnyUpdatePrivilage) {
+                itemList = itemList.filter((item: any) => {
+                  return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
+                });
+              }
+            }
+            e.menuItemList = [...itemList]
+          })
+
+          jobData.forEach((job: any) => {
+            if (job.status === "ACTIVE") {
+              job.status = "OPEN";
+            }
+          });
+          this.jobList = jobData
+
+          console.log(jobData);
+
+
         } else {
           this.loadingService.hideLoading();
           this.toastService.add({
@@ -498,20 +513,20 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //console.log('filter', this.filterParams);
   }
 
-  onJobTitleClick(data:any) {
-    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+  onJobTitleClick(data: any) {
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=0`)
 
   }
 
   candidateAppliedClick(data: any) {
-    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     console.log('inside candidate applied');
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=1`)
   }
 
   redirectToInterview(data: any) {
-    sessionStorage.setItem('selectedJobPostedby',data?.postedBY)
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=2`)
   }
 

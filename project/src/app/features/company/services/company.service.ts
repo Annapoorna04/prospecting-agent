@@ -61,12 +61,19 @@ export class CompanyService {
   }
 
 
-  getRoleManagementPrivilege(featureId: any, featurename?: any): boolean {
+  getRoleManagementPrivilege(featureId: any, featurename?: any, checkmail?: any): boolean {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
         if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
-          return featurename;
+          return true;
+        }
+        if (checkmail) {
+          let sessionMail = sessionStorage.getItem('selectedJobPostedby')
+          let loginMail = JSON.parse(temp)?.email
+          if (sessionMail == loginMail) {
+            return true  
+          }
         }
         let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
         if (roleTemp && Array.isArray(roleTemp)) {

@@ -228,7 +228,7 @@
                                 </th>
                                 <th style="width:20%;text-align: center;">Status</th>
                                 <th style="width:20%;text-align: center;"
-                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Delete')">
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
                                     Action </th>
                             </tr>
                         </ng-template>
@@ -274,11 +274,11 @@
                                     </span>
                                 </td>
                                 <!-- -->
-                                <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update' )">
+                                <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
                                     <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
                                         @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                                        this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
-                                        (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
+                                        this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' && companyService.getRoleManagementPrivilege(3,'Update')) ||
+                                        (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
                                         <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit"
                                             tooltipPosition="top">
                                             <span class="material-symbols-outlined">
@@ -299,12 +299,12 @@
                                         @if(user.isActive){
                                         <!--  -->
 
-                                        <button *ngIf="companyService.getRoleManagementPrivilege(3,'Delete')"
+                                        <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
                                             class="me-2 p-button-danger actionButtons" type="button" pButton
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
                                             label="Deactivate"></button>
                                         } @else {
-                                        <button *ngIf="companyService.getRoleManagementPrivilege(3,'Delete')"
+                                        <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
                                             class="me-2 p-button-primary actionButtons" type="button" pButton
                                             (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
                                             label="Activate"></button>
