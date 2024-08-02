@@ -258,8 +258,10 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   getSubName(data: any) {
+    console.log(data);
+    
     if (!data) return ''
-    data.split('_')
+    data = data.split('_')
     return data[0]
   }
 

@@ -243,13 +243,23 @@ export class UpdateUserComponent implements OnInit {
     }
 
 
-    console.log('compare', this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()))
-    console.log('compareroles', this.compareData(this.clonedUserRoles, this.userData.companyUserRoles))
-    let isValueChange: boolean = false;
+    // console.log('compare', this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()))
+    // console.log('compareroles', this.compareData(this.clonedUserRoles, this.userData.companyUserRoles))
+    // console.log(this.userData)
+
+    let isValueChange: boolean = this.userData?.isPrivilegeModified ? true : false;
 
     if (!this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()) || !this.compareData(this.clonedUserRoles, this.userData.companyUserRoles)) {
-      isValueChange = true
+      isValueChange = !this?.userRoleChanged ? true : false
+      if (this.userRoleChanged) {
+        if (!this.compareData(this.newUserPrivilage, this.getUserPrivilage())) {
+          isValueChange = true
+        } else {  
+          isValueChange = false
+        }
+      }
     }
+    
     // console.log(this.preparePayload(isValueChange));
     // return
 
@@ -336,9 +346,15 @@ export class UpdateUserComponent implements OnInit {
     return this.companyFeatures.find((feature: any) => feature?.featureID === id)?.featureName;
   }
 
+  userRoleChanged = false
+  newUserPrivilage: any
+
   onRoleClick(id: number) {
-    console.log(this.userData.companyUserRoles);
-    console.log(this.allRoles);
+    if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
+      this.userRoleChanged = true
+    } else {
+      this.userRoleChanged = false
+    }
 
     this.featuresList.forEach((e: any) => {
       e.privilage = []
@@ -372,6 +388,10 @@ export class UpdateUserComponent implements OnInit {
         }
       }
     });
+
+    if (this.userRoleChanged) {
+      this.newUserPrivilage = JSON.parse(JSON.stringify(this.getUserPrivilage()))
+    }
 
     // this.companyService.getprivilegeforroles(this.userData.companyUserRoleIDs).subscribe({
     //   next: (res: any) => {

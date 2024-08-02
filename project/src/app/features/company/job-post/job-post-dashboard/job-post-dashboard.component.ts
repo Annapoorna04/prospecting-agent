@@ -326,6 +326,13 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   getJobs() {
     this.loadingService.showLoading();
+
+    let ind:any = this.filterParams.status.findIndex((e:any)=> e == 'OPEN')
+
+    if(ind != -1){
+      this.filterParams.status[ind] = 'ACTIVE'
+    }
+
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
         //console.log('job dashboard', response);
