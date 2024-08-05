@@ -313,7 +313,7 @@
                                 </div>
                             </div>
                         </ng-container>
-                        <ng-container *ngIf="!companySerice.getRoleManagementPrivilege(2,'Company Job Details')">
+                        <ng-container *ngIf="!checkRole()">
                             You don't have access to view this details.
                         </ng-container>
 
