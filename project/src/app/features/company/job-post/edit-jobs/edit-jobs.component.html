@@ -626,10 +626,12 @@
                                     <div class="row">
                                         <div class="col-12">
                                             <label>Job Description<span class="mandatory">*</span></label>
-                                            <quill-editor class="quillText" [style]="{width: '100%'}"
-                                                placeholder="Job Description" [modules]="quillConfig"
-                                                (onEditorChanged)="changedEditor($event)"
-                                                [(ngModel)]="quillValue"></quill-editor>
+                                            <div>
+                                                <quill-editor class="quillText" [style]="{width: '80vw'}"
+                                                    placeholder="Job Description" [modules]="quillConfig"
+                                                    (onEditorChanged)="changedEditor($event)"
+                                                    [(ngModel)]="quillValue"></quill-editor>
+                                            </div>
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="jobPostFormGroup.dirty && jobPostFormGroup.controls.jobDescription?.errors?.['required']">This

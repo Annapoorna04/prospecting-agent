@@ -70,3 +70,9 @@
         max-height: 100%;
     }
 }
+
+@media screen  and (min-width: 902px) and (max-width: 1062px){
+    .sidebar-common {
+        height: 108vh;
+    }
+}

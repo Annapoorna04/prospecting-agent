@@ -31,6 +31,21 @@
     gap: 4px;
 } 
 
+.filter-interviewer-head {
+    height: max-content;
+}
+
+.apply-clear-filter{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  
+    >button {
+      padding: 14px !important;
+    }
+  }
+
 .applied-jobs-body-head {
     display: flex;
     flex-direction: row;
@@ -53,7 +68,7 @@
 }
 
 .material-symbols-outlined {
-    color: #1BA80F;
+    // color: #1BA80F;
 }
 
 .phone-display-button {
@@ -113,3 +128,20 @@
       padding: 0;
     }
   }
+
+  .page-content .sticky-filter {
+    position: sticky; 
+    top: -10px;
+  }
+  
+  @media screen and (max-width: 765px) {
+    .home-icon {
+      display: none;
+    }
+    .page-content .sticky-filter {
+      position: unset;
+    }
+    .page-content {
+      overflow: auto !important;
+    }
+  }  

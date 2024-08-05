@@ -4,7 +4,7 @@
     <!-- END OF SIDE BAR SECTION -->
 
     <!-- PAGE CONTENT SECTION -->
-    <div class="page-content color-bg">
+    <div class="page-content color-bg"  style="overflow: unset;">
         <hb-header-navbar feature="company"></hb-header-navbar>
 
         <!-- <button (click)="redirectTo({id:6})">test</button> -->
@@ -18,9 +18,9 @@
                     </div>
                 </div>
             </div>
-            <div  style="padding: 20px;display: flex ;flex-direction: row;gap: 20px;" [formGroup]="filterForm">
+            <div class="container-fluid row mt-4" style="height: 100%;" [formGroup]="filterForm">
                 <div class="col-lg-3 ">
-                    <div class="tile filter-panel">
+                    <div class="tile filter-panel sticky-filter">
                         <div class="d-flex">
                             <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
                                 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -45,7 +45,7 @@
 
                         <p-panel #toggleablePanel1 [toggleable]="true">
                             <ng-template pTemplate="header">
-                                <span class="mb-2">Loction</span>
+                                <span class="mb-2">Location</span>
                             </ng-template>
                             <div class="d-flex flex-column">
                                 <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
@@ -246,28 +246,31 @@
                             </div>
                         </p-panel>
                         <hr>
-
-                        <div class="d-flex justify-content-center">
-                            <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
-                                (click)="onApplyFilterClick()"></button>
-                            <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                            <p-button label="Clear Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
-                                (click)="onClearFilterClick()"></p-button>
-
-                        </div>
+                        <div class="mt-auto apply-clear-filter">
+                            <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                            class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                               <span class="material-symbols-outlined"> filter_alt </span>
+                               <span>Apply Filter</span>
+                            </button>
+                            <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                               class="p-button-outlined p-button-success">
+                               <span class="material-symbols-outlined"> filter_alt_off </span>
+                               <span class="ms-1">Clear Filter</span>
+                            </button>
+                         </div>
                     </div>
                 </div>
                 <div class="col-lg-9">
-                    <div class="d-flex flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
+                    <div class="d-flex flex-wrap flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
 
                         <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
                                 [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                             <span>Select All</span>
                         </div>
 
-                        <div class="d-flex flex-row " style="gap: 10px;">
+                        <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
 
-                            <div class="d-flex flex-row center-text">
+                            <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
                                 <span class="applied-jobs-body center-text">
                                     <span>
                                         Show
@@ -278,12 +281,12 @@
                                             (onChange)="fetchAllCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
-                            <div class="d-flex flex-row center-text">
+                            <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
                                 <span class="applied-jobs-body center-text">
-                                    <span>
+                                    <span style="white-space: nowrap;">
                                         Sort By
                                     </span>
-                                    <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                    <span style="width: 68%;"><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
                                             optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
@@ -307,20 +310,23 @@
                             </div>
                             <div class="w-100">
                                 <div class="w-100 applied-jobs-head-details">
-                                    <div class="applied-jobs-head-section"
-                                        style="display: flex;flex-direction: column;gap: 8px;border-right: 1px solid #cbcfcf;">
+                                    <div class="applied-jobs-head-section" style="flex-basis: 270px;">
 
                                         <div class="d-flex flex-column" style="gap: 8px; padding-bottom: 10px;">
                                             <div class="applied-jobs-head">
-                                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
+                                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;overflow-wrap: anywhere;"
                                                     (click)="redirectTo(appliedListData)">
                                                     {{appliedListData?.name | titlecase}}</span>
                                             </div>
-                                            <div class="d-flex flex-row gap-4">
+                                            <div class="d-flex flex-row gap-4 flex-wrap" style="margin-top: 10px;">
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
                                                             business_center
-                                                        </span> {{appliedListData?.experience | yearsAndMonths}} </span>
+                                                        </span> 
+                                                        <span>
+                                                            {{appliedListData?.experience | yearsAndMonths}} 
+                                                        </span>
+                                                    </span>
                                                 </div>
 
                                                 <div class="d-flex flex-row">
@@ -334,89 +340,87 @@
                                                     <span class="applied-jobs-body center-text"><span
                                                             class="material-symbols-outlined">
                                                             location_on
-                                                        </span> {{appliedListData?.currentLocationCityID | idToNamePipe
-                                                        :
-                                                        'cityID' |
-                                                        async}}
+                                                        </span> 
+                                                        <span style="overflow-wrap: anywhere;">
+                                                            {{appliedListData?.currentLocationCityID | idToNamePipe
+                                                                :
+                                                                'cityID' |
+                                                                async}}
+                                                        </span>
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body-head">Current Company</span>
-                                            <span class="applied-jobs-body-value"
-                                                *ngIf="appliedListData?.employments[0]?.companyName">
-                                                {{appliedListData?.employments[0]?.companyName}}
-                                            </span>
+                                        <div style="display: grid;grid-template-columns: 1fr 4fr;
+                                        gap: 10px;">
+                                            <div class="applied-jobs-body-head">Current Company</div>
+                                            <div class="applied-jobs-body-value" style="overflow-wrap: anywhere;">
+                                                {{appliedListData?.employments?.[0]?.companyName || 'N/A'}}
+                                            </div>
+                                       
 
-                                            <span class="applied-jobs-body-value"
-                                                *ngIf="!(appliedListData?.employments[0]?.companyName)">N/A
-                                            </span>
-                                        </div>
+                                        
+                                            <div class="applied-jobs-body-head">Current Designation</div>
+                                            <div class="applied-jobs-body-value" style="overflow-wrap: anywhere;">
+                                                {{appliedListData?.employments?.[0]?.jobTitle || 'N/A'}}
+                                            </div>
+                                    
 
-                                        <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body-head">Current Designation</span>
-                                            <span class="applied-jobs-body-value"
-                                                *ngIf="appliedListData?.employments[0]?.jobTitle">{{appliedListData?.employments[0]?.jobTitle}}
-                                            </span>
-
-                                            <span class="applied-jobs-body-value"
-                                                *ngIf="!(appliedListData?.employments[0]?.jobTitle)">N/A
-                                            </span>
-                                        </div>
-
-                                        <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body-head">Preferred Location</span>
-                                            <span class="applied-jobs-body-value center-text"
-                                                *ngIf=" appliedListData?.preferedLocationCityID">
-                                                <span class="material-symbols-outlined">
+                                      
+                                            <div class="applied-jobs-body-head">Preferred Location</div>
+                                            <div class="applied-jobs-body-value center-text"
+                                                *ngIf=" appliedListData?.preferedLocationCityID" style="overflow-wrap: anywhere;">
+                                                <div class="material-symbols-outlined">
                                                     location_on
-                                                </span>
+                                                </div>
+                                                <span>
                                                 {{ appliedListData?.preferedLocationCityID | idToNamePipe :'cityID'
                                                 |async}}
-                                            </span>
-                                            <span class="applied-jobs-body-value center-text"
+                                                </span>
+                                            </div>
+                                            <div class="applied-jobs-body-value center-text"
                                                 *ngIf="!appliedListData?.preferedLocationCityID">
                                                 N/A
-                                            </span>
-                                        </div>
+                                            </div>
+                                 
 
-                                        <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body-head"> Key Skills</span>
-                                            <span class="applied-jobs-body-value" style="gap: 10px;">
+                                      
+                                            <div class="applied-jobs-body-head"> Key Skills</div>
+                                            <div class="applied-jobs-body-value" style="gap: 10px;">
 
                                                 <div *ngIf="appliedListData.skills.length == 0;">
                                                     N/A
                                                 </div>
 
                                                 <ng-container *ngIf="appliedListData.skills.length > 0;">
-                                                    <div
-                                                        *ngFor="let skillData of appliedListData.skills;let last = last">
-                                                        {{skillData?.skillName}} <ng-container
-                                                            *ngIf="!last">|</ng-container>
+                                                    <div style="display: flex;flex-wrap: wrap;">
+                                                        <span *ngFor="let skillData of appliedListData.skills;let last = last" style="white-space: nowrap;overflow-wrap: anywhere;">
+                                                            {{skillData?.skillName}} <ng-container
+                                                                *ngIf="!last">|</ng-container>
+                                                        </span>
                                                     </div>
                                                 </ng-container>
 
-                                            </span>
-                                        </div>
+                                            </div>
+                                     
 
-                                        <div class="d-flex flex-row">
-                                            <span class="applied-jobs-body-head"> Educations</span>
-                                            <span class="applied-jobs-body-value"
-                                                *ngIf="appliedListData?.educations[0]?.degreeID && appliedListData?.educations[0]?.school">
+                                        
+                                            <div class="applied-jobs-body-head"> Educations</div>
+                                            <div class="applied-jobs-body-value"
+                                                *ngIf="appliedListData?.educations[0]?.degreeID && appliedListData?.educations[0]?.school" style="overflow-wrap: anywhere;">
                                                 {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' |
                                                 async}} -
                                                 {{appliedListData?.educations[0]?.school }}
-                                            </span>
-                                            <span class="applied-jobs-body-value"
+                                            </div>
+                                            <div class="applied-jobs-body-value"
                                                 *ngIf="!(appliedListData?.educations[0]?.degreeID && appliedListData?.educations[0]?.school)">
                                                 N/A
-                                            </span>
+                                            </div>
                                         </div>
 
                                     </div>
-                                    <div class=" applied-jobs-head-img" style="padding-left: 20px;">
+                                    <div class=" applied-jobs-head-img" style="padding-left: 20px;width: fit-content;">
                                         <!--isvalidImage(appliedListData) ? createImageUrl(appliedListData) :  -->
                                         <img [src]="appliedListData?.profilePhoto"
                                             style="width: 80px; height: 80px; object-fit: fill; border-radius:100px;" />
@@ -529,3 +533,4 @@
         </p-dialog>
 
     </div>
+</div>

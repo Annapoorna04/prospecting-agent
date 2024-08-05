@@ -60,7 +60,7 @@
 
 @media screen and (max-width: 550px) {
     .grid-contents {
-        grid-template-columns: repeat(1, 200px);
+        grid-template-columns: repeat(1, auto);
     }
 }
 
