@@ -204,7 +204,7 @@ export class CompanyUserComponent implements OnInit {
 
     // console.log(formObject);
     
-    this.candidateservice.inviteUser(this.inviteUserForm.value).subscribe({
+    this.candidateservice.inviteUser(formObject).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
           this.loadingService.hideLoading();
