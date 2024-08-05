@@ -81,7 +81,6 @@ export class RoleManagementComponent implements OnInit {
     this.allRoles = []
     this.featuresList = await lastValueFrom(this.companyService.getallcompanyfeaturesActivity())
     forkJoin({
-      // companyFeatures: this.companyService.getallcompanyfeatures(),
       allRoles: this.companyService.getallrolesandprivilege(this.loginData.companyID),
     })
       .pipe(
@@ -97,12 +96,12 @@ export class RoleManagementComponent implements OnInit {
             this.allRoles = response?.allRoles?.data
 
             // console.log(this.featuresList);
-
+            if (!this.featuresList) return
             let temp: any = this.transformRoles(this.allRoles)
 
             temp.forEach((e: any) => {
               e.featuresActivities.forEach((innere: any) => {
-                let ind = this.featuresList.findIndex((data: any) => data.companyFeatureId == innere.companyFeatureId);
+                let ind = this.featuresList?.findIndex((data: any) => data.companyFeatureId == innere.companyFeatureId);
                 if (ind > -1) {
                   innere.companyFeatureName = this.featuresList[ind].companyFeatureName;
                 }
@@ -166,6 +165,8 @@ export class RoleManagementComponent implements OnInit {
           this.loadingService.hideLoading();
         },
         error: (error: Error) => {
+          console.log(error);
+
           this.toastService.add({
             summary: 'Error - User Roles',
             severity: 'error',
@@ -271,7 +272,7 @@ export class RoleManagementComponent implements OnInit {
       val.selectedFeature = [e?.itemValue?.companyActivityId]
     } else {
       let noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
-      
+
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
         createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
@@ -289,7 +290,7 @@ export class RoleManagementComponent implements OnInit {
       if (!val.selectedFeature.includes(newActivityId)) {
         val.selectedFeature.push(newActivityId);
       }
-     
+
       if (noAccessIndex !== -1) {
         noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex].companyActivityId
         val.selectedFeature = val.selectedFeature.filter((id: any) => id !== noAccessIndex);
@@ -413,6 +414,7 @@ export class RoleManagementComponent implements OnInit {
     this.addRoleData.name = ''
     this.addRoleData.description = ''
     this.roleAddForm.reset()
+    this.ngOnInit()
   }
 
   addRole() {
