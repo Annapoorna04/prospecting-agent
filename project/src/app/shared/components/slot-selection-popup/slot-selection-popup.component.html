@@ -14,7 +14,7 @@
                Please set your availability.
             </div>
          </ng-container>
-         <ng-container *ngFor="let slot of groupedByDate | keyvalue">
+         <ng-container *ngFor="let slot of groupedByDate | keyvalue; let lastChild = last">
             <div class="row mt-4 align-items-center">
                <div class="col-md-2">
                   <label>{{slot.key | date: 'mediumDate' }}</label>
@@ -28,6 +28,7 @@
                   </ng-container>
                </div>
             </div>
+            <hr *ngIf="!lastChild">
          </ng-container>
       </div>
    </div>

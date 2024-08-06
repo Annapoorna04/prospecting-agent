@@ -24,6 +24,8 @@ export class SlotSelectionPopupComponent {
     interviewScheduleID: number
   } = { selectedSlotEmail: [], userID: '', jobPostID: 0, level: 0, interviewScheduleID: 0 }
   loginData: any;
+  originalData: any
+  clonedOriginalData: any
 
   constructor(
     private userService: UserService,
@@ -33,13 +35,41 @@ export class SlotSelectionPopupComponent {
   }
 
   ngAfterViewInit() {
-    this.groupedByDate = this.slots.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+    this.originalData = this.slots;
+    this.originalData.forEach((e: any) => {
+      e['id'] = this.commonService.getRand()
+    })
+    this.clonedOriginalData = JSON.parse(JSON.stringify(this.originalData))
+
+    let utcConvertedSlot: any = []
+
+    this.clonedOriginalData.forEach((e: any) => {
+      let fo = { ...e }
+      utcConvertedSlot.push(...this.commonService.convertToUTC(fo))
+    })
+
+    this.clonedOriginalData = utcConvertedSlot.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
+    })
+    console.log(this.clonedOriginalData);
+
+    this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
       if (!acc[item.date]) {
         acc[item.date] = [];
       }
       acc[item.date].push(item);
       return acc;
     }, {} as any);
+
+    // this.groupedByDate = this.slots.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
+    //   if (!acc[item.date]) {
+    //     acc[item.date] = [];
+    //   }
+    //   acc[item.date].push(item);
+    //   return acc;
+    // }, {} as any);
     console.log({ slots: this.slots, grouped: this.groupedByDate })
   }
 
@@ -67,7 +97,7 @@ export class SlotSelectionPopupComponent {
   }
 
   submit() {
-    if(!this.submitPayload.selectedSlotEmail.length){
+    if (!this.submitPayload.selectedSlotEmail.length) {
       this.toastMessage.emit({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
@@ -76,9 +106,21 @@ export class SlotSelectionPopupComponent {
       return;
     }
     this.showLoading.emit(true)
-    
+
+    let finalPayload: any = []
+
+    JSON.parse(JSON.stringify(this.submitPayload))?.emailSlot?.forEach((e: any) => {
+      let ind = this.originalData.findIndex((innere: any) => innere.id == e.id)
+      if (ind != -1) {
+        let innerInd = finalPayload.findIndex((insidee: any) => insidee.id == e.id)
+        if (innerInd == -1) {
+          finalPayload.push(this.originalData[ind])
+        }
+      }
+    })
+
     this.submitPayload = {
-      selectedSlotEmail: this.submitPayload.selectedSlotEmail,
+      selectedSlotEmail: finalPayload,
       userID: this.loginData.user.userID,
       jobPostID: this.interviewData.jobPostID,
       level: 0,
@@ -87,7 +129,7 @@ export class SlotSelectionPopupComponent {
     console.log({ payload: this.submitPayload, interviewData: this.interviewData })
     this.commonService.SubmitPreferredSlotsForReschedulePopup(this.submitPayload).subscribe({
       next: (res: any) => {
-        if(res.success) {
+        if (res.success) {
           this.showLoading.emit(false);
           this.toastMessage.emit({
             severity: 'success',
@@ -105,6 +147,31 @@ export class SlotSelectionPopupComponent {
         })
       }
     })
+  }
+
+  convertToDateISOString(dateString: any): string {
+    if (typeof dateString == 'object') {
+      const dateObj = new Date(dateString);
+      let utcDate = new Date(Date.UTC(
+        dateObj.getUTCFullYear(),
+        dateObj.getUTCMonth(),
+        dateObj.getUTCDate(),
+        0, // Set hours to 0 (midnight UTC)
+        0, // Set minutes to 0
+        0, // Set seconds to 0
+        0  // Set milliseconds to 0
+      ));
+
+      // Format as ISO string
+      return utcDate.toISOString();
+    } else {
+
+      if (dateString.includes('T')) {
+        return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+      } else {
+        return `${dateString}T00:00:00.000Z`;
+      }
+    }
   }
 
 }
