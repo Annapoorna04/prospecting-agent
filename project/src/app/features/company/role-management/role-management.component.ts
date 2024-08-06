@@ -239,7 +239,7 @@ export class RoleManagementComponent implements OnInit {
       const noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
@@ -264,7 +264,7 @@ export class RoleManagementComponent implements OnInit {
 
   checkNoAccessTableData(e: any, val: any, role: any) {
     // console.log(e);
-    // console.log(val);
+    console.log(val);
     // console.log(this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities);
 
 
@@ -275,7 +275,7 @@ export class RoleManagementComponent implements OnInit {
 
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {

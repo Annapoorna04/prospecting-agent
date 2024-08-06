@@ -10,7 +10,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { ICountry, IQualification } from '../../../shared/models/master-data.model';
 import { EditJobModalTypes, RemoteLocationId } from './job-post-constants';
 import {
-   IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
+  IEditJobPost, IJobPost, IJobPostBenefit, IJobPostFormGroup, IJobPostLocation, IJobPostLocationControls,
   IJobPostQualification, IJobPostQualificationControls, IJobPostSkill, IJoiningPeriod, IPayscalePeriod, ISkill,
   IWorkplace, IEditJobPostBasicDetails, IEditJobPostHeader, IEditJobPostLocation as IEditJobPostLocation, IEditJobPostQualification, ICreateJobPostParams, IUpdateJobPostParams, IJobPostInterviewDetails, IJobPostInterviewDetailsControls, IInterviewingType, IInterviewingRole, ICatagories, IInterviewTypes
 } from './models/post-job.model';
@@ -181,7 +181,7 @@ export class PostJobService {
           isDeleted,
         } as IJobPost;
         console.log('inside prepare payload ', data);
-        
+
         return data;
       })
     )
@@ -620,10 +620,14 @@ export class PostJobService {
   }
 
   getInterviews(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews?jobPostID=${requestPayload?.jobPostID ? requestPayload?.jobPostID : 0 }`;
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews?jobPostID=${requestPayload?.jobPostID ? requestPayload?.jobPostID : 0}`;
     return this.http.post<any>(url, requestPayload);
   }
 
+  getInterviewsWOJobId(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews`;
+    return this.http.post<any>(url, requestPayload);
+  }
 
   appliedJobseekerChangeStatus(requestPayload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/changeapplicationstatus`;

@@ -316,11 +316,11 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
-  
+    
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    this.service.getInterviews(this.filterForm.value).subscribe({
+    this.service.getInterviewsWOJobId(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {

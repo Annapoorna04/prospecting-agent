@@ -349,8 +349,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           );
 
 
-          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Close');
-          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Company Update');
+          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
+          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
 
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {

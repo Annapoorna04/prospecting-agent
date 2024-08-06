@@ -193,7 +193,7 @@ export class UpdateUserComponent implements OnInit {
 
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Company Create');
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {

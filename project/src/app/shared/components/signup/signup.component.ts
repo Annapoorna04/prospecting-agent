@@ -63,7 +63,7 @@ export class SignupComponent implements OnInit {
       if (data) {
         data = JSON.parse(data)
       }
-      
+
       if (!data?.core?.masterData) {
         combineLatest([
           this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
@@ -176,19 +176,22 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
+                
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
-                  detail: 'User Registration failed.'
+                  detail: this.userService.getErrorMassage()
                 });
                 this.loadingService.hideLoading();
               }
             },
             error: (error) => {
+              
+
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
-                detail: 'User Registration failed.'
+                detail: this.userService.getErrorMassage()
               });
               this.loadingService.hideLoading();
             }
@@ -206,19 +209,22 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
+                
+
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
-                  detail: 'User Registration failed.'
+                  detail: this.userService.getErrorMassage()
                 });
                 this.loadingService.hideLoading();
               }
             },
             error: (error) => {
+              
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
-                detail: 'User Registration failed.'
+                detail: this.userService.getErrorMassage()
               });
               this.loadingService.hideLoading();
             }
@@ -236,15 +242,17 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
+                
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
-                  detail: 'User Registration failed.'
+                  detail: this.userService.getErrorMassage()
                 });
                 this.loadingService.hideLoading();
               }
             },
             error: (error) => {
+              
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
