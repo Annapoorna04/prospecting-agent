@@ -95,6 +95,7 @@ export class InterviewsComponent implements OnInit {
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
     { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Rescheduled', value: 'Rescheduled' },
     { name: 'Pending', value: 'Pending' },
     { name: 'EmailSent', value: 'EmailSent' },
     { name: 'Selected', value: 'Selected' },
