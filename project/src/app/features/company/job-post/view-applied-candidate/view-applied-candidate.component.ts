@@ -63,7 +63,24 @@ export class ViewAppliedCandidateComponent implements OnInit {
     { name: 'Onhold', value: 'ONHOLD' },
     { name: 'Reject', value: 'Rejected' },
     { name: 'Shortlisted', value: 'Shortlisted' },
+    { name: 'Email Sent', value: 'EmailSent' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
+  ]
+
+  interviewStatus = [
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'NotShortlisted', value: 'NotShortlisted' },
+    { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
+    { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
+    { name: 'CancelledByCompany', value: 'CancelledByCompany' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'EmailSent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'OnHold', value: 'OnHold' },
   ]
 
   selectedStatus: any

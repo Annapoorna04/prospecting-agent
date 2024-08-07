@@ -419,6 +419,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   onApplyFilterClick() {
+    this.filterParams.pageOffSet = 1
     this.getJobs();
   }
 

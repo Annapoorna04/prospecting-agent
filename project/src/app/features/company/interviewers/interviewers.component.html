@@ -4,7 +4,7 @@
     <!-- END OF SIDE BAR SECTION -->
 
     <!-- PAGE CONTENT SECTION -->
-    <div class="page-content color-bg"  style="overflow: unset;">
+    <div class="page-content color-bg" style="overflow: unset;">
         <hb-header-navbar feature="company"></hb-header-navbar>
 
         <!-- <button (click)="redirectTo({id:6})">test</button> -->
@@ -17,17 +17,19 @@
                     </div>
                 </div>
             </div>
-            <div class="container-fluid row mt-4"  [formGroup]="filterForm" style="height: 100%;">
+            <div class="container-fluid row mt-4" [formGroup]="filterForm" style="height: 100%;">
                 <div class="col-lg-3 col-md-3 mb-4">
                     <div class="sticky-filter">
-                        <h2 style="font-size: 20px;font-weight: 500;" class="mb-4 filter-interviewer-head">Interviewers List</h2>
+                        <h2 style="font-size: 20px;font-weight: 500;" class="mb-4 filter-interviewer-head">Interviewers
+                            List</h2>
                         <div class="tile filter-panel">
                             <div class="d-flex">
                                 <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
                                     <rect width="22" height="22" fill="url(#pattern0)" />
                                     <defs>
-                                        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
+                                        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1"
+                                            height="1">
                                             <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
                                         </pattern>
                                         <image id="image0_2304_27209" width="512" height="512"
@@ -43,7 +45,7 @@
                                     placeholder="Search by Name/ Job title/ Location" style="padding-right: 35px;" />
                             </div>
                             <hr>
-        
+
                             <p-panel #toggleablePanel5 [toggleable]="true">
                                 <ng-template pTemplate="header">
                                     <span class="mb-2">Select Date</span>
@@ -63,7 +65,7 @@
                                 </div>
                             </p-panel>
                             <hr>
-        
+
                             <div class="experience">
                                 <div class="mt-5 mb-3 bold d-flex justify-content-between">
                                     <span>Experience</span>
@@ -74,11 +76,11 @@
                                     [ngModelOptions]="{standalone: true}" [range]="true"></p-slider>
                             </div>
                             <hr>
-        
+
                             <p-panel #toggleablePanel7 [toggleable]="true">
                                 <ng-template pTemplate="header">
                                     <span class="mb-2">Interviewer Type</span>
-        
+
                                 </ng-template>
                                 <div class="d-flex flex-column">
                                     <ng-container *ngFor="let data of interviewerType;let i = index">
@@ -88,7 +90,8 @@
                                                     <input type="radio" class="me-2 radio"
                                                         formControlName="interviewerStatus" [value]="data?.value">
                                                     <div class="filter-fields d-flex justify-content-between w-100">
-                                                        <span>{{data?.name}}</span>
+                                                        <span>{{data?.name == 'External' ? 'Freelancer' : data?.name
+                                                            }}</span>
                                                         <span>{{data?.count}}</span>
                                                     </div>
                                                 </li>
@@ -102,31 +105,32 @@
                             <hr>
                             <div class="mt-auto apply-clear-filter">
                                 <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                                class="p-element p-button-primary me-2 p-button p-component">
-                                   <span class="material-symbols-outlined"> filter_alt </span>
-                                   <span>Apply Filter</span>
+                                    class="p-element p-button-primary me-2 p-button p-component">
+                                    <span class="material-symbols-outlined"> filter_alt </span>
+                                    <span>Apply Filter</span>
                                 </button>
                                 <button (click)="onClearFilterClick()" pButton pRipple type="button"
-                                   class="p-button-outlined p-button-success">
-                                   <span class="material-symbols-outlined"> filter_alt_off </span>
-                                   <span class="ms-1">Clear Filter</span>
+                                    class="p-button-outlined p-button-success">
+                                    <span class="material-symbols-outlined"> filter_alt_off </span>
+                                    <span class="ms-1">Clear Filter</span>
                                 </button>
-                             </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-lg-9 col-md-9">
                     <h2 class="mb-4 filter-interviewer-head">All Interviewers ({{this.totalRecords || 0}})</h2>
-    
-                    <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap " style="gap: 20px;">
-    
+
+                    <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap "
+                        style="gap: 20px;">
+
                         <div class="center-text" style="gap:16px"> <p-checkbox name="pizza" value="Cheese"
                                 [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                             <span>Select All</span>
                         </div>
-    
+
                         <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
-    
+
                             <div class="d-flex flex-row center-text">
                                 <span class="applied-jobs-body center-text">
                                     <span>
@@ -143,23 +147,24 @@
                                     <span>
                                         Sort By
                                     </span>
-                                    <span style="width: 75%;                               "><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                    <span style="width: 75%;                               "><p-dropdown
+                                            [options]="sortByList" optionLabel="name" formControlName="sortBy"
                                             optionValue="value" (onChange)="fetchAllInterviewers()"></p-dropdown></span>
                                 </span>
                             </div>
-    
+
                         </div>
-    
-    
+
+
                     </div>
-    
+
                     <div *ngIf="candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
                         No Data Found.
                     </div>
-    
+
                     <div *ngIf="candidateList.length > 0"
                         style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
-    
+
                         <div *ngFor="let appliedListData of candidateList"
                             class="tile tab-tile d-flex flex-row w-full gap-4">
                             <div class="">
@@ -168,44 +173,50 @@
                             </div>
                             <div class="w-100">
                                 <div class="flex flex-col gap-2" style="width: 80%;">
-    
-                                    <div class="text-lg" style="font-weight: 600;font-size: 24px;cursor: pointer; overflow-wrap: anywhere;"
+
+                                    <div class="text-lg"
+                                        style="font-weight: 600;font-size: 24px;cursor: pointer; overflow-wrap: anywhere;"
                                         (click)="redirectTo(appliedListData)">
                                         {{appliedListData?.name | titlecase}}
                                     </div>
-    
-                                    <div class="grid gap-2" style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+
+                                    <div class="grid gap-2"
+                                        style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
                                         <div class="flex flex-row gap-2">
                                             <div>Designation:</div>
                                             <div style="color: #71C969; font-style: italic;">
                                                 {{appliedListData?.designation | titlecase}}</div>
                                         </div>
-    
+
                                         <div class="flex flex-row gap-2">
                                             <div>Experience:</div>
                                             <div style="color: #71C969; font-style: italic;">
                                                 {{appliedListData?.experience}} Yrs</div>
                                         </div>
-    
+
                                         <div class="flex flex-row gap-2">
                                             <div>Email:</div>
-                                            <div style="color: #71C969; font-style: italic;overflow-wrap: anywhere;">{{appliedListData?.email}}
+                                            <div style="color: #71C969; font-style: italic;overflow-wrap: anywhere;">
+                                                {{appliedListData?.email}}
                                             </div>
                                         </div>
                                     </div>
-    
-                                    <div class="grid gap-2" style="color: #A7A7B0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+
+                                    <div class="grid gap-2"
+                                        style="color: #A7A7B0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
                                         <div class="flex flex-row gap-2">
                                             <div class="flex flex-row gap-2" style="width: 100%;">
                                                 <div style="white-space: nowrap;">Interviewer Type:</div>
-                                                <div>{{appliedListData?.type | titlecase}}</div>
+                                                <div>{{appliedListData?.type == 'external' ? 'Freelancer' :
+                                                    appliedListData?.type|
+                                                    titlecase}}</div>
                                             </div>
                                             <div>
                                                 |
                                             </div>
-    
+
                                         </div>
-    
+
                                         <div class="flex flex-row gap-2">
                                             <div class="flex flex-row gap-2" style="width: 100%;">
                                                 <div> <span class="material-symbols-outlined">
@@ -216,26 +227,26 @@
                                             <div>
                                                 |
                                             </div>
-    
+
                                         </div>
-    
-    
+
+
                                         <div class="flex flex-row items-center "
                                             style="align-items: flex-start !important;">
-                                            <div  style="white-space: nowrap;">
+                                            <div style="white-space: nowrap;">
                                                 Registration Date:
                                             </div>
                                             <div>{{appliedListData?.createdDate | date:"mediumDate"}}</div>
                                         </div>
-    
-    
+
+
                                     </div>
                                 </div>
                             </div>
-    
+
                         </div>
                     </div>
-    
+
                     <ng-container *ngIf="paginationArray.length > 0">
                         <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
                             <div *ngFor="let i of paginationArray" class="pagination-button"
@@ -245,8 +256,8 @@
                             </div>
                         </div>
                     </ng-container>
-    
-    
+
+
                 </div>
             </div>
 
