@@ -224,6 +224,7 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   fetchAvailabilityRedirect() {
+    if(!this.token) return  
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {

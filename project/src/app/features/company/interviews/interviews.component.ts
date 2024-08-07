@@ -310,7 +310,7 @@ export class InterviewsComponent implements OnInit {
     this.statusTemp = ''
     this.roundTemp = ''
     this.filterForm.get('interviewStatus')?.setValue([])
-    this.searchType('')
+    this.searchType('')  
     this.searchRound('')
     this.searchStatus('')
     this.fetchAllInterviews()
@@ -320,7 +320,7 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    this.service.getInterviewsWOJobId(this.filterForm.value).subscribe({
+    this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {

@@ -620,7 +620,7 @@ export class PostJobService {
   }
 
   getInterviews(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews?jobPostID=${requestPayload?.jobPostID ? requestPayload?.jobPostID : 0}`;
+    const url = requestPayload?.jobPostID ? `${environment.aggBaseUrl}/ScheduleInterview/getinterviews?jobPostID=${requestPayload?.jobPostID ? requestPayload?.jobPostID : 0}` : `${environment.aggBaseUrl}/ScheduleInterview/getinterviewsforinterviewsection`;
     return this.http.post<any>(url, requestPayload);
   }
 

@@ -356,6 +356,12 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
             let itemList: any = [...this.items[e.status]]
+
+            if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+              e.menuItemList = [...itemList]
+              return
+            }
+
             if (e?.postedBY != this.loginData?.email) {
               if (companyClosePrivilage) {
                 itemList = itemList.filter((item: any) => {

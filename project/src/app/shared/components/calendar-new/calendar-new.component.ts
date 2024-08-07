@@ -203,7 +203,7 @@ export class CalendarNewComponent implements OnInit {
       let data: any = localStorage.getItem('loginData');
       if (data) {
         data = JSON.parse(data);
-        if (data?.companyID) {
+        if (data?.companyID) {  
           this.isCompanyUser = true
         }
       }
@@ -222,7 +222,7 @@ export class CalendarNewComponent implements OnInit {
 
       this.inputData = this.inputData?.data
 
-      // //console.log(this.inputData);
+      console.log(this.inputData);
       ////console.log(this.data12);
 
       this.userAvailabilityDayTime = this.inputData?.userAvailabilityDayTime

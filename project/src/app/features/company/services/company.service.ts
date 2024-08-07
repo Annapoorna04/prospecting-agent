@@ -479,10 +479,10 @@ export class CompanyService {
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
-  }
+  }  
 
 
-  getAvailabilityRedirect(token?: any) {
+  getAvailabilityRedirect(token: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
     return this.http.get<any>(url).pipe(
       map(response => {
@@ -491,7 +491,7 @@ export class CompanyService {
         result = this.getCurrentTimezoneDateTime(response)
         let finalResult = { data: result, data12: data12 }
         finalResult = { data: this.mergeSameDateData(finalResult), data12: data12 }
-        finalResult.data?.data.userAvailabilityDateTime.forEach((e: any) => {
+        finalResult.data?.data?.userAvailabilityDateTime.forEach((e: any) => {
           e.date = this.convertToStartOfDay(e.date)
         })
         finalResult.data12 = data12

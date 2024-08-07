@@ -65,23 +65,15 @@ export class RedirectedSetAvailability implements OnInit {
     this.index = 0;
     this.activatedRoute.queryParams.subscribe((params: any) => {
       this.token = params['token'];
+      if (this.token) {
+        this.fetchAvailability('aa')
+      }
     });
-    console.log(this.token)
-    const loginData = this.userService.getLoginData();
-    if (typeof loginData === 'object') {
-      this.fetchAvailability('aa')
-    }
   }
 
   fetchAvailability(mode?: any) {
-    console.log(mode);
-    let token: string=''
-    this.activatedRoute.queryParams.subscribe((params: any) => {
-      this.token = params['token'];
-    });
-    console.log(token)
     this.loaderService.showLoading();
-    this.companyService.getAvailabilityRedirect().subscribe({
+    this.companyService.getAvailabilityRedirect(this.token).subscribe({
       next: (data: any) => {
         this.fetchedData = data;
         this.activatedRoute.queryParams.subscribe((params: any) => {
@@ -91,8 +83,6 @@ export class RedirectedSetAvailability implements OnInit {
             this.index = 0;
           }
         });
-        console.log(mode);
-
         if (mode === 'calendar') {
           console.log('if part');
           this.router.navigate([], {
@@ -100,16 +90,19 @@ export class RedirectedSetAvailability implements OnInit {
             queryParams: {
               type: 'calendar',
               month: this.currentActiveMonth,
-              year: this.currentActiveYear
+              year: this.currentActiveYear,
+              token: this.token
             },
             queryParamsHandling: 'merge'
           });
         } else {
           console.log('else part');
-          if(!this.isRescheduled){
+          if (!this.isRescheduled) {
             this.router.navigate([], {
               relativeTo: this.activatedRoute,
-              queryParams: {}, // Clear query params  
+              queryParams: {
+                token: this.token
+              }, // Clear query params  
               queryParamsHandling: ''
             });
           }
@@ -118,6 +111,8 @@ export class RedirectedSetAvailability implements OnInit {
         this.loaderService.hideLoading();
       },
       error: (err: any) => {
+        console.log(err);
+
         this.loaderService.hideLoading();
       }
     });
@@ -139,17 +134,20 @@ export class RedirectedSetAvailability implements OnInit {
     this.setAvailabilityNormal(ev, mode);
   }
 
-  setAvailabilityNormal(ev: ISetAvailability, mode:any){
+  setAvailabilityNormal(ev: ISetAvailability, mode: any) {
     this.companyService.setAvailabilityRedirect(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        this.apiCallMade = true;
+        // this.apiCallMade = true;
         this.fetchedData = null
-        if(this.isRescheduled){
+        if (this.isRescheduled) {
           this.setAvailabilityForReschedule(ev, mode);
+        } else {
+          setTimeout(() => {
+            this.router.navigate(['/home'])
+          }, 100)
         }
-        this.fetchAvailability(mode)
-
+        // this.fetchAvailability(mode)
       },
       error: (error) => {
         this.loaderService.hideLoading();
@@ -158,7 +156,7 @@ export class RedirectedSetAvailability implements OnInit {
     });
   }
 
-  setAvailabilityForReschedule(ev: ISetAvailability, mode:any){
+  setAvailabilityForReschedule(ev: ISetAvailability, mode: any) {
     let data: {
       interviewScheduleID: number,
       candidateUserID: number,
@@ -182,9 +180,12 @@ export class RedirectedSetAvailability implements OnInit {
     });
     this.commonService.rescheduleinterviewtoken(token).subscribe({
       next: (data: any) => {
-        if(data.success) {
+        if (data.success) {
           this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         }
+        setTimeout(() => {
+          this.router.navigate(['/home'])
+        }, 100)
       }, error: (err: any) => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
       }

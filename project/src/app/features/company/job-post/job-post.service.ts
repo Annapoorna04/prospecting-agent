@@ -562,7 +562,7 @@ export class JobPostService {
 
   // updateJobPost(requestPayload: any, editedSection: string) {
   updateJobPost(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/JobPosting/updatejob`;
+    const url = `${environment.aggBaseUrl}/JobPosting/updatejob?jobPostID=${requestPayload?.jobPostID}`;
     // const payload = {
     //   ...requestPayload,
     //   modifiedObjectNames: [editedSection],
