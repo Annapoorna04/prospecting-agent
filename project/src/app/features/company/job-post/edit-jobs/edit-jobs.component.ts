@@ -1983,6 +1983,13 @@ export class EditJobsComponent implements OnInit {
     this.loadingService.showLoading();
     this.jobPostService.updateJobPost(finalPayload).subscribe({
       next: (data) => {
+        setTimeout(() => {
+          this.toastService.add({
+            summary: 'Update JobPost',
+            severity: 'success',
+            detail: 'Jobpost updated successfully..',
+          });
+        })
         this.loadingService.hideLoading();
         this.router.navigate(['/company/jobs']);
       },
