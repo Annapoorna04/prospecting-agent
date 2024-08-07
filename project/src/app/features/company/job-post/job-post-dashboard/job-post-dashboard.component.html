@@ -9,121 +9,123 @@
       <div class="container-fluid row mt-4" style="height: 100%;">
          <div class="col-md-3 mt-3">
             <div class="sticky-filter">
-            <h2 class="mb-4">Jobs</h2>
-            <div class="tile filter-panel">
-               <div class="d-flex">
-                  <span class="material-symbols-outlined me-2 filter-icon">
-                     filter_list
-                  </span>
-                  <h3>Filter</h3>
-               </div>
-               <hr>
-               <div class="p-input-icon-right w-100">
-                  <i class="pi pi-search"></i>
-                  <input pInputText type="text" placeholder="Search by Title / Job ID / Location"
-                     style="padding-right: 35px;" [(ngModel)]="filterParams.searchParameter" />
-               </div>
-               <hr>
-               <p-panel #toggleablePanel [toggleable]="true">
-                  <ng-template pTemplate="header">
-                     <span class="mb-2">Select Date</span>
-                  </ng-template>
-                  <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" [(ngModel)]="selectDate"
-                     (onChange)="onChangeSelectDate($event)"></p-dropdown>
-                  <div class="mt-2">
-                     <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
-                     <div class="d-flex mt-1">
-                        <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
-                           [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
-                        <p-calendar placeholder="End Date" [maxDate]="currentDate" [(ngModel)]="filterParams.maxDate"
-                           (ngModelChange)="onChangeDate()"></p-calendar>
-                     </div>
+               <h2 class="mb-4">Jobs</h2>
+               <div class="tile filter-panel">
+                  <div class="d-flex">
+                     <span class="material-symbols-outlined me-2 filter-icon">
+                        filter_list
+                     </span>
+                     <h3>Filter</h3>
                   </div>
-               </p-panel>
-               <hr>
-
-               <p-panel #toggleablePanel1 [toggleable]="true">
-                  <ng-template pTemplate="header">
-                     <span class="mb-2">Job Status</span>
-                  </ng-template>
-                  <ul>
-                     <ng-container *ngFor="let jobStatus of jobStatus; let i = index;">
-                        <li class="d-flex align-items-center mb-1"><input [id]="'-jobstatus'+i" type="checkbox"
-                              [checked]="checkedJobStatus[jobStatus.jobStatus]" class="me-2 mb-2 checkbox"
-                              (change)="onChangeJobStatus(jobStatus, $event)">
-                           <div class="filter-fields d-flex justify-content-between w-100">
-                              <span><label [for]="'-jobstatus'+i">{{jobStatus?.jobStatus}}</label></span>
-                              <span>{{jobStatus?.count}}</span>
-                           </div>
-                        </li>
-                     </ng-container>
-                  </ul>
-               </p-panel>
-               <hr>
-               <p-panel #toggleablePanel2 [toggleable]="true">
-                  <ng-template pTemplate="header">
-                     <span class="mb-2">Job Type</span>
-                  </ng-template>
-                  <ul>
-                     <ng-container *ngFor="let jobType of jobType; let i = index;">
-                        <li class="d-flex align-items-center mb-1"><input [id]="'-jobtype'+i" type="checkbox"
-                              [checked]="checkedJobType[jobType.jobTypeID]" class="me-2 mb-2 checkbox"
-                              (change)="onChangeJobType(jobType, $event)">
-                           <div class="filter-fields d-flex justify-content-between w-100">
-                              <span><label [for]="'-jobtype'+i">{{jobType?.jobTypeID | idToNamePipe: 'jobTypeID' |
-                                    async}}</label></span>
-                              <span>{{jobType?.count}}</span>
-                           </div>
-                        </li>
-                     </ng-container>
-                  </ul>
-               </p-panel>
-               <hr>
-               <p-panel #toggleablePanel3 [toggleable]="true">
-                  <ng-template pTemplate="header">
-                     <span class="mb-2">Job posted by</span>
-                  </ng-template>
-                  <div class="p-input-icon-right w-100 mb-2">
+                  <hr>
+                  <div class="p-input-icon-right w-100">
                      <i class="pi pi-search"></i>
-                     <input pInputText type="text" placeholder="Search by Username" style="padding-right: 35px;"
-                        [(ngModel)]="searchPostedBy" />
+                     <input pInputText type="text" placeholder="Search by Title / Job ID / Location"
+                        style="padding-right: 35px;" [(ngModel)]="filterParams.searchParameter" />
                   </div>
-                  <ul>
-                     <ng-container *ngFor="let jobPostedBy of jobPostedBy">
-                        <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email"
-                              type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]" class="me-2 checkbox"
-                              (change)="onChangeJobPostedBy(jobPostedBy, $event)">
-                           <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
-                              <span class="pt-2"><label for="-email "
-                                    style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
-                              <span>{{jobPostedBy?.count}}</span>
-                           </div>
-                        </li>
-                     </ng-container>
-                  </ul>
-               </p-panel>
-               <div class="mt-auto apply-clear-filter">
-                  <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                  class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
-                     <span class="material-symbols-outlined"> filter_alt </span>
-                     <span>Apply Filter</span>
-                  </button>
-                  <button (click)="onClearFilterClick()" pButton pRipple type="button"
-                     class="p-button-outlined p-button-success">
-                     <span class="material-symbols-outlined"> filter_alt_off </span>
-                     <span class="ms-1">Clear Filter</span>
-                  </button>
+                  <hr>
+                  <p-panel #toggleablePanel [toggleable]="true">
+                     <ng-template pTemplate="header">
+                        <span class="mb-2">Select Date</span>
+                     </ng-template>
+                     <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                        [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
+                     <div class="mt-2">
+                        <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                        <div class="d-flex mt-1">
+                           <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
+                              [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                           <p-calendar placeholder="End Date" [maxDate]="currentDate" [(ngModel)]="filterParams.maxDate"
+                              (ngModelChange)="onChangeDate()"></p-calendar>
+                        </div>
+                     </div>
+                  </p-panel>
+                  <hr>
+
+                  <p-panel #toggleablePanel1 [toggleable]="true">
+                     <ng-template pTemplate="header">
+                        <span class="mb-2">Job Status</span>
+                     </ng-template>
+                     <ul>
+                        <ng-container *ngFor="let jobStatus of jobStatus; let i = index;">
+                           <li class="d-flex align-items-center mb-1"><input [id]="'-jobstatus'+i" type="checkbox"
+                                 [checked]="checkedJobStatus[jobStatus.jobStatus]" class="me-2 mb-2 checkbox"
+                                 (change)="onChangeJobStatus(jobStatus, $event)">
+                              <div class="filter-fields d-flex justify-content-between w-100">
+                                 <span><label [for]="'-jobstatus'+i">{{jobStatus?.jobStatus}}</label></span>
+                                 <span>{{jobStatus?.count}}</span>
+                              </div>
+                           </li>
+                        </ng-container>
+                     </ul>
+                  </p-panel>
+                  <hr>
+                  <p-panel #toggleablePanel2 [toggleable]="true">
+                     <ng-template pTemplate="header">
+                        <span class="mb-2">Job Type</span>
+                     </ng-template>
+                     <ul>
+                        <ng-container *ngFor="let jobType of jobType; let i = index;">
+                           <li class="d-flex align-items-center mb-1"><input [id]="'-jobtype'+i" type="checkbox"
+                                 [checked]="checkedJobType[jobType.jobTypeID]" class="me-2 mb-2 checkbox"
+                                 (change)="onChangeJobType(jobType, $event)">
+                              <div class="filter-fields d-flex justify-content-between w-100">
+                                 <span><label [for]="'-jobtype'+i">{{jobType?.jobTypeID | idToNamePipe: 'jobTypeID' |
+                                       async}}</label></span>
+                                 <span>{{jobType?.count}}</span>
+                              </div>
+                           </li>
+                        </ng-container>
+                     </ul>
+                  </p-panel>
+                  <hr>
+                  <p-panel #toggleablePanel3 [toggleable]="true">
+                     <ng-template pTemplate="header">
+                        <span class="mb-2">Job posted by</span>
+                     </ng-template>
+                     <div class="p-input-icon-right w-100 mb-2">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" placeholder="Search by Username" style="padding-right: 35px;"
+                           [(ngModel)]="searchPostedBy" />
+                     </div>
+                     <ul>
+                        <ng-container *ngFor="let jobPostedBy of jobPostedBy">
+                           <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email"
+                                 type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]"
+                                 class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
+                              <div class="filter-fields d-flex justify-content-between w-100 align-items-center gap-2">
+                                 <span class="pt-2"><label for="-email "
+                                       style="word-break: break-all;">{{jobPostedBy?.createdBy}}</label></span>
+                                 <span>{{jobPostedBy?.count}}</span>
+                              </div>
+                           </li>
+                        </ng-container>
+                     </ul>
+                  </p-panel>
+                  <div class="mt-auto apply-clear-filter">
+                     <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                        class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                        <span class="material-symbols-outlined"> filter_alt </span>
+                        <span>Apply Filter</span>
+                     </button>
+                     <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                        class="p-button-outlined p-button-success">
+                        <span class="material-symbols-outlined"> filter_alt_off </span>
+                        <span class="ms-1">Clear Filter</span>
+                     </button>
+                  </div>
                </div>
             </div>
-         </div>
          </div>
          <div class="col-md-9 mt-3">
             <div class="d-flex justify-content-between mb-2 flex-wrap">
                <h2 style="white-space: nowrap;">All Jobs ({{jobDashboardResponse?.totalRecords || 0}})</h2>
-               <div class="d-flex justify-items-between align-items-center flex-wrap " style="gap: 20px;justify-content: space-between;">
+               <div class="d-flex justify-items-between align-items-center flex-wrap "
+                  style="gap: 20px;justify-content: space-between;">
 
                   <div class="d-flex flex-wrap" style="gap: 20px;">
-                     <button pButton class="me-1 d-flex flex-row" style="background: #1BA80F;border-radius: 4px;gap: 4px;">
+                     <button pButton class="me-1 d-flex flex-row"
+                        style="background: #1BA80F;border-radius: 4px;gap: 4px;">
                         <svg width="20" height="20" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
                            <path
                               d="M23.301 2.04L21.4635 0H6.993C5.949 0 5.5455 0.774 5.5455 1.3785V6.8235H7.575V2.4795C7.575 2.2485 7.77 2.0535 7.995 2.0535H18.3495C18.5775 2.0535 18.6915 2.094 18.6915 2.2815V9.5115H26.061C26.3505 9.5115 26.463 9.6615 26.463 9.8805V27.5355C26.463 27.9045 26.313 27.96 26.088 27.96H7.995C7.88343 27.9573 7.77727 27.9113 7.69892 27.8319C7.62056 27.7524 7.57613 27.6456 7.575 27.534V25.92H5.559V28.4625C5.532 29.3625 6.012 30 6.993 30H27.09C28.14 30 28.4985 29.2395 28.4985 28.5465V7.7805L27.9735 7.2105L23.2995 2.0415L23.301 2.04ZM20.754 2.28L21.3345 2.931L25.2285 7.2105L25.443 7.47H21.4635C21.1635 7.47 20.973 7.4205 20.8935 7.32C20.814 7.2225 20.7675 7.065 20.754 6.8505V2.28ZM19.119 16.0005H25.9845V18.0015H19.1175V16.0005H19.119ZM19.119 12.0015H25.9845V14.001H19.1175V12L19.119 12.0015ZM19.119 20.001H25.9845V22.002H19.1175V20.001H19.119ZM1.5 8.439V24.4395H17.1975V8.439H1.5ZM9.3495 17.745L8.3895 19.212H9.3495V21H4.524L8.025 15.735L4.923 11.001H7.515L9.351 13.755L11.1855 11.001H13.776L10.668 15.735L14.1735 21H11.484L9.3495 17.745Z"
@@ -136,8 +138,9 @@
                      <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
                         label="Post Job" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
                         (click)="postJob()"></button>
-                  </div>                  
-                  <a class="home-icon" routerLink="/"><span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
+                  </div>
+                  <a class="home-icon" routerLink="/"><span class="material-symbols-outlined"
+                        style="color: #1BA80F; font-size: 26px;">
                         home
                      </span></a>
                </div>
@@ -175,6 +178,11 @@
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
 
+               <!-- {{companySerice.getRoleManagementPrivilege(2,'Job Update')}}
+               {{companySerice.getRoleManagementPrivilege(2,'Job Close')}}
+               {{data?.postedBY == loginData?.email}}
+               {{data?.menuItemList?.length }} -->
+               
                <div
                   *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Update') || companySerice.getRoleManagementPrivilege(2,'Job Close') || data?.postedBY == loginData?.email"
                   style="position: absolute; top: 10%; right: 2%;">
@@ -215,15 +223,16 @@
                <div style="display: flex; gap: 10px;">
                   <input id="-selection" type="checkbox" style="width: 16px; height: 16px;" />
                   <div class="d-flex" style="flex:1;flex-direction: column; gap: 20px;">
-                    
+
                      <div style="display: flex;gap: 15px;flex-wrap: wrap;">
                         <div class="d-flex flex-row" style="gap: 10px;">
-                           
+
                            <div class="job-title-portion"
-                           (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : ''">
+                              (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : ''">
                               {{data?.title}}</div>
                         </div>
-                        <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;" class="job-code fs-14">(Job Code:
+                        <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
+                           class="job-code fs-14">(Job Code:
                            {{data?.jobPostCode}})</div>
                         <div style="color: #92929D;"
                            (click)="companySerice.getRoleManagementPrivilege(2,'Job Interview Details') ? data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data) : '' : ''">
@@ -250,21 +259,21 @@
                                  <span style="white-space: nowrap;">Posted By:</span>
                                  <div class="minLength">
                                     {{data?.postedBY}}
-                                 </div> 
+                                 </div>
                               </div>
                            </div>
                            <div class="posted-on-job">
                               <div style="padding-right: 2px;display: flex; gap: 2px;">
-                                 <span style="white-space: nowrap;">Posted On:</span> 
+                                 <span style="white-space: nowrap;">Posted On:</span>
                                  <div>
                                     {{data?.postedDate | date:'mediumDate' }}
                                  </div>
                               </div>
                            </div>
-   
+
                            <div class="d-flex location-on-job" style="align-items: center;">
                               <span style="color: #1BA80F;" class="material-symbols-outlined"> location_on </span>
-   
+
                               <span class="ms-2 me-5">
                                  {{data.jobPostLocations[0]}}<span *ngIf="data.jobPostLocations.length>1"
                                     class="ms-1">...</span>
@@ -274,8 +283,8 @@
                               </ng-container> -->
                               </span>
                            </div>
-   
-   
+
+
                         </div>
                         <div class="d-flex flex-row gap-2">
                            <div style="cursor: pointer;">
@@ -289,7 +298,7 @@
                            </div>
                         </div>
                      </div>
-   
+
                   </div>
                </div>
             </div>

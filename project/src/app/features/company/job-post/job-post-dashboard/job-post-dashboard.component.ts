@@ -353,6 +353,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
           const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
 
+          console.log(companyClosePrivilage);
+          console.log(comapnyUpdatePrivilage);
+
+
+
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
             let itemList: any = [...this.items[e.status]]
@@ -363,14 +368,17 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
 
             if (e?.postedBY != this.loginData?.email) {
-              if (companyClosePrivilage) {
-                itemList = itemList.filter((item: any) => {
-                  return item.label == 'Close' || item.label == 'Delete';
-                });
+              if (companyClosePrivilage && companyClosePrivilage) {
+                e.menuItemList = [...itemList]
               }
-              if (comapnyUpdatePrivilage) {
+              else if (comapnyUpdatePrivilage) {
                 itemList = itemList.filter((item: any) => {
                   return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
+                });
+              }
+              else if (companyClosePrivilage) {
+                itemList = itemList.filter((item: any) => {
+                  return item.label == 'Close' || item.label == 'Delete';
                 });
               }
             }
