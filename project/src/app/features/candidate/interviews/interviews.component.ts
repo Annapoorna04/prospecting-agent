@@ -668,6 +668,15 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule){
+    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Cancel Interview',
+        detail: 'The interview has already been completed and cannot be canceled.'
+      });
+      return;
+    }
+    
     if(interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
@@ -722,6 +731,14 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterview(interviewData: InterviewSchedule){
+    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Reschedule Interview',
+        detail: 'The interview has already been completed and cannot be rescheduled.'
+      });
+      return;
+    }
     if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
@@ -772,14 +789,14 @@ export class JobSeekerInterviewsComponent implements OnInit {
                   if(res.success) {
                     this.toastService.add({
                       severity: 'Success',
-                      summary: 'Success - Reschdule Interview',
+                      summary: 'Success - Reschedule Interview',
                       detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
                     })
                   }
                 }, error: (err: any) => {
                   this.toastService.add({
                     severity: 'error',
-                    summary: 'Error - Reschdule Interview',
+                    summary: 'Error - Reschedule Interview',
                     detail: this.userService.getErrorMassage()
                   })
                 }
@@ -789,7 +806,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
             this.loader.hideLoading();
             this.toastService.add({
               severity: 'error',
-              summary: 'Error - Reschdule Interview',
+              summary: 'Error - Reschedule Interview',
               detail: this.userService.getErrorMassage()
             });
           }

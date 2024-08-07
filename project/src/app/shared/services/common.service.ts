@@ -365,6 +365,20 @@ export class CommonService {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/SubmitPreferredSlotsForReschedulePopup`, payload)
   }
 
+  // IsInterviewCompleted(interviewScheduleID: number){
+  //   return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/IsInterviewCompleted?interviewScheduleID=${interviewScheduleID}`)
+  // }
+
+  IsInterviewCompleted(interviewScheduleID: number): boolean {
+    this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/IsInterviewCompleted?interviewScheduleID=${interviewScheduleID}`).subscribe({
+      next: (res: any) => {
+        return res.data
+      }, error: (err: Error) => {
+        return false;
+      }
+    })
+    return false;
+  }
 
 }
 
