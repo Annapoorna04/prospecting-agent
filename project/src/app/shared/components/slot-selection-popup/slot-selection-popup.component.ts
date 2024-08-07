@@ -109,7 +109,7 @@ export class SlotSelectionPopupComponent {
 
     let finalPayload: any = []
 
-    JSON.parse(JSON.stringify(this.submitPayload))?.emailSlot?.forEach((e: any) => {
+    JSON.parse(JSON.stringify(this.submitPayload))?.selectedSlotEmail?.forEach((e: any) => {
       let ind = this.originalData.findIndex((innere: any) => innere.id == e.id)
       if (ind != -1) {
         let innerInd = finalPayload.findIndex((insidee: any) => insidee.id == e.id)
