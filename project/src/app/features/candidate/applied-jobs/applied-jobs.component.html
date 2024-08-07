@@ -166,6 +166,12 @@
          <ng-container *ngIf="page==='saved-jobs'">
             Saved: {{searchJobData.savedDate || '' | dateToText}}
          </ng-container>
+         <ng-container>
+            <span style="color: black;"> Status: <span
+                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{searchJobData?.status |
+                        titlecase}}</b></i></span>
+            </span>
+         </ng-container>
       </div>
    </div>
 </ng-container>
