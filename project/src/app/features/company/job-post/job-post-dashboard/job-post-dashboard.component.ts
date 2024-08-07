@@ -122,10 +122,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
     ],
     CLOSED: [
-      {
-        label: 'Clone',
-        command: () => { },
-      }],
+      // {
+      //   label: 'Clone',
+      //   command: () => { },
+      // }
+    ],
     DRAFTED: [
       {
         label: 'Edit',
@@ -151,10 +152,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
     ],
     CANCELLED: [
-      {
-        label: 'Edit',
-        command: () => { },
-      }
+      // {
+      //   label: 'Edit',
+      //   command: () => { },
+      // }
     ],
   };
   options: any;
