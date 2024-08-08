@@ -770,7 +770,13 @@ export class InterviewsComponent implements OnInit {
               this.toastService.add({
                 severity: 'success',
                 summary: 'Success - Reschedule Interview',
-                detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+                detail: 'A request email as been sent to all the suitable interviewers to give their available time to reschedule this interview.'
+              })
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error - Reschedule Interview',
+                detail: res.message
               })
             } else {
               this.toastService.add({

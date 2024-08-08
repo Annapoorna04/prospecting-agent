@@ -794,14 +794,14 @@ export class InterviewsComponent implements OnInit {
                   if(res.success) {
                     this.toastService.add({
                       severity: 'success',
-                      summary: 'Success - Reschdule Interview',
-                      detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+                      summary: 'Success - Reschedule Interview',
+                      detail: 'Rescheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
                     })
                   }
                 }, error: (err: any) => {
                   this.toastService.add({
                     severity: 'error',
-                    summary: 'Error - Reschdule Interview',
+                    summary: 'Error - Reschedule Interview',
                     detail: this.userService.getErrorMassage()
                   })
                 }
@@ -811,7 +811,7 @@ export class InterviewsComponent implements OnInit {
             this.loader.hideLoading();
             this.toastService.add({
               severity: 'error',
-              summary: 'Error - Reschdule Interview',
+              summary: 'Error - Reschdeule Interview',
               detail: this.userService.getErrorMassage()
             });
           }

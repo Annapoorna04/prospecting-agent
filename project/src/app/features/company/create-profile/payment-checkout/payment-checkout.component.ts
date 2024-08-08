@@ -217,13 +217,20 @@ export class PaymentCheckoutComponent implements OnInit {
 
           this.paypalService.savePaymentDetails(this.paymentId, formObject).subscribe({
             next: (data: any) => {
-              this.visible = true
               loginData.subscriptionID = this.payloadDetails?.subscriptionID
               loginData.subscriptionExpiryDate = this.payloadDetails?.subscriptionExpiryDate
               loginData.isSubscriptionExpired = false
               localStorage.setItem('loginData', JSON.stringify(loginData))
               sessionStorage.removeItem('payloadDetails')
-              this.loadingService.hideLoading()
+              this.paypalService.getPaymentDetails(this.paymentId).subscribe({
+                next: (res: any) => {
+                  this.loadingService.hideLoading()
+                  this.fetchedPaymentDetails = res?.data
+                  this.visible = true
+                }, error: (err: Error) => {
+                  this.loadingService.hideLoading()
+                }
+              })
             }, error: (err: any) => {
               this.toastService.add({
                 summary: 'Payment error',
