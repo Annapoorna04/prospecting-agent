@@ -753,7 +753,7 @@ export class InterviewsComponent implements OnInit {
       return;
     }
     this.confirmationService.confirm({
-      message: 'Are you sure you want to reschdule this interview?',
+      message: 'Are you sure you want to reschedule this interview?',
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
@@ -768,9 +768,15 @@ export class InterviewsComponent implements OnInit {
           next: (res: any) => {
             if (res.success) {
               this.toastService.add({
-                severity: 'Success',
+                severity: 'success',
                 summary: 'Success - Reschedule Interview',
                 detail: 'Resheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+              })
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error - Reschedule Interview',
+                detail: res.message
               })
             }
           }, error: (err: any) => {

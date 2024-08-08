@@ -750,7 +750,7 @@ export class InterviewsComponent implements OnInit {
       return;
     }
     this.confirmationService.confirm({
-      message: 'Are you sure you want to reschdule this interview?',
+      message: 'Are you sure you want to reschedule this interview?',
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
