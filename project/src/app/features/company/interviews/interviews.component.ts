@@ -778,12 +778,6 @@ export class InterviewsComponent implements OnInit {
                 summary: 'Error - Reschedule Interview',
                 detail: res.message
               })
-            } else {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error - Reschedule Interview',
-                detail: res.message
-              })
             }
           }, error: (err: any) => {
             this.toastService.add({
@@ -792,7 +786,7 @@ export class InterviewsComponent implements OnInit {
               detail: this.userService.getErrorMassage()
             })
           }
-        })
+        }) 
       },
       reject: () => {
       }
