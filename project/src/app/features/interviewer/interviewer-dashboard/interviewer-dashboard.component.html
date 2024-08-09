@@ -155,7 +155,10 @@
    <!-- END OF PAGE CONTENT SECTION -->
 </div>
 
-<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true">
+<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{
+   'color': 'red'
+}">
+<div>
    <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
    <div class="d-flex mt-1">
       <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
@@ -165,6 +168,7 @@
       <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
       <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
    </div>
+</div>
+   
 </p-overlayPanel>
-
 <hb-spinner></hb-spinner>

@@ -1,15 +1,12 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
    <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
-   <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'">
+   <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'"  style="overflow: unset;">
       <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
       <div [ngClass]="fromInnerTab ? '' : 'container-fluid'" style="height: 100%;">
-         <div *ngIf="!fromInnerTab" feature="company" [ngClass]="fromInnerTab ? '' : 'd-flex justify-content-end mt-3'">
-            <a class="green" routerLink="/"><i class="pi pi-home me-2 pb-2"></i>DASHBOARD</a>
-         </div>
          <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
             <div class="row" [formGroup]="filterForm">
                <div class="col-lg-3 ">
-                  <div  style="position: sticky; top: -200px;">
+                  <div class="sticky-filter">
                      <h2 class="mb-4">Interviews</h2>
                      <div class="tile filter-panel">
                         <div class="d-flex">
@@ -38,7 +35,7 @@
                            <ng-template pTemplate="header">
                               <span class="mb-2">Select Date</span>
                            </ng-template>
-                           <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                           <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" placeholder="Select by date"
                               [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                               (onChange)="onChangeSelectDate($event)"></p-dropdown>
                            <div class="mt-2">
@@ -46,7 +43,7 @@
                               <div class="d-flex mt-1">
                                  <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
                                     [maxDate]="filterForm.value?.maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
-                                 <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate"
+                                 <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate" class="end-date"
                                     formControlName="maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
                               </div>
                            </div>
@@ -152,14 +149,17 @@
                         </p-panel>
                         <hr>
 
-
-                        <div class="d-flex justify-content-center">
-                           <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
-                              (click)="onApplyFilterClick()"></button>
-                           <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                           <p-button label="Clear Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
-                              (click)="onClearFilterClick()"></p-button>
-
+                        <div class="mt-auto apply-clear-filter">
+                           <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                           class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                              <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
+                              <span>Apply Filter</span>
+                           </button>
+                           <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                              class="p-button-outlined p-button-success">
+                              <span class="material-symbols-outlined"> filter_alt_off </span>
+                              <span class="ms-1">Clear Filter</span>
+                           </button>
                         </div>
                      </div>
                   </div>
@@ -343,7 +343,7 @@
 
 <hb-spinner></hb-spinner>
 
-<p-confirmDialog #cd [style]="{width: '40vw'}">
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
    <ng-template pTemplate="header">
       <h2>Confirmation</h2>
    </ng-template>

@@ -22,7 +22,7 @@
     justify-content: center;
     align-items: center;
     gap: 4px;
-    width: 25%;
+    // width: 25%;
 }
 
 .applied-jobs-head-details {
@@ -106,6 +106,13 @@
     }
 }
 
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
+}
+
 .pagination-button {
     padding: 10px;
     width: 40px; 
@@ -132,6 +139,7 @@
   .page-content .sticky-filter {
     position: sticky; 
     top: -10px;
+    z-index: 1001;
   }
   
   @media screen and (max-width: 765px) {

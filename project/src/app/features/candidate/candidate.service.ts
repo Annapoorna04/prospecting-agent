@@ -76,7 +76,7 @@ export class CandidateService {
 
 
     getCountryID(): any {
-        return this.loginData.user.countryID;
+        return this.loginData?.user?.countryID;
     }
     getUserCity(): any {
         return this.loginData.userDetail.address;

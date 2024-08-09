@@ -55,3 +55,8 @@
 .save-job {
    cursor: pointer;
 }
+@media screen and (max-width: 460px) {
+   .dash-gayap {
+      display: none;
+   }
+}

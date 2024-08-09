@@ -163,7 +163,8 @@
 
 .dashboard-cardlist {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    // grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
 }
 
@@ -207,10 +208,10 @@
         width: 100%;
     }
 
-    .dashboard-cardlist {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-    }
+    // .dashboard-cardlist {
+    //     display: grid;
+    //     grid-template-columns: repeat(2, 1fr);
+    // }
 }
 
 /* Small devices (portrait tablets and large phones, 600px and up) */
@@ -232,10 +233,10 @@
         width: 100%;
     }
 
-    .dashboard-cardlist {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-    }
+    // .dashboard-cardlist {
+    //     display: grid;
+    //     grid-template-columns: repeat(3, 1fr);
+    // }
 }
 
 /* Medium devices (landscape tablets, 768px and up) */
@@ -258,10 +259,10 @@
         width: 100%;
     }
 
-    .dashboard-cardlist {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-    }
+    // .dashboard-cardlist {
+    //     display: grid;
+    //     grid-template-columns: repeat(4, 1fr);
+    // }
 }
 
 /* Large devices (laptops/desktops, 992px and up) */
@@ -315,10 +316,11 @@
     }
 }
 
-.p-overlaypanel {
+:host .p-overlaypanel {
     top: 15% !important;
     right: 2% !important;
     left: 70%;
+    z-index: 1020 !important;
   }
 
 //   .dashboard-overlay{

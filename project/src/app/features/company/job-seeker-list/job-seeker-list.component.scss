@@ -19,9 +19,10 @@
 .page-content .sticky-filter {
     position: sticky; 
     top: -1000px;
+    z-index:1001;
   }
   
-  @media screen and (max-width: 765px) {
+  @media screen and (max-width: 991px) {
     .home-icon {
       display: none;
     }

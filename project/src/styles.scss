@@ -12,10 +12,14 @@ $mbsc-material-accent: #1ba80f;
 $mbsc-windows-accent: #1ba80f;
 @import './mobiscroll.scss';
 
+// *{
+//   line-height: 1.2;
+// }
+
 html,
 body {
   height: 100%;
-  line-height: 1.2;
+  // line-height: 1.2;
 }
 
 :root {
@@ -69,6 +73,11 @@ p {
 //   left: 70%;
 // }
 
+::ng-deep  .p-overlaypanel-content  {
+  z-index: 1020px !important;
+  padding: 0 !important;
+}
+
 a {
   font-size: 15px;
   text-decoration: none;
@@ -79,6 +88,7 @@ a {
   margin-bottom: 0px !important;
 }
 
+
 .text-right {
   text-align: right;
 }
@@ -87,9 +97,10 @@ a {
   text-align: center;
 }
 
-.p-overlaypanel .p-overlaypanel-close{
+:host .p-overlaypanel .p-overlaypanel-close{
   top: 0rem !important;
   right: 0rem !important;
+  z-index: 1020 !important;
 }
 
 section {
@@ -798,8 +809,6 @@ textarea:focus,
 .p-progressbar .p-progressbar-value {
   background: var(--blue);
 }
-
-// :host ::ng-deep {
 .lang-auto {
 
   .p-inputtext,

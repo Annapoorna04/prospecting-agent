@@ -1,5 +1,5 @@
 <!-- <hb-sidebar></hb-sidebar> -->
-<div>
+<div class="page-content" style="overflow: unset;">
 
    <div class="container-fluid">
       <div class="d-flex justify-content-end mt-3 me-2">
@@ -9,10 +9,10 @@
       </div>
       <!-- <h2 class="mb-4">Interviews</h2> -->
 
-      <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
+      <div [ngClass]="fromInnerTab ? '' : ' color-bg'" style="height: 100%;">
          <div class="row" [formGroup]="filterForm">
             <div class="col-lg-3 ">
-               <div class="tile filter-panel">
+               <div class="tile filter-panel sticky-filter">
                   <div class="d-flex">
                      <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
                         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -46,10 +46,10 @@
                         <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                         <div class="d-flex mt-1">
 
-                           <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                           <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate" [appendTo]="'body'"
                               [maxDate]="currentDate" (ngModelChange)="onChangeDate()"></p-calendar>
 
-                           <p-calendar placeholder="End Date" formControlName="maxDate"
+                           <p-calendar placeholder="End Date" formControlName="maxDate" class="end-date" [appendTo]="'body'"
                               (ngModelChange)="onChangeDate()"></p-calendar>
                         </div>
                      </div>
@@ -155,26 +155,28 @@
                      </div>
                   </p-panel>
                   <hr>
-
-
-                  <div class="d-flex justify-content-center">
-                     <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
-                        (click)="onApplyFilterClick()"></button>
-                     <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                     <p-button label="Clear Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
-                        (click)="onClearFilterClick()"></p-button>
-
+                  <div class="mt-auto apply-clear-filter">
+                     <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                     class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                        <span class="material-symbols-outlined" style="color: #fff;"> filter_alt </span>
+                        <span>Apply Filter</span>
+                     </button>
+                     <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                        class="p-button-outlined p-button-success">
+                        <span class="material-symbols-outlined"> filter_alt_off </span>
+                        <span class="ms-1">Clear Filter</span>
+                     </button>
                   </div>
                </div>
             </div>
             <div class="col-lg-9">
-               <div class="d-flex flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
+               <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
                   <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
                         [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                     <span>Select All</span>
+                     <span style="white-space: nowrap;">Select All</span>
                   </div>
 
-                  <div class="d-flex flex-row gap-4">
+                  <div class="d-flex flex-row gap-4 flex-wrap">
                      <div class="d-flex flex-row center-text">
                         <span class="applied-jobs-body center-text">
                            <span>
@@ -281,7 +283,7 @@
                         </div>
 
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between flex-wrap">
                            <div
                               style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
                               <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
@@ -354,7 +356,7 @@
 
 <hb-spinner></hb-spinner>
 
-<p-confirmDialog #cd [style]="{width: '40vw'}">
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
    <ng-template pTemplate="header">
       <h2>Confirmation</h2>
    </ng-template>

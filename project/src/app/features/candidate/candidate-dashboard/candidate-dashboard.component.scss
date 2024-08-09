@@ -71,6 +71,7 @@
 .head-bold {
    font-weight: 600;
    font-size: 32px;
+   line-height: 1.2;
 }
 
 .more-desc {
@@ -194,6 +195,13 @@
       overflow-wrap: anywhere;
    }
 }
+
+::ng-deep .p-overlaypanel-close {
+   background-color: unset !important;
+   color: red !important;
+   right: 0 !important;
+   top: 0 !important;
+ }
 
 ::ng-deep  hb-candidate-dashboard .weekPicker .p-datepicker-inline {
       border: none !important;

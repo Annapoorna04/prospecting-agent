@@ -19,7 +19,15 @@
 
 .page-content .sticky-filter {
   position: sticky; 
-  top: -500px;
+  top: -700px;
+  z-index: 1002;
+}
+
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
 }
 
 @media screen and (max-width: 765px) {

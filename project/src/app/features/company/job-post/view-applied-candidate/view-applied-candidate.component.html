@@ -1,297 +1,307 @@
-<div class="row" [formGroup]="filterForm">
+<div class="row" [formGroup]="filterForm" style="height: 100%;">
     <div class="col-lg-3 ">
-        <div class="tile filter-panel">
-            <div class="d-flex">
-                <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
-                    xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-                    <rect width="22" height="22" fill="url(#pattern0)" />
-                    <defs>
-                        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
-                            <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
-                        </pattern>
-                        <image id="image0_2304_27209" width="512" height="512"
-                            xlink:href="data:image/png;base64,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" />
-                    </defs>
-                </svg>
-                <h3 class="mb-0">Filter</h3>
-            </div>
-            <hr>
-            <div class="p-input-icon-right w-100">
-                <i class="pi pi-search"></i>
-                <input pInputText type="text" formControlName="searchParameter"
-                    placeholder="Search by Title / Job ID / Location" style="padding-right: 35px;" />
-            </div>
-            <hr>
-
-            <p-panel #toggleablePanel1 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Loction</span>
-
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" placeholder="Search location" (keyup)="searchLocation($event)"
-                            style="padding-right: 35px;" />
-                    </div>
-                    <ng-container *ngFor="let data of locationFilterList;let i = index">
-                        <ng-container *ngIf="i <= 4">
-                            <ng-container *ngIf="data.display">
-                                <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                        [checked]="getCheckedLocation(data.cityID)"
-                                        (change)="locationClicked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                        <span>{{data?.cityName}}</span>
-                                        <span>{{data?.count}}</span>
-                                    </div>
-                                </li>
+        <div>
+            <div class="tile filter-panel sticky-filter">
+                <div class="d-flex">
+                    <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
+                        xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                        <rect width="22" height="22" fill="url(#pattern0)" />
+                        <defs>
+                            <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
+                                <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
+                            </pattern>
+                            <image id="image0_2304_27209" width="512" height="512"
+                                xlink:href="data:image/png;base64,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" />
+                        </defs>
+                    </svg>
+                    <h3 class="mb-0">Filter</h3>
+                </div>
+                <hr>
+                <div class="p-input-icon-right w-100">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" formControlName="searchParameter"
+                        placeholder="Search by Title / Job ID / Location" style="padding-right: 35px;" />
+                </div>
+                <hr>
+        
+                <p-panel #toggleablePanel1 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Location</span>
+        
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search location" (keyup)="searchLocation($event)"
+                                style="padding-right: 35px;" />
+                        </div>
+                        <ng-container *ngFor="let data of locationFilterList;let i = index">
+                            <ng-container *ngIf="i <= 4">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedLocation(data.cityID)"
+                                            (change)="locationClicked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{data?.cityName}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
                             </ng-container>
                         </ng-container>
-                    </ng-container>
-                    <span style="font-size: 12px; color: #1BA80F;" *ngIf="getLocationCount() > 4">
-                        +{{getLocationCount() - 4}} more location </span>
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel7 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Skills</span>
-
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" placeholder="Search skill" (keyup)="searchSkills($event)"
-                            style="padding-right: 35px;" />
+                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getLocationCount() > 4">
+                            +{{getLocationCount() - 4}} more location </span>
                     </div>
-                    <ng-container *ngFor="let data of skillsFilterList;let i = index">
-                        <ng-container *ngIf="i <= 4">
-                            <ng-container *ngIf="data.display">
-                                <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                        [checked]="getCheckedSkills(data.skillID)"
-                                        (change)="SkillsClicked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                        <span>{{data?.skillName}}</span>
-                                    </div>
-                                </li>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel7 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Skills</span>
+        
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search skill" (keyup)="searchSkills($event)"
+                                style="padding-right: 35px;" />
+                        </div>
+                        <ng-container *ngFor="let data of skillsFilterList;let i = index">
+                            <ng-container *ngIf="i <= 4">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedSkills(data.skillID)"
+                                            (change)="SkillsClicked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{data?.skillName}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
                             </ng-container>
                         </ng-container>
-                    </ng-container>
-                    <span style="font-size: 12px; color: #1BA80F;" *ngIf="skillsFilterList.length > 4">
-                        +{{skillsFilterList.length - 4}} more skills </span>
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel5 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Experience</span>
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
+                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="skillsFilterList.length > 4">
+                            +{{skillsFilterList.length - 4}} more skills </span>
+                    </div>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel5 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Experience</span>
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
+                            <div class="p-input-icon-right w-100">
+                                <input pInputText type="number" [min]="0" formControlName="minExp"
+                                    placeholder="Min experience" />
+                            </div>
+                            <div>
+                                to
+                            </div>
+                            <div class="p-input-icon-right w-100">
+                                <input pInputText type="number" [min]="0" formControlName="maxExp"
+                                    placeholder="Max experience" />
+                            </div>
+                        </div>
+        
+                    </div>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel6 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Salary (INR-Lacs)</span>
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
+                            <div class="p-input-icon-right w-100">
+                                <input pInputText type="number" [min]="0" formControlName="minSal"
+                                    placeholder="Min salary" />
+                            </div>
+                            <div>
+                                to
+                            </div>
+                            <div class="p-input-icon-right w-100">
+                                <input pInputText type="number" [min]="0" formControlName="maxSal"
+                                    placeholder="Max salary" />
+                            </div>
+                        </div>
+        
+                    </div>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel3 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Current Company</span>
+                    </ng-template>
+                    <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100">
-                            <input pInputText type="number" [min]="0" formControlName="minExp"
-                                placeholder="Min experience" />
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" formControlName="currentCompany" placeholder="Search company"
+                                style="padding-right: 35px;" />
                         </div>
-                        <div>
-                            to
-                        </div>
+                    </div>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel4 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Current Designation</span>
+                    </ng-template>
+                    <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100">
-                            <input pInputText type="number" [min]="0" formControlName="maxExp"
-                                placeholder="Max experience" />
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" formControlName="currentDesignation"
+                                placeholder="Search designation" style="padding-right: 35px;" />
                         </div>
                     </div>
-
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel6 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Salary (INR-Lacs)</span>
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div style="display: flex; flex-direction: row; align-items: center;gap: 10px;">
-                        <div class="p-input-icon-right w-100">
-                            <input pInputText type="number" [min]="0" formControlName="minSal"
-                                placeholder="Min salary" />
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePanel [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Department and Role</span>
+        
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search Department/role" style="padding-right: 35px;"
+                                (keyup)="searchDepartment($event)" />
                         </div>
-                        <div>
-                            to
-                        </div>
-                        <div class="p-input-icon-right w-100">
-                            <input pInputText type="number" [min]="0" formControlName="maxSal"
-                                placeholder="Max salary" />
-                        </div>
-                    </div>
-
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel3 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Current Company</span>
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" formControlName="currentCompany" placeholder="Search company"
-                            style="padding-right: 35px;" />
-                    </div>
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel4 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Current Designation</span>
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" formControlName="currentDesignation"
-                            placeholder="Search designation" style="padding-right: 35px;" />
-                    </div>
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePanel [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Department and Role</span>
-
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" placeholder="Search Department/role" style="padding-right: 35px;"
-                            (keyup)="searchDepartment($event)" />
-                    </div>
-                    <ng-container *ngFor="let data of departmentFilterList;let i = index">
-                        <ng-container *ngIf="i <= 4">
-                            <ng-container *ngIf="data.display">
-                                <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                        [checked]="getCheckedDepartment(data.departmentID)"
-                                        (change)="DepartmentClicked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                        <span>{{data?.departmentName}}</span>
-                                        <span>{{data?.count}}</span>
-                                    </div>
-                                </li>
+                        <ng-container *ngFor="let data of departmentFilterList;let i = index">
+                            <ng-container *ngIf="i <= 4">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedDepartment(data.departmentID)"
+                                            (change)="DepartmentClicked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{data?.departmentName}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
                             </ng-container>
                         </ng-container>
-                    </ng-container>
-                    <span style="font-size: 12px; color: #1BA80F;" *ngIf="getDepartmentCount() > 4">
-                        +{{getDepartmentCount() - 4}} more departments </span>
-                </div>
-            </p-panel>
-            <hr>
-
-            <p-panel #toggleablePane2 [toggleable]="true">
-                <ng-template pTemplate="header">
-                    <span class="mb-2">Industries</span>
-
-                </ng-template>
-                <div class="d-flex flex-column">
-                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" placeholder="Search Industries" style="padding-right: 35px;"
-                            (keyup)="searchIndustry($event)" />
+                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getDepartmentCount() > 4">
+                            +{{getDepartmentCount() - 4}} more departments </span>
                     </div>
-                    <ng-container *ngFor="let data of IndustryFilterList;let i = index">
-                        <ng-container *ngIf="i <= 4">
-                            <ng-container *ngIf="data.display">
-                                <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                        [checked]="getCheckedIndustry(data.industryID)"
-                                        (change)="IndustryClicked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                        <span>{{data?.industryName}}</span>
-                                        <span>{{data?.count}}</span>
-                                    </div>
-                                </li>
+                </p-panel>
+                <hr>
+        
+                <p-panel #toggleablePane2 [toggleable]="true">
+                    <ng-template pTemplate="header">
+                        <span class="mb-2">Industries</span>
+        
+                    </ng-template>
+                    <div class="d-flex flex-column">
+                        <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search Industries" style="padding-right: 35px;"
+                                (keyup)="searchIndustry($event)" />
+                        </div>
+                        <ng-container *ngFor="let data of IndustryFilterList;let i = index">
+                            <ng-container *ngIf="i <= 4">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedIndustry(data.industryID)"
+                                            (change)="IndustryClicked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{data?.industryName}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
                             </ng-container>
                         </ng-container>
-                    </ng-container>
-                    <span style="font-size: 12px; color: #1BA80F;" *ngIf="getIndustryCount() > 4">
-                        +{{getIndustryCount() - 4}} more skills </span>
+                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getIndustryCount() > 4">
+                            +{{getIndustryCount() - 4}} more skills </span>
+                    </div>
+                </p-panel>
+                <hr>
+        
+                <div class="mt-auto apply-clear-filter">
+                    <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                    class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                        <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
+                        <span>Apply Filter</span>
+                    </button>
+                    <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                        class="p-button-outlined p-button-success">
+                        <span class="material-symbols-outlined"> filter_alt_off </span>
+                        <span class="ms-1">Clear Filter</span>
+                    </button>
                 </div>
-            </p-panel>
-            <hr>
-
-            <div class="d-flex justify-content-center">
-                <button pButton class="p-button-primary me-2" label="Apply Filter" icon="pi pi-filter"
-                    (click)="onApplyFilterClick()"></button>
-                <!-- <button pButton class="p-button-outlined" label="Clear Filter" icon="pi pi-plus-circle" (click)="onClearFilterClick()"></button> -->
-                <p-button label="Clear Filter" [outlined]="true" severity="success" icon="pi pi-plus-circle"
-                    (click)="onClearFilterClick()"></p-button>
-
             </div>
         </div>
     </div>
     <div class="col-lg-9">
-        <div class="d-flex flex-row w-full tile tab-tile justify-content-between" style="gap: 20px;">
+        <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
             <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
                     [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                <span>Select All</span>
+                <span style="white-space: nowrap;">Select All</span>
             </div>
-            <div class="d-flex flex-row center-text">
-                <p-menu class="candidate-menu" #menu [model]="items" [popup]="true">
-                </p-menu>
-                <span class="applied-jobs-body center-text" style="cursor: pointer;" (click)="menu.toggle($event)">
-                    <span class="material-symbols-outlined">
-                        mail
+            <div class="d-flex flex-wrap justify-content-between mail-forward-down-del" style="gap:50px">
+                <div class="d-flex flex-row center-text">
+                    <p-menu class="candidate-menu" #menu [model]="items" [popup]="true">
+                    </p-menu>
+                    <span class="applied-jobs-body center-text" style="cursor: pointer;" (click)="menu.toggle($event)">
+                        <span class="material-symbols-outlined">
+                            mail
+                        </span>
+                        <span>Email</span>
                     </span>
-                    <span>Email</span>
-                </span>
+                </div>
+                <div class="d-flex flex-row center-text" style="cursor: pointer;">
+                    <span class="applied-jobs-body center-text">
+                        <span class="material-symbols-outlined">
+                            forward
+                        </span>
+                        <span>Forward</span>
+                    </span>
+                </div>
+                <div class="d-flex flex-row center-text" style="cursor: pointer;">
+                    <span class="applied-jobs-body center-text">
+                        <span class="material-symbols-outlined">
+                            download_2
+                        </span>
+                        <span>Download</span>
+                    </span>
+                </div>
+                <div class="d-flex flex-row center-text" style="cursor: pointer;">
+                    <span class="applied-jobs-body center-text">
+                        <span class="material-symbols-outlined">
+                            delete
+                        </span>
+                        <span>Delete</span>
+                    </span>
+                </div>
             </div>
-            <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                <span class="applied-jobs-body center-text">
-                    <span class="material-symbols-outlined">
-                        forward
+            <div class="d-flex flex-wrap" style="gap: 30px;">
+                <div class="d-flex flex-row center-text">
+                    <span class="applied-jobs-body center-text">
+                        <span>
+                            Show
+                        </span>
+                        <span><p-dropdown [options]="pageSizeList" optionLabel="value"
+                                (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
+                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                     </span>
-                    <span>Forward</span>
-                </span>
-            </div>
-            <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                <span class="applied-jobs-body center-text">
-                    <span class="material-symbols-outlined">
-                        download_2
+                </div>
+                <div class="d-flex flex-row center-text">
+                    <span class="applied-jobs-body center-text">
+                        <span>
+                            Sort By
+                        </span>
+                        <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                     </span>
-                    <span>Download</span>
-                </span>
-            </div>
-            <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                <span class="applied-jobs-body center-text">
-                    <span class="material-symbols-outlined">
-                        delete
-                    </span>
-                    <span>Delete</span>
-                </span>
-            </div>
-            <div class="d-flex flex-row center-text">
-                <span class="applied-jobs-body center-text">
-                    <span>
-                        Show
-                    </span>
-                    <span><p-dropdown [options]="pageSizeList" optionLabel="value"
-                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
-                            optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
-                </span>
-            </div>
-            <div class="d-flex flex-row center-text">
-                <span class="applied-jobs-body center-text">
-                    <span>
-                        Sort By
-                    </span>
-                    <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                            optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
-                </span>
+                </div>
             </div>
         </div>
         <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
@@ -300,24 +310,28 @@
                     <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                         [ngModelOptions]="{standalone: true}"></p-checkbox>
                 </div>
-                <div class="w-100">
+                <div style="flex: 1;">
                     <div class="applied-jobs-head-group">
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
                                 <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
                                     (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
                                     titlecase}}</span>
-                                <span class="center-text"><span class="material-symbols-outlined">
-                                        business_center
-                                    </span> {{appliedListData?.experience | yearsAndMonths}} </span>
-                                <span class="center-text"><span class="material-symbols-outlined">
-                                        currency_rupee
-                                    </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
+                                <div class="d-flex flex-wrap" style="gap: 10px;">
+                                    <span class="center-text"><span class="material-symbols-outlined">
+                                            business_center
+                                        </span> {{appliedListData?.experience | yearsAndMonths}} </span>
+                                    <span class="center-text"><span class="material-symbols-outlined">
+                                            currency_rupee
+                                        </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
+                                </div>
                             </div>
                             <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
-                            <div style="font-size: 14px;"><span> Applied on:</span>
-                                {{appliedListData?.appliedDate |
-                                date:'mediumDate'}}</div>
+                            <div style="font-size: 14px;display: flex;gap: 10px;flex-wrap:wrap;">
+                                <span> Applied on:</span>
+                                <span>{{appliedListData?.appliedDate |
+                                    date:'mediumDate'}}</span>
+                            </div>
                         </div>
                         <div class="applied-jobs-head-img">
                             <img [src]="appliedListData?.profilePhoto"
@@ -325,49 +339,31 @@
                         </div>
                     </div>
                     <div class="w-100 divider"></div>
-                    <div class="w-100 row">
+                    <div class="w-100 d-flex flex-row justify-content-between flex-wrap"style="gap: 30px;">
                         <!-- border-right: 1px solid #cbcfcf; -->
-                        <div class="col-lg-6 " style="display: flex;flex-direction: column;gap: 4px;">
-                            <div class="d-flex flex-row">
+                        <div  style="display: flex;flex-direction: column;gap: 4px;flex:1">
+                            <div class="jobs-apply-post-detail">
                                 <span class="applied-jobs-body-head">Current Designation</span>
                                 <span class="applied-jobs-body-value">{{ !appliedListData?.employments[0]?.jobTitle ?
                                     'Fresher' : appliedListData?.employments[0]?.jobTitle | titlecase}}
                                 </span>
-                            </div>
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Current Company</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[0]?.companyName ?
                                     'N/A' : appliedListData?.employments[0]?.companyName | titlecase}}
                                 </span>
-                            </div>
-
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Previous Designation</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.jobTitle ?
                                     'N/A' : appliedListData?.employments[1]?.jobTitle | titlecase }}
                                 </span>
-                            </div>
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Previous Company</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.companyName ?
                                     'N/A' : appliedListData?.employments[1]?.companyName | titlecase}}
                                 </span>
-                            </div>
-
-                            <!-- <div class="d-flex flex-row">
-                            <span class="applied-jobs-body">Functional Area</span>
-                            <span class="applied-jobs-body">{{appliedListData.departmentID }} </span>
-                        </div> -->
-
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Industry</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.industryRoleID ? 'N/A':
                                     appliedListData?.industryRoleID == 0 ? 'N/A' :
                                     appliedListData?.industryRoleID | idToNamePipe :
                                     'industryID' | async}} </span>
-                            </div>
-
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Current Location</span>
                                 <span class="applied-jobs-body-value center-text"
                                     *ngIf="appliedListData?.currentLocationCityID"><span
@@ -379,9 +375,6 @@
                                     *ngIf="!appliedListData?.currentLocationCityID">
                                     N/A
                                 </span>
-                            </div>
-
-                            <div class="d-flex flex-row">
                                 <span class="applied-jobs-body-head">Preferred Location</span>
                                 <span class="applied-jobs-body-value center-text"
                                     *ngIf="appliedListData?.preferedLocationCityID"><span
@@ -394,9 +387,8 @@
                                     N/A
                                 </span>
                             </div>
-
                         </div>
-                        <div class="col-lg-6 " style="gap: 12px;display: flex;flex-direction: column;">
+                        <div  style="gap: 12px;display: flex;flex-direction: column;flex:1">
                             <div style="gap: 4px;display: flex;flex-direction: column;">
                                 <div style="font-weight: 500;color:#1BA80F ;">
                                     Key Skills
@@ -430,7 +422,7 @@
                             </div>
 
                             <div
-                                style="display: flex;flex-direction: row;justify-content: space-between;height: 100%;align-items: end">
+                                style="display: flex;flex-direction: row;justify-content: space-between;height: 100%;align-items: end;flex-wrap:wrap; gap:10px;">
 
                                 <div class="d-flex flex-row">
                                     <span class="applied-jobs-body center-text"><span class="material-symbols-outlined">
@@ -453,8 +445,8 @@
                     </div>
                     <div class="w-100 divider"></div>
 
-                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
-                        <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                    <div style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
+                        <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;flex-wrap:wrap;gap:10px;">
                             <div> <span style=" font-weight: 600;color: #686b70;"> Total rounds :</span>
                                 {{appliedListData?.totalRounds }} | </div>
                             <div> <span style=" font-weight: 600;color: #686b70;"> Current round :</span>

@@ -142,11 +142,49 @@ ul {
   justify-content: space-between;
 }
 
+
+.apply-clear-filter{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  >button {
+    padding: 14px !important;
+  }
+}
+
+.page-content .sticky-filter {
+  position: sticky; 
+  top: -400px;
+  z-index: 1001;
+}
+
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
+}
+
+@media screen and (max-width: 765px) {
+  .home-icon {
+    display: none;
+  }
+  .page-content .sticky-filter {
+    position: unset;
+  }
+  .page-content {
+    overflow: auto !important;
+  }
+}
+
 .applied-jobs-head {
   width: 100%;
   display: flex;
   flex-direction: row;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .applied-jobs-head-section {
@@ -237,6 +275,7 @@ ul {
   width: 100%;
   display: flex;
   flex-direction: row;
+  gap: 10px;
   justify-content: space-between;
 }
 
@@ -263,6 +302,7 @@ ul {
   display: flex;
   flex-direction: row;
   width: 100%;
+  flex-wrap: wrap;
 }
 
 .center-text {

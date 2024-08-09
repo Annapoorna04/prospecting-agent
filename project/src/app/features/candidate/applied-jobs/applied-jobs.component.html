@@ -85,9 +85,9 @@
    </div>
 </p-dialog>
 
-<div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2">
+<div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2 pb-2">
    <a class="green" [routerLink]="  clientPage ? '/home' : '/jobseeker/candidate-dashboard'"><i
-         class="pi pi-home pe-2"></i>{{clientPage ? 'Home' : 'Dashboard'}}</a>
+         class="pi pi-home pe-2 dash-gayap"></i>{{clientPage ? 'Home' : 'Dashboard'}}</a>
 </div>
 <ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
    <div class="mb-4 ms-sm-4" *ngIf="page==='saved-jobs'">
@@ -99,13 +99,13 @@
    <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
       *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
       <!--  *ngFor="let searchJobData of searchJobDataList" -->
-      <div class="d-flex justify-content-between align-items-center">
-         <div class="d-flex flex-column">
-            <div class="bold green">{{searchJobData.companyName}}</div>
-            <a (click)="viewjobDetails(searchJobData)">
-               <h1 class="job-title">{{searchJobData.title}}</h1>
-            </a>
-         </div>
+      <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
+         <div class="bold green">{{searchJobData.companyName}}</div>
+         
+         <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
+            <h1 class="job-title">{{searchJobData.title}}</h1>
+         </a>
+   
          <div class="me-2">
             <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
                (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
@@ -123,7 +123,7 @@
          </div>
       </div>
 
-      <div class="details d-flex">
+      <div class="details d-flex flex-wrap" style="gap: 8px;">
          <div class="salary d-flex">
             <span class="material-symbols-outlined green"> attach_money </span>
 

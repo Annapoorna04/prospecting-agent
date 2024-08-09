@@ -249,7 +249,7 @@
                         <div class="mt-auto apply-clear-filter">
                             <button (click)="onApplyFilterClick()" pButton pRipple type="button"
                             class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
-                               <span class="material-symbols-outlined"> filter_alt </span>
+                               <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
                                <span>Apply Filter</span>
                             </button>
                             <button (click)="onClearFilterClick()" pButton pRipple type="button"
@@ -519,7 +519,7 @@
 
 
         <p-dialog header="Title" header="Candidate Details" [(visible)]="numberModal" [modal]="true"
-            [style]="{width: '40vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+            [style]="{width: 'clamp(40vw, 80%, 700px)'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
             <ng-template pTemplate="body">
                 <div style="display: flex;flex-direction: column;gap: 15px;">
                     <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70; padding-right: 10px;">Phone

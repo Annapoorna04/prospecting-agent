@@ -532,7 +532,7 @@
     </ng-template>
 </p-dialog>
 
-<p-confirmDialog #cd [style]="{width: '40vw'}">
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw,80%,700px)'}">
     <ng-template pTemplate="header">
         <h2>Confirmation</h2>
     </ng-template>
@@ -543,7 +543,7 @@
             (click)="cd.accept()"></button>
     </ng-template></p-confirmDialog>
 
-<p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true" [style]="{width: '40vw'}"
+<p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true" [style]="{width: 'clamp(40vw,80%,700px)'}"
     [baseZIndex]="10000" [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
         <input type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)">

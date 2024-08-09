@@ -308,11 +308,19 @@
  .head-bold {
     font-weight: 600;
     font-size: 32px;
+    line-height: 1.2;
  }
  
  .more-desc {
     color: #627E9A;
     font-weight: 400;
+ }
+
+ ::ng-deep .p-overlaypanel-close {
+   background-color: unset !important;
+   color: red !important;
+   right: 0 !important;
+   top: 0 !important;
  }
  
  .dash-info-sections{

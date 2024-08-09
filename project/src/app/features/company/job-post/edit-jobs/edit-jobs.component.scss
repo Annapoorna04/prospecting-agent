@@ -519,22 +519,37 @@ h3 {
 }
 
 .radio-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px; 
+  padding: 10px 10px 24px;
+  gap: 10px;
+  width: 100%;
+}
+
+@media screen and (max-width: 516px) {
+  .radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+.rating-evaluation-criteria{
   display: flex;
-  padding-right: 20px;
+  flex-direction: row;
+  column-gap: 14px;
+  flex-wrap: wrap;
 }
 
 .field-radiobutton {
-  margin: 0 10px;
+  // margin: 0 10px;
   display: flex;
   line-height: 12px;
 }
 
 p-radiobutton {
   margin-right: 5px;
-}
-
-.radio-label {
-  width: 250px;
 }
 
 .radioLabel {

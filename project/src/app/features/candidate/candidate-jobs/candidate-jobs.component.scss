@@ -3,6 +3,7 @@
     align-items: end;
     width: 60%;
     padding: 10px 0 35px 20px;
+    flex-wrap: wrap;
     // position: relative;
     // top: 7em;
     background: white;
@@ -46,7 +47,7 @@
  }
  
  .lower-section {
-    margin-top: 8rem;
+    margin-top: 12rem;
  }
  
  .bold {
@@ -96,7 +97,7 @@
        font-size: 20px;
     }
     .lower-section {
-       margin-top: 160px;
+       margin-top: 190px;
     }
  }
  
@@ -144,8 +145,29 @@
  
  @media screen and (max-width: 386px) {
     ._title {
-       padding-top: 10rem;
+       padding-top: 14rem;
     }
+    .for-small{
+      margin: 45px 0 12px !important;
+    }
+
+ }
+
+ .apply-clear-filter{
+   display: flex;
+   gap: 10px;
+   flex-wrap: wrap;
+   justify-content: center;
+ 
+   >button {
+     padding: 14px !important;
+   }
+ }
+
+ .sticky-filter {
+   position: sticky; 
+   top: -20px;
+   z-index: 1002;
  }
  
  p-multiselect {

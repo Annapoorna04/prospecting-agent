@@ -3,13 +3,32 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
 }
+
+.apply-clear-filter{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  
+    >button {
+      padding: 14px !important;
+    }
+  }
+ 
+  .sticky-filter {
+
+  }
+
 
 .applied-jobs-head {
     width: 100%;
     display: flex;
     flex-direction: row;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .applied-jobs-head-section {
@@ -35,6 +54,19 @@
     display: flex;
     flex-direction: row;
     width: 100%;
+}
+
+
+@media screen and (max-width: 526px) {
+    .applied-jobs-body {
+        overflow-wrap: anywhere !important;
+    }
+}
+
+@media screen and (max-width: 665px) {
+    .mail-forward-down-del {
+        gap: 20px !important;
+    }
 }
 
 .center-text {
@@ -133,14 +165,30 @@
     align-items: center;
     gap: 4px;
 }
+@media screen and (max-width: 478px) {
+    .jobs-apply-post-detail {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px;
+    }
+}
+
+.jobs-apply-post-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
 
 .applied-jobs-body-head {
     display: flex;
     flex-direction: row;
-    width: 35%;
+    // width: fit-content;
+    // min-width: 35%;
+    gap: 10px;
     font-weight: 600;
     font-size: 14px;
     color: #686b70;
+    white-space: nowrap;
 }
 
 .applied-jobs-body-value {

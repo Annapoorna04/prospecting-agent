@@ -292,11 +292,11 @@
                             <!-- add location modal--------------------------------------- -->
                             <p-dialog [header]="isEditing ? 'Edit Location' : 'Add Location'"
                                 [(visible)]="locationDisplay" [modal]="true"
-                                [style]="{ width: 'clamp(320px, 80%, 700px)', height: '25vw' }"
+                                [style]="{ width: 'clamp(44vw, 80%, 700px)', height: '25vw' }"
                                 (onHide)="cancel(locationFormGroup)">
                                 <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
-                                    <div class="row py-4">
-                                        <div class="col-lg-4 col-md-6">
+                                    <div style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
+                                        <div>
                                             <label>Country<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="countryName" optionValue="countryID"
                                                 placeholder="Select Country"
@@ -306,7 +306,7 @@
                                                 requiredErrorMessage="Please select country.">
                                             </hb-dropdown>
                                         </div>
-                                        <div class="col-lg-4 col-md-6">
+                                        <div>
                                             <label>State<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="stateName" optionValue="stateID"
                                                 placeholder="Select a State"
@@ -316,7 +316,7 @@
                                                 requiredErrorMessage="Please select state.">
                                             </hb-dropdown>
                                         </div>
-                                        <div class="col-lg-4 col-md-6">
+                                        <div>
                                             <label>City<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                                 [control]="locationFormGroup.controls.cityID" [filter]="filter"
@@ -324,7 +324,7 @@
                                                 requiredErrorMessage="Please select a city.">
                                             </hb-dropdown>
                                         </div>
-                                        <div class="col-lg-4 col-md-6">
+                                        <div>
                                             <label>Street Address<span class="mandatory">*</span></label>
                                             <hb-textinput ngDefaultControl
                                                 [control]="locationFormGroup.controls.streetAddress"
@@ -341,7 +341,7 @@
                                                 </ng-container>
                                             </hb-textinput>
                                         </div>
-                                        <div class="col-lg-4 col-md-6">
+                                        <div>
                                             <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                             <hb-textinput [zipCodeValidator]="true" ngDefaultControl
                                                 [control]="locationFormGroup.controls.zipCode"
@@ -362,7 +362,8 @@
                                                 </ng-container>
                                             </hb-textinput>
                                         </div>
-                                        <div class="d-flex gap-2 justify-content-between"
+                                    </div>
+                                    <div class="d-flex gap-2 justify-content-between"
                                             style="margin-top: 10px; flex-wrap: wrap">
                                             <div class="d-flex flex-wrap: wrap">
                                                 <button pButton type="submit" class="p-button-primary me-2" label="Save"
@@ -376,7 +377,6 @@
                                                     [disabled]="isLocationValid()" (click)="addLocation(true)"></button>
                                             </ng-container>
                                         </div>
-                                    </div>
                                 </form>
                             </p-dialog>
 
@@ -822,11 +822,11 @@
         <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [header]="
     isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
-  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '70vw', height: '25vw' }"
+  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: 'clamp(44vw,80%,700px)', height: '25vw' }"
             [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
-                <div class="row py-4">
-                    <div class="col-lg-4 col-md-6">
+                <div  style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
+                    <div>
                         <hb-dropdown [label]="'Interview Type'"
                             [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="interviewTypeID"
                             optionLabel="interviewTypeName" [options]="masterData.interviewTypes || []"
@@ -834,7 +834,7 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
-                    <div class="col-lg-4 col-md-6">
+                    <div>
                         <hb-dropdown [label]="'Interview Round Type'"
                             [control]="jobPostInterviewFormGroup.controls.interviewingType"
                             optionValue="interviewRoundName" optionLabel="interviewRoundName"
@@ -843,7 +843,7 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
-                    <!-- <div class="col-lg-4 col-md-6">
+                    <!-- <div>
                         <hb-dropdown [label]="'Interviewer Designation'"
                             [control]="jobPostInterviewFormGroup.controls.interviewingRole"
                             optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
@@ -853,24 +853,24 @@
                         </hb-dropdown>
                     </div> -->
 
-                    <div class="col-lg-4 col-md-6">
+                    <div>
                         <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [required]="true" [control]=" 
             jobPostInterviewFormGroup.controls.interviewerExperence
           " placeholder="Select Interviewer Experience">
                         </hb-numeric>
                     </div>
-                    <div class="col-lg-4 col-md-6">
+                    <div>
                         <hb-numeric [label]="'Max Candidates Accept'" [control]="
                               jobPostInterviewFormGroup.controls.maxCandidatesAccept
                             " placeholder="Select Max Candidates Accept" [minValue]="1" [required]="true">
                         </hb-numeric>
                     </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div>
+                    <div>
+                        <div style="position: relative;">
                             <div>
-                                <label>Include External Interviewer</label>
+                                <label style="white-space: nowrap;">Include External Interviewer</label>
                             </div>
-                            <label class="switch">
+                            <label class="switch" style="left: 5%;">
                                 <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
                                     (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
                                 <div class="slider round">
@@ -886,11 +886,11 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-4 col-md-6">
+                    <div style="position: relative;">
                         <div>
                             <label>Automatic Schedule</label>
                         </div>
-                        <label class="switch">
+                        <label class="switch"  style="left: 5%;">
                             <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic"
                                 (ngModelChange)="checkAutomatic()" [ngModelOptions]="{standalone: true}">
                             <div class="slider round">
@@ -903,9 +903,9 @@
                               *ngIf="jobPostInterviewFormGroup.controls.isAutomatic.errors?.['required']">This
                               field cannot be left blank.</small>
                           </ng-container> -->
-                    </div>
-
-                    <div class="row py-6 mb-3" style="margin-top:30px"
+                    </div>                    
+                </div>
+                <div class="row py-6 mb-3" style="margin-top:30px"
                         *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
                         <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
                         <div class="tile mt-3">
@@ -966,80 +966,79 @@
                             </div>
 
                         </div>
-                    </div>
+                    </div> 
+                <div>
                     <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
-                    <div class="row py-6" style="margin-top:10px">
-                        <div class="col-lg-7 col-md-7 radio-row">
-                            <label class="radio-label">Communication</label>
-                            <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    
+                    <div class="radio-row">
+                        <label class="radio-label">Communication</label>
+                        <div class="rating-evaluation-criteria">
+                            <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="communication"></p-radioButton>
                                 <label class="radioLabel" [for]="category.catagoriesCode">{{
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    </div>
-                    <div class="row py-6">
-                        <div class="col-lg-7 col-md-7 radio-row">
-                            <label class="radio-label">Technical Ability</label>
-                            <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    
+                        <label class="radio-label">Technical Ability</label>
+                        <div class="rating-evaluation-criteria">
+                            <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="technicalAbilty"></p-radioButton>
                                 <label class="radioLabel" [for]="category.catagoriesCode">{{
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    </div>
-                    <div class="row py-6">
-                        <div class="col-lg-7 col-md-7 radio-row">
-                            <label class="radio-label">Attitude</label>
-                            <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    
+                    
+                        <label class="radio-label">Attitude</label>
+                        <div class="rating-evaluation-criteria">
+                            <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="attitude"></p-radioButton>
                                 <label class="radioLabel" [for]="category.catagoriesCode">{{
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="row py-6">
-                        <div class="col-lg-7 col-md-7 radio-row">
-                            <label class="radio-label">Appearance</label>
-                            <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    
+                    
+                        <label class="radio-label">Appearance</label>
+                        <div class="rating-evaluation-criteria">
+                            <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="appearance"></p-radioButton>
                                 <label class="radioLabel" [for]="category.catagoriesCode">{{
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="row py-6">
-                        <div class="col-lg-7 col-md-7 radio-row">
-                            <label class="radio-label">Presentation</label>
-                            <div class="field-radiobutton mr-3 mb-2" *ngFor="let category of categories">
+                    
+                    
+                        <label class="radio-label">Presentation</label>
+                        <div class="rating-evaluation-criteria">
+                            <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="presentation"></p-radioButton>
                                 <label class="radioLabel" [for]="category.catagoriesCode">{{
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
+                    </div>    
+                </div> 
+                <div class="col-12 d-flex justify-content-between flex-wrap">
+                    <div class=" d-flex gap-2">
+                        <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                            [disabled]="jobPostInterviewFormGroup.invalid || checkInterviewUpdating()"></button>
+                        <button pButton type="button" class="p-button-danger" label="Cancel"
+                            (click)="interviewModelDisplay = false;"></button>
                     </div>
-                    <div class="col-12 d-flex justify-content-between flex-wrap">
-                        <div class=" d-flex gap-2">
-                            <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                                [disabled]="jobPostInterviewFormGroup.invalid || checkInterviewUpdating()"></button>
-                            <button pButton type="button" class="p-button-danger" label="Cancel"
-                                (click)="interviewModelDisplay = false;"></button>
-                        </div>
 
-                        <ng-container *ngIf="!isEditing">
-                            <button pButton type="button" label="Add more"
-                                class="p-button-outlined p-button-tertiary add-more-btn"
-                                [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
-                                (click)="addInterviewDetails(true)"></button>
-                        </ng-container>
-                    </div>
+                    <ng-container *ngIf="!isEditing">
+                        <button pButton type="button" label="Add more"
+                            class="p-button-outlined p-button-tertiary add-more-btn"
+                            [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
+                            (click)="addInterviewDetails(true)"></button>
+                    </ng-container>
                 </div>
             </form>
         </p-dialog>
