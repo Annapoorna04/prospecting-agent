@@ -8,14 +8,16 @@ import { InterviewsComponent } from './interviews/interviews.component';
 import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';
 import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
+import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
   {
-    path: 'registration/:id',
+    path: 'registration/:id',  
     component: InterviewerDetailsComponent,
   },
   { path: 'set-availability', component: InterviewerAvailabilityComponent },
+  { path: 'view-profile', component: InterviewerProfileComponent },
   { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsComponent },
   {

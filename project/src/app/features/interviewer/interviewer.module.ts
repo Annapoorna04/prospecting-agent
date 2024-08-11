@@ -9,6 +9,7 @@ import { InterviewerDetailsComponent } from './interviewer-details/interviewer-d
 import { InterviewsComponent } from './interviews/interviews.component';
 import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';
+import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewe
     InterviewerDetailsComponent,
     InterviewsComponent,
     InterviewerFeedbackComponent,
-    InterviewerViewFeedComponent
+    InterviewerViewFeedComponent,
+    InterviewerProfileComponent
   ],
   imports: [SharedModule,
     InterviewerRoutingModule,

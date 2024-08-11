@@ -61,6 +61,13 @@ export class CandidateService {
         return this.http.get<CandidatePayload>(url);
     }
 
+    getInterviewerData(companyID: number | null = null): Observable<CandidatePayload> {
+        this.loginData = this.userService.getLoginData()
+
+        const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${this.loginData?.user?.userID}`;
+        return this.http.get<CandidatePayload>(url);
+    }
+
     getAvailabilityByUser() {
         this.loginData = this.userService.getLoginData()
 
@@ -187,6 +194,57 @@ export class CandidateService {
         return this.http.put(url, body);
     }
 
+    putInterviewerbasicDetails(body: any) {
+        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
+        const url = `${environment.aggBaseUrl}/Interviewer/update`;
+        return this.http.put(url, body);
+    }
+
+
+
+    postInterviewerSkills(body: any) {
+        // const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${InterviewerId}`;
+        const url = `${environment.aggBaseUrl}/Interviewer/createskills`;
+        return this.http.post(url, body);
+    }
+
+
+    postInterviewerEmployment(body: any) {
+        //console.log(body);
+
+        const url = `${environment.aggBaseUrl}/Interviewer/createemployments`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createeducations`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createworkpermits`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createpreference`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createbankdetails`;
+        return this.http.post(url, body);
+    }
+
+
+    putInterviewerSkills(body: any) {
+        // const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${InterviewerId}`;
+        const url = `${environment.aggBaseUrl}/Interviewer/updateskills`;
+        return this.http.put(url, body);
+    }
+
+
+
     updateCompanyUserProfile(user: any, userId: any): Observable<any> {
 
         const formData = new FormData();
@@ -217,6 +275,34 @@ export class CandidateService {
         return this.http.put(url, body);
     }
 
+    putInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updatebankdetails`;
+        return this.http.put(url, body);
+    }
+
+
+    putInterviewerEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateemployments`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateeducations`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateworkpermit`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updatepreference`;
+        return this.http.put(url, body);
+    }
+
+
+
 
     deleteCandidateSkills(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/deleteskill?userSkillID=${body}`;
@@ -241,6 +327,42 @@ export class CandidateService {
 
     deleteCandidatejobpreference(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/deletejobpreference?userJobPreferenceID=${body}`;
+        return this.http.delete(url);
+    }
+
+
+
+
+
+
+    deleteInterviewerSkills(body: any, userProfileID: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteskills`;
+        let params = new HttpParams()
+            .set('userSkillID', body)
+            .set('userProfileID', userProfileID.toString()); // Ensure params are strings
+
+        return this.http.delete(url, { params });
+    }
+
+
+
+    deleteInterviewerEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteintervieweremployment?userEmploymentID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteworkpermit?userWorkPermitID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteinterviewerpreference?interviewPreferenceId=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deletebankdetails?interviewerBankDetailID=${body}`;
         return this.http.delete(url);
     }
 
@@ -277,7 +399,7 @@ export class CandidateService {
         } else {
             payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`)
         }
-   
+
         console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         // console.log(temp);
