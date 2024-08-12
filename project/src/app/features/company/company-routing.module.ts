@@ -55,7 +55,7 @@ const routes: Routes = [
   { path: 'jobs/schedule-interview', component: ScheduleInterviewComponent },
   { path: 'jobs/edit-jobs/:jobpost_id', component: EditJobsComponent },
   { path: 'jobs/view-jobs/:jobpost_id', component: ViewJobsComponent },
-  { path: 'payment-checkout/:id', component: PaymentCheckoutComponent },
+  { path: 'payment-checkout/:id/:planType', component: PaymentCheckoutComponent },
   { path: 'paymentPlan', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'role-management', component: RoleManagementComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

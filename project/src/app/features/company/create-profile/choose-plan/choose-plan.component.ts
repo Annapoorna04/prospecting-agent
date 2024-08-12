@@ -6,6 +6,7 @@ import { PaymentService } from '../../services/payment.service';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
+import { UserService } from '../../../../shared/services/user.service';
 @Component({
   selector: 'hb-choose-plan',
   templateUrl: './choose-plan.component.html',
@@ -31,10 +32,14 @@ export class ChoosePlanComponent implements OnInit {
     PREMIUM: []
   }
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
+  newSelectedTab: any = 10;
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
   loginData: any
   subscriptionId: any
+  subscriptionPlan: any
+
+  
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
@@ -42,6 +47,7 @@ export class ChoosePlanComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private paypalService: PaymentService,
+    private userService: UserService
   ) {
 
     if (isPlatformBrowser(this.platformId)) {
@@ -74,36 +80,12 @@ export class ChoosePlanComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    this.paymentService.fetchSubscriptionPlan().subscribe({
-      next: (response: any) => {
-        //console.log(response)
-        let formObject = <any>{}
-        for (let i = 0; i < response.data.length; i++) {
-          formObject[response.data[i].subscriptionPlanName] = [...response.data[i].subscriptions]
-        }
+    this.paymentService.getsubscriptionpackage().subscribe({
+      next: (res: any) => {
+        this.subscriptionPlan = res.data;
+      }, error: (err: Error) => {
 
-        this.SubscriptionPlanDetailsConstants = { ...formObject }
-        Object.keys(formObject).forEach((key: any) => {
-          if (key.length == 0) {
-            this.SubscriptionPlanDetailsConstants[key] = null
-          }
-        })
-        this.loadingService.hideLoading();
-      },
-      error: (err: any) => {
-
-        Object.keys(this.SubscriptionPlanDetailsConstants).forEach((key: any) => {
-          this.SubscriptionPlanDetailsConstants[key] = null
-        })
-
-        this.toastService.add({
-          summary: 'Subscription',
-          severity: 'error',
-          detail: 'Error fetching subscription',
-        });
-        this.loadingService.hideLoading();
       }
-
     })
   }
 
@@ -113,14 +95,21 @@ export class ChoosePlanComponent implements OnInit {
 
 
   submitPayment(payload: any) {
+    let api: string = ''
+    if(this.newSelectedTab==8){
+      api = 'Payment/createsubscriptionplan'
+    } else if(this.newSelectedTab == 11){
+      api = 'Payment/createenterprisesubscriptionplan'
+    }
 
-    this.paypalService.createPaymentIntent(payload).subscribe({
+    this.paypalService.post(api, payload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
         sessionStorage.removeItem('payment-transaction-detils')
-        let temp: any = localStorage.getItem('loginData')
-        temp.subscriptionID = this.subscriptionId
+        let temp: any = this.userService.getLoginData();
+        temp.subscriptionID = this.newSelectedTab
         temp.isSubscriptionExpired = false
+        temp.subscriptionExpiryDate = data.data.subscriptionEndDate
         localStorage.setItem('loginData', JSON.stringify(temp))
         this.loginData = temp;
         this.router.navigate(['/company/dashboard'])
@@ -129,6 +118,11 @@ export class ChoosePlanComponent implements OnInit {
         sessionStorage.setItem('errorPaymentApi', 'true')
         this.loadingService.hideLoading();
         console.error('Error:', error);
+        this.toastService.add({
+          summary: 'Subscription',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
       }
     })
   }
@@ -159,17 +153,6 @@ export class ChoosePlanComponent implements OnInit {
 
     if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
       this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`])
-
-      // , {
-      //   queryParams: {
-      //     plan_type: this.selectedTab,
-      //     amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
-      //     currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
-      //     subscription_type: this.selectedSubscriptionType,
-      //     total_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.credit,
-      //     total_free_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.freeCredit,
-      //   },
-      // }
     }
     else {
       this.toastService.add({
@@ -242,4 +225,65 @@ export class ChoosePlanComponent implements OnInit {
     return activeDiv
 
   }
+
+  getPackageName(name: string): string {
+    if (name.toLocaleLowerCase() == 'payasyougo') {
+      return 'Pay-as-you-go'
+    } else if (name.toLocaleLowerCase() == 'starter') {
+      return 'Starter Talent Hub'
+    } else if (name.toLocaleLowerCase() == 'pro') {
+      return 'Pro Talent Hub'
+    } else if (name.toLocaleLowerCase() == 'enterprise') {
+      return ' Enterprise Talent Mastery'
+    } else return ''
+  }
+
+  getBackgroundColor(subscriptionID: number) {
+    if (subscriptionID == 8) {
+      return '#052cca';
+    } else if (subscriptionID == 9) {
+      return '#1ba80f'
+    } else if (subscriptionID == 10) {
+      return '#ca9905';
+    } else if (subscriptionID == 11) {
+      return '#A0B5CC';
+    } else return '#052cca'
+  }
+
+  selectedDiv(id: number) {
+    this.newSelectedTab = id;
+  }
+
+  onContinue(){
+    let selectedSubscription = this.subscriptionPlan.find((plan: any) => plan.subscriptionID == this.newSelectedTab)
+    let formObject = {
+      companyName: this.loginData?.companyName,
+      companyID: Number(this.loginData?.companyID),
+      subscriptionID: selectedSubscription?.subscriptionID,
+      paymentType: '',
+      paymentCycle: this.selectedSubscriptionType,
+      userID: this.loginData?.userID,
+      autoRenewal: false,
+      amount: selectedSubscription?.amount,
+      transactionID: '',
+      planStartDate: '',
+      planEndDate: '',
+      rate: 0,
+      paymentID: 0,
+      subscriptionStatus: 'Paid',
+    }
+    if(this.newSelectedTab == 8 || this.newSelectedTab == 11) {
+      this.submitPayment(formObject)
+    } else if(this.newSelectedTab == 9 || this.newSelectedTab == 10){
+      this.router.navigate([`/company/payment-checkout/${selectedSubscription.subscriptionID}/${this.selectedSubscriptionType}`])
+    }
+    else {
+      this.toastService.add({
+        summary: 'Payment Checkout',
+        severity: 'error',
+        detail: `Error invalid package`,
+      });
+    }
+  }
+  
 }

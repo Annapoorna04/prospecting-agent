@@ -66,6 +66,7 @@ export class PaymentCheckoutComponent implements OnInit {
   subscriptionDetail: any
   selectedSubscription: any
   isBrowser = false
+  autoRenew: boolean = false
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -123,14 +124,17 @@ export class PaymentCheckoutComponent implements OnInit {
   transactionStatus: any
   paymentId: any
   receivedSubriptionId: any
+  planType: any
   ngOnInit(): void {
     if (this.isBrowser) {
 
       this.route.params.subscribe((params: any) => {
         this.subscriptionId = params.id
+        this.planType = params?.planType
       })
+      console.log(this.planType)
       this.loadingService.showLoading()
-      this.paypalService.fetchSubscriptionPlan().subscribe({
+      this.paypalService.getsubscriptionpackage().subscribe({
         next: (response: any) => {
           this.route.queryParamMap.subscribe((e: any) => {
             this.routeData = e.params
@@ -147,22 +151,24 @@ export class PaymentCheckoutComponent implements OnInit {
 
           this.subscriptionDetail = response.data
 
-          this.route.params.subscribe((e: any) => {
-            console.log(e);
-            if (e?.id) {
-              this.receivedSubriptionId = e.id
-            }
-          })
+          // this.route.params.subscribe((e: any) => {
+          //   console.log(e);
+          //   if (e?.id) {
+          //     this.receivedSubriptionId = e.id
+          //   }
+          // })
           // console.log(this.subscriptionDetail);
           // console.log(this.receivedSubriptionId);
 
-          this.subscriptionDetail.forEach((e: any) => {
-            e?.subscriptions.forEach((dat: any) => {
-              if (dat?.subscriptionID == this.receivedSubriptionId) {
-                this.selectedSubscription = dat
-              }
-            })
-          })
+          // this.subscriptionDetail.forEach((e: any) => {
+          //   e?.forEach((dat: any) => {
+          //     if (dat?.subscriptionID == this.subscriptionId) {
+          //       this.selectedSubscription = dat
+          //     }
+          //   })
+          // })
+
+          this.selectedSubscription = this.subscriptionDetail.find((plan: any) => plan.subscriptionID == this.subscriptionId)
           console.log(this.selectedSubscription);
           if (!this.routeData?.payment_status) {
             this.loadingService.hideLoading()
@@ -206,16 +212,31 @@ export class PaymentCheckoutComponent implements OnInit {
 
           let formObject: any = {}
 
-          formObject.paymentId = this.paymentId
+          formObject.companyName = this.loginData.companyName
+          formObject.companyID = Number(this.payloadDetails?.companyID)
           formObject.subscriptionID = this.payloadDetails?.subscriptionID
-          formObject.companyCode = this.payloadDetails?.companyCode
-          formObject.amount = this.payloadDetails?.amount
-          formObject.createdBy = this.payloadDetails?.createdBy
+          formObject.paymentType = ''
+          formObject.paymentCycle = this.planType
           formObject.userID = this.payloadDetails?.userID
-          formObject.companyID = this.payloadDetails?.companyID
+          formObject.autoRenewal = this.autoRenew
+          formObject.amount = this.payloadDetails?.amount
+          formObject.transactionID = ''
+          formObject.planStartDate = ''
+          formObject.planEndDate = ''
+          formObject.rate = 0
+          formObject.paymentID = +this.paymentId
           formObject.subscriptionStatus = 'Paid'
 
-          this.paypalService.savePaymentDetails(this.paymentId, formObject).subscribe({
+          // formObject.paymentId = this.paymentId
+          // formObject.subscriptionID = this.payloadDetails?.subscriptionID
+          // formObject.companyCode = this.payloadDetails?.companyCode
+          // formObject.amount = this.payloadDetails?.amount
+          // formObject.createdBy = this.payloadDetails?.createdBy
+          // formObject.userID = this.payloadDetails?.userID
+          // formObject.companyID = this.payloadDetails?.companyID
+          // formObject.subscriptionStatus = 'Paid'
+
+          this.paypalService.createsubscriptionplan(formObject).subscribe({
             next: (data: any) => {
               loginData.subscriptionID = this.payloadDetails?.subscriptionID
               loginData.subscriptionExpiryDate = this.payloadDetails?.subscriptionExpiryDate
@@ -232,10 +253,11 @@ export class PaymentCheckoutComponent implements OnInit {
                 }
               })
             }, error: (err: any) => {
+              console.log(err)
               this.toastService.add({
                 summary: 'Payment error',
                 severity: 'error',
-                detail: 'Invalid payment id.',
+                detail: this.userService.getErrorMassage(),
               });
               this.loadingService.hideLoading()
             }
@@ -683,7 +705,7 @@ export class PaymentCheckoutComponent implements OnInit {
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
       fo.currency = this.selectedSubscription?.currency
-      fo.amount = this.selectedSubscription?.amount
+      fo.amount = this.planType == 'monthly' ? this.selectedSubscription?.monthlyCost : this.selectedSubscription?.yearlyCost
       fo.createdBy = loginData?.email
       fo.userID = loginData?.userID
       fo.companyID = loginData?.companyID.toString()
@@ -691,8 +713,9 @@ export class PaymentCheckoutComponent implements OnInit {
       fo.paymentStatus = 'Hiperbrain'
       fo.transactionFee = "0.0"
       fo.subscriptionStatus = 'Hiperbrain'
-      fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.selectedSubscription.subscriptionType.toLowerCase())))
+      fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.planType.toLowerCase())))
       fo.transactionDate = this.convertToDateISOString(new Date())
+      fo.planType = this.planType
 
       this.payloadDetails = JSON.parse(JSON.stringify(fo))
       sessionStorage.setItem('payloadDetails', JSON.stringify(this.payloadDetails))
@@ -731,6 +754,18 @@ export class PaymentCheckoutComponent implements OnInit {
         return `${dateString}T00:00:00.000Z`;
       }
     }
+  }
+
+  getPackageName(name: string): string {
+    if (name?.toLocaleLowerCase() == 'payasyougo') {
+      return 'Pay-as-you-go'
+    } else if (name?.toLocaleLowerCase() == 'starter') {
+      return 'Starter Talent Hub'
+    } else if (name?.toLocaleLowerCase() == 'pro') {
+      return 'Pro Talent Hub'
+    } else if (name?.toLocaleLowerCase() == 'enterprise') {
+      return ' Enterprise Talent Mastery'
+    } else return ''
   }
 
 

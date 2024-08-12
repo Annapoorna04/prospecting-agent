@@ -16,9 +16,9 @@
             </div>
             <div class="tile" style="margin: 20px 0px;">
                 <div class="payment-body-desc">
-                    You have choosen {{getSubName(selectedSubscription?.subscriptionName) | lowercase}} plan - <span
+                    You have choosen {{getPackageName(selectedSubscription?.name)}} plan - <span
                         style="font-size: 12px;color:black">Your Credit Card will charge on
-                        {{selectedSubscription?.subscriptionType |
+                        {{this.planType|
                         titlecase}} Basis</span>
                 </div>
                 <div class="payment-body-sub-body">
@@ -28,15 +28,17 @@
                                 <img [src]="images.credit">
                             </div>
                             <div class="col-lg-9">
-                                <h5 class="h5-override">{{selectedSubscription?.credit }} Credits +</h5>
-                                <p *ngIf="selectedSubscription?.subscription_type != 'free' ">
+                                <h5 class="h5-override">{{planType == 'monthly' ? selectedSubscription?.monthlyPoints : selectedSubscription?.yearlyPoints
+                                }} Credits +</h5>
+                                <p>
                                     {{selectedSubscription?.freeCredit }} free credits</p>
                             </div>
                         </div>
                     </div>
                     <div class="payment-body-content-amount">
-                        $&nbsp;{{selectedSubscription?.amount }}&nbsp;/<span
-                            class="payment-body-sub-type">{{selectedSubscription?.subscriptionType == 'MONTHLY' ?
+                        $&nbsp;{{planType == 'monthly' ? selectedSubscription?.monthlyCost : selectedSubscription?.yearlyCost
+                    }}&nbsp;/<span
+                            class="payment-body-sub-type">{{planType == 'monthly' ?
                             'Month' :
                             'Year'}}</span>
                     </div>
@@ -56,13 +58,11 @@
                     </div>
                 </div>
             </div> -->
+            <div>
+                <p-checkbox [(ngModel)]="autoRenew" label="Auto Renew" [binary]="true" inputId="binary"></p-checkbox>
+            </div>
 
-                <div class="row">
-
-                    <!-- <div #paymentRef>
-
-                </div> -->
-
+                <div class="row mt-3">
                     <div class="container">
                         <div class="row">
                             <div style="display: flex;gap: 10px;">
@@ -74,11 +74,9 @@
                                     label="Proceed to checkout" class="p-button-primary  me-2"
                                     (click)="stripeCheckout()"></button>
 
-
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>

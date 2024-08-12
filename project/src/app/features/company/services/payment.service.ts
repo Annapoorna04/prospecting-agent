@@ -45,6 +45,10 @@ export class PaymentService {
         }))
     }
 
+    getsubscriptionpackage(){
+        return this.http.get(`${environment.aggBaseUrl}/Common/getsubscriptionpackage`)
+    }
+
     stripeCheckout(payload: any) {
         return this.http.post<any>(`${environment.aggBaseUrl}/Payment/createpayment`, payload).pipe(map((response: any) => {
             return response
@@ -71,6 +75,10 @@ export class PaymentService {
 
     savePaymentDetails(paymentId: any,body:any) {
         return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success?paymentId=${paymentId}`,body)
+    }
+
+    createsubscriptionplan(body: any) {
+        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/createsubscriptionplan`, body)
     }
 
     private readonly retryDelay = 5000;
@@ -105,5 +113,9 @@ export class PaymentService {
         return this.http.get<any>(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionDetails?companycode=codehimalaya9873`).pipe(map((response: any) => {
             return response
         }))
+    }
+
+    post(url: string, body: any){
+        return this.http.post<any>(`${environment.aggBaseUrl}/${url}`, body)
     }
 }

@@ -23,7 +23,63 @@
 
     <div class="wrapper mt-4">
 
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'old-div' ">
+        <ng-container *ngFor="let data of subscriptionPlan">
+            <div>
+                <div #freePackage class="grid tile" style="border-radius: 10px;" [ngClass]="newSelectedTab == data.subscriptionID ? 'active-card' :'' "
+                (click)="selectedDiv(data.subscriptionID)">
+                <ng-container *ngIf="newSelectedTab == data.subscriptionID">
+                    <div class="active-grid">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </ng-container>
+                    <div class="grid-head" [style.background]="getBackgroundColor(data.subscriptionID)">
+                        {{getPackageName(data.name)}}
+                    </div>
+                    <div class="row mt-4">
+                        <ul style="min-height: 27vh;padding-left: 23px !important;">
+                            @if(data.subscriptionID == 8){
+                                <li class="card-title-2" style="text-align: start;">
+                                    No monthly commitment
+                                </li>
+                                <li class="card-title-2" style="text-align: start;">
+                                    1 point = $1 (US Dollar or local currency)
+                                </li>
+                                <li class="card-title-2" style="text-align: start;">
+                                    You can purchase points to your account using a credit card.
+                                </li>
+                            } @else if(data.subscriptionID == 9 || data.subscriptionID == 10){
+                                <li class="card-title-2" style="text-align: start;">
+                                    Medium Size Company
+                                </li>
+                                <li class="card-title-2" style="text-align: start;">
+                                    Gives you {{data.topupDiscount}}% more points. {{data.monthlyPoints}} points monthly or {{data.yearlyPoints}} points paid per year.
+                                </li>
+                                <li class="card-title-2" style="text-align: start;">
+                                    Additional points can be purchased with a {{data.topupDiscount}}% discount.
+                                </li>
+                            } @else {
+                                <li class="card-title-2" style="text-align: start;">
+                                    This is for enterprise customers and resellers and will have a 45% discount on our
+                                    services.
+                                </li>
+                                <li class="card-title-2" style="text-align: start;">
+                                    Minimum commitment of $2500/month from the client.
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="grid-foot" [style.color]="getBackgroundColor(data.subscriptionID)"> ${{selectedSubscriptionType ==
+                        'monthly' ?
+                        data.monthlyCost + '/mo' :
+                        data.yearlyCost + '/year' 
+                    }} </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'old-div' ">
             <div #freePackage class="grid tile" style="border-radius: 10px;"
                 [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'active-card' :'' "
                 (click)="selectDiv(SubscriptionPlanConstants.FREE)">
@@ -31,17 +87,6 @@
                     Pay-as-you-go
                 </div>
                 <div class="row mt-4">
-                    <!-- <div class="col-lg-3">
-                        <img [src]="images.credit">
-                    </div>
-                    <div class="col-lg-9 amount-section">
-                        <h5>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.FREE[0]?.credit :
-                            SubscriptionPlanDetailsConstants?.FREE[0]?.credit : 'N/A'}} Credits +</h5>
-                        <p>{{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit :
-                            SubscriptionPlanDetailsConstants?.FREE[0]?.freeCredit : 'N/A'}} free credits</p>
-                    </div> -->
                     <ul style="min-height: 27vh;padding-left: 23px !important;">
                         <li class="card-title-2" style="text-align: start;">
                             No monthly commitment
@@ -69,17 +114,6 @@
                     Starter Talent Hub
                 </div>
                 <div class="row mt-4">
-                    <!-- <div class="col-lg-3">
-                        <img [src]="images.credit">
-                    </div>
-                    <div class="col-lg-9 amount-section">
-                        <h5>{{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.BASIC[0]?.credit :
-                            SubscriptionPlanDetailsConstants?.BASIC[1]?.credit : 'N/A'}} Credits +</h5>
-                        <p>{{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.BASIC[0]?.freeCredit :
-                            SubscriptionPlanDetailsConstants?.BASIC[1]?.freeCredit : 'N/A'}} free credits</p>
-                    </div> -->
                     <ul style="min-height: 27vh;padding-left: 23px !important;">
                         <li class="card-title-2" style="text-align: start;">
                             Medium Size Company
@@ -96,8 +130,6 @@
                     'monthly' ?
                     SubscriptionPlanDetailsConstants?.BASIC[0]?.amount + '/mo' :
                     SubscriptionPlanDetailsConstants?.BASIC[1]?.amount + '/year' : 'N/A'}} </div>
-                    <!-- <div class="grid-foot" style="color: #1BA80F;"> ${{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType ==
-                        'monthly' ?'99/mo' :'1128/year' : 'N/A'}} </div> -->
             </div>
         </div>
 
@@ -108,17 +140,6 @@
                 <div class="grid-head " style="background: #ca9905;">
                     Pro Talent Hub</div>
                 <div class="row mt-4">
-                    <!-- <div class="col-lg-3">
-                        <img [src]="images.credit">
-                    </div>
-                    <div class="col-lg-9 amount-section">
-                        <h5>{{ SubscriptionPlanDetailsConstants?.PREMIUM? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.PREMIUM[0]?.credit :
-                            SubscriptionPlanDetailsConstants?.PREMIUM[1]?.credit : 'N/A'}} Credits +</h5>
-                        <p>{{ SubscriptionPlanDetailsConstants?.PREMIUM ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.PREMIUM[0]?.freeCredit :
-                            SubscriptionPlanDetailsConstants?.PREMIUM[1]?.freeCredit : 'N/A'}} free credits</p>
-                    </div> -->
                     <ul style="min-height: 27vh;padding-left: 23px !important;">
                         <li class="card-title-2" style="text-align: start;">
                             Medium Size Company
@@ -135,9 +156,6 @@
                     selectedSubscriptionType == 'monthly' ?
                     SubscriptionPlanDetailsConstants?.PREMIUM[0]?.amount + '/mo' :
                     SubscriptionPlanDetailsConstants?.PREMIUM[1]?.amount + '/year' : 'N/A'}}</div>
-                <!-- <div class="grid-foot" style="color: #ca9905;">${{ SubscriptionPlanDetailsConstants?.PREMIUM ?
-                    selectedSubscriptionType == 'monthly' ?'299/mo' :'1128/year' : 'N/A'}}
-                </div> -->
                 <div class="active-grid">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round"
@@ -154,17 +172,6 @@
                 <div class="grid-head" style="background: #A0B5CC; padding: 7px !important;">
                     Enterprise Talent Mastery (Resellers)</div>
                 <div class="row mt-4">
-                    <!-- <div class="col-lg-3">
-                        <img [src]="images.credit">
-                    </div>
-                    <div class="col-lg-9 amount-section">
-                        <h5>{{ SubscriptionPlanDetailsConstants?.PLATINUM ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.PLATINUM[0]?.credit :
-                            SubscriptionPlanDetailsConstants?.PLATINUM[1]?.credit : 'N/A'}} Credits +</h5>
-                        <p>{{ SubscriptionPlanDetailsConstants?.PLATINUM ? selectedSubscriptionType == 'monthly' ?
-                            SubscriptionPlanDetailsConstants?.PLATINUM[0]?.freeCredit :
-                            SubscriptionPlanDetailsConstants?.PLATINUM[1]?.freeCredit : 'N/A'}} free credits</p>
-                    </div> -->
                     <ul style="min-height: 27vh;padding-left: 23px !important;">
 
                         <li class="card-title-2" style="text-align: start;">
@@ -176,32 +183,11 @@
                         </li>
                     </ul>
                 </div>
-                <!-- <div class="grid-foot" style="color: #A0B5CC;">${{ SubscriptionPlanDetailsConstants?.PLATINUM ?
-                    selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants?.PLATINUM[0]?.amount + '/mo' :
-                    SubscriptionPlanDetailsConstants?.PLATINUM[1]?.amount + '/year' : 'N/A'}}</div> -->
                 <div class="grid-foot" style="color: #A0B5CC;">Resellers</div>
             </div>
-        </div>
+        </div> -->
 
-        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'new-rendered-div' :'old-div' ">
-                <div #enterprisePackage class="grid tile"
-                    [ngClass]="selectedTab == SubscriptionPlanConstants.enterprise ? 'active-card' :'' "
-                    (click)="selectDiv(SubscriptionPlanConstants.enterprise)">
-                    <div class="grid-head">
-                        Enterprise</div>
-                    <div class="row mt-5">
-                        <div class="col-lg-3">
-                            <img [src]="images.chat">
-                        </div>
-                        <div class="col-lg-9 amount-section">
-                            <h5>Chat/talk with live agent</h5>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
     </div>
-
     <!-- choose plan------------------------------------------------------------------------------------------------ -->
 
     <!-- What we offer------------------------------------------------------------------------------------------ -->
@@ -213,7 +199,6 @@
 
 
     <div class="wrapper tile w2 mt-4 wrapper-tile" >
-
         <div class="grid">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
@@ -283,21 +268,12 @@
         </div>
 
     </div>
-    <!-- What we offer------------------------------------------------------------------------------------------ -->
-
-
-    <!-- payment--------------------------------------------------------------------------------------------- -->
-
-
-    <!-- payment--------------------------------------------------------------------------------------------- -->
 </div>
 
 <div class="container">
     <div class="row">
         <div class="col-lg-12 mt-4">
-            <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onSave()"></button>
-            <!-- <button *ngIf="!fromPaymentPlan" pButton type="button" label="Back"
-                class="p-button-outlined p-button-tertiary" (click)="onBackClick()"></button> -->
+            <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onContinue()"></button>
         </div>
     </div>
 </div>
