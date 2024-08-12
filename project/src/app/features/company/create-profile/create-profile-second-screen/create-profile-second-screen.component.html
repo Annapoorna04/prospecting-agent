@@ -66,21 +66,22 @@
                            </div>
                            <div class="col-lg-10 row">
                               <div class="col-lg-4 col-md-6">
-                                 
+
                                  <label>Phone number<span class="mandatory">*</span></label>
-                              
+
                                  <div class="row">
                                     <div class="panel-group" id="accordion">
                                        <!-- <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
                                        (OnIsRequiredChange)="requiredFlagChange($event)"
                                        (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                                       <app-country-picker [isRequired]="true"
-                                       [defaultCountry]="selectedCountry" 
-                                       [isCanada]="isCanada"
-                                       [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
+                                       <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
+                                          [isCanada]="isCanada"
+                                          [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                                           [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
-                                          (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"></app-country-picker>
+                                          (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()"
+                                          [verifybutton]="this.isVerified"
+                                          (verify)="onVerifyClick()"></app-country-picker>
 
                                     </div>
                                  </div>
@@ -88,37 +89,71 @@
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown [control]="createCompanyUserForm.controls['industryRoleID']"
                                     optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
-                                    [showClear]="false" label="Designation" [required]="true" [options]="masterData?.industryRoles ?? []"
+                                    [showClear]="false" label="Designation" [required]="true"
+                                    [options]="masterData?.industryRoles ?? []"
                                     requiredErrorMessage="Please select Designation">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['departmentID']"
-                                    [showClear]="false" label="Department" [required]="true" [options]="masterData?.departments ?? []"
+                                    [showClear]="false" label="Department" [required]="true"
+                                    [options]="masterData?.departments ?? []"
                                     requiredErrorMessage="Please select Department.">
-                                 </hb-dropdown> 
+                                 </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
                                     [control]="createCompanyUserForm.controls['gender']" [showClear]="false"
-                                    [required]="true" label="Gender" [options]="gender" requiredErrorMessage="Please select Gender.">
+                                    [required]="true" label="Gender" [options]="gender"
+                                    requiredErrorMessage="Please select Gender.">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <label>Date of Birth<span class="mandatory">*</span></label>
-                                        <p-calendar formControlName="dateOfBirth" [showIcon]="true" placeholder="Select Date of Birth"
-                                            [maxDate]="maxDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
+                                 <p-calendar formControlName="dateOfBirth" [showIcon]="true"
+                                    placeholder="Select Date of Birth" [maxDate]="maxDate"
+                                    (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
                                  <!-- <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
                                     [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate"
                                     (ngModelChange)="onDOBChange()" (handleSelectEvent)="onDOBChange()">
                                     <ng-container errorMessages> -->
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.get('dateOfBirth')?.touched && createCompanyUserForm.get('dateOfBirth')?.errors?.['required']">Please
-                                          select DOB.</small>
-                                    <!-- </ng-container> -->
+                                 <small class="block text-danger"
+                                    *ngIf="createCompanyUserForm.get('dateOfBirth')?.touched && createCompanyUserForm.get('dateOfBirth')?.errors?.['required']">Please
+                                    select DOB.</small>
+                                 <!-- </ng-container> -->
                                  <!-- </hb-calendar-input> -->
                               </div>
+
+                              <div class="col-lg-8 col-md-6" style=" position: relative;">
+                                 <label>Street Address<span class="mandatory">*</span></label>
+                                 <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
+                                    <input class="w-100" pInputText formControlName="address"
+                                       (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                                    <div style="height: 20px; display: flex;align-items: center;">
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['required'] && createCompanyUserForm.get('address')?.touched">Please
+                                          enter street address
+                                       </small>
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['maxlength'] && createCompanyUserForm.get('address')?.touched">
+                                          Street addressmust have atmost 250 characters.
+                                       </small>
+                                    </div>
+                                 </div>
+
+                                 <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
+                                         z-index: 99 !important;
+                                         background: whitesmoke;
+                                         overflow: auto;
+                                         border-radius: 8px;">
+                                    <div *ngFor="let data of locationSuggestionList"
+                                       style="padding:14px;cursor: pointer;" (click)="getPlaceDetails(data)">
+                                       {{data?.description}}
+                                    </div>
+                                 </div>
+                              </div>
+
                               <div class="col-lg-4 col-md-6">
                                  <label>Country<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter"
@@ -162,16 +197,7 @@
                                     </ng-container>
                                  </hb-textinput>
                               </div>
-                              <div class="col-lg-8 col-md-6">
-                                 <hb-textinput ngDefaultControl [required]="true" label="Street Address"
-                                    [control]="createCompanyUserForm.controls.address">
-                                    <ng-container errorMessages>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.controls.address?.errors?.['required']">Please
-                                          enter Street Address.</small>
-                                    </ng-container>
-                                 </hb-textinput>
-                              </div>
+
                            </div>
 
                         </div>
@@ -248,6 +274,8 @@
    </div>
 </div>
 <hb-email-footer></hb-email-footer>
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
-   <hb-otp-verification  [phone]="this.createCompanyUserForm.get('phoneNumber')?.value" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
- </p-dialog>
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
+   [resizable]="false" [modal]="true">
+   <hb-otp-verification [phone]="this.createCompanyUserForm.get('phoneNumber')?.value" [countryCode]="selectedCountry"
+      (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+</p-dialog>

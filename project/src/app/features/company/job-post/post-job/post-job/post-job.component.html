@@ -140,7 +140,7 @@
           </div>
         </div>
 
-        <div class="tile mt-3" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
+        <!-- <div class="tile mt-3" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
 
           <div class="row">
             <div class="col-lg-6">
@@ -194,109 +194,162 @@
             </div>
           </div>
 
-        </div>
+        </div> -->  
 
+        <div *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
+          <div class="">
+            <div class="tile mt-4">
+              <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                  <label>Locations</label>
+                  <button pButton type="button" icon="pi pi-plus" iconPos="left"
+                    class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
 
-        <!-- <div class="tile mt-3" *ngIf="jobPostFormGroup.controls.workPlace.value !== remoteLocationId">
-          <div class="row">
-            <div class="col-lg-6">
-              <label class="primary-clr-text">New Locations via google </label>
-            </div>
-            <div class="col-lg-6">
-              <button pButton type="button" icon="pi pi-plus" iconPos="left"
-                class="float-right p-button-primary p-button-rounded" (click)="addLocationArray()"></button>
-            </div>
-          </div>
-          <ng-container [formGroup]="locationFormGroup">
-            <ng-container formArrayName="address">
+                  <div class="no-location" *ngIf="!companyLocations.length">
+                    <img [src]="images.nodata" />
+                    <p>No Locations Added</p>
+                  </div>
+                  <div class="list-location" style="padding: 10px;" *ngIf="!!companyLocations.length">
+                    <div *ngFor="let location of companyLocations; let i = index"
+                      style="padding: 10px;display: flex;justify-content: space-between;">
+                      <!-- <span style="padding-right: 10px;"><i class="pi pi-arrow-right"></i></span> -->
+                      <div style="display: flex;flex-direction: row;gap: 10px;">
+                        <i class="pi pi-map-marker"></i>
+                        {{ location.streetAddress && location.streetAddress + ", "
+                        }}{{ location.cityID | idToNamePipe : "cityID" | async }},
+                        {{ location.stateID | idToNamePipe : "stateID" | async }},
+                        {{ location.countryID | idToNamePipe : "countryID" | async }}
+                        {{ location.zipCode }}
+                      </div>
 
-              <div class="row mt-1" *ngFor="let data of LocationArraysFormArray.controls; let pointIndex = index"
-                [formGroupName]="pointIndex" style="padding: 10px 0px;">
-
-                <div class="col-lg-2 col-md-6">
-                  <label>Street Address<span class="mandatory">*</span></label>
-                  <input [type]="'text'" class="w-100"
-                    [ngClass]="{ 'ng-dirty ng-invalid': LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.invalid && LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.touched }"
-                    pInputText formControlName="streetAddress" [placeholder]="'Enter street address'" />
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.touched && LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.errors?.['required']">Please
-                      enter streetAddress.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                  <label>Country<span class="mandatory">*</span></label>
-                  <p-dropdown [options]="countryList"
-                    [ngClass]="{ 'ng-dirty ng-invalid': LocationArraysFormArray.controls[pointIndex].get('countryID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('countryID')?.touched }"
-                    formControlName="countryID" [optionLabel]="'countryName'" [optionValue]="'countryID'"
-                    [placeholder]="'Country'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
-                  </p-dropdown>
-                  <ng-container>
-                    <small class="block text-danger"
-                      *ngIf="LocationArraysFormArray.controls[pointIndex].get('countryID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('countryID')?.touched">Please
-                      select country.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                  <label>City<span class="mandatory">*</span></label>
-                  <p-dropdown [options]="cityList"
-                    [ngClass]="{ 'ng-dirty ng-invalid': LocationArraysFormArray.controls[pointIndex].get('cityID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('cityID')?.touched }"
-                    formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'" [placeholder]="'City'"
-                    [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
-                  </p-dropdown>
-                  <ng-container>
-                    <small class="block text-danger"
-                      *ngIf="LocationArraysFormArray.controls[pointIndex].get('cityID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('cityID')?.touched">Please
-                      select city.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                  <label>State<span class="mandatory">*</span></label>
-                  <p-dropdown [options]="stateList"
-                    [ngClass]="{ 'ng-dirty ng-invalid': LocationArraysFormArray.controls[pointIndex].get('stateID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('stateID')?.touched }"
-                    formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'"
-                    [placeholder]="'State'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
-                  </p-dropdown>
-                  <ng-container>
-                    <small class="block text-danger"
-                      *ngIf="LocationArraysFormArray.controls[pointIndex].get('stateID')?.invalid && LocationArraysFormArray.controls[pointIndex].get('stateID')?.touched">Please
-                      select state.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-2 col-md-6">
-                  <label>Enter Zipcode<span class="mandatory">*</span></label>
-                  <input [type]="'text'" class="w-100"
-                    [ngClass]="{ 'ng-dirty ng-invalid': LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.invalid && LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.touched }"
-                    pInputText formControlName="streetAddress" [placeholder]="'Enter Zipcode'" />
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.touched && LocationArraysFormArray.controls[pointIndex].get('streetAddress')?.errors?.['required']">Please
-                      enter Zipcode.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-2 col-md-6" *ngIf="locationFormGroup.value.address?.length > 1">
-                  <button pButton pRipple icon="pi pi-trash" class="bg-white text-danger btn-trash"
-                    (click)="removeLocationArrayData(pointIndex)"></button>
+                      <div class="float-right">
+                        <span (click)="
+                              editParticularData(
+                                locationFormGroup,
+                                location,
+                                'Location',
+                                i
+                              )
+                            " style="cursor: pointer" class="edit-btn-profile">
+                          <i class="pi pi-pencil" style="color: #1BA80F"></i>
+                        </span>&nbsp;
+                        <span (click)="removeLocation(location)" style="cursor: pointer">
+                          <i class="pi pi-trash" style="color: red"></i>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </ng-container>
-          </ng-container>
+            </div>
+            <!-- add location modal--------------------------------------- -->
+            <p-dialog [header]="isEditing ? 'Edit Location' : 'Add Location'"
+              [breakpoints]="{ '1100px': '55vw', '960px': '70vw', '640px' : '85vw' }" [(visible)]="locationDisplay"
+              [modal]="true" [contentStyle]="{'overflow':'auto'}" [style]="{ width: '60vw', height: '25vw' }"
+              (onHide)="cancel(locationFormGroup)">
+              <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
+                <div class="row py-4">
+
+                  <div class="col-lg-12 col-md-12" style="position: relative;">
+                    <label>Street Address</label>
+
+                    <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
+                      <input class="w-100" pInputText formControlName="streetAddress"
+                        (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                      <div style="height: 20px; display: flex;align-items: center;">
+                        <small class="block text-danger"
+                          *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
+                          enter street address
+                        </small>
+                        <small class="block text-danger"
+                          *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
+                          StreetAddress must have atmost 250 characters.
+                        </small>
+                      </div>
+                    </div>
+
+                    <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
+                      z-index: 99 !important;
+                      background: whitesmoke;
+                      overflow: auto;
+                      border-radius: 8px;">
+                      <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
+                        (click)="getPlaceDetails(data)">
+                        {{data?.description}}
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <div class="col-lg-4 col-md-6">
+                    <label>Country</label>
+                    <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
+                      [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
+                      [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)"
+                      requiredErrorMessage="Please select country.">
+                    </hb-dropdown>
+                  </div>
+                  <div class="col-lg-4 col-md-6">
+                    <label>State</label>
+                    <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
+                      [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                      [filter]="filter" (onChange)="setCities($event.value)"
+                      [requiredErrorMessage]="'Please select state.' ">
+                    </hb-dropdown>
+                  </div>
+                  <div class="col-lg-4 col-md-6">
+                    <label>City</label>
+                    <hb-dropdown optionLabel="cityName" optionValue="cityID"
+                      [control]="locationFormGroup.controls.cityID" [filter]="filter" [options]="cities ?? []"
+                      [showClear]="false" placeholder="select a city" requiredErrorMessage="Please select a city.">
+                    </hb-dropdown>
+                  </div>
 
 
 
+                  <div class="col-lg-4 col-md-6">
+                    <label>Zip/Postal Code</label>
+                    <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" appAlphanumeric
+                      [placeholder]="'Enter Zip/Postal Code'">
+                      <ng-container nextErrorMessages>
+                        <small class="block text-danger"
+                          *ngIf="requiredErrorCondition(locationFormGroup, 'zipCode')">Please
+                          enter Zip/Postal Code
+                        </small>
+                        <small class="block text-danger"
+                          *ngIf="locationFormGroup.get('zipCode')?.errors?.['minlength']">
+                          ZipCode must have atleast 5 characters.
+                        </small>
+                        <small class="block text-danger"
+                          *ngIf="locationFormGroup.get('zipCode')?.errors?.['maxlength']">
+                          ZipCode must have atmost 10 characters.
+                        </small>
+                        <!-- <small class="block text-danger"
+                          *ngIf="(locationFormGroup.get('zipCode')?.touched && locationFormGroup.get('zipCode')?.errors )">
+                          Please enter valid ZipCode
+                        </small> -->
+                      </ng-container>
+                    </hb-textinput>
 
-        </div> -->
+                  </div>
+                  <div class="d-flex gap-2 justify-content-between" style="margin-top: 10px; flex-wrap:wrap">
+                    <div class="d-flex flex-wrap:wrap">
+                      <button pButton type="submit" class="p-button-primary me-2"
+                        [label]="isEditing?'Save':'Add'"></button>
+                      <button pButton type="button" class="p-button-danger me-2 my-5" label="Cancel"
+                        (click)="closePopup()"></button>
+                    </div>
+                    @if(!isEditing){
 
+                    <button pButton type="button" label="Add more"
+                      class="p-button-outlined p-button-tertiary add-more-btn" (click)="addLocation(true)"></button>
+                    }
+                  </div>
+                </div>
+              </form>
+            </p-dialog>
+          </div>
+        </div>
 
 
 
@@ -507,10 +560,10 @@
                 </div> -->
               <div class="col-lg-4 col-md-6">
                 @if (jobPostInterviewFormGroup.get('interviewType')?.value != 1) {
-                  <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
+                <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                         jobPostInterviewFormGroup.controls.interviewerExperence
                       " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
-                  </hb-numeric>
+                </hb-numeric>
                 }
               </div>
               <div class="col-lg-4 col-md-6">
@@ -624,20 +677,24 @@
                 <div class="col-lg-4 col-md-6">
                   <!-- <hb-numeric [label]="'Total no of Questions'" [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Select total no of questions" [minValue]="1" [required]="true">
                   </hb-numeric> -->
-                  <hb-dropdown [label]="'Total no. of Questions'" [control]="jobPostInterviewFormGroup.controls.interviewType"
-                  optionValue="label" optionLabel="label" [options]="numberOfQuestions"
-                  [required]="true" placeholder="No. of questions"
-                  requiredErrorMessage="This field cannot be left blank.">
-                </hb-dropdown>
+                  <hb-dropdown [label]="'Total no. of Questions'"
+                    [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="label" optionLabel="label"
+                    [options]="numberOfQuestions" [required]="true" placeholder="No. of questions"
+                    requiredErrorMessage="This field cannot be left blank.">
+                  </hb-dropdown>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
-                  <hb-numeric [label]="'Total Time of Interview (min)'" [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Time in minutes" [minValue]="1" [required]="true">
+                  <hb-numeric [label]="'Total Time of Interview (min)'"
+                    [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Time in minutes"
+                    [minValue]="1" [required]="true">
                   </hb-numeric>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
-                  <hb-numeric [label]="'Pass Marks(%)'" [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Pass mark in %" [minValue]="1" [maxValue]="100" [required]="true">
+                  <hb-numeric [label]="'Pass Marks(%)'"
+                    [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Pass mark in %"
+                    [minValue]="1" [maxValue]="100" [required]="true">
                   </hb-numeric>
                 </div>
               </div>

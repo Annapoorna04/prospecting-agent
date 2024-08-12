@@ -1601,7 +1601,7 @@
                                 z-index: 99 !important;
                                 background: whitesmoke;
                                 overflow: auto;
-                                border-radius: 8px;">
+                                border-radius: 8px;">  
                                 <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
                                     (click)="getPlaceDetails(data)">
                                     {{data?.description}}
@@ -1611,10 +1611,10 @@
 
                         <div class="col-lg-4">
                             <label>Country</label>
-                            <hb-dropdown optionLabel="countryName" class="select-company-location disabled-dropdown"
+                            <hb-dropdown optionLabel="countryName" class="select-company-location "
                                 optionValue="countryID" placeholder="select country"
                                 [control]="interviewerFormGroup.controls.countryID" [options]="masterData.countries"
-                                [showClear]="false" [disabled]="true" [readonly]="true" [filter]="filter"
+                                [showClear]="false" [filter]="filter"
                                 (onChange)="setStates($event.value)">
                                 <ng-container errorMessages>
                                     <small class="block text-danger"

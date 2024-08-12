@@ -15,6 +15,8 @@ import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { environment } from '../../../../environments/environment';
 import { DomSanitizer } from '@angular/platform-browser';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { CompanyService } from '../../company/services/company.service';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -184,6 +186,7 @@ export class CandidateProfileComponent implements OnInit {
     private store: Store<IAppState>,
     private sanitizer: DomSanitizer,
     private otpVerificationService: OtpVerificationService,
+    private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService) {
   }
 
@@ -428,7 +431,7 @@ export class CandidateProfileComponent implements OnInit {
 
 
   async initializeDialogueFormGroups() {
-    console.log("test>>>>>>>>>>>>>>>",this.telephoneNumber)
+    console.log("test>>>>>>>>>>>>>>>", this.telephoneNumber)
     let mobileisd = this.user.mobile.split("-")[0];
     this.candidateFormGroup = new FormGroup({
 
@@ -471,6 +474,25 @@ export class CandidateProfileComponent implements OnInit {
     // })
     // this.selectedCountry = mobileisd;
 
+
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
+        //console.log("searched data", data);
+        //console.log("existed selected data name", this.currentSelectedLocation?.name);
+
+        // if (this.isEditing && this.idEditLoadedFirst) {
+        //   this.idEditLoadedFirst = false
+        //   return
+        // }
+
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        this.serachLocations(temp)
+      });
 
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
@@ -1708,6 +1730,142 @@ export class CandidateProfileComponent implements OnInit {
       };
     }
   }
+
+
+
+  currentSelectedLocation: any
+
+
+  async getPlaceDetails(data: any) {
+    this.currentSelectedLocation = data
+    //console.log("currentSelectedLocation", data);
+    this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+    this.candidateFormGroup.get('stateID')?.setValue(null)
+    this.candidateFormGroup.get('cityID')?.setValue(null)
+    this.candidateFormGroup.get('postalCode')?.setValue(null)
+    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.showSuggestionDropdown = false
+    this.currentSelectedLocation = result?.result
+    this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
+    //console.log("place details data ", result);
+
+
+    let temp = result?.result
+
+    console.log('selected place details', temp);
+
+
+    let countryListTemp: any = this.masterData?.countries
+    let selectedCountry: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("country")) {
+        selectedCountry = countryListTemp.filter((daat: any) => {
+          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        if (selectedCountry.length > 0) {
+          this.candidateFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+          this.setStates(selectedCountry[0]?.countryID)
+        }
+      }
+    })
+
+    // if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+
+    //   let originalCountry = this.masterData?.countries
+    //   originalCountry = countryListTemp.filter((daat: any) => {
+    //     return daat.countryID == this.loginData?.user.countryID
+    //   })
+    //   this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+    //   this.candidateFormGroup.get('stateID')?.setValue(null)
+    //   this.candidateFormGroup.get('cityID')?.setValue(null)
+    //   this.candidateFormGroup.get('postalCode')?.setValue(null)
+
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Location',
+    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
+    //     life: 3000
+    //   });
+    //   return
+    // }
+
+
+    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+      return dat?.countryID == selectedCountry[0]?.countryID
+    })
+
+    let selectedState: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+        selectedState = stateListTemp.filter((daat: any) => {
+          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        console.log("selectd selectedState", selectedState);
+
+        if (selectedState.length > 0) {
+          this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+          this.setCities(selectedState[0].stateID)
+        }
+      }
+    })
+
+    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+      return dat?.stateID == selectedState[0]?.stateID
+    })
+
+    // console.log({cityList});
+
+    let selectedCity: any
+    for (const e of temp.address_components) {
+      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+        selectedCity = cityList.filter((data: any) => {
+          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+        });
+        console.log("Selected city:", selectedCity);
+        if (selectedCity.length > 0) {
+          this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+          break; // Exit the loop once the condition is met
+        }
+      }
+    }
+
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("postal_code")) {
+        this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
+      }
+    })
+
+    console.log('form value', this.candidateFormGroup.value);
+
+
+  }
+
+  async serachLocations(data: any) {
+    console.log("location data", data);
+    if (!data) return
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    console.log("location search result", result);
+    this.showSuggestionDropdown = true
+    this.locationSuggestionList = result.predictions
+  }
+
+  obs: Subscription = new Subscription
+
+  locationSuggestionList: any = []
+  showSuggestionDropdown = false
+
+  hideDropdown() {
+    setTimeout(() => {
+      this.showSuggestionDropdown = false
+    }, 200)
+  }
+
+  async validateLocal(data: any) {
+    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    console.log(result);
+  }
+
+
 
 
 }

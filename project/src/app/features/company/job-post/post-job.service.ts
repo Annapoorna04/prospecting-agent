@@ -96,20 +96,22 @@ export class PostJobService {
 
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
-        const jobPostLocations: IJobPostLocation[] = params.formGroup.controls.workPlace.value === RemoteLocationId
+        const jobPostLocations: any[] = params.formGroup.controls.workPlace.value === RemoteLocationId
           ? [] : params.locations.filter(l =>
-            l.country.value ||
-            l.state.value ||
-            l.city.value
+            l?.country?.value ||
+            l?.state?.value ||
+            l?.city?.value || 
+            l?.countryID || 
+            l?.stateID
           ).map(l => {
             return {
-              jobPostID: 0,
-              countryID: l.country.value || null,
-              stateID: l.state.value || null,
-              cityID: l.city.value || null,
-              streetAddress: l.streetAddress.value || null,
-              zipCode: l.zipCode.value || ""
-            } as IJobPostLocation;
+              jobPostID: l?.jobPostID ? l?.jobPostID  : 0,
+              countryID: l?.countryID ? l?.countryID  : l.country.value || null,
+              stateID: l?.stateID ? l?.stateID  : l.state.value || null,
+              cityID: l?.cityID ? l?.cityID  : l.city.value || null,
+              streetAddress: l?.streetAddress ? l?.streetAddress  : l.streetAddress.value || null,
+              zipCode: l?.zipCode ? l?.zipCode  : l.zipCode.value || ""
+            } as any;
           });
 
         const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);

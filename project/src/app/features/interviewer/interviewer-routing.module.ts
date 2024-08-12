@@ -28,8 +28,7 @@ const routes: Routes = [
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent,
   },
-
-  { path: 'view-interview/:id', component: ViewInterviewComponent },
+  { path: 'view-interview/:id', component: ViewInterviewComponent }
 ];
 
 @NgModule({

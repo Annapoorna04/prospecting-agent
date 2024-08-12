@@ -283,7 +283,7 @@
                                             </div>
                                         </div>
                                     </ng-container>
-                                </div>
+                                </div>  
                                 <div class="mt-3">
                                     <button class="btn btn-dark plus-add-btn" (click)="showDesSkillsModal = true;"><i
                                             class="pi pi-plus"></i><span>ADD</span></button>
@@ -293,9 +293,47 @@
                             <p-dialog [header]="isEditing ? 'Edit Location' : 'Add Location'"
                                 [(visible)]="locationDisplay" [modal]="true"
                                 [style]="{ width: 'clamp(44vw, 80%, 700px)', height: '25vw' }"
-                                (onHide)="cancel(locationFormGroup)">
+                                (onHide)="cancel(locationFormGroup)" (onHide)="resetLocation()">
                                 <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
-                                    <div style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
+                                    <div
+                                        style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
+
+
+                                        <div class="col-lg-12 col-md-12" style="position: relative;">
+                                            <label>Street Address</label>
+
+                                            <div class="p-inputgroup"
+                                                style="display: flex;flex-direction: column;gap: 4px;">
+                                                <input class="w-100" pInputText formControlName="streetAddress"
+                                                    (focus)="showSuggestionDropdown = true"
+                                                    (click)="recentlyOpened = true" (blur)="hideDropdown()" />
+                                                <div style="height: 20px; display: flex;align-items: center;">
+                                                    <small class="block text-danger"
+                                                        *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
+                                                        enter street address
+                                                    </small>
+                                                    <small class="block text-danger"
+                                                        *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
+                                                        StreetAddress must have atmost 250 characters.
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown && recentlyOpened"
+                                                class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
+                                              z-index: 99 !important;
+                                              background: whitesmoke;
+                                              overflow: auto;
+                                              border-radius: 8px;">
+                                                <div *ngFor="let data of locationSuggestionList"
+                                                    style="padding:14px;cursor: pointer;"
+                                                    (click)="getPlaceDetails(data)">
+                                                    {{data?.description}}
+                                                </div>
+                                            </div>
+
+                                        </div>
+
                                         <div>
                                             <label>Country<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="countryName" optionValue="countryID"
@@ -324,23 +362,7 @@
                                                 requiredErrorMessage="Please select a city.">
                                             </hb-dropdown>
                                         </div>
-                                        <div>
-                                            <label>Street Address<span class="mandatory">*</span></label>
-                                            <hb-textinput ngDefaultControl
-                                                [control]="locationFormGroup.controls.streetAddress"
-                                                placeholder="Street address">
-                                                <ng-container nextErrorMessages>
-                                                    <small class="block text-danger"
-                                                        *ngIf="requiredErrorCondition(locationFormGroup, 'streetAddress')">Please
-                                                        enter street address
-                                                    </small>
-                                                    <small class="block text-danger"
-                                                        *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength']">
-                                                        StreetAddress must have atmost 250 characters.
-                                                    </small>
-                                                </ng-container>
-                                            </hb-textinput>
-                                        </div>
+
                                         <div>
                                             <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                             <hb-textinput [zipCodeValidator]="true" ngDefaultControl
@@ -364,19 +386,20 @@
                                         </div>
                                     </div>
                                     <div class="d-flex gap-2 justify-content-between"
-                                            style="margin-top: 10px; flex-wrap: wrap">
-                                            <div class="d-flex flex-wrap: wrap">
-                                                <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                                                    [disabled]="isLocationValid() || checkLocationUpdating()"></button>
-                                                <button pButton type="button" class="p-button-danger me-2 my-5"
-                                                    label="Cancel" (click)="locationDisplay=false"></button>
-                                            </div>
-                                            <ng-container *ngIf="!isEditing">
-                                                <button pButton type="button" label="Add more"
-                                                    class="p-button-outlined p-button-tertiary add-more-btn"
-                                                    [disabled]="isLocationValid()" (click)="addLocation(true)"></button>
-                                            </ng-container>
+                                        style="margin-top: 10px; flex-wrap: wrap">
+                                        <div class="d-flex flex-wrap: wrap">
+                                            <button pButton type="submit" class="p-button-primary me-2" label="Save"
+                                                [disabled]="isLocationValid() || checkLocationUpdating()"></button>
+                                            <button pButton type="button" class="p-button-danger me-2 my-5"
+                                                label="Cancel" (click)="locationDisplay=false"
+                                                (click)="resetLocation()"></button>
                                         </div>
+                                        <ng-container *ngIf="!isEditing">
+                                            <button pButton type="button" label="Add more"
+                                                class="p-button-outlined p-button-tertiary add-more-btn"
+                                                [disabled]="isLocationValid()" (click)="addLocation(true)"></button>
+                                        </ng-container>
+                                    </div>
                                 </form>
                             </p-dialog>
 
@@ -825,7 +848,7 @@
   " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: 'clamp(44vw,80%,700px)', height: '25vw' }"
             [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
-                <div  style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
+                <div style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
                     <div>
                         <hb-dropdown [label]="'Interview Type'"
                             [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="interviewTypeID"
@@ -890,7 +913,7 @@
                         <div>
                             <label>Automatic Schedule</label>
                         </div>
-                        <label class="switch"  style="left: 5%;">
+                        <label class="switch" style="left: 5%;">
                             <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic"
                                 (ngModelChange)="checkAutomatic()" [ngModelOptions]="{standalone: true}">
                             <div class="slider round">
@@ -903,43 +926,43 @@
                               *ngIf="jobPostInterviewFormGroup.controls.isAutomatic.errors?.['required']">This
                               field cannot be left blank.</small>
                           </ng-container> -->
-                    </div>                    
+                    </div>
                 </div>
                 <div class="row py-6 mb-3" style="margin-top:30px"
-                        *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
-                        <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
-                        <div class="tile mt-3">
-                            <div [formGroup]="jobPostInterviewFormGroup">
-                                <table *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
-                                    <thead>
-                                        <tr>
-                                            <th style="padding: 10px;">Skill</th>
-                                            <th style="padding: 10px;">Candidate Relevant Experience</th>
-                                            <th style="padding: 10px;text-align: center;">Interviewer Relevant
-                                                Experience</th>
-                                            <th style="padding: 10px;text-align: center;">Required</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody formArrayName="interviewRoundSkills">
-                                        <ng-container
-                                            *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
-                                            <tr [formGroupName]="pointIndex">
-                                                <!-- {{pointIndex}}
+                    *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
+                    <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
+                    <div class="tile mt-3">
+                        <div [formGroup]="jobPostInterviewFormGroup">
+                            <table *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
+                                <thead>
+                                    <tr>
+                                        <th style="padding: 10px;">Skill</th>
+                                        <th style="padding: 10px;">Candidate Relevant Experience</th>
+                                        <th style="padding: 10px;text-align: center;">Interviewer Relevant
+                                            Experience</th>
+                                        <th style="padding: 10px;text-align: center;">Required</th>
+                                    </tr>
+                                </thead>
+                                <tbody formArrayName="interviewRoundSkills">
+                                    <ng-container
+                                        *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
+                                        <tr [formGroupName]="pointIndex">
+                                            <!-- {{pointIndex}}
                                   {{interviewRoundFromArray.value[pointIndex] | json}} -->
-                                                <td style="padding: 10px;">
-                                                    {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
-                                                    'skillID' | async}}
-                                                </td>
+                                            <td style="padding: 10px;">
+                                                {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
+                                                'skillID' | async}}
+                                            </td>
 
-                                                <td style="padding: 10px;">
-                                                    {{interviewRoundFromArray.value[pointIndex].yearsOfExperience}}
-                                                </td>
-                                                <td style="padding: 10px;" scope="row">
-                                                    <p-inputNumber class="w-50" [showButtons]="true" [min]="0"
-                                                        [max]="100" formControlName="intRelExp">
-                                                    </p-inputNumber>
-                                                </td>
-                                                <!-- <td style="padding: 10px;" scope="row">
+                                            <td style="padding: 10px;">
+                                                {{interviewRoundFromArray.value[pointIndex].yearsOfExperience}}
+                                            </td>
+                                            <td style="padding: 10px;" scope="row">
+                                                <p-inputNumber class="w-50" [showButtons]="true" [min]="0" [max]="100"
+                                                    formControlName="intRelExp">
+                                                </p-inputNumber>
+                                            </td>
+                                            <!-- <td style="padding: 10px;" scope="row">
                                                     <label class="switch">
                                                         <input type="checkbox" pInputText id="togBtn"
                                                             formControlName="isRequired">
@@ -949,27 +972,27 @@
                                                         </div>
                                                     </label>
                                                 </td> -->
-                                                <td style="padding: 10px;" scope="row">
-                                                    <label class="switch">
-                                                        <input type="checkbox" pInputText id="togBtn"
-                                                            formControlName="isMandatory">
-                                                        <div class="slider round">
-                                                            <span class="on">YES</span>
-                                                            <span class="off">NO</span>
-                                                        </div>
-                                                    </label>
-                                                </td>
-                                            </tr>
-                                        </ng-container>
-                                    </tbody>
-                                </table>
-                            </div>
-
+                                            <td style="padding: 10px;" scope="row">
+                                                <label class="switch">
+                                                    <input type="checkbox" pInputText id="togBtn"
+                                                        formControlName="isMandatory">
+                                                    <div class="slider round">
+                                                        <span class="on">YES</span>
+                                                        <span class="off">NO</span>
+                                                    </div>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    </ng-container>
+                                </tbody>
+                            </table>
                         </div>
-                    </div> 
+
+                    </div>
+                </div>
                 <div>
                     <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
-                    
+
                     <div class="radio-row">
                         <label class="radio-label">Communication</label>
                         <div class="rating-evaluation-criteria">
@@ -980,7 +1003,7 @@
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    
+
                         <label class="radio-label">Technical Ability</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
@@ -990,8 +1013,8 @@
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    
-                    
+
+
                         <label class="radio-label">Attitude</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
@@ -1001,8 +1024,8 @@
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    
-                    
+
+
                         <label class="radio-label">Appearance</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
@@ -1012,8 +1035,8 @@
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    
-                    
+
+
                         <label class="radio-label">Presentation</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
@@ -1023,8 +1046,8 @@
                                     category.catagoriesCode}}</label>
                             </div>
                         </div>
-                    </div>    
-                </div> 
+                    </div>
+                </div>
                 <div class="col-12 d-flex justify-content-between flex-wrap">
                     <div class=" d-flex gap-2">
                         <button pButton type="submit" class="p-button-primary me-2" label="Save"

@@ -234,10 +234,10 @@ export interface IEditJobPostQualification {
     specializationID: number
     status: string
 }
-
+  
 export interface ICreateJobPostParams {
     formGroup: FormGroup<IJobPostFormGroup>;
-    locations: IJobPostLocationControls[];
+    locations: any[];
     qualifications: IJobPostQualificationControls[];
     reqSkillSelectionList: ISkill[];
     desSkillSelectionList: ISkill[];

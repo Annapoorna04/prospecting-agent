@@ -12,7 +12,7 @@ import {
   IJoiningPeriod,
   IPayscalePeriod,
 } from '../models/job-post.model';
-import { forkJoin, map, take, switchMap, takeUntil, Subject, tap } from 'rxjs';
+import { forkJoin, map, take, switchMap, takeUntil, Subject, tap, lastValueFrom, Subscription, debounceTime } from 'rxjs';
 import {
   ICity,
   IMasterData,
@@ -292,9 +292,29 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup =
       this.postJobService.getJobPostInterviewDetailsFormGroup();
   }
-
+  idEditLoadedFirst = false
 
   ngOnInit() {
+
+    this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
+        //console.log("searched data", data);
+        //console.log("existed selected data name", this.currentSelectedLocation?.name);
+
+        if (this.isEditing && this.idEditLoadedFirst) {
+          this.idEditLoadedFirst = false
+          return
+        }
+
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        this.serachLocations(temp)
+      });
+
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
     // this.currentCompany = this.jobPostService.getCurrentCompany();
@@ -2423,6 +2443,10 @@ export class EditJobsComponent implements OnInit {
     selectedFormGroup.patchValue(media);
   }
 
+  resetLocation() {
+    this.locationFormGroup.reset()
+  }
+
   public editParticularData<T>(
     selectedFormGroup: FormGroup,
     selectedData: any,
@@ -2432,6 +2456,7 @@ export class EditJobsComponent implements OnInit {
     this.isEditing = true;
     this.selectedDataIndexWhileEditing = index;
     if (selectedDataKey === 'Location') {
+      this.recentlyOpened = false
       this.setStates(selectedData.countryID);
       this.setCities(selectedData.stateID);
     } else if (selectedDataKey === 'InterviewDetail') {
@@ -2604,8 +2629,9 @@ export class EditJobsComponent implements OnInit {
       ? true
       : false;
   }
-
+  recentlyOpened = false
   addlocationmodal() {
+    this.recentlyOpened = false
     this.locationDisplay = true;
     this.filter = true;
   }
@@ -2898,6 +2924,160 @@ export class EditJobsComponent implements OnInit {
       }
     });
   }
+
+
+  validLocation: any = 'false'
+  currentSelectedLocation: any
+  locationSuggestionList: any = []
+  showSuggestionDropdown = false
+
+  async getPlaceDetails(data: any) {
+    this.currentSelectedLocation = data
+    //console.log("currentSelectedLocation", data);
+    this.locationFormGroup.get('countryID')?.setValue(null)
+    this.locationFormGroup.get('stateID')?.setValue(null)
+    this.locationFormGroup.get('cityID')?.setValue(null)
+    this.locationFormGroup.get('zipCode')?.setValue(null)
+    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.showSuggestionDropdown = false
+    this.currentSelectedLocation = result?.result
+    this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name)
+    //console.log("place details data ", result);
+
+
+    let temp = result?.result
+
+
+    let countryListTemp: any = this.masterData?.countries
+    let selectedCountry: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("country")) {
+        selectedCountry = countryListTemp.filter((daat: any) => {
+          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        //console.log("selectd country", selectedCountry);
+
+        if (selectedCountry.length > 0) {
+          this.locationFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+          this.setStates(selectedCountry[0]?.countryID)
+        }
+      }
+    })
+
+    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+      return dat?.countryID == selectedCountry[0]?.countryID
+    })
+
+    let selectedState: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+        selectedState = stateListTemp.filter((daat: any) => {
+          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        //console.log("selectd selectedState", selectedState);
+
+        if (selectedState.length > 0) {
+          this.locationFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+          this.setCities(selectedState[0].stateID)
+        }
+      }
+    })
+
+    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+      return dat?.stateID == selectedState[0]?.stateID
+    })
+
+    let selectedCity: any
+    for (const e of temp.address_components) {
+      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+        selectedCity = cityList.filter((data: any) => {
+          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+        });
+        //console.log("Selected city:", selectedCity);
+        if (selectedCity.length > 0) {
+          this.locationFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+          break; // Exit the loop once the condition is met
+        }
+      }
+    }
+
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("postal_code")) {
+        this.locationFormGroup.get('zipCode')?.setValue(e?.long_name)
+      }
+    })
+
+  }
+
+
+  async serachLocations(data: any) {
+    //console.log("location data", data);
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    //console.log("location search result", result);
+    this.showSuggestionDropdown = true
+    this.locationSuggestionList = result.predictions
+  }
+
+  obs: Subscription = new Subscription
+
+
+  hideDropdown() {
+    setTimeout(() => {
+      this.showSuggestionDropdown = false
+    }, 200)
+  }
+
+  async validateLocal(data: any) {
+    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    //console.log(result);
+  }
+
+  async validateAddress() {
+
+    if (
+      this.locationFormGroup.invalid ||
+      this.locationFormGroup.get('countryID')?.value === null ||
+      this.locationFormGroup.get('cityID')?.value === null ||
+      this.locationFormGroup.get('stateID')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === null
+    ) return
+
+    let cityname: any = this.masterData?.cities?.filter((e: any) => {
+      return e.cityID == this.locationFormGroup.get('cityID')?.value
+    })
+
+    let countyName: any = this.masterData?.countries?.filter((e: any) => {
+      return e.countryID == this.locationFormGroup.get('countryID')?.value
+    })
+
+    let stateName: any = this.masterData?.states?.filter((e: any) => {
+      return e.stateID == this.locationFormGroup.get('stateID')?.value
+    })
+
+    //console.log(cityname, countyName, stateName);
+    const Address = `${this.locationFormGroup.get('streetAddress')?.value},${this.locationFormGroup.get('zipCode')?.value},${countyName[0]?.countryName},${stateName[0]?.stateName},${cityname[0]?.cityName}`
+    let result: any = null
+    result = await lastValueFrom(this.companyService.validateAddress(Address.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    let temp: any = null
+    temp = result.results
+    let validAddress: any = null
+    validAddress = false
+    temp[0]?.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("postal_code")) {
+        if (e?.long_name == this.locationFormGroup.get('zipCode')?.value) {
+          //console.log("valid address");
+          validAddress = true
+          return
+        }
+      }
+    })
+
+    return validAddress
+  }
+
 
 
 

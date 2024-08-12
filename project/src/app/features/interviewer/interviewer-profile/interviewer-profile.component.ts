@@ -319,25 +319,6 @@ export class InterviewerProfileComponent implements OnInit {
       }
     });
 
-    this.obs = this.interviewerFormGroup?.controls['address']?.valueChanges
-      .pipe(debounceTime(500))
-      .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
-
-        if (this.currentSelectedLocation?.name === data) {
-          this.showSuggestionDropdown = false
-          return
-        }
-        let temp = data
-        this.serachLocations(temp)
-      });
-
   }
 
   currentSelectedLocation: any
@@ -376,25 +357,25 @@ export class InterviewerProfileComponent implements OnInit {
       }
     })
 
-    if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+    // if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
 
-      let originalCountry = this.masterData?.countries
-      originalCountry = countryListTemp.filter((daat: any) => {
-        return daat.countryID == this.loginData?.user.countryID
-      })
-      this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
-      this.interviewerFormGroup.get('stateID')?.setValue(null)
-      this.interviewerFormGroup.get('cityID')?.setValue(null)
-      this.interviewerFormGroup.get('postalCode')?.setValue(null)
+    //   let originalCountry = this.masterData?.countries
+    //   originalCountry = countryListTemp.filter((daat: any) => {
+    //     return daat.countryID == this.loginData?.user.countryID
+    //   })
+    //   this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+    //   this.interviewerFormGroup.get('stateID')?.setValue(null)
+    //   this.interviewerFormGroup.get('cityID')?.setValue(null)
+    //   this.interviewerFormGroup.get('postalCode')?.setValue(null)
 
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Location',
-        detail: `Please select address inside ${originalCountry[0].countryName}`,
-        life: 3000
-      });
-      return
-    }
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Location',
+    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
+    //     life: 3000
+    //   });
+    //   return
+    // }
 
 
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
@@ -448,9 +429,10 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   async serachLocations(data: any) {
-    //console.log("location data", data);
+    console.log("location data", data);
+    if(!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log("location search result", result);  
+    console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -468,7 +450,7 @@ export class InterviewerProfileComponent implements OnInit {
 
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log(result);
+    console.log(result);
   }
 
 
@@ -667,7 +649,24 @@ export class InterviewerProfileComponent implements OnInit {
     // })
     // this.selectedCountry = mobileisd;
 
+    this.obs = this.interviewerFormGroup?.controls['address']?.valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
+        //console.log("searched data", data);
+        //console.log("existed selected data name", this.currentSelectedLocation?.name);
 
+        // if (this.isEditing && this.idEditLoadedFirst) {
+        //   this.idEditLoadedFirst = false
+        //   return
+        // }
+
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        this.serachLocations(temp)
+      });
 
     ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
 
@@ -1190,7 +1189,7 @@ export class InterviewerProfileComponent implements OnInit {
                   this.spinnerService.hideLoading();
                   this.toastService.add({
                     severity: 'success',
-                    summary: 'Employment added',  
+                    summary: 'Employment added',
                     detail: data.message,
                     life: 2500
                   });

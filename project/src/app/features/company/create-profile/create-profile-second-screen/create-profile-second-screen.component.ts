@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
-import { Observable, filter, of, switchMap, take } from 'rxjs';
+import { Observable, Subscription, debounceTime, filter, lastValueFrom, of, switchMap, take } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { IAppState } from '../../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../../core/store/core.selectors';
@@ -62,7 +62,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     modifiedBy: new FormControl(''),
     modifiedDate: new FormControl(''),
     isActive: new FormControl(''),
-    dateOfBirth: new FormControl('', {validators: [Validators.required]}),
+    dateOfBirth: new FormControl('', { validators: [Validators.required] }),
     overallExperience: new FormControl(0, [Validators.required]),
     yearsOfExperience: new FormControl(0, [Validators.required]),
   });
@@ -83,7 +83,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   loggedInUser: any;
   userSkills: any[] = [];
   isPhoneValid = false;
-  loginData:any;
+  loginData: any;
   otpPopup: boolean = false;
 
   constructor(
@@ -95,25 +95,47 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private otpVerificationService: OtpVerificationService
-  ) {}
+  ) { }
 
   ngOnInit() {
+
+    this.obs = this.createCompanyUserForm?.controls['address']?.valueChanges
+    .pipe(debounceTime(500))
+    .subscribe((data: any) => {
+      //console.log("searched data", data);
+      //console.log("existed selected data name", this.currentSelectedLocation?.name);
+
+      // if (this.isEditing && this.idEditLoadedFirst) {
+      //   this.idEditLoadedFirst = false
+      //   return
+      // }
+
+      if (this.currentSelectedLocation?.name === data) {
+        this.showSuggestionDropdown = false
+        return
+      }
+      let temp = data
+      this.serachLocations(temp)
+    });
+
+
+
     this.loginData = this.userService.getLoginData();
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
-    
 
 
 
-      if(!!this.loginData?.mobile) {
+
+      if (!!this.loginData?.mobile) {
         const codenmobile = this.loginData?.mobile?.split("-");
         const mblno = codenmobile[1];
-        const isdcode = (this.loginData?.mobile?.startsWith('+'))?(codenmobile[0].slice(1)):(codenmobile[0]);
+        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
         this.selectedCountry = isdcode;
-        this.createCompanyUserForm?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode})
+        this.createCompanyUserForm?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
       }
-    
+
     });
     this.loggedInUser = this.userService.getLoginData();
   }
@@ -144,25 +166,23 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   checkMobileVerified() {
-    
-    if(this.createCompanyUserForm.get('phoneNumber')?.value && (this.createCompanyUserForm.get('phoneNumber')?.value||"").length > 3)
-      {
+
+    if (this.createCompanyUserForm.get('phoneNumber')?.value && (this.createCompanyUserForm.get('phoneNumber')?.value || "").length > 3) {
       // this.loadingService.showLoading();
-      const phoneno = `+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`  
+      const phoneno = `+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`
       const phoneNumber = encodeURIComponent(phoneno);
 
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
-        if(res.data)
-          {
-            this.isVerified = 'verified';
-            this.loginData["mobile"] = phoneno;
-            localStorage.setItem("loginData",JSON.stringify(this.loginData));
-          }
-          else {
-            this.isVerified = 'notverified';
-          }
+      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
+        if (res.data) {
+          this.isVerified = 'verified';
+          this.loginData["mobile"] = phoneno;
+          localStorage.setItem("loginData", JSON.stringify(this.loginData));
+        }
+        else {
+          this.isVerified = 'notverified';
+        }
         // this.loadingService.hideLoading();
-      },(error) => {
+      }, (error) => {
         // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
@@ -175,11 +195,10 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     // this.interviewerservice.isPhoneVerified.next('notverified');
   }
 
-  onVerifyClick(){
-    if(this.createCompanyUserForm.get('phoneNumber'))
-    {
+  onVerifyClick() {
+    if (this.createCompanyUserForm.get('phoneNumber')) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`).subscribe(res =>{
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`).subscribe(res => {
         // console.log(res);
         this.otpPopup = true;
         // this.toastService.add({
@@ -188,24 +207,23 @@ export class CreateProfileSecondScreenComponent implements OnInit {
         //   detail: `OTP has been send successfully.`
         // });
         this.loadingService.hideLoading();
-      },(error) => {
+      }, (error) => {
         this.loadingService.hideLoading();
         // this.otpPopup = true;
-            this.toastService.add({
-              summary: 'Send OTP',
-              severity: 'error',
-              detail: `Error ${error.message}`,
-            })
-          })
+        this.toastService.add({
+          summary: 'Send OTP',
+          severity: 'error',
+          detail: `Error ${error.message}`,
+        })
+      })
     }
   }
 
   closingOtpPopup(event: boolean) {
     this.otpPopup = false;
-    if(event)
-      {
-        this.checkMobileVerified();
-      }
+    if (event) {
+      this.checkMobileVerified();
+    }
   }
 
   removeSkill(skill: any) {
@@ -215,7 +233,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   onSave() {
-    if(this.isVerified !== 'verified') {
+    if (this.isVerified !== 'verified') {
       this.toastService.add({
         severity: 'error',
         summary: 'Verification',
@@ -241,16 +259,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
                       severity: 'success',
                       detail: response.message,
                     });
-                    let loginData:any = localStorage.getItem('loginData');
-                    if(loginData)
-                      {
-                        loginData = JSON.parse(loginData);
-                        loginData.userProfileID = 1;
-                        localStorage.setItem(
-                          'loginData',
-                          JSON.stringify(loginData)
-                        );
-                      }
+                    let loginData: any = localStorage.getItem('loginData');
+                    if (loginData) {
+                      loginData = JSON.parse(loginData);
+                      loginData.userProfileID = 1;
+                      localStorage.setItem(
+                        'loginData',
+                        JSON.stringify(loginData)
+                      );
+                    }
                     this.router.navigate(['/company/dashboard']);
                   } else {
                     this.loadingService.hideLoading();
@@ -336,7 +353,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   updateValue(e: any) {
-    if(!e.validNumber)
+    if (!e.validNumber)
       this.isVerified = '';
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number);
     this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
@@ -392,9 +409,9 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     return !!fileExtension && allowedExtensions.includes('.' + fileExtension);
   }
 
-  onDOBChange(){
-    if(this.createCompanyUserForm.get('dateOfBirth')?.value){
-      if(!this.commonService.isEighteenOrOlder(this.createCompanyUserForm.get('dateOfBirth')?.value || '')){
+  onDOBChange() {
+    if (this.createCompanyUserForm.get('dateOfBirth')?.value) {
+      if (!this.commonService.isEighteenOrOlder(this.createCompanyUserForm.get('dateOfBirth')?.value || '')) {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -405,4 +422,142 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       }
     }
   }
+
+
+  currentSelectedLocation: any
+
+
+  async getPlaceDetails(data: any) {
+    this.currentSelectedLocation = data
+    //console.log("currentSelectedLocation", data);
+    this.createCompanyUserForm.get('countryID')?.setValue(this.loginData?.countryID)
+    this.createCompanyUserForm.get('stateID')?.setValue(null)
+    this.createCompanyUserForm.get('cityID')?.setValue(null)
+    this.createCompanyUserForm.get('postalCode')?.setValue(null)
+    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.showSuggestionDropdown = false
+    this.currentSelectedLocation = result?.result
+    this.createCompanyUserForm.get('address')?.setValue(result?.result?.name)
+    //console.log("place details data ", result);
+
+
+    let temp = result?.result
+
+    console.log('selected place details', temp);
+
+
+    let countryListTemp: any = this.masterData?.countries
+    let selectedCountry: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("country")) {
+        selectedCountry = countryListTemp.filter((daat: any) => {
+          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        if (selectedCountry.length > 0) {
+          this.createCompanyUserForm.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+          this.setStates(selectedCountry[0]?.countryID)
+        }
+      }
+    })
+
+    // if (selectedCountry[0].countryID != this.loginData?.countryID) {
+
+    //   let originalCountry = this.masterData?.countries
+    //   originalCountry = countryListTemp.filter((daat: any) => {
+    //     return daat.countryID == this.loginData?.countryID
+    //   })
+    //   this.createCompanyUserForm.get('countryID')?.setValue(this.loginData?.countryID)
+    //   this.createCompanyUserForm.get('stateID')?.setValue(null)
+    //   this.createCompanyUserForm.get('cityID')?.setValue(null)
+    //   this.createCompanyUserForm.get('postalCode')?.setValue(null)
+
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Location',
+    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
+    //     life: 3000
+    //   });
+    //   return
+    // }
+
+
+    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+      return dat?.countryID == selectedCountry[0]?.countryID
+    })
+
+    let selectedState: any
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+        selectedState = stateListTemp.filter((daat: any) => {
+          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+        })
+        console.log("selectd selectedState", selectedState);
+
+        if (selectedState.length > 0) {
+          this.createCompanyUserForm.get('stateID')?.setValue(selectedState[0].stateID)
+          this.setCities(selectedState[0].stateID)
+        }
+      }
+    })
+
+    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+      return dat?.stateID == selectedState[0]?.stateID
+    })
+
+    // console.log({cityList});
+
+    let selectedCity: any
+    for (const e of temp.address_components) {
+      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+        selectedCity = cityList.filter((data: any) => {
+          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+        });
+        console.log("Selected city:", selectedCity);
+        if (selectedCity.length > 0) {
+          this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[0].cityID);
+          break; // Exit the loop once the condition is met
+        }
+      }
+    }
+
+    temp.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes("postal_code")) {
+        this.createCompanyUserForm.get('postalCode')?.setValue(e?.long_name)
+      }
+    })
+
+    console.log('form value', this.createCompanyUserForm.value);
+
+
+  }
+
+  async serachLocations(data: any) {
+    console.log("location data", data);
+    if (!data) return
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    console.log("location search result", result);
+    this.showSuggestionDropdown = true
+    this.locationSuggestionList = result.predictions
+  }
+
+  obs: Subscription = new Subscription
+
+  locationSuggestionList: any = []
+  showSuggestionDropdown = false
+
+  hideDropdown() {
+    setTimeout(() => {
+      this.showSuggestionDropdown = false
+    }, 200)
+  }
+
+  async validateLocal(data: any) {
+    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    console.log(result);
+  }
+
+
+
+
+
 }

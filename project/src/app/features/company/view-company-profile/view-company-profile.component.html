@@ -353,7 +353,8 @@
                                                                     class="material-symbols-outlined me-2">
                                                                     location_on
                                                                 </span>
-                                                                {{ location.streetAddress && location.streetAddress }},{{ location.cityID | idToNamePipe : "cityID" | async
+                                                                {{ location.streetAddress && location.streetAddress
+                                                                }},{{ location.cityID | idToNamePipe : "cityID" | async
                                                                 }},
                                                                 {{ location.stateID | idToNamePipe : "stateID" | async
                                                                 }},
@@ -465,11 +466,11 @@
                             <div class="col-lg-4 col-md-6">
                                 <label>Phone Number<span class="mandatory">*</span></label>
                                 <div class="row">
-                                    <app-country-picker  [defaultCountry]="fgBasicDetails.controls.phoneISDCode.value" [isRequired]="true"
-                                        [defaultNumber]="fgBasicDetails.controls.phoneNumber.value"
-                                        (updateValue)="updateValue($event)" 
-                                        [notDisableForVerifiedToo]="true" (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified" (verify)="onVerifyClick()"
-                                        ></app-country-picker>
+                                    <app-country-picker [defaultCountry]="fgBasicDetails.controls.phoneISDCode.value"
+                                        [isRequired]="true" [defaultNumber]="fgBasicDetails.controls.phoneNumber.value"
+                                        (updateValue)="updateValue($event)" [notDisableForVerifiedToo]="true"
+                                        (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified"
+                                        (verify)="onVerifyClick()"></app-country-picker>
                                     <!-- <div class="col-md-5">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
                                             [showClear]="false" [control]="fgBasicDetails.controls.phoneISDCode"
@@ -825,6 +826,36 @@
             </ng-template>
             <form [formGroup]="locationFormGroup" (ngSubmit)="addLocationModal()">
                 <div class="row">
+
+                    <div class="col-lg-8 col-md-6" style=" position: relative;">
+                        <label>Street Address<span class="mandatory">*</span></label>
+                        <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
+                            <input class="w-100" pInputText formControlName="streetAddress"
+                                (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                            <div style="height: 20px; display: flex;align-items: center;">
+                                <small class="block text-danger"
+                                    *ngIf="locationFormGroup.get('streetAddress')?.errors?.['required'] && locationFormGroup.get('streetAddress')?.touched">Please
+                                    enter street address
+                                </small>
+                                <small class="block text-danger"
+                                    *ngIf="locationFormGroup.get('streetAddress')?.errors?.['maxlength'] && locationFormGroup.get('streetAddress')?.touched">
+                                    Street addressmust have atmost 250 characters.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
+                                z-index: 99 !important;
+                                background: whitesmoke;
+                                overflow: auto;
+                                border-radius: 8px;">
+                            <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
+                                (click)="getPlaceDetails(data)">
+                                {{data?.description}}
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="col-lg-4 col-md-6">
                         <label>Country<span class="mandatory">*</span></label>
                         <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
@@ -865,17 +896,7 @@
                             </ng-container>
                         </hb-dropdown>
                     </div>
-                    <div class="col-lg-8 col-md-6">
-                        <label>Street Address<span class="mandatory">*</span></label>
-                        <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.streetAddress">
-                            <ng-container errorMessages>
-                                <small class="block text-danger"
-                                    *ngIf="locationFormGroup.get('streetAddress')?.errors?.['required']">Please
-                                    enter Street Address.
-                                </small>
-                            </ng-container>
-                        </hb-textinput>
-                    </div>
+
 
 
                     <div class="col-lg-4 col-md-6">
@@ -970,8 +991,11 @@
     </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
-   <hb-otp-verification  [phone]="this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value || ''" [countryCode]="selectedCountry"   (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
- </p-dialog>
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
+    [resizable]="false" [modal]="true">
+    <hb-otp-verification
+        [phone]="this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value || ''"
+        [countryCode]="selectedCountry" (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+</p-dialog>
 
- <hb-spinner></hb-spinner>
+<hb-spinner></hb-spinner>
