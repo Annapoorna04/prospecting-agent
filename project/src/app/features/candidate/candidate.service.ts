@@ -435,7 +435,7 @@ export class CandidateService {
 
     getCandidateAvailability(id?: any) {
         this.loginData = this.userService.getLoginData()
-        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${id ? id : this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${id ? id : this.loginData?.companyID ? this.loginData?.userID : this.loginData.user?.userID}`;
         return this.http.get(url).pipe(
             map(response => {
                 let result = this.remove12Data(response)

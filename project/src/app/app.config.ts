@@ -16,6 +16,7 @@ import { getMessaging, provideMessaging } from '@angular/fire/messaging';
 import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 import { demoInterceptor } from './core/helpers/auth.interceptor';
 import { MessageService } from 'primeng/api';
+import { domainUrlInterceptor } from './core/helpers/domain-url.interceptor';
 
 export default class CustomUrlSerializer implements UrlSerializer {
   private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
@@ -38,6 +39,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: true })),
     provideHttpClient(withInterceptors([demoInterceptor])),
+    provideHttpClient(withInterceptors([domainUrlInterceptor])),
     provideStore({ [coreFeatureKey]: coreReducer, error: errorReducer }, { metaReducers: metaReducer }),
     provideStoreDevtools({
       name: 'Hiperbrains App',

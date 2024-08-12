@@ -142,20 +142,15 @@
 
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
-        formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top"
+        formControlName="terms" [ngStyle]="{'height': 'fit-content'}"></p-checkbox>
+      <label for="terms" class="tC" style="margin-bottom: 0px !important;text-align: start;">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
 
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-12 mb-3">
-      <!-- <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
-        (onExpire)="captchaChecked = false"></p-captcha> -->
-    </div>
-  </div>
+  
   <hb-spinner></hb-spinner>
   <div class="row">
     <div class="col-md-6">
@@ -210,9 +205,6 @@
         </ng-container>
       </hb-textinput>
     </div>
-  </div>
-
-  <div class="row">
     <div class="col-md-12">
       <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
         [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)"
@@ -232,8 +224,6 @@
         </ng-container>
       </hb-email>
     </div>
-  </div>
-  <div class="row">
     <div class="col-md-6">
       <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.countryID"
         optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
@@ -248,14 +238,13 @@
       </hb-dropdown>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-6" style="padding-bottom: 20px;">
       <label>Mobile Number <span style="color: red;">*</span></label>
       <app-country-picker [isRequired]="true" [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)" [disabledCountryPicker]="true"
         [defaultCountry]="selectedCountry" [fromSignUp]="true" [showFlag]="true"> </app-country-picker>
     </div>
-  </div>
-  <div class="row" *ngIf="pageType === pageTypes.company">
-    <div class="col-md-12">
+
+    <div class="col-md-12" *ngIf="pageType === pageTypes.company">
       <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
         [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
         requiredErrorMessage="Please enter Company Name">
@@ -273,11 +262,7 @@
         </ng-container>
       </hb-textinput>
     </div>
-  </div>
 
-
-
-  <div class="row">
     <div class="col-md-6">
       <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
         placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
@@ -314,13 +299,15 @@
         </ng-container>
       </hb-textinput>
     </div>
+
   </div>
 
-  <div class="d-flex justify-content-between mb-3">
+
+  <div class="d-flex justify-content-between">
     <div class="field-checkbox">
       <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
         formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+      <label for="terms" class="tC" style="margin-bottom: 0px;text-align: start;">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
 
@@ -342,11 +329,12 @@
     </div>
   </div>
 
-  <div style="padding: 15px 0px; position: relative;">
-    <div class="line-through">
+  <div style="display: flex; gap: 10px;align-items: center;margin-top: 10px;">
+    <div class="line-through" style="flex: 1;">
     </div>
-    <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect
-      with</span>
+    <span style="top: 15%;right: 35%;color: #627E9A;">or connect with</span>
+    <div class="line-through" style="flex: 1;">
+    </div>
   </div>
 
   <div style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">

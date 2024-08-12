@@ -112,6 +112,7 @@ export class InterviewerDashboardComponent implements OnInit {
     },
       (err) => {
         this.loadingService.hideLoading();
+        if(typeof sessionStorage != 'undefined') {
         let error: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
@@ -119,6 +120,7 @@ export class InterviewerDashboardComponent implements OnInit {
           detail: error,
           life: 3000
         });
+      }
         return
       })
   }

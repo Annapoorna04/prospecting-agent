@@ -73,3 +73,9 @@
     /* Change the line color as needed */
     transform: translateY(-50%);
 }
+
+.field-checkbox {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
