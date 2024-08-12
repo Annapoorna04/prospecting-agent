@@ -28,7 +28,7 @@
                                 (click)="toggleMenu(pointIndex,data.name)">
                                 content_copy
                             </span>
-                            <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items" [appendTo]="'body'" ()>
+                            <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items" [appendTo]="'body'">
                                 <ng-template let-item let-i="index" pTemplate="item" [formGroup]="weekDaysFormGroup">
                                     <div *ngIf="item.index != 7"
                                         style="display: flex; flex-direction: row; gap: 10px; align-items: center;padding: 4px;">
