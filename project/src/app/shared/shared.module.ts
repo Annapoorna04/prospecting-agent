@@ -71,6 +71,7 @@ import { MfAuthenticatorComponent } from '../core/components/mf-authenticator/mf
 import { QRCodeModule } from 'angularx-qrcode';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { SlotSelectionPopupComponent } from './components/slot-selection-popup/slot-selection-popup.component';
+import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -125,7 +126,8 @@ import { SlotSelectionPopupComponent } from './components/slot-selection-popup/s
     OtpVerificationComponent,
     MultiFactorAuthenticationComponent,
     MfAuthenticatorComponent,
-    SlotSelectionPopupComponent
+    SlotSelectionPopupComponent,
+    TrimDialCodeDirective
   ],
   imports: [
     FullCalendarModule,
@@ -148,6 +150,7 @@ import { SlotSelectionPopupComponent } from './components/slot-selection-popup/s
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
+    TrimDialCodeDirective,
     CalendarNewComponent,
     IfscValidationDirective,
     AlphanumericDirective,

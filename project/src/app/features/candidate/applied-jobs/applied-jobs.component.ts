@@ -59,7 +59,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         private candidateService: CandidateService,
         private jobPostService: JobPostService,
         private userService: UserService,
-        private router: Router) { }
+        public router: Router) { }
 
     ngOnInit(): void {
 
@@ -119,24 +119,29 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     }
 
+    isOnCandidateJobsPage(): boolean {
+        const url = this.router.url;
+        return url.endsWith('saved-jobs') || url.endsWith('applied-jobs');
+    }
+
     getColorBasedOnStatus(status: any): string {
         switch (status) {
-          case 'OPEN':
-            return '#5cb85c'; // Green
-          case 'ACTIVE':
-            return '#5cb85c'; // Green
-          case 'CLOSED':
-            return '#d9534f'; // Red
-          case 'CANCELLED':
-            return '#d9534f'; // Red
-          case 'ONHOLD':
-            return '#f0ad4e'; // Orange
-          case 'DRAFTED':
-            return '#5bc0de'; // Blue
-          default:
-            return '#000'; // Default
+            case 'OPEN':
+                return '#5cb85c'; // Green
+            case 'ACTIVE':
+                return '#5cb85c'; // Green
+            case 'CLOSED':
+                return '#d9534f'; // Red
+            case 'CANCELLED':
+                return '#d9534f'; // Red
+            case 'ONHOLD':
+                return '#f0ad4e'; // Orange
+            case 'DRAFTED':
+                return '#5bc0de'; // Blue
+            default:
+                return '#000'; // Default
         }
-      }
+    }
 
     radioClicked(e: any) {
         this.checkedCheckbox = true

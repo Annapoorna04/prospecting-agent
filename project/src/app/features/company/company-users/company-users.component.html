@@ -97,9 +97,9 @@
                                         </option>
                                     </select> -->
                                     <!-- (change)="getCompanyUsers()" -->
-                                    <ng-select [formControlName]="'accessLevel'" placeholder="Access Level">
+                                    <ng-select [formControlName]="'accessLevel'"  (change)="getCompanyUsers()" placeholder="Access Level">
                                         <ng-option *ngFor="let role of allRoles"
-                                            [value]="role?.companyRoleID">{{role?.companyRoleName}}</ng-option>
+                                            [value]="role?.companyRoleName">{{role?.companyRoleName}}</ng-option>
                                     </ng-select>
                                 </div>
                                 <div class="col-lg-6 col-md-6 col-12">

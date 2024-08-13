@@ -581,5 +581,9 @@ export class ViewAppliedCandidateComponent implements OnInit {
       },
     })
   }
-
+  
+  showExtraLocation = false
+  showExtraSkills = false
+  showExtraDepartment = false
+  showExtraInductry = false
 }

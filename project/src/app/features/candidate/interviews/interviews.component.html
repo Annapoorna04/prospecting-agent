@@ -63,29 +63,36 @@
                      </ng-template>
                      <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                           <i class="pi pi-search"></i>
-                           <input pInputText type="text" placeholder="Search status" style="padding-right: 35px;"
-                              [(ngModel)]="statusTemp" [ngModelOptions]="{standalone: true}"
-                              (keyup)="searchStatus($event)" />
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search status"
+                                style="padding-right: 35px;" [(ngModel)]="statusTemp"
+                                [ngModelOptions]="{standalone: true}" (keyup)="searchStatus($event)" />
                         </div>
-
                         <ng-container *ngFor="let data of interviewStatusList;let i = index">
-                           <ng-container *ngIf="i <= 4">
-                              <ng-container *ngIf="data.display">
-                                 <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox" [checked]="getCheckedStatus(data.name)"
-                                       (change)="statusChecked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                       <span>{{getStatusDisplayName(data?.name)}}</span>
-                                       <span>{{data?.count}}</span>
-                                    </div>
-                                 </li>
-                              </ng-container>
-                           </ng-container>
+                            <ng-container *ngIf="!showExtraStatus ?i <= 4: true">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedStatus(data.name)"
+                                            (change)="statusChecked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{ getStatusDisplayName(data?.name)}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
+                            </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getStatusCount() > 4">
-                           +{{getStatusCount() - 4}} more status </span>
-                     </div>
+                        <ng-container *ngIf="!showExtraStatus">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                *ngIf="getStatusCount() > 4" (click)="showExtraStatus = true">
+                                +{{getStatusCount() - 4}} more status </span>
+                        </ng-container>
+                        <span *ngIf="showExtraStatus"
+                            style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraStatus = false">
+                            Hide status </span>
+                    </div>
                   </p-panel>
                   <hr>
 
@@ -97,29 +104,37 @@
                      </ng-template>
                      <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                           <i class="pi pi-search"></i>
-                           <input pInputText type="text" placeholder="Search round number" [(ngModel)]="roundTemp"
-                              [ngModelOptions]="{standalone: true}" style="padding-right: 35px;"
-                              (keyup)="searchRound($event)" />
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search round number"
+                                [(ngModel)]="roundTemp" [ngModelOptions]="{standalone: true}"
+                                style="padding-right: 35px;" (keyup)="searchRound($event)" />
                         </div>
                         <ng-container *ngFor="let data of interviewRoundList;let i = index">
-                           <ng-container *ngIf="i <= 4">
-                              <ng-container *ngIf="data.display">
-                                 <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                       [checked]="getCheckedRound(data.interviewRound)"
-                                       (change)="RoundChecked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                       <span>Round {{data?.interviewRound}}</span>
-                                       <span>{{data?.count}}</span>
-                                    </div>
-                                 </li>
-                              </ng-container>
-                           </ng-container>
+                            <ng-container *ngIf="!showExtraRounds ? i <= 4 : true">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedRound(data.interviewRound)"
+                                            (change)="RoundChecked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>Round {{data?.interviewRound}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>
+                            </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getRoundCount() > 4">
-                           +{{getRoundCount() - 4}} more rounds </span>
-                     </div>
+
+                        <ng-container *ngIf="!showExtraRounds">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                *ngIf="getRoundCount() > 4" (click)="showExtraRounds = true">
+                                +{{getRoundCount() - 4}} more rounds </span>
+                        </ng-container>
+                        <span *ngIf="showExtraRounds"
+                            style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraRounds = false">
+                            Hide rounds </span>
+                    </div>  
                   </p-panel>
                   <hr>
 
@@ -130,29 +145,37 @@
                      </ng-template>
                      <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                           <i class="pi pi-search"></i>
-                           <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;"
-                              [(ngModel)]="typesTemp" [ngModelOptions]="{standalone: true}"
-                              (keyup)="searchType($event)" />
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" placeholder="Search types"
+                                style="padding-right: 35px;" [(ngModel)]="typesTemp"
+                                [ngModelOptions]="{standalone: true}" (keyup)="searchType($event)" />
                         </div>
                         <ng-container *ngFor="let data of interviewTypesList;let i = index">
-                           <ng-container *ngIf="i <= 4">
-                              <ng-container *ngIf="data.display">
-                                 <li class="d-flex align-items-center mb-1">
-                                    <input type="checkbox" class="me-2 checkbox"
-                                       [checked]="getCheckedType(data.interviewTypeID)"
-                                       (change)="TypeClicked($event,data)">
-                                    <div class="filter-fields d-flex justify-content-between w-100">
-                                       <span>{{data?.interviewTypeName}}</span>
-                                       <span>{{data?.count}}</span>
-                                    </div>
-                                 </li>
-                              </ng-container>
-                           </ng-container>
+                            <ng-container *ngIf="!showExtraType ? i <= 4 : true">
+                                <ng-container *ngIf="data.display">
+                                    <li class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="me-2 checkbox"
+                                            [checked]="getCheckedType(data.interviewTypeID)"
+                                            (change)="TypeClicked($event,data)">
+                                        <div class="filter-fields d-flex justify-content-between w-100">
+                                            <span>{{data?.interviewTypeName}}</span>
+                                            <span>{{data?.count}}</span>
+                                        </div>
+                                    </li>
+                                </ng-container>  
+                            </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getTypeCount() > 4">
-                           +{{getTypeCount() - 4}} more types </span>
-                     </div>
+
+                        <ng-container *ngIf="!showExtraType">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                *ngIf="getTypeCount() > 4" (click)="showExtraType = true">
+                                +{{getTypeCount() - 4}} more types </span>
+                        </ng-container>
+                        <span *ngIf="showExtraType"
+                            style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraType = false">
+                            Hide types </span>
+                    </div>
                   </p-panel>
                   <hr>
                   <div class="mt-auto apply-clear-filter">

@@ -187,7 +187,7 @@ export class InterviewsComponent implements OnInit {
     private userService: UserService,
     private availabilityService: AvailabilityService,
     private toastService: MessageService,
-  private commonService: CommonService) {
+    private commonService: CommonService) {
 
     this.route.queryParams.subscribe((params: any) => {
       console.log(params);
@@ -685,7 +685,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Cancel Interview',
@@ -737,8 +737,8 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  rescheduleInterview(interviewData: InterviewSchedule){
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+  rescheduleInterview(interviewData: InterviewSchedule) {
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
@@ -757,7 +757,7 @@ export class InterviewsComponent implements OnInit {
         this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
           next: (res: any) => {
             console.log(res)
-            if(res.data){
+            if (res.data) {
               // this.router.navigate([`interviewer/reschedule-set-availability`],  {
               //   queryParams: {
               //     interviewScheduleID: interviewData.interviewScheduleID,
@@ -768,11 +768,11 @@ export class InterviewsComponent implements OnInit {
               // })
               this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, false).subscribe({
                 next: (res: any) => {
-                  if(res.success){
+                  if (res.success) {
                     this.slotSelectionPopup = true;
                     this.slotData = res.data;
                     this.interviewData = interviewData;
-                  } 
+                  }
                 }, error: (err: Error) => {
                   this.toastService.add({
                     severity: 'error',
@@ -783,15 +783,15 @@ export class InterviewsComponent implements OnInit {
               })
             } else {
               let data = {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID,
-                  userID: this.loginData.userID,
+                interviewScheduleID: interviewData.interviewScheduleID,
+                candidateUserID: interviewData.candidateID,
+                interviewerUserID: interviewData.interviewerID,
+                jobPostID: interviewData.jobPostID,
+                userID: this.loginData.userID,
               }
               this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
                 next: (res: any) => {
-                  if(res.success) {
+                  if (res.success) {
                     this.toastService.add({
                       severity: 'success',
                       summary: 'Success - Reschedule Interview',
@@ -822,7 +822,7 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  showToastMessage(message: any){
+  showToastMessage(message: any) {
     this.toastService.add({
       severity: message.severity,
       summary: message.summary,
@@ -830,14 +830,20 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  closePopup(){
+  closePopup() {
     this.slotSelectionPopup = false;
   }
 
-  showLoading(event: any){
-    if(event){
+  showLoading(event: any) {
+    if (event) {
       this.loader.showLoading();
     } else this.loader.hideLoading();
   }
+
+
+  showExtraStatus = false
+  showExtraRounds = false
+  showExtraType = false
+
 
 }

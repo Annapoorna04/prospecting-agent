@@ -836,4 +836,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
     } else this.loader.hideLoading();
   }
 
+  showExtraStatus = false
+  showExtraRounds = false
+  showExtraType = false
+
 }

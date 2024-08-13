@@ -23,11 +23,11 @@
                         placeholder="Search by Title / Job ID / Location" style="padding-right: 35px;" />
                 </div>
                 <hr>
-        
+
                 <p-panel #toggleablePanel1 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Location</span>
-        
+
                     </ng-template>
                     <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
@@ -36,7 +36,7 @@
                                 style="padding-right: 35px;" />
                         </div>
                         <ng-container *ngFor="let data of locationFilterList;let i = index">
-                            <ng-container *ngIf="i <= 4">
+                            <ng-container *ngIf=" !showExtraLocation ? i <= 4 : true">
                                 <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
                                         <input type="checkbox" class="me-2 checkbox"
@@ -50,16 +50,23 @@
                                 </ng-container>
                             </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getLocationCount() > 4">
-                            +{{getLocationCount() - 4}} more location </span>
+
+                        <ng-container *ngIf="!showExtraLocation">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                *ngIf="getLocationCount() > 4" (click)="showExtraLocation = true">
+                                +{{getLocationCount() - 4}} more location </span>
+                        </ng-container>
+                        <span *ngIf="showExtraLocation" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraLocation = false">
+                            Hide location </span>
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel7 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Skills</span>
-        
+
                     </ng-template>
                     <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
@@ -68,7 +75,7 @@
                                 style="padding-right: 35px;" />
                         </div>
                         <ng-container *ngFor="let data of skillsFilterList;let i = index">
-                            <ng-container *ngIf="i <= 4">
+                            <ng-container *ngIf=" !showExtraSkills ?  i <= 4 : true">
                                 <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
                                         <input type="checkbox" class="me-2 checkbox"
@@ -81,12 +88,18 @@
                                 </ng-container>
                             </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="skillsFilterList.length > 4">
-                            +{{skillsFilterList.length - 4}} more skills </span>
+                        <ng-container *ngIf="!showExtraSkills">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                *ngIf="skillsFilterList.length > 4" (click)="showExtraSkills = true">
+                                +{{skillsFilterList.length - 4}} more skills </span>
+                        </ng-container>
+                        <span *ngIf="showExtraSkills" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraSkills = false">
+                            Hide skills </span>
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel5 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Experience</span>
@@ -105,11 +118,11 @@
                                     placeholder="Max experience" />
                             </div>
                         </div>
-        
+
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel6 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Salary (INR-Lacs)</span>
@@ -128,11 +141,11 @@
                                     placeholder="Max salary" />
                             </div>
                         </div>
-        
+
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel3 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Current Company</span>
@@ -146,7 +159,7 @@
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel4 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Current Designation</span>
@@ -160,20 +173,20 @@
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePanel [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Department and Role</span>
-        
+
                     </ng-template>
                     <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                             <i class="pi pi-search"></i>
-                            <input pInputText type="text" placeholder="Search Department/role" style="padding-right: 35px;"
-                                (keyup)="searchDepartment($event)" />
+                            <input pInputText type="text" placeholder="Search Department/role"
+                                style="padding-right: 35px;" (keyup)="searchDepartment($event)" />
                         </div>
                         <ng-container *ngFor="let data of departmentFilterList;let i = index">
-                            <ng-container *ngIf="i <= 4">
+                            <ng-container *ngIf=" !showExtraDepartment ?  i <= 4 : true">
                                 <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
                                         <input type="checkbox" class="me-2 checkbox"
@@ -187,16 +200,22 @@
                                 </ng-container>
                             </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getDepartmentCount() > 4">
-                            +{{getDepartmentCount() - 4}} more departments </span>
+                        <ng-container *ngIf="!showExtraDepartment">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                (click)="showExtraDepartment = true" *ngIf="getDepartmentCount() > 4">
+                                +{{getDepartmentCount() - 4}} more departments </span>
+                        </ng-container>
+                        <span *ngIf="showExtraDepartment" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraDepartment = false">
+                            Hide department </span>
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <p-panel #toggleablePane2 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Industries</span>
-        
+
                     </ng-template>
                     <div class="d-flex flex-column">
                         <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
@@ -205,7 +224,7 @@
                                 (keyup)="searchIndustry($event)" />
                         </div>
                         <ng-container *ngFor="let data of IndustryFilterList;let i = index">
-                            <ng-container *ngIf="i <= 4">
+                            <ng-container *ngIf="showExtraInductry ? i <= 4  : true">
                                 <ng-container *ngIf="data.display">
                                     <li class="d-flex align-items-center mb-1">
                                         <input type="checkbox" class="me-2 checkbox"
@@ -219,15 +238,21 @@
                                 </ng-container>
                             </ng-container>
                         </ng-container>
-                        <span style="font-size: 12px; color: #1BA80F;" *ngIf="getIndustryCount() > 4">
-                            +{{getIndustryCount() - 4}} more skills </span>
+                        <ng-container *ngIf="!showExtraInductry">
+                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                (click)="showExtraInductry = true" *ngIf="getIndustryCount() > 4">
+                                +{{getIndustryCount() - 4}} more indistries </span>
+                        </ng-container>
+                        <span *ngIf="showExtraInductry" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                            (click)="showExtraInductry = false">
+                            Hide indistries </span>
                     </div>
                 </p-panel>
                 <hr>
-        
+
                 <div class="mt-auto apply-clear-filter">
                     <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                    class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                        class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
                         <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
                         <span>Apply Filter</span>
                     </button>
@@ -242,9 +267,10 @@
     </div>
     <div class="col-lg-9">
         <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
-            <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
+            <div class="center-text" style="gap:10px">
+                <!-- <p-checkbox name="pizza" value="Cheese"
                     [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                <span style="white-space: nowrap;">Select All</span>
+                <span style="white-space: nowrap;">Select All</span> -->
             </div>
             <div class="d-flex flex-wrap justify-content-between mail-forward-down-del" style="gap:50px">
                 <div class="d-flex flex-row center-text">
@@ -307,8 +333,8 @@
         <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
             <div *ngFor="let appliedListData of candidateList" class="tile tab-tile d-flex flex-row w-full gap-2">
                 <div class="">
-                    <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
-                        [ngModelOptions]="{standalone: true}"></p-checkbox>
+                    <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
+                        [ngModelOptions]="{standalone: true}"></p-checkbox> -->
                 </div>
                 <div style="flex: 1;">
                     <div class="applied-jobs-head-group">
@@ -339,9 +365,9 @@
                         </div>
                     </div>
                     <div class="w-100 divider"></div>
-                    <div class="w-100 d-flex flex-row justify-content-between flex-wrap"style="gap: 30px;">
+                    <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
                         <!-- border-right: 1px solid #cbcfcf; -->
-                        <div  style="display: flex;flex-direction: column;gap: 4px;flex:1">
+                        <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
                             <div class="jobs-apply-post-detail">
                                 <span class="applied-jobs-body-head">Current Designation</span>
                                 <span class="applied-jobs-body-value">{{ !appliedListData?.employments[0]?.jobTitle ?
@@ -388,7 +414,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div  style="gap: 12px;display: flex;flex-direction: column;flex:1">
+                        <div style="gap: 12px;display: flex;flex-direction: column;flex:1">
                             <div style="gap: 4px;display: flex;flex-direction: column;">
                                 <div style="font-weight: 500;color:#1BA80F ;">
                                     Key Skills
@@ -445,8 +471,10 @@
                     </div>
                     <div class="w-100 divider"></div>
 
-                    <div style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
-                        <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;flex-wrap:wrap;gap:10px;">
+                    <div
+                        style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
+                        <div
+                            style="display: flex;flex-direction: row;gap: 10px;align-items: center;flex-wrap:wrap;gap:10px;">
                             <div> <span style=" font-weight: 600;color: #686b70;"> Total rounds :</span>
                                 {{appliedListData?.totalRounds }} | </div>
                             <div> <span style=" font-weight: 600;color: #686b70;"> Current round :</span>
@@ -455,8 +483,7 @@
 
                         <div
                             style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                            <ng-container
-                                *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
+                            <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
                                 <div *ngIf="appliedListData.status == 'Shortlisted' ">
                                     <button (click)="redirectToScheduler(appliedListData)"
                                         style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">

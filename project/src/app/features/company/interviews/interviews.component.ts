@@ -793,4 +793,8 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
+  showExtraStatus = false
+  showExtraRounds = false
+  showExtraType = false
+
 }

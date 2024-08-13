@@ -1,6 +1,6 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
    <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
-   <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'"  style="overflow: unset;">
+   <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
       <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
       <div [ngClass]="fromInnerTab ? '' : 'container-fluid'" style="height: 100%;">
          <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
@@ -35,16 +35,18 @@
                            <ng-template pTemplate="header">
                               <span class="mb-2">Select Date</span>
                            </ng-template>
-                           <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label" placeholder="Select by date"
-                              [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
+                           <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                              placeholder="Select by date" [(ngModel)]="selectDate"
+                              [ngModelOptions]="{standalone: true}"
                               (onChange)="onChangeSelectDate($event)"></p-dropdown>
                            <div class="mt-2">
                               <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                               <div class="d-flex mt-1">
                                  <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
                                     [maxDate]="filterForm.value?.maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
-                                 <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate" class="end-date"
-                                    formControlName="maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                                 <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate"
+                                    class="end-date" formControlName="maxDate"
+                                    (ngModelChange)="onChangeDate()"></p-calendar>
                               </div>
                            </div>
                         </p-panel>
@@ -63,11 +65,12 @@
                                     (keyup)="searchStatus($event)" />
                               </div>
                               <ng-container *ngFor="let data of interviewStatusList;let i = index">
-                                 <ng-container *ngIf="i <= 4">
+                                 <ng-container *ngIf="!showExtraStatus ?i <= 4: true">
                                     <ng-container *ngIf="data.display">
                                        <li class="d-flex align-items-center mb-1">
                                           <input type="checkbox" class="me-2 checkbox"
-                                             [checked]="getCheckedStatus(data.name)" (change)="statusChecked($event,data)">
+                                             [checked]="getCheckedStatus(data.name)"
+                                             (change)="statusChecked($event,data)">
                                           <div class="filter-fields d-flex justify-content-between w-100">
                                              <span>{{ getStatusDisplayName(data?.name)}}</span>
                                              <span>{{data?.count}}</span>
@@ -76,8 +79,14 @@
                                     </ng-container>
                                  </ng-container>
                               </ng-container>
-                              <span style="font-size: 12px; color: #1BA80F;" *ngIf="getStatusCount() > 4">
-                                 +{{getStatusCount() - 4}} more status </span>
+                              <ng-container *ngIf="!showExtraStatus">
+                                 <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    *ngIf="getStatusCount() > 4" (click)="showExtraStatus = true">
+                                    +{{getStatusCount() - 4}} more status </span>
+                              </ng-container>
+                              <span *ngIf="showExtraStatus" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                 (click)="showExtraStatus = false">
+                                 Hide status </span>
                            </div>
                         </p-panel>
                         <hr>
@@ -96,7 +105,7 @@
                                     (keyup)="searchRound($event)" />
                               </div>
                               <ng-container *ngFor="let data of interviewRoundList;let i = index">
-                                 <ng-container *ngIf="i <= 4">
+                                 <ng-container *ngIf="!showExtraRounds ? i <= 4 : true">
                                     <ng-container *ngIf="data.display">
                                        <li class="d-flex align-items-center mb-1">
                                           <input type="checkbox" class="me-2 checkbox"
@@ -110,8 +119,15 @@
                                     </ng-container>
                                  </ng-container>
                               </ng-container>
-                              <span style="font-size: 12px; color: #1BA80F;" *ngIf="getRoundCount() > 4">
-                                 +{{getRoundCount() - 4}} more rounds </span>
+
+                              <ng-container *ngIf="!showExtraRounds">
+                                 <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    *ngIf="getRoundCount() > 4" (click)="showExtraRounds = true">
+                                    +{{getRoundCount() - 4}} more rounds </span>
+                              </ng-container>
+                              <span *ngIf="showExtraRounds" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                 (click)="showExtraRounds = false">
+                                 Hide rounds </span>
                            </div>
                         </p-panel>
                         <hr>
@@ -121,7 +137,7 @@
                               <span class="mb-2">Interview Type</span>
 
                            </ng-template>
-                           <div class="d-flex flex-column">
+                           <div class="d-flex flex-column">  
                               <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                  <i class="pi pi-search"></i>
                                  <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;"
@@ -129,7 +145,7 @@
                                     (keyup)="searchType($event)" />
                               </div>
                               <ng-container *ngFor="let data of interviewTypesList;let i = index">
-                                 <ng-container *ngIf="i <= 4">
+                                 <ng-container *ngIf="!showExtraType ? i <= 4 : true">
                                     <ng-container *ngIf="data.display">
                                        <li class="d-flex align-items-center mb-1">
                                           <input type="checkbox" class="me-2 checkbox"
@@ -143,15 +159,22 @@
                                     </ng-container>
                                  </ng-container>
                               </ng-container>
-                              <span style="font-size: 12px; color: #1BA80F;" *ngIf="getTypeCount() > 4">
-                                 +{{getTypeCount() - 4}} more types </span>
+
+                              <ng-container *ngIf="!showExtraType">
+                                 <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    *ngIf="getTypeCount() > 4" (click)="showExtraType = true">
+                                    +{{getTypeCount() - 4}} more types </span>
+                              </ng-container>
+                              <span *ngIf="showExtraType" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                 (click)="showExtraType = false">
+                                 Hide types </span>
                            </div>
                         </p-panel>
                         <hr>
 
                         <div class="mt-auto apply-clear-filter">
                            <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                           class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
+                              class="p-element p-button-primary me-2 p-button p-component apply-filter-btn">
                               <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
                               <span>Apply Filter</span>
                            </button>
@@ -166,7 +189,8 @@
                </div>
                <div class="col-lg-9">
                   <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
-                  <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
+                  <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap"
+                     style="gap: 20px;">
                      <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
                            [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                         <span>Select All</span>

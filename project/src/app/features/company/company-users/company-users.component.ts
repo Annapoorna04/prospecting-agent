@@ -19,6 +19,7 @@ import { UserService } from '../../../shared/services/user.service';
 import { environment } from '../../../../environments/environment';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
+import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
 @Component({
   selector: 'hb-company-users',
@@ -173,14 +174,14 @@ export class CompanyUsersComponent {
 
   }
 
-  getCompanyUsers() {
+  getCompanyUsers() {  
     this.loadingService.showLoading()
 
     let formObject = <any>{}
     formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
     // formObject.searchParameter = null
     // formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
-    formObject.accessLevel = null
+    formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
     formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
     // formObject.action = null
     formObject.companyID = this.loginData?.companyID
@@ -523,7 +524,7 @@ export class CompanyUsersComponent {
     return new FormGroup({
       FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
       LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
-      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required] }),
+      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required,Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax] }),
       UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
       remarks: new FormControl(data?.remarks ? data?.remarks : ''),
       InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null),
