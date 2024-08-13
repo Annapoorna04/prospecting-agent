@@ -100,12 +100,14 @@
       *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
       <!--  *ngFor="let searchJobData of searchJobDataList" -->
       <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
-         <div class="bold green">{{searchJobData.companyName}}</div>
-
-         <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
-            <h1 class="job-title">{{searchJobData.title}}</h1>
-         </a>
-
+         <div class="d-flex flex-column" style="gap: 10px;">
+            <div class="bold green">{{searchJobData.companyName}}</div>
+            
+            <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
+               <h1 class="job-title">{{searchJobData.title}}</h1>
+            </a>
+         </div>
+   
          <div class="me-2">
             <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
                (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
@@ -156,7 +158,7 @@
          <div style="max-height: 180px; overflow: hidden;" [innerHTML]="searchJobData.description" class="mt-2">
          </div>
       </a>
-      <div class="orange mt-4">  
+      <div class="orange mt-4 d-flex gap-4 flex-wrap">
          <ng-container *ngIf="page==='candidate-jobs'">
             Posted: {{searchJobData.postedDate || '' | dateToText}}
          </ng-container>
@@ -168,8 +170,8 @@
          </ng-container>
          <ng-container *ngIf="isOnCandidateJobsPage()">
             <span style="color: black;"> Status: <span
-                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{searchJobData?.status |
-                        titlecase}}</b></i></span>
+                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{(searchJobData?.status |
+                        titlecase) || 'N/A'}}</b></i></span>
             </span>
          </ng-container>
       </div>
