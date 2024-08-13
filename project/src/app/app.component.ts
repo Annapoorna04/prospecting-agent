@@ -229,7 +229,7 @@ export class AppComponent implements OnInit {
                 else {
                   this.navigateTo(data);
                 }
-            }
+            }  
 
 
             break;
