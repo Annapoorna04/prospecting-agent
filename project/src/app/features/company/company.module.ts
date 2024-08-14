@@ -40,6 +40,7 @@ import { RoleManagementComponent } from './role-management/role-management.compo
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
 import { PaymentComponent } from './payment/payment.component';
 import { NgxEchartsDirective } from 'ngx-echarts';
+import { CreditPointComponent } from './credit-point/credit-point.component';
 
 
 @NgModule({
@@ -80,7 +81,8 @@ import { NgxEchartsDirective } from 'ngx-echarts';
     RoleManagementComponent,
     ScheduleInterviewComponent,
     PaymentComponent,
-    RoleManagementComponent
+    RoleManagementComponent,
+    CreditPointComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule,NgxEchartsDirective],
   exports: [

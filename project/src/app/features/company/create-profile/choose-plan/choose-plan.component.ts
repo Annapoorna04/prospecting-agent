@@ -83,6 +83,7 @@ export class ChoosePlanComponent implements OnInit {
     this.paymentService.getsubscriptionpackage().subscribe({
       next: (res: any) => {
         this.subscriptionPlan = res.data;
+        this.loadingService.hideLoading();
       }, error: (err: Error) => {
 
       }

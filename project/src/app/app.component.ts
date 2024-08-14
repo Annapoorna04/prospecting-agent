@@ -140,7 +140,7 @@ export class AppComponent implements OnInit {
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
 
-        this.handleRoute(this.router.url);
+        // this.handleRoute(this.router.url);
       }
     });
   }

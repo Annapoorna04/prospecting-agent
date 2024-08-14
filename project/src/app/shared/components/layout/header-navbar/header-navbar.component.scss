@@ -372,5 +372,32 @@ tr:last-child {
     flex:1;
   }
 
+  .credit-balance {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 15px;
+  }
+
 }
   
+.credit-balance {
+  background: #E5F8E3;
+  padding: 5px 10px;
+  border-radius: 20px;
+  box-shadow: 0px 3px 4px 0px #00000040;
+  width: fit-content;
+  cursor: pointer;
+
+  .count{
+    font-size: 25px;
+    font-weight: 800;
+    color: #008C06;
+    vertical-align: middle;
+    font-family: Inter;
+  }
+
+  .label {
+    font-size: 15px;
+    font-weight: 500;
+  }
+}

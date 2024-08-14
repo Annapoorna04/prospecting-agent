@@ -37,6 +37,9 @@
                         </li>
                     </ul>
                 </div>
+                <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin'" routerLink="/company/credit-point">
+                    <span class="count">450</span>&nbsp;<span class="label">Credit Balance</span>
+                </div>
                 <ul class="navbar-nav"
                     style="display: flex; align-items: center;gap:14px;justify-content: center; flex-direction: row;margin: auto;">
                     <li *ngIf="temporaryPass !== 'true'" class="nav-item">

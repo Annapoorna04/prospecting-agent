@@ -1,0 +1,171 @@
+<div class="page-container">
+  <hb-sidebar></hb-sidebar>
+  <div class="page-content color-bg">
+    <hb-header-navbar feature="company"></hb-header-navbar>
+    <div class="container-fluid p-4">
+        <div class="d-flex align-items-end justify-content-between">
+            <div style="width: 450px">
+                <label>Credit Balance</label>
+                <div style="position: relative;">
+                    <p-progressBar [value]="currentPlanDetails?.usedPoints" [style]="{ height: '36px'}">
+                    </p-progressBar>
+                    <div class="used-points">{{currentPlanDetails?.usedPoints}}</div>
+                    <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>
+                </div>
+            </div>
+            <div class="float-right">
+                <button pButton class="add-credits me-3" icon="pi pi-plus" label="Add Credits" (click)="addCredits()"></button>
+                <button pButton class="p-button-primary" label="Change Subscription" (click)="changeSubscription()"></button>
+            </div>
+        </div>
+        <div class="mt-4">
+            <div class="d-flex align-items-center justify-content-between table_header">
+                <div>
+                    Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
+                </div>
+                <div class="view-plan" (click)="viewPlanPopup = true">
+                    View Plan
+                </div>
+            </div>
+            <div class="mt-3">
+                <p-table [value]="plans" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}" styleClass="p-datatable-gridlines" >
+                    <ng-template pTemplate="header">
+                        <tr>
+                           <th>S.No</th>
+                           <th pSortableColumn="date">Date<p-sortIcon field="date"></p-sortIcon></th>
+                           <th pSortableColumn="activity">Activity<p-sortIcon field="activity"></p-sortIcon></th>
+                           <th pSortableColumn="pointsUsed">Points Used<p-sortIcon field="pointsUsed"></p-sortIcon></th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                       <tr>
+                        <td>{{i + 1}}</td>
+                        <td>{{plan.date}}</td>
+                        <td>{{plan.activity}}</td>
+                        <td>{{plan.pointsUsed}}</td>
+                       </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+    <hb-email-footer></hb-email-footer>
+  </div>
+</div>
+
+<hb-spinner></hb-spinner>
+
+<p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
+    <div class="mt-3">
+        <span class="label">Add Credits</span>
+        <hr>
+    </div>
+    <div class="row mt-2">
+        <div class="col-md-6">
+            Add top-up to the existing credits <br><i>(in $ dollar)</i>
+        </div>
+        <div class="col-md-6">
+            <p-dropdown [options]="topupDropdown" [(ngModel)]="topUpAmount" [optionLabel]="'label'" [optionValue]="'value'" appendTo="body" placeholder="Select amount"></p-dropdown>
+        </div>
+        <p-checkbox class="mt-3" label="I want to use my existing credit card details" [binary]="true" inputId="binary"></p-checkbox>
+    </div>
+    <div class="mt-4 mb-3">
+        <button pButton class="p-button-primary me-3" label="Pay Now" (click)="topupPayment()"></button>
+        <button pButton class="p-button-danger" label="Cancel" (click)="addCreditsPopup = false"></button>
+    </div>
+</p-dialog>
+
+@if(viewPlanPopup){
+<p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
+    <div class="mt-3 text-center">
+        <span class="label">View Plan</span>
+        <hr>
+    </div>
+    <div class="row mt-2 mb-3 justify-content-between">
+        <div class="col-md-7">
+            <div style="position: relative;">
+                <p-progressBar [value]="currentPlanDetails.usedPoints" [style]="{ height: '36px'}">
+                </p-progressBar>
+                <div class="used-points">{{currentPlanDetails?.usedPoints}}</div>
+                <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex justify-content-end">
+            <button pButton class="sub-button" label="Change Subscription" (click)="changeSubscription()"></button>
+        </div>
+    </div>
+        <div class="wrapper w2 mt-5 wrapper-tile" >
+            <div class="grid">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <img [src]="images.bi" class="mb-4">
+                        <h5>Interview with Bot</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>10 </span>Credits</button>
+                    </div>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <img [src]="images.oi" class="mb-4">
+                        <h5>Online Interview</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>25 </span>Credits</button>
+                    </div>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <img [src]="images.oi2" class="mb-4">
+                        <h5>Online interview with freelance interviewer</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>75 </span>Credits</button>
+                    </div>
+                </div>
+    
+            </div>
+            <div class="grid">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <img [src]="images.pi" class="mb-4">
+                        <h5>In-person Interview</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>150 </span>Credits</button>
+                    </div>
+                </div>
+    
+            </div>
+            <div class="grid border-0">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <img [src]="images.pi2" class="mb-4">
+                        <h5>In-person interview with freelance interviewer</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>75 </span>Credits</button>
+                    </div>
+                </div>
+            </div>
+    
+        </div>
+    <div class="mt-4 mb-3">
+        <button pButton class="p-button-danger float-right" label="Cancel" (click)="viewPlanPopup = false"></button>
+    </div>
+</p-dialog>
+}

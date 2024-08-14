@@ -118,4 +118,24 @@ export class PaymentService {
     post(url: string, body: any){
         return this.http.post<any>(`${environment.aggBaseUrl}/${url}`, body)
     }
+
+    GetCompanySubscriptionPlanDetails(companyID: number){
+        return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
+    }
+
+    degradesubscription(payload: any){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/degradesubscription`, payload)
+    }
+
+    upgradesubscription(payload: any){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/upgradesubscription`, payload)
+    }
+
+    calculationforstartertoproupgrade(payload: any){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/calculationforstartertoproupgrade`, payload)
+    }
+
+    buytopuprecharge(payload: any){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/buytopuprecharge`, payload)
+    }
 }
