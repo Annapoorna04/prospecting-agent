@@ -72,6 +72,7 @@ export class CreditPointComponent {
         if(res.success){
           this.currentPlanDetails = res.data
           this.currentPlanDetails.usedPoints = res.data.totalPoints - res.data.remainingPoints
+          this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.usedPoints / res.data.totalPoints) * 100
           this.loadingService.hideLoading();
           this.route.queryParamMap.subscribe((e: any) => {
             this.routeData = e.params
@@ -132,6 +133,13 @@ export class CreditPointComponent {
       next: (res: any) => {
         if(res.success){
           this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Credits successfully added.'
+          })
+          this.resetRoute();
+          this.ngOnInit();
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
@@ -223,6 +231,11 @@ export class CreditPointComponent {
     }
     newDate = new Date(newDate).getTime()
     return newDate;
+  }
+
+  resetRoute() {
+    const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
+    this.router.navigate([currentPath], { queryParams: {} });
   }
 
 }

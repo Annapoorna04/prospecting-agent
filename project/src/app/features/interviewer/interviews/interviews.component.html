@@ -313,8 +313,8 @@
 
                                                 <span class="material-symbols-outlined" pTooltip="Reschedule Interview"
                                                     tooltipPosition="top" (click)="rescheduleInterview(interviewData)"
-                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                                     event_available
                                                 </span>
                                             </div>

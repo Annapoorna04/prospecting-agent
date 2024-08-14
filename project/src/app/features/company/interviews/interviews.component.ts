@@ -741,6 +741,9 @@ export class InterviewsComponent implements OnInit {
 
   rescheduleInterview(interviewData: InterviewSchedule) {
     // this.reschedulePopup = true
+    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
     if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
       this.toastService.add({
         severity: 'error',
@@ -749,9 +752,7 @@ export class InterviewsComponent implements OnInit {
       });
       return;
     }
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
-      return;
-    }
+    
     this.confirmationService.confirm({
       message: 'Are you sure you want to reschedule this interview?',
       header: 'Confirmation',

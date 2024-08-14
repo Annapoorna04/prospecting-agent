@@ -732,15 +732,15 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterview(interviewData: InterviewSchedule){
+    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
     if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
         detail: 'The interview has already been completed and cannot be rescheduled.'
       });
-      return;
-    }
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.confirmationService.confirm({

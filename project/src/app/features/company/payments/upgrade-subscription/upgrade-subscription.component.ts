@@ -354,8 +354,8 @@ export class UpgradeSubscriptionComponent {
             this.loadingService.hideLoading();
             this.router.navigateByUrl('/company/credit-point')
             this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
+              severity: 'success',
+              summary: 'Success',
               detail: 'Subscription successfully degraded.'
             })
           }
@@ -404,8 +404,8 @@ export class UpgradeSubscriptionComponent {
             this.loadingService.hideLoading();
             this.router.navigateByUrl('/company/credit-point')
             this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
+              severity: 'success',
+              summary: 'Success',
               detail: 'Subscription successfully upgraded.'
             })
           }

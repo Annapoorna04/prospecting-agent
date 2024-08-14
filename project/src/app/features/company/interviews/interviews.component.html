@@ -302,8 +302,8 @@
                                     <span *ngIf="companySerice.getRoleManagementPrivilege(5,'Reshedule')"
                                        class="material-symbols-outlined" pTooltip="Reschedule Interview"
                                        tooltipPosition="left" (click)="rescheduleInterview(interviewData)"
-                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        event_available
                                     </span>
                                  </div>

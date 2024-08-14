@@ -7,7 +7,7 @@
             <div style="width: 450px">
                 <label>Credit Balance</label>
                 <div style="position: relative;">
-                    <p-progressBar [value]="currentPlanDetails?.usedPoints" [style]="{ height: '36px'}">
+                    <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px'}">
                     </p-progressBar>
                     <div class="used-points">{{currentPlanDetails?.usedPoints}}</div>
                     <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>
