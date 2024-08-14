@@ -334,7 +334,8 @@
                                 </div>
                             </div>
 
-                            <div *ngIf="userEmployments.length>1" style="display:flex; justify-content: center; align-items: center;height: 40px;">
+                            <div *ngIf="userEmployments.length>1"
+                                style="display:flex; justify-content: center; align-items: center;height: 40px;">
 
                                 <svg pTooltip="Remove key skill" style="cursor:pointer"
                                     (click)="modalType = 'Employment' " (click)="dataToBeDeleted = currentCompany"
@@ -347,7 +348,7 @@
                             </div>
 
                         </div>
-<!-- 
+                        <!-- 
                         <div class="d-flex flex-row gap-10">
                             <div *ngIf="currentCompany?.project?.length > 0">
                                 <div style="text-decoration:underline;font-size:16px;padding : 5px 0px;">Projects</div>
@@ -1601,7 +1602,7 @@
                                 z-index: 99 !important;
                                 background: whitesmoke;
                                 overflow: auto;
-                                border-radius: 8px;">  
+                                border-radius: 8px;">
                                 <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
                                     (click)="getPlaceDetails(data)">
                                     {{data?.description}}
@@ -1614,8 +1615,7 @@
                             <hb-dropdown optionLabel="countryName" class="select-company-location "
                                 optionValue="countryID" placeholder="select country"
                                 [control]="interviewerFormGroup.controls.countryID" [options]="masterData.countries"
-                                [showClear]="false" [filter]="filter"
-                                (onChange)="setStates($event.value)">
+                                [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)">
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
                                         *ngIf="interviewerFormGroup.get('countryID')?.errors?.['required']">Please

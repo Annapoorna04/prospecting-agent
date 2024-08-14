@@ -7,7 +7,8 @@
                 <div
                     style="font-weight: 500;font-size: 16px;padding: 10px 0px;display: flex;flex-direction: row;justify-content: space-between;gap: 20px;align-items: center; flex-wrap: wrap;">
                     <div>{{data.code}}</div>
-                    <div *ngIf="getFromarrayControls(data.name).value.length == 0" style="color: red;width: 250px;">{{'Unavailable' |
+                    <div *ngIf="getFromarrayControls(data.name).value.length == 0" style="color: red;width: 250px;">
+                        {{'Unavailable' |
                         uppercase}}</div>
                     <div *ngIf="getFromarrayControls(data.name).value.length != 0"
                         style="display: flex;flex-direction: column;gap:4px;justify-content: center; align-items: center;flex-wrap: wrap;">
@@ -28,7 +29,8 @@
                                 (click)="toggleMenu(pointIndex,data.name)">
                                 content_copy
                             </span>
-                            <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items" [appendTo]="'body'">
+                            <p-menu class="availabilityMenu" *ngIf="activeMenuIndex === pointIndex" [model]="items"
+                                [appendTo]="'body'">
                                 <ng-template let-item let-i="index" pTemplate="item" [formGroup]="weekDaysFormGroup">
                                     <div *ngIf="item.index != 7"
                                         style="display: flex; flex-direction: row; gap: 10px; align-items: center;padding: 4px;">
@@ -59,13 +61,15 @@
                     <ng-container *ngIf="dayVisibility[data.code]">
                         <div *ngFor="let dat of getFromarrayControls(data.name).controls; let pointIndex = index"
                             [formGroupName]="pointIndex">
-                            <div class="d-flex flex-row  flex-wrap" style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 20px;">
-                                <div class="time-schedule d-flex align-items-center justify-content-between flex-row flex-wrap" style="width: 80%;gap: 10px;">
+                            <div class="d-flex flex-row  flex-wrap"
+                                style="justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 20px;">
+                                <div class="time-schedule d-flex align-items-center justify-content-between flex-row flex-wrap"
+                                    style="width: 80%;gap: 10px;">
                                     <div style="width: calc(50% - 30px - 10px);min-width: 136px;">
                                         <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime"
                                             [filter]="true" placeholder="Select start time" optionLabel="name"
-                                            (onChange)="validateTime(data.name,pointIndex,'startTime')" optionValue="name"
-                                            [showClear]="false"></p-dropdown>
+                                            (onChange)="validateTime(data.name,pointIndex,'startTime')"
+                                            optionValue="name" [showClear]="false"></p-dropdown>
                                     </div>
                                     <span style="font-size: 40px; font-weight: 400;color: #627E9A;">-</span>
                                     <div style="width: calc(50% - 30px - 10px);min-width: 136px;">
@@ -96,7 +100,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-5" >
+    <div class="col-md-5">
 
         <p *ngIf="!showCalendar" style="font-weight: 600;font-size: 18px">
             Select the dates you want to assign specific hours
@@ -131,8 +135,14 @@
                 padding: 10px 0px;">
                     <div *ngFor="let dat of data.data;let innerInd = index"
                         style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;">
-                        <span>{{dat.startTime}} - {{dat.endTime}}</span>
-                        <span style="display: flex;flex-direction: row;gap: 10px;">
+                        <!-- [ngStyle]="{'background-color' : checkIfHasInterview(ind,innerInd) ? '#1BA80F' : '','color': checkIfHasInterview(ind, innerInd) ? 'white' : '' }" -->
+                        <span *ngIf="checkIfHasInterview(ind,innerInd)" style="cursor: pointer;" pTooltip="Event scheduled for this date and time slot">
+                            <span class="material-symbols-outlined green" >
+                                event
+                            </span>
+                        </span>  <span style="padding: 0px 4px;">{{dat.startTime}} - {{dat.endTime}}</span>
+                        <span *ngIf="!checkIfHasInterview(ind,innerInd)"
+                            style="display: flex;flex-direction: row;gap: 10px;">
                             <svg (click)="removeDatewiseData(data,ind,innerInd)"
                                 style="cursor:pointer;width: 35px !important;" width="20" height="18"
                                 viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -150,15 +160,14 @@
 </div>
 
 <div class="pt-2">
-<!-- *ngIf="isCompanyUser ? (companySerice.getRoleManagementPrivilege(7) !== 'No Access' && companySerice.getRoleManagementPrivilege(7) !== 'View') : true" -->
-    <button
-        
-        pButton type="submit" class="p-button-primary" [disabled]="disableSave" label="Save" (click)="preparePayload()">
+    <!-- *ngIf="isCompanyUser ? (companySerice.getRoleManagementPrivilege(7) !== 'No Access' && companySerice.getRoleManagementPrivilege(7) !== 'View') : true" -->
+    <button pButton type="submit" class="p-button-primary" [disabled]="disableSave" label="Save"
+        (click)="preparePayload()">
     </button>
 </div>
 
-<p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: 'clamp(40vw,80%,700px)'}" [modal]="true"
-    [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
+<p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: 'clamp(40vw,80%,700px)'}"
+    [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
     <ng-template pTemplate="header">
         <h2>{{'Add date specifc hours' | titlecase}}</h2>
     </ng-template>
@@ -215,7 +224,8 @@
             <ng-container>
                 <div *ngFor="let dat of getDateArray.controls; let pointIndex = index" [formGroupName]="pointIndex"
                     style="display: flex;gap: 10px;width: 100%;">
-                    <div class="d-flex flex-row gap-4 flex-wrap" style="justify-content: center;align-items: center;width: 100%;">
+                    <div class="d-flex flex-row gap-4 flex-wrap"
+                        style="justify-content: center;align-items: center;width: 100%;">
                         <p-dropdown class="dropdown" [options]="timeArray" formControlName="startTime" [filter]="true"
                             [appendTo]="'body'" (onChange)="validateTime('availTimeAllDate',pointIndex,'startTime')"
                             placeholder="Select start time" optionLabel="name" optionValue="name"

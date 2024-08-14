@@ -538,6 +538,7 @@ export class WeeklyHoursComponent implements OnInit {
     })
   }
 
+
   removeDatewiseData(data: any, index: any, innerIndex: any) {
 
     if (this.checkIfHasInterview(index, innerIndex)) {

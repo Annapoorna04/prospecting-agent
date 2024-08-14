@@ -16,6 +16,16 @@ export class InterviewerService {
     this.initializeVariables();
 }
 
+trimDialCode(value: string, dialCode: string | undefined): string {
+  if (dialCode) {
+    const cleanedDialCode = dialCode.replace('+', '');
+    if (value.startsWith(cleanedDialCode)) {
+      return value.substring(cleanedDialCode.length);
+    }
+  }
+  return value;
+}
+
 formatDateToUTC(date: Date) {
   // Get individual components of the date in UTC
   let year = date.getUTCFullYear();

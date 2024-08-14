@@ -14,7 +14,7 @@
 <ng-template #withoutGroup>
     <div class="field" [class.hide]="hidden">
         <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
-        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel"
+        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel" 
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }" [optionValue]="optionValue"
             [showClear]="showClear" [disabled]="disabled" [filter]="filter" [resetFilterOnHide]="true" [readonly]="readonly"
             (onChange)="onChangeEvent($event)" [appendTo]="'body'">

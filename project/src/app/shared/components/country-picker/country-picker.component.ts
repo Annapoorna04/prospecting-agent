@@ -44,8 +44,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() disabledCountryPicker: boolean = false;
 
   fb: FormGroup = new FormGroup({
-    searchControl: new FormControl('',[Validators.required])
-  })  
+    searchControl: new FormControl('', [Validators.required])
+  })
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
@@ -1634,9 +1634,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   validateInput(e: any) {
-    console.log(e);
-    console.log(this.selectedCountry);
     this.fb.markAllAsTouched()
+    this.fb.get('searchControl')?.setValue(this.interviewerService?.trimDialCode(this.fb.get('searchControl')?.value, this.selectedCountry?.dial_code))
     if (this.selectedCountry) {
       try {
         this.valid = this.phoneUtil.isValidNumberForRegion(
@@ -1740,7 +1739,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       this.fb.get('searchControl')?.setValue(this.defaultNumber)
       this.validateInput(this.defaultNumber);
     }
-    
+
   }
 
   verifyClick() {

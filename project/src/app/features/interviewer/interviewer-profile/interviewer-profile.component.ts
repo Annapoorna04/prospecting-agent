@@ -732,10 +732,14 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   setStates(countryId: any): void {
+    // console.log(countryId);
+    
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+    // console.log(this.states);
+    
   }
 
   setCities(stateId: any): void {

@@ -72,9 +72,9 @@ main {
 }
 
 .tag {
-   color: #2B2B2B;
+   color: #2B2B2B;  
    font-weight: 500;
-   background: #F7FAFC;
+   background: #F7FAFC;  
    padding: 5px 10px;
    border-radius: 10px;
    border: 1px solid #EDF2F7;
@@ -84,6 +84,14 @@ main {
    padding: 15px 25px;
    border-radius: 15px;
    box-shadow: 0px 2px 12px 0px #0000001F;
+}
+
+.choiceTab{
+   border: 1px solid transparent;
+}
+
+.choiceTab:hover {
+   border: 1px solid #1BA80F !important;
 }
 
 .name {

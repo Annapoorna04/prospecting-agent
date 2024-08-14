@@ -23,7 +23,7 @@
              <!-- {{selectedCountry?.dial_code}} -->
             <input [ngClass]="((fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
-                formControlName="searchControl" [appTrimDialCode]="selectedCountry?.dial_code" (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
+                formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
                 [ngStyle]="{'background':(!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#EEEEEE':''}"
                 [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />

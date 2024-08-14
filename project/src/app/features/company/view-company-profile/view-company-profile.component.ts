@@ -355,6 +355,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   setStates(countryId: number): void {
+    console.log(countryId);
+    console.log(this.mode);
+    
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
