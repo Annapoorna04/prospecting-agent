@@ -1,88 +1,79 @@
-<p-dialog *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
-    [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true">
-    <div style="width: 100%;" class="d-flex mb-3">
-        <img src="assets/images/dummy-user.png"
-            style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
-        <div class="d-flex flex-column justify-content-center ms-4">
-            <p style="color: black;">{{ clientPage ? 'N/A' : candidateInfo?.name}}</p>
-            <!-- <p style="color: black">kaam</p> -->
-            <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country |
-                idToNamePipe :
-                "countryID" | async }}</p>
-        </div>
-    </div>
-    <div [formGroup]="applyForm">
-        <div class="grid-comp-resp">
-            <div>
-                <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
-                    label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
-                    emailErrorMessage="Please enter valid Email">
-                    <span class="p-inputgroup-addon" leftIcon>
-                        <i class="pi pi-envelope"></i>
-                    </span>
-                </hb-email>
-            </div>
 
-            <div>
-                <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number"
-                    placeholder="" [required]="true" requiredErrorMessage="Please enter mobile number">
-                    <span class="p-inputgroup-addon" leftIcon>{{clientPage ? 'N/A' : candidateInfo?.mobile[0]}}</span>
-                </hb-textinput>
-            </div>
-        </div>
-        <button pButton class="p-button-primary mx-2" type="submit" label="Apply"
-            (click)="showResumePopup = true"></button>
-        <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
-    </div>
-</p-dialog>
+<p-dialog  *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
+   [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
+   <div style="width: 100%;" class="d-flex mb-3">
+      <img src="assets/images/dummy-user.png"
+         style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
+      <div class="d-flex flex-column justify-content-center ms-4">
+         <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
+         <!-- <p style="color: black">kaam</p> -->
+         <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe
+            :
+            "countryID" | async }}</p>
+      </div>
+   </div>
+   <div [formGroup]="applyForm">
+      <div class="grid-comp-resp">
 
-<p-dialog header="Upload Resume" [(visible)]="showResumePopup" [style]="{width: 'clamp(180px, 80%, 700px)'}"
-    [modal]="true">
+         <div>
+            <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
+               label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
+               emailErrorMessage="Please enter valid Email">
+               <span class="p-inputgroup-addon" leftIcon>
+                  <i class="pi pi-envelope"></i>
+               </span>
+            </hb-email>
+         </div>
 
-    <div class="grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
+         <div>
+            <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number" placeholder=""
+               [required]="true" requiredErrorMessage="Please enter mobile number">
+               <span class="p-inputgroup-addon" leftIcon>{{ clientPage ? 'N/A' : candidateInfo?.mobile[0]}}</span>
+            </hb-textinput>
+         </div>
+      </div>
 
-        <div>
+
+      <div class=" grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
+
+         <div>
             Be sure to include an updated resume
-        </div>
-
-
-        <div *ngIf="uploadedFileName"
+         </div>
+   
+   
+         <div *ngIf="uploadedFileName"
             style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
             <div
-                [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
-                {{uploadedFileType == 'application/pdf' ? 'PDF' : 'WORD'}}</div>
+               [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
+               {{uploadedFileType == 'application/pdf' ? 'PDF' : 'DOCX'}}</div>
             <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
-                <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
-                <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate'
-                    }}</span>
+               <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
+               <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate'
+                  }}</span>
             </div>
             <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
-                <p-radioButton (click)="radioClicked($event)"></p-radioButton>
+               <p-radioButton (click)="radioClicked($event)"></p-radioButton>
             </div>
-        </div>
-
-        <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
-        <div class="w-full d-flex justify-content-start flex-column">
+         </div>
+   
+         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
+         <div class="w-full d-flex justify-content-start flex-column">
             <button pButton class=" p-button-outlined mx-2" type="submit"
-                style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
-                (click)="userResume.click()">
-                <span class="material-symbols-outlined" style="color: #1BA80F;">
-                    upload_file
-                </span>
-                Upload Resume</button>
+               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+               (click)="userResume.click()">
+               <span class="material-symbols-outlined" style="color: #1BA80F;">
+                  upload_file
+               </span>
+               Upload Resume</button>
             <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
-        </div>
+         </div>
+   
+      </div>
 
-
-        <div style="display: flex;flex-direction: row;gap: 10px;">
-            <button pButton class="p-button-primary mx-2" type="submit" label="Submit Application" (click)="applyJob()"
-                [disabled]="!checkedCheckbox"></button>
-            <button pButton type="button" label="Back" class="p-button-danger"
-                (click)="showResumePopup = false"></button>
-        </div>
-
-
-    </div>
+      <button pButton class="p-button-primary mx-2" type="submit" label="Apply"
+         (click)="applyJob()"></button>
+      <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
+   </div>
 </p-dialog>
 
 <div class="page-container" style="overflow: unset;">

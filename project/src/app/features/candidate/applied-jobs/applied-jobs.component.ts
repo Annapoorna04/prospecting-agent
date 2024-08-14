@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { JobStatus, SearchJobDataList, SearchJobResponse, SearchJobResponseData } from '../candidate';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -13,7 +13,8 @@ import { UserService } from '../../../shared/services/user.service';
 @Component({
     selector: 'hb-applied-jobs',
     templateUrl: './applied-jobs.component.html',
-    styleUrls: ['./applied-jobs.component.scss']
+    styleUrls: ['./applied-jobs.component.scss'],
+    encapsulation: ViewEncapsulation.None
 })
 export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() appliedJob!: SearchJobResponse;
