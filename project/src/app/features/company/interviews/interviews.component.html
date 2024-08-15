@@ -191,9 +191,10 @@
                   <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
                   <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap"
                      style="gap: 20px;">
-                     <div class="center-text" style="gap:10px"> <p-checkbox name="pizza" value="Cheese"
+                     <div class="center-text" style="gap:10px"> 
+                        <!-- <p-checkbox name="pizza" value="Cheese"
                            [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                        <span>Select All</span>
+                        <span>Select All</span> -->
                      </div>
 
                      <div class="d-flex flex-row gap-4 flex-wrap">
@@ -236,10 +237,10 @@
                      </div>
                      <div *ngFor="let interviewData of interviewList"
                         class="tile tab-tile d-flex flex-row w-full gap-2">
-                        <div class="">
+                        <!-- <div class="">
                            <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                               [ngModelOptions]="{standalone: true}"></p-checkbox>
-                        </div>
+                        </div> -->
                         <div class="w-100">
                            <div class="applied-jobs-head-group flex-wrap">
                               <div class="applied-jobs-head-details">

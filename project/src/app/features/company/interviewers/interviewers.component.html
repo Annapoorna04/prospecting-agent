@@ -124,9 +124,10 @@
                     <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap "
                         style="gap: 20px;">
 
-                        <div class="center-text" style="gap:16px"> <p-checkbox name="pizza" value="Cheese"
+                        <div class="center-text" style="gap:16px"> 
+                            <!-- <p-checkbox name="pizza" value="Cheese"
                                 [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                            <span>Select All</span>
+                            <span>Select All</span> -->
                         </div>
 
                         <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
@@ -167,10 +168,10 @@
 
                         <div *ngFor="let appliedListData of candidateList"
                             class="tile tab-tile d-flex flex-row w-full gap-4">
-                            <div class="">
+                            <!-- <div class="">
                                 <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                                     [ngModelOptions]="{standalone: true}"></p-checkbox>
-                            </div>
+                            </div> -->
                             <div class="w-100">
                                 <div class="flex flex-col gap-2" style="width: 80%;">
 
@@ -181,7 +182,7 @@
                                     </div>
 
                                     <div class="grid gap-2"
-                                        style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+                                        style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-left: unset;">
                                         <div class="flex flex-row gap-2">
                                             <div>Designation:</div>
                                             <div style="color: #71C969; font-style: italic;">
@@ -203,7 +204,7 @@
                                     </div>
 
                                     <div class="grid gap-2"
-                                        style="color: #A7A7B0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+                                        style="color: #A7A7B0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-left: unset;">
                                         <div class="flex flex-row gap-2">
                                             <div class="flex flex-row gap-2" style="width: 100%;">
                                                 <div style="white-space: nowrap;">Interviewer Type:</div>
