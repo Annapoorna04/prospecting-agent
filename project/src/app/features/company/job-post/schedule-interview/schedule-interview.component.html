@@ -60,7 +60,8 @@
                                 </span>
                                 <div>
                                     {{skillData.skillID | idToNamePipe : 'skillID' | async }} <span
-                                        style="font-size: small;color: #787b7d;"> ({{skillData?.candidateRelativeExperience}} yrs
+                                        style="font-size: small;color: #787b7d;">
+                                        ({{skillData?.candidateRelativeExperience}} yrs
                                         of experience)</span>
                                 </div>
                             </div>
@@ -345,7 +346,10 @@
     header="Interviewer profile" [(visible)]="showInterviewPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
     [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false" (onHide)="ngOnInit()">
     <ng-template pTemplate="body">
-
+        <!-- {{selectedInterviewerIndex}} -->
+        <!-- <pre>
+            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails | json}}
+        </pre> -->
         <div class="head-banner">
             <div class="d-flex justify-content-center flex-wrap">
                 <div style="padding: 10px;display: flex; align-items: center;">
@@ -357,10 +361,15 @@
                 <div class="d-flex flex-column justify-content-center">
                     <div class="mb-3 d-flex gap-4">
                         <div class="yellow me-2" style="font-size: 24px;margin-top: 8px;">
-                            {{user.firstName | titlecase}}&nbsp;&nbsp;{{user.lastname | titlecase}}
+                            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.firstName
+                            |
+                            titlecase}}&nbsp;&nbsp;{{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.lastname
+                            | titlecase}}
                         </div>
                         <div class="flex items-center" style="color: white;padding-top: 10px;">
-                            Total Experience : 16 years
+                            Total Experience :
+                            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.userDetails?.overallExperience}}
+                            years
                         </div>
                     </div>
                     <div class="grid-contents" style="color: white;font-size:16px;">
@@ -368,7 +377,7 @@
                             <div><span class="material-symbols-outlined yellow">
                                     business_center
                                 </span></div>
-                            <div>{{userEmployments[0].jobTitle || 'N/A'}}</div>
+                            <div>{{'N/A'}}</div>
                         </div>
                         <div class="mt-2 d-flex gap-2">
                             <div>
@@ -376,7 +385,9 @@
                                     mail
                                 </span>
                             </div>
-                            <div> {{user.email}}</div>
+                            <div>
+                                {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.email}}
+                            </div>
                         </div>
 
                         <div class="mt-2 d-flex gap-2">
@@ -385,12 +396,13 @@
                                     call
                                 </span>
                             </div>
-                            {{user.mobile}}
+                            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.mobile}}
                         </div>
                         <div class="mt-2 d-flex gap-2">
                             <div><span class="material-symbols-outlined yellow">
                                     location_on
-                                </span></div> {{userDetails.address}}
+                                </span></div>
+                            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.userDetails?.address}}
                         </div>
 
                     </div>
@@ -399,7 +411,8 @@
             </div>
         </div>
 
-        <div *ngIf="userQualifications" class="p-2 mt-4" style="background: white;">
+        <div *ngIf="newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.userSkills"
+            class="p-2 mt-4" style="background: white;">
             <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                 <div class="mr-auto d-flex flex-row">
                     <img class="mt-1" height="45%" src="assets/images/skills.png">
@@ -421,8 +434,10 @@
             <div class="pt-3 grid-title">
                 Skill sets with experience
             </div>
-            <div *ngIf="userSkills" class="grid-comp-resp mt-2">
-                <div *ngFor="let userSkill of userSkills">
+            <div *ngIf="newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.userSkills"
+                class="grid-comp-resp mt-2">
+                <div
+                    *ngFor="let userSkill of newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.userSkills">
                     <div class="grid-desc">
                         <div class="d-flex gap-1" style="flex-direction: column;">
                             <span class="d-flex" style="padding-left: 5px;">

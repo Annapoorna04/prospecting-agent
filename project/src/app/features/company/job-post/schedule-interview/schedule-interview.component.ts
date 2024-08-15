@@ -857,6 +857,7 @@ export class ScheduleInterviewComponent implements OnInit {
               {
                 label: 'Interviewer Details',
                 command: () => {
+                  this.selectedInterviewerIndex = index
                   this.showInterviewPopup = true
                 },
               }
@@ -880,6 +881,7 @@ export class ScheduleInterviewComponent implements OnInit {
               {
                 label: 'Interviewer Details',
                 command: () => {
+                  this.selectedInterviewerIndex = index
                   this.showInterviewPopup = true
                 },
               }
