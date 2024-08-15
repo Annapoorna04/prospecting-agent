@@ -70,7 +70,7 @@
                             }
                         </ul>
                     </div>
-                    <div class="grid-foot" [style.color]="getBackgroundColor(data.subscriptionID)"> ${{selectedSubscriptionType ==
+                    <div *ngIf="data?.subscriptionID != 11" class="grid-foot" [style.color]="getBackgroundColor(data.subscriptionID)"> ${{selectedSubscriptionType ==
                         'monthly' ?
                         data.monthlyCost + '/mo' :
                         data.yearlyCost + '/year' 

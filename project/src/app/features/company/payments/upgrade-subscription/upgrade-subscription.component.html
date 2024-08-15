@@ -64,7 +64,7 @@
                                             }
                                         </ul>
                                     </div>
-                                    <div class="grid-foot" [style.color]="getBackgroundColor(currentPlan?.subscriptionID)"> ${{selectedSubscriptionType ==
+                                    <div *ngIf="currentPlan?.subscriptionID != 11" class="grid-foot" [style.color]="getBackgroundColor(currentPlan?.subscriptionID)"> ${{selectedSubscriptionType ==
                                         'monthly' ?
                                         currentPlan?.monthlyCost + '/mo' :
                                         currentPlan?.yearlyCost + '/year' 
@@ -123,11 +123,13 @@
                                                 }
                                             </ul>
                                         </div>
+                                        @if(data.subscriptionID != 11){
                                         <div class="grid-foot" [style.color]="getBackgroundColor(data.subscriptionID)"> ${{selectedSubscriptionType ==
                                             'monthly' ?
                                             data.monthlyCost + '/mo' :
                                             data.yearlyCost + '/year' 
                                         }} </div>
+                                        }
                                     </div>
                                 </div>
                             </ng-container>

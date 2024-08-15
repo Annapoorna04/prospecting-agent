@@ -65,8 +65,11 @@
             Add top-up to the existing credits <br><i>(in $ dollar)</i>
         </div>
         <div class="col-md-6">
-            <p-dropdown [options]="topupDropdown" [(ngModel)]="topUpAmount" [optionLabel]="'label'" [optionValue]="'value'" appendTo="body" placeholder="Select amount"></p-dropdown>
+            <p-dropdown [options]="topupDropdown" [(ngModel)]="topUpAmount" [optionLabel]="'amount'" [optionValue]="'topupID'" appendTo="body" placeholder="Select amount" (onChange)="onTopupChange()"></p-dropdown>
         </div>
+        <ng-container *ngIf="topUpAmount">
+            <div class="text-center mt-3" style="color: #1ba80f; font-weight: 500;">{{creditTopupAmt}} points will be added to your account.</div>
+        </ng-container>
         <p-checkbox class="mt-3" label="I want to use my existing credit card details" [binary]="true" inputId="binary"></p-checkbox>
     </div>
     <div class="mt-4 mb-3">
@@ -84,7 +87,7 @@
     <div class="row mt-2 mb-3 justify-content-between">
         <div class="col-md-7">
             <div style="position: relative;">
-                <p-progressBar [value]="currentPlanDetails.usedPoints" [style]="{ height: '36px'}">
+                <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px'}">
                 </p-progressBar>
                 <div class="used-points">{{currentPlanDetails?.usedPoints}}</div>
                 <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>

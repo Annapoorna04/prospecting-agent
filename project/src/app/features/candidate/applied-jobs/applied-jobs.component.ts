@@ -254,6 +254,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         this.modalOptions.show = true;
         this.modalOptions.title = jobData.companyName;
         this.modalOptions.jobPostID = jobData.jobPostID;
+        this.checkedCheckbox = this.uploadedFileName ? true : false;
     }
 
     applyJob() {

@@ -138,4 +138,9 @@ export class PaymentService {
     buytopuprecharge(payload: any){
         return this.http.post(`${environment.aggBaseUrl}/Payment/buytopuprecharge`, payload)
     }
+
+    gettopup(){
+        return this.http.get(`${environment.aggBaseUrl}/common/gettopup`)    
+    }
+
 }

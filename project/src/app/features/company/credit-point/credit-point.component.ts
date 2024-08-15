@@ -97,6 +97,12 @@ export class CreditPointComponent {
       }
     })
 
+    this.paymentService.gettopup().subscribe({
+      next: (res:any) => {
+        this.topupDropdown = res.data
+      }
+    })
+
     
   }
 
@@ -240,5 +246,17 @@ export class CreditPointComponent {
     const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
     this.router.navigate([currentPath], { queryParams: {} });
   }
-
+  creditTopupAmt: any;
+  onTopupChange() {
+    let dis: any
+    let amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
+    if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 9){
+      dis = 20
+    } else if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 10){
+      dis = 35
+    } else if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 11){
+      dis = 45
+    }
+    this.creditTopupAmt = ( amount * dis/100) + amount
+  }
 }

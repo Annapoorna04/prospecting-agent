@@ -51,7 +51,7 @@
                   }}</span>
             </div>
             <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
-               <p-radioButton (click)="radioClicked($event)"></p-radioButton>
+               <input style="width: 20px; height: 20px;" type="radio" (click)="radioClicked($event)" value="true" [checked]="checkedCheckbox">
             </div>
          </div>
    
