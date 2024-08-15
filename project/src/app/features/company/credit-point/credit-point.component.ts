@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-credit-point',
@@ -56,6 +57,7 @@ export class CreditPointComponent {
     private route: ActivatedRoute,
     private userService: UserService,
     private toastService: MessageService,
+    private commonService: CommonService,
     private paymentService: PaymentService,
     private loadingService: LoadingSpinnerService,
     @Inject(DOCUMENT) private document: Document,
@@ -74,6 +76,7 @@ export class CreditPointComponent {
           this.currentPlanDetails.usedPoints = res.data.totalPoints - res.data.remainingPoints
           this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.usedPoints / res.data.totalPoints) * 100
           this.loadingService.hideLoading();
+          this.commonService.creditPoints$.next(res.data.remainingPoints)
           this.route.queryParamMap.subscribe((e: any) => {
             this.routeData = e.params
             let transactionStatus = this.routeData.payment_status

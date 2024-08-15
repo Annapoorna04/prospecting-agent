@@ -28,6 +28,7 @@ export class CommonService {
   readonly aggBaseUrl = environment.aggBaseUrl;
   readonly secKey = environment.secKey;
   tempEmail: any;
+  creditPoints$: BehaviorSubject<number> = new BehaviorSubject(0)
 
   constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
@@ -378,6 +379,19 @@ export class CommonService {
       }
     })
     return false;
+  }
+
+  updateCreditPoints(){
+    let loginData: any = this.userService.getLoginData();
+    this.GetCompanySubscriptionPlanDetails(loginData.companyID).subscribe({
+      next: (res: any) => {
+        this.creditPoints$.next(res.data.remainingPoints)
+      }
+    })
+  }
+
+  GetCompanySubscriptionPlanDetails(companyID: number){
+    return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
   }
 
 }

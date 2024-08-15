@@ -105,6 +105,9 @@ export class HeaderNavbarComponent implements OnInit {
 
     }
 
+    this.commonService.updateCreditPoints()
+      
+
   }
 
   onDocumentClick(event: Event) {
