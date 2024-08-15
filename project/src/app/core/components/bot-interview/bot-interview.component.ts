@@ -97,6 +97,7 @@ export class BotInterviewComponent {
 
   skillsSelected = false
   selectedSkillId: any = null
+  selectedSkillIdIndex: number = 0
   currentSelectedQuestion = 0
   isCameraOn: boolean = false;
   visible = false
@@ -149,6 +150,7 @@ export class BotInterviewComponent {
         dat.label = val?.skillName
         return dat
       })
+      console.log("question-set", this.questionset)
       this.loadingService.hideLoading()
     }
 
@@ -214,6 +216,7 @@ export class BotInterviewComponent {
       return;
     }
     this.interviewStarted = true
+    this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
   }
 
   async acceptTandC() {
@@ -329,6 +332,11 @@ export class BotInterviewComponent {
       this.stopRecording();
     }
     console.log('Screen sharing has been stopped by the user.');
+  }
+
+  stepperClick(event: any) {
+    console.log(event,this.selectedSkillIdIndex)
+    this.selectedSkillId = this.questionset[this.selectedSkillIdIndex]?.skillID;
   }
 
 }
