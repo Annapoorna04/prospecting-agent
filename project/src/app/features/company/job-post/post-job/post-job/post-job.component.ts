@@ -1511,12 +1511,14 @@ export class PostJobComponent implements OnInit {
   }
 
   public closePopup() {
+    this.interviewModelDisplay = false;
     this.locationDisplay = false;
     this.locationFormGroup.reset()
   }
 
   cancel(particularFormGroup: FormGroup) {
     // particularFormGroup.reset();
+    this.interviewModelDisplay = false;
     this.isEditing = false;
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
@@ -1739,7 +1741,7 @@ export class PostJobComponent implements OnInit {
 
   async serachLocations(data: any) {
     //console.log("location data", data);
-    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data?.replace(/,/g, '%2c').replace(/ /g, '%20')))
     //console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions

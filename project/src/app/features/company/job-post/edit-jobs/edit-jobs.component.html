@@ -24,22 +24,21 @@
                     <div class="col-12">
                         <div class="tile job-tile">
                             <div class="row">
-                                <div class="col-12">
-                                    <div class="row">
-                                        <div class="col-11"></div>
-                                        <div class="col-1">
+                                <div class="col-12" style="display: flex;justify-content: end;">
+                                   
+                                      
                                             <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                                 class="float-left p-button-primary p-button-rounded edit-button view-jobs-btn-rounded"
                                                 (click)="openHeaderModal()" pInputText pTooltip="Edit"
                                                 tooltipPosition="bottom">
                                             </button>
-                                        </div>
-                                    </div>
+                                     
+                                  
                                 </div>
                                 <div class="col-12">
                                     <div class="row">
                                         <div class="col-11" *ngIf="jobPostData">
-                                            <h5>{{jobPostData?.title}}
+                                            <h5 style="display: flex;flex-direction: row;gap: 10px;flex-wrap: wrap;align-items: center;">{{jobPostData?.title}}
                                                 <span
                                                     [ngStyle]="{'background': getStatusColor(jobPostData?.status)}">{{jobPostData?.status}}</span>
                                             </h5>

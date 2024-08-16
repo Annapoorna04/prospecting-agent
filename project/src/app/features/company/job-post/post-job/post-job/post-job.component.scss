@@ -263,3 +263,32 @@
       color: white;
     }
   }
+
+  .communication {
+    display: flex;
+    flex-direction: row;
+  }
+  
+  .radio-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px; 
+    padding: 10px 10px 24px;
+    gap: 10px;
+    width: 100%;
+  }
+  
+  @media screen and (max-width: 516px) {
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+  .rating-evaluation-criteria{
+    display: flex;
+    flex-direction: row;
+    column-gap: 14px;
+    flex-wrap: wrap;
+  }

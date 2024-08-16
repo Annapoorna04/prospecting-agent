@@ -94,12 +94,10 @@
       <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
          <div class="d-flex flex-column" style="gap: 10px;">
             <div class="bold green">{{searchJobData.companyName}}</div>
-
             <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
                <h1 class="job-title">{{searchJobData.title}}</h1>
             </a>
          </div>
-
          <div class="me-2">
             <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
                (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
