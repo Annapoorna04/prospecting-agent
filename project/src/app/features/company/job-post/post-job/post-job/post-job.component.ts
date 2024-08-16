@@ -755,7 +755,7 @@ export class PostJobComponent implements OnInit {
     const index = this.jobInterviewRounds.indexOf(data);
     if (index > -1) {
       this.jobInterviewRounds.splice(index, 1);
-      this.jobPostInterviewModel.splice(index, 1);
+      // this.jobPostInterviewModel.splice(index, 1);
       this.countRound = this.jobPostInterviewModel.length;
       this.jobInterviewRounds.forEach((element, i) => {
         element.round = i + 1;
@@ -781,7 +781,6 @@ export class PostJobComponent implements OnInit {
 
     //console.log('Selected Data $$ ', selectedData);
 
-    this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'InterviewDetail':
         this.isEditing = true;
@@ -790,6 +789,7 @@ export class PostJobComponent implements OnInit {
           intMedia: this.jobInterviewRounds[this.selectedDataIndexWhileEditing],
           skillMedia: this.jobInterviewRounds[this.selectedDataIndexWhileEditing]
         };
+        this.populateFormForEdit(selectedFormGroup, selectedData);
         this.interviewModelDisplay = true;
         // this.editCount = this.jobPostInterviewModel[index].round;
         // this.editCount = this.jobPostInterviewModel[index].round;
@@ -840,8 +840,8 @@ export class PostJobComponent implements OnInit {
 
     const { intMedia, skillMedia } = selectedData;
     selectedFormGroup.patchValue(intMedia);
-    this.ExternalInterviewer = intMedia.includeExternalInterviewer
-    this.isAutomatic = intMedia.isAutomatic;
+    this.ExternalInterviewer = intMedia?.includeExternalInterviewer
+    this.isAutomatic = intMedia?.isAutomatic;
     this.isAutomaticOriginalState = this.isAutomatic;
     if (skillMedia) {
       selectedFormGroup.patchValue(skillMedia)
@@ -1741,7 +1741,7 @@ export class PostJobComponent implements OnInit {
 
   async serachLocations(data: any) {
     //console.log("location data", data);
-    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data?.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data?.replace(/,/g, '%2c')?.replace(/ /g, '%20')))
     //console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
