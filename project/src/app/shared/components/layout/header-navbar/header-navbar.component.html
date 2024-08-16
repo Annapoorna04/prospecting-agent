@@ -196,7 +196,7 @@
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Company
                                                 Profile</a>
-                                            <a *ngIf="loggedInUser.userType == 'COMPANY_USER' "
+                                            <a *ngIf="loggedInUser.userType == 'COMPANY_USER' || loggedInUser.userType == 'COMPANY_ADMIN' "
                                                 routerLink="/company/view-user"><i class="pi pi-user-edit"></i>View/Edit
                                                 User
                                                 Profile</a>

@@ -177,7 +177,7 @@ export class CreditPointComponent {
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
       fo.currency = 'USD'
-      fo.amount = this.topupDropdown.find((x: any) => x.value == this.topUpAmount).label
+      fo.amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
       fo.createdBy = loginData?.email
       fo.userID = loginData?.userID
       fo.companyID = loginData?.companyID.toString()
@@ -248,7 +248,7 @@ export class CreditPointComponent {
   }
   creditTopupAmt: any;
   onTopupChange() {
-    let dis: any
+    let dis: number = 0
     let amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
     if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 9){
       dis = 20
