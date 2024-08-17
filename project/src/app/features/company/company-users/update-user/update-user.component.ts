@@ -193,7 +193,11 @@ export class UpdateUserComponent implements OnInit {
 
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        // createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        if (noAccessIndex !== -1) {
+          noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId
+          val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
+        }
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
@@ -254,12 +258,12 @@ export class UpdateUserComponent implements OnInit {
       if (this.userRoleChanged) {
         if (!this.compareData(this.newUserPrivilage, this.getUserPrivilage())) {
           isValueChange = true
-        } else {  
+        } else {
           isValueChange = false
         }
       }
     }
-    
+
     // console.log(this.preparePayload(isValueChange));
     // return
 

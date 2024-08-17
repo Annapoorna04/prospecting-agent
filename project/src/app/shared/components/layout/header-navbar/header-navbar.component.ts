@@ -121,9 +121,10 @@ export class HeaderNavbarComponent implements OnInit {
   RoleBasedMenu: any = {
     COMPANY: [
       { name: 'HOME', route: '/company/dashboard' },
-      { name: 'JOBS', route: '/company/jobs', featureId: 2 },
+      // , featureId: 2 
+      { name: 'JOBS', route: '/company/jobs'},
       { name: 'INTERVIEWS', route: '/company/interviews', featureId: 5 },
-      { name: 'FREELANCER', route: '/company/interviewers', featureId: 8 },
+      { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
       { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
       { name: 'PRICING', route: '/company/payments', featureId: 6 },
       { name: 'USERS', route: '/company/users', featureId: 3 },

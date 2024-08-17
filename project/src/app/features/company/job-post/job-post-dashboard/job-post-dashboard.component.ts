@@ -122,10 +122,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
     ],
     CLOSED: [
-      // {
-      //   label: 'Clone',
-      //   command: () => { },
-      // }
+      {
+        label: 'Clone',
+        command: () => { },
+      }
     ],
     DRAFTED: [
       {
@@ -152,10 +152,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       },
     ],
     CANCELLED: [
-      // {
-      //   label: 'Edit',
-      //   command: () => { },
-      // }
+      {
+        label: 'Clone',
+        command: () => { },
+      }
     ],
   };
   options: any;
@@ -361,6 +361,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
             let itemList: any = [...this.items[e.status]]
+            console.log(e);
+
+            if (e?.candidatesAppliedCount > 0) {
+              itemList = itemList.filter((dat: any) => dat?.label != 'Edit')
+            }
 
             if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
               e.menuItemList = [...itemList]
@@ -382,7 +387,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
                 });
               }
             }
-            e.menuItemList = [...itemList]
+
+
           })
 
           jobData.forEach((job: any) => {
@@ -664,6 +670,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  showUnauthorized() {
+    this.toastService.add({
+      summary: 'Unauthorized access',
+      severity: 'error',
+      detail: "You don't have permission. Please contact administrator.",
+    });
   }
 
 

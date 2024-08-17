@@ -297,6 +297,52 @@
                                         </ul>
                                     </div>
                                 </div>
+
+                                <div class="row mt-4">
+                                    <div class="skills-section">
+                                        <div class="skills-head ">
+                                            <div class="heading-job"><span>Interview Details</span></div>
+                                        </div>
+                                  
+                                        <p-table [value]="this.jobPostData?.jobPostInterviewDetails" [tableStyle]="{ 'min-width': '50rem' }"
+                                            class="interview-rounds">
+                                            <ng-template pTemplate="header">
+                                                <tr>
+                                                    <th>Round</th>
+                                                    <th>Interview Type</th>
+                                                    <th>Interview Round Type</th>
+                                                    <th>Interviewer Overall Experience</th>
+                                                    <th>Mandatory(Interviewer Relevant Experience)</th>
+                                                    <th>External Interviewer</th>
+                                                    <th>Automatic Schedule</th>
+                                                </tr>
+                                            </ng-template>
+                                            <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
+                                                <ng-container *ngIf="!jobInterviewRounds.isDeleted">
+    
+                                                    <tr>
+                                                        <td>{{ jobInterviewRounds.round }}</td>
+                                                        <td>{{ jobInterviewRounds.interviewType | idToNamePipe:
+                                                            'interviewTypeID' | async }}</td>
+                                                        <td>{{ jobInterviewRounds.interviewingType }}</td>
+                                                        <td>{{ jobInterviewRounds.interviewerExperence }}</td>
+                                                        <td>{{ getMandatorySkills(jobInterviewRounds.jobPostInterviewRoundSkillDetails) }}</td>
+                                                        <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No'
+                                                            }}
+                                                        </td>
+                                                        <td>{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
+                                                    </tr>
+                                                </ng-container>
+    
+                                            </ng-template>
+                                        </p-table>
+    
+    
+                                    </div>
+    
+                                </div>
+
+
                             </div>
                         </ng-container>
                         <ng-container *ngIf="!checkRole()">

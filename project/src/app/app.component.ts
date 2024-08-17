@@ -353,7 +353,6 @@ export class AppComponent implements OnInit {
     { route: '/company/view-interview', activityId: 6, featureId: 5 },
     { route: '/company/view-interview/interviewer-feedback', activityId: 6, featureId: 5 },
     { route: '/company/view-interview/candidate-feedback', activityId: 6, featureId: 5 },
-    { route: '/company/jobs', featureId: 2 },
     { route: '/company/interviews', featureId: 5 },
     { route: '/company/interviewers', featureId: 8 },
     { route: '/company/job-seeker', featureId: 4 },
@@ -364,6 +363,8 @@ export class AppComponent implements OnInit {
     { route: '/company/set-availability' },
     { route: '/company/reschedule-set-availability' },
     { route: '/company/reschedule-slot-selection' },
+    // , featureId: 2 
+    { route: '/company/jobs'},
   ]
 
 

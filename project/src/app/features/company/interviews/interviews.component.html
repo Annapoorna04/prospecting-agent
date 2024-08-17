@@ -137,7 +137,7 @@
                               <span class="mb-2">Interview Type</span>
 
                            </ng-template>
-                           <div class="d-flex flex-column">  
+                           <div class="d-flex flex-column">
                               <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                  <i class="pi pi-search"></i>
                                  <input pInputText type="text" placeholder="Search types" style="padding-right: 35px;"
@@ -191,7 +191,7 @@
                   <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
                   <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap"
                      style="gap: 20px;">
-                     <div class="center-text" style="gap:10px"> 
+                     <div class="center-text" style="gap:10px">
                         <!-- <p-checkbox name="pizza" value="Cheese"
                            [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                         <span>Select All</span> -->
@@ -295,16 +295,16 @@
                                     <span *ngIf="companySerice.getRoleManagementPrivilege(5,'Cancel')"
                                        class="material-symbols-outlined" pTooltip="Cancel Interview"
                                        tooltipPosition="top" (click)="onCancelInterview(interviewData)"
-                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        cancel
                                     </span>
 
                                     <span *ngIf="companySerice.getRoleManagementPrivilege(5,'Reshedule')"
                                        class="material-symbols-outlined" pTooltip="Reschedule Interview"
                                        tooltipPosition="left" (click)="rescheduleInterview(interviewData)"
-                                       [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject' ||interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject' ||interviewData?.status == 'InterviewCompleted'  || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        event_available
                                     </span>
                                  </div>

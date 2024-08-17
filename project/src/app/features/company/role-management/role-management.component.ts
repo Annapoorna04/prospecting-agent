@@ -239,7 +239,11 @@ export class RoleManagementComponent implements OnInit {
       const noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        // createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        if (noAccessIndex !== -1) {
+          const noAccessId = val.featuresActivities[noAccessIndex].companyActivityId;
+          val.featurePrivileges = val.featurePrivileges.filter((id: any) => id !== noAccessId);
+        }
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
@@ -275,7 +279,11 @@ export class RoleManagementComponent implements OnInit {
 
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        // createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
+        if (noAccessIndex !== -1) {
+          noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex].companyActivityId
+          val.selectedFeature = val.selectedFeature.filter((id: any) => id !== noAccessIndex);
+        }
       }
 
       if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {

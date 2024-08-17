@@ -350,7 +350,7 @@ export class ViewJobsComponent implements OnInit {
             this.loadingService.hideLoading();
           }
         })
-      }  
+      }
       else {
         this.loadingService.hideLoading();
       }
@@ -550,6 +550,20 @@ export class ViewJobsComponent implements OnInit {
     this.modalOptions.jobPostID = this.jobPostData.jobPostID;
   }
 
+  getMandatorySkills(skills: any) {
+    let temp: any[] = [];
+    if (skills?.length > 0) {
+      skills.forEach((skill: any, index: number) => {
+        if (skill?.isMandatory && (skill?.interviewerRelativeExperience)) {
+          let skillName = this.masterData?.skills?.find(c => c.skillID === skill?.skillID);
+          temp.push(` ${skillName?.skillName}(${skill?.interviewerRelativeExperience} Yrs)`)
+        }
+      })
+    }
+
+    return temp.toString();
+  }
+
   getUser(userId: number) {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
@@ -557,11 +571,11 @@ export class ViewJobsComponent implements OnInit {
   changeIndex(index: any) {
     this.activeTabIndex = index.index
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
-  }  
+  }
 
-  checkRole(): boolean{
-    if( this.loginData?.userType && this.loginData?.userType[0]=='COMPANY_USER'){
-      return this.companySerice.getRoleManagementPrivilege(2,'View Job Details',true);
+  checkRole(): boolean {
+    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+      return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
   }
 }

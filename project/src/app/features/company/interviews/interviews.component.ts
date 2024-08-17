@@ -311,13 +311,13 @@ export class InterviewsComponent implements OnInit {
     this.statusTemp = ''
     this.roundTemp = ''
     this.filterForm.get('interviewStatus')?.setValue([])
-    this.searchType('')  
+    this.searchType('')
     this.searchRound('')
     this.searchStatus('')
     this.fetchAllInterviews()
   }
 
-    
+
 
   fetchAllInterviews() {
     this.loader.showLoading()
@@ -353,7 +353,7 @@ export class InterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        let errorMessage: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
           detail: errorMessage,
@@ -687,7 +687,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Cancel Interview',
@@ -695,7 +695,7 @@ export class InterviewsComponent implements OnInit {
       });
       return;
     }
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.confirmationService.confirm({
@@ -741,10 +741,10 @@ export class InterviewsComponent implements OnInit {
 
   rescheduleInterview(interviewData: InterviewSchedule) {
     // this.reschedulePopup = true
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
@@ -752,7 +752,7 @@ export class InterviewsComponent implements OnInit {
       });
       return;
     }
-    
+
     this.confirmationService.confirm({
       message: 'Are you sure you want to reschedule this interview?',
       header: 'Confirmation',
@@ -787,7 +787,7 @@ export class InterviewsComponent implements OnInit {
               detail: this.userService.getErrorMassage()
             })
           }
-        }) 
+        })
       },
       reject: () => {
       }
