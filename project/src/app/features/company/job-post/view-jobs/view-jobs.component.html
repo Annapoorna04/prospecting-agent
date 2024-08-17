@@ -298,12 +298,12 @@
                                     </div>
                                 </div>
 
-                                <div class="row mt-4">
+                                <div *ngIf="this.loginData?.userType && (this.loginData?.userType[0] == 'COMPANY_USER' || this.loginData?.userType[0] == 'COMPANY_ADMIN')" class="row mt-4">
                                     <div class="skills-section">
                                         <div class="skills-head ">
                                             <div class="heading-job"><span>Interview Details</span></div>
                                         </div>
-                                  
+                                   
                                         <p-table [value]="this.jobPostData?.jobPostInterviewDetails" [tableStyle]="{ 'min-width': '50rem' }"
                                             class="interview-rounds">
                                             <ng-template pTemplate="header">
