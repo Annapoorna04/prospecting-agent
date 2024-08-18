@@ -134,13 +134,13 @@
                 width: 100%;
                 padding: 10px 0px;">
                     <div *ngFor="let dat of data.data;let innerInd = index"
-                        style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;">
-                        <!-- [ngStyle]="{'background-color' : checkIfHasInterview(ind,innerInd) ? '#1BA80F' : '','color': checkIfHasInterview(ind, innerInd) ? 'white' : '' }" -->
-                        <span *ngIf="checkIfHasInterview(ind,innerInd)" style="cursor: pointer;" pTooltip="Event scheduled for this date and time slot">
+                        style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;" [pTooltip]=" checkIfHasInterview(ind,innerInd) ? 'Event scheduled for this date and time slot' : ''"
+                        [ngStyle]="{'background-color' : checkIfHasInterview(ind,innerInd) ? '#1BA80F' : '','color': checkIfHasInterview(ind, innerInd) ? 'white' : '' }">
+                        <span *ngIf="checkIfHasInterview(ind,innerInd)" style="cursor: pointer;display: flex;align-items: center;" >
                             <span class="material-symbols-outlined green" >
                                 event
                             </span>
-                        </span>  <span style="padding: 0px 4px;">{{dat.startTime}} - {{dat.endTime}}</span>
+                        </span>  <span style="padding: 0px 4px;display: flex;align-items: center;">{{dat.startTime}} - {{dat.endTime}}</span>
                         <span *ngIf="!checkIfHasInterview(ind,innerInd)"
                             style="display: flex;flex-direction: row;gap: 10px;">
                             <svg (click)="removeDatewiseData(data,ind,innerInd)"
