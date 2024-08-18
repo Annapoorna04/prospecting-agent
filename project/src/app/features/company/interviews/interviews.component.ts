@@ -695,7 +695,7 @@ export class InterviewsComponent implements OnInit {
       });
       return;
     }
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.confirmationService.confirm({
@@ -741,7 +741,7 @@ export class InterviewsComponent implements OnInit {
 
   rescheduleInterview(interviewData: InterviewSchedule) {
     // this.reschedulePopup = true
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {

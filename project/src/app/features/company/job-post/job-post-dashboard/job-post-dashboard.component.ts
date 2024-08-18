@@ -387,6 +387,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
                 });
               }
             }
+            e.menuItemList = [...itemList]
+
 
 
           })

@@ -38,9 +38,9 @@ export class UpdateUserComponent implements OnInit {
   userData: any;
 
   constructor(
-    private route: ActivatedRoute,
+    private route: ActivatedRoute,  
     private router: Router,
-    private companyService: CompanyService,
+    public companyService: CompanyService,
     private userService: UserService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService

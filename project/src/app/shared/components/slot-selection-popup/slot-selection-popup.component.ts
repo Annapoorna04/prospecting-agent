@@ -123,10 +123,9 @@ export class SlotSelectionPopupComponent {
       selectedSlotEmail: finalPayload,
       userID: this.loginData.user.userID,
       jobPostID: this.interviewData.jobPostID,
-      level: 0,
+      level: this.interviewData?.currentRound,
       interviewScheduleID: this.interviewData.interviewScheduleID
     }
-    console.log({ payload: this.submitPayload, interviewData: this.interviewData })
     this.commonService.SubmitPreferredSlotsForReschedulePopup(this.submitPayload).subscribe({
       next: (res: any) => {
         if (res.success) {

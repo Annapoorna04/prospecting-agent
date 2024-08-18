@@ -135,7 +135,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       case 'OnHold':
         return 'On Hold';
       default:
-        return statusName; 
+        return statusName;
     }
   }
 
@@ -373,8 +373,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
         })
         this.paginationArray = []
         this.interviewList = data.data.interviewSearchData
-        this.interviewList = this.interviewList.map((interviewData:any)=>{
-          let formData = {...interviewData}
+        this.interviewList = this.interviewList.map((interviewData: any) => {
+          let formData = { ...interviewData }
           // formData.startTime = formData.startTime.split(' ');
           // if(formData.startTime.length > 2)
           //   {
@@ -665,20 +665,20 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   onViewInterview(interviewData: InterviewSchedule) {
     // console.log(interviewData)
-    this.router.navigateByUrl(`jobseeker/view-interview/${interviewData.interviewScheduleID}`, { state: {login: 'candidate'} })
+    this.router.navigateByUrl(`jobseeker/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'candidate' } })
   }
 
-  onCancelInterview(interviewData: InterviewSchedule){
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+  onCancelInterview(interviewData: InterviewSchedule) {
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
-        summary: 'Error - Cancel Interview',
+        summary: 'Error - Cancel Interview',  
         detail: 'The interview has already been completed and cannot be canceled.'
       });
       return;
     }
-    
-    if(interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+
+    if (interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status?.toLowerCase() == 'rescheduled') {
       return;
     }
     this.confirmationService.confirm({
@@ -697,7 +697,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
         }
         this.candidateService.cancelinterviewbycandidate(payload).subscribe({
           next: (res: any) => {
-            if(res.success){
+            if (res.success) {
               this.loader.hideLoading();
               console.log(res)
               this.toastService.add({
@@ -731,11 +731,11 @@ export class JobSeekerInterviewsComponent implements OnInit {
     this.router.navigateByUrl(`jobseeker/view-feedback/${interViewData.interviewScheduleID}`);
   }
 
-  rescheduleInterview(interviewData: InterviewSchedule){
+  rescheduleInterview(interviewData: InterviewSchedule) {
     if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
-    if(this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)){
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
@@ -751,7 +751,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
         this.commonService.CheckSlotAvailabilityForReschedule(interviewData.interviewerID).subscribe({
           next: (res: any) => {
             console.log(res)
-            if(res.data){
+            if (res.data) {
               // this.router.navigate([`jobseeker/reschedule-set-availability`],  {
               //   queryParams: {
               //     interviewScheduleID: interviewData.interviewScheduleID,
@@ -762,13 +762,13 @@ export class JobSeekerInterviewsComponent implements OnInit {
               // })
               this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
                 next: (res: any) => {
-                  if(res.data){
-                    if(res.success){
+                  if (res.data) {
+                    if (res.success) {
                       this.slotSelectionPopup = true;
                       this.slotData = res.data;
                       this.interviewData = interviewData;
-                    } 
-                  } 
+                    }
+                  }
                 }, error: (err: Error) => {
                   this.toastService.add({
                     severity: 'error',
@@ -779,15 +779,15 @@ export class JobSeekerInterviewsComponent implements OnInit {
               })
             } else {
               let data = {
-                  interviewScheduleID: interviewData.interviewScheduleID,
-                  candidateUserID: interviewData.candidateID,
-                  interviewerUserID: interviewData.interviewerID,
-                  jobPostID: interviewData.jobPostID,
-                  userID: this.loginData.userID,
+                interviewScheduleID: interviewData.interviewScheduleID,
+                candidateUserID: interviewData.candidateID,
+                interviewerUserID: interviewData.interviewerID,
+                jobPostID: interviewData.jobPostID,
+                userID: this.loginData.userID,
               }
               this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
                 next: (res: any) => {
-                  if(res.success) {
+                  if (res.success) {
                     this.toastService.add({
                       severity: 'Success',
                       summary: 'Success - Reschedule Interview',
@@ -818,7 +818,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
     })
   }
 
-  showToastMessage(message: any){
+  showToastMessage(message: any) {
     this.toastService.add({
       severity: message.severity,
       summary: message.summary,
@@ -826,12 +826,12 @@ export class JobSeekerInterviewsComponent implements OnInit {
     })
   }
 
-  closePopup(){
+  closePopup() {
     this.slotSelectionPopup = false;
   }
 
-  showLoading(event: any){
-    if(event){
+  showLoading(event: any) {
+    if (event) {
       this.loader.showLoading();
     } else this.loader.hideLoading();
   }

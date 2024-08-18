@@ -165,7 +165,7 @@
                                                         <span>{{data?.count}}</span>
                                                     </div>
                                                 </li>
-                                            </ng-container>  
+                                            </ng-container>
                                         </ng-container>
                                     </ng-container>
 
@@ -199,7 +199,7 @@
                     <div class="col-lg-9">
                         <div class="d-flex flex-row w-full tile tab-tile flex-wrap  justify-content-between"
                             style="gap: 20px;">
-                            <div class="center-text" style="gap:10px"> 
+                            <div class="center-text" style="gap:10px">
                                 <!-- <p-checkbox name="pizza" value="Cheese"
                                     [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                                 <span style="white-space: nowrap;">Select All</span> -->
@@ -307,7 +307,7 @@
 
                                                 <span class="material-symbols-outlined" pTooltip="Cancel Interview"
                                                     tooltipPosition="top" (click)="onCancelInterview(interviewData)"
-                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
                                                     [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                                     cancel
                                                 </span>
@@ -356,8 +356,9 @@
                                                 async}}
                                             </div>
                                         </div>
-                                        <div>
-                                            <button *ngIf="!interviewData?.interviewerFeedbackID"
+                                        <div>  
+
+                                            <button *ngIf="interviewData.status == 'FeedbackRemaining'"
                                                 style="height: 39.5px; border-radius: 40px;" pButton pRipple
                                                 type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
                                                 (click)="onAddFeedback(interviewData)">

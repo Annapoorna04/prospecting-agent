@@ -291,12 +291,12 @@
                                        style="color: #1BA80F !important;cursor: pointer;">
                                        visibility
                                     </span>
-
+  
                                     <span *ngIf="companySerice.getRoleManagementPrivilege(5,'Cancel')"
                                        class="material-symbols-outlined" pTooltip="Cancel Interview"
                                        tooltipPosition="top" (click)="onCancelInterview(interviewData)"
-                                       [style.color]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                       [style.cursor]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                       [style.color]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.cursor]="interviewData?.status == 'Reject'||interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled'  || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        cancel
                                     </span>
 

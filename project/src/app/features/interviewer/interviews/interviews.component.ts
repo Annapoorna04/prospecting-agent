@@ -688,12 +688,12 @@ export class InterviewsComponent implements OnInit {
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
-        summary: 'Error - Cancel Interview',
+        summary: 'Error - Cancel Interview',  
         detail: 'The interview has already been completed and cannot be canceled.'
       });
       return;
     }
-    if (interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status?.toLowerCase() == 'rescheduled') {
       return;
     }
     this.confirmationService.confirm({

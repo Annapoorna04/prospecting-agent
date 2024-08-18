@@ -2,7 +2,7 @@
    <!-- SIDEBAR SECTION -->
    <hb-sidebar></hb-sidebar>
    <!-- END OF SIDE BAR SECTION -->
- 
+
    <!-- PAGE CONTENT SECTION -->
    <div class="page-content" style="overflow: unset;">
       <hb-header-navbar feature="company"></hb-header-navbar>
@@ -41,7 +41,7 @@
                      </div>
                   </p-panel>
                   <hr>
- 
+
                   <p-panel #toggleablePanel1 [toggleable]="true">
                      <ng-template pTemplate="header">
                         <span class="mb-2">Job Status</span>
@@ -122,7 +122,7 @@
                <h2 style="white-space: nowrap;">All Jobs ({{jobDashboardResponse?.totalRecords || 0}})</h2>
                <div class="d-flex justify-items-between align-items-center flex-wrap "
                   style="gap: 20px;justify-content: space-between;">
- 
+
                   <div class="d-flex flex-wrap" style="gap: 20px;">
                      <button pButton class="me-1 d-flex flex-row"
                         style="background: #1BA80F;border-radius: 4px;gap: 4px;">
@@ -174,23 +174,23 @@
                No Data Found.
             </div>
             <div *ngFor="let data of jobList;" class="tile" style="position:relative;margin: 10px 0px;">
- 
+
                <!-- <div [ngStyle]="{'background': getColorBasedOnJobStatus(data?.status)}"
                   style="position: absolute;top: 10%; right: 12%;color: white; border-radius: 40px;padding: 4px 10px;">
                   {{data?.status === 'Active' ? '' : 'Reopen' | titlecase}}
                </div> -->
- 
+
                <!-- {{companySerice.getRoleManagementPrivilege(2,'Job Update')}}
                {{companySerice.getRoleManagementPrivilege(2,'Job Close')}}
-               {{data?.postedBY == loginData?.email}}
-               {{data?.menuItemList?.length }} -->
-               
+               {{data?.postedBY == loginData?.email}}-->
+               <!-- {{data?.menuItemList?.length }} -->
+
                <div
                   *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Update') || companySerice.getRoleManagementPrivilege(2,'Job Close') || data?.postedBY == loginData?.email"
                   style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                    
                   </p-menu> -->
- 
+
                   <ng-container *ngIf="data?.menuItemList?.length > 0">
                      <p-menu #menu [model]="data?.menuItemList" [popup]="true">
                         <ng-template pTemplate="item" let-item>
@@ -200,7 +200,7 @@
                                  <span> {{ item?.label }}</span>
                               </div>
                            </div>
- 
+
                         </ng-template>
                      </p-menu>
                      <div (click)="menu.toggle($event)" style="cursor: pointer;">
@@ -209,26 +209,26 @@
                         </span>
                      </div>
                   </ng-container>
- 
- 
- 
+
+
+
                   <!-- <p-menu class="dash-menu" #menu [model]="items" [popup]="true"></p-menu>
                      <p-button class="sort-button" iconPos="right" type="button" icon="pi pi-chevron-down"
                         label="{{toggleNewest.default}}" (click)="sortOptions.toggle($event)"></p-button>
                 -->
- 
- 
- 
- 
- 
+
+
+
+
+
                </div>
                <div style="display: flex; gap: 10px;">
                   <!-- <input id="-selection" type="checkbox" style="width: 16px; height: 16px;" /> -->
                   <div class="d-flex" style="flex:1;flex-direction: column; gap: 20px;">
- 
+
                      <div style="display: flex;gap: 15px;flex-wrap: wrap;">
                         <div class="d-flex flex-row" style="gap: 10px;">
- 
+
                            <div class="job-title-portion"
                               (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : showUnauthorized()">
                               {{data?.title}}</div>
@@ -272,10 +272,10 @@
                                  </div>
                               </div>
                            </div>
- 
+
                            <div class="d-flex location-on-job" style="align-items: center;">
                               <span style="color: #1BA80F;" class="material-symbols-outlined"> location_on </span>
- 
+
                               <span class="ms-2 me-5">
                                  {{data.jobPostLocations[0]}}<span *ngIf="data.jobPostLocations.length>1"
                                     class="ms-1">...</span>
@@ -285,8 +285,8 @@
                               </ng-container> -->
                               </span>
                            </div>
- 
- 
+
+
                         </div>
                         <div class="d-flex flex-row gap-2">
                            <div style="cursor: pointer;">
@@ -300,7 +300,7 @@
                            </div>
                         </div>
                      </div>
- 
+
                   </div>
                </div>
             </div>
@@ -315,13 +315,13 @@
       <hb-email-footer></hb-email-footer>
    </div>
 </div>
- 
+
 <hb-spinner></hb-spinner>
- 
+
 <p-dialog header="Add reason for closing the job" [(visible)]="closeJobPostModal" [modal]="true"
    [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
    <form [formGroup]="closeJobForm" (ngSubmit)="onJobPostUpdateStatus()">
- 
+
       <input class="radio" type="radio" id="first" name="xyz" [formControl]="closeJobForm.controls.radio" value="1">
       <label class="ms-2" for="first">Positions fulfilled</label><br>
       <input class="radio" type="radio" id="second" name="xyz" [formControl]="closeJobForm.controls.radio" value="2">
@@ -338,7 +338,7 @@
       </div>
    </form>
 </p-dialog>
- 
+
 <p-dialog header="Title" [className]="'info-ok'" [(visible)]="isSufficientCreditJobModal" [modal]="true"
    [style]="{width: 'clamp(192px,80%,605px)'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false"
    [closable]="false">
@@ -361,14 +361,14 @@
       <h3 style="font-size: 20px;">You don't have sufficient balance for proceeding to post a Job. Please check your
          Subscription Plan.</h3>
    </ng-template>
- 
+
    <ng-template pTemplate="footer">
       <button pButton class="p-button-success"
          style="float: right; margin-right: 2px; color: #ffffff;background: #627e9a;" type="button" label="OK"
          (click)="isSufficientCreditJobModal=false"></button>
    </ng-template>
 </p-dialog>
- 
+
 <p-confirmDialog #cd [style]="{width: '40vw'}">
    <ng-template pTemplate="header">
       <h2>Confirmation</h2>
