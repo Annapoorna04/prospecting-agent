@@ -105,7 +105,9 @@ export class HeaderNavbarComponent implements OnInit {
 
     }
 
-    this.commonService.updateCreditPoints()
+    if(this.loggedInUser?.userType?.toLowerCase() == 'company_admin'){
+      this.commonService.updateCreditPoints()
+    }
       
 
   }

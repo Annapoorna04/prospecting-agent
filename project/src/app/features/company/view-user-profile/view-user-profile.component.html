@@ -368,7 +368,6 @@
             </ng-container>
          </div>
       </div>
-      <p-toast></p-toast>
 
       <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '50vw'}"
          [contentStyle]="{'overflow': 'auto'}">
@@ -406,7 +405,7 @@
                </div>
 
                <div class="col-lg-6 col-md-6">
-                  <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
+                  <hb-calendar-input appendTo="body" placeholder="Select Date of Birth" label="DOB" [required]="true"
                      [maxDate]="maxDate" [control]="basicDetailsFormGroup.controls.dob">
                      <ng-container errorMessages>
                         <small class="block text-danger"

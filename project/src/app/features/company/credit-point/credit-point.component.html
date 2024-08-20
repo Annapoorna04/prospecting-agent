@@ -9,8 +9,8 @@
                 <div style="position: relative;">
                     <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px'}">
                     </p-progressBar>
-                    <div class="used-points">{{currentPlanDetails?.usedPoints}}</div>
-                    <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>
+                    <div class="used-points" pTooltip="Used Points" tooltipPosition="top">{{currentPlanDetails?.usedPoints}}</div>
+                    <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">{{currentPlanDetails?.remainingPoints}}</div>
                 </div>
             </div>
             <div class="float-right">

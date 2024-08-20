@@ -23,6 +23,7 @@
     [showIcon]="showIcon"
     [selectionMode]="selectionMode"
     (onSelect)="handleSelectEvent($event)"
+    [appendTo]="appendTo"
   ></p-calendar>
   <ng-container *ngIf="control.touched">
     <ng-content select="[errorMessages]"></ng-content>

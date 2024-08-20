@@ -394,6 +394,10 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
   }
 
+  getcompanypointlog(companyID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/Payment/getcompanypointlog?companyid=${companyID}`)
+  }
+
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

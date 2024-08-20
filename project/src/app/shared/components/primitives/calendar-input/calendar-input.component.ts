@@ -33,6 +33,7 @@ export class CalendarInputComponent {
   @Input() disabled: boolean = false;
   @Input() showIcon: boolean = false;
   @Input() selectionMode: any = 'single';
+  @Input() appendTo: any = '';
 
   @Output() onChange = new EventEmitter<Event>();
 

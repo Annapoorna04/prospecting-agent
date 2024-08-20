@@ -37,10 +37,10 @@ export class ViewUserProfileComponent {
   ];
   maxDate: Date = new Date();
   basicDetailsFormGroup = new FormGroup({
-    role: new FormControl(null, [Validators.required]),
+    role: new FormControl(null),
     department: new FormControl(null, [Validators.required]),
     gender: new FormControl(null, [Validators.required]),
-    dob: new FormControl<Date | null>(null, [Validators.required]),
+    dob: new FormControl<null | any>(null, [Validators.required]),
     countryID: new FormControl(null, [Validators.required]),
     stateID: new FormControl(null, [Validators.required]),
     cityID: new FormControl(null, [Validators.required]),
@@ -302,7 +302,9 @@ export class ViewUserProfileComponent {
           });
         }
 
-        this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
+        if(data.data.dateOfBirth){
+          this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
+        }
         this.clonedFetchedData = JSON.parse(JSON.stringify(this.fetchedData))
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
@@ -316,7 +318,7 @@ export class ViewUserProfileComponent {
           role: this.fetchedData?.industryRoleID,
           department: this.fetchedData?.departmentID,
           gender: this.fetchedData?.gender,
-          dob: new Date(this.fetchedData.dateOfBirth),
+          dob: this.fetchedData.dateOfBirth ? new Date(this.fetchedData.dateOfBirth) : '',
           countryID: this.fetchedData?.countryID,
           stateID: this.fetchedData?.stateID,
           cityID: this.fetchedData?.cityID,
@@ -611,7 +613,7 @@ export class ViewUserProfileComponent {
 
 
   setPhoneNumber() {
-    var match = this.fetchedData.mobile.match(/\+(\d+)-(\d+)/);
+    var match = this.fetchedData?.mobile?.match(/\+(\d+)-(\d+)/);
     if (match) {
       const currentCountryIsd = match[1];
       const remainingNumbers = match[2];

@@ -234,14 +234,18 @@
                             Purchase&nbsp;Date&nbsp;:
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            {{paymentDetails?.transactionDate | date:'dd-MM-YYYY'}}
+                            {{currentPlanDetails?.companySubscriptionPlan?.planStartDate | date:'dd-MM-YYYY'}}
                         </div>
     
                         <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
                             Expiry&nbsp;Date&nbsp;:
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            {{paymentDetails?.subscriptionExpiryDate | date:'dd-MM-YYYY'}}
+                            @if(currentPlanDetails?.companySubscriptionPlan?.paymentCycle == 'monthly'){
+                                {{currentPlanDetails?.companySubscriptionPlan?.subscriptionEndDate | date:'dd-MM-YYYY'}}
+                            } @else {
+                                {{currentPlanDetails?.companySubscriptionPlan?.planEndDate | date:'dd-MM-YYYY'}}
+                            }
                         </div>
     
                     </div>
