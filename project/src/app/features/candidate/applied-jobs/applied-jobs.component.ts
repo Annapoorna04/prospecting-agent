@@ -210,7 +210,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         severity: 'Success',
                         detail: data.message,
                     });
-
+                    this.checkedCheckbox = true
                     this.loaderService.hideLoading()
                 }, error: (err: any) => {
                     this.toastService.add({
