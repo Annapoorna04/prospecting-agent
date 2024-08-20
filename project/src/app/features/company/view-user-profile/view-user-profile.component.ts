@@ -371,13 +371,14 @@ export class ViewUserProfileComponent {
         life: 3000
       });
       return
-    }
+    }  
     this.basicDetailsFormGroup.markAllAsTouched()
     if (this.basicDetailsFormGroup.invalid) {
       return
     }
     this.fetchedData.departmentID = this.basicDetailsFormGroup.get('department')?.value;
     this.fetchedData.mobile = this.number;
+    this.fetchedData.gender = this.basicDetailsFormGroup.get('gender')?.value;
     this.fetchedData.address = this.basicDetailsFormGroup.get('address')?.value;
     this.fetchedData.postalCode = this.basicDetailsFormGroup.get('postalCode')?.value;
     this.fetchedData.cityID = this.basicDetailsFormGroup.get('cityID')?.value;
