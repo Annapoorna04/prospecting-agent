@@ -562,12 +562,12 @@
                   </hb-dropdown>
                 </div> -->
               <div class="col-lg-4 col-md-6">
-                @if (jobPostInterviewFormGroup.get('interviewType')?.value != 1) {
+                <!-- @if (jobPostInterviewFormGroup.get('interviewType')?.value != 1) { -->
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                         jobPostInterviewFormGroup.controls.interviewerExperence
                       " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
                 </hb-numeric>
-                }
+                <!-- } -->
               </div>
               <div class="col-lg-4 col-md-6">
                 <hb-numeric [label]="'Max Candidates Accept'" [control]="
@@ -676,10 +676,8 @@
                 </div>
               </div>
 
-              <div class="row" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
+              <!-- <div class="row" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
                 <div class="col-lg-4 col-md-6">
-                  <!-- <hb-numeric [label]="'Total no of Questions'" [control]="jobPostInterviewFormGroup.controls.maxCandidatesAccept" placeholder="Select total no of questions" [minValue]="1" [required]="true">
-                  </hb-numeric> -->
                   <hb-dropdown [label]="'Total no. of Questions'"
                     [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="label" optionLabel="label"
                     [options]="numberOfQuestions" [required]="true" placeholder="No. of questions"
@@ -700,7 +698,7 @@
                     [minValue]="1" [maxValue]="100" [required]="true">
                   </hb-numeric>
                 </div>
-              </div>
+              </div> -->
 
               <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
 
