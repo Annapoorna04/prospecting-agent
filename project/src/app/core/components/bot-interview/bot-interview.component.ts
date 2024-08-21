@@ -1,4 +1,4 @@
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { Component, ElementRef, Inject, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { environment } from '../../../../environments/environment';
@@ -102,6 +102,7 @@ export class BotInterviewComponent {
   isCameraOn: boolean = false;
   visible = false
   questionset: any
+  token!: string
   constructor(
     private rotuer: Router,
     private userService: UserService,
@@ -111,8 +112,7 @@ export class BotInterviewComponent {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
-    private router: Router,
-    private renderer2: Renderer2,
+    private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document,
 
@@ -121,13 +121,28 @@ export class BotInterviewComponent {
 
   async ngAfterViewInit() {
     // await this.setupDevicesid();
+    this.token = this.route.snapshot.queryParams['token'];
 
-    this.fetchQuestionSet()
+    this.commonService.getbotquestions(this.token).subscribe({
+      next: (res: any) => {
+        console.log(res)
+        if(res.success){
+          this.fetchQuestionSet(res)
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error: Bot Interview',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+
 
   }
 
-  fetchQuestionSet() {
-
+  fetchQuestionSet(apiresponse: any) {
+    this.apiresponse = apiresponse
     if (isPlatformBrowser(this.platformId)) {
 
       let data: any = localStorage.getItem('hiperbrains-state');
@@ -153,8 +168,6 @@ export class BotInterviewComponent {
       console.log("question-set", this.questionset)
       this.loadingService.hideLoading()
     }
-
-
 
   }
 

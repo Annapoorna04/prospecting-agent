@@ -221,7 +221,8 @@ export interface InterviewSchedule {
   interviewerID: number;
   candidateID: number;
   localTime:any,
-  localDate:any
+  localDate:any,
+  resheduleCount: number;
 }
 
 export interface CandidateDetails {

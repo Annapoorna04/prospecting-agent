@@ -732,7 +732,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterview(interviewData: InterviewSchedule) {
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {

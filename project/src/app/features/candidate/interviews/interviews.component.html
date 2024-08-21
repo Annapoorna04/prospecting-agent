@@ -277,6 +277,9 @@
                                  <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
                                        Round:</span>
                                     {{interviewData?.currentRound }}</div>
+
+                                    <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule Count:</span>
+                                       {{interviewData?.resheduleCount }}</div>
                               </div>
 
                            </div>
@@ -298,8 +301,8 @@
 
                                  <span class="material-symbols-outlined" pTooltip="Reschedule Interview"
                                  tooltipPosition="top" (click)="rescheduleInterview(interviewData)"
-                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                    [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                    [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                     event_available
                                  </span>
                               </div>

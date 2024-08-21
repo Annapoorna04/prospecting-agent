@@ -741,7 +741,7 @@ export class InterviewsComponent implements OnInit {
 
   rescheduleInterview(interviewData: InterviewSchedule) {
     // this.reschedulePopup = true
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {

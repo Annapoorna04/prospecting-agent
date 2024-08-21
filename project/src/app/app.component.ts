@@ -383,7 +383,7 @@ export class AppComponent implements OnInit {
       })
       .then((serviceWorkerRegistration) => {
         getToken(this.msg, {
-          vapidKey: `BB2RSX4Ctwb2_rszqfO5TgqfsfKsx8i7Ipkqv3YT2PNf8WDa5TRX1i-FJ-aIQ-7dIiY4X1Rnbh9crwfLEWNtTyg`,
+          vapidKey: `BEYW7E1o2n280iNK_gmrPjasT9bSKYE-ucDRtMrP167UvBgyz7m-gcCDyYHAyKPAu_q_G0ZFPKC2O1uFuiXF6h0`,
           serviceWorkerRegistration: serviceWorkerRegistration,
         }).then((x: any) => {
           sessionStorage.setItem('FCM_TOKEN', x)

@@ -398,6 +398,18 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/Payment/getcompanypointlog?companyid=${companyID}`)
   }
 
+  getbotquestions(token: string){
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getbotquestions?token=${token}`)
+  }
+
+  submitanswer(payload: any){
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitanswer`, payload)
+  }
+
+  submitbotinterview(token: string){
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/submitbotinterview?token=${token}`)
+  }
+  
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>
