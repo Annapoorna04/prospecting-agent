@@ -63,6 +63,10 @@ main {
    }
 }
 
+.red {
+   color: red;
+ }
+
 main {
    label {
       color: black;
@@ -156,3 +160,7 @@ video {
       font-weight: 500;
    }
 }
+
+:host ::ng-deep .p-dialog-header{
+   display: none;
+ }
