@@ -157,7 +157,7 @@ export class CalendarNewComponent implements OnInit {
     headerToolbar: {
       right: 'prev,next today',
       center: 'title',
-      left: 'prevYear,nextYear',
+      left: '',
     },
     initialView: 'dayGridMonth',
     initialEvents: [],
@@ -203,7 +203,7 @@ export class CalendarNewComponent implements OnInit {
       let data: any = localStorage.getItem('loginData');
       if (data) {
         data = JSON.parse(data);
-        if (data?.companyID) {  
+        if (data?.companyID) {
           this.isCompanyUser = true
         }
       }
@@ -525,6 +525,46 @@ export class CalendarNewComponent implements OnInit {
 
     this.currentActiveMonth = newMonth + 1
     this.currentActiveYear = newYear
+
+    const currentDate = e.start; // start date of the current view
+    const today = new Date();
+
+    console.log('Current Date:', currentDate);
+    console.log('Today:', today);
+
+    setTimeout(() => {
+      // Disable/Enable Previous button
+      const prevButton: any = document.querySelector('.fc-prev-button');
+
+      // Disable the Previous button if the calendar is showing the current month
+      console.log(this.currentActiveYear);
+      console.log(today.getFullYear());
+      console.log(this.currentActiveMonth);
+      console.log(today.getMonth());
+
+      if (
+        this.currentActiveYear === today.getFullYear() &&
+        this.currentActiveMonth === today.getMonth() + 1
+      ) {
+        prevButton.setAttribute('disabled', 'true');
+        console.log('Disabling previous button');
+      } else {
+        prevButton.removeAttribute('disabled');
+        console.log('Enabling previous button');
+      }
+
+      // Disable/Enable Next button
+      const threeMonthsLater = new Date(today.getFullYear(), today.getMonth() + 3, 0);
+      const nextButton: any = document.querySelector('.fc-next-button');
+
+      if (currentDate >= threeMonthsLater) {
+        nextButton.setAttribute('disabled', 'true');
+        console.log('Disabling next button');
+      } else {
+        nextButton.removeAttribute('disabled');
+        console.log('Enabling next button');
+      }
+    }, 0);
 
     this.renderType = e?.view?.type
     if (e?.view?.type == "dayGridMonth") {
@@ -992,13 +1032,13 @@ export class CalendarNewComponent implements OnInit {
 
         // Hide menu on blur (click outside)
         if (typeof document !== 'undefined') {
-        document.addEventListener('click', (e: any) => {
-          if (!menuDiv.contains(e.target) && !span.contains(e.target)) {
-            this.renderer.setStyle(menuDiv, 'display', 'none');
-            isMenuVisible = false;
-          }
-        });
-      }
+          document.addEventListener('click', (e: any) => {
+            if (!menuDiv.contains(e.target) && !span.contains(e.target)) {
+              this.renderer.setStyle(menuDiv, 'display', 'none');
+              isMenuVisible = false;
+            }
+          });
+        }
 
         this.renderer.listen(arg.el, 'mouseenter', () => {
           const localSelectedStartDate = new Date(this.selectedStartDate.toLocaleString('en-US', { timeZone: this.currentTiemZone }));
@@ -2142,7 +2182,7 @@ export class CalendarNewComponent implements OnInit {
 
   isTimeGreaterThan(firstTime: any, secondTime: any) {
     if (secondTime.trim() === firstTime.trim()) {
-      return true;  
+      return true;
     }
     if (secondTime.trim() === '12:00 AM') {
       return false;

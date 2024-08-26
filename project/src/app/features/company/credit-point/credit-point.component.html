@@ -33,23 +33,23 @@
                     </div>
                 </div>
                 <div class="mt-3">
-                    <p-table [value]="plans" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}"
-                        styleClass="p-datatable-gridlines">
+                    <p-table [value]="plans" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
+                        styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                         <ng-template pTemplate="header">
                             <tr>
                                 <th>S.No</th>
-                                <th pSortableColumn="date">Date<p-sortIcon field="date"></p-sortIcon></th>
-                                <th pSortableColumn="activity">Activity<p-sortIcon field="activity"></p-sortIcon></th>
-                                <th pSortableColumn="pointsUsed">Points Used<p-sortIcon field="pointsUsed"></p-sortIcon>
+                                <th pSortableColumn="modifiedDate">Date<p-sortIcon field="date"></p-sortIcon></th>
+                                <th pSortableColumn="remarks">Activity<p-sortIcon field="activity"></p-sortIcon></th>
+                                <th pSortableColumn="totalPoints">Points Used<p-sortIcon field="pointsUsed"></p-sortIcon>
                                 </th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-plan let-i="rowIndex">
                             <tr>
                                 <td>{{i + 1}}</td>
-                                <td>{{plan.date}}</td>
-                                <td>{{plan.activity}}</td>
-                                <td>{{plan.pointsUsed}}</td>
+                                <td>{{plan.modifiedDate | date: 'mediumDate' }}</td>
+                                <td>{{plan.remarks}}</td>
+                                <td>{{plan.totalPoints}}</td>
                             </tr>
                         </ng-template>
                     </p-table>
