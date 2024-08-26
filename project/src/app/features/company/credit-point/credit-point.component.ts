@@ -7,6 +7,7 @@ import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { CommonService } from '../../../shared/services/common.service';
+import { FormControl, Validators } from '@angular/forms';
 
 @Component({
   selector: 'hb-credit-point',
@@ -19,14 +20,18 @@ export class CreditPointComponent {
   viewPlanPopup: boolean = false;
   topupDropdown: any[] = [{
     label: 100,
+    amount: 100,
     value: 1
-  },{
-    label: 200,
+  }, {
+    label: 500,
+    amount: 500,
     value: 2
-  },{
-    label: 300,
+  }, {
+    label: 1000,
+    amount: 1000,
     value: 3
-  }]
+  }
+  ]
 
   loginData: any;
   currentPlanDetails: any;
@@ -34,13 +39,15 @@ export class CreditPointComponent {
     date: '11-12-2023',
     activity: 'BOT interview with 10 questions',
     pointsUsed: 20
-  },{
+  }, {
     date: '05-12-2023',
     activity: 'BOT interview with 5 questions',
     pointsUsed: 10
   }]
   topUpAmount: number = 0;
+  topupQuantity!: number
   routeData: any;
+  topUpDetails: any;
 
   images = {
     credit: `${environment.imageSrc}/credit.png`,
@@ -62,17 +69,23 @@ export class CreditPointComponent {
     private loadingService: LoadingSpinnerService,
     @Inject(DOCUMENT) private document: Document,
     @Inject(PLATFORM_ID) private platformId: Object,
-  ){
+  ) {
 
   }
 
-  ngOnInit(){
+  ngOnInit() {
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
     this.paymentService.GetCompanySubscriptionPlanDetails(this.loginData?.companyID).subscribe({
       next: (res: any) => {
-        if(res.success){
+        if (res.success) {
           this.currentPlanDetails = res.data
+          this.paymentService.gettopup(this.loginData.companyID, this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID).subscribe({
+            next: (result: any) => {
+              console.log("result",result)
+              this.topUpDetails = result.data;
+            }
+          })
           this.currentPlanDetails.usedPoints = res.data.totalPoints - res.data.remainingPoints
           this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.usedPoints / res.data.totalPoints) * 100
           this.loadingService.hideLoading();
@@ -97,20 +110,14 @@ export class CreditPointComponent {
       }
     })
 
-    this.paymentService.gettopup().subscribe({
-      next: (res:any) => {
-        this.topupDropdown = res.data
-      }
-    })
-
-    
+  
   }
 
-  addCredits(){
+  addCredits() {
     this.addCreditsPopup = true;
   }
 
-  changeSubscription(){
+  changeSubscription() {
     this.viewPlanPopup = false;
     this.router.navigateByUrl('/company/change-subscription')
   }
@@ -127,20 +134,25 @@ export class CreditPointComponent {
     } else return ''
   }
 
-  handleSuccess(){
-    let topupID = sessionStorage.getItem('topupID')
+  handleSuccess() {
+    let topUpData: any = sessionStorage.getItem('dataForSession')
+    topUpData = JSON.parse(topUpData)
     let payload = {
-      companySubscriptionPlanID: this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID,  
-      topupID: topupID ? +topupID : 0,  
-      paymentID: +this.routeData.paymentid,  
-      userID: this.loginData?.userID,  
-      subscriptionStatus: ''
+      companySubscriptionPlanID: this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID,
+      topupDiscountID: topUpData.topupID ? +topUpData.topupID : 0,
+      paymentID: +this.routeData.paymentid,
+      userID: this.loginData?.userID,
+      subscriptionStatus: '',
+      companyID: this.loginData.companyID,
+      amount: topUpData.amount,
+      unit: topUpData.unit,
+      points: topUpData.points
     }
     this.loadingService.showLoading();
 
     this.paymentService.buytopuprecharge(payload).subscribe({
       next: (res: any) => {
-        if(res.success){
+        if (res.success) {
           this.loadingService.hideLoading();
           this.toastService.add({
             severity: 'success',
@@ -161,10 +173,12 @@ export class CreditPointComponent {
     })
   }
 
-  topupPayment(){
+  topupPayment() {
     console.log(this.topUpAmount)
     this.stripeCheckout();
   }
+
+  topUpControl = new FormControl('', Validators.required);
 
   stripeCheckout() {
     if (isPlatformBrowser(this.platformId)) {
@@ -177,7 +191,12 @@ export class CreditPointComponent {
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
       fo.currency = 'USD'
-      fo.amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
+      // fo.amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
+
+      if (this.topUpControl?.value) {
+        fo.amount = this.topUpAmount * Number(this.topUpControl.value);
+      }
+
       fo.createdBy = loginData?.email
       fo.userID = loginData?.userID
       fo.companyID = loginData?.companyID.toString()
@@ -188,10 +207,17 @@ export class CreditPointComponent {
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.calledFrom = 'BuyTopupRecharge'
-      fo.topupID = this.topUpAmount
+      fo.topupID = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value;
 
       // this.payloadDetails = JSON.parse(JSON.stringify(fo))
-      sessionStorage.setItem('topupID', JSON.stringify(this.topUpAmount))
+      let dataForSession = {
+        topupID: this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value,
+        amount: fo.amount,
+        unit: Number(this.topUpControl.value),
+        points: this.creditTopupAmt
+
+      }
+      sessionStorage.setItem('dataForSession', JSON.stringify(dataForSession))
 
       console.log(fo);
       this.loadingService.showLoading()
@@ -246,17 +272,29 @@ export class CreditPointComponent {
     const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
     this.router.navigate([currentPath], { queryParams: {} });
   }
+
+
   creditTopupAmt: any;
-  onTopupChange() {
-    let dis: number = 0
-    let amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
-    if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 9){
-      dis = 20
-    } else if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 10){
-      dis = 35
-    } else if(this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 11){
-      dis = 45
+
+
+  onTopupChange(e?: any) {
+    // console.log(e);
+    if (!this.topUpAmount || this.topUpControl.invalid) {
+      this.creditTopupAmt = 0
+    } else {
+      let totalAmt = this.topUpAmount * Number(this.topUpControl.value)
+      this.creditTopupAmt = totalAmt + (this.topUpDetails.discount / 100) * totalAmt
     }
-    this.creditTopupAmt = ( amount * dis/100) + amount
+
+    // let dis: number = 0
+    // let amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
+    // if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 9) {
+    //   dis = 20
+    // } else if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 10) {
+    //   dis = 35
+    // } else if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 11) {
+    //   dis = 45
+    // }
+    // this.creditTopupAmt = (amount * dis / 100) + amount
   }
 }

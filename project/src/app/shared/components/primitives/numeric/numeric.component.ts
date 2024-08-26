@@ -15,7 +15,7 @@ export class NumericComponent {
   @Input() minValue = 0;
   @Input() maxValue: any;
   @Input() value = 1;
-  @Input() value2:any = {};
+  @Input() value2:any = {};  
   //value2 = {relativeIntExp:product.relativeIntExp,index: rowIndex}
   @Input() isNgModel:boolean = false;
   @Input() allowDecimals = false;

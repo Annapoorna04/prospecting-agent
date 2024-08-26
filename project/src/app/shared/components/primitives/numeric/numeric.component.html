@@ -1,5 +1,5 @@
 @if(isNgModel){
-  <p-inputNumber [(ngModel)]="value2.relativeIntExp" mode="decimal" [showButtons]="true" inputId="minmax-buttons" [min]="0" [max]="100" (ngModelChange)="onInputChange2($event.value)" [ngModelOptions]="{standalone: true}"> </p-inputNumber>    
+  <p-inputNumber [(ngModel)]="value2.relativeIntExp" mode="decimal" [showButtons]="true" inputId="minmax-buttons" [min]="minValue" [max]="100" (ngModelChange)="onInputChange2($event.value)" [ngModelOptions]="{standalone: true}"> </p-inputNumber>    
   }
   @else{
   <div class="field">
