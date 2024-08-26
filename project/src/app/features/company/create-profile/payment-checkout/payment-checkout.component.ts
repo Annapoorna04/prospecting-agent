@@ -704,7 +704,7 @@ export class PaymentCheckoutComponent implements OnInit {
       let baseurl = `${protocol}//${host}/`;
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
-      fo.currency = this.selectedSubscription?.currency
+      fo.currency = this.selectedSubscription?.currency ? this.selectedSubscription?.currency : 'usd'
       fo.amount = this.planType == 'monthly' ? this.selectedSubscription?.monthlyCost : this.selectedSubscription?.yearlyCost
       fo.createdBy = loginData?.email
       fo.userID = loginData?.userID

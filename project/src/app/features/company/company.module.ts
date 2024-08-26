@@ -41,6 +41,7 @@ import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedu
 import { PaymentComponent } from './payment/payment.component';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { CreditPointComponent } from './credit-point/credit-point.component';
+import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summary.component";
 
 
 @NgModule({
@@ -82,9 +83,10 @@ import { CreditPointComponent } from './credit-point/credit-point.component';
     ScheduleInterviewComponent,
     PaymentComponent,
     RoleManagementComponent,
-    CreditPointComponent
+    CreditPointComponent,
+    RoundWiseSummaryComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule,NgxEchartsDirective],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,

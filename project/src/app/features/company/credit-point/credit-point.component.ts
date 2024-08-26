@@ -45,7 +45,7 @@ export class CreditPointComponent {
     pointsUsed: 10
   }]
   topUpAmount: number = 0;
-  topupQuantity!: number
+  topupQuantity: number = 1
   routeData: any;
   topUpDetails: any;
 
@@ -115,6 +115,7 @@ export class CreditPointComponent {
 
   addCredits() {
     this.addCreditsPopup = true;
+    this.topUpControl.patchValue(1)
   }
 
   changeSubscription() {
@@ -178,7 +179,7 @@ export class CreditPointComponent {
     this.stripeCheckout();
   }
 
-  topUpControl = new FormControl('', Validators.required);
+  topUpControl = new FormControl(1, Validators.required);
 
   stripeCheckout() {
     if (isPlatformBrowser(this.platformId)) {
@@ -211,7 +212,7 @@ export class CreditPointComponent {
 
       // this.payloadDetails = JSON.parse(JSON.stringify(fo))
       let dataForSession = {
-        topupID: this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value,
+        topupID: this.topUpDetails.topupDiscountID,
         amount: fo.amount,
         unit: Number(this.topUpControl.value),
         points: this.creditTopupAmt

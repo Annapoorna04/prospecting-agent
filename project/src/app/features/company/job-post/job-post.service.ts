@@ -794,6 +794,10 @@ export class JobPostService {
     return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsdashboard`, filterParams);
   }
 
+  getjobsummary(filterParams: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsummary`, filterParams);
+  }
+
 }
 
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;

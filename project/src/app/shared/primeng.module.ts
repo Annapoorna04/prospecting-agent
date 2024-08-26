@@ -37,6 +37,7 @@ import { DividerModule } from 'primeng/divider';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { RatingModule } from 'primeng/rating';
 import { TagModule } from 'primeng/tag';
+import { AccordionModule } from 'primeng/accordion';
 @NgModule({
   declarations: [],
   imports: [
@@ -76,7 +77,8 @@ import { TagModule } from 'primeng/tag';
     DividerModule,
     ConfirmDialogModule,
     RatingModule,
-    TagModule
+    TagModule,
+    AccordionModule
   ],
   exports: [
     InputTextModule,
@@ -114,7 +116,8 @@ import { TagModule } from 'primeng/tag';
     DividerModule,
     ConfirmDialogModule,
     RatingModule,
-    TagModule
+    TagModule,
+    AccordionModule
   ],
   providers: [MessageService, ConfirmationService]
 })

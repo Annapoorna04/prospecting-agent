@@ -364,6 +364,10 @@
                                 [fromInnerTab]="true"></hb-interviews>
                         </div>
                     </p-tabPanel>
+
+                    <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Job Summary">
+                        <hb-round-wise-summary [jobPostID]="jobPostID"></hb-round-wise-summary>
+                    </p-tabPanel>
                 </p-tabView>
             </div>
 
