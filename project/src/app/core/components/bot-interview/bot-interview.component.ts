@@ -71,6 +71,7 @@ export class BotInterviewComponent {
   timeLeft!: number;   // Time left in seconds
   interval: any;
   timerExpired: boolean = false;
+  lastQuestion: any
 
   constructor(
     private rotuer: Router,
@@ -135,6 +136,10 @@ export class BotInterviewComponent {
         return dat
       })
       console.log("question-set", this.questionset)
+      const lastSkill = this.questionset[this.questionset.length - 1];
+      const questions = lastSkill.questions;
+      this.lastQuestion = questions[questions.length - 1];
+      console.log('last question', this.lastQuestion)
       this.loadingService.hideLoading()
     }
 
@@ -155,6 +160,7 @@ export class BotInterviewComponent {
   }
 
   changeSkillIndex() {
+    this.submitAnswer();
     let questionSetLength = this.questionset.length - 1
     if (this.selectedSkillIdIndex < questionSetLength) {
       this.selectedSkillIdIndex = this.selectedSkillIdIndex + 1
@@ -288,7 +294,7 @@ export class BotInterviewComponent {
 
 
   finalSubmit() {
-    this.selectedSkillId = null
+    // this.selectedSkillId = null
     this.interviewStarted = false
     this.submitBotInterview()
   }
@@ -371,8 +377,8 @@ export class BotInterviewComponent {
     console.log(event, this.selectedSkillIdIndex)
     this.selectedSkillId = this.questionset[this.selectedSkillIdIndex]?.skillID;
     this.allAnswerSubmitted = true
-    let temp = this.questionset[this.selectedSkillIdIndex].questions.findIndex((e: any) => e.answer == null)
-    this.currentSelectedQuestion = temp ? temp : 0
+    // let temp = this.questionset[this.selectedSkillIdIndex].questions.findIndex((e: any) => e.answer == null)
+    this.currentSelectedQuestion = 0
     this.calculateSelectedSkillQuestionSubmittedAnswer()
   }
 
@@ -399,12 +405,23 @@ export class BotInterviewComponent {
   }
 
   submitBotInterview() {
+    this.submitAnswer();
     this.commonService.submitbotinterview(this.token).subscribe({
       next: (res: any) => {
         if(res.success) {
           if(!this.timerExpired){
             this.interviewCompleted = true;
+            this.selectedSkillId = null
+            this.currentSelectedQuestion = 0
           }
+        } else {
+          this.selectedSkillId = null
+            this.currentSelectedQuestion = 0
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error: Bot Interview',
+            detail: res.message
+          });
         }
       }, error: (err: Error) => {
         this.toastService.add({
@@ -455,5 +472,14 @@ export class BotInterviewComponent {
     // alert("Time's up!");
   }
 
+  isLastQuestion(): boolean{
+    // console.log(this.apiresponse?.data?.skillGroups[this.apiresponse?.data?.skillGroups?.length - 1]?.questions[this.currentSelectedQuestion]?.questionID, this.selectedSkillIdIndex)
+    if(this.lastQuestion?.questionID == this.apiresponse?.data?.skillGroups[this.selectedSkillIdIndex]?.questions[this.currentSelectedQuestion]?.questionID){
+      return true;
+    } else {
+      return false
+    }
+    // console.log({lastQuestion: this.lastQuestion, currentSelectedQuestion:this.currentSelectedQuestion})
+  }
 
 }

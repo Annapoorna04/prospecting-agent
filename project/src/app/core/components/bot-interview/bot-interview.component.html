@@ -154,13 +154,22 @@
          <ng-container *ngIf="interviewStarted">
             <button pButton class="p-button-primary" [disabled]="currentSelectedQuestion == 0" label="Previous"
                icon="pi pi-arrow-left" (click)="previous()"></button>
-            <button pButton class="p-button-primary"
+            <!-- <button pButton class="p-button-primary"
                [disabled]="interviewStarted && currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 && allAnswerSubmitted"
                label="Next" icon="pi pi-arrow-right"
+               (click)=" currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 ? changeSkillIndex() :  next()"></button> -->
+               @if(!isLastQuestion()){
+                  <button pButton class="p-button-primary"
+               label="Next" icon="pi pi-arrow-right"
                (click)=" currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 ? changeSkillIndex() :  next()"></button>
+               }
          </ng-container>
-         <ng-container
+         <!-- <ng-container
             *ngIf="interviewStarted && currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 && allAnswerSubmitted">
+            <button pButton class="p-button-primary" label="Submit Answers" (click)="finalSubmit()"></button>
+         </ng-container> -->
+         <ng-container
+            *ngIf="isLastQuestion()">
             <button pButton class="p-button-primary" label="Submit Answers" (click)="finalSubmit()"></button>
          </ng-container>
          <!-- 
