@@ -134,7 +134,7 @@
                 width: 100%;
                 padding: 10px 0px;">
                     <div *ngFor="let dat of data.data;let innerInd = index"
-                        style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;" [pTooltip]=" checkIfHasInterview(ind,innerInd) ? 'Event scheduled for this date and time slot' : ''"
+                        style="display: flex;flex-direction: row; gap: 10px;width: 100%;justify-content: end;" [pTooltip]=" checkIfHasInterview(ind,innerInd) ? 'Interview scheduled for this date and time slot' : ''"
                         [ngStyle]="{'background-color' : checkIfHasInterview(ind,innerInd) ? '#1BA80F' : '','color': checkIfHasInterview(ind, innerInd) ? 'white' : '' }">
                         <span *ngIf="checkIfHasInterview(ind,innerInd)" style="cursor: pointer;display: flex;align-items: center;" >
                             <span class="material-symbols-outlined green" >
