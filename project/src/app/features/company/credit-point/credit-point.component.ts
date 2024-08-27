@@ -35,15 +35,7 @@ export class CreditPointComponent {
 
   loginData: any;
   currentPlanDetails: any;
-  plans = [{
-    date: '11-12-2023',
-    activity: 'BOT interview with 10 questions',
-    pointsUsed: 20
-  }, {
-    date: '05-12-2023',
-    activity: 'BOT interview with 5 questions',
-    pointsUsed: 10
-  }]
+  plans: any
   topUpAmount: number = 0;
   topupQuantity: number = 1
   routeData: any;
@@ -110,6 +102,15 @@ export class CreditPointComponent {
       }
     })
 
+    this.paymentService
+      .getCompanyPointLogDetail(this.loginData.companyID)
+      .subscribe({
+        next: (res: any) => {
+          console.log(res, 'hello console');
+          this.plans = res.data;
+        },
+        error: (err: Error) => {},
+      });
   
   }
 
@@ -280,6 +281,9 @@ export class CreditPointComponent {
 
   onTopupChange(e?: any) {
     // console.log(e);
+    if(Number(this.topUpControl.value) == 0){
+      this.topUpControl.patchValue(1)
+    }
     if (!this.topUpAmount || this.topUpControl.invalid) {
       this.creditTopupAmt = 0
     } else {
