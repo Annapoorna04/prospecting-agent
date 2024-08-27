@@ -16,7 +16,7 @@
                 (mouseenter)=" checkInterview(arg?.event?.title) ? fetchPopupData(arg,arg?.event?.title,$event) : ''"
                 (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg,arg?.event?.title) : ''">
                 View interview details
-                <div style="position: relative;" [id]="returnTipDate(arg,arg?.event?.title)" #dynamicDiv >
+                <div style="position: relative;" [id]="returnTipDate(arg,arg?.event?.title)" #dynamicDiv>
                   <ng-container *ngIf="showTooltip">
                     <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
                   </ng-container>
@@ -38,9 +38,9 @@
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div *ngIf="showDateAvailability" class=" flex justify-content-center p-2">
-      <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple"
-        [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" (onSelect)="onChangeEndDate($event)"
-        [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+      <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple" [maxDate]="maxDateSat"
+        [minDate]="minDateSat" [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+        (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
     </div>
 
 

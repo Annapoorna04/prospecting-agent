@@ -214,6 +214,8 @@ export class CalendarNewComponent implements OnInit {
   paramsData: any
   data12: any
   ngOnInit(): void {
+    this.setDateLimits()
+
     if (this.inputData?.data12) {
       let stringify = JSON.stringify(this.inputData?.data12)
       if (stringify) {
@@ -277,6 +279,24 @@ export class CalendarNewComponent implements OnInit {
       // }
     }
   }
+
+  minDateSat!: Date;
+  maxDateSat!: Date;
+
+  setDateLimits() {
+    const today = new Date();
+    this.minDateSat = today;
+
+    // Calculate the end of the month four months after the current month
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    const futureDate = new Date(currentYear, currentMonth + 5, 0); // 0 gets the last day of the previous month
+
+    this.maxDateSat = futureDate;
+  }
+
+
+
   ngAfterViewInit() {
     // ////console.log('here', this.paramsData);
     if (this.paramsData?.month) {

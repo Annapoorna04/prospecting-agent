@@ -174,7 +174,7 @@
     <div style="width: 100%;" class="dialog-content">
         <div *ngIf="showCalendar" class=" flex justify-content-center p-2">
             <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple"
-                [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+                [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" [maxDate]="maxDateSat" [minDate]="minDateSat"
                 (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
         </div>
 

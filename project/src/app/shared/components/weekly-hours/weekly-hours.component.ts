@@ -104,6 +104,8 @@ export class WeeklyHoursComponent implements OnInit {
           this.isCompanyUser = true
         }
       }
+
+      this.setDateLimits();
     }
 
     this.weekDaysFormGroup.reset()
@@ -798,6 +800,21 @@ export class WeeklyHoursComponent implements OnInit {
       }
       return firstItem;
     });
+  }
+
+  minDateSat!: Date;
+  maxDateSat!: Date;
+
+  setDateLimits() {
+    const today = new Date();
+    this.minDateSat = today;
+
+    // Calculate the end of the month four months after the current month
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    const futureDate = new Date(currentYear, currentMonth + 5, 0); // 0 gets the last day of the previous month
+
+    this.maxDateSat = futureDate;
   }
 
   checkIfHasInterview(index: any, innerIndex: any) {
