@@ -782,11 +782,11 @@
     color: black;
   }
   
-  ::ng-deep .p-accordion-content{
+  :host ::ng-deep .p-accordion-content{
     background-color: #F8F8F8;
   }
 
-  ::ng-deep .p-accordion-header-link{
+  :host ::ng-deep .p-accordion-header-link{
     background-color: #F8F8F8;
 
     .p-accordion-toggle-icon{
@@ -794,13 +794,13 @@
     }
   }
 
-  ::ng-deep .p-paginator-bottom{
+  :host ::ng-deep .p-paginator-bottom{
     background-color: #F8F8F8;
     margin-top: 10px;
     border: none;
   }
 
-  ::ng-deep .p-datatable-tbody{
+  :host ::ng-deep .p-datatable-tbody{
     display: flex;
     flex-direction: column;
     gap: 15px;
