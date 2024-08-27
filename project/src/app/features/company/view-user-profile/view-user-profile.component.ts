@@ -357,6 +357,7 @@ export class ViewUserProfileComponent {
       const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
       this.selectedCountry = isdcode;
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
+      this.checkMobileVerified();
     }
   }
 
@@ -537,6 +538,7 @@ export class ViewUserProfileComponent {
   updateValue(e: any) {
     if (!e.validNumber)
       this.isVerified = '';
+    const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
     this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
     this.basicDetailsFormGroup
       ?.get('phoneISDCode')
@@ -544,6 +546,9 @@ export class ViewUserProfileComponent {
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
+    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
+    }
   }
 
   preparePayload() {

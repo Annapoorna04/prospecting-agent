@@ -79,7 +79,7 @@
                                           [isCanada]="isCanada"
                                           [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                                           [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
-                                          (updateValue)="updateValue($event)" (isValidNumber)="checkMobileVerified()"
+                                          (updateValue)="updateValue($event)" 
                                           [verifybutton]="this.isVerified"
                                           (verify)="onVerifyClick()"></app-country-picker>
 

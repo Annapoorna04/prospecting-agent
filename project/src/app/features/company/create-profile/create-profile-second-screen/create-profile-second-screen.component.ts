@@ -355,11 +355,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   updateValue(e: any) {
     if (!e.validNumber)
       this.isVerified = '';
+    const checkPrevSetMobile = this.createCompanyUserForm?.get('phoneNumber')?.value;
     this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number);
     this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
+    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
+    }
   }
 
   handleFileUpload(event: any) {

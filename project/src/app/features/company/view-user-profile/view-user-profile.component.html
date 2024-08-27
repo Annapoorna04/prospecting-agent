@@ -384,7 +384,7 @@
                         <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
-                           (isValidNumber)="checkMobileVerified()" [verifybutton]="this.isVerified"
+                           [verifybutton]="this.isVerified"
                            (verify)="onVerifyClick()"></app-country-picker>
                      </div>
                   </div>

@@ -1167,10 +1167,14 @@ export class CandidateDetailsComponent implements OnInit {
     //console.log(e);
     if (!e.validNumber)
       this.isVerified = '';
+    const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     // this.selectedCountry = e.number;
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
+    if (this.isMobileValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
+    }
   }
 
   updateRefrenceValue(e: any, index: any) {

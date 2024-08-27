@@ -59,7 +59,6 @@
                                                     [defaultCountry]="selectedCountry"
                                                     [isRequired]="true"
                                                     [placeHolder]="'Enter mobile number'" [isCanada]="isCanada"
-                                                    (isValidNumber)="checkMobileVerified()"
                                                     [defaultNumber]="interviewerFormGroup.value.mobile" [verifybutton]="this.isVerified" (updateValue)="updateMobileValue($event)" (verify)="onVerifyClick()" ></app-country-picker>
                                             </div>
                                         </div>

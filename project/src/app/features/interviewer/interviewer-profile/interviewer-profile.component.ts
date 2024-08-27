@@ -217,6 +217,7 @@ export class InterviewerProfileComponent implements OnInit {
       const isdcode = (this.loginData?.user?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
       this.selectedCountry = isdcode;
       this.interviewerFormGroup?.patchValue({ mobile: mblno, phoneISDCode: isdcode });
+      this.checkMobileVerified();
     }
   }
 
@@ -265,6 +266,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.pdfUrl = interviewerDetails.data?.user?.resume ? environment.companyProfileImg + this.loginData.user.containerName + '/' + interviewerDetails.data?.user?.resume : null
         this.interviewerDetails = interviewerDetails
         this.user = this.interviewerDetails.data.user;
+        console.log({user: this.user});
         this.userDetails = this.interviewerDetails.data.userDetails;
 
         // this.userProjects = this.interviewerDetails.data.userProjects;
@@ -488,10 +490,14 @@ export class InterviewerProfileComponent implements OnInit {
   updateMobileValue(e: any) {
     if (!e.validNumber)
       this.isVerified = '';
+    const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode.slice(1));
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
+    if (this.isMobileValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
+    }
   }
 
   onVerifyClick() {
