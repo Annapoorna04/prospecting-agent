@@ -816,7 +816,7 @@ export class CompanyUsersComponent {
     temp = temp.filter((e: any) => {
       return type == 'id' ? e.companyRoleName == data : e.companyRoleID == data
     })
-    return type == 'id' ? temp[0].companyRoleID : temp[0].companyRoleName
+    return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
   }
 
 
