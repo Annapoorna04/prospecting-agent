@@ -687,15 +687,16 @@ export class InterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
+    
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Cancel Interview',
         detail: 'The interview has already been completed and cannot be canceled.'
       });
-      return;
-    }
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     this.confirmationService.confirm({

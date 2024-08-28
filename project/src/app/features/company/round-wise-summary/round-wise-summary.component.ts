@@ -8,6 +8,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
 import { JobPostService } from '../job-post/job-post.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-round-wise-summary',
@@ -101,6 +102,8 @@ export class RoundWiseSummaryComponent {
     private userService: UserService,
     private store: Store<IAppState>,
     private jobPostService: JobPostService,
+    private availabilityService: AvailabilityService,
+ 
   ){
 
   }
@@ -164,6 +167,15 @@ export class RoundWiseSummaryComponent {
         })
           this.paginationArray = []
         this.rounds = data.data.jobSummaryResponseWithRounds;
+        this.rounds.forEach((r: any) => {
+          r.jobSummaryRespones.forEach((x: any) => {
+            let utcStartTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.interviewStartTime })
+            x.interviewStartTime = utcStartTime.time
+            let utcEndTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.interviewEndTime })
+            x.interviewEndTime = utcEndTime.time
+            x.interviewDate = utcEndTime.date
+          })
+        })
         
       }, error: (err: Error) => {
 

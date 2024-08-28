@@ -669,6 +669,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
@@ -678,9 +681,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
       return;
     }
 
-    if (interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status?.toLowerCase() == 'rescheduled') {
-      return;
-    }
     this.confirmationService.confirm({
       message: 'Are you sure you want to cancel this interview?',
       header: 'Confirmation',
@@ -732,7 +732,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterview(interviewData: InterviewSchedule) {
-    if (interviewData?.status == 'Reject' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
