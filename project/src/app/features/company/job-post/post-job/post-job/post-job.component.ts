@@ -685,6 +685,48 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('attitude')?.setValue(4);
     this.jobPostInterviewFormGroup.get('appearance')?.setValue(4);
     this.jobPostInterviewFormGroup.get('presentation')?.setValue(4);
+    this.resetBotArray()
+  }
+
+  resetBotArray(){
+    this.botInterview = {
+      beginnerWeightage: 0,
+      intermediateWeightage: 0,
+      expertWeightage: 0,
+      beginnerTimeDuration: 0,
+      intermediateTimeDuration: 0,
+      expertTimeDuration: 0
+    }
+
+    this.botInterviewRoundFromArray.controls.forEach((control: any, index: number) => {
+      this.removeBotInterviewRoundArrayData(index)
+    });
+
+    while (this.botInterviewRoundFromArray.length > 0) {
+      this.botInterviewRoundFromArray.removeAt(0);
+    }
+
+    console.log(this.botInterviewRoundFromArray.value);
+
+    let defaultSkills = [{
+      skillName: 'Communication',
+      skillID: 16
+    }, {
+      skillName: 'Problem Solving',
+      skillID: 17
+    }]
+
+    defaultSkills.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false)
+    })
+
+    this.desSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false)
+    })
+
+    this.reqSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, true)
+    })
   }
 
   get interviewRoundFromArray() {
@@ -765,16 +807,26 @@ export class PostJobComponent implements OnInit {
 
   sortBotInterviewRoundArray() {
     // Cast controls to FormGroup
+    console.log(this.botInterviewRoundFromArray?.value);
+
     const sortedArray = this.botInterviewRoundFromArray.controls
       .map(control => control as FormGroup) // Cast to FormGroup
       .sort((a: FormGroup, b: FormGroup) => {
+        const isRequired_A = a.get('isRequired')?.value;
+        const isRequired_B = b.get('isRequired')?.value;
+
         const skillID_A = a.get('skillID')?.value;
         const skillID_B = b.get('skillID')?.value;
 
+        // Sort by `isRequired` first
+        if (isRequired_A && !isRequired_B) return -1;
+        if (!isRequired_A && isRequired_B) return 1;
+
+        // Then, sort skill IDs 16 and 17 to the end
         if (skillID_A === 16 || skillID_A === 17) return 1;
         if (skillID_B === 16 || skillID_B === 17) return -1;
 
-        return 0; // Maintain original order if neither is 20 or 21
+        return 0; // Maintain original order if neither of the conditions apply
       });
 
     // Clear and re-populate the FormArray with sorted values
@@ -886,57 +938,6 @@ export class PostJobComponent implements OnInit {
     if (!isFromAddMore) {
       this.interviewModelDisplay = false;
     }
-
-    this.botInterview = {
-      beginnerWeightage: 0,
-      intermediateWeightage: 0,
-      expertWeightage: 0,
-      beginnerTimeDuration: 0,
-      intermediateTimeDuration: 0,
-      expertTimeDuration: 0
-    }
-
-    this.botInterviewRoundFromArray.controls.forEach((control: any, index: number) => {
-      this.removeBotInterviewRoundArrayData(index)
-    });
-
-    while (this.botInterviewRoundFromArray.length > 0) {
-      this.botInterviewRoundFromArray.removeAt(0);
-    }
-
-    console.log(this.botInterviewRoundFromArray.value);
-
-    let defaultSkills = [{
-      skillName: 'Communication',
-      skillID: 16
-    }, {
-      skillName: 'Problem Solving',
-      skillID: 17
-    }]
-
-    defaultSkills.forEach((e: any) => {
-      this.addBotInterviewRoundArray(e, false)
-    })
-
-    this.desSkillSelectionList.forEach((e: any) => {
-      this.addBotInterviewRoundArray(e, false)
-    })
-
-    this.reqSkillSelectionList.forEach((e: any) => {
-      this.addBotInterviewRoundArray(e, true)
-    })
-
-
-
-
-    // let skillSet = data?.jobPostSkills.map((skill: any) => {
-    //   skill.experience = skill.yearsOfExperience
-    //   return skill;
-    // })
-    // skillSet.forEach((skillSet: any) => {
-    //   this.addInterviewRoundArray(skillSet, skillSet.isRequired ? 'required' : '')
-    // })
-
     console.log(this.jobInterviewRounds)
   }
 
@@ -1412,7 +1413,7 @@ export class PostJobComponent implements OnInit {
 
     if (this.jobInterviewRounds.length >= 1) {
       this.updateJobInterviewRonds(skill, type)
-    }
+    }  
 
 
     if (this.interviewRoundFromArray.value.length >= 1) {
@@ -1430,6 +1431,7 @@ export class PostJobComponent implements OnInit {
     }
 
     this.updateFiterSkill()
+    this.resetBotArray()
 
   }
 
