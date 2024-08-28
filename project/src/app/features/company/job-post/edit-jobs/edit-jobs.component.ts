@@ -1179,6 +1179,7 @@ export class EditJobsComponent implements OnInit {
       interviewRoundSkills: new FormGroup(
         {}
       ),
+      jobPostBotInterviewRoundSkillDetails: new FormGroup({})
     });
   }
 

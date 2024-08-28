@@ -814,7 +814,7 @@ export class CompanyUsersComponent {
   getRoleId(data: any, type: any) {
     let temp = JSON.parse(JSON.stringify(this.allRoles));
     temp = temp.filter((e: any) => {
-      return type == 'id' ? e.companyRoleName == data : e.companyRoleID == data
+      return type == 'id' ? e.companyRoleName == data : e?.companyRoleID == data
     })
     return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
   }

@@ -409,6 +409,10 @@ export class CommonService {
   submitbotinterview(token: string){
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/submitbotinterview?token=${token}`)
   }
+
+  inviteinterviewerstomatchcandidateslottoken(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/inviteinterviewerstomatchcandidateslottoken?token=${token}`)
+  }
   
 }
 

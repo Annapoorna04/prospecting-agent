@@ -102,7 +102,7 @@ export const routes: Routes = [
     path: 'SetUserAvailability', component: RedirectedSetAvailability,
   },
   {
-    path: 'reschedule-set-availabilitys', component: RedirectedSetAvailability,
+    path: 'reschedule-set-availability', component: RedirectedSetAvailability,
   },
   {
     path: 'slot-selection', component: SlotSelectionComponent,

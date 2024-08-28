@@ -47,6 +47,7 @@ export class RedirectedSetAvailability implements OnInit {
   events: IGetAvailability | {} = {};
   fetchedData: any
   isRescheduled: boolean = false;
+  calledBy: any;
   constructor(
     private loaderService: LoadingSpinnerService,
     private userService: UserService,
@@ -65,6 +66,7 @@ export class RedirectedSetAvailability implements OnInit {
     this.index = 0;
     this.activatedRoute.queryParams.subscribe((params: any) => {
       this.token = params['token'];
+      this.calledBy = params['calledBy']
       if (this.token) {
         this.fetchAvailability('aa')
       }
@@ -141,7 +143,22 @@ export class RedirectedSetAvailability implements OnInit {
         // this.apiCallMade = true;
         this.fetchedData = null
         if (this.isRescheduled) {
-          this.setAvailabilityForReschedule(ev, mode);
+          if(this.calledBy == 'candidate'){
+            this.commonService.inviteinterviewerstomatchcandidateslottoken(this.token).subscribe({
+              next: (res: any) => {
+                if (data.success) {
+                  this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
+                }
+                setTimeout(() => {
+                  this.router.navigate(['/home'])
+                }, 100)
+              }, error: (err: Error) => {
+                this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
+              }
+            })
+          } else {
+            this.setAvailabilityForReschedule(ev, mode);
+          }
         } else {
           setTimeout(() => {
             this.router.navigate(['/home'])

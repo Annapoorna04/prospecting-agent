@@ -76,6 +76,7 @@ export class PostJobService {
       appearance: new FormControl({ value: jobPostIntData ? jobPostIntData.appearance : null, disabled: false }, { nonNullable: false }),
       presentation: new FormControl({ value: jobPostIntData ? jobPostIntData.presentation : null, disabled: false }, { nonNullable: false }),
       interviewRoundSkills: new FormArray([]),
+      jobPostBotInterviewRoundSkillDetails: new FormArray([])
     });
   }
 
@@ -100,17 +101,17 @@ export class PostJobService {
           ? [] : params.locations.filter(l =>
             l?.country?.value ||
             l?.state?.value ||
-            l?.city?.value || 
-            l?.countryID || 
+            l?.city?.value ||
+            l?.countryID ||
             l?.stateID
           ).map(l => {
             return {
-              jobPostID: l?.jobPostID ? l?.jobPostID  : 0,
-              countryID: l?.countryID ? l?.countryID  : l.country.value || null,
-              stateID: l?.stateID ? l?.stateID  : l.state.value || null,
-              cityID: l?.cityID ? l?.cityID  : l.city.value || null,
-              streetAddress: l?.streetAddress ? l?.streetAddress  : l.streetAddress.value || null,
-              zipCode: l?.zipCode ? l?.zipCode  : l.zipCode.value || ""
+              jobPostID: l?.jobPostID ? l?.jobPostID : 0,
+              countryID: l?.countryID ? l?.countryID : l.country.value || null,
+              stateID: l?.stateID ? l?.stateID : l.state.value || null,
+              cityID: l?.cityID ? l?.cityID : l.city.value || null,
+              streetAddress: l?.streetAddress ? l?.streetAddress : l.streetAddress.value || null,
+              zipCode: l?.zipCode ? l?.zipCode : l.zipCode.value || ""
             } as any;
           });
 
@@ -183,6 +184,7 @@ export class PostJobService {
           isDeleted,
         } as IJobPost;
         console.log('inside prepare payload ', data);
+        console.log({ params });
 
         return data;
       })
@@ -418,12 +420,13 @@ export class PostJobService {
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
         isAutomatic: Boolean(j.isAutomatic) || false,
 
-        // botInterviewLevel: Number(j.botInterviewLevel) || null,
-        // botInterviewTopic: Number(j.botInterviewTopic) || null,
-        // botInterviewOptions: Number(j.botInterviewOptions) || null,
-        // botInterviewTotalQuestion: Number(j.botInterviewTotalQuestion) || null,
-        // botInterviewQualifyingMarks: Number(j.botInterviewQualifyingMarks) || null,
-
+        botInterviewLevel: Number(j.botInterviewLevel) || null,
+        botInterviewTopic: Number(j.botInterviewTopic) || null,
+        botInterviewOptions: Number(j.botInterviewOptions) || null,
+        botInterviewTotalQuestion: Math.ceil(Number(j.botInterviewTotalQuestion)) || null,
+        botInterviewQualifyingMarks: Math.ceil(Number(j.botInterviewQualifyingMarks)) || null,
+        botInterviewTotalMarks: Math.ceil(Number(j.botInterviewTotalMarks)) || null,
+        jobPostBotInterviewRoundSkillDetails: j.jobPostBotInterviewRoundSkillDetails || [],
         communication: Number(j.communication) ?? 0,
         technicalAbilty: Number(j.technicalAbilty) ?? 0,
         attitude: Number(j.attitude) ?? 0,

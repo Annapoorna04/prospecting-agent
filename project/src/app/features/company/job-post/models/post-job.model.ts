@@ -267,11 +267,12 @@ export interface IJobPostInterviewDetails {
     includeExternalInterviewer: boolean | null,
     isAutomatic: boolean | null,
 
-    // botInterviewTopic: number,
-    // botInterviewLevel: number,
-    // botInterviewOptions: number,
-    // botInterviewTotalQuestion: number,
-    // botInterviewQualifyingMarks: number,
+    botInterviewTopic: number,
+    botInterviewLevel: number,
+    botInterviewOptions: number,
+    botInterviewTotalQuestion: number,  
+    botInterviewQualifyingMarks: number,
+    botInterviewTotalMarks:number,
 
     communication: number | null,
     technicalAbilty: number | null,
@@ -280,6 +281,7 @@ export interface IJobPostInterviewDetails {
     presentation: number | null,
 
     interviewRoundSkills: IJobPostInterviewerSkills[]
+    jobPostBotInterviewRoundSkillDetails: []
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -306,6 +308,7 @@ export interface IJobPostInterviewDetailsControls {
     presentation: FormControl<number | null>,
 
     interviewRoundSkills: any,
+    jobPostBotInterviewRoundSkillDetails: any
 }
 
 export interface IInterviewType {
