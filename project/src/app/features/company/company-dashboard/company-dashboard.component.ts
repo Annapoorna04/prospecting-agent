@@ -14,7 +14,7 @@ import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CompanyService } from '../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 @Component({
   selector: 'hb-company-dashboard',
@@ -117,6 +117,8 @@ export class CompanyDashboardComponent implements OnInit {
     { name: '365 Days', value: 365 },
     { name: 'Custom date', value: -1 },
   ]
+  plan: number = 0;
+  isEnterprise: boolean = false;
 
   constructor(
     private store: Store<IAppState>,
@@ -125,6 +127,7 @@ export class CompanyDashboardComponent implements OnInit {
     public comapnyservice: CompanyService,
     private userSrvc: UserService,
     private router: Router,
+    private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
 
   ) {
@@ -148,7 +151,10 @@ export class CompanyDashboardComponent implements OnInit {
         this.getDashboardSummary()
       }
     }
-
+    this.plan = this.route.snapshot.queryParams['plan'];
+    if(this.plan == 11){
+      this.isEnterprise= true;
+    }
   }
 
   viewAllEmployee() {
@@ -782,6 +788,16 @@ export class CompanyDashboardComponent implements OnInit {
         userId: data?.userID
       }
     })
+  }
+
+  isEnterpriseOk(){
+    this.isEnterprise = false;
+    this.resetRoute();
+  }
+
+  resetRoute() {
+    const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
+    this.router.navigate([currentPath], { queryParams: {} });
   }
 
 }

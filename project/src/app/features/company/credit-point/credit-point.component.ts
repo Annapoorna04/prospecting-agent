@@ -40,6 +40,7 @@ export class CreditPointComponent {
   topupQuantity: number = 1
   routeData: any;
   topUpDetails: any;
+  providedServices: any;
 
   images = {
     credit: `${environment.imageSrc}/credit.png`,
@@ -74,7 +75,6 @@ export class CreditPointComponent {
           this.currentPlanDetails = res.data
           this.paymentService.gettopup(this.loginData.companyID, this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID).subscribe({
             next: (result: any) => {
-              console.log("result",result)
               this.topUpDetails = result.data;
             }
           })
@@ -89,6 +89,14 @@ export class CreditPointComponent {
               this.handleSuccess()
             } else if (transactionStatus == 'error') {
               // this.handleError()
+            }
+          })
+
+          this.paymentService.getprovidedservices(false).subscribe({
+            next: (res: any) => {
+              this.providedServices = res.data;
+            }, error: (err: Error) => {
+
             }
           })
         }
@@ -106,7 +114,6 @@ export class CreditPointComponent {
       .getCompanyPointLogDetail(this.loginData.companyID)
       .subscribe({
         next: (res: any) => {
-          console.log(res, 'hello console');
           this.plans = res.data;
         },
         error: (err: Error) => {},
@@ -146,7 +153,7 @@ export class CreditPointComponent {
       userID: this.loginData?.userID,
       subscriptionStatus: '',
       companyID: this.loginData.companyID,
-      amount: topUpData.amount,
+      amount: topUpData.amount/topUpData.unit,
       unit: topUpData.unit,
       points: topUpData.points
     }

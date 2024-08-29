@@ -148,4 +148,9 @@ export class PaymentService {
         return this.http.get<any>(url);
       }
 
+      getprovidedservices(isEnterprise: boolean): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Payment/getprovidedservices?isEnterprise=${isEnterprise}`;
+        return this.http.get<any>(url);
+    }
+
 }

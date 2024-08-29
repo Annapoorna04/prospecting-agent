@@ -16,7 +16,7 @@
                         "></i>Go to Dashboard</p>    
                 </div>
                 <h4 class="upgradeSubscription__title">
-                    Upgrade Subscription
+                    Change Subscription
                 </h4>
             </div>
         </div>
@@ -163,6 +163,30 @@
         </div>
         <div class="row mt-2">
             <div class="col-lg-5 col-md-6 col-sm-7">
+                Plan start date:
+            </div>
+            <div class="col-md-6 col-sm-3">
+                {{this.paymentAmountDetails.planStartDate | date: 'yyyy-mm-dd'}}
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-lg-5 col-md-6 col-sm-7">
+                Plan end date:
+            </div>
+            <div class="col-md-6 col-sm-3">
+                {{this.paymentAmountDetails.planEndDate | date: 'yyyy-mm-dd'}}
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-lg-5 col-md-6 col-sm-7">
+                Remaining Days:
+            </div>
+            <div class="col-md-6 col-sm-3">
+                {{this.paymentAmountDetails.remainingDays}} days
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-lg-5 col-md-6 col-sm-7">
                 Amount to be paid($):
             </div>
             <div class="col-md-6 col-sm-3">
@@ -177,6 +201,7 @@
             {{this.paymentAmountDetails.pointsToBeReceived}}
         </div>
     </div>
+    
     <div class="mt-4 mb-3">
         <button pButton class="p-button-primary me-3" label="Pay Now" (click)="payNowPopup()"></button>
         <button pButton class="p-button-danger" label="Cancel" (click)="paymentPopup = false"></button>
@@ -263,5 +288,14 @@
     </p-dialog>
 }
 
+<p-dialog [(visible)]="isEnterprise" [style]="{ width: '35vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
+    <div class="mt-2 text-center">
+        The plan is changed to enterprise level and our sales team will contact you soon.
+    </div>
+    <div class="mt-4 mb-3 text-center ">
+        <button pButton  class="p-button-primary me-3" label="Okay"
+            (click)="isEnterpriseOk()"></button>
+    </div>
+</p-dialog>
 
 

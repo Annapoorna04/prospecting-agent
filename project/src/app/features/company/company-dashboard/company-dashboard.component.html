@@ -373,3 +373,13 @@
 
 
 <hb-spinner></hb-spinner>
+
+<p-dialog [(visible)]="isEnterprise" [style]="{ width: '35vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
+    <div class="mt-2 text-center">
+            The sales team has been notified. We will get back to you soon.
+    </div>
+    <div class="mt-4 mb-3 text-center ">
+        <button pButton  class="p-button-primary me-3" label="Okay"
+            (click)="isEnterpriseOk()"></button>
+    </div>
+</p-dialog>

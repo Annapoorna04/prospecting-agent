@@ -46,6 +46,7 @@ export class UpgradeSubscriptionComponent {
   paymentDetails: any;
   fetchedPaymentDetails: any;
   paymentSuccessPopup: boolean = false;
+  isEnterprise: boolean = false;
 
   constructor(
     private router: Router,
@@ -223,6 +224,17 @@ export class UpgradeSubscriptionComponent {
           this.loadingService.hideLoading();
           this.paymentPopup = true;
           this.paymentAmountDetails = res.data;
+          this.paymentAmountDetails.planStartDate = this.currentPlanDetails.companySubscriptionPlan.planStartDate
+          this.paymentAmountDetails.planEndDate = this.currentPlanDetails.companySubscriptionPlan.planEndDate;
+          const endDate = new Date(this.currentPlanDetails.companySubscriptionPlan.planEndDate);
+
+          // Get the current date
+          const today = new Date();
+          const differenceInMilliseconds: number = endDate.getTime() - today.getTime();
+          const millisecondsInADay = 1000 * 60 * 60 * 24;
+          this.paymentAmountDetails.remainingDays = Math.floor(differenceInMilliseconds / millisecondsInADay);
+
+          console.log(this.paymentAmountDetails)
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
@@ -402,12 +414,16 @@ export class UpgradeSubscriptionComponent {
             })
           } else {
             this.loadingService.hideLoading();
-            this.router.navigateByUrl('/company/credit-point')
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Subscription successfully upgraded.'
-            })
+            if(apiPayload.newSubscriptionID == 11){
+              this.isEnterprise = true;
+            } else {
+              this.router.navigateByUrl('/company/credit-point')
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Subscription successfully upgraded.'
+              })
+            }
           }
         }
 
@@ -448,5 +464,9 @@ export class UpgradeSubscriptionComponent {
   resetRoute() {
     const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
     this.router.navigate([currentPath], { queryParams: {} });
+  }
+
+  isEnterpriseOk(){
+    this.router.navigateByUrl('/company/credit-point')
   }
 }
