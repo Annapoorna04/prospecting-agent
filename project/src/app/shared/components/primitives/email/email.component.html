@@ -1,4 +1,4 @@
-<div class="field">
+<div>
     <label *ngIf="label" class="block">{{ label }} <span *ngIf="required" class="label-required">*</span></label>
     <div class="p-inputgroup" *ngIf="inputGroup; else normalField">
         <ng-content select="[leftIcon]"></ng-content>

@@ -525,3 +525,9 @@ i.pi.pi-check {
         grid-template-columns: repeat(1, 1fr);
     }
 }
+
+@media screen and (max-width: 991px) {
+    .grids {
+        margin-top: 67px !important;
+    }
+}

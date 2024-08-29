@@ -47,6 +47,20 @@
     gap: 4px;
 }
 
+@media screen and (max-width: 547px) {
+    .phone-main-section {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+    // ::ng-deep .phone-main-section app-country-picker ng-select {
+    //     width: 95% !important;
+    // }
+
+    // ::ng-deep .p-inputtext {
+    //     width: max-content !important;
+    // }
+}
+
 @media screen and (max-width: 380px) {
     .phone-section {
         width: 100%;

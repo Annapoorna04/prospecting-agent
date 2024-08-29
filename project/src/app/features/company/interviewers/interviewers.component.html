@@ -67,7 +67,7 @@
                             <hr>
 
                             <div class="experience">
-                                <div class="mt-5 mb-3 bold d-flex justify-content-between">
+                                <div class="mt-5 mb-3 bold d-flex justify-content-between flex-wrap">
                                     <span>Experience</span>
                                     <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 30}}
                                         Yrs</span>
@@ -86,14 +86,16 @@
                                     <ng-container *ngFor="let data of interviewerType;let i = index">
                                         <ng-container *ngIf="i <= 4">
                                             <ng-container *ngIf="data.display">
-                                                <li class="d-flex align-items-center mb-1">
-                                                    <input type="radio" class="me-2 radio"
-                                                        formControlName="interviewerStatus" [value]="data?.value">
-                                                    <div class="filter-fields d-flex justify-content-between w-100">
+                                                <li class="count-interviewtype d-flex align-items-center justify-content-between mb-1">
+                                                    <div class=" d-flex align-items-center" style="gap: 5px;">
+                                                        <input type="radio" class="me-2 radio"
+                                                            formControlName="interviewerStatus" [value]="data?.value">
                                                         <span>{{data?.name == 'External' ? 'Freelancer' : data?.name
                                                             }}</span>
-                                                        <span>{{data?.count}}</span>
+
                                                     </div>
+                                                    <span class="count-val">{{data?.count}}</span>
+                                                
                                                 </li>
                                             </ng-container>
                                         </ng-container>

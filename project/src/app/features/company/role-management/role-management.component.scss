@@ -191,4 +191,16 @@ td {
 .material-symbols-outlined {
     font-size: 30px;
     color: red;
-}
+  }
+
+  @media screen  and (max-width: 768px){
+      ::ng-deep .input-field-section .p-input-icon-right {
+        width: 100% !important;
+      }
+  }
+
+  @media screen and (max-width: 454px){
+    .companyUser__content button {
+        width: 100% !important;
+    }
+  }

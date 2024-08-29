@@ -2,7 +2,7 @@
 <p>Please fill in the form to login to your account</p>
 <form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
     <div class="field">
-        <hb-email [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+        <hb-email style="text-align: start;" [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
             [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
             <span class="p-inputgroup-addon" leftIcon>
                 <i class="pi pi-envelope"></i>
@@ -18,7 +18,7 @@
         </hb-email>
     </div>
     <div class="field">
-        <hb-textinput [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+        <hb-textinput style="text-align: start;" [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
             placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
             <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
             <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"

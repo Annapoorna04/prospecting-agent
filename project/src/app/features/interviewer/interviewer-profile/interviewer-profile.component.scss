@@ -214,3 +214,28 @@ display: none;
     width: 100%;
   }
   
+
+  ::ng-deep .dialog-content hb-email .field {
+    margin-bottom: unset !important;
+  }
+
+  @media screen and (max-width: 767px) {
+    .cand-img {
+        width: 240px !important;
+    }
+  }
+
+  @media screen and (max-width: 547px) {
+    ::ng-deep .dialog-content .p-inputtext {
+        width: 90% !important;
+    } 
+    ::ng-deep .dialog-content .p-dropdown {
+        width: 90% !important;
+    } 
+    ::ng-deep .phone-main-section ng-select {
+        width: 90% !important;
+    }
+    ::ng-deep .phone-main-section .phone-section {
+        width: 100% !important;
+    }
+  }
