@@ -140,7 +140,7 @@
                timer
             </span>Total Timer :
             @if(!interviewStarted){
-            <span>&nbsp;30 Minutes</span>
+            <span>&nbsp;{{ getFormattedTime() }} Minutes</span>
             }@else {
             <div [ngClass]="{'red': timeLeft < 10 * 60}">
                <span>{{ getFormattedTime() }}</span>

@@ -98,6 +98,8 @@ export class BotInterviewComponent {
         console.log(res)
         if (res.success) {
           this.fetchQuestionSet(res)
+          this.totalMinutes = res.data.timeLeft;
+          this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
         }
       }, error: (err: Error) => {
         this.toastService.add({
@@ -387,7 +389,7 @@ export class BotInterviewComponent {
     console.log("ans", answer)
     if (!answer?.questionID) return
     let payload: any = {
-      botInterviewQuestionID: answer.questionID,
+      botInterviewQuestionID: answer.botInterviewQuestionID,
       answerID: answer.answer,
       token: this.token
     }
@@ -444,7 +446,7 @@ export class BotInterviewComponent {
   }
 
   startCountdown() {
-    this.timeLeft = this.totalMinutes * 60; // Convert minutes to seconds
+    this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes); // Convert minutes to seconds
     this.interval = setInterval(() => {
       if (this.timeLeft > 0) {
         this.timeLeft--;

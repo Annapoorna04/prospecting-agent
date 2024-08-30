@@ -168,6 +168,9 @@ export class UpgradeSubscriptionComponent {
   }
 
   selectedDiv(id: number) {
+    if(id < this.currentPlan?.subscriptionID ){
+      return
+    }
     this.newSelectedTab = id;
     this.selectedPlan = this.subscriptionPlan.find((x: any) => x.subscriptionID == this.newSelectedTab)
   }

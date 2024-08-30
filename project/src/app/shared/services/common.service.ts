@@ -413,6 +413,25 @@ export class CommonService {
   inviteinterviewerstomatchcandidateslottoken(token: string) {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/inviteinterviewerstomatchcandidateslottoken?token=${token}`)
   }
+
+  convertTimeToSeconds(timeString: any) {
+    // Split the time string into hours, minutes, and seconds
+    const [hours, minutes, seconds] = timeString.split(':');
+
+    // Split seconds into its integer and fractional parts
+    const [secondsInt, milliseconds] = seconds.split('.');
+
+    // Convert hours and minutes to seconds, and add them up
+    const hoursInSeconds = parseInt(hours, 10) * 3600;
+    const minutesInSeconds = parseInt(minutes, 10) * 60;
+    const secondsInSeconds = parseInt(secondsInt, 10);
+    const millisecondsInSeconds = milliseconds ? parseFloat('0.' + milliseconds) : 0;
+
+    // Total seconds
+    const totalSeconds = hoursInSeconds + minutesInSeconds + secondsInSeconds + millisecondsInSeconds;
+
+    return Math.round(totalSeconds);
+}
   
 }
 

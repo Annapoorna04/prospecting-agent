@@ -274,6 +274,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             next: (res: any) => {
                 //console.log('applied job response', res);
                 this.loaderService.hideLoading();
+                this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: `Job applied successfully.`,
+                });
                 // set flag in frontend manually
                 const appliedJobDataList = this.appliedJob.data.searchJobDataList;
                 const foundJob = appliedJobDataList.find((job: any) => job.jobPostID === this.modalOptions.jobPostID);
