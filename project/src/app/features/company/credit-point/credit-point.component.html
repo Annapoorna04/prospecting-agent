@@ -3,8 +3,8 @@
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
         <div class="container-fluid p-4">
-            <div class="d-flex align-items-end justify-content-between">
-                <div style="width: 450px">
+            <div class="creditHead">
+                <div class="creditBar">
                     <label>Credit Balance</label>
                     <div style="position: relative;">
                         <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage"
@@ -16,7 +16,7 @@
                             {{currentPlanDetails?.remainingPoints}}</div>
                     </div>
                 </div>
-                <div class="float-right">
+                <div class="creditButton">
                     <button pButton class="add-credits me-3" icon="pi pi-plus" label="Add Credits"
                         (click)="addCredits()"></button>
                     <button pButton class="p-button-primary" label="Change Subscription"

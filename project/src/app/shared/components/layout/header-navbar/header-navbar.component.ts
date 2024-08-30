@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, tap } from 'rxjs';
@@ -40,6 +40,8 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
   ]
 })
 export class HeaderNavbarComponent implements OnInit {
+  @ViewChild('notificationDropdown') notificationDropdown!: ElementRef;
+
   message$: Observable<any> = new Observable<any>();
   cat1: boolean = false;
   cat2: boolean = false;
@@ -49,7 +51,7 @@ export class HeaderNavbarComponent implements OnInit {
   showAllNotification: boolean = false;
   selectedNotifications: any
   notificationCategory: number = 0;
-  markAs = [{name: 'Read'}, {name: 'Unread'}]
+  markAs = [{ name: 'Read' }, { name: 'Unread' }]
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   @HostListener('window:resize', ['$event'])
@@ -67,7 +69,7 @@ export class HeaderNavbarComponent implements OnInit {
       }
     }
   }
-  
+
 
 
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
@@ -105,10 +107,10 @@ export class HeaderNavbarComponent implements OnInit {
 
     }
 
-    if(this.loggedInUser?.userType?.toLowerCase() == 'company_admin'){
+    if (this.loggedInUser?.userType?.toLowerCase() == 'company_admin') {
       this.commonService.updateCreditPoints()
     }
-      
+
 
   }
 
@@ -119,12 +121,24 @@ export class HeaderNavbarComponent implements OnInit {
       this.openNotification = false;
     }
   }
+  toggleNotofication() {
+    this.openNotification = !this.openNotification
+    const dropdownElement = this.notificationDropdown.nativeElement;
+
+    // if (isPlatformBrowser(this.platformId)) {
+    //   if (window.innerWidth <= 480) {
+    //     dropdownElement.style.right = '0'; // Set your desired left position
+    //   } else {
+    //     dropdownElement.style.right = ''; // Remove the left position
+    //   }
+    // }
+  }
 
   RoleBasedMenu: any = {
     COMPANY: [
       { name: 'HOME', route: '/company/dashboard' },
       // , featureId: 2 
-      { name: 'JOBS', route: '/company/jobs'},
+      { name: 'JOBS', route: '/company/jobs' },
       { name: 'INTERVIEWS', route: '/company/interviews', featureId: 5 },
       { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
       { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
@@ -282,13 +296,13 @@ export class HeaderNavbarComponent implements OnInit {
       }
       return a.IsSeen - b.IsSeen;
     };
-    
+
     for (let key in this.notificationData) {
       if (this.notificationData.hasOwnProperty(key)) {
         this.notificationData[key].sort(sortByIsSeenAndTime);
       }
     }
-    
+
     console.log(this.notificationData);
   }
 
@@ -388,7 +402,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   onNotificationClick(notificationData: any) {
     console.log(notificationData)
-    if(!notificationData.IsSeen){
+    if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
     if (notificationData.CategoryId === 1) {
@@ -417,31 +431,31 @@ export class HeaderNavbarComponent implements OnInit {
     try {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
-       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-    //   let filtered = this.allNotification.reduce((map, obj) => {
-    //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
-    //         map.set(obj.id, obj);
-    //     }
-    //     return map;
-    // }, new Map());
-    
-    // this.allNotification = Array.from(filtered.values());
+      await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
+      //   let filtered = this.allNotification.reduce((map, obj) => {
+      //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
+      //         map.set(obj.id, obj);
+      //     }
+      //     return map;
+      // }, new Map());
+
+      // this.allNotification = Array.from(filtered.values());
       this.groupNotifitaions();
     } catch (error) {
       console.error('Error updating notification:', error);
     }
   };
 
-  onViewAllNotification(category: number){
+  onViewAllNotification(category: number) {
     this.notificationCategory = category;
     this.showAllNotification = true
     this.openNotification = false;
   }
 
-  onCheckbox(event: any, category: number){
-    console.log({event: event, produc:this.selectedNotifications})
+  onCheckbox(event: any, category: number) {
+    console.log({ event: event, produc: this.selectedNotifications })
     let isSeen = event.value == 'Read' ? true : false;
-    if(this.selectedNotifications){
+    if (this.selectedNotifications) {
       this.selectedNotifications.forEach((notification: any) => {
         this.handleNotificationClick(notification.id, notification, isSeen);
       })
@@ -450,8 +464,8 @@ export class HeaderNavbarComponent implements OnInit {
 
   }
 
-  getNotificationCount(category: number){
-    if(category == 0){
+  getNotificationCount(category: number) {
+    if (category == 0) {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
       return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;

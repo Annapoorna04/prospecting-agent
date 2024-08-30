@@ -93,11 +93,11 @@ export class RoleManagementComponent implements OnInit {
             this.featuresList = this.featuresList.data
 
 
-            this.allRoles = response?.allRoles?.data
+            let roleTemp = response?.allRoles?.data
 
             // console.log(this.featuresList);
             if (!this.featuresList) return
-            let temp: any = this.transformRoles(this.allRoles)
+            let temp: any = this.transformRoles(roleTemp)
 
             temp.forEach((e: any) => {
               e.featuresActivities.forEach((innere: any) => {
@@ -112,14 +112,14 @@ export class RoleManagementComponent implements OnInit {
               });
             });
 
-            this.allRoles = temp
+            roleTemp = temp
             this.initialFeaturesList = JSON.parse(JSON.stringify(this.featuresList))
             this.filteredFeatureList = JSON.parse(JSON.stringify(this.featuresList))
 
             let restructuredData: any = {}
-            console.log(this.allRoles);
+            console.log(roleTemp);
 
-            this.allRoles.forEach((e: any) => {
+            roleTemp.forEach((e: any) => {
               e?.featuresActivities.sort((a: any, b: any) => a?.companyFeatureId - b?.companyFeatureId)
             })
 
@@ -158,6 +158,7 @@ export class RoleManagementComponent implements OnInit {
             //     featurePrivilegeList: role.featurePrivilegeList.sort((a: { featureID: number; }, b: { featureID: number; }) => a.featureID - b.featureID)
             //   };
             // });
+            this.allRoles = roleTemp
           }
         )
       ).subscribe({
@@ -294,13 +295,13 @@ export class RoleManagementComponent implements OnInit {
         createIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
       }
 
-      const newActivityId = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[createIndex].companyActivityId;
+      const newActivityId = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[createIndex]?.companyActivityId;
       if (!val.selectedFeature.includes(newActivityId)) {
         val.selectedFeature.push(newActivityId);
       }
 
       if (noAccessIndex !== -1) {
-        noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex].companyActivityId
+        noAccessIndex = this.filteredFeatureList[val?.companyFeatureId]?.featuresActivities[noAccessIndex]?.companyActivityId
         val.selectedFeature = val.selectedFeature.filter((id: any) => id !== noAccessIndex);
       }
     }
@@ -422,7 +423,9 @@ export class RoleManagementComponent implements OnInit {
     this.addRoleData.name = ''
     this.addRoleData.description = ''
     this.roleAddForm.reset()
-    this.ngOnInit()
+    setTimeout(() => {
+      this.ngOnInit()
+    }, 100)
   }
 
   addRole() {

@@ -137,11 +137,11 @@
 <p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true">
    <div style="padding: 20px;">
       <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
-      <div class="d-flex mt-1">
+      <div class="d-flex mt-1 filterButton">
          <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
          <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
       </div>
-      <div class="mt-3">
+      <div class="mt-3 filterButton">
          <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
          <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
       </div>
