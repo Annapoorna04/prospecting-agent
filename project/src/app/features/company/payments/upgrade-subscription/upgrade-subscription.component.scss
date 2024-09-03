@@ -285,6 +285,10 @@
         margin-top: 8px;
 
     }
+
+    img{
+        width: 315px;
+    }
 }
 
 /* For medium devices (576px to 991px) */
@@ -431,10 +435,6 @@
     z-index: 1;
 }
 
-:host ::ng-deep .p-dialog-header {
-    display: none;
-}
-
 .label {
     color: #1ba80f;
     font-size: 20px;
@@ -445,3 +445,7 @@
     word-wrap: break-word;
     overflow-wrap: 'anywhere';
 }
+
+:host ::ng-deep .p-dialog-header-close-icon{
+    color: white;
+  }

@@ -350,7 +350,7 @@
                                  (click)="viewCandidateFeedback(interviewData)">
                                  <small class="ms-1">View Candidate feedback</small>
                               </button>
-                              } @else if(interviewData.status == 'FeedbackRemaining') {
+                              } @else if(interviewData.candidateFeedbackID == 0) {
                               <button style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
                                  class="ms-2 mt-2 p-button-outlined p-button-success"
                                  (click)="addCandidateFeedback(interviewData)">

@@ -90,6 +90,7 @@ export class ViewUserProfileComponent {
   private routerSubscription?: Subscription;
   interviewTypeList: any = []
   interviewRounds: any[] = []
+  isImageChanged: boolean = false;
 
   interviewStatusList = [
     { name: 'AppShortlisted', value: 'AppShortlisted' },
@@ -409,6 +410,7 @@ export class ViewUserProfileComponent {
     if (this.imageData) {
       this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
         temp.profilePhoto = data.data
+        this.isImageChanged = false;
         this.service.updateCompanyUserNew(temp).subscribe({
           next: (data: any) => {
             this.toastService.add({
@@ -656,6 +658,7 @@ export class ViewUserProfileComponent {
           severity: 'success',
           detail: 'Image updated successfully. Please click on Save button to update changes.',
         });
+        this.isImageChanged = true;
         this.validImage = true;
       };
     }
@@ -674,7 +677,7 @@ export class ViewUserProfileComponent {
   }
 
   disableSaveButton(): boolean {
-    if (this.deepValueEqual(this.clonedFetchedData, this.fetchedData)) {
+    if (this.deepValueEqual(this.clonedFetchedData, this.fetchedData) && !this.isImageChanged) {
       return true;
     } else return false
   }

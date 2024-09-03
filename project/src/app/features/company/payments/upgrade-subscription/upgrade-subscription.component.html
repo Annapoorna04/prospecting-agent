@@ -288,15 +288,16 @@
     </p-dialog>
 }
 
-<p-dialog [(visible)]="isEnterprise" [style]="{ width: '35vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
-    <div class="mt-2 text-center">
+<p-dialog [(visible)]="isEnterprise" (onHide)="isEnterpriseOk()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Enterprise Plan" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
+    <div class="text-center pe-4 ps-4">
        <div>
         <img src="assets/icons/info_img.png">
        </div>
+       <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing Enterprise Plan</div>
         The plan is changed to Enterprise level and our sales team will contact you soon. Until your plan gets finalized with the Hiperbrains team, please continue using the services with your available balance or Top up option.
     </div>
     <div class="mt-4 mb-3 text-center ">
-        <button pButton  class="p-button-primary me-3" label="Okay"
+        <button pButton  class="p-button-danger me-3" label="Close"
             (click)="isEnterpriseOk()"></button>
     </div>
 </p-dialog>

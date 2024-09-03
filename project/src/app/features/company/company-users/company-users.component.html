@@ -570,7 +570,7 @@
 </p-dialog>
 
 <p-dialog [breakpoints]="{ '960px': '80vw' }" [style]="{ width: '80vw' }" [draggable]="false"
-    header="Bulk upload error report" [(visible)]="showBulkErrorReportTrue" [modal]="true"
+    header="Bulk Upload Summary" [(visible)]="showBulkErrorReportTrue" [modal]="true"
     [contentStyle]="{'overflow':'auto'}" [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000"
     [resizable]="false" (onHide)="ngOnInit()">
     <ng-template pTemplate="body">
@@ -581,10 +581,14 @@
                 Here is the error report of bulk upload.
             </div> -->
 
-            <div class="flex flex-row " style="gap: 10px;">
-                <span>Total Data: {{finalResult.total}}</span>
-                <span>Total uploaded: {{ finalResult.successData.length}}</span>
-                <span>Total rejected: {{finalResult.failureData.length}}</span>
+            <div class="" style="gap: 10px;">
+                <div>Total Data: {{finalResult.total}}</div>
+                <div>Total uploaded: {{ finalResult.successData.length}}</div>
+                <div>Total rejected: {{finalResult.failureData.length}}</div>
+            </div>
+
+            <div>
+                Below is the report of rejected records.
             </div>
 
             <table class="table" [formGroup]="userListForm">

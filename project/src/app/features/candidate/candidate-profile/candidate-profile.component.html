@@ -195,8 +195,12 @@
 
         <!-- Basic Details -->
         <div *ngIf="userDetails" class="p-2" style="background: white">
-          <div class="d-flex justify-content-end">
-            <!-- <button
+          <div class="d-flex justify-content-between" style="background: #edf6ff">
+            <div class="d-flex flex-row">
+              <img class="mt-1" height="45%" src="assets/images/person.png" />
+              <h2 style="color: #1ba80f">&nbsp;Basic details</h2>
+            </div>
+            <button
               pButton
               type="button"
               icon="pi pi-pencil"
@@ -206,7 +210,7 @@
               pInputText
               pTooltip="Edit"
               tooltipPosition="bottom"
-            ></button> -->
+            ></button>
           </div>
           <div class="mt-4 basic-details-part" style="padding: 0rem 1.5rem">
             <div class="grid-title">Phone Number</div>
@@ -230,6 +234,22 @@
             <div class="grid-desc">
               <span class="colon">:</span>
               {{ user.countryID | idToNamePipe : "countryID" | async }}
+            </div>
+            <div class="grid-title">Overall Experience</div>
+            <div class="grid-desc">
+              <span class="colon">:</span>
+              {{ userDetails.overallExperience }} years
+            </div>
+            <div class="grid-title">Professional Summary</div>
+            <div class="grid-desc">
+              <span class="colon">:</span>
+              <div class="p-inner-html" [innerHTML]="userDetails.professionalSummary"></div>
+            </div>
+
+            <div class="grid-title">Executive Summary</div>
+            <div class="grid-desc">
+              <span class="colon">:</span>
+              <div class="p-inner-html" [innerHTML]="userDetails.executiveSummary"></div>
             </div>
           </div>
         </div>

@@ -361,7 +361,7 @@
                                         </div>
                                         <div>  
 
-                                            <button *ngIf="interviewData.status == 'FeedbackRemaining'"
+                                            <button *ngIf="interviewData?.interviewerFeedbackID == 0"
                                                 style="height: 39.5px; border-radius: 40px;" pButton pRipple
                                                 type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
                                                 (click)="onAddFeedback(interviewData)">

@@ -214,3 +214,11 @@ display: none;
     width: 100%;
   }
   
+  .p-inner-html{
+    ::ng-deep p {
+        color: unset;
+        font-size: unset;
+        line-height: unset;
+        font-weight: unset;
+    }
+  }

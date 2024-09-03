@@ -3,9 +3,9 @@
   border-radius: 5px;
 }
 
-:host ::ng-deep .p-dialog-header {
-  display: none;
-}
+// :host ::ng-deep .p-dialog-header {
+//   display: none;
+// }
 
 .creditHead {
   display: flex;
@@ -255,4 +255,13 @@ th {
 .sub-button {
   background-color: #1ba80f;
   border-radius: 5px;
+}
+
+.popup-header{
+  font-weight: 500;
+    font-size: 1.25rem;
+}
+
+:host ::ng-deep .p-dialog-header-close-icon{
+  color: white;
 }
