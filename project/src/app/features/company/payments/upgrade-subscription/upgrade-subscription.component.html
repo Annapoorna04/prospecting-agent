@@ -77,7 +77,7 @@
                         <p class="upgradeSubscription__p">Switching To</p>
                         <div class="wrapper mt-4">
                             <ng-container *ngFor="let data of subscriptionPlan">
-                                <div [style.cursor]="data?.subscriptionID < currentPlan?.subscriptionID ? 'not-allowed' : 'pointer'">
+                                <div [style.cursor]="getCursor(data)">
                                     <div #freePackage class="grid tile" style="border-radius: 10px;" [ngClass]="newSelectedTab == data.subscriptionID ? 'active-card' :'' "
                                     (click)="selectedDiv(data.subscriptionID)">
                                     <ng-container *ngIf="newSelectedTab == data.subscriptionID">
@@ -290,7 +290,10 @@
 
 <p-dialog [(visible)]="isEnterprise" [style]="{ width: '35vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
     <div class="mt-2 text-center">
-        The plan is changed to enterprise level and our sales team will contact you soon.
+       <div>
+        <img src="assets/icons/info_img.png">
+       </div>
+        The plan is changed to Enterprise level and our sales team will contact you soon. Until your plan gets finalized with the Hiperbrains team, please continue using the services with your available balance or Top up option.
     </div>
     <div class="mt-4 mb-3 text-center ">
         <button pButton  class="p-button-primary me-3" label="Okay"

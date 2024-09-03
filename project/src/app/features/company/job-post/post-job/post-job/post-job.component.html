@@ -114,7 +114,7 @@
                   <label class="block">Valid Till</label>
                   <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
                     dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
-                    [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false"></hb-calendar-input>
+                    [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false" appendTo="body"></hb-calendar-input>
                 </div>
               </div>
               <!--  -->
@@ -871,7 +871,7 @@
                 <!-- {{jobPostFormGroup.controls.jobBenefits.value | json}} -->
                 <hb-multi-select [options]="benefits" [control]="jobPostFormGroup.controls.jobBenefits"
                   [required]="false" optionLabel="benefitName" optionValue="benefitID" placeholder="Select Benefits"
-                  [label]="'Job Benefits'">
+                  [label]="'Job Benefits'" appendTo="body">
                   <ng-container errorMessages>
                     <small class="block text-danger"
                       *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left

@@ -168,7 +168,9 @@ export class UpgradeSubscriptionComponent {
   }
 
   selectedDiv(id: number) {
-    if(id < this.currentPlan?.subscriptionID ){
+    const currentDate = new Date();
+      const today = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+    if(new Date(this.currentPlanDetails.companySubscriptionPlan.planEndDate) > today && id < this.currentPlan?.subscriptionID ){
       return
     }
     this.newSelectedTab = id;
@@ -471,5 +473,15 @@ export class UpgradeSubscriptionComponent {
 
   isEnterpriseOk(){
     this.router.navigateByUrl('/company/credit-point')
+  }
+
+  getCursor(subData: any){
+    if(isPlatformBrowser(this.platformId)){
+      const currentDate = new Date();
+      const today = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+      if(new Date(this.currentPlanDetails.companySubscriptionPlan.planEndDate) > today && subData?.subscriptionID < this.currentPlan?.subscriptionID){
+        return 'not-allowed'
+      } else return 'pointer'
+    } else return 'pointer'
   }
 }

@@ -170,6 +170,8 @@ export class BotInterviewComponent {
       this.selectedSkillIdIndex = this.leftOutQuestionSkillsetIndex
     }
     this.stepperClick(this.selectedSkillIdIndex)
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
+    this.submitAnswer();
 
   }
 
@@ -234,6 +236,8 @@ export class BotInterviewComponent {
     this.interviewStarted = true
     // this.startTimer();
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
+    this.submitAnswer();
   }
 
   async acceptTandC() {
@@ -244,8 +248,18 @@ export class BotInterviewComponent {
     this.startRecording()
   }
 
-  setAnswer(questionid: any, answerid: any) {
+  setAnswer(questionid: any, answerid: any, data: any) {
+    console.log(data)
     if (!questionid && !answerid) return
+    if(this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error: Bot Interview',
+        detail: 'This answer cannot be changed!'
+      });
+      return;
+    }
+    
     this.currentQuestionID = questionid;
     let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == questionid)
     const selectedSkillQuestion = this.getSelectedSkillQuestion();
@@ -287,6 +301,8 @@ export class BotInterviewComponent {
   next() {
     if (this.currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length) return
     this.currentSelectedQuestion++
+    this.submitAnswer();
+    this.currentQuestionID = this.getSelectedSkillQuestion()?.questions?.[this.currentSelectedQuestion]?.questionID;
     this.submitAnswer();
     this.checkAllAnswerSubmitted()
     this.calculateSelectedSkillQuestionSubmittedAnswer()
@@ -386,11 +402,13 @@ export class BotInterviewComponent {
 
   submitAnswer() {
     let answer: any = this.getSelectedSkillQuestion()?.questions.find((e: any) => e?.questionID == this.currentQuestionID)
+
     console.log("ans", answer)
     if (!answer?.questionID) return
+    if(this.apiresponse?.data?.tokenUsedCount > 0 && answer?.isViewed) return;
     let payload: any = {
-      botInterviewQuestionID: answer.botInterviewQuestionID,
-      answerID: answer.answer,
+      botInterviewQuestionID: answer?.botInterviewQuestionID,
+      answerID: answer?.answer ? answer?.answer : null,
       token: this.token
     }
     this.commonService.submitanswer(payload).subscribe({

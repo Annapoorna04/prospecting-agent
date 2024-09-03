@@ -116,12 +116,9 @@
             <div style="position: relative;">
                 <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px'}">
                 </p-progressBar>
-                <div class="used-points" *ngIf="currentPlanDetails?.usedPoints">{{currentPlanDetails?.usedPoints}}</div>
-                <div class="remaining-points">{{currentPlanDetails?.remainingPoints}}</div>
+                <div class="used-points" *ngIf="currentPlanDetails?.usedPoints"  pTooltip="Used Points" tooltipPosition="top">{{currentPlanDetails?.usedPoints}}</div>
+                <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">{{currentPlanDetails?.remainingPoints}}</div>
             </div>
-        </div>
-        <div class="col-md-4 d-flex justify-content-end">
-            <button pButton class="sub-button" label="Change Subscription" (click)="changeSubscription()"></button>
         </div>
     </div>
     <div class="wrapper w2 mt-5 wrapper-tile">
