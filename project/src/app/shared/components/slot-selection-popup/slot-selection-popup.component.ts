@@ -121,7 +121,7 @@ export class SlotSelectionPopupComponent {
 
     this.submitPayload = {
       selectedSlotEmail: finalPayload,
-      userID: this.loginData.user.userID,
+      userID: this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID,
       jobPostID: this.interviewData.jobPostID,
       level: this.interviewData?.currentRound,
       interviewScheduleID: this.interviewData.interviewScheduleID
