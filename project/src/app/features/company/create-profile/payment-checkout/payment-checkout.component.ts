@@ -716,6 +716,9 @@ export class PaymentCheckoutComponent implements OnInit {
       fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.planType.toLowerCase())))
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.planType
+      fo.paymentcycle = this.planType
+      fo.calledFrom = 'CreateCompanySubscriptionPlan'
+      fo.companySubscriptionPlanID = null
 
       this.payloadDetails = JSON.parse(JSON.stringify(fo))
       sessionStorage.setItem('payloadDetails', JSON.stringify(this.payloadDetails))
