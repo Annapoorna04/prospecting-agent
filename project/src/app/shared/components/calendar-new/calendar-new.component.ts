@@ -1,16 +1,15 @@
 import { Component, signal, ChangeDetectorRef, OnInit, PLATFORM_ID, Inject, ViewChild, Input, SimpleChanges, Renderer2, NgZone, ElementRef, EventEmitter, Output, QueryList, ViewChildren } from '@angular/core';
-import { CalendarOptions, DateSelectArg, DayCellContentArg, EventApi, EventClickArg, EventInput } from '@fullcalendar/core';
+import { CalendarOptions, DateSelectArg, EventApi, EventClickArg, EventInput } from '@fullcalendar/core';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import listPlugin from '@fullcalendar/list';
 import { isPlatformBrowser } from '@angular/common';
-import { INITIAL_EVENTS, createEventId } from './event-utils';
-import { Frequency, RRule, RRuleSet, Weekday } from 'rrule';
+import { createEventId } from './event-utils';
+import { RRule, RRuleSet } from 'rrule';
 import rrulePlugin from '@fullcalendar/rrule';
 import { FullCalendarComponent } from '@fullcalendar/angular';
 import { Menu } from 'primeng/menu';
-import { MenuItem, MessageService } from 'primeng/api';
+import {  MessageService } from 'primeng/api';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
@@ -1741,11 +1740,12 @@ export class CalendarNewComponent implements OnInit {
   }
 
   selectedCalendarDate: any
+  isDateEmpty: boolean = false;
 
   editDatewiseData(data: any) {
     ////console.log(data);
     ////console.log(this.userAvailabilityDateTime);
-
+    this.isDateEmpty = false;
 
     this.getDateArray.clear()
     this.showCalendar = true
@@ -1763,7 +1763,7 @@ export class CalendarNewComponent implements OnInit {
 
     ////console.log(temp);
     ////console.log(this.getDayWiseAvailabilitySlot(targetDateUTC))
-
+    this.isDateEmpty = temp?.length == 0 ? true : false;
     temp = temp.length == 0 ? this.getDayWiseAvailabilitySlot(targetDateUTC) : temp
 
     if (temp?.length > 0) {
@@ -1872,6 +1872,17 @@ export class CalendarNewComponent implements OnInit {
     // return
 
     this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
+    if(this.isDateEmpty && formObject.userAvailabilityDateTime.length == 0 && formObject.userAvailabilityDayTime.length == 0){
+      let fo = {
+        date : this.convertToDateISOString(this.selectedCalendarDate),
+        availabilityTimeDTO: [{
+          startTime: '12:00 AM',
+          endTime: '12:00 AM'
+        }],
+        weeklyReset: false
+      }
+      formObject.userAvailabilityDateTime.push(fo);
+    }
     this.payload.emit(formObject);
   }
 
