@@ -173,10 +173,11 @@
 <hb-spinner></hb-spinner>
 <div class="mt-auto mb-5 pb-5">
    <div class="d-flex justify-content-center mt-5">
-      <button (click)="newPage(i)" *ngFor="let i of pageArray" class="me-2 pagination"
+      <!-- <button (click)="newPage(i)" *ngFor="let i of pageArray" class="me-2 pagination"
          [ngClass]="{ 'white-button': i !== pageOffSet, 'green-button': i === pageOffSet }">
          {{i}}
-      </button>
+      </button> -->
+      <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [totalRecords]="this.appliedJob.data.totalRecords"/>
    </div>
 </div>
 <!-- <p-toast></p-toast> -->

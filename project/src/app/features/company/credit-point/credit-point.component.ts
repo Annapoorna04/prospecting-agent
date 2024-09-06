@@ -1,6 +1,6 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../services/payment.service';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
@@ -18,6 +18,7 @@ export class CreditPointComponent {
 
   addCreditsPopup: boolean = false;
   viewPlanPopup: boolean = false;
+  renewPopup: boolean = false;
   topupDropdown: any[] = [{
     label: 100,
     amount: 100,
@@ -41,6 +42,7 @@ export class CreditPointComponent {
   routeData: any;
   topUpDetails: any;
   providedServices: any;
+  paymentDetails: any;
 
   images = {
     credit: `${environment.imageSrc}/credit.png`,
@@ -62,6 +64,7 @@ export class CreditPointComponent {
     private loadingService: LoadingSpinnerService,
     @Inject(DOCUMENT) private document: Document,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private confirmationService: ConfirmationService,
   ) {
 
   }
@@ -144,42 +147,76 @@ export class CreditPointComponent {
   }
 
   handleSuccess() {
+    this.loadingService.showLoading();
     let topUpData: any = sessionStorage.getItem('dataForSession')
     topUpData = JSON.parse(topUpData)
-    let payload = {
-      companySubscriptionPlanID: this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID,
-      topupDiscountID: topUpData.topupID ? +topUpData.topupID : 0,
-      paymentID: +this.routeData.paymentid,
-      userID: this.loginData?.userID,
-      subscriptionStatus: '',
-      companyID: this.loginData.companyID,
-      amount: topUpData.amount/topUpData.unit,
-      unit: topUpData.unit,
-      points: topUpData.points
-    }
-    this.loadingService.showLoading();
-
-    this.paymentService.buytopuprecharge(payload).subscribe({
-      next: (res: any) => {
-        if (res.success) {
+    
+    if(topUpData.type == 'renew'){
+      let payload = {
+        companySubscriptionPlanID: this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID,
+        companyID: this.loginData.companyID,
+        paymentID:  +this.routeData.paymentid,
+        subscriptionStatus: '',
+        userID: this.loginData?.userID,
+        transactionID: ''
+      }
+      this.paymentService.renewsubscription(payload).subscribe({
+        next: (res: any) => {
+          if(res.success) {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Subscription successfully renewed.'
+            })
+            this.resetRoute();
+            this.ngOnInit();
+          }
+        }, error: (err: Error) => {
           this.loadingService.hideLoading();
           this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Credits successfully added.'
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
           })
-          this.resetRoute();
-          this.ngOnInit();
         }
-      }, error: (err: Error) => {
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: this.userService.getErrorMassage()
-        })
+      })
+
+    } else {
+      let payload = {
+        companySubscriptionPlanID: this.currentPlanDetails.companySubscriptionPlan.companySubscriptionPlanID,
+        topupDiscountID: topUpData.topupID ? +topUpData.topupID : 0,
+        paymentID: +this.routeData.paymentid,
+        userID: this.loginData?.userID,
+        subscriptionStatus: '',
+        companyID: this.loginData.companyID,
+        amount: topUpData.amount/topUpData.unit,
+        unit: topUpData.unit,
+        points: topUpData.points
       }
-    })
+  
+      this.paymentService.buytopuprecharge(payload).subscribe({
+        next: (res: any) => {
+          if (res.success) {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Credits successfully added.'
+            })
+            this.resetRoute();
+            this.ngOnInit();
+          }
+        }, error: (err: Error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          })
+        }
+      })
+    }
   }
 
   topupPayment() {
@@ -189,7 +226,7 @@ export class CreditPointComponent {
 
   topUpControl = new FormControl(1, Validators.required);
 
-  stripeCheckout() {
+  stripeCheckout(type?: string) {
     if (isPlatformBrowser(this.platformId)) {
 
       let loginData: any = this.userService.getLoginData()
@@ -216,15 +253,20 @@ export class CreditPointComponent {
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.paymentcycle = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
-      fo.calledFrom = 'BuyTopupRecharge'
-      fo.topupID = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value;
+      fo.calledFrom = type == 'renew' ? 'RenewCompanySubscritionPlan' : 'BuyTopupRecharge'
       fo.companySubscriptionPlanID = this.currentPlanDetails.companySubscriptionPlanID
       // this.payloadDetails = JSON.parse(JSON.stringify(fo))
+      if(type == 'renew'){
+        fo.amount = fo.planType == 'monthly' ? this.currentPlanDetails.companySubscriptionPlan.subscription.monthlyCost : this.currentPlanDetails.companySubscriptionPlan.subscription.yearlyCost
+      } else {
+        fo.topupID = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value;
+      }
       let dataForSession = {
         topupID: this.topUpDetails.topupDiscountID,
         amount: fo.amount,
         unit: Number(this.topUpControl.value),
-        points: this.creditTopupAmt
+        points: this.creditTopupAmt,
+        type: type == 'renew' ? 'renew' : 'topup'
 
       }
       sessionStorage.setItem('dataForSession', JSON.stringify(dataForSession))
@@ -298,16 +340,18 @@ export class CreditPointComponent {
       let totalAmt = this.topUpAmount * Number(this.topUpControl.value)
       this.creditTopupAmt = totalAmt + (this.topUpDetails.discount / 100) * totalAmt
     }
-
-    // let dis: number = 0
-    // let amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
-    // if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 9) {
-    //   dis = 20
-    // } else if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 10) {
-    //   dis = 35
-    // } else if (this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 11) {
-    //   dis = 45
-    // }
-    // this.creditTopupAmt = (amount * dis / 100) + amount
   }
+
+  renewSubscription(){
+    this.confirmationService.confirm({
+      header: 'Renew Subscription',
+      accept: () => {
+          this.stripeCheckout('renew')
+      },
+      reject: () => {
+          
+      }
+  });
+  }
+
 }

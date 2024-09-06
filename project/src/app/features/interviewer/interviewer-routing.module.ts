@@ -9,6 +9,7 @@ import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer
 import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';
 import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
+import { FinanceComponent } from './finance/finance.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
@@ -28,7 +29,8 @@ const routes: Routes = [
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent,
   },
-  { path: 'view-interview/:id', component: ViewInterviewComponent }
+  { path: 'view-interview/:id', component: ViewInterviewComponent },
+  { path: 'finance', component: FinanceComponent }
 ];
 
 @NgModule({

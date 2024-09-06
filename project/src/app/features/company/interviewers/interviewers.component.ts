@@ -442,4 +442,17 @@ export class InterviewersComponent implements OnInit {
   redirectTo(data: any) {
     this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
   }
+
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviewers()
+    }
+
+  }
 }

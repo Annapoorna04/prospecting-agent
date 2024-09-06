@@ -265,3 +265,12 @@ th {
 :host ::ng-deep .p-dialog-header-close-icon{
   color: white;
 }
+
+:host ::ng-deep .p-dialog-header-icon{
+  color: white !important;
+}
+
+
+:host ::ng-deep .p-dialog-content{
+  display: unset;
+}

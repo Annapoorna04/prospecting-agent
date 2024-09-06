@@ -799,4 +799,17 @@ export class InterviewsComponent implements OnInit {
   showExtraRounds = false
   showExtraType = false
 
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviews()
+    }
+
+  }
+
 }

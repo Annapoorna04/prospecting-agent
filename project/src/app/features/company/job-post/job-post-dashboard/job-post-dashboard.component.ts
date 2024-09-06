@@ -682,5 +682,19 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  first: number = 1;
+
+    rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterParams.pageOffSet || event.rows != this.filterParams.pageSize) {
+      this.filterParams.pageOffSet = event.page + 1;
+      this.filterParams.pageSize = event.rows;
+      this.getJobs();
+    }
+
+  }
+
 
 }

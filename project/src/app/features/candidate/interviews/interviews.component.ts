@@ -151,6 +151,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
 
+  totalRecords: number = 0;
+
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
 
@@ -373,6 +375,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
         })
         this.paginationArray = []
         this.interviewList = data.data.interviewSearchData
+        this.totalRecords = data.data.totalRecords
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
           // formData.startTime = formData.startTime.split(' ');
@@ -839,5 +842,17 @@ export class JobSeekerInterviewsComponent implements OnInit {
   showExtraStatus = false
   showExtraRounds = false
   showExtraType = false
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviews()
+    }
+
+  }
 
 }

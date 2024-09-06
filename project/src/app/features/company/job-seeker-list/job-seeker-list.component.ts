@@ -95,7 +95,7 @@ export class JobSeekerListComponent implements OnInit {
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
-
+  totalRecords: number = 0;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -226,6 +226,7 @@ export class JobSeekerListComponent implements OnInit {
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.searchCandidatesDTO
+        this.totalRecords = data.data.totalRecords
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
           if (formObject?.container && formObject?.profilePhoto) {
@@ -524,4 +525,17 @@ export class JobSeekerListComponent implements OnInit {
   showExtraSkills = false
   showExtraDepartment = false
   showExtraInductry = false
+
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllCandidate()
+    }
+
+  }
 }

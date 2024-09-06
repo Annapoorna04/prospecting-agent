@@ -18,7 +18,9 @@
                     </div>
                 </div>
                 <div class="creditButton">
-                    <button pButton class="add-credits me-3" icon="pi pi-plus" label="Add Credits"
+                    <button pButton class="p-button-primary" label="Renew Subscription"
+                        (click)="renewSubscription()"></button>
+                    <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
                         (click)="addCredits()"></button>
                     <button pButton class="p-button-primary" label="Change Subscription"
                         (click)="changeSubscription()"></button>
@@ -71,10 +73,6 @@
 <hb-spinner></hb-spinner>
 
 <p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Add Credits">
-    <!-- <div class="mt-3">
-        <span class="label">Add Credits</span>  
-        <hr>
-    </div> -->
     <div class="row mt-2">
         <div class="col-md-6">
             Add top-up to the existing credits <br><i>(in $ dollar)</i>
@@ -107,26 +105,11 @@
 
 @if(viewPlanPopup){
 <p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" [header]="">
-    <!-- <div class="mt-3 text-center">
-        <span class="label">{{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}</span>
-        <hr>
-    </div> -->
-
     <ng-template pTemplate="header">
         <div class="popup-header">
             {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
         </div>
     </ng-template>
-    <!-- <div class="row mt-2 mb-3 justify-content-between">
-        <div class="col-md-7">
-            <div style="position: relative;">
-                <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px'}">
-                </p-progressBar>
-                <div class="used-points" *ngIf="currentPlanDetails?.usedPoints"  pTooltip="Used Points" tooltipPosition="top">{{currentPlanDetails?.usedPoints}}</div>
-                <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">{{currentPlanDetails?.remainingPoints}}</div>
-            </div>
-        </div>
-    </div> -->
     <div class="wrapper w2 mt-5 wrapper-tile">
         <ng-container *ngFor="let service of providedServices; let last = last">
             <div class="grid" [ngClass]="last ? 'border-0' : ''">
@@ -159,3 +142,26 @@
     </div>
 </p-dialog>
 }
+
+<p-confirmDialog #cd [style]="{ width: '45vw'}" header="Renew Subscription"
+    [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
+    <ng-template pTemplate="message">
+        <div class="row mt-2">
+            <div class="col-md-5"><label>Payment Cycle:</label></div>
+            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.paymentCycle | titlecase}}</div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-5"><label>Subscription End Date:</label></div>
+            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate | date:
+                'mediumDate'}}</div>
+        </div>
+        <div class="row mt-4"><i>You can renew before the subscription end date.</i></div>
+    </ng-template>
+    
+    <ng-template pTemplate="footer">
+        <div class="flex align-items-center gap-2 mt-3">
+            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()"></button>
+            <button pButton class="p-button-danger me-3" label="Close" (click)="cd.reject()"></button>
+        </div>
+    </ng-template>
+</p-confirmDialog>

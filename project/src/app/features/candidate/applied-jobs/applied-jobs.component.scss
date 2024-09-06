@@ -64,3 +64,7 @@
       display: none;
    }
 }
+
+:host ::ng-deep .p-paginator{
+   background: transparent;
+ }

@@ -836,3 +836,7 @@
   .container-fluid {
     padding: 0 30px;
   }
+
+  :host ::ng-deep .p-paginator{
+    background: transparent;
+  }

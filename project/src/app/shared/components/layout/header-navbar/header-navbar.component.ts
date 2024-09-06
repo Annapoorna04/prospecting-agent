@@ -159,6 +159,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'HOME', route: '/interviewer/dashboard' },
       { name: 'INTERVIEWS', route: '/interviewer/interviews' },
       { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
+      { name: 'FINANCE', route: '/interviewer/finance' },
     ]
   }
 

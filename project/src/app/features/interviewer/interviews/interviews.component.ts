@@ -73,6 +73,7 @@ export class InterviewsComponent implements OnInit {
 
   selectedStatus: any
   checkboxValue: any
+  totalRecords: number = 0;
 
   items = [
     {
@@ -383,6 +384,7 @@ export class InterviewsComponent implements OnInit {
         })
         this.paginationArray = []
         this.interviewList = data.data.interviewSearchData;
+        this.totalRecords = data.data.totalRecords
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
           // formData.startTime = formData.startTime.split(' ');
@@ -844,6 +846,18 @@ export class InterviewsComponent implements OnInit {
   showExtraStatus = false
   showExtraRounds = false
   showExtraType = false
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviews()
+    }
+
+  }
 
 
 }

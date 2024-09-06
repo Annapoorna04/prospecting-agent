@@ -833,3 +833,7 @@ input:checked+.slider .off {
 .p-button-link:hover {
   text-decoration: underline;
 }
+
+:host ::ng-deep .p-paginator{
+  background: transparent;
+}

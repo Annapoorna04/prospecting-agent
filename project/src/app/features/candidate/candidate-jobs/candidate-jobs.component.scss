@@ -183,3 +183,7 @@
        background-color: #1BA80F;
     }
  }
+
+ :host ::ng-deep .p-paginator{
+   background: transparent;
+ }

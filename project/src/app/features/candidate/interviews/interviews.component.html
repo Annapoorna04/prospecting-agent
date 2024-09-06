@@ -367,17 +367,25 @@
 
                <ng-container *ngIf="paginationArray.length > 0">
                   <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center" style="padding: 20px 0px;">
-                     <div *ngFor="let i of paginationArray" class="pagination-button"
+                     <!-- <div *ngFor="let i of paginationArray" class="pagination-button"
                         (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
                         [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
                         {{i}}
-                     </div>
+                     </div> -->
+
+                     <p-paginator 
+                           (onPageChange)="onPageChange($event)" 
+                           [first]="first"
+                           [rows]="rows" 
+                           [totalRecords]="this.totalRecords" 
+                           [rowsPerPageOptions]="[10, 20, 30]" />
                   </div>
                </ng-container>
 
             </div>
          </div>
       </div>
+      <hb-email-footer></hb-email-footer>
    </div>
 </div>
 

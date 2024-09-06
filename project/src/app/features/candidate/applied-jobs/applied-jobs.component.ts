@@ -391,4 +391,32 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         });
         this.router.navigateByUrl(`/login/candidate`);
     }
+
+    first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+        if (event.page + 1 !== this.pageOffSet) {
+            this.pageOffSet = event.page + 1;
+            if (this.page === 'applied-jobs') {
+                this.ngOnInit();
+            } else if (this.page === 'saved-jobs') {
+                this.loaderService.showLoading()
+                this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
+                    next: (res: SearchJobResponse) => {
+                        this.appliedJob = res;
+                        this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => event.page + 1 + 1);
+                        this.loaderService.hideLoading();
+                    },
+                    error: (err) => {
+                        this.onerror(err);
+                    }
+                })
+            } else if (this.page === 'candidate-jobs' || this.page == 'jobs') {
+                this.pageNumber.emit(this.pageOffSet);
+            }
+        }
+
+  }
 }

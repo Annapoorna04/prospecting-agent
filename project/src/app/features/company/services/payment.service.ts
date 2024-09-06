@@ -153,4 +153,8 @@ export class PaymentService {
         return this.http.get<any>(url);
     }
 
+    renewsubscription(payload: any){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/renewsubscription`, payload)
+    }
+
 }
