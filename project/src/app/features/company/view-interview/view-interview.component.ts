@@ -99,6 +99,7 @@ export class ViewInterviewComponent {
             }
           })
         })
+        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         this.toastService.add({
           summary: 'Success - View Interview',
           severity: 'success',
@@ -143,9 +144,9 @@ export class ViewInterviewComponent {
   videoLinks: any;
   videoLink: string | null = null;
 
-  onClickInterviewVideo(){
+  onClickInterviewVideo(interviewScheduleID: number){
     this.spinnerService.showLoading();
-    this.companyService.getinterviewrecordingsaccesslink(this.interviewId).subscribe({
+    this.companyService.getinterviewrecordingsaccesslink(interviewScheduleID).subscribe({
       next: (res: any) => {
         if(res.success) {
           this.spinnerService.hideLoading();
