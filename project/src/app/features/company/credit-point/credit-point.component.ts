@@ -215,9 +215,10 @@ export class CreditPointComponent {
       fo.subscriptionStatus = 'Hiperbrain'
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
+      fo.paymentcycle = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.calledFrom = 'BuyTopupRecharge'
       fo.topupID = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value;
-
+      fo.companySubscriptionPlanID = this.currentPlanDetails.companySubscriptionPlanID
       // this.payloadDetails = JSON.parse(JSON.stringify(fo))
       let dataForSession = {
         topupID: this.topUpDetails.topupDiscountID,

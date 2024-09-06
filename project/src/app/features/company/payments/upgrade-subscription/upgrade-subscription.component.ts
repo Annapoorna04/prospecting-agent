@@ -274,7 +274,10 @@ export class UpgradeSubscriptionComponent {
       fo.subscriptionExpiryDate = this.convertToDateISOString(new Date(this.calculateNewDate(new Date(), this.selectedSubscriptionType.toLowerCase())))
       fo.transactionDate = this.convertToDateISOString(new Date())
       fo.planType = this.selectedSubscriptionType
+      fo.paymentcycle = this.selectedSubscriptionType
       fo.calledFrom = 'UpgradeCompanySubscriptionPlan'
+      fo.companySubscriptionPlanID = this.currentPlanDetails.companySubscriptionPlanID
+      fo.newSubscriptionID = this.selectedPlan.subscriptionID
 
       if (this.paymentPopup && this.paymentAmountDetails?.amountToBePaid) {
         fo.amount = this.paymentAmountDetails.amountToBePaid
