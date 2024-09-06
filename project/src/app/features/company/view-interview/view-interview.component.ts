@@ -77,7 +77,8 @@ export class ViewInterviewComponent {
         this.candidateDetails = data.data?.candidateDetails;
         this.jobDetails = data.data?.jobDetails;
         this.items = []
-        this.interviewRoundDetails = data?.data?.interviewRoundDetails[0]
+        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
+        this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
         let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
         this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
         this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
@@ -99,7 +100,7 @@ export class ViewInterviewComponent {
             }
           })
         })
-        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
+        
         this.toastService.add({
           summary: 'Success - View Interview',
           severity: 'success',
@@ -151,9 +152,11 @@ export class ViewInterviewComponent {
         if(res.success) {
           this.spinnerService.hideLoading();
           if (res.data.length > 1) {
+            this.videoLinks = null
             this.videoLinks = res.data;
             this.videoLink = null;
           } else if (res.data.length == 1) {
+            this.videoLink = null
             this.videoLink = res.data[0].accessLink;
             this.videoLinks = null
           }
