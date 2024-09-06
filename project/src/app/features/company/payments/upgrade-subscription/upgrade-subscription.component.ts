@@ -257,7 +257,7 @@ export class UpgradeSubscriptionComponent {
 
       let loginData: any = this.userService.getLoginData()
       let fo: any = {}
-      fo.subscriptionID = this.selectedPlan?.subscriptionID
+      fo.subscriptionID = this.currentPlanDetails.companySubscriptionPlan.subscriptionID
       const { protocol, host } = this.document.location;
       let baseurl = `${protocol}//${host}/`;
       fo.Domain = baseurl
