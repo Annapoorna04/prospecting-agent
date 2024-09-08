@@ -124,6 +124,7 @@ export interface IJobPostInterviewDetails {
   presentation: number;
   isAutomatic: boolean;
   isDeleted?: boolean;
+  jobPostBotInterviewRoundSkillDetails?: any[]
 }
 
 export interface IJobPostDetailView {

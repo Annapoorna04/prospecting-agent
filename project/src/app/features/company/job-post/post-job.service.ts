@@ -60,6 +60,7 @@ export class PostJobService {
       interviewType: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewType : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       interviewingType: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingType : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       interviewingRole: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false }, { nonNullable: false }),
+      jobPostInterviewDetailID: new FormControl({ value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : null, disabled: false }, { nonNullable: false }),
       // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
       interviewerExperence: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       maxCandidatesAccept: new FormControl({ value: jobPostIntData ? jobPostIntData?.maxCandidatesAccept : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),

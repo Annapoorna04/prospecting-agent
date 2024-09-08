@@ -309,6 +309,7 @@ export interface IJobPostInterviewDetailsControls {
 
     interviewRoundSkills: any,
     jobPostBotInterviewRoundSkillDetails: any
+    jobPostInterviewDetailID: any
 }
 
 export interface IInterviewType {

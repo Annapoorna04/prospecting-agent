@@ -728,3 +728,45 @@ input:checked+.slider .off {
     color: red !important;
   }
 }
+
+.required-skill {
+  background: #5856D6;
+  color: white;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.desired-skill {
+  background: #F2F2F2;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.table-bg {
+  background: #627E9A;
+  color: white;
+}  
+
+.responsoveDiv {
+  max-width: 100%;
+  width: 94vw !important;
+  overflow: scroll;
+}
+
+@media (max-width: 480px) {
+  .responsoveDiv {
+    width: 75vw !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 640px) {
+  .responsoveDiv {
+    width: 75 !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .responsoveDiv {
+    width: 80vw !important;
+  }
+}

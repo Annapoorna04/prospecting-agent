@@ -844,7 +844,7 @@
         <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [header]="
     isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
-  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: 'clamp(44vw,80%,700px)', height: '25vw' }"
+  " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: 'clamp(75vw,80%,700px)', height: '25vw' }"
             [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)">
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
                 <div style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
@@ -856,37 +856,40 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
-                    <div>
-                        <hb-dropdown [label]="'Interview Round Type'"
-                            [control]="jobPostInterviewFormGroup.controls.interviewingType"
-                            optionValue="interviewRoundName" optionLabel="interviewRoundName"
-                            [options]="masterData.interviewRoundTypes || []" [required]="true" [showClear]="false"
-                            (onChange)="onChangeInterviewRound($event)" placeholder="Select Interview Round Type"
-                            requiredErrorMessage="This field cannot be left blank.">
-                        </hb-dropdown>
-                    </div>
-                    <!-- <div>
-                        <hb-dropdown [label]="'Interviewer Designation'"
-                            [control]="jobPostInterviewFormGroup.controls.interviewingRole"
-                            optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
-                            [options]="masterData.interviewerDesignations || []" [required]="true"
-                            placeholder="Select Interviewer Designation" [showClear]="false"
-                            requiredErrorMessage="This field cannot be left blank.">
-                        </hb-dropdown>
-                    </div> -->
-
-                    <div>
-                        <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [required]="true" [control]=" 
-            jobPostInterviewFormGroup.controls.interviewerExperence
-          " placeholder="Select Interviewer Experience">
-                        </hb-numeric>
-                    </div>
+                    @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
+                        <div>
+                            <hb-dropdown [label]="'Interview Round Type'"
+                                [control]="jobPostInterviewFormGroup.controls.interviewingType"
+                                optionValue="interviewRoundName" optionLabel="interviewRoundName"
+                                [options]="masterData.interviewRoundTypes || []" [required]="true" [showClear]="false"
+                                (onChange)="onChangeInterviewRound($event)" placeholder="Select Interview Round Type"
+                                requiredErrorMessage="This field cannot be left blank.">
+                            </hb-dropdown>
+                        </div>
+                        <!-- <div>
+                            <hb-dropdown [label]="'Interviewer Designation'"
+                                [control]="jobPostInterviewFormGroup.controls.interviewingRole"
+                                optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
+                                [options]="masterData.interviewerDesignations || []" [required]="true"
+                                placeholder="Select Interviewer Designation" [showClear]="false"
+                                requiredErrorMessage="This field cannot be left blank.">
+                            </hb-dropdown>
+                        </div> -->
+    
+                        <div>
+                            <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [required]="true" [control]=" 
+                jobPostInterviewFormGroup.controls.interviewerExperence
+              " placeholder="Select Interviewer Experience">
+                            </hb-numeric>
+                        </div>
+                    }
                     <div>
                         <hb-numeric [label]="'Max Candidates Accept'" [control]="
                               jobPostInterviewFormGroup.controls.maxCandidatesAccept
                             " placeholder="Select Max Candidates Accept" [minValue]="1" [required]="true">
                         </hb-numeric>
                     </div>
+                    @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                     <div>
                         <div style="position: relative;">
                             <div>
@@ -907,6 +910,7 @@
                             </ng-container>
                         </div>
                     </div>
+                }
 
                     <div style="position: relative;">
                         <div>
@@ -927,6 +931,7 @@
                           </ng-container> -->
                     </div>
                 </div>
+                @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                 <div class="row py-6 mb-3" style="margin-top:30px"
                     *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
                     <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
@@ -1047,10 +1052,129 @@
                         </div>
                     </div>
                 </div>
+            }
+
+            @if(jobPostInterviewFormGroup.get('interviewType')?.value == 1){
+                <table style="width:100%" class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>
+                      <th style="padding: 10px;" class="table-bg">Experience (Yr)</th>
+                      <th style="padding: 10px;text-align: center;" class="table-bg">Beginner&nbsp;Level</th>
+                      <th style="padding: 10px;text-align: center;" class="table-bg">Intermediate&nbsp;Level</th>
+                      <th style="padding: 10px;text-align: center;" class="table-bg">Expert&nbsp;Level</th>
+                      <th style="padding: 10px;text-align: center;" class="table-bg">Pass&nbsp;Percentage&nbsp;(%)</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">
+                    <ng-container *ngFor="let data of botInterviewRoundFromArray.controls; let pointIndex = index">
+                      <tr [formGroupName]="pointIndex">
+                        <td style="padding: 10px;">
+                          <div
+                            [ngClass]="botInterviewRoundFromArray.value[pointIndex].isRequired ? 'required-skill' : 'desired-skill'">
+                            @if(botInterviewRoundFromArray.value[pointIndex].skillID == 16 ||
+                            botInterviewRoundFromArray.value[pointIndex].skillID == 17){
+                            <p-checkbox class="me-1" formControlName="checked" [binary]="true"
+                              (onChange)="resetControl(pointIndex)" inputId="binary"></p-checkbox>
+                            {{botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                            } @else {
+                            {{botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
+                            }
+                          </div>
+                        </td>
+  
+                        <td style="padding: 10px;">
+                          {{botInterviewRoundFromArray.value[pointIndex].candRelExperience}}
+                        </td>
+                        <td style="padding: 10px;" scope="row">
+                          <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="beginner"
+                            placeholder="Number of questions"
+                            [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
+                          </p-inputNumber>
+                        </td>
+                        <td style="padding: 10px;" scope="row">
+                          <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="intermediate"
+                            placeholder="Number of questions"
+                            [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
+                          </p-inputNumber>
+                        </td>
+                        <td style="padding: 10px;" scope="row">
+                          <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="expert"
+                            placeholder="Number of questions"
+                            [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
+                          </p-inputNumber>
+                        </td>
+                        <td style="padding: 10px;" scope="row">
+                          <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="passPercentage"
+                            placeholder="Pass Percentage"
+                            [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
+                          </p-inputNumber>
+                        </td>
+  
+                      </tr>
+                    </ng-container>
+                    <tr>
+                      <td style="padding: 10px;" class="table-bg">
+                        Weightage
+                      </td>
+  
+                      <td style="padding: 10px;" class="table-bg">
+                        -
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="100" [(ngModel)]="botInterview.beginnerWeightage"
+                          [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="100"
+                          [(ngModel)]="botInterview.intermediateWeightage" [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="100" [(ngModel)]="botInterview.expertWeightage"
+                          [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        -
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 10px;" class="table-bg">
+                        Time&nbsp;Duration&nbsp;(sec/ques)
+                      </td>
+  
+                      <td style="padding: 10px;" class="table-bg">
+                        -
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="3600"
+                          [(ngModel)]="botInterview.beginnerTimeDuration" [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="3600"
+                          [(ngModel)]="botInterview.intermediateTimeDuration" [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        <p-inputNumber class="w-100" [min]="1" [max]="3600" [(ngModel)]="botInterview.expertTimeDuration"
+                          [ngModelOptions]="{standalone: true}">
+                        </p-inputNumber>
+                      </td>
+                      <td style="padding: 10px;" scope="row" class="table-bg">
+                        -
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                }
                 <div class="col-12 d-flex justify-content-between flex-wrap">
                     <div class=" d-flex gap-2">
+                        <!-- {{jobPostInterviewFormGroup.invalid}} -->
                         <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                            [disabled]="jobPostInterviewFormGroup.invalid || checkInterviewUpdating()"></button>
+                        [disabled]="checkskill(interviewRoundFromArray.value)"></button>
                         <button pButton type="button" class="p-button-danger" label="Cancel"
                             (click)="interviewModelDisplay = false;"></button>
                     </div>
