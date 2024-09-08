@@ -1027,9 +1027,8 @@ export class PostJobComponent implements OnInit {
         this.botInterviewRoundFromArray.push(control)
       );
     }, 0);
-
-    // console.log(JSON.parse(JSON.stringify(this.botInterviewRoundFromArray.value)))
   }
+
 
   removeBotInterviewRoundArrayData(index: any) {
     this.botInterviewRoundFromArray.removeAt(index);
@@ -2578,5 +2577,6 @@ export class PostJobComponent implements OnInit {
 
   interviewTypeChange() {
     console.log(this.botInterviewRoundFromArray);
+    this.sortBotInterviewRoundArray()
   }
 }
