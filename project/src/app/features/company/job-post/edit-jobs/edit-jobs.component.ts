@@ -1088,15 +1088,15 @@ export class EditJobsComponent implements OnInit {
             beginerMarks =
               beginerMarks +
               Number(control.get('beginner')?.value) *
-                Number(botAdditionalDetails?.beginnerWeightage);
+              Number(botAdditionalDetails?.beginnerWeightage);
             expertmarks =
               expertmarks +
               Number(control.get('expert')?.value) *
-                Number(botAdditionalDetails?.expertWeightage);
+              Number(botAdditionalDetails?.expertWeightage);
             intermediateMarks =
               intermediateMarks +
               Number(control.get('intermediate')?.value) *
-                Number(botAdditionalDetails?.intermediateWeightage);
+              Number(botAdditionalDetails?.intermediateWeightage);
           }
         }
       );
@@ -1439,7 +1439,7 @@ export class EditJobsComponent implements OnInit {
       interviewRoundSkills: new FormGroup({}),
       jobPostBotInterviewRoundSkillDetails: new FormGroup({}),
       jobPostInterviewDetailID: new FormControl({
-        value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : null,
+        value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : 0,
         disabled: false,
       }),
     });
@@ -1774,7 +1774,7 @@ export class EditJobsComponent implements OnInit {
         setIndexCloneUPdateOneForPayloadToo
       ] = {
         ...this.clonedjobDetailsUpdatingForPayload.jobPostLocations[
-          setIndexCloneUPdateOneForPayloadToo
+        setIndexCloneUPdateOneForPayloadToo
         ],
         ...data,
       };
@@ -1948,7 +1948,7 @@ export class EditJobsComponent implements OnInit {
             setIndexCloneUPdateOneForPayloadToo
           ] = {
             ...this.clonedjobDetailsUpdatingForPayload.jobPostQualifications[
-              setIndexCloneUPdateOneForPayloadToo
+            setIndexCloneUPdateOneForPayloadToo
             ],
             ...data,
           };
@@ -2015,7 +2015,7 @@ export class EditJobsComponent implements OnInit {
               setIndexCloneUPdateOneForPayloadToo
             ] = {
               ...this.clonedjobDetailsUpdatingForPayload.jobPostSkills[
-                setIndexCloneUPdateOneForPayloadToo
+              setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
                 this.jobPostFormGroup.controls.requiredExperience.value,
@@ -2088,7 +2088,7 @@ export class EditJobsComponent implements OnInit {
               setIndexCloneUPdateOneForPayloadToo
             ] = {
               ...this.clonedjobDetailsUpdatingForPayload.jobPostSkills[
-                setIndexCloneUPdateOneForPayloadToo
+              setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
                 this.jobPostFormGroup.controls.desiredExperience.value,
@@ -2211,7 +2211,7 @@ export class EditJobsComponent implements OnInit {
       let err = '';
       if (
         this.jobPostFormGroup.controls.workPlace.value !==
-          this.remoteLocationId &&
+        this.remoteLocationId &&
         !this.companyLocations.length
       ) {
         err += 'Location, ';
@@ -2308,9 +2308,12 @@ export class EditJobsComponent implements OnInit {
         val.jobPostBotInterviewRoundSkillDetails?.forEach((bval: any) => {
           bval.jobPostBotInterviewRoundSkillDetailsID =
             bval.jobPostBotInterviewRoundSkillDetailsID || 0;
+            bval.jobPostInterviewDetailID = val.jobPostInterviewDetailID
           delete bval.jobPostInterviewerSkillID;
           delete bval.candRelExperience;
           delete bval.skillName;
+          delete bval.checked;
+
         });
 
         delete val.interviewerRelevantExperience;
@@ -2880,8 +2883,8 @@ export class EditJobsComponent implements OnInit {
           fo.intermediate = null;
           fo.intermediateTimeDuration = null;
           fo.intermediateWeightage = null;
-          fo.jobPostBotInterviewRoundSkillDetailsID = null;
-          fo.jobPostInterviewDetailID = null;
+          fo.jobPostBotInterviewRoundSkillDetailsID = 0;
+          fo.jobPostInterviewDetailID = 0;
           fo.passPercentage = null;
           fo.isRequired = true;
           fo.skillID = reqSkil.skillID;
@@ -2906,8 +2909,8 @@ export class EditJobsComponent implements OnInit {
           fo.intermediate = null;
           fo.intermediateTimeDuration = null;
           fo.intermediateWeightage = null;
-          fo.jobPostBotInterviewRoundSkillDetailsID = null;
-          fo.jobPostInterviewDetailID = null;
+          fo.jobPostBotInterviewRoundSkillDetailsID = 0;
+          fo.jobPostInterviewDetailID = 0;
           fo.passPercentage = null;
           fo.isRequired = false;
           fo.skillID = desired.skillID;
@@ -3180,7 +3183,7 @@ export class EditJobsComponent implements OnInit {
           : 0
       ),
       jobPostInterviewDetailID: new FormControl(
-        data?.jobPostInterviewDetailID ? data?.jobPostInterviewDetailID : null
+        data?.jobPostInterviewDetailID ? data?.jobPostInterviewDetailID : 0
       ),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
@@ -3335,7 +3338,7 @@ export class EditJobsComponent implements OnInit {
     let err = '';
     if (
       this.jobPostFormGroup.controls.workPlace.value !==
-        this.remoteLocationId &&
+      this.remoteLocationId &&
       !this.companyLocations.length
     ) {
       err += 'Location, ';
@@ -3650,11 +3653,9 @@ export class EditJobsComponent implements OnInit {
     });
 
     //console.log(cityname, countyName, stateName);
-    const Address = `${this.locationFormGroup.get('streetAddress')?.value},${
-      this.locationFormGroup.get('zipCode')?.value
-    },${countyName[0]?.countryName},${stateName[0]?.stateName},${
-      cityname[0]?.cityName
-    }`;
+    const Address = `${this.locationFormGroup.get('streetAddress')?.value},${this.locationFormGroup.get('zipCode')?.value
+      },${countyName[0]?.countryName},${stateName[0]?.stateName},${cityname[0]?.cityName
+      }`;
     let result: any = null;
     result = await lastValueFrom(
       this.companyService.validateAddress(
@@ -3684,10 +3685,10 @@ export class EditJobsComponent implements OnInit {
         data.jobPostBotInterviewRoundSkillDetailsID ?? 0
       ),
       jobPostInterviewerSkillID: new FormControl(
-        data?.jobPostInterviewerSkillID ? data?.jobPostInterviewerSkillID : null
+        data?.jobPostInterviewerSkillID ? data?.jobPostInterviewerSkillID : 0
       ),
       jobPostInterviewDetailID: new FormControl(
-        data?.jobPostInterviewDetailID ? data?.jobPostInterviewDetailID : null
+        data?.jobPostInterviewDetailID ? data?.jobPostInterviewDetailID : 0
       ),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
@@ -3888,7 +3889,7 @@ export class EditJobsComponent implements OnInit {
       } else if (
         this.jobPostInterviewFormGroup.valid &&
         this.jobPostInterviewFormGroup.get('interviewingType')?.value ===
-          'Technical'
+        'Technical'
       ) {
         if (skillArray.find((skill: any) => !skill.intRelExp)) {
           return true;

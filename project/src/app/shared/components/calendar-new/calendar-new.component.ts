@@ -9,7 +9,7 @@ import { RRule, RRuleSet } from 'rrule';
 import rrulePlugin from '@fullcalendar/rrule';
 import { FullCalendarComponent } from '@fullcalendar/angular';
 import { Menu } from 'primeng/menu';
-import {  MessageService } from 'primeng/api';
+import { MessageService } from 'primeng/api';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
@@ -1863,6 +1863,9 @@ export class CalendarNewComponent implements OnInit {
     // let newResult = []
     // newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
     // formObject.userAvailabilityDateTime = newResult
+
+
+
     let fp = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
     formObject.userAvailabilityDateTime = fp.userAvailabilityDateTime
     formObject.userAvailabilityDayTime = fp.userAvailabilityDayTime
@@ -1872,9 +1875,9 @@ export class CalendarNewComponent implements OnInit {
     // return
 
     this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
-    if(this.isDateEmpty && formObject.userAvailabilityDateTime.length == 0 && formObject.userAvailabilityDayTime.length == 0){
+    if (this.isDateEmpty && formObject.userAvailabilityDateTime.length == 0 && formObject.userAvailabilityDayTime.length == 0) {
       let fo = {
-        date : this.convertToDateISOString(this.selectedCalendarDate),
+        date: this.convertToDateISOString(this.selectedCalendarDate),
         availabilityTimeDTO: [{
           startTime: '12:00 AM',
           endTime: '12:00 AM'
@@ -1883,10 +1886,12 @@ export class CalendarNewComponent implements OnInit {
       }
       formObject.userAvailabilityDateTime.push(fo);
     }
+    // return
     this.payload.emit(formObject);
   }
 
   finalPayload(newDateData: any, newDayData: any, initialDateData: any, initialDayData: any) {
+
     let initialData: any = { userAvailabilityDateTime: initialDateData, userAvailabilityDayTime: [] }
     let finlaData: any = { userAvailabilityDateTime: newDateData, userAvailabilityDayTime: [] }
 
@@ -1937,11 +1942,50 @@ export class CalendarNewComponent implements OnInit {
       return fo
     })
 
-    console.log({ initialData });
-    console.log({ finlaData });
+    initialData.userAvailabilityDateTime.forEach((userAvailability: any, initialIndex: any) => {
+      const { availabilityTimeDTO, date } = userAvailability;
+    
+      availabilityTimeDTO?.forEach((timeSlot: any, outerIndex: any) => {
+        if (timeSlot?.isInterviewScheduled) {
+          // Find the index in the final data matching the current date
+          let finalDataIndex = finlaData.userAvailabilityDateTime.findIndex(
+            (finalSlot: any) => finalSlot.date === date
+          );
+    
+          // If a match is found by date
+          if (finalDataIndex !== -1) {
+            let availabilityTime = finlaData.userAvailabilityDateTime[finalDataIndex].availabilityTimeDTO;
+    
+            // Find the index of the availability time slot that matches startTime and endTime
+            let innerIndex = availabilityTime.findIndex(
+              (finalTimeSlot: any) =>
+                finalTimeSlot.startTime === timeSlot.startTime &&
+                finalTimeSlot.endTime === timeSlot.endTime
+            );
+    
+            // If a match is found by startTime and endTime
+            if (innerIndex !== -1) {
+              // Replace the matching availability slot with the one from initialData
+              finlaData.userAvailabilityDateTime[finalDataIndex].availabilityTimeDTO[innerIndex] =
+                initialData.userAvailabilityDateTime[initialIndex].availabilityTimeDTO[outerIndex];
+            }
+          }
+        }
+      });
+    });
+    
+
+    // console.log({ initialData });
+    // console.log({ finlaData });
+    // return
+
+    // console.log({ initialData });
 
     let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(finlaData))
     let initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(initialData))
+
+    // console.log({ initialUtc });
+    // console.log(this.availabilitySrvc.getCurrentTimezoneDateTimeset(finlaData));
 
     finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
       return !e?.isInterviewScheduled
@@ -1961,8 +2005,7 @@ export class CalendarNewComponent implements OnInit {
       return e?.availabilityTimeDTO.length > 0
     })
 
-    console.log({ initialUtc });
-    console.log({ finalUtc });
+
 
 
     // let filteredData = this.conversionSrvc.compareAvailabilityDataSets(initialUtc, finalUtc)
