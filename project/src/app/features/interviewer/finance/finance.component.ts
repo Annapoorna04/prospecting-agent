@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
 import { InterviewerService } from '../interviewer.service';
 import { CommonService } from '../../../shared/services/common.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { PaymentService } from '../../company/services/payment.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-finance',
@@ -25,13 +28,31 @@ export class FinanceComponent {
   ];
 
   loginData: any;
+  showAmtPopup: boolean = false;
+  amount: number = 0;
+
+  pageSizeList = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
+
+  sortByList = [
+    { name: 'Interview date asc', value: true },
+    { name: 'Interview date desc', value: false },
+  ]
 
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
     private toastService: MessageService,
     private commonService: CommonService,
-    private interviewerService: InterviewerService
+    private paymentService: PaymentService,
+    private loadingService: LoadingSpinnerService,
+    private interviewerService: InterviewerService,
+    private confirmationService: ConfirmationService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ){
 
   }
@@ -39,6 +60,9 @@ export class FinanceComponent {
   ngOnInit(){
     this.loginData = this.userService.getLoginData();
     this.buildForm()
+    setTimeout(() => {
+      this.showAmtPopup = true
+    })
   }
 
   buildForm() {
@@ -102,5 +126,116 @@ export class FinanceComponent {
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
       this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
     }
+  }
+
+  collectPayment() {
+    this.loadingService.showLoading()
+    this.paymentService.checkstripeaccountexists(this.loginData.user.userID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        if(res.data === 'NotCreated') {
+          this.createStripeAccount();
+        } else if(res.data === 'InComplete') {
+          this.getStripLink();
+        } else if(res.data === 'Completed'){
+          this.showAmtPopup = true;
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+  }
+
+  createStripeAccount() {
+    this.confirmationService.confirm({
+      message: 'You have not created stripe account yet. Do you want to create now?',
+      accept: () => {
+        this.loadingService.showLoading();
+        let payload = {
+          email: this.loginData.user.email,
+          countryCode: 'US',
+          userID: this.loginData.user.userID,
+          createdBy: this.loginData.user.email
+        }
+        this.paymentService.createstripeconnectaccount(payload).subscribe({
+          next: (res: any) => {
+            this.loadingService.hideLoading();
+            if (isPlatformBrowser(this.platformId)) {
+              window.location.href = res.data.url;
+            }
+          }, error: (err: any) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      },
+      reject: () => { }
+    });
+  }
+
+  getStripLink() {
+    this.confirmationService.confirm({
+      message: 'Your stripe account is not completed yet. Do you want to complete it now?',
+      accept: () => {
+        this.loadingService.showLoading();
+        this.paymentService.getupdateonboardinglink(this.loginData.user.userID).subscribe({
+          next: (res: any) => {
+            this.loadingService.hideLoading();
+            if (isPlatformBrowser(this.platformId)) {
+              window.location.href = res.data.url;
+            }
+          }, error: (err: Error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      },
+      reject: () => { }
+    });
+  }
+
+  payout(){
+    if(this.amount < 1){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please enter amount to proceed.'
+      });
+    } 
+    let payload = {
+      amount: this.loginData.user.email,
+      currency: 'US',
+      userID: this.loginData.user.userID,
+      createdBy: this.loginData.user.email
+    }
+    this.paymentService.payout(payload).subscribe({
+      next: (res: any) => {
+
+      }, error: (err: Error) => {
+
+      }
+    })
+  }
+
+  cancelCollect(){
+    this.amount = 0;
+    this.showAmtPopup = false;
+  }
+
+  fetchAllFinanceDetails(){
+
   }
 }

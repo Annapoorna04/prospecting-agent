@@ -157,4 +157,21 @@ export class PaymentService {
         return this.http.post(`${environment.aggBaseUrl}/Payment/renewsubscription`, payload)
     }
 
+    checkstripeaccountexists(userID: number){
+        return this.http.get(`${environment.aggBaseUrl}/Payment/checkstripeaccountexists?userID=${userID}`)
+    }
+
+    getupdateonboardinglink(userID: number){
+        return this.http.get(`${environment.aggBaseUrl}/Payment/getupdateonboardinglink?userID=${userID}`)
+    }
+
+    createstripeconnectaccount(payload: {email: string, userID: number, createdBy: string, countryCode: string}){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/createstripeconnectaccount`, payload)
+    }
+
+    payout(payload: {amount: number, userID: number, createdBy: string, currency: string}){
+        return this.http.post(`${environment.aggBaseUrl}/Payment/payout`, payload)
+    }
+
+
 }

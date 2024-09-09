@@ -151,7 +151,7 @@
                                             <div [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'">
                                                 <div class="row p-2 align-items-center profile-view pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
                                                     <div class="col-lg-10">
-                                                        Received a payment of {{notiData.PaymentAmount}} from {{notiData.CompanyName}}.
+                                                        {{notiData.Message}}
                                                     </div>
                                                     <div class="col-lg-2 timestamp">
                                                         {{this.timeAgo(notiData.NotificationTime)}}
