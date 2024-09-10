@@ -114,7 +114,8 @@
                   <label class="block">Valid Till</label>
                   <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
                     dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
-                    [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false" appendTo="body"></hb-calendar-input>
+                    [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false"
+                    appendTo="body"></hb-calendar-input>
                 </div>
               </div>
               <!--  -->
@@ -484,7 +485,7 @@
         <!-- Job Post Interview Details -->
         <div class="responsoveDiv">
           <div class="tile mt-3" style=" overflow-x: scroll;">
-            <div class="row" style="gap: 10px;" >
+            <div class="row" style="gap: 10px;">
               <div class="col-lg-3 col-md-3">
                 <button pButton type="button" label="Add Interview Round +" class="p-button-primary"
                   (click)="addInterviewDetailsModel()"></button>
@@ -512,8 +513,9 @@
                   <tr>
                     <td>{{ jobInterviewRounds.round }}</td>
                     <td>{{ jobInterviewRounds.interviewType | idToNamePipe: 'interviewTypeID' | async }}</td>
-                    <td>{{ jobInterviewRounds.interviewingType }}</td>
-                    <td>{{ jobInterviewRounds.interviewerExperence }}</td>
+                    <td>{{jobInterviewRounds.interviewType == 1 ? '' :
+                      jobInterviewRounds.interviewingType }} </td>
+                    <td>{{ jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
                     <td>
                       {{ getMandatorySkills(jobInterviewRounds.skills, jobInterviewRounds.Mandatory,
                       jobInterviewRounds.interviewerRelevantExperience) }}
@@ -627,7 +629,8 @@
                         <tr>
                           <th style="padding: 10px;">Skill</th>
                           <th style="padding: 10px;">Candidate&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
-                          <th style="padding: 10px;text-align: center;">Interviewer&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
+                          <th style="padding: 10px;text-align: center;">
+                            Interviewer&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
                           <th style="padding: 10px;text-align: center;">Required</th>
                           <!-- <th style="padding: 10px;text-align: center;">Mandatory</th> -->
                         </tr>
