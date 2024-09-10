@@ -173,5 +173,7 @@ export class PaymentService {
         return this.http.post(`${environment.aggBaseUrl}/Payment/payout`, payload)
     }
 
-
+    transactionhistory(userID: number){
+        return this.http.get(`${environment.aggBaseUrl}/Payment/transactionhistory?userID=${userID}`)
+    }
 }

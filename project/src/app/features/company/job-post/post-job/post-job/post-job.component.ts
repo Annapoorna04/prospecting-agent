@@ -195,6 +195,7 @@ export class PostJobComponent implements OnInit {
     },
   ];
   htmlText: any;
+  isSufficientCreditJobModal: boolean = false;
 
   botInterview: any = {
     beginnerWeightage: 0,
@@ -222,6 +223,9 @@ export class PostJobComponent implements OnInit {
       if (data) {
         this.loginData = JSON.parse(data);
       }
+      // setTimeout(() => {
+      //   this.isSufficientCreditJobModal = true;
+      // })
     }
 
     this.companyyID = this.loginData?.companyID;
@@ -2011,13 +2015,25 @@ export class PostJobComponent implements OnInit {
           }),
           map((response) => {
             if (response.statusCode === 200) {
-              setTimeout(() => {
-                this.toastService.add({
-                  summary: 'Create JobPost',
-                  severity: 'success',
-                  detail: 'Jobpost created successfully..',
-                });
-              });
+              this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
+                next: (res: any) => {
+                  if(res.data){
+                    this.router.navigate(['/company/jobs']);
+                    setTimeout(() => {
+                      this.toastService.add({
+                        summary: 'Create JobPost',
+                        severity: 'success',
+                        detail: 'Jobpost created successfully..',
+                      });
+                    });
+                  } else {
+                      this.isSufficientCreditJobModal = true;
+                  }
+                }, error: (err: Error) => {
+
+                }
+              })
+              
               this.loadingService.hideLoading();
             } else {
               setTimeout(() => {
@@ -2034,7 +2050,7 @@ export class PostJobComponent implements OnInit {
         )
         .subscribe({
           next: (response: boolean) => {
-            if (response) this.router.navigate(['/company/jobs']);
+            // if (response) this.router.navigate(['/company/jobs']);
           },
           error: (error) => {
             setTimeout(() => {
@@ -2578,5 +2594,9 @@ export class PostJobComponent implements OnInit {
   interviewTypeChange() {
     console.log(this.botInterviewRoundFromArray);
     this.sortBotInterviewRoundArray()
+  }
+
+  balanceOK(){
+    this.router.navigate(['/company/jobs']);
   }
 }

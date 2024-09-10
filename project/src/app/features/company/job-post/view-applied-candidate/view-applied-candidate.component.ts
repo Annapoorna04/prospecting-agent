@@ -65,6 +65,8 @@ export class ViewAppliedCandidateComponent implements OnInit {
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Email Sent', value: 'EmailSent' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
+    { name: 'Interview Round Is Complete', value: 'Selected' },
+    { name: 'Interview Completed', value: 'InterviewCompleted' },
   ]
 
   interviewStatus = [

@@ -936,3 +936,18 @@
       (click)="deleteModal = false;"></button>
   </ng-template>
 </p-dialog>
+
+
+<p-dialog [(visible)]="isSufficientCreditJobModal" (onHide)="balanceOK()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Job Post" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
+  <div class="text-center pe-4 ps-4">
+     <div class="mb-3">
+      <img src="assets/icons/fail.png">
+     </div>
+     <!-- <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing Enterprise Plan</div> -->
+      You do not have enough balance to post the job. The job will be saved as draft job.
+  </div>
+  <div class="mt-4 mb-3 text-center ">
+      <button pButton  class="p-button-primary me-3" label="Ok"
+          (click)="balanceOK()"></button>
+  </div>
+</p-dialog>

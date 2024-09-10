@@ -73,7 +73,7 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
         attitude: [null, Validators.required],
         presentation: [null, Validators.required],
         personalityFeedback: [null, Validators.required],
-        skillsFeedback: [null, Validators.required],
+        skillsFeedback: [null],
         isActive: true,
         isDeleted: false,
         token: [''],
@@ -193,6 +193,8 @@ onFeedbackInterviewSubmit() {
   }
 
   ngOnDestroy(): void {
-    localStorage.removeItem('interviewFeedDefaultValue');
+    if (isPlatformBrowser(this.platformId) && localStorage.getItem('interviewFeedDefaultValue')) {
+      localStorage.removeItem('interviewFeedDefaultValue');
+    }
   }
 }

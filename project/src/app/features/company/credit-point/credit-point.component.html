@@ -29,7 +29,7 @@
             <div class="mt-4">
                 <div class="d-flex align-items-center justify-content-between table_header">
                     <div>
-                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
+                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}} <i style="color: grey" *ngIf="currentPlanDetails.companySubscriptionPlan.onHold">(Inactive)</i>
                     </div>
                     <div class="view-plan" (click)="viewPlanPopup = true">
                         View Plan Features

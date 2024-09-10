@@ -46,63 +46,31 @@
                                         <div class="mt-2">
                                             <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                                             <div class="d-flex mt-1">
-                                                <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                                                <p-calendar class="me-2" placeholder="Start Date" formControlName="startDate"
                                                     (ngModelChange)="onChangeDate()"></p-calendar>
-                                                <p-calendar placeholder="End Date" formControlName="maxDate" class="end-date"
+                                                <p-calendar placeholder="End Date" formControlName="endDate" class="end-date"
                                                     (ngModelChange)="onChangeDate()"></p-calendar>
                                             </div>
                                         </div>
                                     </p-panel>
                                     <hr>
         
-                                    <p-panel #toggleablePanel7 [toggleable]="true">
+                                    <!-- <p-panel #toggleablePanel7 [toggleable]="true">
                                         <ng-template pTemplate="header">
                                             <span class="mb-2">Status</span>
         
                                         </ng-template>
-                                        <!-- <div class="d-flex flex-column">
-                                            <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
-                                                <i class="pi pi-search"></i>
-                                                <input pInputText type="text" placeholder="Search status"
-                                                    style="padding-right: 35px;" [(ngModel)]="statusTemp"
-                                                    [ngModelOptions]="{standalone: true}" (keyup)="searchStatus($event)" />
-                                            </div>
-                                            <ng-container *ngFor="let data of interviewStatusList;let i = index">
-                                                <ng-container *ngIf="!showExtraStatus ?i <= 4: true">
-                                                    <ng-container *ngIf="data.display">
-                                                        <li class="d-flex align-items-center mb-1">
-                                                            <input type="checkbox" class="me-2 checkbox"
-                                                                [checked]="getCheckedStatus(data.name)"
-                                                                (change)="statusChecked($event,data)">
-                                                            <div class="filter-fields d-flex justify-content-between w-100">
-                                                                <span>{{ getStatusDisplayName(data?.name)}}</span>
-                                                                <span>{{data?.count}}</span>
-                                                            </div>
-                                                        </li>
-                                                    </ng-container>
-                                                </ng-container>
-                                            </ng-container>
-                                            <ng-container *ngIf="!showExtraStatus">
-                                                <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
-                                                    *ngIf="getStatusCount() > 4" (click)="showExtraStatus = true">
-                                                    +{{getStatusCount() - 4}} more status </span>
-                                            </ng-container>
-                                            <span *ngIf="showExtraStatus"
-                                                style="font-size: 12px; color: #1BA80F; cursor: pointer;"
-                                                (click)="showExtraStatus = false">
-                                                Hide status </span>
-                                        </div> -->
-                                    </p-panel>
+                                    </p-panel> -->
                                     <hr>
         
         
                                     <div class="mt-auto apply-clear-filter">
                                         <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                                            class="p-element p-button-primary  p-button p-component apply-filter-btn" style="width: 100%;">
+                                            class="p-element p-button-primary  p-button p-component apply-filter-btn">
                                             <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
                                             <span>Apply Filter</span>
                                         </button>
-                                        <button (click)="onClearFilterClick()" pButton pRipple type="button" style="width: 100%;"
+                                        <button (click)="onClearFilterClick()" pButton pRipple type="button"
                                             class="p-button-outlined p-button-success">
                                             <span class="material-symbols-outlined"> filter_alt_off </span>
                                             <span class="ms-1">Clear Filter</span>
@@ -152,176 +120,29 @@
                                     </div>
         
                                 </div>
-                                <div class="tile tab-tile w-full mt-3">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div>Interviewer ID: <span class="fw-500">INT001</span></div>
-                                            <div class="mt-2">Interview Date: <span class="fw-500">5/30/2024</span></div>
-                                            <div class="mt-2">Amount Due: <span class="fw-500">$50</span></div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div>Interview ID: <span class="fw-500">IN012</span></div>
-                                            <div class="mt-2">Interview Time: <span class="fw-500">11 : 30AM</span></div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div>Interviewer Rate: <span class="fw-500">$50</span></div>
-                                            <div class="mt-2">Status: <span class="fw-500">Unpaid</span></div>
-                                        </div>
-                                    </div>
-                                </div>
-        
-                                <div class="tile tab-tile w-full mt-3">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div>Interviewer ID: <span class="fw-500">INT001</span></div>
-                                            <div class="mt-2">Interview Date: <span class="fw-500">5/30/2024</span></div>
-                                            <div class="mt-2">Amount Due: <span class="fw-500">$50</span></div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div>Interview ID: <span class="fw-500">IN012</span></div>
-                                            <div class="mt-2">Interview Time: <span class="fw-500">11 : 30AM</span></div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div>Interviewer Rate: <span class="fw-500">$50</span></div>
-                                            <div class="mt-2">Status: <span class="fw-500">Unpaid</span></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
-                                    <div *ngFor="let interviewData of interviewList"
-                                        class="tile tab-tile d-flex flex-row w-full gap-2">
-                                        <div class="w-100">
-                                            <div class="applied-jobs-head-group">
-                                                <div class="applied-jobs-head-details">
-                                                    <div class="applied-jobs-head">
-                                                        <div class="d-flex flex-row gap-2">
-                                                            <div style="font-size: 16px;font-weight: 600;"><span
-                                                                    style="font-size: 14px;font-weight: 400;">Job Seeker:</span>
-                                                                <span style="cursor: pointer;"
-                                                                    (click)="redirectToCandidate(interviewData)">
-                                                                    {{interviewData?.candidate}}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="d-flex flex-row gap-2">
-                                                            <div style="font-size: 16px;font-weight: 600;"><span
-                                                                    style="font-size: 14px;font-weight: 400;">Interviewer:</span>
-                                                                <span style="cursor: pointer;"
-                                                                    (click)="redirectToInterviewer(interviewData)">
-                                                                    {{interviewData?.interviewer}}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="applied-jobs-head">
-                                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                                style="color: black;"> Job
-                                                                Code:</span>
-                                                            <span style="cursor: pointer;"
-                                                                (click)="redirectToJob(interviewData)">
-                                                                {{interviewData?.jobPostCode}}
-                                                            </span>
-                                                        </div>
-        
-                                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                                style="color: black;">
-                                                                Status:</span>
-                                                            <span
-                                                                [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
-                                                        </div>
-        
-                                                        <div style="font-size: 14px;color: #1BA80F;"><span
-                                                                style="color: black;"> Current
-                                                                Round:</span>
-                                                            {{interviewData?.currentRound }}</div>
-        
-                                                            <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule Count:</span>
-                                                                {{interviewData?.resheduleCount }}</div>
-                                                    </div>
-        
-                                                </div>
-                                                <div class="applied-jobs-head-img">
-                                                    <div
-                                                        style="padding:4px 12px;border-radius: 40px;background-color: #E5F8E3;display: flex;flex-direction: row;gap: 10px;">
-                                                        <span class="material-symbols-outlined" pTooltip="View"
-                                                            tooltipPosition="top" (click)="onViewInterview(interviewData)"
-                                                            style="color: #1BA80F !important;cursor: pointer;">
-                                                            visibility
-                                                        </span>
-        
-                                                        <span class="material-symbols-outlined" pTooltip="Cancel Interview"
-                                                            tooltipPosition="top" (click)="onCancelInterview(interviewData)"
-                                                            [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                                            [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
-                                                            cancel
-                                                        </span>
-        
-                                                        <span class="material-symbols-outlined" pTooltip="Reschedule Interview"
-                                                            tooltipPosition="top" (click)="rescheduleInterview(interviewData)"
-                                                            [style.color]="interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
-                                                            [style.cursor]="interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
-                                                            event_available
-                                                        </span>
-                                                    </div>
-                                                </div>
+                                <div *ngIf="!interviewResponse?.length" class="mb-3 mt-3 nodata">
+                                    No Data Found.
+                                 </div>
+                                <ng-container *ngFor="let data of interviewResponse">
+                                    <div class="tile tab-tile w-full mt-3">
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-md-12">
+                                                <div style="color: #1BA80F; font-size: 20px; font-weight: 500;">{{data.companyName}}</div>
+                                                <div style="font-size: 25px; font-weight: 500;" class="mt-2">{{data.jobTitle}}</div>
                                             </div>
-        
-        
-                                            <div
-                                                style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;flex-wrap: wrap;">
-                                                <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                                                    <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
-                                                        {{ !interviewData?.localDate ? 'N/A' :interviewData?.localDate |
-                                                        date:'mediumDate'}}</div> |
-                                                    <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
-                                                        {{interviewData?.localTime ? interviewData?.localTime : 'N/A' }}</div> |
-                                                    <div
-                                                        style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
-                                                        <span>
-                                                            <span *ngIf="interviewData?.interviewType == 3"
-                                                                class="material-symbols-outlined"
-                                                                style="color: #1BA80F !important;">
-                                                                airplay
-                                                            </span>
-                                                            <span *ngIf="interviewData?.interviewType == 1"
-                                                                class="material-symbols-outlined"
-                                                                style="color: #1BA80F !important;">
-                                                                smart_toy
-                                                            </span>
-        
-                                                            <span *ngIf="interviewData?.interviewType == 2"
-                                                                class="material-symbols-outlined"
-                                                                style="color: #1BA80F !important;">
-                                                                groups
-                                                            </span>
-        
-                                                        </span>
-                                                        {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" |
-                                                        async}}
-                                                    </div>
-                                                </div>
-                                                <div>  
-        
-                                                    <button *ngIf="interviewData?.interviewerFeedbackID == 0"
-                                                        style="height: 39.5px; border-radius: 40px;" pButton pRipple
-                                                        type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
-                                                        (click)="onAddFeedback(interviewData)">
-                                                        <small class="ms-1">Add Interviewer Feedback</small>
-                                                    </button>
-                                                    <button
-                                                        *ngIf="interviewData?.interviewerFeedbackID && interviewData?.interviewerFeedbackID > 0"
-                                                        style="height: 39.5px; border-radius: 40px;" pButton pRipple
-                                                        type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
-                                                        (click)="onViewFeedBack(interviewData)">
-                                                        <small class="ms-1">View Interviewer Feedback</small>
-                                                    </button>
-                                                </div>
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <div>Interview Date: <span class="fw-500">{{data.interviewDate | date: 'mediumDate'}}</span></div>
+                                                <div class="mt-2">Amount Due: <span class="fw-500">${{data.rate}}</span></div>
                                             </div>
-        
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <div>Interview Time: <span class="fw-500">{{data.startTime}}</span></div>
+                                            </div>
+                                            <div class="col-12 col-sm-6 col-md-4">
+                                                <div>Interviewer Rate: <span class="fw-500">${{data.rate}}</span></div>
+                                            </div>
                                         </div>
                                     </div>
-        
-                                </div> -->
+                                </ng-container>
         
                                 <!-- <ng-container *ngIf="paginationArray.length > 0">
                                     <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
@@ -338,9 +159,27 @@
                     </div>
                 </p-tabPanel>
                 <p-tabPanel header="Transaction History">
-                    <p>
-                        Lorem ipsum dolor sit amet...
-                    </p>
+                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
+                        styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>S.No</th>
+                                <th pSortableColumn="createdDate">Date<p-sortIcon field="createdDate"></p-sortIcon></th>
+                                <th pSortableColumn="status">Status<p-sortIcon field="status"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="amount">Amount<p-sortIcon field="amount"></p-sortIcon>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                            <tr>
+                                <td>{{i + 1}}</td>
+                                <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
+                                <td>{{plan.status}}</td>
+                                <td>{{plan.amount}}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
                 </p-tabPanel>
             </p-tabView>
             
@@ -373,7 +212,7 @@
                 <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Interviews</div>
             </div>
             <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #1BA80F; font-size: 40px; font-weight: 600;">
-                $1900
+                ${{this.avilableBalance}}
             </div>
         </div>
         <div class="row mt-3 align-items-center">

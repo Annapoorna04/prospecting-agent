@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
 import { InterviewerService } from '../interviewer.service';
@@ -7,6 +7,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../../company/services/payment.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
+import { Panel } from 'primeng/panel';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-finance',
@@ -14,6 +16,9 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrl: './finance.component.scss'
 })
 export class FinanceComponent {
+
+  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
 
   filterForm: FormGroup = new FormGroup({})
 
@@ -30,6 +35,9 @@ export class FinanceComponent {
   loginData: any;
   showAmtPopup: boolean = false;
   amount: number = 0;
+  avilableBalance: number = 0;
+  interviewResponse: any[] = [];
+  transactionDetails: any[] = [];
 
   pageSizeList = [
     { value: 10 },
@@ -53,6 +61,7 @@ export class FinanceComponent {
     private interviewerService: InterviewerService,
     private confirmationService: ConfirmationService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private availabilityService: AvailabilityService,
   ){
 
   }
@@ -60,26 +69,58 @@ export class FinanceComponent {
   ngOnInit(){
     this.loginData = this.userService.getLoginData();
     this.buildForm()
-    setTimeout(() => {
-      this.showAmtPopup = true
+    this.paymentService.transactionhistory(this.loginData.user.userID).subscribe({
+      next: (res: any) => {
+        this.transactionDetails = res.data;
+      }, error: (err: Error) => {
+
+      }
     })
+
+    this.fetchAllData()
   }
 
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [''],
       pageOffSet: [1],
       pageSize: [10],
-      sortBy: [true],
-      bulkAction: ['Reschedule'],
-      interviewStatus: [ []],
-      minDate: [],
-      maxDate: [],
-      companyID: [Number(this.loginData.user.companyID)],
-      userID: [Number(this.loginData.user.userID)]
+      startDate: [],
+      endDate: [],
+      interviewerUserID: [Number(this.loginData.user.userID)]
     })
     console.log(this.filterForm.value);
+  }
 
+  ngAfterViewInit(): void {
+    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+  }
+
+  fetchAllData(){
+    this.loadingService.showLoading();
+    this.interviewerService.getcompletedinterviews(this.filterForm.value).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading()
+        this.avilableBalance = res.data.avilableBalance;
+        this.interviewResponse = res.data.interviewResponse;
+        this.interviewResponse.forEach((x: any) => {
+          let utcStartTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime })
+            x.startTime = utcStartTime.time
+            let utcEndTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime })
+            x.endTime = utcEndTime.time
+            x.interviewDate = utcEndTime.date
+        })
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 
   onApplyFilterClick() {
@@ -91,13 +132,6 @@ export class FinanceComponent {
     this.selectDate = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    // this.typesTemp = ''
-    // this.statusTemp = ''
-    // this.roundTemp = ''
-    // this.searchType('')
-    // this.searchRound('')
-    // this.searchStatus('')
-    // this.fetchAllInterviews()
   }
 
   onChangeDate() {
@@ -108,23 +142,23 @@ export class FinanceComponent {
     if (event.value === 'Last 7 days') {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 30 days') {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 3 months') {
       const minDate = new Date();
       minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 6 months') {
       const minDate = new Date();
       minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 12 months') {
       const minDate = new Date();
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     }
   }
 

@@ -640,5 +640,9 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  checkCreditSufficient(companyCode: string, featureCode: string) {
+    const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
+    return this.http.get<any>(url);
+  }
 
 }

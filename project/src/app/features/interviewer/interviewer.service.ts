@@ -129,6 +129,11 @@ registerThroughInvite(interviewer: any) {
   cancelbyinterviewer(data: {interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number}) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbyinterviewer`,data)
 }
+
+  
+getcompletedinterviews(payload: {interviewerUserID: number, startDate: any, endDate: any, pageOffSet: number, pageSize: number}){
+  return this.http.post(`${environment.aggBaseUrl}/Interviewer/getcompletedinterviews`, payload)
+}
   
 }
 

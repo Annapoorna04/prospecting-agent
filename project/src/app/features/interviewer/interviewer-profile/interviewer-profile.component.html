@@ -1,7 +1,7 @@
 <div class="page-container">
     <div style="width:100%">
         <div *ngIf="user" class="color-bg">
-
+            <hb-header-navbar feature="interviewer"></hb-header-navbar>
             <!-- basic details modal================================================================================ -->
             <!-- <p-dialog header="Basic Details" [(visible)]="showBasicDetailsModal"
                 [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
@@ -148,7 +148,11 @@
 
                 <!-- Basic Details -->
                 <div *ngIf="userDetails" class="p-2" style="background: white;">
-                    <div class="d-flex justify-content-end">
+                    <div class="d-flex justify-content-between" style="background: #edf6ff">
+                        <div class="d-flex flex-row">
+                            <img class="mt-1" height="45%" src="assets/images/person.png" />
+                            <h2 style="color: #1ba80f">&nbsp;Basic details</h2>
+                          </div>
                         <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                             class="p-button-primary p-button-rounded view-details-rounded"
                             (click)="openBasicUpdateModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
@@ -175,6 +179,11 @@
                         <div class="grid-title">Country</div>
                         <div class="grid-desc">
                             <span class="colon">:</span> {{ user.countryID | idToNamePipe : "countryID" | async }}
+                        </div>
+                        <div class="grid-title">Overall Experience</div>
+                        <div class="grid-desc">
+                        <span class="colon">:</span>
+                        {{ userDetails.overallExperience }} years
                         </div>
                     </div>
                 </div>
@@ -681,6 +690,7 @@
                     </div>
                 </div>
             </div>
+            <hb-email-footer></hb-email-footer>
         </div>
     </div>
     <hb-spinner></hb-spinner>
