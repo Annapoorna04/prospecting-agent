@@ -794,9 +794,9 @@
                                                 [disabled]="isDesiredSkillsValid()"
                                                 *ngIf="currentUpdateData === null"></button>
                                         </div>
-                                    </div>
+                                    </div> 
                                 </p-dialog>
-                            </div>
+                            </div>  
                         </div>
                     </div>
 
@@ -810,8 +810,8 @@
                             <button pButton style="border-radius: 5px;" class="p-button-primary me-2" label="Submit"
                                 (click)="onSubmit()"></button>
                             } @else {
-                                <!-- [disabled]="this.isNotUpdating" -->
-                            <button pButton class="p-button-primary me-2" label="Update" 
+                                <!--  -->
+                            <button pButton class="p-button-primary me-2" label="Update"  [disabled]="this.isNotUpdating"
                                 (click)="onSaveAsDraft()"></button>
                             }
                             <button pButton style="border-radius: 5px;"
