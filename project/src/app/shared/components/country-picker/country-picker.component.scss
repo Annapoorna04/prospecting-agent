@@ -26,13 +26,13 @@
     cursor: pointer;
 }
 
- .verified-mobile{
+.verified-mobile {
     position: absolute;
     right: 10px;
     top: 50%;
     transform: translatey(-50%);
     color: #1BA80F;
-    font-size: 12px; 
+    font-size: 12px;
 }
 
 .phone-section {
@@ -40,18 +40,23 @@
     position: relative;
 }
 
+.country {
+    width: 45%
+}
+
 .phone-main-section {
-    position: relative; 
-    display: flex; 
+    position: relative;
+    display: flex;
     flex-direction: row;
     gap: 4px;
 }
 
 @media screen and (max-width: 547px) {
     .phone-main-section {
-        flex-wrap: wrap !important;
+        flex-direction: row !important;
         gap: 10px !important;
     }
+
     // ::ng-deep .phone-main-section app-country-picker ng-select {
     //     width: 95% !important;
     // }
@@ -59,6 +64,9 @@
     // ::ng-deep .p-inputtext {
     //     width: max-content !important;
     // }
+    .country {
+        width: 100%
+    }
 }
 
 @media screen and (max-width: 380px) {

@@ -102,6 +102,29 @@
     }
 }
 
+.skillsBadge{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.badgeBuddy{
+    display: flex ;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+@media screen and (max-width: 550px) {
+    .grid-desc {
+        min-width: unset ;
+    }
+
+    .skillsBadge{
+        display: flex;
+        flex-direction: column;
+    }
+}
+
 
 .view-details-rounded {
     width: 30px !important;

@@ -652,7 +652,7 @@
                                         <div class="col-12">
                                             <label>Job Description<span class="mandatory">*</span></label>
                                             <div>
-                                                <quill-editor class="quillText" [style]="{width: '80vw'}"
+                                                <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  class="quillText" [style]="{width: '80vw'}"
                                                     placeholder="Job Description" [modules]="quillConfig"
                                                     (onEditorChanged)="changedEditor($event)"
                                                     [(ngModel)]="quillValue"></quill-editor>

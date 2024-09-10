@@ -135,7 +135,7 @@
             [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
           </hb-textarea> -->
                 <label>Job Description<span class="mandatory">*</span></label>
-                <quill-editor class="quillText" formControlName="jobDescription"
+                <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  class="quillText" formControlName="jobDescription"
                   (onEditorChanged)="changedEditor($event)" [style]="{width: '100%'}" placeholder="Job Description"
                   [modules]="quillConfig"></quill-editor>
                 <ng-container errorMessages>
@@ -898,7 +898,7 @@
                       blank.</small>
                   </ng-container>
                 </hb-textarea>
-                <!-- <quill-editor style="width: 300px;" [(ngModel)]="aboutCompanyy" [style]="{width: '100%'}"
+                <!-- <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  style="width: 300px;" [(ngModel)]="aboutCompanyy" [style]="{width: '100%'}"
                 placeholder="About Company"
                 [modules]="quillConfig"  [ngModelOptions]="{standalone: true}"></quill-editor> -->
                 <!-- {{ aboutCompanyy }} -->

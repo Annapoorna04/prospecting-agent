@@ -51,7 +51,7 @@ h6 {
   font-size: 21px;
   line-height: 29px;
   font-weight: 300;
-}   
+}
 
 p {
   color: var(--gray);
@@ -73,7 +73,7 @@ p {
 //   left: 70%;
 // }
 
-::ng-deep  .p-overlaypanel-content  {
+::ng-deep .p-overlaypanel-content {
   z-index: 1020px !important;
   padding: 0 !important;
 }
@@ -97,7 +97,7 @@ a {
   text-align: center;
 }
 
-:host .p-overlaypanel .p-overlaypanel-close{
+:host .p-overlaypanel .p-overlaypanel-close {
   top: 0rem !important;
   right: 0rem !important;
   z-index: 1020 !important;
@@ -384,6 +384,13 @@ textarea:focus,
   z-index: 9999 !important;
 }
 
+@media screen and (max-width: 600px) {
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol,
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul {
+    flex-direction: row !important;
+  }
+}
+
 .p-dropdown,
 .p-inputnumber-input {
   width: 100%;
@@ -409,7 +416,7 @@ textarea:focus,
   transform: translateY(-50%);
 }
 
-.fc .fc-daygrid-event{
+.fc .fc-daygrid-event {
   z-index: unset !important;
 }
 
@@ -432,13 +439,15 @@ textarea:focus,
 }
 
 .tooltip-content {
-  background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent white background */
+  background-color: rgba(255, 255, 255, 0.8);
+  /* Semi-transparent white background */
   color: black;
   padding: 10px;
   border-radius: 5px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
-  backdrop-filter: blur(10px); /* Apply Gaussian blur */
+  backdrop-filter: blur(10px);
+  /* Apply Gaussian blur */
 }
 
 .primary-clr-text {
@@ -809,6 +818,7 @@ textarea:focus,
 .p-progressbar .p-progressbar-value {
   background: var(--blue);
 }
+
 .lang-auto {
 
   .p-inputtext,

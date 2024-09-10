@@ -1988,7 +1988,7 @@ export class CandidateProfileComponent implements OnInit {
                 life: 2500,
               });
               // this.ngOnInit();
-              window.location.reload();
+              // window.location.reload();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -2013,7 +2013,7 @@ export class CandidateProfileComponent implements OnInit {
             life: 2500,
           });
           // this.ngOnInit();
-          window.location.reload();
+          // window.location.reload();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
