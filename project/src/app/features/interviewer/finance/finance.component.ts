@@ -125,7 +125,7 @@ export class FinanceComponent {
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
-    // this.fetchAllInterviews()
+    this.fetchAllData()
   }
 
   onClearFilterClick() {
