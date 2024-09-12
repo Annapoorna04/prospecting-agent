@@ -258,7 +258,7 @@ export class FinanceComponent {
     } 
     let payload = {
       amount: this.amount,
-      currency: 'US',
+      currency: 'usd',
       userID: this.loginData.user.userID,
       createdBy: this.loginData.user.email
     }
