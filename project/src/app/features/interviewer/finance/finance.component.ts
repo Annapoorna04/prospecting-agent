@@ -38,6 +38,9 @@ export class FinanceComponent {
   avilableBalance: number = 0;
   interviewResponse: any[] = [];
   transactionDetails: any[] = [];
+  totalInterviews: number = 0;
+  bankDetails: any;
+  selectedBank: any;
 
   pageSizeList = [
     { value: 10 },
@@ -105,6 +108,7 @@ export class FinanceComponent {
         this.loadingService.hideLoading()
         this.avilableBalance = res.data.avilableBalance;
         this.interviewResponse = res.data.interviewResponse;
+        this.totalInterviews = res.data.totalCount;
         this.interviewResponse.forEach((x: any) => {
           let utcStartTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime })
             x.startTime = utcStartTime.time
@@ -167,11 +171,13 @@ export class FinanceComponent {
     this.paymentService.checkstripeaccountexists(this.loginData.user.userID).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
-        if(res.data === 'NotCreated') {
+        if(res.data.status === 'NotCreated') {
           this.createStripeAccount();
-        } else if(res.data === 'InComplete') {
+        } else if(res.data.status === 'InComplete') {
           this.getStripLink();
-        } else if(res.data === 'Completed'){
+        } else if(res.data.status === 'Completed'){
+          this.bankDetails = res.data;
+          this.selectedBank = this.bankDetails.bankDetails.data[0]
           this.showAmtPopup = true;
         }
       }, error: (err: Error) => {
@@ -269,7 +275,16 @@ export class FinanceComponent {
     this.showAmtPopup = false;
   }
 
-  fetchAllFinanceDetails(){
-
+  onAmtChange(){
+    if(this.amount > this.avilableBalance){
+      setTimeout(() => {
+        this.amount = 0;
+      })
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Entered amount should be less the available balance.'
+      });
+    }
   }
 }

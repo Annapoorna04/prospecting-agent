@@ -1987,7 +1987,10 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              // this.ngOnInit();
+              setTimeout(() => {
+                this.showBasicUpdateData = false
+                this.ngOnInit();
+              })
               // window.location.reload();
             },
             error: (error: any) => {
@@ -2012,6 +2015,10 @@ export class CandidateProfileComponent implements OnInit {
             detail: data.message,
             life: 2500,
           });
+          setTimeout(() => {
+            this.showBasicUpdateData = false
+            this.ngOnInit();
+          })
           // this.ngOnInit();
           // window.location.reload();
         },

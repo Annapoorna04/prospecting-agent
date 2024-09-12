@@ -26,6 +26,8 @@ export class ViewInterviewComponent {
   userLoginType: string = '';
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
+  botResultPopup: boolean = false;
+  botResultData: any;
 
   constructor(
     private router: Router,
@@ -180,5 +182,23 @@ export class ViewInterviewComponent {
 
   onVideoBack(){
     this.videoLink = null;
+  }
+
+  viewInterviewScore(){
+    this.spinnerService.showLoading()
+    this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hideLoading()
+        this.botResultPopup = true;
+        this.botResultData = res.data
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading()
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 }

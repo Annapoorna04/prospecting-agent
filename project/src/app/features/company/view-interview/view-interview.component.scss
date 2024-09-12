@@ -107,3 +107,38 @@ p{
   background: white !important;
   color: black !important;
 }
+
+.botskill{
+  border: 1px solid #1BA80F;
+  padding: 20px 10px;
+  color: #1BA80F;
+  font-weight: 500;
+}
+
+.bot-container{
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+@media (max-width: 1024px) {
+  .bot-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* For mobile devices */
+@media (max-width: 600px) {
+  .bot-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.totalscore{
+  background: #EDF2F7;
+    padding: 5px 10px;
+    border-radius: 10px;
+
+    span{
+      font-weight: 500;
+    }
+}

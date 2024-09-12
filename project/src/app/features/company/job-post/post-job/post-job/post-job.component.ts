@@ -2310,18 +2310,25 @@ export class PostJobComponent implements OnInit {
       // console.log(this.botInterviewRoundFromArray.value);
       // console.log(this.botInterview);
       return this.botInterviewRoundFromArray.value.some((skill: any) => {
-        if (skill.checked) {
-          const isNull = [
-            skill.beginner,
-            skill.intermediate,
-            skill.expert,
-            skill.passPercentage,
-          ].some(
-            (value) => value === null || value === undefined || value === 0
-          );
-          if (isNull) {
+        if (skill.checked && skill.isRequired) {
+          if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } else if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
             return true;
-          }
+          } else return false
+          // const isNull = [
+          //   skill.beginner,
+          //   skill.intermediate,
+          //   skill.expert,
+          //   skill.passPercentage,
+          // ].some(
+          //   (value) => value === null || value === undefined || value === 0
+          // );
+          // if (isNull) {
+          //   return true;
+          // }
         }
         if (
           this.jobPostInterviewFormGroup.controls.maxCandidatesAccept.invalid ||

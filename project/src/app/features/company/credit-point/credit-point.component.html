@@ -19,7 +19,7 @@
                 </div>
                 <div class="creditButton">
                     <button pButton class="p-button-primary" label="Renew Subscription"
-                        (click)="renewSubscription()"></button>
+                        (click)="renewSubscription()" [disabled]="this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 8"></button>
                     <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
                         (click)="addCredits()"></button>
                     <button pButton class="p-button-primary" label="Change Subscription"
@@ -155,12 +155,12 @@
             <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate | date:
                 'mediumDate'}}</div>
         </div>
-        <div class="row mt-4"><i>You can renew before the subscription end date.</i></div>
+        <!-- <div class="row mt-4"><i>You can renew before the subscription end date.</i></div> -->
     </ng-template>
     
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
-            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()"></button>
+            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()" [disabled]="!isOneDayBefore(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
             <button pButton class="p-button-danger me-3" label="Close" (click)="cd.reject()"></button>
         </div>
     </ng-template>

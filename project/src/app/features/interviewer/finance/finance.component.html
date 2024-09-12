@@ -197,7 +197,7 @@
     
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
-            <button pButton class="p-button-primary me-1" label="Create" (click)="cd.accept()"></button>
+            <button pButton class="p-button-primary me-1" label="Yes" (click)="cd.accept()"></button>
             <button pButton class="p-button-danger me-3" label="Cancel" (click)="cd.reject()"></button>
         </div>
     </ng-template>
@@ -208,7 +208,7 @@
         <div class="row mt-2" style="background: #8080801A; padding: 30px;">
             <div class="col-md-6 d-flex justify-content-center align-items-center" style="border-right: 2px solid #627E9A;">
                 <img src="assets/images/save-money.png"/>
-                <div style="font-size: 20px; font-weight: 600;" class="me-2">5</div>
+                <div style="font-size: 20px; font-weight: 600;" class="me-2">{{this.totalInterviews}}</div>
                 <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Interviews</div>
             </div>
             <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #1BA80F; font-size: 40px; font-weight: 600;">
@@ -220,23 +220,25 @@
                 Enter amount to checkout:
             </div>
             <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                <p-inputNumber [(ngModel)]="amount" mode="decimal"></p-inputNumber>
+                <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" ></p-inputNumber>
             </div>
         </div>
-        <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
-            <div class="col-md-5">
-                <div style="font-weight: 500;">Ramesh Chaudhari</div>
-                <div class="mt-2">0973982472679290</div>
-                <div style="font-weight: 500;" class="mt-2">ICICI Bank</div>
+        <ng-container *ngFor="let data of this.bankDetails.bankDetails.data">
+            <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
+                <div class="col-md-5">
+                    <div style="font-weight: 500;">{{this.bankDetails.accountHoldersName    }}</div>
+                    <div style="font-weight: 500;" class="mt-2">{{data.bank_name}}</div>
+                    <div style="background: #E5E5EA; border-radius: 5px; width: fit-content; padding: 2px 6px;" class="mt-2">IFSC Code :{{data.routing_number}}</div>
+                </div>
+                <div class="col-md-5">
+                    <!-- <div class="mt-2">0973982472679290</div>
+                    <div style="font-weight: 500;" class="mt-2">Maharastra</div> -->
+                </div>
+                <div class="col-md-2 d-flex justify-content-end align-items-center">
+                    <p-radioButton name="data" [value]="data"  [(ngModel)]="selectedBank"></p-radioButton>
+                </div>
             </div>
-            <div class="col-md-5">
-                <div style="background: #E5E5EA; border-radius: 5px; width: fit-content; padding: 2px 6px;">IFSC Code : ICICI0734</div>
-                <div style="font-weight: 500;" class="mt-2">Maharastra</div>
-            </div>
-            <div class="col-md-2 d-flex justify-content-end align-items-center">
-                <p-radioButton></p-radioButton>
-            </div>
-        </div>
+        </ng-container>
         <div class="mt-4 mb-3">
             <button pButton [disabled]="amount < 1" class="p-button-primary me-3" label="Collect"
                 (click)="payout()"></button>

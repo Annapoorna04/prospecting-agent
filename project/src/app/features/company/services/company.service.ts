@@ -1152,6 +1152,11 @@ export class CompanyService {
     return this.http.post<any>(url, body)
   }
 
+  getbotinterviewdetails(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getbotinterviewdetails?interviewID=${interviewScheduleID}`;
+    return this.http.get<any>(url)
+  }
+
 }
 
 

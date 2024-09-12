@@ -354,4 +354,25 @@ export class CreditPointComponent {
   });
   }
 
+  isOneDayBefore(date: any) {
+    // Parse the given date
+    const givenDate = new Date(date);
+  
+    // Get today's date
+    const today = new Date();
+    
+    // Normalize both dates to start of the day (to ignore time differences)
+    const startOfToday: any = new Date(today.setHours(0, 0, 0, 0));
+    const startOfGivenDate: any = new Date(givenDate.setHours(0, 0, 0, 0));
+  
+    // Calculate the difference in milliseconds
+    const differenceInMillis = startOfGivenDate - startOfToday;
+  
+    // Define one day in milliseconds
+    const oneDayInMillis = 24 * 60 * 60 * 1000;
+  
+    // Check if the difference is exactly one day
+    return differenceInMillis === oneDayInMillis;
+  }
+
 }

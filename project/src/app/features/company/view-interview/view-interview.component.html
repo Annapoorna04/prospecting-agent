@@ -264,6 +264,35 @@
                      } @else {
                      <p>No Interview Details</p>
                      }
+
+                     @if(this.interviewRoundDetails.interviewDetails.interviewType == 1){
+                        <p-tabView>
+                           <p-tabPanel>
+                              <ng-template pTemplate="header">
+                                 Feedback
+                              </ng-template>
+                              <div>
+                                 <div class="row">
+                                    <div class="row col-md-6 mt-2">
+                                       <div class="col-md-5 label">Interview Round</div>
+                                       <div class="col-md-6 label-text">: Round {{this.interviewRoundDetails?.round}}</div>
+                                    </div>
+                                 </div>
+                                 <div class="row">
+                                    <div class="row col-md-12 mt-3 align-items-center">
+                                       <div class="col-md-2 label" style="width: 20.4%">Interview Score</div>
+                                       <div class="col-md-8 ">
+                                          <button type="button" pButton
+                                             class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                             [label]="'View Result'"
+                                             (click)="viewInterviewScore()"></button>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </p-tabPanel>
+                        </p-tabView>
+                     }
    
    
                      <p-tabView>
@@ -312,5 +341,27 @@
          </video>
          <button *ngIf="this.videoLinks" type="button" class="p-button-link mt-2" (click)="onVideoBack()">Back</button>
       }
+   </p-dialog>
+}
+
+
+@if(botResultPopup){
+   <p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
+      [resizable]="false">
+      <div class="d-flex flex-col justify-content-between" style="height: 44vh;">
+         <div class="gap-4 bot-container">
+            <ng-container *ngFor="let botData of this.botResultData.botInterviewResult">
+               <div class="d-flex justify-content-center align-items-center botskill">
+                  <div class="me-2">{{botData.skillID | idToNamePipe:'skillID' | async}}</div>
+                  <div>({{botData.score}}/{{botData.totalScore}})</div>
+               </div>
+            </ng-container>
+         </div>
+         <div class="d-flex mt-3 justify-content-end">
+            <div class="totalscore">
+               Total Score: <span>{{this.botResultData.score}}/{{this.botResultData.totalScore}}</span>
+            </div>
+         </div>
+      </div>
    </p-dialog>
 }
