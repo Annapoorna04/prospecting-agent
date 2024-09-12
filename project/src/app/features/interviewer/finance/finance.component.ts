@@ -248,6 +248,7 @@ export class FinanceComponent {
   }
 
   payout(){
+    this.loadingService.showLoading();
     if(this.amount < 1){
       this.toastService.add({
         severity: 'error',
@@ -263,9 +264,20 @@ export class FinanceComponent {
     }
     this.paymentService.payout(payload).subscribe({
       next: (res: any) => {
-
+        this.showAmtPopup = false;
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: res.message
+        });
       }, error: (err: Error) => {
-
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
       }
     })
   }
