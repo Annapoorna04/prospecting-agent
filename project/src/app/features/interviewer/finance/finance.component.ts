@@ -257,7 +257,7 @@ export class FinanceComponent {
       });
     } 
     let payload = {
-      amount: this.loginData.user.email,
+      amount: this.amount,
       currency: 'US',
       userID: this.loginData.user.userID,
       createdBy: this.loginData.user.email
