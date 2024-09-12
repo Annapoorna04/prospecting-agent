@@ -40,7 +40,7 @@ export class WeeklyHoursComponent implements OnInit {
   ]
   currentTiemZone: any
   isCompanyUser = false
-  constructor(private availabilitySrvc: AvailabilityService,
+  constructor(public availabilitySrvc: AvailabilityService,
     private elementRef: ElementRef,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,

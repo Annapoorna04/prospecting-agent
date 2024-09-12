@@ -855,4 +855,14 @@ export class AvailabilityService {
         };
     }
 
+     isDateTodayOrFuture(date: any) {
+        const today = new Date(); // Get the current date and time
+        today.setHours(0, 0, 0, 0); // Set to start of today
+        
+        const dateToCheck = new Date(date);
+        dateToCheck.setHours(0, 0, 0, 0); // Normalize to start of the given date
+        
+        return dateToCheck >= today; // Return true if the date is today or in the future
+    }
+
 }

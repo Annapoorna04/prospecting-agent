@@ -1981,8 +1981,10 @@ export class InterviewerProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            // this.ngOnInit();
-            window.location.reload();
+            setTimeout(() => {
+              this.showBasicUpdateData = false
+              this.ngOnInit();
+            })
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -2006,8 +2008,10 @@ export class InterviewerProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          // this.ngOnInit();
-          window.location.reload();
+          setTimeout(() => {
+            this.showBasicUpdateData = false
+            this.ngOnInit();
+          })
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();

@@ -745,7 +745,7 @@ export class InterviewsComponent implements OnInit {
     if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
-    if (!this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',

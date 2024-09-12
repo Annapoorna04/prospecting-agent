@@ -229,7 +229,7 @@
                      <div style="display: flex;gap: 15px;flex-wrap: wrap;">
                         <div class="d-flex flex-row" style="gap: 10px;">
 
-                           <div class="job-title-portion"
+                           <div class="job-title-portion" [pTooltip]="data?.title" tooltipPosition="top"
                               (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : showUnauthorized()">
                               {{data?.title}}</div>
                         </div>
