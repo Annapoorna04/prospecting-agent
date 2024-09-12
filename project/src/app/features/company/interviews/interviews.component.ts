@@ -18,6 +18,7 @@ import { UserService } from "../../../shared/services/user.service";
 import { InterviewerService } from "../../interviewer/interviewer.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
 import { CommonService } from "../../../shared/services/common.service";
+import moment from "moment";
 
 @Component({
   selector: 'hb-interviews',
@@ -342,7 +343,7 @@ export class InterviewsComponent implements OnInit {
           // formData.startTime = formData.startTime.join(' ')
           // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-          formData.localDate = utcTime.date
+          formData.localDate = moment.utc(formData?.inteviewDate).local().format();
           formData.localTime = utcTime.time
           return formData
         })
@@ -769,6 +770,7 @@ export class InterviewsComponent implements OnInit {
         this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
           next: (res: any) => {
             if (res.success) {
+              this.ngOnInit();
               this.toastService.add({
                 severity: 'success',
                 summary: 'Success - Reschedule Interview',

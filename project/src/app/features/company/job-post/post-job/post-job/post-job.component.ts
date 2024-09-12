@@ -2015,25 +2015,13 @@ export class PostJobComponent implements OnInit {
           }),
           map((response) => {
             if (response.statusCode === 200) {
-              this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
-                next: (res: any) => {
-                  if(res.data){
-                    this.router.navigate(['/company/jobs']);
-                    setTimeout(() => {
-                      this.toastService.add({
-                        summary: 'Create JobPost',
-                        severity: 'success',
-                        detail: 'Jobpost created successfully..',
-                      });
-                    });
-                  } else {
-                      this.isSufficientCreditJobModal = true;
-                  }
-                }, error: (err: Error) => {
-
-                }
-              })
-              
+              setTimeout(() => {
+                this.toastService.add({
+                  summary: 'Create JobPost',
+                  severity: 'success',
+                  detail: 'Jobpost created successfully..',
+                });
+              });
               this.loadingService.hideLoading();
             } else {
               setTimeout(() => {
@@ -2050,18 +2038,32 @@ export class PostJobComponent implements OnInit {
         )
         .subscribe({
           next: (response: boolean) => {
-            // if (response) this.router.navigate(['/company/jobs']);
+            if (response) this.router.navigate(['/company/jobs']);
           },
           error: (error) => {
-            setTimeout(() => {
-              let errorMessage: any = sessionStorage.getItem('errorMassage');
-              this.toastService.add({
-                severity: 'error',
-                detail: errorMessage,
-                summary: 'Create job post',
-                life: 3000,
+            this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
+              next: (res: any) => {
+                if(res.data){
+                  
+                } else {
+                    this.isSufficientCreditJobModal = true;
+                    return;
+                }
+              }, error: (err: Error) => {
+
+              }
+            })
+            if(!this.isSufficientCreditJobModal){
+              setTimeout(() => {
+                let errorMessage: any = sessionStorage.getItem('errorMassage');
+                this.toastService.add({
+                  severity: 'error',
+                  detail: errorMessage,
+                  summary: 'Create job post',
+                  life: 3000,
+                });
               });
-            });
+            }
             this.loadingService.hideLoading();
           },
         });

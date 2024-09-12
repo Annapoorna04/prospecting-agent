@@ -16,6 +16,7 @@ import { CompanyService } from '../services/company.service';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
+import { CommonService } from '../../../shared/services/common.service';
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -128,6 +129,7 @@ export class CompanyDashboardComponent implements OnInit {
     private userSrvc: UserService,
     private router: Router,
     private route: ActivatedRoute,
+    public commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
 
   ) {
@@ -141,6 +143,8 @@ export class CompanyDashboardComponent implements OnInit {
     this.updateChartOptions();
     this.updateStackedBarOptions()
     this.updateStackedLineBarOption()
+
+    console.log(this.commonService.creditBalance$)
 
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');

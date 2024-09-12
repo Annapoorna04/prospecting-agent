@@ -29,6 +29,7 @@ export class CommonService {
   readonly secKey = environment.secKey;
   tempEmail: any;
   creditPoints$: BehaviorSubject<number> = new BehaviorSubject(0)
+  creditBalance$: BehaviorSubject<any> = new BehaviorSubject({})
 
   constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
@@ -386,6 +387,11 @@ export class CommonService {
     this.GetCompanySubscriptionPlanDetails(loginData.companyID).subscribe({
       next: (res: any) => {
         this.creditPoints$.next(res.data.remainingPoints)
+        this.creditBalance$.next({
+          availableBalance: res.data.remainingPoints,
+          usedBalance: Number(res.data.totalPoints) - Number(res.data.remainingPoints),
+          userPointsInPercentage : ((Number(res.data.totalPoints) - Number(res.data.remainingPoints)) / res.data.totalPoints) * 100
+        })
       }
     })
   }
