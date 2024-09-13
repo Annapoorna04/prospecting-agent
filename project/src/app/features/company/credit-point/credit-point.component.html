@@ -44,8 +44,8 @@
                                 <th pSortableColumn="createdDate">Date<p-sortIcon field="modifiedDate"></p-sortIcon></th>
                                 <th pSortableColumn="createdByName">Created By<p-sortIcon field="createdBy"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="amount">Amount<p-sortIcon field="amount"></p-sortIcon>
-                                </th>
+                                <!-- <th pSortableColumn="amount">Amount<p-sortIcon field="amount"></p-sortIcon>
+                                </th> -->
                                 <th pSortableColumn="point">Points<p-sortIcon field="totalPoints"></p-sortIcon>
                                 </th>
                                 <th pSortableColumn="description">Activity<p-sortIcon field="remarks"></p-sortIcon></th>
@@ -56,7 +56,7 @@
                                 <td>{{i + 1}}</td>
                                 <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
                                 <td>{{plan.createdByName}}</td>
-                                <td>{{plan.amount}}</td>
+                                <!-- <td>{{plan.amount}}</td> -->
                                 <!-- [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;" -->
                                 <td [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;">{{plan.point}}</td>
                                 <td>{{plan.description}}</td>

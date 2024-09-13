@@ -112,7 +112,7 @@ export class BotInterviewComponent {
       }
 
       this.loadingService.showLoading()
-      this.questionset = this.apiresponse?.data?.skillGroups
+      this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
       this.questionset = this.questionset?.map((dat: any) => {
         const val = data?.core?.masterData?.skills?.find((e: any) => e.skillID == dat?.skillID)
         dat.label = val?.skillName
@@ -437,6 +437,9 @@ export class BotInterviewComponent {
   onInterviewCompleted(){
     this.interviewCompleted = false;
     this.rotuer.navigateByUrl('/home')
+    if (isPlatformBrowser(this.platformId)) {
+      window.location.reload();
+    }
   }
 
   onTimeExpired(){

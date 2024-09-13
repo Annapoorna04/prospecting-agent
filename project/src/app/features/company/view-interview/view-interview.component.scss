@@ -103,10 +103,10 @@ p{
   background-color: unset;
 }
 
-:host ::ng-deep .p-dialog .p-dialog-header{
-  background: white !important;
-  color: black !important;
-}
+// :host ::ng-deep .p-dialog .p-dialog-header{
+//   background: white !important;
+//   color: black !important;
+// }
 
 .botskill{
   border: 1px solid #1BA80F;
@@ -141,4 +141,8 @@ p{
     span{
       font-weight: 500;
     }
+}
+
+:host ::ng-deep .p-dialog-header-icon{
+  color: white !important;
 }
