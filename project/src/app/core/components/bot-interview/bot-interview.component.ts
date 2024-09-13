@@ -478,7 +478,7 @@ export class BotInterviewComponent {
 
   isLastQuestion(): boolean{
     // console.log(this.apiresponse?.data?.skillGroups[this.apiresponse?.data?.skillGroups?.length - 1]?.questions[this.currentSelectedQuestion]?.questionID, this.selectedSkillIdIndex)
-    if(this.lastQuestion?.questionID == this.apiresponse?.data?.skillGroups[this.selectedSkillIdIndex]?.questions[this.currentSelectedQuestion]?.questionID){
+    if(this.lastQuestion?.questionID == this.questionset[this.selectedSkillIdIndex]?.questions[this.currentSelectedQuestion]?.questionID){
       return true;
     } else {
       return false

@@ -159,15 +159,14 @@
                     </div>
                 </p-tabPanel>
                 <p-tabPanel header="Transaction History">
-                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
-                        styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
+                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-striped" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                         <ng-template pTemplate="header">
                             <tr>
                                 <th>S.No</th>
                                 <th pSortableColumn="createdDate">Date<p-sortIcon field="createdDate"></p-sortIcon></th>
-                                <th pSortableColumn="status">Status<p-sortIcon field="status"></p-sortIcon>
+                                <th pSortableColumn="transactionID">Transaction ID<p-sortIcon field="transactionID"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="amount">Amount<p-sortIcon field="amount"></p-sortIcon>
+                                <th pSortableColumn="amount">Amount($)<p-sortIcon field="amount"></p-sortIcon>
                                 </th>
                             </tr>
                         </ng-template>
@@ -175,7 +174,7 @@
                             <tr>
                                 <td>{{i + 1}}</td>
                                 <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
-                                <td>{{plan.status}}</td>
+                                <td>{{plan.transactionID}}</td>
                                 <td>{{plan.amount}}</td>
                             </tr>
                         </ng-template>
