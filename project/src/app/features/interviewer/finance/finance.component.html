@@ -179,6 +179,11 @@
                                 <td>{{plan.amount}}</td>
                             </tr>
                         </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns >
+                            <tr>
+                                <td [attr.colspan]="4" class="mb-3 mt-3 nodata">No Data Found.</td>
+                            </tr>
+                        </ng-template>
                     </p-table>
                 </p-tabPanel>
             </p-tabView>
@@ -208,8 +213,8 @@
         <div class="row mt-2" style="background: #8080801A; padding: 30px;">
             <div class="col-md-6 d-flex justify-content-center align-items-center" style="border-right: 2px solid #627E9A;">
                 <img src="assets/images/save-money.png"/>
-                <div style="font-size: 20px; font-weight: 600;" class="me-2">{{this.totalInterviews}}</div>
-                <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Interviews</div>
+                <!-- <div style="font-size: 20px; font-weight: 600;" class="me-2">{{this.totalInterviews}}</div> -->
+                <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Total Amount</div>
             </div>
             <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #1BA80F; font-size: 40px; font-weight: 600;">
                 ${{this.avilableBalance}}
@@ -227,10 +232,10 @@
             <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
                 <div class="col-md-5">
                     <div style="font-weight: 500;">{{this.bankDetails.accountHoldersName    }}</div>
-                    <div style="font-weight: 500;" class="mt-2">{{data.bank_name}}</div>
-                    <div style="background: #E5E5EA; border-radius: 5px; width: fit-content; padding: 2px 6px;" class="mt-2">IFSC Code :{{data.routing_number}}</div>
+                    <!-- <div style="background: #E5E5EA; border-radius: 5px; width: fit-content; padding: 2px 6px;" class="mt-2">IFSC Code :{{data.routing_number}}</div> -->
                 </div>
                 <div class="col-md-5">
+                    <div style="font-weight: 500;">{{data.bank_name}}</div>
                     <!-- <div class="mt-2">0973982472679290</div>
                     <div style="font-weight: 500;" class="mt-2">Maharastra</div> -->
                 </div>

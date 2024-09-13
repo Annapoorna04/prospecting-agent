@@ -107,8 +107,8 @@ export class InterviewerDetailsComponent implements OnInit {
   ]
   currencyList: any[] = [
     { name: '$ Dollar', value: '1' },
-    { name: 'Indian Rupees (IRs.)', value: '2' },
-    { name: '€ Euro', value: '3' }
+    // { name: 'Indian Rupees (IRs.)', value: '2' },
+    // { name: '€ Euro', value: '3' }
   ]
 
   months = [
@@ -316,6 +316,8 @@ export class InterviewerDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
+
+      this.addInterviewPreference();
 
   }
 

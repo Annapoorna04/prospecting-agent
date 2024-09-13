@@ -266,6 +266,7 @@ export class FinanceComponent {
       next: (res: any) => {
         this.showAmtPopup = false;
         this.loadingService.hideLoading();
+        this.ngOnInit();
         this.toastService.add({
           severity: 'success',
           summary: 'Success',

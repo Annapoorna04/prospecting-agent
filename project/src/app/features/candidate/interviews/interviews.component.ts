@@ -672,7 +672,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -735,7 +735,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterview(interviewData: InterviewSchedule) {
-    if (interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Reject' || interviewData?.status == 'InterviewCompleted'  || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -791,6 +791,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
               this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
                 next: (res: any) => {
                   if (res.success) {
+                    this.fetchAllInterviews()
                     this.toastService.add({
                       severity: 'Success',
                       summary: 'Success - Reschedule Interview',
@@ -836,7 +837,10 @@ export class JobSeekerInterviewsComponent implements OnInit {
   showLoading(event: any) {
     if (event) {
       this.loader.showLoading();
-    } else this.loader.hideLoading();
+    } else {
+      this.fetchAllInterviews();
+      this.loader.hideLoading();
+    }
   }
 
   showExtraStatus = false
