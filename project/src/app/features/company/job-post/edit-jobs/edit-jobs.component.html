@@ -803,8 +803,10 @@
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
                             @if(this.jobPostData.status.toUpperCase() === 'DRAFTED' ){
-                            <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
-                                style="border-radius: 5px;"></button>
+                            <!-- <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
+                                style="border-radius: 5px;"></button> -->
+                                <button pButton style="border-radius: 5px;" class="p-button-primary me-2" label="Submit"
+                                (click)="onSubmit()"></button>
                             }
                             @if(checkurl!=='edit-jobs'){
                             <button pButton style="border-radius: 5px;" class="p-button-primary me-2" label="Submit"

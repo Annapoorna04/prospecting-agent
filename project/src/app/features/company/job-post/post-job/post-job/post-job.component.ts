@@ -2087,7 +2087,7 @@ export class PostJobComponent implements OnInit {
     });
     const params = {
       formGroup: this.jobPostFormGroup,
-      locations: this.locations,
+      locations: this.companyLocations,
       qualifications: this.qualifications,
       reqSkillSelectionList: this.reqSkillSelectionList,
       desSkillSelectionList: this.desSkillSelectionList,
