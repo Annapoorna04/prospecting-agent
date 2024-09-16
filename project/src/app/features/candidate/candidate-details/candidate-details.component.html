@@ -1,4 +1,4 @@
-<div class="page-container" style="padding: 16px;display: flex;flex-direction: column;">
+<div class="page-container candidate-details-page" style="padding: 16px;display: flex;flex-direction: column;">
     <div *ngIf="activeSection != 3 " style="display: flex;flex-direction: column;gap: 10px;padding-left: 16px;">
         <span style="font-size: 24px;font-weight:600;">Hi, {{loginData?.user?.firstName |titlecase }}
             {{loginData?.user?.lastname | titlecase}}</span>
@@ -25,8 +25,8 @@
                                     </div>
                                 </div>
 
-                                <div class="row gap-4" style="padding: 10px 0px;">
-                                    <div class="col-lg-4 pt-2">
+                                <div class="row gap-maintain-sm">
+                                    <div class="col-lg-4">
                                         <hb-email class="disabled-email" [label]="'Email Address'"
                                             [control]="candidateFormGroup.controls.email" ngDefaultControl
                                             [readonly]="true" requiredErrorMessage="Please enter Email">
@@ -47,7 +47,7 @@
                                         </hb-email>
                                     </div>
 
-                                    <div class="col-lg-4 pt-2">
+                                    <div class="col-lg-4">
                                         <label>Mobile Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
@@ -73,7 +73,7 @@
                                         </div>
                                     </div> -->
 
-                                    <div class="col-lg-4 pt-2">
+                                    <div class="col-lg-4">
                                         <label>Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
@@ -84,14 +84,14 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-2"
-                                        style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
+                                    <div class="col-lg-2 mt-lg-3"
+                                        style="display: flex; align-items: center; gap: 10px;">
                                         <p-checkbox formControlName="isFresher" [binary]="true" inputId="binary"
                                             (onChange)="toggleFresher($event)"></p-checkbox>
                                         <label style="margin-bottom: 0px !important;">Is Fresher?</label>
                                     </div>
 
-                                    <div class="col-lg-4 pt-2" *ngIf="!candidateFormGroup.value.isFresher">
+                                    <div class="col-lg-4 mt-lg-3" *ngIf="!candidateFormGroup.value.isFresher">
                                         <label>Overall experience (In years) <span class="mandatory">*</span></label>
                                         <input type="number" formControlName="overallExperience" pInputText [min]="0"
                                             [max]="100" [range]="'normal'" appNumberRange
@@ -109,14 +109,14 @@
                                     </div>
                                 </div>
 
-                                <div class="row" style="padding: 10px 0px;">
-                                    <div class="col-lg-8" style=" position: relative;">
+                                <div class="row gap-maintain-sm" style="margin-top: 1.5rem;" >
+                                    <div class="col-lg-8 col-md-8" style=" position: relative;">
                                         <label>Street Address<span class="mandatory">*</span></label>
                                         <div class="p-inputgroup"
                                             style="display: flex;flex-direction: column;gap: 4px;">
                                             <input class="w-100" pInputText formControlName="address"
                                                 (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
-                                            <div style="height: 20px; display: flex;align-items: center;">
+                                            <div style="height: 20px; display: flex;align-items: st;" *ngIf="(candidateFormGroup.get('address')?.touched) && ((candidateFormGroup.get('address')?.errors?.['required']) || (candidateFormGroup.get('address')?.errors?.['maxlength'])) ">
                                                 <small class="block text-danger"
                                                     *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
                                                     enter street address
@@ -140,7 +140,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="col-lg-4 col-md-4">
                                         <label>Country</label>
                                         <hb-dropdown optionLabel="countryName"
                                             class="select-company-location disabled-dropdown" optionValue="countryID"
@@ -159,9 +159,9 @@
 
                                 </div>
 
-                                <div class="row" style="padding: 10px 0px;">
+                                <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
 
-                                    <div class="col-lg-4 pt-2">
+                                    <div class="col-lg-4">
 
                                         <label class="block">State<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="states ?? []"
@@ -181,7 +181,7 @@
 
                                     </div>
 
-                                    <div class="col-lg-4 pt-2">
+                                    <div class="col-lg-4">
 
                                         <label class="block">City<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="cities ?? []"
@@ -200,7 +200,7 @@
                                     </div>
 
 
-                                    <div class="col-lg-4 pt-2">
+                                    <div class="col-lg-4">
                                         <label>Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
                                             [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true"
@@ -241,7 +241,7 @@
 
                                 </div> -->
 
-                                <div class="row" >
+                                <div class="row gap-maintain-sm" >
 
                                     <div class="row" style="padding-right: unset !important;">
                                         <div class="col-lg-12"
@@ -253,7 +253,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="row" style="padding-right: unset !important;">
+                                    <div class="row gap-maintain-sm" style="padding-right: unset !important;">
                                         <div class="col-lg-12"
                                             style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
                                             <label>Executive Summary</label>
@@ -284,7 +284,7 @@
                                 </div>
 
 
-                                <div class="row" style="padding: 10px 0px;">
+                                <div class="row gap-maintain-sm">
 
                                     <div class="col-lg-4">
                                         <label>Gender<span class="mandatory">*</span></label>
@@ -330,7 +330,7 @@
                                     </div>
                                 </div>
 
-                                <div class="row" style="padding: 10px 0px;">
+                                <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
 
                                     <div class="col-lg-8">
                                         <label>Language<span class="mandatory">*</span></label>
@@ -406,7 +406,7 @@
                                                 </svg>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
                                                     <label>Institute<span class="mandatory">*</span></label>
@@ -449,7 +449,7 @@
 
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
                                                     <label>Start Date<span class="mandatory">*</span></label>
@@ -569,7 +569,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
 
                                                 <div class="col-lg-4"
@@ -626,7 +626,7 @@
                                                 </div>
 
                                             </div> -->
-                                            <div class="row" style="padding-right: unset !important">
+                                            <div class="row mt-2" style="padding-right: unset !important">
                                                 <div class="col-lg-12"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
                                                     <label>Description</label>
@@ -659,7 +659,7 @@
 
                         <div class="tile mt-3">
 
-                            <div [formGroup]="keySkillsFormGroup">
+                            <div [formGroup]="keySkillsFormGroup" style="overflow: auto;padding-bottom: 12px;">
 
                                 <div class="row pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
@@ -853,7 +853,7 @@
                                                 </svg>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
                                                 <div class="col-lg-4">
                                                     <label>Company Name<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100"
@@ -900,7 +900,7 @@
 
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
 
                                                 <div class="col-lg-4">
@@ -922,7 +922,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4"
-                                                    style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
+                                                    style="display: flex; align-items: center; gap: 10px;margin-top: 2px;">
                                                     <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                                                         (onChange)="experienceWorkingToggled($event,pointIndex)"
                                                         inputId="binary"></p-checkbox>
@@ -984,7 +984,7 @@
                                             </div>
 
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
 
                                                 <div class="col-lg-4">
@@ -1088,7 +1088,7 @@
 
                                             </div> -->
 
-                                            <div class="row" >
+                                            <div class="row mt-2" >
                                                 <div class="col-lg-12"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
                                                     <label>Job Description</label>
@@ -1107,7 +1107,7 @@
                                             <div style="margin: 20px 0px;">
 
 
-                                                <div class="row mt-2" >
+                                                <div class="row  mt-2" >
                                                     <h3 class="inner-title mb-1 col-lg-6 "
                                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
                                                         Project</h3>
@@ -1154,7 +1154,7 @@
 
                                                             </div>
 
-                                                            <div class="row" style="padding: 10px 0px;">
+                                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                                 <div class="col-lg-4">
                                                                     <label>Project Title<span
@@ -1210,7 +1210,7 @@
 
                                                             </div>
 
-                                                            <div class="row" style="padding: 10px 0px;">
+                                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                                 <!-- <div class="col-lg-4">
                                                                         <label>Team Size<span
@@ -1281,7 +1281,7 @@
                                                             </div>
 
 
-                                                            <div class="row" style="padding: 10px 0px;">
+                                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
 
                                                                 <div class="col-lg-8">
@@ -1378,7 +1378,7 @@
                                                 </svg>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
                                                 <!-- <div class="col-lg-4"
                                                     style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
                                                     <p-checkbox formControlName="haveTakenCareerBreak" [binary]="true"
@@ -1440,7 +1440,7 @@
 
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
 
 
@@ -1573,7 +1573,7 @@
                                             </div> -->
 
                                             <div class="row" >
-                                                <div class="col-lg-12"
+                                                <div class="col-lg-12 mt-2"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
                                                     <label>Description</label>
                                                     <!-- [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('jobDescription')?.invalid && experienceFormArray.controls[pointIndex].get('jobDescription')?.touched  }" -->
@@ -1614,7 +1614,7 @@
 
                             <div [formGroup]="jobPreferanceFormGroup">
 
-                                <div class="row pt-3">
+                                <div class="row  gap-maintain-sm pt-3">
                                     <div class="col-md-12">
                                         <h3 class="inner-title mb-1"
                                             style="font-weight: 600;font-size: 20px;color: #1BA80F;">
@@ -1651,7 +1651,7 @@
                                                 </svg>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
                                                     <label>Expected Salary (per Annum)<span
@@ -1705,7 +1705,7 @@
                                             </div>
 
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
                                                     <label>Preferred Location<span class="mandatory">*</span></label>
@@ -1761,7 +1761,7 @@
 
                             <div [formGroup]="workPermitFromGroup">
 
-                                <div class="row pt-3">
+                                <div class="row gap-maintain-sm pt-3">
                                     <h3 class="inner-title mb-1 col-lg-6"
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
                                         Work
@@ -1794,7 +1794,7 @@
                                                 </svg>
                                             </div>
 
-                                            <div class="row" style="padding: 10px 0px;">
+                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
                                                     <label>Permit Type<span class="mandatory">*</span></label>
@@ -1860,7 +1860,7 @@
                                                 </ng-container>
                                             </div> -->
 
-                                            <div class="row" >
+                                            <div class="row mt-2" >
                                                 <div class="col-lg-12"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
                                                     <label>Description</label>
