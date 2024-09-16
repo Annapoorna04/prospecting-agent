@@ -6,7 +6,7 @@
         <!-- <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar> -->
 
         <div class="container-fluid mt-3">
-            <p-tabView>
+            <p-tabView [(activeIndex)]="activeIndex">
                 <p-tabPanel header="Finance">
                     <div class="color-bg" style="height: 100%;">
                         <div class="row mt-2" [formGroup]="filterForm">
@@ -127,8 +127,8 @@
                                     <div class="tile tab-tile w-full mt-3">
                                         <div class="row">
                                             <div class="col-12 col-sm-12 col-md-12">
-                                                <div style="color: #1BA80F; font-size: 20px; font-weight: 500;">{{data.companyName}}</div>
-                                                <div style="font-size: 25px; font-weight: 500;" class="mt-2">{{data.jobTitle}}</div>
+                                                <div style="color: #1BA80F; font-weight: 500;">{{data.companyName}}</div>
+                                                <div style="font-weight: 500;" class="mt-1">{{data.jobTitle}}</div>
                                             </div>
                                             <div class="col-12 col-sm-6 col-md-4">
                                                 <div>Interview Date: <span class="fw-500">{{data.interviewDate | date: 'mediumDate'}}</span></div>
@@ -159,7 +159,7 @@
                     </div>
                 </p-tabPanel>
                 <p-tabPanel header="Transaction History">
-                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-striped" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
+                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                         <ng-template pTemplate="header">
                             <tr>
                                 <th>S.No</th>

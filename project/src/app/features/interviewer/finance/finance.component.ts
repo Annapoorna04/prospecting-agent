@@ -18,7 +18,6 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 export class FinanceComponent {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
-  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
 
   filterForm: FormGroup = new FormGroup({})
 
@@ -41,6 +40,7 @@ export class FinanceComponent {
   totalInterviews: number = 0;
   bankDetails: any;
   selectedBank: any;
+  activeIndex: number = 0;
 
   pageSizeList = [
     { value: 10 },
@@ -89,7 +89,9 @@ export class FinanceComponent {
       pageSize: [10],
       startDate: [],
       endDate: [],
-      interviewerUserID: [Number(this.loginData.user.userID)]
+      interviewerUserID: [Number(this.loginData.user.userID)],
+      searchParameter: [''],
+      sortBy: []
     })
     console.log(this.filterForm.value);
   }
@@ -97,8 +99,6 @@ export class FinanceComponent {
   ngAfterViewInit(): void {
     this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
   }
 
   fetchAllData(){
@@ -266,6 +266,7 @@ export class FinanceComponent {
       next: (res: any) => {
         this.showAmtPopup = false;
         this.loadingService.hideLoading();
+        this.activeIndex = 1;
         this.ngOnInit();
         this.toastService.add({
           severity: 'success',
@@ -296,7 +297,7 @@ export class FinanceComponent {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Entered amount should be less the available balance.'
+        detail: 'Entered amount should be less or equal to the available balance.'
       });
     }
   }
