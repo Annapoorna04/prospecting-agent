@@ -32,23 +32,24 @@
 
     <!-- <button (click)="startRecording()" >Start recording </button>
     <button (click)="stopRecording()">Stop recording </button> -->
-
-    <p-carousel [value]="imagesData" class="home-slider">
-        <ng-template let-data pTemplate="item">
-            <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">
-                <div class="container">
-                    <div class="row home-slider-content">
-                        <div class="col-lg-5 col-md-5">
-                            <h3 class="main-title banner-h2">{{ data.title }}</h3>
-                            <p>{{ data.description }}</p>
-                        </div>
-                        <div class="col-lg-7 text-center">
+    <div class="poh-content" style="width: 100%;">
+        <p-carousel [value]="imagesData" class="home-slider">
+            <ng-template let-data pTemplate="item">
+                <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">
+                    <div class="container">
+                        <div class="row home-slider-content">
+                            <div class="col-lg-5 col-md-5">
+                                <h3 class="main-title banner-h2">{{ data.title }}</h3>
+                                <p>{{ data.description }}</p>
+                            </div>
+                            <div class="col-lg-7 text-center">
+                            </div>
                         </div>
                     </div>
-                </div>
-            </section>
-        </ng-template>
-    </p-carousel>
+                </section>
+            </ng-template>
+        </p-carousel>
+    </div>
 
     <section class="home-grid ">
         <div class="container">

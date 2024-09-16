@@ -531,3 +531,21 @@ i.pi.pi-check {
         margin-top: 67px !important;
     }
 }
+
+@media screen and (max-width: 900px) {
+    .poh-content {
+        position: relative;
+        width: 100%;
+        padding-bottom: 20px;
+    }
+    
+    ::ng-deep .home-slider .p-carousel-next {
+        bottom: 86px !important;
+        left: calc(47% + 40px) !important;
+      }
+    
+    ::ng-deep   .home-slider .p-carousel-prev {
+        bottom: 86px !important;
+        left: 47% !important;
+      }
+}
