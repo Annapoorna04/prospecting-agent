@@ -346,22 +346,33 @@
 
 
 @if(botResultPopup){
-   <p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
-      [resizable]="false">
-      <div class="d-flex flex-col justify-content-between" style="height: 44vh;">
-         <div class="gap-4 bot-container">
-            <ng-container *ngFor="let botData of this.botResultData.botInterviewResult">
-               <div class="d-flex justify-content-center align-items-center botskill">
-                  <div class="me-2">{{botData.skillID | idToNamePipe:'skillID' | async}}</div>
-                  <div>({{botData.score}}/{{botData.totalScore}})</div>
-               </div>
-            </ng-container>
+   <p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '45vw', minHeight: '55vh' }" [draggable]="false"
+      [resizable]="false" [contentStyle]="{'overflow':'auto'}">
+      <div class="row">
+         <div class="col-md-6">
+            <div style="font-size: 18px; font-weight: 500;">EBot Interview</div>
+            <div class="date mt-3" style="font-weight: 500;"><i class="pi pi-calendar me-1" style="color:#01AB2C;"></i>{{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' || 'N/A'}}</div>
          </div>
-         <div class="d-flex mt-3 justify-content-end">
-            <div class="totalscore">
-               Total Score: <span>{{this.botResultData.score}}/{{this.botResultData.totalScore}}</span>
+         <div class="col-md-6">
+            <div class="d-flex flex-col align-items-center totalscore">
+               <div class="score"><span>{{this.botResultData.score}}/</span>{{this.botResultData.totalScore}}</div>
+               <div class="mt-3 d-flex align-items-end"><span class="material-symbols-outlined" style="color:#01AB2C;">
+                  article
+                  </span>Total Score</div>
             </div>
          </div>
+
+      </div>
+      <div class="row">
+         <ng-container  *ngFor="let botData of this.botResultData.botInterviewResult">
+            <div class="col-lg-4 col-md-6 col-12 mt-3">
+               <div class="ind-score text-center">
+                  <div style="font-size: 30px; font-weight: 500; color: #5F5D5D;"><span style="color: #1BA80F;">{{botData.score}}/</span>{{botData.totalScore}}</div>
+                  <div class="mt-3" style="font-size: 18px;">{{botData.skillID | idToNamePipe:'skillID' | async}}</div>
+               </div>
+            </div>
+         </ng-container>
+
       </div>
    </p-dialog>
 }

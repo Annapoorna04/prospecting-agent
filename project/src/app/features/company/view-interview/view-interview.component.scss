@@ -134,13 +134,34 @@ p{
 }
 
 .totalscore{
-  background: #EDF2F7;
+    background: #F7FAFC;
+    padding: 25px 65px;
+    border-radius: 10px;
+    border: 2px solid var(--Neutral-Gray-100, #EDF2F7)
+
+    
+}
+
+.score {
+  font-size: 30px;
+  font-weight: 500;
+  span{
+    color: #1BA80F;
+  }
+}
+
+.ind-score {
+    padding: 27px 0;
+    border-radius: 10px;
+    box-shadow: 0px 1px 7px 0px #00000040;
+}
+
+.date{
+  background: #F7FAFC;
     padding: 5px 10px;
     border-radius: 10px;
-
-    span{
-      font-weight: 500;
-    }
+    width: fit-content;
+    border: 2px solid var(--Neutral-Gray-100, #EDF2F7)
 }
 
 :host ::ng-deep .p-dialog-header-icon{
