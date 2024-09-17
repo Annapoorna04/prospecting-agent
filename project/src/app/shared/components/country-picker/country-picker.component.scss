@@ -36,7 +36,9 @@
 }
 
 .phone-section {
-    width: 55%;
+    // width: 55%;
+    // flex: 2;
+    width: 100%;
     position: relative;
 }
 
@@ -69,7 +71,7 @@
     }
 }
 
-@media screen and (max-width: 380px) {
+@media screen and (max-width: 440px) {
     .phone-section {
         width: 100%;
     }

@@ -52,3 +52,7 @@ h3{
     gap: 1.5rem !important;
   }
 }
+
+::ng-deep .key-skill .p-inputtext {
+  padding-right: 20px;
+}

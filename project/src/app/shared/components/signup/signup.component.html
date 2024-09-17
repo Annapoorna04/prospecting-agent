@@ -58,7 +58,7 @@
     </div>
   </div>
 
-  <div class="row">
+  <div class="row" style="text-align: start;">
     <div class="col-md-6 pt-2">
       <hb-textinput style="text-align: start;"  [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">
@@ -164,7 +164,7 @@
 
 <form *ngIf="pageType == 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="candidateSignUp()">
 
-  <div class="row">
+  <div class="row" style="text-align: start;">
     <div class="col-md-6 pt-2">
       <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">

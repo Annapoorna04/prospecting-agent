@@ -33,3 +33,10 @@
    text-decoration: underline;
    cursor: pointer;
 }
+
+@media screen and (max-width: 490px) {
+   ::ng-deep .otp-input {
+      width: 30px !important;
+      display: flex !important;
+   }
+}
