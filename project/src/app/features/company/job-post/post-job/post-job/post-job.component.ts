@@ -1055,6 +1055,7 @@ export class PostJobComponent implements OnInit {
       let beginerMarks = 0;
       let expertmarks = 0;
       let intermediateMarks = 0;
+      let totalPassMarksCalc = 0;
 
       let botAdditionalDetails = { ...this.botInterview };
       this.botInterviewRoundFromArray.controls.forEach(
@@ -1086,6 +1087,8 @@ export class PostJobComponent implements OnInit {
               control.get('expert')?.value +
               control.get('intermediate')?.value;
 
+              totalPassMarksCalc =totalPassMarksCalc + (control.get('beginner')?.value + control.get('expert')?.value + control.get('intermediate')?.value) * (control.get('passPercentage')?.value / 100)
+
             beginerMarks =
               beginerMarks +
               Number(control.get('beginner')?.value) *
@@ -1107,13 +1110,14 @@ export class PostJobComponent implements OnInit {
       data['jobPostBotInterviewRoundSkillDetails'] = botData;
       data['interviewRoundSkills'] = [];
       data.botInterviewTotalQuestion = totalQuestion;
-      data.botInterviewQualifyingMarks = totalPassmark / botData.length;
+      data.botInterviewQualifyingMarks = totalPassMarksCalc;
       data.botInterviewTotalMarks =
         beginerMarks + expertmarks + intermediateMarks;
       console.log(beginerMarks);
       console.log(expertmarks);
       console.log(intermediateMarks);
       console.log(data);
+      console.log("totalPassMarksCalc",totalPassMarksCalc)
 
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
