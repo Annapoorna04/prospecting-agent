@@ -23,6 +23,7 @@ export interface JobSearcher {
     sortByNew: boolean;
     companyCode: any | null;
     userID: number;
+    searchParam: string
 }
 export interface SearchJobResponse {
     data: SearchJobResponseData;

@@ -798,6 +798,10 @@ export class JobPostService {
     return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsummary`, filterParams);
   }
 
+  getinterviewsforjobpost(jobPostID: number){
+    return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewsforjobpost?jobPostID=${jobPostID}`);
+  }
+
 }
 
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;

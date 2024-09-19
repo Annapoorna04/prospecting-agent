@@ -1106,6 +1106,10 @@ export class CandidateService {
     cancelinterviewbycandidate(data: { interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number }) {
         return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`, data)
     }
+
+    jobsuggestions(searchParam: string){
+        return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`)
+    }
 }
 
 export type TUserDetail = {

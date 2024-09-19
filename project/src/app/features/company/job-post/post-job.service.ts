@@ -630,6 +630,11 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
+  getinterviewsforcompany(requestPayload: any){
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewsforcompany`;
+    return this.http.post<any>(url, requestPayload);
+  }
+
   getInterviewsWOJobId(requestPayload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviews`;
     return this.http.post<any>(url, requestPayload);

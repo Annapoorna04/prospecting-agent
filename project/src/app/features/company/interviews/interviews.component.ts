@@ -275,7 +275,8 @@ export class InterviewsComponent implements OnInit {
       minDate: [],
       maxDate: [],
       companyID: [Number(this.companyID)],
-      userID: [Number(this.userID)]
+      userID: [Number(this.loginData?.userID)],
+      isNoAccess: [false]
     })
   }
 
@@ -322,7 +323,7 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    this.service.getInterviews(this.filterForm.value).subscribe({
+    this.service.getinterviewsforcompany(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -760,30 +761,33 @@ export class InterviewsComponent implements OnInit {
       header: 'Confirmation',
       icon: 'pi pi-info-circle',
       accept: () => {
-        let data = {
+        this.loader.showLoading();
+        let payload = {
           interviewScheduleID: interviewData.interviewScheduleID,
           candidateUserID: interviewData.candidateID,
           interviewerUserID: interviewData.interviewerID,
           jobPostID: interviewData.jobPostID,
           userID: this.loginData.userID,
         }
-        this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
+        this.commonService.rescheduleInterview(payload).subscribe({
           next: (res: any) => {
-            if (res.success) {
-              this.ngOnInit();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Success - Reschedule Interview',
-                detail: 'A request email as been sent to all the suitable interviewers to give their available time to reschedule this interview.'
-              })
+            if(res.success){
+              this.loader.hideLoading(); 
+              // this.rescheduleSuccess = true;
             } else {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error - Reschedule Interview',
-                detail: res.message
+              this.loader.hideLoading();
+              this.confirmationService.confirm({
+                message: 'The interview failed to reschedule, would you like to sent email to interviewers to set in their availabilty?',
+                header: 'Confirmation',
+                icon: 'pi pi-info-circle',
+                accept: () => {
+                  this.inviteInterviewers(interviewData);
+                },
+                reject: () => {}
               })
             }
           }, error: (err: any) => {
+            this.loader.hideLoading();
             this.toastService.add({
               severity: 'error',
               summary: 'Error - Reschedule Interview',
@@ -793,6 +797,44 @@ export class InterviewsComponent implements OnInit {
         })
       },
       reject: () => {
+      }
+    })
+  }
+
+  inviteInterviewers(interviewData: InterviewSchedule){
+    this.loader.showLoading();
+    let data = {
+      interviewScheduleID: interviewData.interviewScheduleID,
+      candidateUserID: interviewData.candidateID,
+      interviewerUserID: interviewData.interviewerID,
+      jobPostID: interviewData.jobPostID,
+      userID: this.loginData.userID,
+    }
+    this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loader.hideLoading();
+          this.ngOnInit();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success - Reschedule Interview',
+            detail: 'A request email as been sent to all the suitable interviewers to give their available time to reschedule this interview.'
+          })
+        } else {
+          this.loader.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error - Reschedule Interview',
+            detail: res.message
+          })
+        }
+      }, error: (err: any) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Reschedule Interview',
+          detail: this.userService.getErrorMassage()
+        })
       }
     })
   }

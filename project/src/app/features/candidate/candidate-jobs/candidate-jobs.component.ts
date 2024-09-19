@@ -56,6 +56,8 @@ export class CandidateJobsComponent {
   clientPage = false
   companyPage: any = false
   params: any
+  searchValue: any = ''
+  suggestions: any[] = []
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
@@ -114,7 +116,8 @@ export class CandidateJobsComponent {
       pageOffSet: 1,
       sortByNew: this.isSortByNew,
       companyCode: this.companyPage ? this.params?.companyId : null,
-      userID: this.clientPage ? null : this.candidateService.getUserID()
+      userID: this.clientPage ? null : this.candidateService.getUserID(),
+      searchParam: ''
     };
 
     console.log(this.jobSearcherPayload);
@@ -192,6 +195,7 @@ export class CandidateJobsComponent {
   }
 
   onSearch(isManual: boolean) {
+    console.log(this.searchValue)
     //console.log(this.jobSearcherPayload)
     // if (isManual) {
     //   if (this.validateParams() === 'invalid') {
@@ -206,6 +210,7 @@ export class CandidateJobsComponent {
       countryID: this.selectedCountry,
       pageOffSet: this.pageOffSet,
       sortByNew: this.isSortByNew,
+      searchParam: this.searchValue ? this.searchValue : ''
     };
     //console.log('final payload', this.jobSearcherPayload);
     if (this.clientPage) {
@@ -285,6 +290,7 @@ export class CandidateJobsComponent {
     checkboxes.forEach((checkbox: HTMLInputElement) => {
       checkbox.checked = false;
     });
+    this.searchValue = ''
     this.ngOnInit();
     this.toastService.add({
       severity: 'success',
@@ -298,6 +304,17 @@ export class CandidateJobsComponent {
   newPage(pageNumber: number) {
     this.pageOffSet = pageNumber;
     this.onSearch(true);
+  }
+
+  search(event: any){
+    console.log(event)
+    this.candidateService.jobsuggestions(event.query).subscribe({
+      next: (res: any) => {
+        this.suggestions = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
   }
 }
 

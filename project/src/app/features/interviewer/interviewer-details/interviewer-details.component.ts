@@ -757,7 +757,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   get interviewPreferanceArray() {
-    return this.interviewPreferanceFormGroup.get('interviewPreferanceData') as FormArray
+    return this.interviewPreferanceFormGroup?.get('interviewPreferanceData') as FormArray
   }
 
   createinterviewPreferanceArray() {
@@ -772,7 +772,7 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   addInterviewPreference() {
-    this.interviewPreferanceArray.push(this.createinterviewPreferanceArray())
+    this.interviewPreferanceArray?.push(this.createinterviewPreferanceArray())
   }
 
   removeInterviewPreferenceData(index: any) {

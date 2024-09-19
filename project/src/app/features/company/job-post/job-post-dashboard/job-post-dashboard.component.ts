@@ -159,7 +159,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     ],
   };
   options: any;
-
+  jobTitle: string = '';
+  jobInterviewData: any;
+  showInterviewPopup: boolean = false;
   filterParams!: FilterParametersJobDashboard;
   pageArray: Array<number> = [1];
   searchPostedBy: string = '';
@@ -200,7 +202,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     } else if (mode === 'Clone') {
       this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]);
     } else if (mode === 'Close') {
-      this.closeJobPostModal = true;
+      this.closeJob(data.title);
+      // this.closeJobPostModal = true;
     } else if (mode === 'Delete') {
       this.deleteJobPost(data?.jobPostID);
     } else {
@@ -694,6 +697,33 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.getJobs();
     }
 
+  }
+
+  closeJob(jobTitle: string){
+    this.jobPostService.getinterviewsforjobpost(this.currentJobPostID).subscribe({
+      next: (res: any) => {
+        console.log(res)
+        if(res.data.anyScheduledInterview){
+          this.showInterviewPopup = true;
+          this.jobInterviewData = res.data.interviewsForJobPostDTOs;
+          this.jobTitle = jobTitle;
+        } else {
+          this.closeJobPostModal = true;
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Close Jobs',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      }
+    })
+  }
+
+  onCloseJobConfirm(){
+    this.jobTitle = '';
+    this.showInterviewPopup = false;
+    this.closeJobPostModal = true;
   }
 
 
