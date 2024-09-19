@@ -91,6 +91,16 @@ export class InterviewsComponent implements OnInit {
   currentDate: Date = new Date();
   selectedStatus: any
   checkboxValue: any
+  rescheduleSuccess: boolean = false;
+  rescheduleData: any = {
+    "interviewScheduleID": 1245222,
+    "candidate": "ram test",
+    "interviewer": "mohan test",
+    "interviewDate": "2024-09-22T00:00:00Z",
+    "startTime": "7:45 AM",
+    "endTime": "8:45 AM",
+    "title": "CSS-developer-mid Round:1"
+}
 
   items = [
     {
@@ -773,7 +783,13 @@ export class InterviewsComponent implements OnInit {
           next: (res: any) => {
             if(res.success){
               this.loader.hideLoading(); 
-              // this.rescheduleSuccess = true;
+              this.rescheduleSuccess = true;
+              this.rescheduleData = res.data;
+              let utcTime = this.availabilityService.convertToUtc({ date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.startTime })
+              this.rescheduleData.localDate = utcTime.date;
+              this.rescheduleData.localStartTime = utcTime.time
+              let utcTime2 = this.availabilityService.convertToUtc({ date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.endTime })
+              this.rescheduleData.localEndTime = utcTime2.time
             } else {
               this.loader.hideLoading();
               this.confirmationService.confirm({

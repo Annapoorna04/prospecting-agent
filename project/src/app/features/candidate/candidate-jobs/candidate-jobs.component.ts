@@ -225,7 +225,7 @@ export class CandidateJobsComponent {
         }
       });
     } else {
-      this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
+      this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
           this.loaderService.hideLoading();

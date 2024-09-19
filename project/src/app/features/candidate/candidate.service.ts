@@ -124,6 +124,12 @@ export class CandidateService {
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
 
+    searchjobswithparam(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/searchjobswithparam`;
+        return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
+    
     getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
         const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
         return this.http.get<SearchJobResponse>(url);
