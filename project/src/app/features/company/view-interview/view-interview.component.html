@@ -267,7 +267,7 @@
                <p>No Interview Details</p>
                }
 
-               @if(this.interviewRoundDetails.interviewDetails.interviewType == 1){
+               @if(this.interviewRoundDetails?.interviewDetails?.interviewType == 1){
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
@@ -302,7 +302,7 @@
                         Interview Recording Link
                      </ng-template>
                      <div class="d-flex align-items-center">
-                        <span class="material-symbols-outlined" style="width: 3%">
+                        <span class="material-symbols-outlined" style="width: 28px">
                            play_circle
                         </span>
                         <div class="label" style="cursor: pointer;"

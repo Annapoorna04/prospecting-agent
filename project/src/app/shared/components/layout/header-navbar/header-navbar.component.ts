@@ -139,7 +139,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'HOME', route: '/company/dashboard' },
       // , featureId: 2 
       { name: 'JOBS', route: '/company/jobs' },
-      { name: 'INTERVIEWS', route: '/company/interviews', featureId: 5 },
+      { name: 'INTERVIEWS', route: '/company/interviews' },
       { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
       { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
       { name: 'PRICING', route: '/company/credit-point', featureId: 6 },

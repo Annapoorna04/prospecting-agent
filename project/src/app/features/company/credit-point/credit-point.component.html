@@ -19,7 +19,7 @@
                 </div>
                 <div class="creditButton">
                     <button pButton class="p-button-primary" label="Renew Subscription"
-                        (click)="renewSubscription()" [disabled]="this.currentPlanDetails.companySubscriptionPlan.subscriptionID == 8"></button>
+                        (click)="renewSubscription()" [disabled]="this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID == 8"></button>
                     <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
                         (click)="addCredits()"></button>
                     <button pButton class="p-button-primary" label="Change Subscription"
@@ -29,7 +29,7 @@
             <div class="mt-4">
                 <div class="d-flex align-items-center justify-content-between table_header">
                     <div>
-                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}} <i style="color: grey" *ngIf="currentPlanDetails.companySubscriptionPlan.onHold">(Inactive)</i>
+                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}} <i style="color: grey" *ngIf="currentPlanDetails?.companySubscriptionPlan?.onHold">(Inactive)</i>
                     </div>
                     <div class="view-plan" (click)="viewPlanPopup = true">
                         View Plan Features
