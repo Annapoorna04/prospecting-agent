@@ -59,6 +59,14 @@ hr {
   display: flex !important;
 }
 
+:host ::ng-deep .p-progressbar {
+  background-color: var(--blue);
+}
+
+:host ::ng-deep .p-progressbar .p-progressbar-value {
+  background: #ff6c00 !important;
+}
+
 .used-points {
   position: absolute;
   left: 22px;
@@ -75,7 +83,7 @@ hr {
   top: 50%;
   transform: translatey(-50%);
   font-size: 20px;
-  color: #4A4A4A;
+  color: white;
   font-weight: 500;
 }
 

@@ -348,6 +348,14 @@
     top: 50%;
     transform: translatey(-50%);
     font-size: 20px;
-    color: #4A4A4A;
+    color: white;
     font-weight: 500;
   }
+
+.p-progressbar {
+    background-color: var(--blue);
+}
+
+.p-progressbar .p-progressbar-value {
+    background: #ff6c00 !important;
+}
