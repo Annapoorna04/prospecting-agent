@@ -428,3 +428,9 @@ tr:last-child {
     font-weight: 500;
   }
 }
+
+@media screen and (max-width: 384px) {
+  .container-interviewer {
+      padding: 0px !important;
+  }
+}

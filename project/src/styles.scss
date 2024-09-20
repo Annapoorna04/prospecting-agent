@@ -1590,3 +1590,10 @@ input::placeholder {
 .w-fit {
   width: fit-content;
 }
+
+
+@media screen and (max-width: 991px) {
+  .gap-maintain-sm {
+    gap: 1.5rem !important;
+  }
+}
