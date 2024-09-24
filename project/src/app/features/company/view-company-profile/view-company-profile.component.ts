@@ -549,12 +549,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   onSave() {
     this.loadingService.showLoading();
-    //console.log(this.clonedCompanyDetails)
-    // let companyDetails = JSON.parse(JSON.stringify(this.currentCompany))
-    // delete companyDetails.companyLocations;
-    // delete companyDetails.companyBenefits;
-    // delete companyDetails.companySocialMediaLinks;
-    // //console.log("after deleting",companyDetails)
     let companyProfile = {
       companyID: this.currentCompany.companyID,
       companyName: this.currentCompany.companyName,
@@ -1013,15 +1007,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateBasicDetails() {
-    if (this.isVerified !== 'verified') {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Verification',
-        detail: 'Please verify your Mobile number before proceeding further.',
-        life: 3000,
-      });
-      return;
-    }
+    // uncomment
+    // if (this.isVerified !== 'verified') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Verification',
+    //     detail: 'Please verify your Mobile number before proceeding further.',
+    //     life: 3000,
+    //   });
+    //   return;
+    // }
     //console.log("update details", this.editCompanyProfileForm?.controls?.basicDetails)
     this.currentCompany.aboutCompany =
       this.editCompanyProfileForm?.controls?.basicDetails.value.aboutCompany;
@@ -1190,7 +1185,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.phone = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      //uncomment
+      // this.checkMobileVerified();
     }
     // this.isPhoneValid = e.validNumber
     // //console.log(this.companyProfileForm)

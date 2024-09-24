@@ -469,7 +469,8 @@ export class CandidateProfileComponent implements OnInit {
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      // uncomment
+      // this.checkMobileVerified();
     }
     // console.log(this.candidateFormGroup)
   }
@@ -1953,15 +1954,16 @@ export class CandidateProfileComponent implements OnInit {
   showBasicUpdateData = false;
 
   updateBasicDetails() {
-    if (this.isVerified !== 'verified') {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Verification',
-        detail: 'Please verify your Mobile number before proceeding further.',
-        life: 3000,
-      });
-      return;
-    }
+    //uncomment
+    // if (this.isVerified !== 'verified') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Verification',
+    //     detail: 'Please verify your Mobile number before proceeding further.',
+    //     life: 3000,
+    //   });
+    //   return;
+    // }
     this.spinnerService.showLoading();
 
     let formObject = {

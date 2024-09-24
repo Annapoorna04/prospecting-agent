@@ -819,15 +819,16 @@ export class InterviewerDetailsComponent implements OnInit {
 
   async submitinterviewerDetails() {
     if (this.activeSection == 1) {
-      if (this.isVerified !== 'verified') {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Verification',
-          detail: 'Please verify your Mobile number before proceeding further.',
-          life: 3000
-        });
-        return
-      }
+      //uncomment
+      // if (this.isVerified !== 'verified') {
+      //   this.toastService.add({
+      //     severity: 'error',
+      //     summary: 'Verification',
+      //     detail: 'Please verify your Mobile number before proceeding further.',
+      //     life: 3000
+      //   });
+      //   return
+      // }
       // this.markAllAsTouched(this.interviewerFormGroup)
       // this.markAllAsTouched(this.professionalDetailsFormGroup)
 
@@ -1044,7 +1045,8 @@ export class InterviewerDetailsComponent implements OnInit {
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
     if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      //uncomment
+      // this.checkMobileVerified();
     }
   }
 
@@ -1484,15 +1486,16 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   submitBasicDetails() {
-    if(this.isVerified !== 'verified') {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Verification',
-        detail: 'Please verify your Mobile number before proceeding further.',
-        life: 3000
-      });
-      return
-    }
+    //uncomment
+    // if(this.isVerified !== 'verified') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Verification',
+    //     detail: 'Please verify your Mobile number before proceeding further.',
+    //     life: 3000
+    //   });
+    //   return
+    // }
     this.interviewerFormGroup.markAllAsTouched()
     this.professionalDetailsFormGroup.markAllAsTouched()
     if (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return

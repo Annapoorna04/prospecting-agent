@@ -333,7 +333,7 @@ export class CandidateDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
-    this.checkMobileVerified();
+    // this.checkMobileVerified();
 
   }
 
@@ -920,15 +920,16 @@ export class CandidateDetailsComponent implements OnInit {
 
   async submitCandidateDetails() {
     if (this.activeSection == 1) {
-      if (this.isVerified !== 'verified') {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Verification',
-          detail: 'Please verify your Mobile number before proceeding further.',
-          life: 3000
-        });
-        return
-      }
+      //uncomment
+      // if (this.isVerified !== 'verified') {
+      //   this.toastService.add({
+      //     severity: 'error',
+      //     summary: 'Verification',
+      //     detail: 'Please verify your Mobile number before proceeding further.',
+      //     life: 3000
+      //   });
+      //   return
+      // }
 
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
@@ -1173,7 +1174,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
     if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      //uncomment
+      // this.checkMobileVerified();
     }
   }
 

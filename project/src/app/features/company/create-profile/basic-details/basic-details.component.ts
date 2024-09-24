@@ -597,7 +597,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.selectedCountry = e.countryCode.substring(1);
     this.isPhoneValid = e.validNumber;
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      //uncomment
+      // this.checkMobileVerified();
     }
 
     console.log(this.companyProfileForm);
@@ -713,21 +714,22 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSave() {
-    if (this.isVerified !== 'verified') {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Verification',
-        detail: 'Please verify your Mobile number before proceeding further.',
-        life: 3000,
-      });
-      return;
-    }
+    //uncomment
+    // if (this.isVerified !== 'verified') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Verification',
+    //     detail: 'Please verify your Mobile number before proceeding further.',
+    //     life: 3000,
+    //   });
+    //   return;
+    // }
     this.companyProfileForm.markAllAsTouched();
 
-    //console.log(this.companyProfileForm.invalid);
-    //console.log(this.isPhoneValid);
+    //uncomment
+    // if (this.companyProfileForm.invalid || !this.isPhoneValid) return;
 
-    if (this.companyProfileForm.invalid || !this.isPhoneValid) return;
+    if (this.companyProfileForm.invalid) return;
     if (this.companyProfileForm.valid) {
       // Show the loading spinner
       this.loadingService.showLoading();

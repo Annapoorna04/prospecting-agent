@@ -217,7 +217,7 @@ export class InterviewerProfileComponent implements OnInit {
       const isdcode = (this.loginData?.user?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
       this.selectedCountry = isdcode;
       this.interviewerFormGroup?.patchValue({ mobile: mblno, phoneISDCode: isdcode });
-      this.checkMobileVerified();
+      // this.checkMobileVerified();
     }
   }
 
@@ -496,7 +496,8 @@ export class InterviewerProfileComponent implements OnInit {
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
     if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
+      //uncomment
+      // this.checkMobileVerified();
     }
   }
 
@@ -527,7 +528,7 @@ export class InterviewerProfileComponent implements OnInit {
   closingOtpPopup(event: boolean) {
     this.otpPopup = false;
     if (event) {
-      this.checkMobileVerified();
+      // this.checkMobileVerified();
     }
   }
 
@@ -1952,15 +1953,16 @@ export class InterviewerProfileComponent implements OnInit {
   showBasicUpdateData = false
 
   updateBasicDetails() {
-    if (this.isVerified !== 'verified') {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Verification',
-        detail: 'Please verify your Mobile number before proceeding further.',
-        life: 3000
-      });
-      return
-    }
+    //uncomment
+    // if (this.isVerified !== 'verified') {
+    //   this.toastService.add({
+    //     severity: 'error',
+    //     summary: 'Verification',
+    //     detail: 'Please verify your Mobile number before proceeding further.',
+    //     life: 3000
+    //   });
+    //   return
+    // }
     this.spinnerService.showLoading()
 
     let formObject = { ...this.interviewerFormGroup.value, ...this.professionalDetailsFormGroup.value }
