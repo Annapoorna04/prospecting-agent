@@ -1,5 +1,5 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { AvailabilityService } from './weekly-hour.service';
 import { MessageService } from 'primeng/api';
@@ -7,7 +7,6 @@ import { ISetAvailability } from '../../../features/company/models/company.model
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { DateTime } from 'luxon';
 import moment from 'moment';
-import { FocusMonitor } from '@angular/cdk/a11y';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { isPlatformBrowser } from '@angular/common';
 import { NewConversionService } from './new-timeConversion.service';
@@ -18,7 +17,7 @@ import { NewConversionService } from './new-timeConversion.service';
   providers: [NewConversionService]
 
 })
-export class WeeklyHoursComponent implements OnInit {
+export class WeeklyHoursComponent implements OnInit  {
 
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   @Input() apiCallMade: boolean = false
@@ -41,7 +40,6 @@ export class WeeklyHoursComponent implements OnInit {
   currentTiemZone: any
   isCompanyUser = false
   constructor(public availabilitySrvc: AvailabilityService,
-    private elementRef: ElementRef,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private candidateService: CandidateService,
@@ -1023,10 +1021,37 @@ export class WeeklyHoursComponent implements OnInit {
 
 
 
+  hasUnsavedChanges(): boolean{
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = logdata ? JSON.parse(logdata) : null;
+    if (this.isCandidate && loginData) {
+      loginData = loginData.user
+    }
+    let formObject = <any>{}
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdDate = new Date()
+    if (this.fromRedirection) {
+      formObject.token = this.token;
+    }
+    formObject.userId = loginData?.userID;
+    formObject.createdBy = loginData?.email
 
-
-
-
+    this.dateWiseTime = this.dateWiseTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
+    })
+    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime
+    formObject.dataChangedToUtc = true
+    if(formObject.userAvailabilityDateTime.length > 0 || formObject.userAvailabilityDayTime.length > 0){
+      return true
+    } else {
+      return false;
+    }
+  }
 
 
 

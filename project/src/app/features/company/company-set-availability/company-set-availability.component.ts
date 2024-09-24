@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
 import { CompanyService } from '../services/company.service';
 import { MessageService } from 'primeng/api';
@@ -7,13 +7,16 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
+import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
+import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
 
 @Component({
   selector: 'hb-company-set-availability',
   templateUrl: './company-set-availability.component.html',
   styleUrl: './company-set-availability.component.scss'
 })
-export class CompanySetAvailabilityComponent implements OnInit {
+export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeactivate {
+  @ViewChild(WeeklyHoursComponent, { static: false }) weeklyCompnent!: WeeklyHoursComponent;
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -133,6 +136,7 @@ export class CompanySetAvailabilityComponent implements OnInit {
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
+        this.weeklyCompnent.ngOnInit();
         // this.loaderService.hideLoading();
         
       },
@@ -172,6 +176,14 @@ export class CompanySetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
       }
     })
+  }
+
+  canDeactivate(): boolean {
+    if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
+      // Show confirmation dialog if there are unsaved changes in the child
+      return window.confirm('You have unsaved changes! Are you sure you want to leave?');
+    }
+    return true
   }
 
 }
