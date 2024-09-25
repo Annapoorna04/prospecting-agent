@@ -35,6 +35,7 @@ import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedu
 import { SlotSelectionComponent } from '../../core/components/slot-selection/slot-selection.component';
 import { CreditPointComponent } from './credit-point/credit-point.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
+import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 
 
 
@@ -62,6 +63,7 @@ const routes: Routes = [
   { path: 'users', component: CompanyUsersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'role-management', component: RoleManagementComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'freelancers/add', component: InviteFreelancersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/update-user/:id', component: UpdateUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

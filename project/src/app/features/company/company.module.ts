@@ -42,6 +42,7 @@ import { PaymentComponent } from './payment/payment.component';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { CreditPointComponent } from './credit-point/credit-point.component';
 import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summary.component";
+import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 
 
 @NgModule({
@@ -84,7 +85,8 @@ import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summa
     PaymentComponent,
     RoleManagementComponent,
     CreditPointComponent,
-    RoundWiseSummaryComponent
+    RoundWiseSummaryComponent,
+    InviteFreelancersComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [

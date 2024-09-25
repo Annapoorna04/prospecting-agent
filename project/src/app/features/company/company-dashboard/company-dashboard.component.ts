@@ -235,9 +235,9 @@ export class CompanyDashboardComponent implements OnInit {
         // console.log(cardDate)
         this.cardData = cardDate.data
 
-        const totalCount = this.cardData.interviewCompleteTimeCount.reduce((sum: any, item: { count: any; }) => sum + item.count, 0);
+        const totalCount = this.cardData?.interviewCompleteTimeCount?.reduce((sum: any, item: { count: any; }) => sum + item.count, 0);
 
-        this.cardData.interviewCompleteTimeCount.forEach((item: { percent: string | number; count: number; }) => {
+        this.cardData?.interviewCompleteTimeCount?.forEach((item: { percent: string | number; count: number; }) => {
           item.percent = totalCount > 0 ? ((item.count / totalCount) * 100) : 0;
           item.percent = item.percent % 1 === 0 ? item.percent.toFixed(0) : item.percent.toFixed(2);
         });
