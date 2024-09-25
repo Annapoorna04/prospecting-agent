@@ -648,12 +648,12 @@ export class CompanyDashboardComponent implements OnInit {
           yAxisIndex: 1,
           data: virtualData // Use extracted Virtual data
         },
-        {
-          name: 'InPerson',
-          type: 'bar',
-          yAxisIndex: 2,
-          data: inPersonData // Use extracted InPerson data
-        },
+        // {
+        //   name: 'InPerson',
+        //   type: 'bar',
+        //   yAxisIndex: 2,
+        //   data: inPersonData // Use extracted InPerson data
+        // },
         // {
         //   name: 'TotalInterview',
         //   type: 'line',
