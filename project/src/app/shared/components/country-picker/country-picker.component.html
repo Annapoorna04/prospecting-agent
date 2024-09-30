@@ -3,7 +3,7 @@
         <!-- <div *ngIf="selectedCountry?.flags?.svg" style="position: absolute;left: 3%;top: 25%;z-index: 99888999997827123 !important;">
             <img [src]="selectedCountry?.flags?.svg" style="width: 35px; height: 20px;" />
         </div> -->
-        <ng-select style="flex: 1;" #Selecter placeholder="Select Country" [disabled]="disableBothField || disabledCountryPicker" (search)="onSearch($event)"
+        <ng-select style="flex: 1;flex-basis:256px;" #Selecter placeholder="Select Country" [disabled]="disableBothField || disabledCountryPicker" (search)="onSearch($event)"
             class="country" [(ngModel)]="selectedCountry" (ngModelChange)="focusTextField()"
             (open)="openDropdown()" (clear)="handleClearEvent();" required>
             <ng-template ng-label-tmp let-item="item" *ngIf="!showFlag">

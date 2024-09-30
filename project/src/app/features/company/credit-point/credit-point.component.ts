@@ -354,25 +354,61 @@ export class CreditPointComponent {
   });
   }
 
-  isOneDayBefore(date: any) {
-    // Parse the given date
-    const givenDate = new Date(date);
+  // isOneDayBefore(date: any) {
+  //   // Parse the given date
+  //   const givenDate = new Date(date);
   
-    // Get today's date
-    const today = new Date();
+  //   // Get today's date
+  //   const today = new Date();
     
-    // Normalize both dates to start of the day (to ignore time differences)
-    const startOfToday: any = new Date(today.setHours(0, 0, 0, 0));
-    const startOfGivenDate: any = new Date(givenDate.setHours(0, 0, 0, 0));
+  //   // Normalize both dates to start of the day (to ignore time differences)
+  //   const startOfToday: any = new Date(today.setHours(0, 0, 0, 0));
+  //   const startOfGivenDate: any = new Date(givenDate.setHours(0, 0, 0, 0));
   
-    // Calculate the difference in milliseconds
-    const differenceInMillis = startOfGivenDate - startOfToday;
+  //   // Calculate the difference in milliseconds
+  //   const differenceInMillis = startOfGivenDate - startOfToday;
   
-    // Define one day in milliseconds
-    const oneDayInMillis = 24 * 60 * 60 * 1000;
+  //   // Define one day in milliseconds
+  //   const oneDayInMillis = 24 * 60 * 60 * 1000;
   
-    // Check if the difference is exactly one day
-    return differenceInMillis === oneDayInMillis;
+  //   // Check if the difference is exactly one day
+  //   return differenceInMillis === oneDayInMillis;
+  // }
+
+  isOneDayBefore(dateStr: any): boolean {
+    const inputDate = new Date(dateStr);
+    const currentDate = new Date();
+  
+    // Normalize both dates to remove time (set time to midnight)
+    const normalizedInputDate = new Date(inputDate.getFullYear(), inputDate.getMonth(), inputDate.getDate());
+    const normalizedCurrentDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+  
+    // Get the difference in time (in milliseconds)
+    const differenceInMilliseconds = normalizedCurrentDate.getTime() - normalizedInputDate.getTime();
+  
+    // Convert the difference to days
+    const differenceInDays = differenceInMilliseconds / (1000 * 60 * 60 * 24);
+  
+    // Return true if the date is today or one day before
+    return differenceInDays >= 0 && differenceInDays <= 1;
+  }
+
+  checkIfTodayOrPast(dateStr: string): boolean {
+    const inputDate = new Date(dateStr);
+    const currentDate = new Date();
+  
+    // Normalize both dates to remove the time (set time to midnight)
+    const normalizedInputDate = new Date(inputDate.getFullYear(), inputDate.getMonth(), inputDate.getDate());
+    const normalizedCurrentDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+  
+    // Get the difference in time (in milliseconds)
+    const differenceInMilliseconds = normalizedCurrentDate.getTime() - normalizedInputDate.getTime();
+  
+    // Convert the difference to days
+    const differenceInDays = differenceInMilliseconds / (1000 * 60 * 60 * 24);
+  
+    // Return true if the date is today or in the past
+    return differenceInDays >= 0;
   }
 
 }

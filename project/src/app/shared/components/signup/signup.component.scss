@@ -80,8 +80,16 @@
     align-items: center;
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: px) {
     .country-showing {
         margin-top: 16px;
     }
+    .width-full-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .width-full {
+        width: 100% !important;
+    }
+
 }

@@ -160,7 +160,7 @@
     
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
-            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()" [disabled]="!isOneDayBefore(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
+            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()" [disabled]="!checkIfTodayOrPast(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
             <button pButton class="p-button-danger me-3" label="Close" (click)="cd.reject()"></button>
         </div>
     </ng-template>
