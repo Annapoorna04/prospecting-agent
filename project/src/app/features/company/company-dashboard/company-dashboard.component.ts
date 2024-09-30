@@ -720,7 +720,7 @@ export class CompanyDashboardComponent implements OnInit {
 
       // Initialize interviewTypeWithCounts array for each month
       const interviewTypeWithCounts = [
-        { interviewType: "Bot", count: 0 },
+        { interviewType: "botinterview", count: 0 },
         { interviewType: "virtual", count: 0 },
         { interviewType: "InPerson", count: 0 }
       ];

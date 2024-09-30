@@ -1157,6 +1157,11 @@ export class CompanyService {
     return this.http.get<any>(url)
   }
 
+  inviteexternalinterviewer(payload: any) {
+    const url = `${environment.aggBaseUrl}/company/inviteexternalinterviewer`;
+    return this.http.post<any>(url, payload)
+  }
+
 }
 
 
