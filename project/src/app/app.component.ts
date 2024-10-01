@@ -1,27 +1,20 @@
-import { Component, inject, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, UrlTree } from '@angular/router';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { CoreModule } from './core/core.module';
 import { CommonService } from './shared/services/common.service';
-// import { UserService } from './shared/services/user.service';
 import { CompanyService } from './features/company/services/company.service';
 import { CandidateSharedService } from './shared/services/candidate.service';
-import { AuthGuard } from './core/guards/auth.guard';
 import { PaymentService } from './features/company/services/payment.service';
 import { MessageService } from 'primeng/api';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { UserService } from './shared/services/user.service';
 import { JobPostService } from './features/company/job-post/job-post.service';
-import { environment } from '../environments/environment';
 import { PostJobService } from './features/company/job-post/post-job.service';
-import { LoadingSpinnerService } from './shared/services/loading-spinner.service';
 import { CandidateService } from './features/candidate/candidate.service';
 import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from './features/interviewer/interviewer.service';
-import { lastValueFrom } from 'rxjs';
-// import { getMessaging, getToken } from '@angular/fire/messaging';
-import { Messaging, getToken, onMessage, deleteToken } from "@angular/fire/messaging";
+import { Messaging, getToken, onMessage } from "@angular/fire/messaging";
 import { Observable, tap } from "rxjs";
-// import { authInterceptorProviders } from './core/helpers/auth.interceptor';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -37,14 +30,11 @@ import { Observable, tap } from "rxjs";
     CandidateSharedService,
     JobPostService,
     PostJobService,
-    // authInterceptorProviders
   ],
   host: { ngSkipHydration: 'true' },
 })
 export class AppComponent implements OnInit {
-  private messaging = inject(Messaging);
   title = 'hiperbrains-ui';
-  private script!: HTMLScriptElement;
   loginData: any = '';
   companyyID: any;
   companyyCode: string = '';
@@ -54,14 +44,10 @@ export class AppComponent implements OnInit {
   constructor(
     private router: Router,
     private toastService: MessageService,
-    private route: ActivatedRoute,
     private companySerice: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private userService: UserService,
     private paymentService: PaymentService,
-    private jobPostService: JobPostService,
-    private loadingService: LoadingSpinnerService,
-    private roleService: CompanyService,
     private msg: Messaging
   ) {
     if (isPlatformBrowser(this.platformId)) {
@@ -178,7 +164,7 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
-              case !loginData.isKYC || loginData.isKYC == false:
+              case !loginData.isKYC:
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
                 break;
 
@@ -270,10 +256,6 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/company/dashboard');
                 return
               }
-
-              let featureCode = '';
-
-              if (data.includes('/jobs/post-job')) featureCode = 'CREATEJOB';
 
               if (['/jobs/post-job'].includes(data.routes)) {
 

@@ -858,7 +858,7 @@
                         <hb-dropdown [label]="'Interview Type'"
                             [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="interviewTypeID"
                             optionLabel="interviewTypeName" [options]="masterData.interviewTypes || []"
-                            [required]="true" [showClear]="false" placeholder="Select Interview Type"
+                            [required]="true" [showClear]="false" placeholder="Select Interview Type"  (onChange)="interviewTypeChange()"
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>

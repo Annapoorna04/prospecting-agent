@@ -2,7 +2,7 @@
    <div>
       <header class="d-flex justify-between align-items-center">
          <div>
-            <img [src]="images.white_logo" class="logo">
+            <img [src]="images.white_logo" class="logo" alt="Logo">
          </div>
          <div class="text" *ngIf="!viewTermAndConditions">
             <span class="me-3">Total Marks : {{apiresponse?.data?.totalMarks}}</span> <span>Pass Marks : {{apiresponse?.data?.passMarks}}</span>

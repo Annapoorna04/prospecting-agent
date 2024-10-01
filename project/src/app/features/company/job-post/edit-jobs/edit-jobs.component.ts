@@ -722,6 +722,7 @@ export class EditJobsComponent implements OnInit {
           });
           this.updateFiterSkill();
           this.loadingService.hideLoading();
+          this.resetBotArray();
         },
         error: (err) => {
           const errorMessage = this.userService.getErrorMassage();
@@ -937,6 +938,7 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('attitude')?.setValue(4);
     this.jobPostInterviewFormGroup.get('appearance')?.setValue(4);
     this.jobPostInterviewFormGroup.get('presentation')?.setValue(4);
+    this.resetBotArray();
   }
 
   isUpdatingBenefit(event: any) {
@@ -2828,7 +2830,7 @@ export class EditJobsComponent implements OnInit {
       this.botInterviewRoundFromArray.clear();
 
       // console.log(this.desiredListSKills);
-      // console.log(this.requiredListSkills);
+      // console.log(this.desiredListSKills);
       // console.log(selectedData);
       // return;
 
@@ -3831,13 +3833,13 @@ export class EditJobsComponent implements OnInit {
       this.addBotInterviewRoundArray(e, false);
     });
 
-    // this.desSkillSelectionList.forEach((e: any) => {
-    //   this.addBotInterviewRoundArray(e, false)
-    // })
+    this.desiredListSKills.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false)
+    })
 
-    // this.reqSkillSelectionList.forEach((e: any) => {
-    //   this.addBotInterviewRoundArray(e, true)
-    // })
+    this.requiredListSkills.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, true)
+    })
   }
 
   resetControl(index: any) {
@@ -3904,5 +3906,9 @@ export class EditJobsComponent implements OnInit {
         return false;
       }
     }
+  }
+
+  interviewTypeChange() {
+    this.sortBotInterviewRoundArray()
   }
 }
