@@ -34,10 +34,6 @@ export class ConfirmEmailComponent {
     this.token = this.route.snapshot.queryParams['token'];
     this.email = this.route.snapshot.queryParams['email'];
     this.userType = this.route.snapshot.queryParams['User_Type'];
-    
-    //console.log('Email token:', decodeURI(this.token));
-    //console.log('Email:', this.email);
-    //console.log('User type:', this.userType);
 
     if (this.token) {
       this.token = this.token.replace(/ /g, '+');

@@ -4,16 +4,14 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-6 col-md-12 left-image">
-                    <img [src]="images.verify" class="verify-email-box-image">
+                    <img [src]="images.verify" class="verify-email-box-image" alt="verify image">
                  </div>
                  <div class="col-lg-6 col-md-12">
                      <h3 class="main-title">{{this.error ? 'Email Already Verified!' : 'Verifying Your email!'}}</h3>
                      <p *ngIf="!error">Verifying email - &nbsp;&nbsp;<span class="bold">{{ email }}</span>...</p>
                      <div *ngIf="error">
-                         <!-- <p>Email already verified.</p> -->
                          <p>Please click on login button below to login to your account.</p>
                          <button pButton type="button" class="p-button-primary mt-3" (click)="redirectToLogin()">Login</button>
-                             <!-- <p class="help mt-3">Need Help? <a routerLink="/contact-us">Contact Us</a></p> -->
                  </div>
              </div>
          </div>

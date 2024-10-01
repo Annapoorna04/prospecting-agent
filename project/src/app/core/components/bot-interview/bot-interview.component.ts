@@ -1,6 +1,6 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -11,7 +11,6 @@ import { CompanyService } from '../../../features/company/services/company.servi
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { loadMasterDataAction } from '../../store/master-data/master-data.actions';
-import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-bot-interview',
@@ -62,7 +61,6 @@ export class BotInterviewComponent {
     private screenRecorderService: ScreenRecorderService,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private companyService: CompanyService,
     private route: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document,
@@ -71,7 +69,6 @@ export class BotInterviewComponent {
   }
 
   async ngAfterViewInit() {
-    // await this.setupDevicesid();
     this.token = this.route.snapshot.queryParams['token'];
 
     this.commonService.getbotquestions(this.token).subscribe({
@@ -473,17 +470,14 @@ export class BotInterviewComponent {
   triggerTimerEndEvent() {
     this.timerExpired = true;
     this.finalSubmit()
-    // alert("Time's up!");
   }
 
   isLastQuestion(): boolean{
-    // console.log(this.apiresponse?.data?.skillGroups[this.apiresponse?.data?.skillGroups?.length - 1]?.questions[this.currentSelectedQuestion]?.questionID, this.selectedSkillIdIndex)
     if(this.lastQuestion?.questionID == this.questionset[this.selectedSkillIdIndex]?.questions[this.currentSelectedQuestion]?.questionID){
       return true;
     } else {
       return false
     }
-    // console.log({lastQuestion: this.lastQuestion, currentSelectedQuestion:this.currentSelectedQuestion})
   }
 
 }
