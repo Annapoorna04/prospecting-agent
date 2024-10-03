@@ -237,7 +237,7 @@ export class UpgradeSubscriptionComponent {
           const today = new Date();
           const differenceInMilliseconds: number = endDate.getTime() - today.getTime();
           const millisecondsInADay = 1000 * 60 * 60 * 24;
-          this.paymentAmountDetails.remainingDays = Math.floor(differenceInMilliseconds / millisecondsInADay);
+          this.paymentAmountDetails.remainingDays = Math.ceil(differenceInMilliseconds / millisecondsInADay);
 
           console.log(this.paymentAmountDetails)
         }

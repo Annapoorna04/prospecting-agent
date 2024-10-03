@@ -25,7 +25,7 @@
                 <div class="row">
                     <div class="col-lg-3 col-md-6 col-12" style="border-right: 3px solid rgba(112, 112, 112, 0.14); padding: 30px;">
                         <p class="upgradeSubscription__p">Switching From</p>
-                        <div class="wrapper-current mt-4" *ngIf="currentPlan">
+                        <div class="wrapper-current mt-5" *ngIf="currentPlan">
                             <div>
                                 <div class="grid tile" style="border-radius: 10px;">
                                     <div class="grid-head" [style.background]="getBackgroundColor(currentPlan?.subscriptionID)">
@@ -75,7 +75,7 @@
                     </div>
                     <div class="col-lg-9 col-md-6 col-12" style=" padding: 30px;">
                         <p class="upgradeSubscription__p">Switching To</p>
-                        <div class="wrapper mt-4">
+                        <div class="wrapper mt-5">
                             <ng-container *ngFor="let data of subscriptionPlan">
                                 <div [style.cursor]="getCursor(data)">
                                     <div #freePackage class="grid tile" style="border-radius: 10px;" [ngClass]="newSelectedTab == data.subscriptionID ? 'active-card' :'' "
