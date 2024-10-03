@@ -10,6 +10,7 @@ import { Store } from '@ngrx/store';
 import { ICountry } from '../../../shared/models/master-data.model';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { Router } from '@angular/router';
+import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
 @Component({
   selector: 'hb-invite-freelancers',
@@ -21,7 +22,7 @@ export class InviteFreelancersComponent {
   inviteFreelancersForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email]
+      validators: [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]
     }),
     firstName: new FormControl('', {
       nonNullable: true,

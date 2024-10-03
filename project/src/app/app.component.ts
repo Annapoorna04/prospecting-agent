@@ -13,8 +13,8 @@ import { PostJobService } from './features/company/job-post/post-job.service';
 import { CandidateService } from './features/candidate/candidate.service';
 import { AvailabilityService } from './shared/components/weekly-hours/weekly-hour.service';
 import { InterviewerService } from './features/interviewer/interviewer.service';
-import { Messaging, getToken, onMessage } from "@angular/fire/messaging";
-import { Observable, tap } from "rxjs";
+import { Messaging, getToken, onMessage } from '@angular/fire/messaging';
+import { Observable, tap } from 'rxjs';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -55,22 +55,21 @@ export class AppComponent implements OnInit {
     }
   }
 
-
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
       if (loginData.token) {
-        sessionStorage.setItem('auth-token', loginData.token)
+        sessionStorage.setItem('auth-token', loginData.token);
+      } else {
+        sessionStorage.removeItem('auth-token');
       }
-      else {
-        sessionStorage.removeItem('auth-token')
-      }
-      let temp = localStorage.getItem('errorPaymentApi')
-      let paymentObject: any = localStorage.getItem('payment-transaction-detils')
-      if (paymentObject)
-        paymentObject = JSON.parse(paymentObject)
+      let temp = localStorage.getItem('errorPaymentApi');
+      let paymentObject: any = localStorage.getItem(
+        'payment-transaction-detils'
+      );
+      if (paymentObject) paymentObject = JSON.parse(paymentObject);
       if (temp == 'true') {
-        window.addEventListener('beforeunload', function (e) {
+        window.addEventListener('beforeunload', (e) => {
           e.preventDefault();
           e.returnValue = '';
         });
@@ -93,25 +92,24 @@ export class AppComponent implements OnInit {
     }
 
     this.paymentService.paymentStatus.subscribe((data: any) => {
-      if (data == true) {
+      if (!!data) {
         if (isPlatformBrowser(this.platformId)) {
           window.addEventListener('beforeunload', function (e) {
             e.preventDefault();
-            e.returnValue = '';
+            // e.returnValue = '';
           });
         }
 
         let paymentObject: any = localStorage.getItem(
           'payment-transaction-detils'
         );
-        if (paymentObject)
-          paymentObject = JSON.parse(paymentObject);
+        if (paymentObject) paymentObject = JSON.parse(paymentObject);
         this.paymentService
           .retryablePaymentIntent(paymentObject)
           .subscribe((e: any) => {
             window.removeEventListener('beforeunload', function (e) {
               e.preventDefault();
-              e.returnValue = '';
+              // e.returnValue = '';
             });
 
             alert(
@@ -125,7 +123,6 @@ export class AppComponent implements OnInit {
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationEnd) {
-
         this.handleRoute(this.router.url);
       }
     });
@@ -134,28 +131,40 @@ export class AppComponent implements OnInit {
   private async handleRoute(data: any) {
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
-      let loginData: any = {}
-      if (logdata)
-        loginData = JSON.parse(logdata)
+      let loginData: any = {};
+      if (logdata) loginData = JSON.parse(logdata);
 
-      let afterLoginRestictedRoutes = ['/signup', '/jobs', '/login', '/home', '/verify-email', '/forgot-password', '/company/paymentPlan', '/company/profile', '/company/payment-checkout',
-        '/verified', '/pending', '/expired', '/confirmemail', '/resetpassword', '/jobseeker']
-      let checkCreditRoutes = [
-        '/company/jobs/post-job',
-        '/company/jobs/edit-jobs',
-        '/company/jobs/clone-jobs',
+      let afterLoginRestictedRoutes = [
+        '/signup',
+        '/jobs',
+        '/login',
+        '/home',
+        '/verify-email',
+        '/forgot-password',
+        '/company/paymentPlan',
+        '/company/profile',
+        '/company/payment-checkout',
+        '/verified',
+        '/pending',
+        '/expired',
+        '/confirmemail',
+        '/resetpassword',
+        '/jobseeker',
       ];
 
-      let candidateRestrictedRoutes = ['/home', '/jobseeker/jobseeker-registration/1', '/jobseeker/jobseeker-registration/2', '/jobseeker/jobseeker-registration/3', '/company', '/interviewer']
+      let candidateRestrictedRoutes = [
+        '/home',
+        '/jobseeker/jobseeker-registration/1',
+        '/jobseeker/jobseeker-registration/2',
+        '/jobseeker/jobseeker-registration/3',
+        '/company',
+        '/interviewer',
+      ];
 
       if (loginData) {
-
         switch (true) {
-
-
           case loginData?.userType?.[0] == 'CANDIDATE':
             switch (true) {
-
               case !loginData.userDetail:
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
@@ -170,15 +179,16 @@ export class AppComponent implements OnInit {
 
               default:
                 if (
-                  candidateRestrictedRoutes.some((route) => data.startsWith(route))
+                  candidateRestrictedRoutes.some((route) =>
+                    data.startsWith(route)
+                  )
                 ) {
                   this.navigateTo('/jobseeker/candidate-dashboard');
-                }
-                else {
+                } else {
                   if (sessionStorage.getItem('redirectLink')) {
-                    let temp: any = sessionStorage.getItem('redirectLink')
-                    this.navigateTo(temp)
-                    sessionStorage.removeItem('redirectLink')
+                    let temp: any = sessionStorage.getItem('redirectLink');
+                    this.navigateTo(temp);
+                    sessionStorage.removeItem('redirectLink');
                   } else {
                     this.navigateTo(data);
                   }
@@ -188,15 +198,20 @@ export class AppComponent implements OnInit {
             break;
 
           case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
-            let interviewerRestrictedRoutes = ['/home', '/jobseeker', '/company', '/interviewer/registration'];
-
+            let interviewerRestrictedRoutes = [
+              '/home',
+              '/jobseeker',
+              '/company',
+              '/interviewer/registration',
+            ];
 
             switch (true) {
               case !loginData?.userDetail:
                 this.navigateTo('/interviewer/registration/1');
                 break;
 
-              case !loginData?.userEmployments || loginData?.userEmployments?.length < 1:
+              case !loginData?.userEmployments ||
+                loginData?.userEmployments?.length < 1:
                 this.navigateTo('/interviewer/registration/2');
 
                 break;
@@ -206,17 +221,16 @@ export class AppComponent implements OnInit {
                 break;
 
               default:
-
                 if (
-                  interviewerRestrictedRoutes.some((route) => data.startsWith(route))
+                  interviewerRestrictedRoutes.some((route) =>
+                    data.startsWith(route)
+                  )
                 ) {
                   this.navigateTo('/interviewer/dashboard');
-                }
-                else {
+                } else {
                   this.navigateTo(data);
                 }
-            }  
-
+            }
 
             break;
 
@@ -235,7 +249,6 @@ export class AppComponent implements OnInit {
           case loginData.userProfileID == 0 &&
             loginData.companyID > 0 &&
             loginData.userType[0] == 'COMPANY_USER':
-
             this.navigateTo('/company/create-user');
             break;
 
@@ -244,26 +257,27 @@ export class AppComponent implements OnInit {
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
               this.navigateTo('/company/dashboard');
-            }
-            else {
+            } else {
               if (!this.checkRoutePrivilage(data)) {
                 this.toastService.add({
                   severity: 'error',
                   summary: 'Access denied',
                   detail: `Please contact admin .`,
-                  life: 2500
+                  life: 2500,
                 });
                 this.navigateTo('/company/dashboard');
-                return
+                return;
               }
 
               if (['/jobs/post-job'].includes(data.routes)) {
-
                 this.navigateTo(data);
               }
 
               if (data.includes('/company/create-user')) {
-                if (loginData.userProfileID > 0 || loginData.userType[0] == 'COMPANY_ADMIN') {
+                if (
+                  loginData.userProfileID > 0 ||
+                  loginData.userType[0] == 'COMPANY_ADMIN'
+                ) {
                   this.navigateTo('/company/dashboard');
                 }
               }
@@ -271,7 +285,11 @@ export class AppComponent implements OnInit {
             break;
         }
       } else {
-        if (data.startsWith('/company') || data.startsWith('/interviewer') || data.startsWith('/jobseeker')) {
+        if (
+          data.startsWith('/company') ||
+          data.startsWith('/interviewer') ||
+          data.startsWith('/jobseeker')
+        ) {
           this.navigateTo('/home');
         } else {
           this.navigateTo(data);
@@ -284,16 +302,17 @@ export class AppComponent implements OnInit {
     this.router.navigateByUrl(urlTree);
   }
 
-
   checkRoutePrivilage(data?: any) {
-    let loginData: any = {}
+    let loginData: any = {};
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
-      if (logdata) loginData = JSON.parse(logdata)
+      if (logdata) loginData = JSON.parse(logdata);
     }
 
     if (loginData.userType[0] !== 'COMPANY_ADMIN') {
-      let route = this.COMPANY_MAIN_ROUTES.find((route: any) => data.startsWith(route.route));
+      let route = this.COMPANY_MAIN_ROUTES.find((route: any) =>
+        data.startsWith(route.route)
+      );
       console.log(route);
 
       if (!route) {
@@ -302,29 +321,71 @@ export class AppComponent implements OnInit {
       if (route.adminAccessible) {
         return false;
       } else if (route.featureId && !route?.activityId) {
-        return this.companySerice.getRoutePrivilage(route.featureId, 'featureId');
+        return this.companySerice.getRoutePrivilage(
+          route.featureId,
+          'featureId'
+        );
       } else if (route.activityId && route?.featureId && !route?.checkMail) {
-        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId);
-      } else if (route.activityId && route?.featureId && route?.checkMail && !route?.hasMultipleEntryPoint) {
-        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId, route?.checkMail);
-      } else if (route.activityId && route?.featureId && route?.checkMail && route?.hasMultipleEntryPoint) {
-        return this.companySerice.getRoutePrivilage(route.activityId, 'activityId', route?.featureId, route?.checkMail, route?.hasMultipleEntryPoint);
+        return this.companySerice.getRoutePrivilage(
+          route.activityId,
+          'activityId',
+          route?.featureId
+        );
+      } else if (
+        route.activityId &&
+        route?.featureId &&
+        route?.checkMail &&
+        !route?.hasMultipleEntryPoint
+      ) {
+        return this.companySerice.getRoutePrivilage(
+          route.activityId,
+          'activityId',
+          route?.featureId,
+          route?.checkMail
+        );
+      } else if (
+        route.activityId &&
+        route?.featureId &&
+        route?.checkMail &&
+        route?.hasMultipleEntryPoint
+      ) {
+        return this.companySerice.getRoutePrivilage(
+          route.activityId,
+          'activityId',
+          route?.featureId,
+          route?.checkMail,
+          route?.hasMultipleEntryPoint
+        );
       }
-
     }
     return true;
   }
-
 
   COMPANY_MAIN_ROUTES: any = [
     { route: '/company/view-profile', adminAccessible: true },
     { route: '/company/profile', adminAccessible: true },
     { route: 'role-management', adminAccessible: true },
     { route: '/company/jobs/post-job', activityId: 1, featureId: 2 },
-    { route: '/company/jobs/clone-jobs', activityId: 1, featureId: 2, checkMail: true },
+    {
+      route: '/company/jobs/clone-jobs',
+      activityId: 1,
+      featureId: 2,
+      checkMail: true,
+    },
     { route: '/company/jobs/schedule-interview', activityId: 5, featureId: 2 },
-    { route: '/company/jobs/edit-jobs', activityId: 2, featureId: 2, checkMail: true },
-    { route: '/company/jobs/view-jobs', activityId: 4, featureId: 2, checkMail: true, hasMultipleEntryPoint: [4, 5] },
+    {
+      route: '/company/jobs/edit-jobs',
+      activityId: 2,
+      featureId: 2,
+      checkMail: true,
+    },
+    {
+      route: '/company/jobs/view-jobs',
+      activityId: 4,
+      featureId: 2,
+      checkMail: true,
+      hasMultipleEntryPoint: [4, 5],
+    },
     { route: '/company/users/add-user', activityId: 6, featureId: 3 },
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },
     { route: '/company/users/view-user', activityId: 10, featureId: 3 },
@@ -333,8 +394,16 @@ export class AppComponent implements OnInit {
     { route: '/company/job-seeker-profile', activityId: 6, featureId: 4 },
     { route: '/company/interviewer-profile', activityId: 9, featureId: 8 },
     { route: '/company/view-interview', activityId: 6, featureId: 5 },
-    { route: '/company/view-interview/interviewer-feedback', activityId: 6, featureId: 5 },
-    { route: '/company/view-interview/candidate-feedback', activityId: 6, featureId: 5 },
+    {
+      route: '/company/view-interview/interviewer-feedback',
+      activityId: 6,
+      featureId: 5,
+    },
+    {
+      route: '/company/view-interview/candidate-feedback',
+      activityId: 6,
+      featureId: 5,
+    },
     { route: '/company/interviews', featureId: 5 },
     { route: '/company/interviewers', featureId: 8 },
     { route: '/company/job-seeker', featureId: 4 },
@@ -345,39 +414,34 @@ export class AppComponent implements OnInit {
     { route: '/company/set-availability' },
     { route: '/company/reschedule-set-availability' },
     { route: '/company/reschedule-slot-selection' },
-    // , featureId: 2 
-    { route: '/company/jobs'},
-  ]
-
+    // , featureId: 2
+    { route: '/company/jobs' },
+  ];
 
   async requestNotificationPermission() {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
-        if (notificationPermissions === "granted") {
+        if (notificationPermissions === 'granted') {
         }
-        if (notificationPermissions === "denied") {
+        if (notificationPermissions === 'denied') {
         }
-      });
+      }
+    );
 
     navigator.serviceWorker
-      .register("/firebase-messaging-sw.js", {
-        type: "module",
+      .register('/firebase-messaging-sw.js', {
+        type: 'module',
       })
       .then((serviceWorkerRegistration) => {
         getToken(this.msg, {
           vapidKey: `BEYW7E1o2n280iNK_gmrPjasT9bSKYE-ucDRtMrP167UvBgyz7m-gcCDyYHAyKPAu_q_G0ZFPKC2O1uFuiXF6h0`,
           serviceWorkerRegistration: serviceWorkerRegistration,
         }).then((x: any) => {
-          sessionStorage.setItem('FCM_TOKEN', x)
+          sessionStorage.setItem('FCM_TOKEN', x);
         });
       });
-    this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
-      sub.next(msg))).pipe(
-        tap((msg) => {
-        })
-      );
+    this.message$ = new Observable((sub) =>
+      onMessage(this.msg, (msg: any) => sub.next(msg))
+    ).pipe(tap((msg) => {}));
   }
-
-};
-
-
+}

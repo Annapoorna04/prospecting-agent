@@ -48,7 +48,7 @@
                                             Email
                                             ID.</small>
                                     }
-                                    @else if (inviteFreelancersForm.get('email')?.errors?.['email']) {
+                                    @else if (inviteFreelancersForm.get('email')?.errors?.['email'] || inviteFreelancersForm.get('email')?.errors?.['pattern'] || inviteFreelancersForm.get('email')?.errors?.['moreThanTwoDotsAfterAt'] ) {
                                         <small class="block text-danger"
                                             >Please enter valid
                                             Email

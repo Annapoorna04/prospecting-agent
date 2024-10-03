@@ -3,20 +3,13 @@
     color: white !important;
 }
 
-.green {
-    color: #1BA80F;
-}
-
 .inner-title {
     font-size: 25px;
     font-weight: 550;
     color: black;
 }
 
-p-tabView {
-    position: relative;
-    overflow: auto;
-}
+
 
 .time-zone {
     position: absolute;
@@ -26,32 +19,13 @@ p-tabView {
     z-index: 9;
 }
 
-.bg-green {
-    background-color: #1BA80F;
-    color: white !important;
-}
-
 .green {
     color: #1BA80F;
 }
 
-.inner-title {
-    font-size: 25px;
-    font-weight: 550;
-    color: black;
-}
-
-p-tabView {
+.p-tabView {
     position: relative;
     overflow: auto;
-}
-
-.time-zone {
-    position: absolute;
-    right: 1.5rem;
-    bottom: 99%;
-    transform: translateY(calc(100% + .2rem));
-    z-index: 9;
 }
 
 .setAvailabitily .p-tabview-nav-container {

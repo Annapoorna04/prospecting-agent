@@ -33,6 +33,7 @@ export class SetPassword {
     token: string | null;
   }[] = [];
   passVerified = false
+  userType: string = '';
 
   constructor(
     private commonService: CommonService,
@@ -45,6 +46,7 @@ export class SetPassword {
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       this.email = params['email'];
+      this.userType = params['userType']
       if (this.token) {
         this.token = this.token.replace(/ /g, '+');
 
@@ -126,9 +128,12 @@ export class SetPassword {
             severity: 'success',
             summary: 'Set Password',
             detail: response?.message,
-            life: 3000,
           });
-          this.rotuer.navigate(['/login/company'])
+          if(this.userType === 'EXTERNAL_INTERVIEWER'){
+            this.rotuer.navigate(['/login/interviewer'])
+          } else {
+            this.rotuer.navigate(['/login/company'])
+          }
         },
         error: (error: any) => {
           let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''

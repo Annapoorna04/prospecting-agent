@@ -1,79 +1,71 @@
 <hb-email-header></hb-email-header>
 <section class="mfa-box">
-    <div class="container">
-      <div class="row">
-        <!-- For Company ============================================================= -->
-        <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.company">
-          <h3 class="main-title">For Company</h3>
-          <p>
-            The leading technical evaluation and remote interviewing solution for
-            all of your hiring needs. Build high-performing teams from start to
-            finish from any location.
-          </p>
-          <img
-          [src]="images.compbg" 
-            style="width: 100%"
-          />
-        </div>
-        <!-- For Candidate ============================================================= -->
-        <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.candidate">
-          <h3 class="main-title">For Job Seekers</h3>
-          <p>
-            Practice coding, prepare for interviews, and get hired.
-          </p>
-          <img
-          [src]="images.jobseeker"
-            style="width: 90%"
-          />
-        </div>
-        <!-- For Interviewer ============================================================= -->
-        <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.interviewer">
-          <h3 class="main-title">For Freelancer</h3>
-          <p>
-            Practice coding, prepare for interviews, and get hired.
-          </p>
-          <img
-          [src]="images.interviewerimg" 
-            style="width: 90%"
-          />
-        </div>
-        <div class="col-lg-6 col-md-12">
-          <div style="padding-top: 10px;">
+  <div class="container">
+    <div class="row">
+      <!-- For Company ============================================================= -->
+      <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.company">
+        <h3 class="main-title">For Company</h3>
+        <p>
+          The leading technical evaluation and remote interviewing solution for
+          all of your hiring needs. Build high-performing teams from start to
+          finish from any location.
+        </p>
+        <img [src]="images.compbg" style="width: 100%" alt="logo" />
+      </div>
+      <!-- For Candidate ============================================================= -->
+      <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.candidate">
+        <h3 class="main-title">For Job Seekers</h3>
+        <p>
+          Practice coding, prepare for interviews, and get hired.
+        </p>
+        <img [src]="images.jobseeker" style="width: 90%" />
+      </div>
+      <!-- For Interviewer ============================================================= -->
+      <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.interviewer">
+        <h3 class="main-title">For Freelancer</h3>
+        <p>
+          Practice coding, prepare for interviews, and get hired.
+        </p>
+        <img [src]="images.interviewerimg" style="width: 90%" alt="logo" />
+      </div>
+      <div class="col-lg-6 col-md-12">
+        <div style="padding-top: 10px;">
 
-            <h4 style="font-size: 24px;">Two-factor authentication</h4>
-            <p>Your login is protected with an authenticator app. Enter your authenticator code below.</p>
-            
-            <form class="mt-4" [formGroup]="mfaForm" (ngSubmit)="login2FA()" autocomplete="off">
-               
-                <div class="field">
-                    <hb-textinput [control]="mfaForm.controls.code" [inputGroup]="true"
-                        placeholder="Authenticator code" [required]="true">
-                        <ng-container errorMessages>
-                            <small class="block text-danger" *ngIf="mfaForm.get('code')?.errors?.['required']">Please enter
-                                your authentication code.</small>
-                            <small class="block text-danger" *ngIf="!mfaForm.get('code')?.errors?.['required'] && !!this.isMfaCodeError">Invalid code</small>
-                        </ng-container>
-                    </hb-textinput>
-                    <div class="d-flex justify-content-between mt-3">
-                        <div class="field-checkbox">
-                            <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe"
-                                class="align-text-top me-2"></p-checkbox>
-                            <label for="binary" class="tC">Remember this machine</label>
-                        </div>
-                    </div>
-                </div>
-                <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="mfaForm.invalid">
-                </button>
-                <div style="color: var(--gray);margin-top: 10px;">
-                    Don't have access to your authenticator device? You can <a href="">log in with a recovery code.</a> 
-                </div>
+          <h4 style="font-size: 24px;">Two-factor authentication</h4>
+          <p>Your login is protected with an authenticator app. Enter your authenticator code below.</p>
 
-            </form>
-          </div>
+          <form class="mt-4" [formGroup]="mfaForm" (ngSubmit)="login2FA()" autocomplete="off">
+
+            <div class="field">
+              <hb-textinput [control]="mfaForm.controls.code" [inputGroup]="true" placeholder="Authenticator code"
+                [required]="true">
+                <ng-container errorMessages>
+                  <small class="block text-danger" *ngIf="mfaForm.get('code')?.errors?.['required']">Please enter
+                    your authentication code.</small>
+                  <small class="block text-danger"
+                    *ngIf="!mfaForm.get('code')?.errors?.['required'] && !!this.isMfaCodeError">Invalid code</small>
+                </ng-container>
+              </hb-textinput>
+              <div class="d-flex justify-content-between mt-3">
+                <div class="field-checkbox">
+                  <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe"
+                    class="align-text-top me-2"></p-checkbox>
+                  <label for="binary" class="tC">Remember this machine</label>
+                </div>
+              </div>
+            </div>
+            <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="mfaForm.invalid">
+            </button>
+            <div style="color: var(--gray);margin-top: 10px;">
+              Don't have access to your authenticator device? You can <a href="">log in with a recovery code.</a>
+            </div>
+
+          </form>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
 
 
@@ -87,7 +79,7 @@
 
 
 
-<!-- <p-toast></p-toast> -->
+
 <hb-spinner></hb-spinner>
 
 <hb-email-footer></hb-email-footer>

@@ -31,16 +31,15 @@ export class ResetPasswordComponent {
     email: string | null;
     token: string | null;
   }[] = [];
-  passVerified = false
+  passVerified = false;
 
   constructor(
     private commonService: CommonService,
     private toastService: MessageService,
     private rotuer: Router,
     private loadingService: LoadingSpinnerService,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute
   ) {
-
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       this.email = params['email'];
@@ -52,50 +51,64 @@ export class ResetPasswordComponent {
           token: this.token,
         });
 
-        let formObject = <any>{ ...this.resetPasswordFormGroup.value }
-        formObject.password = null
-        formObject.confirmPassword = null
+        let formObject: any = { ...this.resetPasswordFormGroup.value };
+        formObject.password = null;
+        formObject.confirmPassword = null;
 
-        this.loadingService.showLoading()
+        this.loadingService.showLoading();
         this.commonService.resetPassword(formObject).subscribe({
           next: (data: any) => {
-            this.loadingService.hideLoading()
+            this.loadingService.hideLoading();
           },
           error: (error: any) => {
-            let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
+            let err: any = sessionStorage.getItem('errorMassage')
+              ? sessionStorage.getItem('errorMassage')
+              : '';
             this.toastService.add({
               severity: 'error',
               summary: 'Error',
-              detail: "Link expired or already used. Please try again.",
+              detail: 'Link expired or already used. Please try again.',
               life: 3000,
             });
-            this.rotuer.navigate(['/forgot-password'])
-            this.loadingService.hideLoading()
-          }
-        })
+            this.rotuer.navigate(['/forgot-password']);
+            this.loadingService.hideLoading();
+          },
+        });
       }
     });
   }
 
-  resetPasswordFormGroup = new FormGroup({
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')],
-    }),
-    confirmPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')],
-    }),
-    email: new FormControl(this.email, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    token: new FormControl(this.token, {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  }, [RegisterValidators.match('password', 'confirmPassword')]);
-
+  resetPasswordFormGroup = new FormGroup(
+    {
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.pattern(
+            '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$'
+          ),
+        ],
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.pattern(
+            '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$'
+          ),
+        ],
+      }),
+      email: new FormControl(this.email, {
+        nonNullable: true,
+        validators: [Validators.required, Validators.email],
+      }),
+      token: new FormControl(this.token, {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    [RegisterValidators.match('password', 'confirmPassword')]
+  );
 
   togglePassword() {
     this.showPassword = !this.showPassword;
@@ -132,7 +145,9 @@ export class ResetPasswordComponent {
           }
         },
         error: (error: any) => {
-          let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
+          let err: any = sessionStorage.getItem('errorMassage')
+            ? sessionStorage.getItem('errorMassage')
+            : '';
 
           this.toastService.add({
             severity: 'error',
