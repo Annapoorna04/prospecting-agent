@@ -8,7 +8,6 @@ import { environment } from '../../../../environments/environment';
 import { ActivatedRoute, Params, Router, UrlSegment } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { Subject, takeUntil } from 'rxjs';
-import { MessageService } from 'primeng/api';
 import { Store } from '@ngrx/store';
 import { setCurrentCandidateAction } from '../../store/candidate/candidate.actions';
 import { setCurrentSessionAction } from '../../store/core.actions';
@@ -40,7 +39,6 @@ export class MfAuthenticatorComponent implements OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
-    private toastService: MessageService,
     private store: Store,
     private candidateService: CandidateService,
     private interviewerService: InterviewerService,
@@ -80,7 +78,7 @@ export class MfAuthenticatorComponent implements OnDestroy {
             this.userService.saveToken(response?.data?.usersData?.token);
             this.userService.setLoginUser(this.loginPayload.email);
 
-            if (response['data']?.usersData?.isTemporaryPassword == true) {
+            if (response['data']?.usersData?.isTemporaryPassword) {
               localStorage.setItem('TempPassword', JSON.stringify(true));
               this.router.navigate(['/changetemppassword']);
               return;
@@ -157,7 +155,7 @@ export class MfAuthenticatorComponent implements OnDestroy {
             }
             this.userService.saveToken(response?.data?.token);
             this.userService.setLoginUser(this.loginPayload.email);
-            if (response['data']?.usersData?.isTemporaryPassword == true) {
+            if (response['data']?.usersData?.isTemporaryPassword) {
               localStorage.setItem('TempPassword', JSON.stringify(true));
               this.router.navigate(['/changetemppassword']);
               return;

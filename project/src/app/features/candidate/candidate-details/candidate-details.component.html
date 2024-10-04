@@ -11,8 +11,6 @@
 
                     <section *ngIf="activeSection == 1 ">
 
-                        <!-- ///////////////////////////////////////////////////////Basic Details /////////////////////////////////////////////// -->
-
                         <div [formGroup]="candidateFormGroup">
                             <div class="tile mt-3">
 
@@ -910,8 +908,7 @@
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter"
-                                                        [virtualScroll]="true" [virtualScrollItemSize]="20"
-                                                        (onFilter)="searchCity($event,false)">
+                                                        [virtualScroll]="true" [virtualScrollItemSize]="20">
                                                     </p-dropdown>
                                                     <!-- <ng-container>
                                                         <small class="block text-danger"
@@ -1427,8 +1424,7 @@
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter"
-                                                        [virtualScroll]="true" [virtualScrollItemSize]="20"
-                                                        (onFilter)="searchCity($event,true)">
+                                                        [virtualScroll]="true" [virtualScrollItemSize]="20">
                                                     </p-dropdown>
                                                     <ng-container>
                                                         <small class="block text-danger"
@@ -1714,8 +1710,7 @@
                                                         display="chip" formControlName="cityIDs" dataKey="city"
                                                         defaultLabel="Select preferred location" optionLabel="name"
                                                         optionValue="id" [maxSelectedLabels]="3"
-                                                        (onKeyUp)="pKeyup($event)"
-                                                        (onFilter)="flterPreferedLocation($event)">
+                                                        (onKeyUp)="pKeyup($event)">
                                                     </p-multiSelect>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1737,11 +1732,6 @@
                                         </div>
 
                                     </div>
-
-                                    <!-- <div style="display: flex;justify-content: end;width: 100%;">
-                                        <button pButton class="p-button-outlined p-button-success add-more-btn" label="Add more job preferance"
-                                            (click)="addJobPreferance()"></button>
-                                    </div> -->
                                 </div>
 
                                 <div *ngIf="JobPreferanceArray.value.length == 0"
@@ -1766,13 +1756,6 @@
                                         style="font-weight: 600;font-size: 20px;color: #1BA80F;">
                                         Work
                                         Permits</h3>
-
-                                    <!-- <div class="col-lg-6 d-flex justify-content-end">
-                                        <button pButton type="button" label="Add more"
-                                            style="color: #1BA80F !important;"
-                                            class="p-button-outlined p-button-success add-more-btn"
-                                            (click)="addWorkPermit()" pTooltip="Add work permit"></button>
-                                    </div> -->
 
                                 </div>
 
@@ -2036,7 +2019,7 @@
                                                                 [class.hide]="!isCapturedid" #canvasid id="canvasid"
                                                                 [width]="WIDTH" [height]="HEIGHT"></canvas>
 
-                                                            <img *ngIf="uploadedImage" [src]="uploadedImage"
+                                                            <img *ngIf="uploadedImage" [src]="uploadedImage" alt="upload"
                                                                 style="width:70% ;height: 50vh;" />
                                                         </div>
 
@@ -2066,16 +2049,6 @@
                                                             </svg>
                                                         </div>
 
-
-
-                                                        <!-- <div class="col-lg-6 d-flex justify-content-end">
-                                                            <button pButton pTooltip="Add experience or career break"
-                                                                type="button" label="Add more"
-                                                                style="color: #1BA80F !important;"
-                                                                class="p-button-outlined p-button-success add-more-btn"
-                                                                (click)="menu.toggle($event)"></button>
-                                                        </div> -->
-
                                                     </div>
                                                     <ng-container
                                                         *ngIf="verificationFromGroup.get('document')?.errors?.['required'] && verificationFromGroup.get('document')?.touched"
@@ -2091,8 +2064,6 @@
 
 
                                         </div>
-                                        <!-- /////////////////////////////////////////////// ID upload //////////////////////////////// -->
-                                        <!-- /////////////////////////////////////////////// Face Upload //////////////////////////////// -->
 
                                         <div class=" tile mt-3" [formGroup]="verificationFromGroup">
                                             <div class="row">
@@ -2114,10 +2085,6 @@
                                                 <div class="col-lg-4"
                                                     style="display: flex;flex-direction: column; gap: 10px;justify-content: center;">
 
-                                                    <!-- <div style="font-size: 14px;">Take/upload a photo of the front
-                                                        side of
-                                                        ID document.
-                                                    </div> -->
                                                     <div style="font-size: 18px;font-weight: 600;">Capturing face....
                                                     </div>
                                                     <div style="width: 50%;">
@@ -2143,18 +2110,6 @@
                                                                     d="M50,27.71A25.22,25.22,0,0,0,24.82,52.23H17a1.45,1.45,0,0,0-1.1,2.4L25.58,65.9a1.45,1.45,0,0,0,2.21,0l9.69-11.27a1.45,1.45,0,0,0-1.11-2.4H27.73A22.29,22.29,0,1,1,50,75.2a1.45,1.45,0,1,0,0,2.9,25.2,25.2,0,1,0,0-50.39ZM33.21,55.14l-6.53,7.59-6.52-7.59Z" />
                                                             </svg>
 
-                                                            <!-- <svg (click)="uploadFaceFile()" style="width: 40px; height:40px;cursor:pointer"
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
-                                                                x="0px" y="0px" viewBox="0 0 100 125"
-                                                                xml:space="preserve">
-                                                                <g>
-                                                                    <path
-                                                                        d="M78.7,64.2c0,6.1-4.9,11-11,11H32.3c-6.1,0-11-4.9-11-11V53h-2v11.3c0,7.2,5.8,13,13,13h35.4c7.2,0,13-5.8,13-13V53h-2   V64.2z" />
-                                                                    <path
-                                                                        d="M35.2,40L49,26.2v37.5h2V26.2L64.8,40l1.4-1.4L50.7,23c-0.4-0.4-1-0.4-1.4,0L33.7,38.6L35.2,40z" />
-                                                                </g>
-                                                            </svg> -->
                                                         </div>
 
                                                         <div class="video-container"
@@ -2328,8 +2283,6 @@
                                 : (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid)
                                  "></button>
 
-                            <!-- <button *ngIf="activeSection != 1" pButton type="button" label="Back"
-                                class="p-button p-button-danger" (click)="onBackClick()"></button> -->
                         </div>
                     </div>
                 </div>

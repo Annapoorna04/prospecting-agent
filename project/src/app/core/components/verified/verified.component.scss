@@ -9,6 +9,13 @@ body {
     padding: 40px;
     text-align: center;
     box-shadow: 0px 0px 6px #bdd6f1;
+    border-radius: 8px;
+    position: relative;
+    top: -20%;
+
+    img {
+        margin-bottom: 20px !important;
+    }
 }
 
 .email-box img {
@@ -37,15 +44,6 @@ body {
     display: inline-block;
 }
 
-.email-box {
-    border-radius: 8px;
-    position: relative;
-    top: -20%;
-}
-
-.email-box img {
-    margin-bottom: 20px !important;
-}
 
 .bg-light-grey{
  background: #F4F6F9;

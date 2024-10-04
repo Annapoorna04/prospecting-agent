@@ -1,21 +1,15 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Store, select } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
-import { Subscription, combineLatest, debounceTime, lastValueFrom, take } from 'rxjs';
+import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
-import { ICurrentUser } from '../../../core/interfaces/current-user';
-import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
-import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
-import { userRoleConstants } from '../../../shared/constants/shared.constants';
-import { ISignUpFormGroup } from '../../../shared/models/signup-model';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
 import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
-import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
@@ -274,9 +268,6 @@ export class CandidateDetailsComponent implements OnInit {
           return countryData.countryID == stateTemp[0].countryID
         })
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
-        // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
-        // this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
-        // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
       })
     });
     this.generateYears()
@@ -318,14 +309,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
-
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false
           return
@@ -333,7 +316,6 @@ export class CandidateDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
-    // this.checkMobileVerified();
 
   }
 
@@ -341,7 +323,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    //console.log("currentSelectedLocation", data);
     this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
     this.candidateFormGroup.get('stateID')?.setValue(null)
     this.candidateFormGroup.get('cityID')?.setValue(null)
@@ -350,14 +331,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
-    //console.log("place details data ", result);
-
 
     let temp = result?.result
-
-    console.log('selected place details', temp);
-
-
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
@@ -416,8 +391,6 @@ export class CandidateDetailsComponent implements OnInit {
       return dat?.stateID == selectedState[0]?.stateID
     })
 
-    // console.log({cityList});
-
     let selectedCity: any
     for (const e of temp.address_components) {
       if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
@@ -444,9 +417,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   async serachLocations(data: any) {
-    //console.log("location data", data);
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -462,14 +433,11 @@ export class CandidateDetailsComponent implements OnInit {
 
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log(result);
   }
 
   isCanada = false
-  ////////////////////// first page group list///////////////////
   buildFristPageData() {
 
-    ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
     this.candidateFormGroup = new FormGroup({
       userID: new FormControl(this.loginData?.user.userID),
       phone: new FormControl(''),
@@ -635,7 +603,6 @@ export class CandidateDetailsComponent implements OnInit {
       userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      // isBuyoutAvailable: new FormControl(true),
       jobDescription: new FormControl(''),
       cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
@@ -659,7 +626,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   experienceWorkingToggled(event: any, index: any) {
-    //console.log(event, index);
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
@@ -684,11 +650,6 @@ export class CandidateDetailsComponent implements OnInit {
     return this.ProjectFormGroup.get('projectData') as FormArray
   }
 
-  // getProjectsFormArray(pointIndex: number): FormArray | null {
-  //   const userProjectsArray = this.experienceFormArray.controls[pointIndex]?.get('userProjects') as FormArray;
-  //   return userProjectsArray || null;
-  // }
-
   getProjectsFormArray(index: number): FormArray {
     return this.experienceFormArray
       .at(index)
@@ -711,15 +672,11 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   addProject(index: any) {
-    // const userProjectsArray = this.experienceFormArray.controls[index]?.get('userProjects') as FormArray;
-    // userProjectsArray.push(this.createProjectArray());
     this.getProjectsFormArray(index).push(this.createProjectArray());
-    // this.ProjectArray.push(this.createProjectArray())
   }
 
   removProjectData(index: any, nestedIndex: any) {
     this.getProjectsFormArray(index).removeAt(nestedIndex)
-    // this.ProjectArray.removeAt(index)
   }
 
   ///////////////////////////////////////////// Project Form Group functions ends  //////////////////////////////////////////////////////////
@@ -920,29 +877,15 @@ export class CandidateDetailsComponent implements OnInit {
 
   async submitCandidateDetails() {
     if (this.activeSection == 1) {
-      //uncomment
-      // if (this.isVerified !== 'verified') {
-      //   this.toastService.add({
-      //     severity: 'error',
-      //     summary: 'Verification',
-      //     detail: 'Please verify your Mobile number before proceeding further.',
-      //     life: 3000
-      //   });
-      //   return
-      // }
 
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
 
       if (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
-      // this.loadingService.hideLoading();
 
       let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
       formObject.language = formObject?.language?.toString()
-      // formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
-      // console.log({formObject})
-      // return 
       this.candidateservice.candidateProfileCreation(formObject).subscribe({
         next: (data: any) => {
           this.toastService.add({
@@ -970,7 +913,6 @@ export class CandidateDetailsComponent implements OnInit {
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
-          //console.log(err);
         }
       })
 
@@ -994,23 +936,6 @@ export class CandidateDetailsComponent implements OnInit {
         if (formObject[key]) {
           let temp = formObject[key]
           if (temp?.length >= 1) {
-            ////// Used Only when month and year in dropdown value //////////////////////
-            // temp.forEach((keyValue: any, index: any) => {
-            //   //console.log(keyValue, index)
-            //   Object.keys(keyValue).forEach((childKeyValues: any) => {
-            //     if (childKeyValues == 'startDate' || childKeyValues == 'endDate') {
-            //       if (childKeyValues == 'startDate') {
-            //         //console.log(formObject[key])
-            //         //console.log(formObject[key][index])
-            //         //console.log(formObject[key][index].startDateMonth)
-            //         formObject[key][index].startDate = this.dateConversion(formObject[key][index].startDateMonth, formObject[key][index].startDateYear)
-            //       } else {
-            //         formObject[key][index].endDate = this.dateConversion(formObject[key][index].endDateMonth, formObject[key][index].endDateYear)
-            //       }
-            //     }
-            //   })
-            // })
-            ////// Used Only when month and year in dropdown value //////////////////////
           }
           else {
             formObject[key] = null
@@ -1046,10 +971,6 @@ export class CandidateDetailsComponent implements OnInit {
       formObject.userProfileID = this.loginData?.userDetail?.userProfileID
       formObject.overalLExperience = 0
 
-      //console.log(formObject)
-
-      // return
-
       this.candidateservice.candidateProfileAdditionalDetails(formObject).subscribe({
         next: (data: any) => {
           this.toastService.add({
@@ -1076,7 +997,6 @@ export class CandidateDetailsComponent implements OnInit {
             life: 3000
           });
           this.loadingService.hideLoading()
-          //console.log(err);
         }
       })
 
@@ -1165,17 +1085,13 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   updateMobileValue(e: any) {
-    //console.log(e);
     if (!e.validNumber)
       this.isVerified = '';
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
-    // this.selectedCountry = e.number;
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
     if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      //uncomment
-      // this.checkMobileVerified();
     }
   }
 
@@ -1186,7 +1102,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   updateTelValue(e: any) {
-    //console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number)
     this.candidateFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber
@@ -1206,11 +1121,11 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   pSearch(e: any) {
-    //console.log('from search', e)
+    console.log('from search', e)
   }
 
   pKeyup(e: any) {
-    //console.log('from key up', e)
+    console.log('from key up', e)
   }
 
 
@@ -1224,8 +1139,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
-    //console.log(temp);
-
     this.Languageitemss = []
     let matchFound = 0
 
@@ -1252,8 +1165,6 @@ export class CandidateDetailsComponent implements OnInit {
     for (let year = 1990; year <= 2030; year++) {
       years.push({ name: year, value: year });
     }
-    //console.log(years);
-
     this.years = years
   }
 
@@ -1312,7 +1223,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.isCaptured = true;
     this.verificationFromGroup.get('photo').setValue('face captured')
     this.closeFaceCamera()
-    // this.uploadFaceFile();
   }
 
   closeFaceCamera() {
@@ -1517,57 +1427,6 @@ export class CandidateDetailsComponent implements OnInit {
     return city.name.split('-')[0];
   }
 
-  searchCity(e: any, isCareerBreak: boolean) {
-    // //console.log(e);
-
-    // if(isCareerBreak)
-    // {
-    //   this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity));
-    //   this.filteredFormatedCityForCareerBreak = this.formattedCity.filter((item: any, index: number) => {
-    //     return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
-    //   }).slice(0, 100);  
-    // }
-    // else{
-    // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity));
-    // this.filteredFormatedCity = this.formattedCity.filter((item: any, index: number) => {
-    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
-    // }).slice(0, 100);  
-    // }
-
-
-  }
-
-  flterPreferedLocation(e: any) {
-    // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity));
-    // this.filteredFormatedCityForJobPreferance = this.formattedCity.filter((item: any, index: number) => {
-    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
-    // }).slice(0, 100);  
-  }
-
-
-
-
-  //////// Used Only when month and year in dropdown value //////////////////////
-  // dateConversion(month: any, year: any) {
-  //   const monthNames = [
-  //     "January", "February", "March", "April", "May", "June",
-  //     "July", "August", "September", "October", "November", "December"
-  //   ];
-
-  //   const numericMonth = monthNames.indexOf(month) + 1;
-
-  //   if (month !== "" && year !== "" && numericMonth >= 1 && numericMonth <= 12 && !isNaN(year)) {
-  //     const date = new Date(year, numericMonth - 1, 1);
-  //     const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  //     const formattedDate = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${lastDay.toString().padStart(2, '0')}T00:00:00.000Z`;
-  //     return formattedDate;
-  //   } else {
-  //     console.error("Invalid month or year");
-  //     return "";
-  //   }
-  // }
-  //////// Used Only when month and year in dropdown value //////////////////////
-
   ngOnDestroy() {
     this.closeFaceCamera()
     this.closeIdCamera()
@@ -1617,17 +1476,10 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.candidateFormGroup?.value?.mobile) {
       this.loadingService.showLoading();
       this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`).subscribe(res => {
-        // console.log(res);
         this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
         this.loadingService.hideLoading();
       }, (error) => {
         this.loadingService.hideLoading();
-        // this.otpPopup = true;
         this.toastService.add({
           summary: 'Send OTP',
           severity: 'error',
@@ -1642,8 +1494,6 @@ export class CandidateDetailsComponent implements OnInit {
   checkMobileVerified() {
 
     if (this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3) {
-      // this.loadingService.showLoading();
-
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
         if (res.data) {
@@ -1652,9 +1502,7 @@ export class CandidateDetailsComponent implements OnInit {
         else {
           this.isVerified = 'notverified';
         }
-        // this.loadingService.hideLoading();
       }, (error) => {
-        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -1662,7 +1510,6 @@ export class CandidateDetailsComponent implements OnInit {
         });
       });
     }
-    // this.isVerified = 'notverified'
   }
 
   closingOtpPopup(event: boolean) {

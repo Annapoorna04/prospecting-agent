@@ -14,7 +14,6 @@ export interface ICompany {
     industryID: number | null;
     isActive: boolean;
     isDeleted: boolean;
-    // industryRoleID: number;
     themeColour: string | null;
     vat: string;
     companyCode: string | null,
@@ -23,8 +22,6 @@ export interface ICompany {
     createdDate: Date | null;
     modifiedBy: string | null;
     modifiedDate: Date | null;
-    // mobileCode?: number;
-    // mobileNumber?: string;
     phoneCode?: number;
     phone: string | null;
     phoneNumber?: string;
@@ -48,12 +45,9 @@ export function getDefaultCompany(): ICompany {
         aboutCompany: '',
         phoneCode: 0,
         phoneNumber: '',
-        // mobileCode: 0,
-        // mobileNumber: '',
         stateID: 0,
         cityID: 0,
         industryID: 0,
-        // industryRoleID: 0,
         zipCode: '',
         companySizeID: 0,
         companyWebsiteUrl: '',

@@ -1,11 +1,10 @@
 <p-dialog header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
    [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
    <div style="width: 100%;" class="d-flex mb-3">
-      <img src="assets/images/dummy-user.png"
+      <img src="assets/images/dummy-user.png" alt="dummy-user"
          style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
       <div class="d-flex flex-column justify-content-center ms-4">
          <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
-         <!-- <p style="color: black">kaam</p> -->
          <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe
             :
             "countryID" | async }}</p>
@@ -90,7 +89,6 @@
    </div>
    <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
       *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
-      <!--  *ngFor="let searchJobData of searchJobDataList" -->
       <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
          <div class="d-flex flex-column" style="gap: 10px;">
             <div class="bold green">{{searchJobData.companyName}}</div>
@@ -126,10 +124,6 @@
 
             <span class="ms-2 me-5">
                {{searchJobData.location[0]}}<span *ngIf="searchJobData.location.length>1" class="ms-1">...</span>
-               <!-- <ng-container *ngFor="let jobLocation of searchJobData.location">
-               <span class="me-4">{{jobLocation}}
-               </span>
-            </ng-container> -->
             </span>
          </div>
          <div class="modeofwork d-flex">
@@ -173,11 +167,6 @@
 <hb-spinner></hb-spinner>
 <div class="mt-auto mb-5 pb-5">
    <div class="d-flex justify-content-center mt-5">
-      <!-- <button (click)="newPage(i)" *ngFor="let i of pageArray" class="me-2 pagination"
-         [ngClass]="{ 'white-button': i !== pageOffSet, 'green-button': i === pageOffSet }">
-         {{i}}
-      </button> -->
       <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows" [totalRecords]="this.appliedJob.data.totalRecords"/>
    </div>
 </div>
-<!-- <p-toast></p-toast> -->

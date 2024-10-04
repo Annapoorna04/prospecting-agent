@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlSegment, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 import { UserService } from '../../shared/services/user.service';
-import { MessageService } from 'primeng/api';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +19,6 @@ export class PaymentProfileGuard implements CanActivate {
     loginData = JSON.parse(loginData);
 
     if (!this.userService.isCompanyCreated()) {
-    //   this.router.navigateByUrl("/company/profile");
       return false;
     }
   }

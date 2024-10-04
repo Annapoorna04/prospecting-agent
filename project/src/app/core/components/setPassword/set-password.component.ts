@@ -5,7 +5,6 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { MessageService } from 'primeng/api';
-import { UserService } from '../../../shared/services/user.service';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
 @Component({
@@ -55,7 +54,7 @@ export class SetPassword {
           token: this.token,
         });
 
-        let formObject = <any>{ ...this.resetPasswordFormGroup.value }
+        let formObject: any = { ...this.resetPasswordFormGroup.value }
         formObject.password = null
         formObject.confirmPassword = null
 
@@ -65,7 +64,6 @@ export class SetPassword {
             this.loadingService.hideLoading()
           },
           error: (error: any) => {
-            let err: any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
             this.toastService.add({
               severity: 'error',
               summary: 'Error',

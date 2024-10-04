@@ -71,7 +71,6 @@ export class AppComponent implements OnInit {
       if (temp == 'true') {
         window.addEventListener('beforeunload', (e) => {
           e.preventDefault();
-          e.returnValue = '';
         });
 
         this.paymentService
@@ -79,7 +78,6 @@ export class AppComponent implements OnInit {
           .subscribe((e: any) => {
             window.removeEventListener('beforeunload', function (e) {
               e.preventDefault();
-              e.returnValue = '';
             });
 
             alert(
@@ -92,11 +90,10 @@ export class AppComponent implements OnInit {
     }
 
     this.paymentService.paymentStatus.subscribe((data: any) => {
-      if (!!data) {
+      if (data) {
         if (isPlatformBrowser(this.platformId)) {
           window.addEventListener('beforeunload', function (e) {
             e.preventDefault();
-            // e.returnValue = '';
           });
         }
 
@@ -109,7 +106,6 @@ export class AppComponent implements OnInit {
           .subscribe((e: any) => {
             window.removeEventListener('beforeunload', function (e) {
               e.preventDefault();
-              // e.returnValue = '';
             });
 
             alert(
@@ -421,10 +417,7 @@ export class AppComponent implements OnInit {
   async requestNotificationPermission() {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
-        if (notificationPermissions === 'granted') {
-        }
-        if (notificationPermissions === 'denied') {
-        }
+        
       }
     );
 

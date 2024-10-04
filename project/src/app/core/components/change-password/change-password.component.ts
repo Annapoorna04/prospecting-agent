@@ -5,14 +5,12 @@ import { Observable } from 'rxjs';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { IChangePasswordFormGroup } from '../../../shared/models/shared.models';
 import { environment } from '../../../../environments/environment';
 import { ICurrentUser } from '../../interfaces/current-user';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
-import { an } from '@fullcalendar/core/internal-common';
 import { UserService } from '../../../shared/services/user.service';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
@@ -91,13 +89,11 @@ export class ChangePasswordComponent {
   }
 
   updatePassword() {
-    //console.log('Change Password Submit:', this.changePasswordForm.value);
     if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
       this.commonService.changePassword(payload).subscribe({
         next: response => {
-          //console.log('Change password response:', response);
           if ( response.success ) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -113,7 +109,6 @@ export class ChangePasswordComponent {
               life: 3000
             });
             this.userService.clearLoginUser();
-            // this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
           } else {
             this.toastService.add({
               severity: 'error',

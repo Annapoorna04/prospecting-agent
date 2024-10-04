@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CandidateService, TJobSeekerInterviewSchedule, TUserDetail } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -91,7 +91,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
           detail: error,
           life: 3000
         });
-        return
       })
   }
 
@@ -135,7 +134,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
           detail: error,
           life: 3000
         });
-        return
       })
     this.loaderService.showLoading();
     this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate, endDate).subscribe((res) => {
@@ -180,7 +178,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
           detail: error,
           life: 3000
         });
-        return
       })
   }
 
@@ -268,12 +265,10 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
   filteroutAvalibility(data: any, month?: any) {
     let initialAvailibilityData: any = data.data;
-    let currentMonth = month ? month : Date.now()
-    // console.log(data, 'inside interviewer update availability');
+    let currentMonth = month || Date.now();
 
     const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
     const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
-    // console.log({startOfMonth,endOfMonth});
 
     const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
     const rangeEndUTC = new Date(new Date(endOfMonth).toISOString());

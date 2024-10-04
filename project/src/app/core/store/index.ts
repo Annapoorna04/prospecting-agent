@@ -20,7 +20,6 @@ export const hydrationMetaReducer = (reducer: ActionReducer<IAppState>): ActionR
 
             
         } else {
-            // Fallback in case localStorage is not available
             return reducer(state, action);
         }
     }

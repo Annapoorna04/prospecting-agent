@@ -340,7 +340,7 @@ export class SlotSelectionComponent {
   ngOnInit() {
 
 
-    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-slot-selection' ? true : false
+    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-slot-selection'
     this.spinnerService.showLoading();
     this.token = this.route.snapshot.queryParams['token'];
     this.submitPayload.token = this.token;
@@ -356,11 +356,6 @@ export class SlotSelectionComponent {
           this.paramsBody.name = params['name'];
         });
 
-        let data = {
-          jobPostID: this.paramsBody.jobPostID,
-          candidateUserID: this.paramsBody.candidateUserID,
-          interviewerUserID: this.paramsBody.interviewerUserID
-        }
         this.commonService.getpreferredslotsforreschedule(this.token).subscribe({
           next: (data: any) => {
             if (data.success) {
@@ -429,10 +424,6 @@ export class SlotSelectionComponent {
                 fo.date = this.convertToDateISOString(fo.date)
                 return fo
               })
-              console.log(this.originalData);
-              console.log(this.clonedOriginalData);
-
-
               this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
                 if (!acc[item.date]) {
                   acc[item.date] = [];
@@ -460,13 +451,6 @@ export class SlotSelectionComponent {
         detail: 'Token Not Found!'
       });
     }
-    // this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
-    //   if (!acc[item.date]) {
-    //     acc[item.date] = [];
-    //   }
-    //   acc[item.date].push(item);
-    //   return acc;
-    // }, {} as any);
   }
 
   onHomeRoute() {
@@ -506,13 +490,6 @@ export class SlotSelectionComponent {
 
     this.spinnerService.showLoading();
     if (this.isRescheduled) {
-      let payload = {
-        selectedSlotEmail: this.submitPayload.emailSlot,
-        userID: this.paramsBody.userID,
-        jobPostID: this.paramsBody.jobPostID,
-        level: 0,
-        InterviewScheduleID: this.paramsBody.interviewScheduleID,
-      }
       this.commonService.submitpreferredslotsforreschedule(this.submitPayload).subscribe({
         next: (res: any) => {
           if (res.success) {
