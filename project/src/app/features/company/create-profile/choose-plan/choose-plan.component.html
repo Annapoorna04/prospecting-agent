@@ -17,7 +17,6 @@
     <div class=" d-flex flex-column" style="margin-bottom: 30px;">
         <span class="inner-subtitle mb-2 dflex flex-row">Choose a Subscription Plan <span class="text-danger">*</span>
         </span>
-        <!-- <span class="inner-subtitle text-success">(Avail 10% discount on Annual Subscription) </span> -->
     </div>
 
 
@@ -79,118 +78,7 @@
             </div>
         </ng-container>
 
-        <!-- <div [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'new-rendered-div' :'old-div' ">
-            <div #freePackage class="grid tile" style="border-radius: 10px;"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.FREE ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.FREE)">
-                <div class="grid-head" style="background: #052cca;">
-                    Pay-as-you-go
-                </div>
-                <div class="row mt-4">
-                    <ul style="min-height: 27vh;padding-left: 23px !important;">
-                        <li class="card-title-2" style="text-align: start;">
-                            No monthly commitment
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            1 point = $1 (US Dollar or local currency)
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            You can purchase points to your account using a credit card.
-                        </li>
-                    </ul>
-                </div>
-                <div class="grid-foot" style="color: #052cca;"> ${{ SubscriptionPlanDetailsConstants?.FREE ? selectedSubscriptionType ==
-                    'monthly' ?
-                    SubscriptionPlanDetailsConstants?.FREE[0]?.amount + '/mo' :
-                    SubscriptionPlanDetailsConstants?.FREE[0]?.amount + '/year' : 'N/A'}} </div>
-            </div>
-        </div>
-
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'new-rendered-div' :'old-div' ">
-            <div #basicPackage class="grid tile" style="border-radius: 10px;"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.BASIC ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.BASIC)">
-                <div class="grid-head">
-                    Starter Talent Hub
-                </div>
-                <div class="row mt-4">
-                    <ul style="min-height: 27vh;padding-left: 23px !important;">
-                        <li class="card-title-2" style="text-align: start;">
-                            Medium Size Company
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            Gives you 20% more points. 120 points monthly or 1440 points paid per year.
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            Additional points can be purchased with a 20% discount.
-                        </li>
-                    </ul>
-                </div>
-                <div class="grid-foot" style="color: #1BA80F;"> ${{ SubscriptionPlanDetailsConstants?.BASIC ? selectedSubscriptionType ==
-                    'monthly' ?
-                    SubscriptionPlanDetailsConstants?.BASIC[0]?.amount + '/mo' :
-                    SubscriptionPlanDetailsConstants?.BASIC[1]?.amount + '/year' : 'N/A'}} </div>
-            </div>
-        </div>
-
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'new-rendered-div' :'old-div' ">
-            <div #premiumPackage class="grid tile" style="border-radius: 10px;"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.PREMIUM ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.PREMIUM)">
-                <div class="grid-head " style="background: #ca9905;">
-                    Pro Talent Hub</div>
-                <div class="row mt-4">
-                    <ul style="min-height: 27vh;padding-left: 23px !important;">
-                        <li class="card-title-2" style="text-align: start;">
-                            Medium Size Company
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            Gives you 35% more points. 405 points monthly or 4860 points paid per year.
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            Additional points can be purchased with a 35% discount.
-                        </li>
-                    </ul>
-                </div>
-                <div class="grid-foot" style="color: #ca9905;">${{ SubscriptionPlanDetailsConstants?.PREMIUM ?
-                    selectedSubscriptionType == 'monthly' ?
-                    SubscriptionPlanDetailsConstants?.PREMIUM[0]?.amount + '/mo' :
-                    SubscriptionPlanDetailsConstants?.PREMIUM[1]?.amount + '/year' : 'N/A'}}</div>
-                <div class="active-grid">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <div [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'new-rendered-div' :'old-div' ">
-            <div #platinumPackage class="grid tile" style="border-radius: 10px;"
-                [ngClass]="selectedTab == SubscriptionPlanConstants.PLATINUM ? 'active-card' :'' "
-                (click)="selectDiv(SubscriptionPlanConstants.PLATINUM)">
-                <div class="grid-head" style="background: #A0B5CC; padding: 7px !important;">
-                    Enterprise Talent Mastery (Resellers)</div>
-                <div class="row mt-4">
-                    <ul style="min-height: 27vh;padding-left: 23px !important;">
-
-                        <li class="card-title-2" style="text-align: start;">
-                            This is for enterprise customers and resellers and will have a 45% discount on our
-                            services.
-                        </li>
-                        <li class="card-title-2" style="text-align: start;">
-                            Minimum commitment of $2500/month from the client.
-                        </li>
-                    </ul>
-                </div>
-                <div class="grid-foot" style="color: #A0B5CC;">Resellers</div>
-            </div>
-        </div> -->
-
     </div>
-    <!-- choose plan------------------------------------------------------------------------------------------------ -->
-
-    <!-- What we offer------------------------------------------------------------------------------------------ -->
     <div class="row mt-4">
         <div class="col-lg-12 mt-4">
             <h3 class="inner-subtitle mb-1">What we offer</h3>
@@ -202,7 +90,7 @@
         <div class="grid">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
-                    <img [src]="images.bi" class="mb-4">
+                    <img [src]="images.bi" class="mb-4" alt="icon">
                     <h5>Interview with Bot</h5>
                 </div>
             </div>
@@ -215,7 +103,7 @@
         <div class="grid">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
-                    <img [src]="images.oi" class="mb-4">
+                    <img [src]="images.oi" class="mb-4" alt="icon">
                     <h5>Online Interview</h5>
                 </div>
             </div>
@@ -228,7 +116,7 @@
         <div class="grid">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
-                    <img [src]="images.oi2" class="mb-4">
+                    <img [src]="images.oi2" class="mb-4" alt="icon">
                     <h5>Online interview with freelance interviewer</h5>
                 </div>
             </div>
@@ -242,7 +130,7 @@
         <div class="grid">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
-                    <img [src]="images.pi" class="mb-4">
+                    <img [src]="images.pi" class="mb-4" alt="icon">
                     <h5>In-person Interview</h5>
                 </div>
             </div>
@@ -256,7 +144,7 @@
         <div class="grid border-0">
             <div class="row justify-content-center">
                 <div class="col-lg-12 text-center">
-                    <img [src]="images.pi2" class="mb-4">
+                    <img [src]="images.pi2" class="mb-4" alt="icon">
                     <h5>In-person interview with freelance interviewer</h5>
                 </div>
             </div>

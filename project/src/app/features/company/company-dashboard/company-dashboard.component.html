@@ -1,13 +1,7 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
-        <!-- DASHBOARD HEADER -->
         <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid" style="display: flex;flex-direction: column;gap: 12px;">
             <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
                 <div  *ngIf="currentUser$ | async as user">
@@ -18,20 +12,6 @@
                     <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue" [showClear]="true"
                         [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
                         optionLabel="name" optionValue="value" placeholder="Filter" [appendTo]="'body'" />
-
-                    <!-- <p-dropdown [style]="{ width: '200px' }" [options]="dorpdownValue"
-                        [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
-                        optionLabel="name" optionValue="value" placeholder="Filter">
-
-                        <ng-template let-item pTemplate="selectedItem">
-                            <div>{{ item.name }}</div>
-                        </ng-template>
-
-                        <ng-template let-option pTemplate="item">
-                            <div>{{ option.name }}</div>
-                        </ng-template>
-
-                    </p-dropdown> -->
 
                     <p-overlayPanel #op class="dashboard-overlay" [dismissable]="false" [showCloseIcon]="true">
                         <div style="padding: 20px;">
@@ -49,11 +29,6 @@
                         </div>
                     </p-overlayPanel>
                 </div>
-
-                <!-- <div class="d-flex justify-content-end mt-3 me-2" style="height: fit-content;">
-                    <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
-                        label="Filter" (click)="op.toggle($event)"></button>
-                </div> -->
             </div>
 
             <div class="dashboard-cardlist-section">
@@ -179,19 +154,6 @@
                         </div>
                         <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="left">
                             {{this.commonService.creditBalance$.value.availableBalance}}</div>
-                   
-                        <!-- <div style="display: flex;justify-content: start;font-weight: 600;font-size: 20px;">
-                            Credit</div>
-                        <div style="width: 100%;display: flex;flex-direction: row;">
-                            <div [ngStyle]="{'width': getAvailableCreditWidth()}"
-                                style="height: 4vh;background-color: #1BA80F;display: flex;align-items: center;justify-content: center;color: white;">
-                                <span>{{usedCredit}}</span>
-                            </div>
-                            <div *ngIf="totalCredit > usedCredit" [ngStyle]="{'width': getAvailableTotalCreditWidth()}"
-                                style="height: 4vh;background-color: #D9D9D9;display: flex;align-items: center;justify-content: center;">
-                                <span>{{totalCredit}}</span>
-                            </div>
-                        </div> -->
                     </div>
                     </div>
 
@@ -212,7 +174,7 @@
                                     (click)=" comapnyservice.getRoleManagementPrivilege(3,'View' ) ? navigateToUserProfile(data) : ''">
                                     <div>
                                         <img [src]="data?.profilePhoto"
-                                            style="height: 70px;width: 70px;border-radius: 100%; " />
+                                            style="height: 70px;width: 70px;border-radius: 100%; " alt="profilephoto"/>
                                     </div>
                                     <div style="text-align:center;">{{data.firstName}}</div>
                                 </div>
@@ -389,7 +351,7 @@
 <p-dialog [(visible)]="isEnterprise" (onHide)="isEnterpriseOk()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Enterprise Plan" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
     <div class="text-center pe-4 ps-4">
        <div>
-        <img src="assets/icons/info_img.png">
+        <img src="assets/icons/info_img.png" alt="infoicon">
        </div>
        <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing Enterprise Plan</div>
         Our sales team will contact you soon. Until your plan gets finalized with the Hiperbrains team, please continue using the services with your available balance or Top up option.

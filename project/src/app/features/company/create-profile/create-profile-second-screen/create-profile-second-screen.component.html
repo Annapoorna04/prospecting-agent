@@ -4,14 +4,10 @@
       <div class="row">
          <div class="company-second-screen mt-4">
             <div class="company-second-screen-left">
-               <!-- Welcome {{ loggedInUserName$ | async }} ! -->
                <h2 class="inner-title mb-1">Create Your Company Profile</h2>
                <p>And find the best talent from anywhere in the world with a seamless experience that hiring teams and
                   developers adore.</p>
             </div>
-            <!-- <div class="company-second-screen-right">
-               <a routerLink="/"><i class="pi pi-home"></i> Home</a>
-            </div> -->
          </div>
 
          <div class="col-lg-12 mt-4">
@@ -33,7 +29,7 @@
                            <div class="col-lg-2 col-md-4">
                               <label>Profile Picture<span class="mandatory">*</span></label>
                               <div class="comp-logo">
-                                 <img [src]="userUploadImage || images.dummy">
+                                 <img [src]="userUploadImage || images.dummy" alt="dummy">
                                  <div class="upload">
                                     <input type="file" hidden #userImage accept=".png, .jpg, .jpeg, .webp"
                                        (change)="handleFileUpload($event)">
@@ -58,11 +54,6 @@
                                  </div>
                               </div>
 
-                              <!-- <div class="max-file-upload">
-                                 <p style="text-align: center;"> [ Max : 2 MB ] Accepts File Formate JPG, PNG</p>
-                              </div> -->
-
-
                            </div>
                            <div class="col-lg-10 row">
                               <div class="col-lg-4 col-md-6">
@@ -71,9 +62,6 @@
 
                                  <div class="row">
                                     <div class="panel-group" id="accordion">
-                                       <!-- <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
-                                       (OnIsRequiredChange)="requiredFlagChange($event)"
-                                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
                                        <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
                                           [isCanada]="isCanada"
@@ -114,15 +102,9 @@
                                  <p-calendar formControlName="dateOfBirth" [showIcon]="true"
                                     placeholder="Select Date of Birth" [maxDate]="maxDate"
                                     (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
-                                 <!-- <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
-                                    [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate"
-                                    (ngModelChange)="onDOBChange()" (handleSelectEvent)="onDOBChange()">
-                                    <ng-container errorMessages> -->
                                  <small class="block text-danger"
                                     *ngIf="createCompanyUserForm.get('dateOfBirth')?.touched && createCompanyUserForm.get('dateOfBirth')?.errors?.['required']">Please
                                     select DOB.</small>
-                                 <!-- </ng-container> -->
-                                 <!-- </hb-calendar-input> -->
                               </div>
 
                               <div class="col-lg-8 col-md-6" style=" position: relative;">

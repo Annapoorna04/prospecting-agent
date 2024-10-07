@@ -7,7 +7,6 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { CompanyService } from '../../../features/company/services/company.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { loadMasterDataAction } from '../../store/master-data/master-data.actions';
@@ -165,14 +164,12 @@ export class BotInterviewComponent {
           this.videoElement.nativeElement.controls = false;
           this.videoElement.nativeElement.style.transform = 'scaleX(-1)';
           this.isCameraOn = true;
-          // this.error = null;
         } else {
           console.log("You have no output video device")
           this.isCameraOn = false;
           this.stream = null;
         }
       } catch (e) {
-        // alert("Please enable video to continue with interview!")
         this.isCameraOn = false;
         this.stream = null;
         console.log("You have no output video device", e)
@@ -212,7 +209,6 @@ export class BotInterviewComponent {
     }
     this.startCountdown()
     this.interviewStarted = true
-    // this.startTimer();
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
     this.submitAnswer();
@@ -290,7 +286,6 @@ export class BotInterviewComponent {
 
 
   finalSubmit() {
-    // this.selectedSkillId = null
     this.interviewStarted = false
     this.submitBotInterview()
   }
@@ -313,11 +308,7 @@ export class BotInterviewComponent {
       };
 
       this.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
-
-      // Store the media stream tracks
       this.mediaStreamTracks = this.stream.getTracks();
-
-      // Set up event listeners for track ended events
       this.mediaStreamTracks.forEach(track => {
         track.onended = () => {
           this.handleStopSharing();
@@ -361,7 +352,6 @@ export class BotInterviewComponent {
   }
   recordingStooppedByUser = false
   private handleStopSharing() {
-    // This method is called when the user clicks "Stop sharing"
     if (this.isRecording) {
       this.recordingStooppedByUser = true
       this.stopRecording();
@@ -373,7 +363,6 @@ export class BotInterviewComponent {
     console.log(event, this.selectedSkillIdIndex)
     this.selectedSkillId = this.questionset[this.selectedSkillIdIndex]?.skillID;
     this.allAnswerSubmitted = true
-    // let temp = this.questionset[this.selectedSkillIdIndex].questions.findIndex((e: any) => e.answer == null)
     this.currentSelectedQuestion = 0
     this.calculateSelectedSkillQuestionSubmittedAnswer()
   }
@@ -452,7 +441,6 @@ export class BotInterviewComponent {
       } else {
         this.triggerTimerEndEvent();
         clearInterval(this.interval);
-        // this.interviewCompleted = true;
       }
     }, 1000);
   }

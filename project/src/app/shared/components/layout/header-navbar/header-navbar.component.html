@@ -142,7 +142,6 @@
                                                         {{this.timeAgo(notiData.NotificationTime)}}
                                                     </div>
                                                 </div>
-                                                <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" > -->
                                                 <ng-container *ngIf="notification.value.length > 5 && lastChild">
                                                     <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
                                                 </ng-container>
@@ -183,8 +182,6 @@
                                 [baseZIndex]="10000">
                                 <div class="navdropdown-content-set" style=" color: var(--gray);">
                                     <div class="tbr-body">
-                                        <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
-                                        <!-- {{loggedInUser}} -->
                                         <ng-template
                                             [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
                                             <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i

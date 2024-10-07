@@ -11,7 +11,6 @@
                 </div>
                 <div
                     style="font-size: 14px;font-weight: 600;color: #1BA80F;display: flex; flex-direction: row; gap: 10px;">
-                    <!-- <div routerLink="/" style="cursor: pointer;"><i class="pi pi-home"></i> Go to home</div> -->
                 </div>
             </div>
             <div class="tile" style="margin: 20px 0px;">
@@ -25,7 +24,7 @@
                     <div>
                         <div class="row mt-3 payment-body-sub-detai">
                             <div class="col-lg-3">
-                                <img [src]="images.credit">
+                                <img [src]="images.credit" alt="credit">
                             </div>
                             <div class="col-lg-9">
                                 <h5 class="h5-override">{{planType == 'monthly' ? selectedSubscription?.monthlyPoints : selectedSubscription?.yearlyPoints
@@ -50,14 +49,6 @@
 
 
             <div style="padding: 30px; padding-top: 10px;">
-
-                <!-- <div class="row">
-                <div class="col-lg-12 mt-4">
-                    <div class="head-title" style="margin-bottom : 10px;">
-                        Select your payment method
-                    </div>
-                </div>
-            </div> -->
             <div>
                 <p-checkbox [(ngModel)]="autoRenew" label="Auto Renew" [binary]="true" inputId="binary"></p-checkbox>
             </div>
@@ -114,7 +105,6 @@
                             Payment&nbsp;Status&nbsp;:
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            <!-- {{payloadDetails?.paymentStatus | titlecase}} -->
                             {{'Paid'}}
                         </div>
 
@@ -190,8 +180,6 @@
                 <div class="container">
                     <div class="row">
                         <div class="col-lg-12 mt-4" style="width: 100%; justify-content: center;display:flex">
-                            <!-- <button pButton type="button" icon="pi pi-share-alt" label="Share Receipt"
-                            class="p-button-primary  me-2" style="margin: 10px;" (click)="downloadAsPDF()"></button> -->
                             <button pButton type="button" label="Continue" class=" p-button-primary"
                                 style="color: white !important;margin: 10px;" (click)="errorVisible = false"
                                 (click)="resetRoute()"></button>
@@ -229,7 +217,6 @@
                     Payment&nbsp;Status&nbsp;:
                 </div>
                 <div class="col-lg-6 col-md-6">
-                    <!-- {{payloadDetails?.paymentStatus | titlecase}} -->
                     {{'Paid'}}
                 </div>
 

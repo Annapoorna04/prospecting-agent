@@ -21,7 +21,7 @@
             <ng-content></ng-content>
             <ng-template let-option pTemplate="item" *ngIf="showItemIcon">
                 <div class="country-item">
-                    <img [src]="option.flags.png" style="height: 20px;padding-right: 10px;" />
+                    <img [src]="option.flags.png" style="height: 20px;padding-right: 10px;" alt="flag-icon"/>
                     <span>{{ option.name.common }}</span>
                 </div>
             </ng-template>

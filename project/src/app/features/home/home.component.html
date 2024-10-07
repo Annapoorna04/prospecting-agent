@@ -2,25 +2,25 @@
     <div class="container">
         <div class="row mt-4">
             <div class="col-lg-4 col-md-6">  
-                <h2 class="mtc"><img [src]="images.banner2" class="logo"></h2>
+                <h2 class="mtc"><img [src]="images.banner2" class="logo" alt="bannerimage"></h2>
             </div>
             <div class="col-lg-8 col-md-6 text-right" *ngIf="userData===null">
                 <div class="navdropdown me-2">
                     <button pButton type="button" label="Login" class="p-button-outlined p-button-tertiary"
                         icon="pi pi-chevron-down" iconPos="right"></button>  
                     <div class="navdropdown-content">
-                        <a routerLink="/login/company"><img [src]="images.companyDown">&nbsp;Company</a>
-                        <a routerLink="/login/candidate"><img [src]="images.jobDown">&nbsp;Jobseeker</a>
-                        <a routerLink="/login/interviewer"><img [src]="images.interviewerDown">&nbsp;Freelancer</a>
+                        <a routerLink="/login/company"><img [src]="images.companyDown" alt="company-icon">&nbsp;Company</a>
+                        <a routerLink="/login/candidate"><img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker</a>
+                        <a routerLink="/login/interviewer"><img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer</a>
                     </div>
                 </div>
                 <div class="navdropdown">
                     <button pButton type="button" label="Sign up" class="p-button-secondary" icon="pi pi-chevron-down"
                         iconPos="right"></button>
                     <div class="navdropdown-content">
-                        <a routerLink="/signup/company"><img [src]="images.companyDown">&nbsp;Company</a>
-                        <a routerLink="/signup/candidate"><img [src]="images.jobDown">&nbsp;Jobseeker</a>
-                        <a routerLink="/signup/interviewer"><img [src]="images.interviewerDown">&nbsp;Freelancer</a>
+                        <a routerLink="/signup/company"><img [src]="images.companyDown" alt="company-icon">&nbsp;Company</a>
+                        <a routerLink="/signup/candidate"><img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker</a>
+                        <a routerLink="/signup/interviewer"><img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer</a>
                     </div>
                 </div>
             </div>
@@ -29,9 +29,6 @@
             </div>
         </div>
     </div>
-
-    <!-- <button (click)="startRecording()" >Start recording </button>
-    <button (click)="stopRecording()">Stop recording </button> -->
     <div class="poh-content" style="width: 100%;">
         <p-carousel [value]="imagesData" class="home-slider">
             <ng-template let-data pTemplate="item">

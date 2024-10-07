@@ -33,8 +33,7 @@
                      <div class="col-lg-2 col-md-2 col-12">
                         <div class="cand-img" style="width: clamp(100px,100%,200px);
                         ">
-                           <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
-                           <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy">
+                           <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user-image">
                            <div *ngIf="!previewMode" class="upload">
                               <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
                                  (change)="handleFileUpload($event)" />

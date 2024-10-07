@@ -31,7 +31,7 @@
                   <div class="name-info">Interviews Scheduled</div>
                </div>
                <div>
-                  <img src="assets/images/job-seeker-apply.svg" alt="">
+                  <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
                </div>
             </div>
             <div class="tile dash-info" (click)="onCardClick('completed')">
@@ -42,7 +42,7 @@
                   <div class="name-info">Interviews Completed</div>
                </div>
                <div>
-                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
+                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interview">
                </div>
             </div>
             <div class="tile dash-info" (click)="onCardClick('cancelled')">
@@ -53,7 +53,7 @@
                   <div class="name-info">Interviews Cancelled</div>
                </div>
                <div>
-                  <img src="assets/images/teamwork.svg" alt="">
+                  <img src="assets/images/teamwork.svg" alt="teamwork">
                </div>
             </div>
             <div class="tile dash-info" style="cursor: unset">
@@ -64,7 +64,7 @@
                   <div class="name-info">Pending Interviewers Feedback</div>
                </div>
                <div>
-                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="">
+                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interviews">
                </div>
             </div>
          </div>
@@ -105,7 +105,7 @@
                            @if(!upcomeData.hasOwnProperty('profileInitials'))
                               {
                                  <div>
-                                    <img [src]="upcomeData.profileLink" alt="" style="width: 72px;height:72px;border-radius: 50%;">
+                                    <img [src]="upcomeData.profileLink" alt="" style="width: 72px;height:72px;border-radius: 50%;" alt="profile">
                                  </div>
                               }
                               @else {
@@ -119,13 +119,13 @@
                               <div class="icon-description-collect">
                                  <div class="icon-desc">
                                     <label for="date-calender">
-                                       <img src="assets/images/calendar_today.svg" alt="">
+                                       <img src="assets/images/calendar_today.svg" alt="calender">
                                     </label>
                                     <div>{{upcomeData.localDate | date: 'YYYY-MM-dd'}}</div>
                                  </div>
                                  <div class="icon-desc">
                                     <label for="date-calender">
-                                       <img src="assets/images/acute.svg" alt="">
+                                       <img src="assets/images/acute.svg" alt="accute">
                                     </label>
                                     <div>{{upcomeData.localTime}}</div>
                                  </div>

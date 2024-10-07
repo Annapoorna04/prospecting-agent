@@ -346,15 +346,11 @@
     header="Interviewer profile" [(visible)]="showInterviewPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
     [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false" (onHide)="ngOnInit()">
     <ng-template pTemplate="body">
-        <!-- {{selectedInterviewerIndex}} -->
-        <!-- <pre>
-            {{newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails | json}}
-        </pre> -->
         <div class="head-banner">
             <div class="d-flex justify-content-center flex-wrap">
                 <div style="padding: 10px;display: flex; align-items: center;">
                     <div style="width: 100%;">
-                        <img src="assets/images/dummy-user.png"
+                        <img src="assets/images/dummy-user.png" alt="dummy-user"
                             style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
                     </div>
                 </div>
@@ -415,7 +411,7 @@
             class="p-2 mt-4" style="background: white;">
             <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                 <div class="mr-auto d-flex flex-row">
-                    <img class="mt-1" height="45%" src="assets/images/skills.png">
+                    <img class="mt-1" height="45%" src="assets/images/skills.png" alt="skills">
                     <h2 style="color: #1BA80F;">&nbsp;Key Skills</h2>
                 </div>
                 <div>
@@ -465,7 +461,7 @@
     <p-dialog [(visible)]="showMailsentPopup" [modal]="true" header="Sucess!" [breakpoints]="{ '960px': '70vw' }"
         [style]="{ width: '27vw' }" [draggable]="false" [resizable]="false" class="reset-password">
         <div class="sucess-popup mt-4">
-            <img [src]="images.sucess">
+            <img [src]="images.sucess" alt="success">
         </div>
         <h2 class="mt-4" style="font-weight: 600;">An email has been sent to interviewer for setting the availability.
         </h2>
@@ -560,7 +556,7 @@
     <p-dialog [(visible)]="showRoundPopup" [modal]="true" header="Details" [breakpoints]="{ '960px': '80vw' }"
         [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false" class="reset-password">
         <div class="sucess-popup mt-4">
-            <img [src]="images.error">
+            <img [src]="images.error" alt="error">
         </div>
 
         <div class="flex flex-col gap-2 mt-2" style="padding: 0px 40px;">

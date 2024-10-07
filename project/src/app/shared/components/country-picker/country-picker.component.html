@@ -1,40 +1,27 @@
 <div style="width: 100%;">
     <div class="phone-main-section" style="justify-content: start;">
-        <!-- <div *ngIf="selectedCountry?.flags?.svg" style="position: absolute;left: 3%;top: 25%;z-index: 99888999997827123 !important;">
-            <img [src]="selectedCountry?.flags?.svg" style="width: 35px; height: 20px;" />
-        </div> -->
         <ng-select style="flex: 1;flex-basis:256px;" #Selecter placeholder="Select Country" [disabled]="disableBothField || disabledCountryPicker" (search)="onSearch($event)"
             class="country" [(ngModel)]="selectedCountry" (ngModelChange)="focusTextField()"
             (open)="openDropdown()" (clear)="handleClearEvent();" required>
             <ng-template ng-label-tmp let-item="item" *ngIf="!showFlag">
                 <span *ngIf="!selectedCountry">
-                    <img [src]="item?.flags?.svg" style="width: 35px; height: 20px;" />
+                    <img [src]="item?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon" />
                 </span>
                 {{item.dial_code}}
             </ng-template>
             <ng-option *ngFor="let country of filteredCountryList" [value]="country">
                 <span>
-                    <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" />
+                    <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon"/>
                 </span> ({{country.dial_code}})
                 <span style="display: none;">{{country.name.common}}</span> </ng-option>
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
-            <!-- (ngModelChange)="validateInput($event)" -->
-             <!-- {{selectedCountry?.dial_code}} -->
             <input [ngClass]="((fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
                 [ngStyle]="{'background':(!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#EEEEEE':''}"
                 [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
-           <!-- //uncomment -->
-                <!-- @if(verifybutton == 'verified'){
-            <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
-                verified
-            </span>
-            } @else if(verifybutton == 'notverified'){
-            <span class="word-inside-input" (click)="verifyClick()">Verify</span>
-            } -->
         </div>
     </div>
     <div *ngIf=" ( (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired  && !valid)" style="font-size: 14px; color:red">

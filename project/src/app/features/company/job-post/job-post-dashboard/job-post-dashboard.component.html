@@ -279,10 +279,6 @@
                               <span class="ms-2 me-5">
                                  {{data.jobPostLocations[0]}}<span *ngIf="data.jobPostLocations.length>1"
                                     class="ms-1">...</span>
-                                 <!-- <ng-container *ngFor="let jobLocation of searchJobData.location">
-                                 <span class="me-4">{{jobLocation}}
-                                 </span>
-                              </ng-container> -->
                               </span>
                            </div>
 
@@ -290,13 +286,13 @@
                         </div>
                         <div class="d-flex flex-row gap-2">
                            <div style="cursor: pointer;">
-                              <img style="width: 22px;" src="assets/icons/facebook.png" />
+                              <img style="width: 22px;" src="assets/icons/facebook.png" alt="facebook"/>
                            </div>
                            <div style="cursor: pointer;">
-                              <img style="width: 22px;" src="assets/icons/linkedin.png" />
+                              <img style="width: 22px;" src="assets/icons/linkedin.png" alt="linkedin"/>
                            </div>
                            <div style="cursor: pointer;">
-                              <img style="width: 25px;" src="assets/icons/twitter.png" />
+                              <img style="width: 25px;" src="assets/icons/twitter.png" alt="twitter"/>
                            </div>
                         </div>
                      </div>
@@ -305,11 +301,6 @@
                </div>
             </div>
             <div class="d-flex justify-content-center mb-2">
-               <!-- <button (click)="newPage(i)" *ngFor="let i of pageArray" class="me-2 pagination"
-                  [ngClass]="{ 'white-button': i !== filterParams.pageOffSet, 'green-button': i === filterParams.pageOffSet }">
-                  {{i}}
-               </button> -->
-
                <p-paginator 
                   (onPageChange)="onPageChange($event)" 
                   [first]="first"

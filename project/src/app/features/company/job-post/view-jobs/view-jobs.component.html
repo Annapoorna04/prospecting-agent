@@ -2,11 +2,10 @@
 <p-dialog  *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
    [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
    <div style="width: 100%;" class="d-flex mb-3">
-      <img src="assets/images/dummy-user.png"
+      <img src="assets/images/dummy-user.png" alt="dummy-user"
          style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
       <div class="d-flex flex-column justify-content-center ms-4">
          <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
-         <!-- <p style="color: black">kaam</p> -->
          <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe
             :
             "countryID" | async }}</p>
@@ -214,7 +213,7 @@
                                             <ul class="qualifications">
                                                 <li *ngFor="let qualification of jobPostData?.jobPostQualifications;">
                                                     <img src="./../../../../../assets/images/qualificationicon.png"
-                                                        alt="">
+                                                        alt="qualification">
                                                     &nbsp; <span>
                                                         {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
                                                         {{masterMapData['specializations'][qualification.specializationID]}}</span>

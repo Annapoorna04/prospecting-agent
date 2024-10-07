@@ -30,9 +30,8 @@
             <div class="row g-4">
               <div class="col-lg-2 col-md-2 col-12">
                 <div class="cand-img" style="width: clamp(100px, 100%, 200px)">
-                  <!-- <hb-file-upload [src]="editCompanyProfileForm.controls.additionalDetails.controls.logo.value"></hb-file-upload> -->
                   <img
-                    class="img-fluid"
+                    class="img-fluid" alt="logo"
                     [src]="validImage ? companyLogoUrl : images.dummy"
                   />
                   <div class="upload">
@@ -97,38 +96,10 @@
                   </div>
                 </div>
                 <div>
-                  <!-- <h5 class="inner-subtitle can-name">{{ currentCompany?.companyName }} -->
-                  <!-- <span class="float-right">
-                                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                                class="float-right p-button-primary p-button-rounded"
-                                                [ngClass]="{ 'hidden': editOnly }"
-                                                (click)="toggleAdditionalDetailsModal()" *ngIf="editOnly">
-                                            </button>
-                                        </span> -->
-                  <!-- </h5> -->
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- 
-                    <div class="tile mt-3 p-0">
-                        <div class="user-img">
-                            <button pButton type="button" icon="pi pi-pencil" iconPos="left"
-                                class="float-right p-button-secondary p-button-rounded me-3 mt-2"
-                                (click)="toggleAdditionalDetailsModal()"></button>
-                            <img src="../../../../assets/images/dummy-user.png">
-                        </div>
-                        <ul class="profile-detail">
-                            <h2 class="inner-subtitle mb-4 primary-clr-text">{{ currentCompany?.companyName }}</h2>
-                            <li><i class="pi pi-map-marker"></i>{{ currentCompany?.countryID | idToNamePipe:'countryID'
-                                | async }}</li>
-                            <li><i class="pi pi-user"></i>{{ currentUser?.firstName + ' ' + currentUser?.lastName }}
-                            </li>
-                            <li><i class="pi pi-envelope"></i>{{ currentUser?.email }}</li>
-                            <li><i class="pi pi-link"></i>{{ currentCompany?.companyWebsiteUrl }}</li>
-                        </ul>
-                    </div> -->
         </div>
         <div class="col-lg-12">
           <div class="tile mt-3 tab-tile pb-0">
@@ -137,23 +108,6 @@
                 <p-tabView [(activeIndex)]="activeTab">
                   <p-tabPanel header="Basic Details">
                     <div class="row mt-2">
-                      <!-- <div class="col-lg-12" *ngIf="currentCompany?.mobileNumber">
-                                                <div class="row">
-                                                    <div class="col-lg-3 col-md-6">
-                                                        <div class="grid-title">Mobile No</div>
-                                                    </div>
-                                                    <div class="col-lg-9 col-md-6">
-                                                        <div class="grid-item">
-                                                            :&nbsp;{{ currentCompany?.mobileNumber &&
-                                                            currentCompany?.mobileNumber !== 'NA'
-                                                            ? '+' + currentCompany?.mobileCode + '-' +
-                                                            currentCompany?.mobileNumber
-                                                            : currentCompany?.mobileNumber
-                                                            }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div> -->
 
                       <div class="col-lg-12 my-2">
                         <div class="row">
@@ -310,7 +264,7 @@
                   <p-tabPanel header="Company Benefits">
                     <div class="row mt-3">
                       <div class="no-location" *ngIf="!companyBenefits?.length">
-                        <img [src]="images.nodata" />
+                        <img [src]="images.nodata" alt="nodata"/>
                         <p>No Benefits Added</p>
                       </div>
                       <ul class="benefits" *ngIf="companyBenefits?.length">
@@ -408,7 +362,7 @@
                           class="no-location"
                           *ngIf="locations?.length === 0"
                         >
-                          <img [src]="images.nodata" />
+                          <img [src]="images.nodata" alt="nodata"/>
                           <p>No Locations Added</p>
                         </div>
                         <div class="list-location">
@@ -851,15 +805,6 @@
               <div class="col-lg-3">
                 <label>Company logo</label>
                 <div class="comp-logo">
-                  <!-- <img [src]="companyLogoUrlPopup ? companyLogoUrlPopup : images.dummy"> -->
-                  <!-- <div class="upload">
-                                        <hb-file-upload mode="basic"
-                                        [multiple]="true"
-                                        label="File Upload"
-                                        [maxFileSize]="10000000"
-                                        (onUploadEvent)="handleFileUpload($event)"
-                                        (onSelectEvent)="handleFileSelect($event)"></hb-file-upload>            
-                                    </div> -->
                   <div class="upload">
                     <input
                       type="file"
@@ -987,29 +932,6 @@
                     ></hb-dropdown>
                   </div>
 
-                  <!-- <div class="col-lg-6 col-md-6 mt-2">
-                                        <label>Mobile Number</label>
-                                        <div class="row">
-                                            <div class="col-md-4">
-                                                <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
-                                                    [control]="fgAdditionalDetails.controls.mobileISDCode"
-                                                    [options]="isdCodes ?? []" [showClear]="false"></hb-dropdown>
-                                            </div>
-                                            <div class="col-md-8 ps-0">
-                                                <hb-textinput ngDefaultControl [required]="true"
-                                                    requiredErrorMessage="Please enter Mobile Number"
-                                                    [control]="fgAdditionalDetails.controls.mobileNumber">
-                                                    <ng-container errorMessages>
-                                                        <small class="block text-danger"
-                                                            *ngIf="fgAdditionalDetails.get('mobileNumber')?.errors?.['required']">Please
-                                                            enter your Mobile Number.
-                                                        </small>
-                                                    </ng-container>
-                                                </hb-textinput>
-                                            </div>
-                                        </div>
-                                    </div> -->
-
                   <div class="col-lg-12 col-md-12 mt-2">
                     <label>Company website URL</label>
                     <!-- <input pInputText> -->
@@ -1035,12 +957,6 @@
 
           <ng-template pTemplate="footer">
             <hb-spinner></hb-spinner>
-            <!-- <button pButton class="p-button-primary" type="submit" label="Update"
-                            (click)="onSave('additionalDetailsModalDisplay')"></button> -->
-            <!-- <button pButton type="button" label="Save" class="p-button-outlined p-button-tertiary"
-                            (click)="saveProfilePhoto()"></button> -->
-            <!-- <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"
-                            (click)="cancelProfilePhoto()"></button> -->
           </ng-template>
         </p-dialog>
       </div>

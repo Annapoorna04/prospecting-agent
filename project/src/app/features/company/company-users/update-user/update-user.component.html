@@ -1,12 +1,7 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid" style="padding: 32px 32px 0 32px;">
             <div class=" pt-3">
                 <div class="company-breadcrum company__breadcrum row">
@@ -27,7 +22,7 @@
                     <div style="padding: 10px;display: flex;
                     align-items: center;">
                         <div style="width: 100%;">
-                            <img src="assets/images/dummy-user.png"
+                            <img src="assets/images/dummy-user.png" alt="dummyuser"
                                 style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
                         </div>
                     </div>
@@ -156,31 +151,12 @@
                     <div class="row mt-3">
                         <div class="col-md-2 mt-3"><label>Activity</label></div>
                         <div class="row col-md-9">
-                            <!-- <ng-container *ngFor="let companyFeatures of userData?.companyUserActivities">
-                                    <div class="row mt-3">
-                                        <div class="col-md-2 col-sm-2 flex items-center"><label>
-                                                {{this.getFeatureName(companyFeatures.featureID)}} :
-                                            </label></div>
-                                        <div class="col-md-4"><p-dropdown [options]="accessLabelValueList"
-                                                [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'"
-                                                [resetFilterOnHide]="true" [filter]="true" [(ngModel)]="companyFeatures.activity">
-                                            </p-dropdown></div>
-                                    </div>
-                                </ng-container> -->
-
                             <ng-container>
                                 <div class="row mt-3" *ngFor="let data of featuresList">
                                     <div class="col-md-3 col-sm-6 flex items-center"><label>
                                             {{data?.companyFeatureName}} :
                                         </label></div>
                                     <div class="col-md-4">
-
-                                        <!-- <p-multiselect [options]="data.featuresActivities"
-                                            [optionLabel]="'companyActivityName'" [optionValue]="'companyActivityId'"
-                                            [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true"
-                                            [(ngModel)]="selectedValue">
-                                        </p-multiselect> -->
-
                                         <p-multiSelect class="customDropdown" [options]="data?.featuresActivities"
                                             [(ngModel)]="data.privilage" appendTo="body" [showToggleAll]="false"
                                             (onChange)="checkNoAccessTableData($event,data)"

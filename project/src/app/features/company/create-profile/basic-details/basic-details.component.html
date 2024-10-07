@@ -93,7 +93,7 @@
           <div class="col-lg-2 col-md-4">
             <label>Company Logo</label>
             <div class="comp-logo">
-              <img [src]="this.companyLogoUrl || images.dummy" />
+              <img [src]="this.companyLogoUrl || images.dummy" alt="logo"/>
               <div class="upload">
                 <input
                   type="file"
@@ -153,10 +153,6 @@
                 <label>Phone number<span class="mandatory">*</span></label>
                 <div class="row">
                   <div class="panel-group" id="accordion">
-                    <!-- <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
-                      (OnIsRequiredChange)="requiredFlagChange($event)"
-                      (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
-
                     <app-country-picker
                       [defaultCountry]="this.selectedCountry"
                       [isCanada]="isCanada"
@@ -322,7 +318,7 @@
             (click)="addbenefitsmodal()"
           ></button>
           <div class="no-location" *ngIf="!companyBenefits.length">
-            <img [src]="images.nodata" />
+            <img [src]="images.nodata" alt="nodata"/>
             <p class="para">No Benefits Added</p>
           </div>
           <div class="list-location" *ngIf="!!companyBenefits.length">
@@ -506,14 +502,10 @@
           ></button>
 
           <div class="no-location" *ngIf="!companyLocations.length">
-            <img [src]="images.nodata" />
+            <img [src]="images.nodata" alt="nodata"/>
             <p>No Locations Added</p>
           </div>
           <div class="list-location" *ngIf="!!companyLocations.length">
-            <!-- <pre>
-            {{companyLocations | json}}
-           </pre> -->
-
             <ul>
               <li *ngFor="let location of companyLocations; let i = index">
                 <i class="pi pi-map-marker"></i>
@@ -755,7 +747,7 @@
             (click)="addSocialMediaModal()"
           ></button>
           <div class="no-location" *ngIf="!selectedSocialMedias.length">
-            <img [src]="images.nodata" />
+            <img [src]="images.nodata" alt="nodata"/>
             <p class="para">No Social Medias Added</p>
           </div>
           <div class="list-location" *ngIf="!!selectedSocialMedias.length">
@@ -829,10 +821,6 @@
               requiredErrorMessage="Please select a social media platform."
             >
             </hb-dropdown>
-            <!-- <small class="block text-danger"
-              *ngIf="(socialMediaFormGroup.get('socialMediaID')?.touched && socialMediaFormGroup.get('socialMediaID')?.invalid)">
-              Please select social media.
-            </small> -->
           </div>
           <div class="col-lg-8 col-md-6">
             <label>URL</label>

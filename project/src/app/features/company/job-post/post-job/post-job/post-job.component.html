@@ -213,13 +213,12 @@
                       class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
 
                     <div class="no-location" *ngIf="!companyLocations.length">
-                      <img [src]="images.nodata" />
+                      <img [src]="images.nodata" alt="nodata"/>
                       <p>No Locations Added</p>
                     </div>
                     <div class="list-location" style="padding: 10px;" *ngIf="!!companyLocations.length">
                       <div *ngFor="let location of companyLocations; let i = index"
                         style="padding: 10px;display: flex;justify-content: space-between;">
-                        <!-- <span style="padding-right: 10px;"><i class="pi pi-arrow-right"></i></span> -->
                         <div style="display: flex;flex-direction: row;gap: 10px;">
                           <i class="pi pi-map-marker"></i>
                           {{ location.streetAddress && location.streetAddress + ", "
@@ -941,9 +940,8 @@
 <p-dialog [(visible)]="isSufficientCreditJobModal" (onHide)="balanceOK()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Job Post" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
   <div class="text-center pe-4 ps-4">
      <div class="mb-3">
-      <img src="assets/icons/fail.png">
+      <img src="assets/icons/fail.png" alt="fail">
      </div>
-     <!-- <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing Enterprise Plan</div> -->
       You do not have enough balance to post the job. The job will be saved as draft job.
   </div>
   <div class="mt-4 mb-3 text-center ">

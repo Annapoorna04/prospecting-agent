@@ -1,6 +1,5 @@
-import { Component, Inject, Input, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
@@ -35,7 +34,6 @@ export class SidebarComponent {
 
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
-      //console.log('Current Session:', this.dashboardLink);
     });
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
@@ -51,19 +49,6 @@ export class SidebarComponent {
     logo: `${environment.imageSrc}/logo-icon.png`,
     logotext: `${environment.imageSrc}/logo-text.png`,
   }
-
-  // onResize(event: Event): void {
-  //   const screenWidth = window.innerWidth;
-  //   let temp: any = localStorage.getItem(('hiperbrains-state'))
-  //   temp = JSON.parse(temp)
-  //   temp = temp.core.showSidebar
-  //   if (temp == true && screenWidth < 768) {
-  //     if (localStorage.getItem('toggeledAutomatically') != 'true') {
-  //       localStorage.setItem('toggeledAutomatically', 'true')
-  //       this.sidebarCollapse()
-  //     }
-  //   }
-  // }
 
   sidebarCollapse() {
     this.store.dispatch(coreActions.showSidebar());
