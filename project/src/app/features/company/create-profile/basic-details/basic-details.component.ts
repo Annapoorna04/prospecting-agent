@@ -968,19 +968,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
     if (!this.isEditing) {
       this.companyLocations.push(data);
-      if (!isFromAddMore) {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
           detail: 'Location has been added successfully.',
         });
-      } else {
-        this.toastService.add({
-          summary: 'Location',
-          severity: 'success',
-          detail: 'Location has been added successfully.',
-        });
-      }
     } else {
       this.companyLocations[this.selectedDataIndexWhileEditing] = data;
       this.toastService.add({

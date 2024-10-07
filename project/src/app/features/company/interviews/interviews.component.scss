@@ -407,7 +407,6 @@ ul {
 
 ::ng-deep {
   .p-tabview-title {
-    font-family: Inter;
     font-size: 18px;
     color: #627E9A;
   }
@@ -431,14 +430,13 @@ ul {
         background-color: #1BA80F;
         bottom: 0 !important;
         height: 2px !important;
-        background-color: var(--blue);
         top: unset !important;
       }
 
       li.p-highlight .p-tabview-nav-link {
         color: #18B50A;
         font-weight: 500;
-        font-family: Inter;
+        
         font-size: 18px;
         box-shadow: none !important;
 
@@ -525,7 +523,6 @@ ul {
   align-items: center;
   color: #1BA80F;
   font-weight: 500;
-  font-family: Inter;
   font-size: 18px;
   padding-bottom: 10px;
   border-bottom: 1px solid #D3CFCF;

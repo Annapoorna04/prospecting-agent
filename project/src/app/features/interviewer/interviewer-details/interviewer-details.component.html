@@ -115,8 +115,7 @@
                                         </div>
 
                                         <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
-                                            z-index: 99 !important;
-                                            background: whitesmoke;
+                                            z-index: 99 !important;                                           
                                             overflow: auto;
                                             border-radius: 8px;">
                                             <div *ngFor="let data of locationSuggestionList"
@@ -266,11 +265,6 @@
 
                                     <div class="col-lg-8">
                                         <label for="language">Language<span class="mandatory">*</span></label>
-                                        <!-- <p-multiSelect class="custom-ms" [options]="languages" display="chip"
-                                            formControlName="language" defaultLabel="Select Languages"
-                                            optionLabel="name" optionValue="name" [maxSelectedLabels]="8"
-                                            (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
-                                        </p-multiSelect> -->
                                         <p-autoComplete [formControlName]="'language'" [suggestions]="Languageitemss"
                                             class="languageAutoComplete" (completeMethod)="filterLanguage($event)"
                                             [multiple]="true" class="lang-auto"></p-autoComplete>
@@ -862,7 +856,7 @@
 
                                                 <div class="col-lg-4 ">
 
-                                                    <label>ID Number<span class="mandatory">*</span></label>
+                                                    <label for="id-number">ID Number<span class="mandatory">*</span></label>
                                                     <hb-textinput ngDefaultControl
                                                         [control]="verificationFromGroup.controls.documentNumber"
                                                         requiredErrorMessage="Please enter id number">
@@ -937,7 +931,7 @@
                                                                 [class.hide]="!isCapturedid" #canvasid id="canvasid"
                                                                 [width]="WIDTH" [height]="HEIGHT"></canvas>
 
-                                                            <img *ngIf="uploadedImage" [src]="uploadedImage" alt="uploaded-image"
+                                                            <img *ngIf="uploadedImage" [src]="uploadedImage" alt="uploaded"
                                                                 style="width:70% ;height: 50vh;" />
                                                         </div>
 
@@ -1118,7 +1112,7 @@
                                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                                 <div class="col-lg-4 ">
-                                                                    <label>Supervisor/ Reporting Manager<span
+                                                                    <label for="supervison">Supervisor/ Reporting Manager<span
                                                                             class="mandatory">*</span></label>
                                                                     <input [type]="'text'" class="w-100" pInputText
                                                                         [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('supervisorName')?.touched }"
@@ -1131,22 +1125,8 @@
                                                                         </small>
                                                                     </ng-container>
                                                                 </div>
-
-                                                                <!-- <div class="col-lg-4 ">
-                                                                    <label>Mobile
-                                                                        number<span class="mandatory">*</span></label>
-                                                                    <div class="panel-group" id="accordion">
-                                                                        <app-country-picker
-                                                                        [formControlTouched]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.touched"
-                                                                        [defaultCountry]="selectedCountry" [isCanada]="isCanada"
-                                                                        [defaultNumber]="RefrenceVerificationArray.controls[pointIndex].get('mobileNumber')?.value"
-                                                                        [disableBothField]="true" [verifybutton]="'notverified'" (verify)="onVerifyClick(pointIndex)" 
-                                                                        (isValidNumber)="this.checkMobileVerified()"
-                                                                        (updateValue)="updateRefrenceValue($event,pointIndex)"></app-country-picker>
-                                                                    </div>
-                                                                </div> -->
                                                                 <div class="col-lg-4 ">
-                                                                    <label>Email ID<span
+                                                                    <label for="email-id">Email ID<span
                                                                             class="mandatory">*</span></label>
                                                                     <input [type]="'text'" class="w-100" pInputText
                                                                         formControlName="email" [placeholder]="'Email'"

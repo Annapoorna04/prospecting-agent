@@ -228,9 +228,6 @@
                             <div class="grid-title">About Company</div>
                           </div>
                           <div class="col-lg-9 col-md-6 col-12">
-                            <!-- <div class="grid-item">
-                                                            <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Unde, quisquam est ipsum in iste ipsa deleniti praesentium aperiam perspiciatis consectetur.</p>
-                                                        </div> -->
                             <div
                               class="grid-item"
                               style="word-wrap: break-word"
@@ -425,14 +422,6 @@
                         ></button>
                       </div>
                     </div>
-                    <!-- <div class="row">
-                                            <div class="col-lg-12">
-                                                <h2 class="inner-subtitle blk-clr"> <button pButton type="button"
-                                                        icon="pi pi-pencil" iconPos="left" [disabled]="activeTab === 1"
-                                                        class="float-right p-button-primary p-button-rounded"
-                                                        (click)="openModal()"></button></h2>
-                                            </div>
-                                        </div> -->
                   </p-tabPanel>
 
                   <!-- Account Details -->
@@ -478,14 +467,6 @@
                         routerLink="/company/change-subscription"
                       ></button>
                     </div>
-                    <!-- <div class="row">
-                                            <div class="col-md-12 mb-3">
-                                                <h2 class="inner-subtitle blk-clr"><button pButton type="button"
-                                                        icon="pi pi-pencil" iconPos="left"
-                                                        class="float-right p-button-primary p-button-rounded"
-                                                        (click)="openModal()"></button></h2>
-                                            </div>
-                                        </div> -->
                   </p-tabPanel>
                 </p-tabView>
               </div>
@@ -505,8 +486,6 @@
         </div>
       </div>
     </div>
-    <!-- <p-toast></p-toast> -->
-    <!-- Edit profile - basic detail modal======================================================= -->
     <form [formGroup]="editCompanyProfileForm" *ngIf="editCompanyProfileForm">
       <div
         *ngIf="editCompanyProfileForm?.controls?.basicDetails as fgBasicDetails"
@@ -529,7 +508,7 @@
           <ng-template pTemplate="body">
             <div class="row">
               <div class="col-lg-4 col-md-6">
-                <label>Phone Number<span class="mandatory">*</span></label>
+                <label for="ph-number">Phone Number<span class="mandatory">*</span></label>
                 <div class="row">
                   <app-country-picker
                     [defaultCountry]="
@@ -542,50 +521,8 @@
                     [verifybutton]="this.isVerified"
                     (verify)="onVerifyClick()"
                   ></app-country-picker>
-                  <!-- <div class="col-md-5">
-                                        <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
-                                            [showClear]="false" [control]="fgBasicDetails.controls.phoneISDCode"
-                                            [options]="isdCodes ?? []"></hb-dropdown>
-                                    </div>
-                                    <div class="col-md-7 ps-0">
-                                        <hb-textinput ngDefaultControl [required]="true"
-                                            requiredErrorMessage="Please enter Phone Number"
-                                            [control]="fgBasicDetails.controls.phoneNumber">
-                                            <ng-container errorMessages>
-                                                <small class="block text-danger"
-                                                    *ngIf="fgBasicDetails.get('phoneNumber')?.errors?.['required']">Please
-                                                    enter your Phone Number.
-                                                </small>
-                                            </ng-container>
-                                        </hb-textinput>
-                                    </div> -->
                 </div>
               </div>
-
-              <!-- added -->
-              <!-- <div class="col-lg-4 col-md-6">
-                                <label for="mobile-num">Mobile Number</label>
-                                <div class="row">
-                                    <div class="col-md-5">
-                                        <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
-                                            [control]="fgBasicDetails.controls.mobileISDCode" [options]="isdCodes ?? []"
-                                            [showClear]="false"></hb-dropdown>
-                                    </div>
-                                    <div class="col-md-7 ps-0">
-                                        <hb-textinput ngDefaultControl [required]="true"
-                                            requiredErrorMessage="Please enter Mobile Number"
-                                            [control]="fgBasicDetails.controls.mobileNumber">
-                                            <ng-container errorMessages>
-                                                <small class="block text-danger"
-                                                    *ngIf="fgBasicDetails.get('mobileNumber')?.errors?.['required']">Please
-                                                    enter your Mobile Number.
-                                                </small>
-                                            </ng-container>
-                                        </hb-textinput>
-                                    </div>
-                                </div>
-                            </div> -->
-
               <div class="col-lg-4 col-md-6">
                 <label for="industry">Industry<span class="mandatory">*</span></label>
                 <hb-dropdown
@@ -599,7 +536,7 @@
               </div>
 
               <div class="col-lg-4 col-md-6">
-                <label>Company Size<span class="mandatory">*</span></label>
+                <label for="comp-size">Company Size<span class="mandatory">*</span></label>
                 <hb-dropdown
                   optionLabel="companySizeName"
                   optionValue="companySizeID"
@@ -611,7 +548,7 @@
               </div>
 
               <div class="col-lg-4 col-md-6">
-                <label
+                <label for="comp-revenue"
                   >Company revenue/annum<span class="mandatory">*</span></label
                 >
                 <hb-dropdown
@@ -623,19 +560,6 @@
                 >
                 </hb-dropdown>
               </div>
-
-              <!-- <div class="col-lg-4 col-md-6 mt-4">
-                                <label>VAT</label>
-                                <hb-textinput ngDefaultControl [control]="fgBasicDetails.controls.vat">
-                                </hb-textinput>
-                            </div> -->
-
-              <!-- <div class="col-lg-4 col-md-6">
-                                <label>Company Address</label>
-                                <hb-textinput ngDefaultControl [control]="fgBasicDetails.controls.address">
-                                </hb-textinput>
-                            </div> -->
-
               <div class="col-lg-12 col-md-6">
                 <label for="about-company">About Company<span class="mandatory">*</span></label>
                 <hb-textarea
@@ -687,13 +611,13 @@
         <div class="row mb-3">
           <div class="company-currentplan-outer">
             <div class="company-currentplan-left">
-              <label>Current plan: <span class="basic">Basic</span></label>
+              <label for="current-plan">Current plan: <span class="basic">Basic</span></label>
             </div>
           </div>
         </div>
 
         <div class="row">
-          <label>Upgrade to</label>
+          <label for="upgrade-to">Upgrade to</label>
         </div>
         <div class="row">
           <div class="col-lg-4">
@@ -721,7 +645,7 @@
 
         <div class="row">
           <div class="col-lg-12 mt-3">
-            <label>Payment Method</label>
+            <label for="payment">Payment Method</label>
           </div>
 
           <div class="col-lg-12">
@@ -747,7 +671,7 @@
                 name="credit-card"
                 value="paypal"
               />
-              <label class="drinkcard-cc paypal" for="paypal"></label>
+              <label for="paypal" class="drinkcard-cc paypal"></label>
             </div>
           </div>
         </div>
@@ -803,7 +727,7 @@
           <ng-template pTemplate="body">
             <div class="row">
               <div class="col-lg-3">
-                <label>Company logo</label>
+                <label for="comp-logo">Company logo</label>
                 <div class="comp-logo">
                   <div class="upload">
                     <input
@@ -865,7 +789,7 @@
                   </div>
 
                   <div class="col-lg-6 col-md-6 mt-2">
-                    <label>First name</label>
+                    <label for="fname">First name</label>
                     <hb-textinput
                       ngDefaultControl
                       [required]="true"
@@ -882,7 +806,7 @@
                     </hb-textinput>
                   </div>
                   <div class="col-lg-6 col-md-6 mt-2">
-                    <label>Last name</label>
+                    <label for="lname">Last name</label>
                     <hb-textinput
                       ngDefaultControl
                       [required]="true"
@@ -899,7 +823,7 @@
                     </hb-textinput>
                   </div>
                   <div class="col-lg-6 col-md-6 mt-2">
-                    <label>Business Email</label>
+                    <label for="b-email">Business Email</label>
                     <hb-textinput
                       ngDefaultControl
                       [required]="true"
@@ -933,8 +857,7 @@
                   </div>
 
                   <div class="col-lg-12 col-md-12 mt-2">
-                    <label>Company website URL</label>
-                    <!-- <input pInputText> -->
+                    <label for="c-website">Company website URL</label>
                     <hb-textinput
                       ngDefaultControl
                       [required]="true"
@@ -1019,7 +942,6 @@
                 right: 1% !important;
                 left: 1%;
                 z-index: 99 !important;
-                background: whitesmoke;
                 overflow: auto;
                 border-radius: 8px;
               "
@@ -1171,7 +1093,7 @@
       </ng-template>
       <div class="row">
         <div class="col-lg-4 col-md-4">
-          <label>Benefit Name<span class="mandatory">*</span></label>
+          <label fpr="b-name">Benefit Name<span class="mandatory">*</span></label>
           <hb-textinput [control]="benefitFormGroup.controls.benefitName">
             <ng-container errorMessages>
               <small
@@ -1183,7 +1105,7 @@
           </hb-textinput>
         </div>
         <div class="col-lg-8 col-md-8">
-          <label>Benefit Description<span class="mandatory">*</span></label>
+          <label for="b-desc">Benefit Description<span class="mandatory">*</span></label>
           <hb-textinput
             [control]="benefitFormGroup.controls.benefitDescription"
           >

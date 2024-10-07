@@ -44,8 +44,6 @@
   row-gap: 2px;
   word-break: break-word;
   hyphens: auto;
-  // text-transform: capitalize;
-
   .colon {
     margin-right: 12px;
   }
@@ -53,7 +51,6 @@
 
 ::ng-deep {
   .p-tabview-title {
-    font-family: Inter;
     font-size: 18px;
     color: #627E9A;
   }
@@ -77,14 +74,12 @@
         background-color: #1BA80F;
         bottom: 0 !important;
         height: 2px !important;
-        background-color: var(--blue);
         top: unset !important;
       }
 
       li.p-highlight .p-tabview-nav-link {
         color: #18B50A;
-        font-weight: 500;
-        font-family: Inter;
+        font-weight: 500;        
         font-size: 18px;
         box-shadow: none !important;
 
@@ -252,7 +247,6 @@
   justify-content: space-between;
   color: #1BA80F;
   font-weight: 500;
-  font-family: Inter;
   font-size: 18px;
   border-bottom: 1px solid #6C86A0;
 }

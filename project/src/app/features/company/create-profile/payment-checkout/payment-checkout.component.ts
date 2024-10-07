@@ -602,25 +602,6 @@ export class PaymentCheckoutComponent implements OnInit {
     }
   }
 
-  downloadPDF() {
-    // if (this.isBrowser) {
-    //   const element = this.contentToConvert.nativeElement;
-    //   const originalDisplay = element.style.display;
-    //   element.style.display = 'block';
-    //   const options = {
-    //     margin: [10, 10],
-    //     filename: `${this.fetchedPaymentDetails?.companyCode}_${this.selectedSubscription?.subscriptionName}_Receipt.pdf`,
-    //     image: { type: 'jpeg', quality: 0.98 },
-    //     html2canvas: { scale: 2 },
-    //     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    //   };
-
-    //   html2pdf().from(element).set(options).save().finally(() => {
-    //     element.style.display = originalDisplay;
-    //   });
-    // }
-  }
-
 
   getHighestPrivilege(userWiseData: any, roleWiseData: any) {
 

@@ -21,25 +21,25 @@
                 <!-- @if(this.feedbackType == 'interviewer-feedback'){ -->
                 <div class="tile mt-3">
                    <div class="row col-md-12 mt-2">
-                      <div class="col-md-5 label-head"><label>Date</label></div>
+                      <div class="col-md-5 label-head"><label for="date">Date</label></div>
                       <div class="col-md-6 label-text">:
                         {{this.feedbackDetails?.createdDate | date:'mediumDate' || 'N/A'}}
                      </div>
                    </div>
                    <div class="row col-md-12 mt-3">
-                      <div class="col-md-5 label-head"><label>Jobseeker Name</label></div>
+                      <div class="col-md-5 label-head"><label for="js-name">Jobseeker Name</label></div>
                       <div class="col-md-6 label-text">: 
                         {{this.localStorageInterviewData?.candidate || 'N/A'}}
                      </div>
                    </div>
                    <div class="row col-md-12 mt-3">
-                      <div class="col-md-5 label-head"><label>Evaluator</label></div>
+                      <div class="col-md-5 label-head"><label for="evaluator">Evaluator</label></div>
                       <div class="col-md-6 label-text">:
                         {{this.localStorageInterviewData?.interviewer || 'N/A'}}
                      </div>
                    </div>
                    <div class="row col-md-12 mt-3">
-                      <div class="col-md-5 label-head"><label>The jobseeker is good fit for this position</label></div>
+                      <div class="col-md-5 label-head"><label for="good-fit">The jobseeker is good fit for this position</label></div>
                       <div class="col-md-6 label-text">: 
                         {{this.feedbackDetails?.overallopinion || 'N/A'}}
                      </div>
@@ -47,27 +47,27 @@
                 </div>
     
                 <div class="tile mt-2 rating">
-                   <div class="label-head" style="color: black"><label>Please rate the Job Seeker's skill</label></div>
+                   <div class="label-head" style="color: black"><label for="rate">Please rate the Job Seeker's skill</label></div>
                    <div class="row col-12 mt-3">
-                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label>Communication</label></div>
+                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label for="communication">Communication</label></div>
                       <div class="col-lg-6 col-md-4 col-sm-6 label-text">
                          <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.communication" />
                       </div>
                    </div>
                    <div class="row col-12 mt-3">
-                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label>Technical Ability</label></div>
+                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label for="technicalability">Technical Ability</label></div>
                       <div class="col-lg-6 col-md-4 col-sm-6 label-text">
                          <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.technicalAbilty"/>
                       </div>
                    </div>
                    <div class="row col-12 mt-3">
-                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label>Attitude</label></div>
+                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label for="attitude">Attitude</label></div>
                       <div class="col-lg-6 col-md-4 col-sm-6 label-text">
                          <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.attitude"/>
                       </div>
                    </div>
                    <div class="row col-12 mt-3">
-                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label>Presentation</label></div>
+                      <div class="col-lg-2 col-md-4 col-sm-6 label"><label for="presentation">Presentation</label></div>
                       <div class="col-lg-6 col-md-4 col-sm-6 label-text">
                          <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.presentation"/>
                       </div>
@@ -75,7 +75,7 @@
                 </div>
     
                 <div class="tile mt-2">
-                   <div class="label-head"><label>Background and employment experience as they relate to the position</label>
+                   <div class="label-head"><label for="background">Background and employment experience as they relate to the position</label>
                    </div>
                    <div class="label-text mt-3">
                       {{this.feedbackDetails?.personalityFeedback || 'N/A'}}
@@ -83,7 +83,7 @@
                 </div>
     
                 <div class="tile mt-2">
-                   <div class="label-head"><label>Communication skills, Effective oral & written communication skills, Effective
+                   <div class="label-head"><label for="skills">Communication skills, Effective oral & written communication skills, Effective
                       listening skills, Technical Skills</label>
                    </div>
                    <div class="label-text mt-3">

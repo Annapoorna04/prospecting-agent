@@ -276,7 +276,6 @@
 
                       <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
                       z-index: 99 !important;
-                      background: whitesmoke;
                       overflow: auto;
                       border-radius: 8px;">
                         <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"
@@ -587,7 +586,7 @@
                   <div>
                     <label for="include-external-interviewer">Include External Interviewer</label>
                   </div>
-                  <label class="switch" for="switch-ele">
+                  <label class="switch">
                     <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
                       (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
                     <div class="slider round">
@@ -608,7 +607,7 @@
                 <div>
                   <label for="automatic-schedule">Automatic Schedule</label>
                 </div>
-                <label class="switch" for="switch-ele">
+                <label class="switch">
                   <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()"
                     [ngModelOptions]="{standalone: true}">
                   <div class="slider round">
@@ -623,7 +622,7 @@
                 <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
                 <div class="tile mt-3">
                   <div [formGroup]="jobPostInterviewFormGroup">
-                    <table *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
+                    <table aria-describedby="interview post" *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
                       <thead>
                         <tr>
                           <th scope="col" style="padding: 10px;">Skill</th>
@@ -649,7 +648,7 @@
                               </p-inputNumber>
                             </td>
                             <td style="padding: 10px;" scope="row">
-                              <label class="switch" for="switch-ele">
+                              <label class="switch">
                                 <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
                                   (ngModelChange)="addInterviewerMandatory($event)">
                                 <div class="slider round">
@@ -728,7 +727,7 @@
               }
 
               @if(jobPostInterviewFormGroup.get('interviewType')?.value == 1){
-              <table style="width:100%" class="table table-bordered">
+              <table aria-describedby="interview post" style="width:100%" class="table table-bordered">
                 <thead>
                   <tr>
                     <th scope="col" style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>

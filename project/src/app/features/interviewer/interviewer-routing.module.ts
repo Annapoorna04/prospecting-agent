@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { InterviewerDashboardComponent } from './interviewer-dashboard/interviewer-dashboard.component';
 import { InterviewerAvailabilityComponent } from './interviewer-availability/interviewer-availability.component';
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
-import { CompanySetAvailabilityComponent } from '../company/company-set-availability/company-set-availability.component';
 import { InterviewsComponent } from './interviews/interviews.component';
 import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewer-view-feed.component';

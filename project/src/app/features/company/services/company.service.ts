@@ -497,7 +497,6 @@ export class CompanyService {
         finalResult.data12 = data12
         finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
         return finalResult;
-        return response;
       }))
   }
 

@@ -428,12 +428,8 @@ export class EditJobsComponent implements OnInit {
                   jobInterviewRounds?.jobPostInterviewDetailID ?? 0;
                 jobInterviewRounds.jobPostID =
                   jobInterviewRounds?.jobPostID ?? this.jobPostID;
-                jobInterviewRounds.maxCandidatesAccept =
-                  jobInterviewRounds?.maxCandidatesAccept;
                 jobInterviewRounds['interviewRoundSkills'] =
                   jobInterviewRounds.jobPostInterviewRoundSkillDetails;
-                jobInterviewRounds['jobPostBotInterviewRoundSkillDetails'] =
-                  jobInterviewRounds.jobPostBotInterviewRoundSkillDetails;
                 jobInterviewRounds.Mandatory =
                   jobInterviewRounds.interviewRoundSkills.map(
                     (val: any) => val.isMandatory
@@ -444,8 +440,6 @@ export class EditJobsComponent implements OnInit {
                       val.interviewerRelativeExperience +
                       (val.interviewerRelativeExperience == 1 ? ' yr' : ' yrs')
                   );
-                jobInterviewRounds.includeExternalInterviewer =
-                  jobInterviewRounds.includeExternalInterviewer;
                 jobInterviewRounds.skills =
                   jobInterviewRounds.interviewRoundSkills.map(
                     (val: any) => val.skillID

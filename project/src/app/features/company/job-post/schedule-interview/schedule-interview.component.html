@@ -81,7 +81,7 @@
                 <div class="flex flex-row gap-4">
 
                     <div class="flex flex-row gap-2 items-center">
-                        <label>Date</label>
+                        <label for="date">Date</label>
                         <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
                             [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
                     </div>
@@ -89,16 +89,13 @@
                     <div class="flex flex-row gap-2">
                         <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
                             (ngModelChange)="fetchInterviewerandAvailability()" [appendTo]="'body'"></p-calendar>
-                        <!-- <label class="flex items-center">
-                            -
-                        </label> -->
                         <p-calendar placeholder="End Date" [appendTo]="'body'" [(ngModel)]="filterParams.maxDate"
                             (ngModelChange)="fetchInterviewerandAvailability()"></p-calendar>
                     </div>
 
 
                     <div class="flex flex-row gap-2 items-center">
-                        <label>Score</label>
+                        <label for="score">Score</label>
                         <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
                             optionLabel="value" [(ngModel)]="filterParams.score" [ngModelOptions]="{standalone: true}"
                             (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value"
@@ -326,7 +323,7 @@
 
             <div class="flex flex-row justify-between" style="padding-top: 10px;">
                 <div class="text-lg"
-                    style="font-weight: 600;font-size: 18px;cursor: pointer;color: #1BA80F;cursor: pointer;"
+                    style="font-weight: 600;font-size: 18px;cursor: pointer;color: #1BA80F;"
                     (click)="back()">
                     Back
                 </div>
@@ -484,38 +481,12 @@
                     </div>
                 </div>
                 <div class="flex flex-row justify-end items-center gap-2">
-                    <label>Select date</label>
+                    <label for="select-date">Select date</label>
                     <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="inititalSlotpopupSelectedDate"
                         [ngModelOptions]="{standalone: true}"
                         (ngModelChange)="updateFormArray(inititalSlotpopupSelectedDate)"></p-calendar>
-                    <!-- (onMonthChange)="onMonthChange($event)" (ngModelChange)="prepareRange(addSlotType)"-->
                 </div>
             </div>
-
-            <!-- <div class="flex flex-col gap-4 justify-start items-start">
-                <div *ngFor="let data of selectedSlotDateInitialAvailableAvailability?.inititalData;let index =index"
-                    class="flex flex-col items-start justify-start">
-                    <div class="flex flex-row items-center gap-2">
-                        <p-radioButton [(ngModel)]="selectedSlotRadio" [value]="index"
-                            (ngModelChange)="expandSelectedSlorRadioSection()"></p-radioButton>
-                        <label style="padding-top: 10px;">{{data.startTime}} - {{data.endTime}}</label>
-                    </div>
-                    <ng-container *ngIf="selectedSlotRadio !== null && selectedSlotRadio !== undefined ">
-                        <div *ngIf="index == selectedSlotRadio" class="grid grid-cols-4 gap-2">
-                            <ng-container
-                                *ngFor="let innedData of selectedSlotDateInitialAvailableAvailability[selectedSlotRadio];let first = first;let last = last">
-                                <ng-container *ngIf="!last && !first">
-                                    <div class="flex flex-row items-center gap-2">
-                                        <p-checkbox [(ngModel)]="slectedSlotCheckbox" [value]="innedData.value"
-                                            (ngModelChange)="selectedTimeSlot(index)"></p-checkbox>
-                                        <label style="padding-top: 10px;">{{innedData.name}}</label>
-                                    </div>
-                                </ng-container>
-                            </ng-container>
-                        </div>
-                    </ng-container>
-                </div>
-            </div> -->
 
             <div [formArrayName]="'data'">
                 <ng-container>

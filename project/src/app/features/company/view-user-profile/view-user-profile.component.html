@@ -33,7 +33,7 @@
                      <div class="col-lg-2 col-md-2 col-12">
                         <div class="cand-img" style="width: clamp(100px,100%,200px);
                         ">
-                           <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user-image">
+                           <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user">
                            <div *ngIf="!previewMode" class="upload">
                               <input type="file" hidden #userProfileArea accept="'.png, .jpg, .jpeg, .webp'"
                                  (change)="handleFileUpload($event)" />
@@ -373,11 +373,7 @@
          <form [formGroup]="basicDetailsFormGroup">
             <div class="row">
                <div class="col-lg-6 col-md-6">
-                  <!-- <hb-dropdown optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
-                     [control]="basicDetailsFormGroup.controls.role" [showClear]="false" label="Role" [required]="true"
-                     [options]="masterData?.industryRoles ?? []" requiredErrorMessage="Please select Designation">
-                  </hb-dropdown> -->
-                  <label>Phone number<span class="mandatory">*</span></label>
+                  <label for="ph-number">Phone number<span class="mandatory">*</span></label>
                   <div class="row">
                      <div class="panel-group" id="accordion">
                         <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
@@ -433,8 +429,7 @@
                   </div>
 
                   <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
-                          z-index: 99 !important;
-                          background: whitesmoke;
+                          z-index: 99 !important;                         
                           overflow: auto;
                           border-radius: 8px;">
                      <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"

@@ -757,7 +757,7 @@
                   ">
                   <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                     (onChange)="experienceWorkingToggled($event, pointIndex)" inputId="binary"></p-checkbox>
-                  <label style="margin-bottom: 0px !important">I am currently working for this company.</label>
+                  <label for="current-working" style="margin-bottom: 0px !important">I am currently working for this company.</label>
                 </div>
 
                 <div class="col-lg-4">
@@ -1540,7 +1540,7 @@
             </div>
           </div>
           <div class="cand-img col-lg-2 col-md-4">
-            <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="userimage"/>
+            <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user"/>
             <div class="upload">
               <input type="file" hidden #userProfileArea (change)="handleFileUpload($event)"
                 accept="'.png, .jpg, .jpeg, .webp'" />
@@ -1658,7 +1658,6 @@
                   right: 1% !important;
                   left: 1%;
                   z-index: 99 !important;
-                  background: whitesmoke;
                   overflow: auto;
                   border-radius: 8px;
                 ">

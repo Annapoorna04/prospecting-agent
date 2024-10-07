@@ -22,7 +22,7 @@
                         <div style="padding: 10px;display: flex; align-items: center;">
                             <div class="cand-img" style="width:250px; text-align: center;
                             ">
-                                <img class="img-fluid" alt="user-image" style="border-radius: 399px;
+                                <img class="img-fluid" alt="user" style="border-radius: 399px;
                                 width: 200px;
                                 height: 200px;" [src]="validImage ? userImageUrl : images.dummy">
                             </div>
@@ -778,7 +778,7 @@
                                     <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                                         (onChange)="experienceWorkingToggled($event,pointIndex)"
                                         inputId="binary"></p-checkbox>
-                                    <label style="margin-bottom: 0px !important;">I am currently working
+                                    <label for="currently-working" style="margin-bottom: 0px !important;">I am currently working
                                         for this company.</label>
                                 </div>
 
@@ -1382,7 +1382,7 @@
                         </div>
                     </div>
                     <div class="cand-img col-lg-2 col-md-4">
-                        <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user-image"/>
+                        <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user"/>
                         <div class="upload">
                             <input type="file" hidden #userProfileArea (change)="handleFileUpload($event)"
                                 accept="'.png, .jpg, .jpeg, .webp'" />
@@ -1496,7 +1496,6 @@
 
                             <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
                                 z-index: 99 !important;
-                                background: whitesmoke;
                                 overflow: auto;
                                 border-radius: 8px;">
                                 <div *ngFor="let data of locationSuggestionList" style="padding:14px;cursor: pointer;"

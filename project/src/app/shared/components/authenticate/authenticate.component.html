@@ -17,7 +17,7 @@
           all of your hiring needs. Build high-performing teams from start to
           finish from any location.
         </p>
-        <img [src]="images.compbg" style="width: 100%" alt="company-image" />
+        <img [src]="images.compbg" style="width: 100%" alt="company-logo" />
       </div>
       <!-- For Company ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.company">
@@ -27,7 +27,7 @@
           all of your hiring needs. Build high-performing teams from start to
           finish from any location.
         </p>
-        <img [src]="images.compbg" style="width: 100%" alt="company-image" />
+        <img [src]="images.compbg" style="width: 100%" alt="company-logo" />
       </div>
       <!-- For Candidate ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.candidate">
@@ -35,7 +35,7 @@
         <p>
           Practice coding, prepare for interviews, and get hired.
         </p>
-        <img [src]="images.jobseeker" style="width: 90%" alt="jobseeker-image"/>
+        <img [src]="images.jobseeker" style="width: 90%" alt="jobseeker"/>
       </div>
       <!-- For Interviewer ============================================================= -->
       <div class="col-lg-6 col-md-12" *ngIf="pageType === pageTypes.interviewer">
@@ -43,7 +43,7 @@
         <p>
           Practice coding, prepare for interviews, and get hired.
         </p>
-        <img [src]="images.interviewerimg" style="width: 90%" alt="freelancer-image"/>
+        <img [src]="images.interviewerimg" style="width: 90%" alt="freelancer"/>
       </div>
       <div class="col-lg-6 col-md-12">
         <p-tabView [(activeIndex)]="tabIndex" (onChange)="changeTab($event)">

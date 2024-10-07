@@ -1,5 +1,5 @@
 <div class="field">
-    <label *ngIf="label" class="block">{{ label }}
+    <label for="label" *ngIf="label" class="block">{{ label }}
         <span class="label-required" *ngIf="required">*</span>
     </label>
     <p-autoComplete [suggestions]="filteredValues" label="label" [formControl]="control" [required]="required"

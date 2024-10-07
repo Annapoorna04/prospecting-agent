@@ -268,7 +268,7 @@
     [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
 
-        <label>Set Access Level<span class="mandatory">*</span></label>
+        <label for="set-access">Set Access Level<span class="mandatory">*</span></label>
         <div class="form-check mt-3" *ngFor="let role of allRoles; let i = index">
             <input (change)="roleChanged(role.companyRoleID, $event)" class="form-check-input" type="checkbox"
                 [id]="'defaultCheck'+i" [checked]="role.checked">
@@ -440,7 +440,7 @@
                 Below is the report of rejected records.
             </div>
 
-            <table class="table" [formGroup]="userListForm">
+            <table aria-describedby="rejected records" class="table" [formGroup]="userListForm">
                 <thead class="thead-dark"
                     style="background-color: #25BD18 !important; color: white !important; text-align: center;">
                     <tr>
@@ -465,7 +465,7 @@
                     <ng-container formArrayName="data">
                         <tr *ngFor="let data of userListArray.controls; let pointIndex = index"
                             [formGroupName]="pointIndex">
-                            <th style="background: none !important;">{{pointIndex + 1}}.</th>
+                            <th scope="col" style="background: none !important;">{{pointIndex + 1}}.</th>
                             <td>
                                 <div class="w-full">
 

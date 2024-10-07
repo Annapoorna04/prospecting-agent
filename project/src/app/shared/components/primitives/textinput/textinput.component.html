@@ -1,5 +1,5 @@
 <div class="field">
-    <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+    <label for="label" *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
     <div class="p-inputgroup" *ngIf="inputGroup; else normalField">
         <ng-content select="[leftIcon]"></ng-content>
         <input

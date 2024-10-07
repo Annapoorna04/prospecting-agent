@@ -404,8 +404,6 @@ export class PostJobComponent implements OnInit {
           this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
-            jobInterviewRounds.maxCandidatesAccept =
-              jobInterviewRounds.maxCandidatesAccept;
             jobInterviewRounds['interviewRoundSkills'] =
               jobInterviewRounds.jobPostInterviewRoundSkillDetails;
             jobInterviewRounds.Mandatory =
@@ -418,8 +416,6 @@ export class PostJobComponent implements OnInit {
                   val.interviewerRelativeExperience +
                   (val.interviewerRelativeExperience == 1 ? ' yr' : ' yrs')
               );
-            jobInterviewRounds.includeExternalInterviewer =
-              jobInterviewRounds.includeExternalInterviewer;
             jobInterviewRounds.skills =
               jobInterviewRounds.interviewRoundSkills.map(
                 (val: any) => val.skillID
@@ -1567,19 +1563,11 @@ export class PostJobComponent implements OnInit {
 
     if (!this.isEditing) {
       this.companyLocations.push(data);
-      if (!isFromAddMore) {
         this.toastService.add({
           summary: 'Location',
           severity: 'success',
           detail: 'Location has been added successfully.',
         });
-      } else {
-        this.toastService.add({
-          summary: 'Location',
-          severity: 'success',
-          detail: 'Location has been added successfully.',
-        });
-      }
     } else {
       this.companyLocations[this.selectedDataIndexWhileEditing] = data;
       this.toastService.add({
@@ -1594,7 +1582,6 @@ export class PostJobComponent implements OnInit {
     this.showSuggestionDropdown = false;
     this.currentSelectedLocation = null;
     this.locationFormGroup.patchValue({ countryID: this.countryId });
-    // }
   }
   countryId: number = 0;
 
@@ -1667,7 +1654,7 @@ export class PostJobComponent implements OnInit {
     if (existingData) {
       //console.log('data exists update', existingData)
 
-      existingData.experience = Number(experience) ?? 0;
+      existingData.experience = Number(experience) || 0;
     } else {
       const newSkill = {
         skillID,

@@ -330,10 +330,8 @@
     gap: 1rem;
     .dash-info {
        display: flex;
-       padding-left: 45px;
        justify-content: space-between;
        cursor: pointer;
-    //    border-radius: 15px;
        padding: 34px 31px;
        .dash-detail { 
           font-weight: 500;
@@ -420,7 +418,7 @@
     }
  
     .body-section {
-       height: calc(100% -  55px) !important;
+       height: calc(100% - 55px) !important;
        overflow: auto !important;
     }
  

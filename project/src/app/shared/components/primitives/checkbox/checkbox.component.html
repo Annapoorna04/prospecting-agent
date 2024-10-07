@@ -7,7 +7,7 @@
     <div class="checkbox-container" [class]="containerClass">
         <div class="field-checkbox" *ngFor="let item of data" [class.horizontal]="direction === 'horizontal'">
             <p-checkbox [name]="name" [value]="item.value" [formControl]="control" [class]="checkboxClass"></p-checkbox>
-            <label>{{ item.label }}</label>
+            <label for="label">{{ item.label }}</label>
         </div>
     </div>
 </ng-template>

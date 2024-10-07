@@ -237,7 +237,7 @@ export class BotInterviewComponent {
     this.currentQuestionID = questionid;
     let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == questionid)
     const selectedSkillQuestion = this.getSelectedSkillQuestion();
-    if (selectedSkillQuestion && selectedSkillQuestion.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
+    if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
       selectedSkillQuestion.questions[ind].answer = answerid;
     }
     console.log(this.getSelectedSkillQuestion()?.questions[ind]);

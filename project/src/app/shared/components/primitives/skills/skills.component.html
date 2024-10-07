@@ -1,5 +1,5 @@
 <div class="field">
-    <label *ngIf="label" class="block">{{ label }}</label>
+    <label for="label" *ngIf="label" class="block">{{ label }}</label>
     <p-chips
       [(ngModel)]="values"
       [max]="max"

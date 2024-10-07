@@ -4,7 +4,6 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { InterviewerDashboardComponent } from './interviewer-dashboard/interviewer-dashboard.component';
 import { InterviewerRoutingModule } from './interviewer-routing.module';
 import { InterviewerAvailabilityComponent } from './interviewer-availability/interviewer-availability.component';
-import { CompanyModule } from '../company/company.module';
 import { InterviewerDetailsComponent } from './interviewer-details/interviewer-details.component';
 import { InterviewsComponent } from './interviews/interviews.component';
 import { InterviewerFeedbackComponent } from './interviewer-feedback/interviewer-feedback.component';

@@ -83,7 +83,7 @@
                                             }
                                         </div>
                                         <div class="col-lg-8 ntf-mid">
-                                            <label>{{+notification.key | idToNamePipe : "notificationID" | async}}</label>
+                                            <label for="noti">{{+notification.key | idToNamePipe : "notificationID" | async}}</label>
                                             <p></p>
                                         </div>
                                         <div class="col-lg-3">
@@ -176,7 +176,7 @@
                         <div class="navdropdown-head">
                             <div class="usernav" (click)="op1.toggle($event)" style="display: flex;
                             align-items: center;cursor: pointer;"><img [src]="images.dummy" class="user-img"
-                                    alt="dummy-image">
+                                    alt="dummy">
                             </div>
                             <p-overlayPanel #op1 [appendTo]="'body'" [style]="{background: '#f9f9f9'}"
                                 [baseZIndex]="10000">
@@ -239,26 +239,26 @@
                 <span class="material-symbols-outlined interview">
                     list_alt
                 </span>
-                <label>{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
                 } @else if(notificationCategory == 2){
                 <span class="material-symbols-outlined user">
                     person_add
                 </span>
-                <label>{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
                 } @else if(notificationCategory == 3){
                 <span class="material-symbols-outlined job">
                     business_center
                 </span>
-                <label>{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
                 } @else {
                 <span class="material-symbols-outlined cards">
                     add_card
                 </span>
-                <label>{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
                 }
         </div>
         <div class="header-right d-flex align-items-center">
-            <label class="me-2">Mark as</label>
+            <label for="markas" class="me-2">Mark as</label>
             <p-dropdown [(ngModel)]="selectedMaskasAction" [options]="markAs" [optionLabel]="'name'" [optionValue]="'name'" (onChange)="onCheckbox($event, notificationCategory)" placeholder="Select"></p-dropdown>
             <div class="ntf-right ms-2" style="font-size: 14px; font-weight: 500; padding: 5px 15px;">
                 <span>{{getNotificationCount(notificationCategory)}} New</span>
