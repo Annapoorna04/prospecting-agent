@@ -416,7 +416,7 @@
 
 
                <div class="col-lg-8 col-md-6" style=" position: relative;">
-                  <label>Street Address<span class="mandatory">*</span></label>
+                  <label for="street-address">Street Address<span class="mandatory">*</span></label>
                   <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
                      <input class="w-100" pInputText formControlName="address" (focus)="showSuggestionDropdown = true"
                         (blur)="hideDropdown()" />
@@ -446,7 +446,7 @@
 
 
                <div class="col-lg-4 col-md-6">
-                  <label>Country<span class="mandatory">*</span></label>
+                  <label for="country">Country<span class="mandatory">*</span></label>
                   <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter" placeholder="Select"
                      [control]="basicDetailsFormGroup.controls['countryID']" [showClear]="false" [required]="true"
                      [options]="masterData?.countries ?? []" requiredErrorMessage="Please select Country."
@@ -454,7 +454,7 @@
                   </hb-dropdown>
                </div>
                <div class="col-lg-4 col-md-6">
-                  <label>State<span class="mandatory">*</span></label>
+                  <label for="state">State<span class="mandatory">*</span></label>
                   <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                      [control]="basicDetailsFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
                      [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select State.">
@@ -462,7 +462,7 @@
                </div>
 
                <div class="col-lg-4 col-md-6">
-                  <label>City<span class="mandatory">*</span></label>
+                  <label for="city">City<span class="mandatory">*</span></label>
                   <hb-dropdown optionLabel="cityName" optionValue="cityID"
                      [control]="basicDetailsFormGroup.controls.cityID" [options]="cities ?? []" [showClear]="false"
                      [filter]="filter" placeholder="select city" requiredErrorMessage="Please select City.">

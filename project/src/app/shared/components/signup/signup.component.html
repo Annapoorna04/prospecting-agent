@@ -239,7 +239,7 @@
     </div>
 
     <div class="col-lg-6 pt-2 width-full" style="padding-bottom: 20px;">
-      <label>Mobile Number <span style="color: red;">*</span></label>
+      <label for="mobile-num">Mobile Number <span style="color: red;">*</span></label>
       <app-country-picker [isRequired]="true" [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)" [disabledCountryPicker]="true"
         [defaultCountry]="selectedCountry" [fromSignUp]="true" [showFlag]="true"> </app-country-picker>
     </div>

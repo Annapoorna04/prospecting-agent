@@ -111,7 +111,7 @@
               <!-- Expiry Date -->
               <div class="col-lg-4 col-md-6 mt-2">
                 <div class="field">
-                  <label class="block">Valid Till</label>
+                  <label class="block" for="valid-till">Valid Till</label>
                   <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
                     dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
                     [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false"
@@ -134,7 +134,7 @@
                 <!-- <hb-textarea [label]="'Job Description'" [required]="false"
             [control]="jobPostFormGroup.controls.jobDescription" [placeholder]="'Write your Job description.'">
           </hb-textarea> -->
-                <label>Job Description<span class="mandatory">*</span></label>
+                <label for="job-desc">Job Description<span class="mandatory">*</span></label>
                 <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  class="quillText" formControlName="jobDescription"
                   (onEditorChanged)="changedEditor($event)" [style]="{width: '100%'}" placeholder="Job Description"
                   [modules]="quillConfig"></quill-editor>
@@ -187,7 +187,7 @@
               </hb-textinput>
             </div>
             <div class="col-lg-2 col-md-6">
-              <label>Location Zipcode<span class="mandatory">*</span></label>
+              <label for="location">Location Zipcode<span class="mandatory">*</span></label>
               <hb-textinput [control]="location.zipCode" [placeholder]="'Enter Zipcode'" [zipCodeValidator]="true">
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="location.zipCode?.errors && location.zipCode?.touched">Zipcode
@@ -208,7 +208,7 @@
               <div class="tile mt-4">
                 <div class="row">
                   <div class="col-lg-12 col-md-12 col-sm-12">
-                    <label>Locations</label>
+                    <label for="locations">Locations</label>
                     <button pButton type="button" icon="pi pi-plus" iconPos="left"
                       class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
 
@@ -257,7 +257,7 @@
                   <div class="row py-4">
 
                     <div class="col-lg-12 col-md-12" style="position: relative;">
-                      <label>Street Address</label>
+                      <label for="street-address">Street Address</label>
 
                       <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
                         <input class="w-100" pInputText formControlName="streetAddress"
@@ -288,7 +288,7 @@
                     </div>
 
                     <div class="col-lg-4 col-md-6">
-                      <label>Country</label>
+                      <label for="country">Country</label>
                       <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
                         [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
                         [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)"
@@ -296,7 +296,7 @@
                       </hb-dropdown>
                     </div>
                     <div class="col-lg-4 col-md-6">
-                      <label>State</label>
+                      <label for="state">State</label>
                       <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                         [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
                         [filter]="filter" (onChange)="setCities($event.value)"
@@ -304,7 +304,7 @@
                       </hb-dropdown>
                     </div>
                     <div class="col-lg-4 col-md-6">
-                      <label>City</label>
+                      <label for="city">City</label>
                       <hb-dropdown optionLabel="cityName" optionValue="cityID"
                         [control]="locationFormGroup.controls.cityID" [filter]="filter" [options]="cities ?? []"
                         [showClear]="false" placeholder="select a city" requiredErrorMessage="Please select a city.">
@@ -314,7 +314,7 @@
 
 
                     <div class="col-lg-4 col-md-6">
-                      <label>Zip/Postal Code</label>
+                      <label for="zip-postal-coode">Zip/Postal Code</label>
                       <hb-textinput ngDefaultControl [control]="locationFormGroup.controls.zipCode" appAlphanumeric
                         [placeholder]="'Enter Zip/Postal Code'">
                         <ng-container nextErrorMessages>
@@ -364,7 +364,7 @@
           <div class="tile mt-3">
             <div class="row">
               <div class="col-lg-6 d-flex">
-                <label class="primary-clr-text">Qualifications<span class="mandatory">*</span></label>
+                <label for="qualifications" class="primary-clr-text">Qualifications<span class="mandatory">*</span></label>
               </div>
               <div class="col-lg-6">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -398,7 +398,7 @@
           <div class="tile mt-3">
             <div class="row">
               <div class="col-lg-6 d-flex">
-                <label class="primary-clr-text">Required Skills</label>
+                <label for="req-skill" class="primary-clr-text">Required Skills</label>
                 <span class="block text-danger mx-1">*</span>
                 <small class="block text-danger mx-3" *ngIf="!reqSkillSelectionList.length
                 ">This field cannot be empty</small>
@@ -442,7 +442,7 @@
           <div class="tile mt-3">
             <div class="row">
               <div class="col-lg-6 d-flex">
-                <label class="primary-clr-text">Desired Skills</label>
+                <label class="primary-clr-text" for="desire-skills">Desired Skills</label>
                 <span class="block text-danger mx-1">*</span>
                 <small class="block text-danger mx-3" *ngIf="!desSkillSelectionList.length
                 ">This field cannot be empty</small>
@@ -491,7 +491,7 @@
                 <span style="color: red; margin-left: 10px; font-size: 15px;"><strong>*</strong></span>
               </div>
               <div class="col-lg-3 col-md-3">
-                <label class="rnd-border">Total Rounds<span> {{countRound}}</span></label>
+                <label for="total-rounds" class="rnd-border">Total Rounds<span> {{countRound}}</span></label>
               </div>
             </div>
             <div style=" margin-top: 10px;">
@@ -585,9 +585,9 @@
               <div class="col-lg-4 col-md-6">
                 <div>
                   <div>
-                    <label>Include External Interviewer</label>
+                    <label for="include-external-interviewer">Include External Interviewer</label>
                   </div>
-                  <label class="switch">
+                  <label class="switch" for="switch-ele">
                     <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
                       (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
                     <div class="slider round">
@@ -606,9 +606,9 @@
 
               <div class="col-lg-4 col-md-6">
                 <div>
-                  <label>Automatic Schedule</label>
+                  <label for="automatic-schedule">Automatic Schedule</label>
                 </div>
-                <label class="switch">
+                <label class="switch" for="switch-ele">
                   <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()"
                     [ngModelOptions]="{standalone: true}">
                   <div class="slider round">
@@ -649,7 +649,7 @@
                               </p-inputNumber>
                             </td>
                             <td style="padding: 10px;" scope="row">
-                              <label class="switch">
+                              <label class="switch" for="switch-ele">
                                 <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
                                   (ngModelChange)="addInterviewerMandatory($event)">
                                 <div class="slider round">
@@ -672,7 +672,7 @@
               <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
 
               <div class="radio-row">
-                <label class="radio-label">Communication</label>
+                <label for="radio-label" class="radio-label">Communication</label>
                 <div class="rating-evaluation-criteria">
                   <div class="field-radiobutton" *ngFor="let category of categories">
                     <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -682,7 +682,7 @@
                   </div>
                 </div>
 
-                <label class="radio-label">Technical Ability</label>
+                <label for="radio-label" class="radio-label">Technical Ability</label>
                 <div class="rating-evaluation-criteria">
                   <div class="field-radiobutton" *ngFor="let category of categories">
                     <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -693,7 +693,7 @@
                 </div>
 
 
-                <label class="radio-label">Attitude</label>
+                <label for="attitude" class="radio-label">Attitude</label>
                 <div class="rating-evaluation-criteria">
                   <div class="field-radiobutton" *ngFor="let category of categories">
                     <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -704,7 +704,7 @@
                 </div>
 
 
-                <label class="radio-label">Appearance</label>
+                <label class="radio-label" for="appearance">Appearance</label>
                 <div class="rating-evaluation-criteria">
                   <div class="field-radiobutton" *ngFor="let category of categories">
                     <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -715,7 +715,7 @@
                 </div>
 
 
-                <label class="radio-label">Presentation</label>
+                <label class="radio-label" for="presentation">Presentation</label>
                 <div class="rating-evaluation-criteria">
                   <div class="field-radiobutton" *ngFor="let category of categories">
                     <p-radioButton [value]="category.catagoriesCode" [required]="true"

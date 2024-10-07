@@ -564,7 +564,7 @@
 
               <!-- added -->
               <!-- <div class="col-lg-4 col-md-6">
-                                <label>Mobile Number</label>
+                                <label for="mobile-num">Mobile Number</label>
                                 <div class="row">
                                     <div class="col-md-5">
                                         <hb-dropdown optionLabel="isdCode" optionValue="isdCode"
@@ -587,7 +587,7 @@
                             </div> -->
 
               <div class="col-lg-4 col-md-6">
-                <label>Industry<span class="mandatory">*</span></label>
+                <label for="industry">Industry<span class="mandatory">*</span></label>
                 <hb-dropdown
                   optionLabel="industryName"
                   optionValue="industryID"
@@ -637,7 +637,7 @@
                             </div> -->
 
               <div class="col-lg-12 col-md-6">
-                <label>About Company<span class="mandatory">*</span></label>
+                <label for="about-company">About Company<span class="mandatory">*</span></label>
                 <hb-textarea
                   ngDefaultControl
                   [control]="fgBasicDetails.controls.aboutCompany"
@@ -847,7 +847,7 @@
               <div class="col-lg-9">
                 <div class="row">
                   <div class="col-lg-12">
-                    <label>Company Name</label>
+                    <label for="company-name">Company Name</label>
                     <hb-textinput
                       ngDefaultControl
                       [required]="true"
@@ -921,7 +921,7 @@
                     </hb-textinput>
                   </div>
                   <div class="col-lg-6 col-md-6 mt-2">
-                    <label>Country</label>
+                    <label for="country">Country</label>
                     <hb-dropdown
                       optionLabel="countryName"
                       optionValue="countryID"
@@ -980,7 +980,7 @@
       <form [formGroup]="locationFormGroup" (ngSubmit)="addLocationModal()">
         <div class="row">
           <div class="col-lg-8 col-md-6" style="position: relative">
-            <label>Street Address<span class="mandatory">*</span></label>
+            <label for="street-address">Street Address<span class="mandatory">*</span></label>
             <div
               class="p-inputgroup"
               style="display: flex; flex-direction: column; gap: 4px"
@@ -1035,7 +1035,7 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <label>Country<span class="mandatory">*</span></label>
+            <label for="country">Country<span class="mandatory">*</span></label>
             <hb-dropdown
               optionLabel="countryName"
               class="select-company-location"
@@ -1057,7 +1057,7 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>State<span class="mandatory">*</span></label>
+            <label for="state">State<span class="mandatory">*</span></label>
             <hb-dropdown
               optionLabel="stateName"
               optionValue="stateID"
@@ -1078,7 +1078,7 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>City<span class="mandatory">*</span></label>
+            <label for="city">City<span class="mandatory">*</span></label>
             <hb-dropdown
               optionLabel="cityName"
               optionValue="cityID"
@@ -1099,7 +1099,7 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <label>Zip/Postal Code<span class="mandatory">*</span></label>
+            <label for="zip-postal-code">Zip/Postal Code<span class="mandatory">*</span></label>
             <hb-textinput
               ngDefaultControl
               [control]="locationFormGroup.controls.zipCode"

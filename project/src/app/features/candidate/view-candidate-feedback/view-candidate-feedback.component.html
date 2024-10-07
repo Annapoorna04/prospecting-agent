@@ -10,7 +10,7 @@
       <div class="tile mt-4">
          <div class="row">
             <div class="col-md-4">
-               <label>Date</label>
+               <label for="date">Date</label>
             </div>
             <div class="col-md-6">
               : {{this.interviewData?.inteviewDate | date: 'mediumDate'}}
@@ -27,17 +27,17 @@
       </div>
 
       <div class="tile mt-4">
-         <label>Any Questions?</label>
+         <label for="any-ques">Any Questions?</label>
          <div>{{this.feedbackData.question}}</div>
       </div>
 
       <div class="tile mt-4">
-         <label>How did you feel about the interview?</label>
+         <label for="feel-about-interview">How did you feel about the interview?</label>
          <div>{{this.feedbackData.feedback}}</div>
       </div>
 
       <div class="tile mt-4">
-         <label>On scale on 1 to 5 how tough was the interview?</label>
+         <label for="toughness-interview">On scale on 1 to 5 how tough was the interview?</label>
          <div>{{this.feedbackData.rating}}</div>
       </div>
 

@@ -296,7 +296,7 @@
 
 
                                         <div class="col-lg-12 col-md-12" style="position: relative;">
-                                            <label>Street Address</label>
+                                            <label for="street-address">Street Address</label>
 
                                             <div class="p-inputgroup"
                                                 style="display: flex;flex-direction: column;gap: 4px;">
@@ -331,7 +331,7 @@
                                         </div>
 
                                         <div>
-                                            <label>Country<span class="mandatory">*</span></label>
+                                            <label for="country">Country<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="countryName" optionValue="countryID"
                                                 placeholder="Select Country"
                                                 [control]="locationFormGroup.controls.countryID"
@@ -341,7 +341,7 @@
                                             </hb-dropdown>
                                         </div>
                                         <div>
-                                            <label>State<span class="mandatory">*</span></label>
+                                            <label for="state">State<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="stateName" optionValue="stateID"
                                                 placeholder="Select a State"
                                                 [control]="locationFormGroup.controls.stateID"
@@ -351,7 +351,7 @@
                                             </hb-dropdown>
                                         </div>
                                         <div>
-                                            <label>City<span class="mandatory">*</span></label>
+                                            <label for="city">City<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                                 [control]="locationFormGroup.controls.cityID" [filter]="filter"
                                                 [options]="cities || []" [showClear]="false" placeholder="Select a City"
@@ -360,7 +360,7 @@
                                         </div>
 
                                         <div>
-                                            <label>Zip/Postal Code<span class="mandatory">*</span></label>
+                                            <label for="zip-postal-code">Zip/Postal Code<span class="mandatory">*</span></label>
                                             <hb-textinput [zipCodeValidator]="true" ngDefaultControl
                                                 [control]="locationFormGroup.controls.zipCode"
                                                 placeholder="Zip/Postal Code">
@@ -494,7 +494,7 @@
                                     <div [formGroup]="jobPostFormGroup">
                                         <div class="grid-comp-resp">
                                             <div>
-                                                <label>Industry<span class="mandatory">*</span></label>
+                                                <label for="industry">Industry<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.industry"
                                                     [options]="masterData.industries || []" optionLabel="industryName"
                                                     optionValue="industryID" [showClear]="false"
@@ -541,7 +541,7 @@
                                                 </hb-numeric>
                                             </div>
                                             <div>
-                                                <label class="block">Valid Till</label>
+                                                <label class="block" for="valid-till">Valid Till</label>
                                                 <p-calendar appendTo="body" [required]="true" [(ngModel)]="testDate"
                                                     view="date" dateFormat="dd/mm/yy" [readonlyInput]="true"
                                                     [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"
@@ -562,7 +562,7 @@
                                             </div>
 
                                             <div>
-                                                <label>Job type<span class="mandatory">*</span></label>
+                                                <label for="job-type">Job type<span class="mandatory">*</span></label>
                                                 <hb-dropdown [options]="masterData.jobTypes || []"
                                                     [control]="jobPostFormGroup.controls.jobType"
                                                     optionLabel="jobTypeName" optionValue="jobTypeID"
@@ -575,13 +575,13 @@
                                                 </hb-numeric>
                                             </div>
                                             <div>
-                                                <label>Pay Scale Period<span class="mandatory">*</span></label>
+                                                <label for="pay-scale-period">Pay Scale Period<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
                                                     [options]="payScalePeriods" optionLabel="payscaleType"
                                                     optionValue="payscaleCode" [showClear]="false"></hb-dropdown>
                                             </div>
                                             <div>
-                                                <label>Joining Period<span class="mandatory">*</span></label>
+                                                <label for="joining-period">Joining Period<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod"
                                                     placeholder="Select Joining Period" [options]="joiningPeriods"
                                                     optionLabel="joiningType" optionValue="joiningCode"
@@ -591,7 +591,7 @@
                                         </div>
                                         <div class="row">
                                             <div class="col-12">
-                                                <label>About Company<span class="mandatory">*</span></label>
+                                                <label for="about-company">About Company<span class="mandatory">*</span></label>
                                                 <hb-textarea [control]="jobPostFormGroup.controls.aboutCompany">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -636,7 +636,7 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-12">
-                                            <label>Job Description<span class="mandatory">*</span></label>
+                                            <label for="job-desc">Job Description<span class="mandatory">*</span></label>
                                             <div>
                                                 <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  class="quillText" [style]="{width: '80vw'}"
                                                     placeholder="Job Description" [modules]="quillConfig"
@@ -860,9 +860,9 @@
                     <div>
                         <div style="position: relative;">
                             <div>
-                                <label style="white-space: nowrap;">Include External Interviewer</label>
+                                <label for="include-external-interviewer" style="white-space: nowrap;">Include External Interviewer</label>
                             </div>
-                            <label class="switch" style="left: 5%;">
+                            <label class="switch" style="left: 5%;" for="input-ele">
                                 <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
                                     (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
                                 <div class="slider round">
@@ -881,9 +881,9 @@
 
                     <div style="position: relative;">
                         <div>
-                            <label>Automatic Schedule</label>
+                            <label for="automatic-schedule">Automatic Schedule</label>
                         </div>
-                        <label class="switch" style="left: 5%;">
+                        <label class="switch" style="left: 5%;" for="input-ele-i">
                             <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic"
                                 (ngModelChange)="checkAutomatic()" [ngModelOptions]="{standalone: true}">
                             <div class="slider round">
@@ -934,7 +934,7 @@
                                                 </p-inputNumber>
                                             </td>
                                             <!-- <td style="padding: 10px;" scope="row">
-                                                    <label class="switch">
+                                                    <label class="switch" for="switch-ele">
                                                         <input type="checkbox" pInputText id="togBtn"
                                                             formControlName="isRequired">
                                                         <div class="slider round">
@@ -944,7 +944,7 @@
                                                     </label>
                                                 </td> -->
                                             <td style="padding: 10px;" scope="row">
-                                                <label class="switch">
+                                                <label class="switch" for="switch-ele">
                                                     <input type="checkbox" pInputText id="togBtn"
                                                         formControlName="isMandatory">
                                                     <div class="slider round">
@@ -965,7 +965,7 @@
                     <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
 
                     <div class="radio-row">
-                        <label class="radio-label">Communication</label>
+                        <label for="communication" class="radio-label">Communication</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -975,7 +975,7 @@
                             </div>
                         </div>
 
-                        <label class="radio-label">Technical Ability</label>
+                        <label for="technical-ability" class="radio-label">Technical Ability</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -986,7 +986,7 @@
                         </div>
 
 
-                        <label class="radio-label">Attitude</label>
+                        <label for="attitude" class="radio-label">Attitude</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -997,7 +997,7 @@
                         </div>
 
 
-                        <label class="radio-label">Appearance</label>
+                        <label class="radio-label" for="appearance">Appearance</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
@@ -1008,7 +1008,7 @@
                         </div>
 
 
-                        <label class="radio-label">Presentation</label>
+                        <label class="radio-label" for="presentation">Presentation</label>
                         <div class="rating-evaluation-criteria">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"

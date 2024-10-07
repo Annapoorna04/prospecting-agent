@@ -9,21 +9,21 @@
                     <div class="tile mt-3">
                     <div class="row">
                         <div class="col-md-4 d-flex flex-column">
-                            <label class="topic-head">Evaluator</label>
+                            <label for="evaluator" class="topic-head">Evaluator</label>
                             <input pInputText formControlName="evaluator"/>
                         </div>
                         <div class="col-md-4 d-flex flex-column">
-                            <label class="topic-head">Job Seeker Name</label>
+                            <label for="job-seeker-name" class="topic-head">Job Seeker Name</label>
                             <input pInputText formControlName="jobseekerName" [disabled]="true"/>
                         </div>
                         <div class="col-md-4 d-flex flex-column">
-                            <label class="topic-head">Date</label>
+                            <label for="date" class="topic-head">Date</label>
                             <p-calendar formControlName="createdDate" [disabled]="true"></p-calendar>
                         </div>
                     </div>
                     <div class="job-seeker-head">
                         <div>
-                            <label class="topic-head">The Job Seeker is a good fit for this position</label>
+                            <label class="topic-head" for="topic-head">The Job Seeker is a good fit for this position</label>
                         </div>
                         <div class="d-flex mt-3" style="gap: 5%;flex-wrap: wrap;">
                             <div class="check"> 
@@ -59,7 +59,7 @@
                     <div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label class="topic-head">Please rate the Job Seeker's skills</label>
+                                <label class="topic-head" for="topic-head">Please rate the Job Seeker's skills</label>
                             </div>
                             <ng-container *ngFor="let category of categories">
                                 <div class="col-md-1" style="text-align: center;color: #1BA80F;margin-top: 65px;">
@@ -69,7 +69,7 @@
                         </div>
                         <div class="row mt-1">
                             <div class="col-md-4">
-                                <label class="good-fit-check">Communication</label>
+                                <label class="good-fit-check" for="communication">Communication</label>
                             </div>
                             <ng-container *ngFor="let category of categories">
                                 <div class="col-md-1" style="text-align: center;">
@@ -80,7 +80,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label class="good-fit-check">Technical Ability</label>
+                                <label class="good-fit-check" id="technical-activity" for="technical-ability">Technical Ability</label>
                             </div>
                             <ng-container *ngFor="let category of categories">
                                 <div class="col-md-1" style="text-align: center;">
@@ -91,7 +91,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label class="good-fit-check">Attitude</label>
+                                <label class="good-fit-check" for="attitude">Attitude</label>
                             </div>
                             <ng-container *ngFor="let category of categories">
                                 <div class="col-md-1" style="text-align: center;">
@@ -102,7 +102,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label class="good-fit-check">Presentation</label>
+                                <label class="good-fit-check" for="presentation">Presentation</label>
                             </div>
                             <ng-container *ngFor="let category of categories">
                                 <div class="col-md-1" style="text-align: center;">
@@ -114,9 +114,9 @@
                     </div>
 
                     <div>
-                        <label  class="topic-head">Please Comment</label>
+                        <label  class="topic-head" for="please-comment">Please Comment</label>
                         <div class="d-flex flex-column mt-2">
-                           <label class="good-fit-check">Background and employment experience as they relate to the position</label>
+                           <label for="background-emp" class="good-fit-check">Background and employment experience as they relate to the position</label>
                            <textarea rows="5" cols="5" formControlName="personalityFeedback" pInputTextarea class="mt-1"></textarea>
                         </div>
                         <!-- <div class="d-flex flex-column mt-3">

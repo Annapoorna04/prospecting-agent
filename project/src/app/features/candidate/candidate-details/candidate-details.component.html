@@ -61,10 +61,10 @@
                                     </div>
 
                                     <!-- <div class="col-lg-4 pt-2">
-                                        <label>Telephone Number</label>
+                                        <label for="telephone">Telephone Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
-                                                <app-country-picker [isRequired]="true"
+                                                <app-country-picker id="telephone" [isRequired]="true"
                                                     [formControlTouched]="candidateFormGroup?.get('phone')?.touched"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
@@ -362,7 +362,7 @@
                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                                                 <div class="col-lg-4">
-                                                    <label>Institute<span class="mandatory">*</span></label>
+                                                    <label for="institute">Institute<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': EducationalQualificationArray.controls[pointIndex].get('school')?.invalid && EducationalQualificationArray.controls[pointIndex].get('school')?.touched }"
                                                         pInputText formControlName="school"

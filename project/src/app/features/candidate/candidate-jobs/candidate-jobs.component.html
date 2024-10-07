@@ -16,13 +16,13 @@
                         <!-- <input type="text" pInputText [(ngModel)]="searchValue" placeholder="Search by Job Title, Skill, Organization or Location" /> -->
                      </div>
                      <!-- <div class="col-lg-4">
-                        <label>Job</label>
-                        <p-dropdown [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job"
+                         for="job">Job</label>
+                        <p-dropdown id="job" [options]="jobs" [(ngModel)]="selectedJob" placeholder="Select Job"
                            optionLabel="skillName" optionValue="skillName" [showClear]="true"></p-dropdown>
                      </div>
                      <div class="col-lg-5">
-                        <label>Cities</label>
-                        <p-multiSelect [options]="cities" [virtualScroll]="true" [virtualScrollItemSize]="20"
+                        <label for="cities">Cities</label>
+                        <p-multiSelect id="cities" [options]="cities" [virtualScroll]="true" [virtualScrollItemSize]="20"
                            [(ngModel)]="selectedCity" placeholder="Select Location" optionLabel="cityName"
                            optionValue="cityID" [showClear]="true" [scrollHeight]="'200px'"></p-multiSelect>
                      </div> -->

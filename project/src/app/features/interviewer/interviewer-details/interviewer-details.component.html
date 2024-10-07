@@ -51,7 +51,7 @@
                                     </div>
 
                                     <div class="col-lg-4 pt-2 ">
-                                        <label>Mobile Number<span class="mandatory">*</span></label>
+                                        <label for="mobile-num">Mobile Number<span class="mandatory">*</span></label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
@@ -67,7 +67,7 @@
                                     </div>
 
                                     <div class="col-lg-4 pt-2 ">
-                                        <label>Alternate Number</label>
+                                        <label for="alternate-num">Alternate Number</label>
                                         <div class="row">
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
@@ -78,7 +78,7 @@
                                         </div>
                                     </div>
                                     <div class="col-lg-4 pt-2 " *ngIf="!interviewerFormGroup.value.isFresher">
-                                        <label>Overall experience (In years) <span class="mandatory">*</span></label>
+                                        <label for="overall-experience">Overall experience (In years) <span class="mandatory">*</span></label>
                                         <input type="number" formControlName="overallExperience" pInputText [min]="0"
                                             [max]="100" [range]="'normal'" appNumberRange
                                             (keyup)="verifyExperience($event)"
@@ -97,7 +97,7 @@
 
                                 <div class="row" style="padding: 10px 0px;">
                                     <div class="col-lg-8" style=" position: relative;">
-                                        <label>Street Address<span class="mandatory">*</span></label>
+                                        <label for="street-address">Street Address<span class="mandatory">*</span></label>
                                         <div class="p-inputgroup"
                                             style="display: flex;flex-direction: column;gap: 4px;">
                                             <input class="w-100" pInputText formControlName="address"
@@ -127,7 +127,7 @@
                                     </div>
 
                                     <div class="col-lg-4 ">
-                                        <label>Country</label>
+                                        <label for="country">Country</label>
                                         <hb-dropdown optionLabel="countryName"
                                             class="select-company-location disabled-dropdown" optionValue="countryID"
                                             placeholder="select country"
@@ -149,7 +149,7 @@
 
                                     <div class="col-lg-4 pt-2 ">
 
-                                        <label class="block">State<span class="mandatory">*</span></label>
+                                        <label class="block" for="state">State<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="states ?? []"
                                             [ngClass]="{ 'ng-dirty ng-invalid': interviewerFormGroup.get('stateID')?.errors?.['required'] && interviewerFormGroup.controls.stateID.touched }"
                                             formControlName="stateID" [optionLabel]="'stateName'"
@@ -169,7 +169,7 @@
 
                                     <div class="col-lg-4 pt-2 ">
 
-                                        <label class="block">City<span class="mandatory">*</span></label>
+                                        <label class="block" for="city">City<span class="mandatory">*</span></label>
                                         <p-dropdown [options]="cities ?? []"
                                             [ngClass]="{ 'ng-dirty ng-invalid': interviewerFormGroup.get('cityID')?.errors?.['required'] && interviewerFormGroup.controls.cityID.touched }"
                                             formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
@@ -187,7 +187,7 @@
 
 
                                     <div class="col-lg-4 pt-2 ">
-                                        <label>Zip/Postal Code<span class="mandatory">*</span></label>
+                                        <label for="zip-postal-code">Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
                                             [control]="interviewerFormGroup.controls.postalCode"
                                             [zipCodeValidator]="true"
@@ -234,7 +234,7 @@
                                 <div class="row" style="padding: 10px 0px;">
 
                                     <div class="col-lg-4 ">
-                                        <label>Gender<span class="mandatory">*</span></label>
+                                        <label for="gender">Gender<span class="mandatory">*</span></label>
                                         <hb-dropdown optionLabel="name" class="select-company-location"
                                             optionValue="value" placeholder="select gender"
                                             [control]="professionalDetailsFormGroup.controls.gender" [options]="gender"
@@ -249,7 +249,7 @@
                                     </div>
 
                                     <div class="col-lg-4 ">
-                                        <label>Date of Birth<span class="mandatory">*</span></label>
+                                        <label for="dob">Date of Birth<span class="mandatory">*</span></label>
                                         <p-calendar formControlName="dateOfBirth" [showIcon]="true"
                                             [maxDate]="todayDate" (ngModelChange)="onDOBChange()"
                                             (onSelect)="onDOBChange()"></p-calendar>
@@ -265,7 +265,7 @@
                                 <div class="row" style="padding: 10px 0px;">
 
                                     <div class="col-lg-8">
-                                        <label>Language<span class="mandatory">*</span></label>
+                                        <label for="language">Language<span class="mandatory">*</span></label>
                                         <!-- <p-multiSelect class="custom-ms" [options]="languages" display="chip"
                                             formControlName="language" defaultLabel="Select Languages"
                                             optionLabel="name" optionValue="name" [maxSelectedLabels]="8"
@@ -422,7 +422,7 @@
 
                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
                                                 <div class="col-lg-4 ">
-                                                    <label>Company Name<span class="mandatory">*</span></label>
+                                                    <label for="company-name">Company Name<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('companyName')?.invalid && experienceFormArray.controls[pointIndex].get('companyName')?.touched }"
                                                         pInputText formControlName="companyName"
@@ -436,7 +436,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Designation<span class="mandatory">*</span></label>
+                                                    <label for="designation">Designation<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('jobTitle')?.invalid && experienceFormArray.controls[pointIndex].get('jobTitle')?.touched }"
                                                         pInputText formControlName="jobTitle" [placeholder]="'Title'" />
@@ -450,7 +450,7 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Employment Type</label>
+                                                    <label for="emp-type">Employment Type</label>
                                                     <p-dropdown [options]="employmentType"
                                                         formControlName="employmentType" [optionLabel]="'name'"
                                                         [optionValue]="'value'" [placeholder]="'Employment Type'"
@@ -464,7 +464,7 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Location</label>
+                                                    <label for="location">Location</label>
                                                     <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
@@ -478,12 +478,12 @@
                                                     <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
                                                         (onChange)="experienceWorkingToggled($event,pointIndex)"
                                                         inputId="binary"></p-checkbox>
-                                                    <label style="margin-bottom: 0px !important;">I am currently working
+                                                    <label style="margin-bottom: 0px !important;" for="current-working">I am currently working
                                                         for this company.</label>
                                                 </div>
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Start Date<span class="mandatory">*</span></label>
+                                                    <label for="start-date">Start Date<span class="mandatory">*</span></label>
                                                     <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
@@ -501,7 +501,7 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label>End Date</label>
+                                                    <label for="end-date">End Date</label>
                                                     <p-calendar formControlName="endDate"
                                                         (onSelect)="employmentDateChanged(pointIndex)"
                                                         [minDate]="experienceFormArray.controls[pointIndex].get('startDate')?.value ? experienceFormArray.controls[pointIndex].get('startDate')?.value : null"
@@ -509,7 +509,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Industry<span class="mandatory">*</span></label>
+                                                    <label for="industry">Industry<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="masterData.industries"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': experienceFormArray.controls[pointIndex].get('industry')?.invalid && experienceFormArray.controls[pointIndex].get('industry')?.touched }"
                                                         formControlName="industryID" [optionLabel]="'industryName'"
@@ -530,7 +530,7 @@
                                                 <div class="col-lg-12" style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;
                     padding-right: unset !important
                                                     ">
-                                                    <label>Job Description</label>
+                                                    <label for="job-desc">Job Description</label>
                                                     <quill-editor
                                                         style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
                                                         formControlName="jobDescription"
@@ -603,7 +603,7 @@
 
                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
                                                 <div class="col-lg-4 ">
-                                                    <label>Preferred Interview Types<span
+                                                    <label for="preferred-interview-types">Preferred Interview Types<span
                                                             class="mandatory">*</span></label>
                                                     <p-dropdown [options]="masterData.jobTypes"
                                                         formControlName="interviewPreferenceType"
@@ -614,7 +614,7 @@
 
                                                 </div>
                                                 <div class="col-lg-4 ">
-                                                    <label>Rate Per Hour <span class="mandatory">*</span></label>
+                                                    <label for="rate-per-hour">Rate Per Hour <span class="mandatory">*</span></label>
                                                     <input class="w-100" type="number" pInputText appNumberRange
                                                         [min]="0" [max]="10000000" [range]="'salary'"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid && interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched }"
@@ -629,7 +629,7 @@
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-4 ">
-                                                    <label>Currency<span class="mandatory">*</span></label>
+                                                    <label for="currency">Currency<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="currencyList" formControlName="currency"
                                                         [optionLabel]="'name'" [optionValue]="'value'"
                                                         [placeholder]="'Choose a currency'" [showClear]="true"
@@ -692,7 +692,7 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label>Account Holder Name<span class="mandatory">*</span></label>
+                                                    <label for="account-holder-name">Account Holder Name<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('accountHolderName')?.invalid && bankDetailsArray.controls[pointIndex].get('accountHolderName')?.touched }"
                                                         pInputText formControlName="accountHolderName"
@@ -707,7 +707,7 @@
 
                                                 </div>
                                                 <div class="col-lg-4 ">
-                                                    <label>Account Number<span class="mandatory">*</span></label>
+                                                    <label for="acc-num">Account Number<span class="mandatory">*</span></label>
                                                     <input class="w-100" appNumbersOnly
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('accountNumber')?.invalid && bankDetailsArray.controls[pointIndex].get('accountNumber')?.touched }"
                                                         pInputText formControlName="accountNumber"
@@ -728,7 +728,7 @@
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-4 ">
-                                                    <label>Bank Name<span class="mandatory">*</span></label>
+                                                    <label for="bank-name">Bank Name<span class="mandatory">*</span></label>
                                                     <input class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('bankName')?.invalid && bankDetailsArray.controls[pointIndex].get('bankName')?.touched }"
                                                         pInputText formControlName="bankName"
@@ -741,7 +741,7 @@
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-8 mt-3">
-                                                    <label>Bank Address<span class="mandatory">*</span></label>
+                                                    <label for="bank-address">Bank Address<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100" alphaNumeric
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('bankAddress')?.invalid && bankDetailsArray.controls[pointIndex].get('bankAddress')?.touched }"
                                                         pInputText formControlName="bankAddress"
@@ -754,7 +754,7 @@
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-4  mt-3">
-                                                    <label>Branch<span class="mandatory">*</span></label>
+                                                    <label for="branch">Branch<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100" onlyAlphabets
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('branch')?.invalid && bankDetailsArray.controls[pointIndex].get('branch')?.touched }"
                                                         pInputText formControlName="branch"
@@ -767,7 +767,7 @@
                                                     </ng-container>
                                                 </div>
                                                 <div class="col-lg-4  mt-3">
-                                                    <label>IFSC Code / Routing Number<span
+                                                    <label for="ifsc-routing">IFSC Code / Routing Number<span
                                                             class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100" ifscValidation
                                                         [ngClass]="{ 'ng-dirty ng-invalid': bankDetailsArray.controls[pointIndex].get('ifscCode')?.invalid && bankDetailsArray.controls[pointIndex].get('ifscCode')?.touched }"
@@ -843,7 +843,7 @@
 
                                                 <div class="col-lg-4 "
                                                     style="display: flex;flex-direction: column;gap:10px">
-                                                    <label style="margin: 0px !important;">ID Type<span
+                                                    <label style="margin: 0px !important;" for="id-type">ID Type<span
                                                             class="mandatory">*</span></label>
                                                     <p-dropdown [options]="IdType"
                                                         [ngClass]="{ 'ng-dirty ng-invalid': verificationFromGroup.get('documentType')?.invalid && verificationFromGroup.get('documentType')?.touched }"

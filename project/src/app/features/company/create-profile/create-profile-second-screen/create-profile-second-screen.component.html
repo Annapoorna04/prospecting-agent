@@ -27,7 +27,7 @@
                      <div class="tile mt-4">
                         <div class="row">
                            <div class="col-lg-2 col-md-4">
-                              <label>Profile Picture<span class="mandatory">*</span></label>
+                              <label for="profile-pic">Profile Picture<span class="mandatory">*</span></label>
                               <div class="comp-logo">
                                  <img [src]="userUploadImage || images.dummy" alt="dummy">
                                  <div class="upload">
@@ -58,7 +58,7 @@
                            <div class="col-lg-10 row">
                               <div class="col-lg-4 col-md-6">
 
-                                 <label>Phone number<span class="mandatory">*</span></label>
+                                 <label for="phone-no">Phone number<span class="mandatory">*</span></label>
 
                                  <div class="row">
                                     <div class="panel-group" id="accordion">
@@ -98,7 +98,7 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>Date of Birth<span class="mandatory">*</span></label>
+                                 <label for="dob">Date of Birth<span class="mandatory">*</span></label>
                                  <p-calendar formControlName="dateOfBirth" [showIcon]="true"
                                     placeholder="Select Date of Birth" [maxDate]="maxDate"
                                     (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
@@ -108,9 +108,9 @@
                               </div>
 
                               <div class="col-lg-8 col-md-6" style=" position: relative;">
-                                 <label>Street Address<span class="mandatory">*</span></label>
+                                 <label for="street-address">Street Address<span class="mandatory">*</span></label>
                                  <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
-                                    <input class="w-100" pInputText formControlName="address"
+                                    <input id="street-address" class="w-100" pInputText formControlName="address"
                                        (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
                                     <div style="height: 20px; display: flex;align-items: center;">
                                        <small class="block text-danger"
@@ -137,7 +137,7 @@
                               </div>
 
                               <div class="col-lg-4 col-md-6">
-                                 <label>Country<span class="mandatory">*</span></label>
+                                 <label for="country">Country<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['countryID']"
                                     [showClear]="false" [required]="true" [options]="masterData?.countries ?? []"
@@ -145,7 +145,7 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>State<span class="mandatory">*</span></label>
+                                 <label for="state">State<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                                     [control]="createCompanyUserForm.controls.stateID" [options]="states ?? []"
                                     [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)"
@@ -154,7 +154,7 @@
                               </div>
 
                               <div class="col-lg-4 col-md-6">
-                                 <label>City<span class="mandatory">*</span></label>
+                                 <label for="city">City<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                     [control]="createCompanyUserForm.controls.cityID" [options]="cities ?? []"
                                     [showClear]="false" [filter]="filter" placeholder="select city"
