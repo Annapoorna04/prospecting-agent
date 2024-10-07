@@ -12,7 +12,7 @@
       <main class="mt-2">
          @if(viewTermAndConditions){
          <div class="terms">
-            <label>Terms And Conditions</label><br>
+            <label for="term&conditions">Terms And Conditions</label><br>
             <div class="agg my-2">Your Agreement</div>
             <p>Last Revised: December 16, 2013
                Welcome to www.lorem-ipsum.info. This site is provided as a service to our visitors and may be used for
@@ -84,7 +84,7 @@
                <div class="mt-2">
                   <ng-container *ngFor="let data of  this.getSelectedSkillQuestion()?.questions;let i = index">
                      <ng-container *ngIf="currentSelectedQuestion == i">
-                        <label>{{i+1}}. {{data?.questionText}}</label>
+                        <label for="qns">{{i+1}}. {{data?.questionText}}</label>
                         <ng-container>
                            <div
                               [ngStyle]="{'border-color': data?.answer === data?.answerAID ? '#1BA80F' : 'transparent'}"

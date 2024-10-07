@@ -212,7 +212,7 @@ export class AppComponent implements OnInit {
 
                 break;
 
-              case !loginData.isKYC || loginData.isKYC == false:
+              case !loginData.isKYC:
                 this.navigateTo('/interviewer/registration/3');
                 break;
 
