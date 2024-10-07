@@ -117,9 +117,6 @@ export class RoundWiseSummaryComponent {
     this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
-
-    //console.log(this.filterForm.value);
-
   }
 
   ngOnInit() {
@@ -159,7 +156,6 @@ export class RoundWiseSummaryComponent {
   fetchAllRounds(){
     this.jobPostService.getjobsummary(this.filterForm.value).subscribe({
       next: (data: any) => {
-        console.log("result", data)
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
             this.setValueCount(data.data[key])

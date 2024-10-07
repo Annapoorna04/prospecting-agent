@@ -1,7 +1,7 @@
-import { Component,OnInit, ViewEncapsulation } from '@angular/core';
+import { Component,OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem } from 'primeng/api';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { IAppState } from '../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../core/store/core.selectors';
 import {  Router } from '@angular/router';

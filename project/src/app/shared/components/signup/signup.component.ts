@@ -1,12 +1,11 @@
-import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, takeWhile } from 'rxjs';
-import { MessageConstants, pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
+import { pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
-import { ISignUpFormGroup } from '../../models/signup-model';
 import { CandidateSharedService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
 import { UserService } from '../../services/user.service';
@@ -16,9 +15,8 @@ import { environment } from '../../../../environments/environment';
 import { IAppState } from '../../../core/store/core.state';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { selectCompanies } from '../../../core/store/company/company.selectors';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
-declare var grecaptcha: any;
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
@@ -73,13 +71,11 @@ export class SignupComponent implements OnInit {
           this.companies = companies.allCompanies;
           this.loadingService.hideLoading()
         }));
-        //console.log(this.countries);
       }
       else {
         this.countries = data?.core?.masterData?.countries;
       }
     }
-
     this.pageType = this.route.snapshot.params['type'];
 
     if (this.pageType == 'candidate') {
@@ -88,7 +84,6 @@ export class SignupComponent implements OnInit {
     else {
       this.signupForm = this.commonService.createSignUpForm();
     }
-    // this.signupForm.reset()
     const userType = this.userService.getUserType(this.pageType ?? '');
     this.signupForm.controls.userType.setValue(userType);
 
@@ -114,12 +109,10 @@ export class SignupComponent implements OnInit {
 
     this.signupForm.get('countryID')?.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe((newValue: any) => {
       if (this.pageType == 'candidate') {
-        //console.log(newValue);
         let temp = [...this.countries]
         temp = temp.filter((e: any) => {
           return e.countryID == newValue
         })
-        //console.log(temp);
         this.selectedCountry = temp[0].isdCode
 
       }
@@ -135,38 +128,24 @@ export class SignupComponent implements OnInit {
       this.signupForm?.get('password')?.markAsUntouched();
       this.signupForm?.get('lastName')?.markAsPristine();
       this.signupForm?.get('password')?.markAsPristine();
-      //console.log("sign up value", this.signupForm.value);
       this.loadingService.hideLoading()
     }, 1000)
   }
 
   updateValue(e: any) {
-    //console.log(e);
-
     this.signupForm?.get('mobile')?.setValue(e.number)
     this.signupForm?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isPhoneValid = e.validNumber
   }
   signUp(): void {
-    //console.log('Signup', this.signupForm.value);
-    // Show the loading spinner
     this.loadingService.showLoading();
     if (this.signupForm.valid) {
-
-      // grecaptcha.ready(() => {
-      //   grecaptcha.execute( window.location.hostname == 'localhost' ? environment.captcha_site_key.localhost : environment.captcha_site_key.qa, { action: 'register' }).then((token: string) => {
-      //     this.userService.verifyRecaptcha(token).subscribe((res: any) => {
-      //       if (res?.success) {
       if (this.signupType === 'SIGNUP_THROUGH_INVITE') {
-        //console.log('Signing-up through invite:', this.signupForm.value);
         this.signupThroughInvite();
       } else {
-        //console.log('Self-Signup:', this.pageType, this.signupForm.value);
         if (this.pageType === 'interviewer') {
-          //console.log('Interviewer Self-Signup:', this.signupForm.value);
           this.userService.interviewerSignUp(this.signupForm).subscribe({
             next: (response) => {
-              //console.log('Interviewer Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -186,8 +165,6 @@ export class SignupComponent implements OnInit {
               }
             },
             error: (error) => {
-              
-
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
@@ -199,7 +176,6 @@ export class SignupComponent implements OnInit {
         } else if (this.pageType === 'candidate') {
           this.userService.candidatesignUp(this.signupForm.value).subscribe({
             next: (response) => {
-              //console.log('Interviewer Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -209,8 +185,6 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
-                
-
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
@@ -232,7 +206,6 @@ export class SignupComponent implements OnInit {
         } else {
           this.userService.signUp(this.signupForm).subscribe({
             next: (response) => {
-              //console.log('Sign Up Response:', response);
               if (response?.statusCode === 200) {
                 this.toastService.add({
                   severity: 'success',
@@ -263,27 +236,15 @@ export class SignupComponent implements OnInit {
           });
         }
       }
-      // } else {
-      //   this.toastService.add({
-      //     severity: 'error',
-      //     summary: 'Captcha Verification Error, Please try again in sometime'
-      //   });
-      // }
-      //     });
-      //   });
-      // });
-
 
     }
   }
 
   signupThroughInvite() {
-    // this.signupForm.controls.password.setValue(this.userService.encrypt('Password-123'));
     const pass = this.signupForm.get('password')?.value as string;
     const candidate = {
       email: this.signupForm.get('email')?.value,
       password: this.signupForm.get('password')?.value,
-      // password: this.userService.encrypt(pass),
       firstName: this.signupForm.get('firstName')?.value,
       lastName: this.signupForm.get('lastName')?.value,
       userType: userRoleConstants.candidate,
@@ -294,7 +255,6 @@ export class SignupComponent implements OnInit {
     };
 
     this.candidateService.registerThroughInvite(candidate).subscribe(response => {
-      //console.log('Candidate Register Response', response);
       if (response.statusCode === 200) {
         this.toastService.add({
           severity: 'success',
@@ -320,16 +280,7 @@ export class SignupComponent implements OnInit {
   }
 
   showResponse(event: any) {
-    //console.log(event);
     this.captchaChecked = true;
-
-
-    // ====== TODO: Need to implement this captcha in PROD site =====
-    // this.userService.validateCaptcha(event.response).subscribe({
-    //   next: (verificationResult) => {
-    //     this.captchaChecked = verificationResult.success;
-    //   }
-    // });
   }
 
 
@@ -357,12 +308,8 @@ export class SignupComponent implements OnInit {
       formObject.invitationFrom = 0
       formObject.mobile = `${formObject.phoneISDCode}-${formObject.mobile}`
 
-      //console.log(formObject);
-      //console.log(formObject);
-
       this.candidateService.registerThroughInvite(formObject).subscribe({
         next: (response: any) => {
-          //console.log('Candidate Register Response', response);
           if (response.statusCode === 200) {
             this.loadingService.hideLoading()
             this.toastService.add({
@@ -371,7 +318,6 @@ export class SignupComponent implements OnInit {
               detail: response?.message,
               life: 3000
             });
-            // this.router.navigate(['login', 'candidate']);
             this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
 
           }

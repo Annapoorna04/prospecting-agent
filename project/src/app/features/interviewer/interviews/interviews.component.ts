@@ -59,8 +59,6 @@ export class InterviewsComponent implements OnInit {
   bulkActionList = [
     { name: 'Cancel', value: 'Cancel' },
     { name: 'Schedule/Reschedule', value: 'Reschedule' },
-    // { name: 'Total experience asc', value: 'Experience_Asc' },
-    // { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]
 
   jobStatus = [
@@ -191,7 +189,6 @@ export class InterviewsComponent implements OnInit {
     private commonService: CommonService) {
 
     this.route.queryParams.subscribe((params: any) => {
-      console.log(params);
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
         if (this.fethedInterviewStatus == 'Cancelled') {
@@ -248,9 +245,6 @@ export class InterviewsComponent implements OnInit {
         temp.display = false
         return temp
       })
-
-
-
     })
 
     this.buildForm()
@@ -285,8 +279,6 @@ export class InterviewsComponent implements OnInit {
   }
 
   buildForm() {
-    console.log(this.fethedInterviewStatus);
-
     this.filterForm = this.fb.group({
       searchParameter: [''],
       pageOffSet: [1],
@@ -302,8 +294,6 @@ export class InterviewsComponent implements OnInit {
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)]
     })
-    console.log(this.filterForm.value);
-
   }
 
   ngAfterViewInit(): void {
@@ -326,8 +316,6 @@ export class InterviewsComponent implements OnInit {
     this.filterForm.get('pageOffSet')?.setValue(i)
     this.fetchAllInterviews()
   }
-
-
 
   onClearFilterClick() {
     this.selectDate = '';
@@ -373,8 +361,6 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    console.log(this.filterForm.value);
-
     this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -387,15 +373,6 @@ export class InterviewsComponent implements OnInit {
         this.totalRecords = data.data.totalRecords
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
-          // formData.startTime = formData.startTime.split(' ');
-          // if (formData.startTime.length > 2) {
-          //   formData.startTime.shift();
-          //   formData.startTime[0] = formData.startTime[0].split(':')
-          //   formData.startTime[0].pop()
-          //   formData.startTime[0] = formData.startTime[0].join(':')
-          // }
-          // formData.startTime = formData.startTime.join(' ')
-          // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
           formData.localDate = utcTime.date
           formData.localTime = utcTime.time
@@ -407,7 +384,6 @@ export class InterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -416,9 +392,6 @@ export class InterviewsComponent implements OnInit {
   setValueCount(data: any) {
     if (data.length == 0) return
     let temp = Object.keys(data[0])[0]
-
-    //console.log(temp);
-
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
@@ -445,8 +418,6 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-
-
     if (temp.startsWith('interviewType')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
@@ -459,14 +430,11 @@ export class InterviewsComponent implements OnInit {
         }
       });
     }
-
     this.interviewTypesList.sort((a: any, b: any) => b?.count - a?.count);
     this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
     this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
-
-
 
   getStatusCount() {
     let count = 0
@@ -559,9 +527,6 @@ export class InterviewsComponent implements OnInit {
 
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
-
-    //console.log(temp);
-
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
       temp = temp.map((item: any) => {
@@ -616,8 +581,6 @@ export class InterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    //console.log(temp);
-
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -647,9 +610,6 @@ export class InterviewsComponent implements OnInit {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    //console.log(event);
-    //console.log(data);
-
     let formObject = <any>{}
     formObject.jobPostID = this.jobPostID
     formObject.userID = data.userID
@@ -682,7 +642,6 @@ export class InterviewsComponent implements OnInit {
   }
 
   onViewInterview(interviewData: InterviewSchedule) {
-    // console.log(interviewData)
     this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'interviewer' } })
   }
 
@@ -704,7 +663,6 @@ export class InterviewsComponent implements OnInit {
       icon: 'pi pi-info-circle',
       accept: () => {
         this.loader.showLoading();
-        console.log('interView Data', interviewData)
         let payload = {
           interviewScheduleID: interviewData.interviewScheduleID,
           userID: this.loginData.user.userID,
@@ -716,7 +674,6 @@ export class InterviewsComponent implements OnInit {
           next: (res: any) => {
             if (res.success) {
               this.loader.hideLoading();
-              console.log(res)
               this.fetchAllInterviews()
               this.toastService.add({
                 severity: 'success',
@@ -758,16 +715,7 @@ export class InterviewsComponent implements OnInit {
       accept: () => {
         this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
           next: (res: any) => {
-            console.log(res)
             if (res.data) {
-              // this.router.navigate([`interviewer/reschedule-set-availability`],  {
-              //   queryParams: {
-              //     interviewScheduleID: interviewData.interviewScheduleID,
-              //     candidateUserID: interviewData.candidateID,
-              //     interviewerUserID: interviewData.interviewerID,
-              //     jobPostID: interviewData.jobPostID
-              //   }
-              // })
               this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, false).subscribe({
                 next: (res: any) => {
                   if (res.success) {
@@ -854,7 +802,6 @@ export class InterviewsComponent implements OnInit {
   rows: number = 10;
 
   onPageChange(event: any){
-    console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
       this.filterForm.value.pageSize = event.rows;

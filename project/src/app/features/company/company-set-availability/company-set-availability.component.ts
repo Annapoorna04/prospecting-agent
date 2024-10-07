@@ -56,8 +56,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
 
   ngOnInit(): void {
-    console.log(this.activatedRoute)
-    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability' ? true : false
+    this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability';
     this.index = 0;
     this.loginData = this.userService.getLoginData();
     if (typeof this.loginData === 'object') {
@@ -66,8 +65,6 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   }
 
   fetchAvailability(mode?: any) {
-    console.log(mode);
-
     this.loaderService.showLoading();
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
@@ -79,10 +76,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
             this.index = 0;
           }
         });
-        console.log(mode);
-
         if (mode === 'calendar') {
-          console.log('if part');
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
@@ -93,7 +87,6 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
             queryParamsHandling: 'merge'
           });
         } else {
-          console.log('else part');
           if (!this.isRescheduled) {
             this.router.navigate([], {
               relativeTo: this.activatedRoute,
@@ -102,7 +95,6 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
             });
           }
         }
-        // this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         this.loaderService.hideLoading();
       },
       error: (err: any) => {
@@ -130,14 +122,12 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
     this.companyService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        // this.apiCallMade = true;
         this.fetchedData = null
         if (this.isRescheduled) {
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
         this.weeklyCompnent.ngOnInit();
-        // this.loaderService.hideLoading();
         
       },
       error: (error) => {
@@ -180,7 +170,6 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
   canDeactivate(): boolean {
     if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
-      // Show confirmation dialog if there are unsaved changes in the child
       return window.confirm('You have unsaved changes! Are you sure you want to leave?');
     }
     return true

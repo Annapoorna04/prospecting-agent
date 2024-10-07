@@ -5,13 +5,9 @@
                 <div class="col-lg-12 text-center">
                     <p class="privacy mt-3">
                         <small> © {{currentYear}} HiperBrains |
-                            <!-- <a href="https://scadea.com/careers" class="forgot-password-link"
-                            target="_blank">Careers</a> | -->
                             <a [routerLink]="loginData ? '/jobseeker/candidate-jobs': '/jobs'"
                                 class="forgot-password-link">Careers</a> |
                             <a class="forgot-password-link" (click)="showDialog()">Privacy Policy</a>
-                            <!-- TODO : REMOVE THIS TEST PAGE LINK -->
-                            <!-- <a routerLink="/test" class="forgot-password-link">Dev Test page</a> -->
                         </small>
                     </p>
                 </div>
@@ -48,11 +44,6 @@
                 rest assured that their personal data is collected and processed only for legitimate purposes, and is
                 protected through various technical and organizational measures. If users have any questions or
                 concerns, they can contact HiperBrains for more information.</p>
-
-
-
         </div>
     </p-dialog>
-
-
 </footer>

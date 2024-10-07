@@ -2,7 +2,6 @@ import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
 import { InterviewerService } from '../interviewer.service';
-import { CommonService } from '../../../shared/services/common.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../../company/services/payment.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -58,7 +57,6 @@ export class FinanceComponent {
     private fb: FormBuilder,
     private userService: UserService,
     private toastService: MessageService,
-    private commonService: CommonService,
     private paymentService: PaymentService,
     private loadingService: LoadingSpinnerService,
     private interviewerService: InterviewerService,
@@ -93,7 +91,6 @@ export class FinanceComponent {
       searchParameter: [''],
       sortBy: []
     })
-    console.log(this.filterForm.value);
   }
 
   ngAfterViewInit(): void {

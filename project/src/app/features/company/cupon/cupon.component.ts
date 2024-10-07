@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
@@ -29,7 +28,6 @@ export class CuponComponent implements OnInit {
     private companyService: CompanyService,
     private candidateService: CandidateSharedService,
     private fb: FormBuilder,
-    private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private router: Router
@@ -119,8 +117,6 @@ export class CuponComponent implements OnInit {
     this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log({ data: data });
-
         this.getCompanyUsers()
       });
   }
@@ -131,7 +127,6 @@ export class CuponComponent implements OnInit {
         role.checked = false;
       } else {
         role.checked = ev.target.checked;
-        //console.log('here', role)
         if (role.checked !== true) {
           this.showRoleError = true;
         } else {
@@ -144,16 +139,8 @@ export class CuponComponent implements OnInit {
   getCompanyUsers() {
     this.loadingService.showLoading()
     this.candidateService.getAllCupon().subscribe((response: any) => {
-      //console.log('Company Users Response:', response);
       this.users = response.data
-      // this.totalRecord = response.data.totalRecords
-      //console.log(this.users)
       this.loadingService.hideLoading()
-
-      // this.approvedUsers = response.filter((d: any) => d.isApproved);
-      // this.pendingUsers = response.filter((d: any) => !d.isApproved);
-      // //console.log('Pending Users List:', this.pendingUsers.length);
-      // this.updatePendingUsersCount();
     });
   }
 
@@ -172,7 +159,6 @@ export class CuponComponent implements OnInit {
       },
       error: (err: any) => {
         this.loadingService.hideLoading()
-
       }
     })
 
@@ -190,19 +176,16 @@ export class CuponComponent implements OnInit {
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
-
         this.ngOnInit()
       },
       error: (err: any) => {
         this.loadingService.hideLoading()
-
       }
     })
   }
 
   removeUser(index: any) {
     this.loadingService.showLoading()
-
     let formObject = <any>{}
     formObject.email = this.users[index].email
     formObject.userID = this.users[index].userID
@@ -212,7 +195,6 @@ export class CuponComponent implements OnInit {
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
-
         this.ngOnInit()
       },
       error: (err: any) => {
@@ -238,8 +220,6 @@ export class CuponComponent implements OnInit {
   }
 
   handleActionEvents(event: any) {
-    //console.log('Action Event from grid:', event);
-    //console.log('Current User:', this.currentUser);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
@@ -266,11 +246,6 @@ export class CuponComponent implements OnInit {
         this.editUser = event.data;
         this.deleteUserModal = true;
       }
-
-      // if ( this.currentUser?.email !== event.data.email ) {
-      //   this.editUser = event.data;
-      //   this.deleteUserModal = true;
-      // }
     }
   }
 
@@ -288,7 +263,6 @@ export class CuponComponent implements OnInit {
     }
 
     this.companyService.updateCompanyUser(user).subscribe(response => {
-      //console.log('Update user response:', response);
       if (response.status === 'Success') {
         this.toggleEditUserModal();
         this.getCompanyUsers();
@@ -307,7 +281,6 @@ export class CuponComponent implements OnInit {
     else {
       this.disableDelete = false
       this.loadingService.hideLoading()
-
       return
     }
     formObject.action = "delete"
@@ -329,9 +302,6 @@ export class CuponComponent implements OnInit {
       }
     })
   }
-  customSort(event: any) {
-    //console.log(event);
-  }
 
   toggleEditUserModal() {
     this.editUser = null;
@@ -345,7 +315,6 @@ export class CuponComponent implements OnInit {
   }
 
   showAssignRolePopup(user: any) {
-    //console.log('here', user)
     this.assignRole = {
       userId: user.userID,
       userName: user.firstName + ' ' + user.lastName,
@@ -359,7 +328,6 @@ export class CuponComponent implements OnInit {
 
   updateRole() {
     this.assignRole.showPopup = false
-    // TODO call api to update role here
   }
 
   deleteUser(index: any, isAdmin: any) {
@@ -377,7 +345,6 @@ export class CuponComponent implements OnInit {
   }
 
   onPageChange(e: any) {
-    //console.log(e)
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
     this.getCompanyUsers()

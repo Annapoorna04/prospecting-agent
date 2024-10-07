@@ -1,8 +1,6 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { CandidateService } from '../services/candidate.service';
 import { PostJobService } from '../job-post/post-job.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IMasterData } from '../../../shared/models/master-data.model';
@@ -123,7 +121,6 @@ export class InterviewersComponent implements OnInit {
   totalRecords: number = 0;
 
   loginData: any
-  // selectDate: string = 'Last 12 months';
   selectDate: string = '';
   currentDate: Date = new Date();
   interviewerType: any = []
@@ -140,7 +137,6 @@ export class InterviewersComponent implements OnInit {
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData()
     this.experienceRange = [0, 100];
-
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
@@ -253,7 +249,6 @@ export class InterviewersComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -318,9 +313,7 @@ export class InterviewersComponent implements OnInit {
     this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
-
   }
-
 
   getTypeCount() {
     let count = 0
@@ -447,7 +440,6 @@ export class InterviewersComponent implements OnInit {
   rows: number = 10;
 
   onPageChange(event: any){
-    console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
       this.filterForm.value.pageSize = event.rows;

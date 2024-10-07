@@ -53,8 +53,6 @@ export class SlotSelectionPopupComponent {
       fo.date = this.convertToDateISOString(fo.date)
       return fo
     })
-    console.log(this.clonedOriginalData);
-
     this.groupedByDate = this.clonedOriginalData.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
       if (!acc[item.date]) {
         acc[item.date] = [];
@@ -62,15 +60,6 @@ export class SlotSelectionPopupComponent {
       acc[item.date].push(item);
       return acc;
     }, {} as any);
-
-    // this.groupedByDate = this.slots.reduce((acc: { [x: string]: any[]; }, item: { date: string | number; }) => {
-    //   if (!acc[item.date]) {
-    //     acc[item.date] = [];
-    //   }
-    //   acc[item.date].push(item);
-    //   return acc;
-    // }, {} as any);
-    console.log({ slots: this.slots, grouped: this.groupedByDate })
   }
 
   isGroupedByDateEmpty(): boolean {

@@ -31,9 +31,8 @@ import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { environment } from '../../../../environments/environment';
-import { DomSanitizer } from '@angular/platform-browser';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
-import { debounceTime, lastValueFrom, Subscription, takeUntil } from 'rxjs';
+import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 
 @Component({
@@ -232,7 +231,6 @@ export class CandidateProfileComponent implements OnInit {
     private userService: UserService,
     private candidateService: CandidateService,
     private store: Store<IAppState>,
-    private sanitizer: DomSanitizer,
     private otpVerificationService: OtpVerificationService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService
@@ -259,19 +257,8 @@ export class CandidateProfileComponent implements OnInit {
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData();
-    //console.log('login data', this.loginData);
-
     this.store.select(selectMasterData)?.subscribe((masterData) => {
       this.masterData = masterData;
-      //   this.masterData?.countries?.forEach((e: any) => {
-      //     if (e.countryID == this.loginData?.countryID) {
-      //       this.selectedCountry = e.isdCode
-      //       if (e.countryName == "Canada") {
-      //         this.isCanada = true
-      //       }
-
-      //     }
-      // });
       this.languages = this.masterData.languages;
       this.industry = masterData.industries;
       this.masterData?.cities?.forEach((cityData: any) => {
@@ -288,9 +275,6 @@ export class CandidateProfileComponent implements OnInit {
           id: cityData.cityID,
           city: cityData.cityName,
         });
-        // this.filteredFormatedCity = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
-        // this.filteredFormatedCityForCareerBreak = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
-        // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity)).slice(0, 100);
       });
     });
     this.candidateService.getCandidateData().subscribe({
@@ -348,9 +332,6 @@ export class CandidateProfileComponent implements OnInit {
           formObject['project'] = projectArray;
           return formObject;
         });
-        //console.log(this.currentCompanies);
-
-        //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups();
         if (this.user?.mobile) {
@@ -389,7 +370,6 @@ export class CandidateProfileComponent implements OnInit {
       this.candidateFormGroup?.get('mobile').value &&
       (this.candidateFormGroup?.get('mobile').value || '').length > 3
     ) {
-      // this.spinnerService.showLoading();
       const phoneno = `+${this.selectedCountry}-${
         this.candidateFormGroup?.get('mobile')?.value
       }`;
@@ -403,11 +383,8 @@ export class CandidateProfileComponent implements OnInit {
           } else {
             this.isVerified = 'notverified';
           }
-
-          // this.spinnerService.hideLoading();
         },
         (error) => {
-          // this.spinnerService.hideLoading();
           this.toastService.add({
             summary: 'Mobile Verification',
             severity: 'error',
@@ -429,13 +406,7 @@ export class CandidateProfileComponent implements OnInit {
         )
         .subscribe(
           (res) => {
-            // console.log(res);
             this.otpPopup = true;
-            // this.toastService.add({
-            //   severity: 'success',
-            //   summary: 'Send OTP',
-            //   detail: `OTP has been send successfully.`
-            // });
             this.spinnerService.hideLoading();
           },
           (error) => {
@@ -1869,8 +1840,6 @@ export class CandidateProfileComponent implements OnInit {
   userProjects: any;
 
   setupUpdateFromGroup() {
-    //console.log(this.modalType);
-
     if (this.modalType == 'skills') {
       this.removekeySkillData(0);
       this.userSkills.forEach((skData: any) => {
@@ -1920,18 +1889,12 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   flterPreferedLocation(e: any) {
-    // this.filteredFormatedCityForJobPreferance = JSON.parse(JSON.stringify(this.formattedCity));
-    // this.filteredFormatedCityForJobPreferance = this.formattedCity.filter((item: any, index: number) => {
-    //   return item.name.toLowerCase().includes(e?.filter?.toLowerCase() || '');
-    // }).slice(0, 100);
   }
 
   Languageitemss: any[] = [];
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages;
-    //console.log(temp);
-
     this.Languageitemss = [];
     let matchFound = 0;
 

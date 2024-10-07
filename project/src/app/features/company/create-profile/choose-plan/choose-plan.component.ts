@@ -19,10 +19,7 @@ export class ChoosePlanComponent implements OnInit {
   @ViewChild('premiumPackage', { static: true, read: ElementRef }) premiumPackageRef!: ElementRef;
   @ViewChild('platinumPackage', { static: true, read: ElementRef }) platinumPackageRef!: ElementRef;
   @ViewChild('enterprisePackage', { static: true, read: ElementRef }) enterprisePackageRef!: ElementRef;
-
-
   @Output() onStepSelection: EventEmitter<number> = new EventEmitter<number>();
-
 
   SubscriptionPlanConstants = SubscriptionPlanConstants
   SubscriptionPlanDetailsConstants: any = {
@@ -37,9 +34,7 @@ export class ChoosePlanComponent implements OnInit {
   fromPaymentPlan = false
   loginData: any
   subscriptionId: any
-  subscriptionPlan: any
-
-  
+  subscriptionPlan: any  
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
@@ -49,30 +44,12 @@ export class ChoosePlanComponent implements OnInit {
     private paypalService: PaymentService,
     private userService: UserService
   ) {
-
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = localStorage.getItem('loginData')
       if (this.loginData)
         this.loginData = JSON.parse(this.loginData)
-      // if(this.loginData?.subscriptionID && this.loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(this.loginData?.subscriptionExpiryDate) )
-      // {
-      //   this.toastService.add({
-      //     summary: 'Redirection error',
-      //     severity: 'error',
-      //     detail: 'Access denied',
-      //   });
-      //   this.router.navigate(['company/dashboard'])
-      // }
     }
   }
-
-  test() {
-    this.paymentService.createPaymentIntent({}).subscribe((e: any) => {
-      //console.log(e);
-
-    })
-  }
-
 
   ngOnInit(): void {
     this.fromPaymentPlan = this.router.url.split('/')[2] == 'paymentPlan' ? true : false
@@ -118,7 +95,6 @@ export class ChoosePlanComponent implements OnInit {
       error: (error: any) => {
         sessionStorage.setItem('errorPaymentApi', 'true')
         this.loadingService.hideLoading();
-        console.error('Error:', error);
         this.toastService.add({
           summary: 'Subscription',
           severity: 'error',
@@ -200,7 +176,6 @@ export class ChoosePlanComponent implements OnInit {
   }
 
   getSelectedDiv(val: string) {
-
     let activeDiv: ElementRef | undefined
 
     switch (val) {

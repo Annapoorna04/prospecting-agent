@@ -1,12 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
-import { CompanyFeatures } from '../../models/company.model';
 import { UserService } from '../../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
-import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'hb-update-user',
@@ -45,9 +42,7 @@ export class UpdateUserComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService
   ) {
-
     this.loginData = this.userService.getLoginData();
-
     this.route.params.subscribe((params: any) => {
       this.fetchedId = params.id
     })
@@ -70,18 +65,10 @@ export class UpdateUserComponent implements OnInit {
             this.userData.companyUserRoles = this.userData?.companyUserRoles?.map((e: any) => {
               return e?.companyUserRoleID
             })
-            console.log(this.userData.companyUserRoles);
             this.cloneRolePrevilage = this.userData.companyUserActivities.map((item: any) => ({
               featureID: item.featureID,
               companyActivityId: item.companyActivityId
             }));
-            console.log('cloned/', this.cloneRolePrevilage)
-
-
-
-            console.log(this.clonedUserRoles);
-
-
           }
         }, error: (err: Error) => {
           this.loadingService.hideLoading();
@@ -99,21 +86,6 @@ export class UpdateUserComponent implements OnInit {
         detail: "User ID not found!",
       });
     }
-
-    // this.companyService.getallcompanyfeatures().subscribe({
-    //   next: (res: any) => {
-    //     this.companyFeatures = res.data;
-    //     this.companyFeatures.forEach((feature: any) => {
-    //       feature.activity = '';
-    //     })
-    //   }, error: (err: Error) => {
-    //     this.toastService.add({
-    //       severity: 'error',
-    //       summary: 'Error - User Update',
-    //       detail: this.userService.getErrorMassage()
-    //     });
-    //   }
-    // })
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
@@ -138,9 +110,6 @@ export class UpdateUserComponent implements OnInit {
         fo.privilage = []
         return fo
       })
-
-
-      ////// if companyUserActivities is empty
 
       if (!this.userData?.companyUserActivities || this.userData?.companyUserActivities?.length == 0) {
         let selectedRoles: any = [];
@@ -170,21 +139,11 @@ export class UpdateUserComponent implements OnInit {
           }
         })
       }
-
-      console.log(this.featuresList);
-
-
-
-      ////// if companyUserActivities is not empty
-
-
       this.loadingService.hideLoading()
     })
   }
 
   checkNoAccessTableData(e: any, val: any) {
-    // console.log(e);
-    // console.log(val);
 
     if (e?.itemValue?.companyActivityName == 'No Access') {
       val.privilage = [e?.itemValue?.companyActivityId]
@@ -193,7 +152,6 @@ export class UpdateUserComponent implements OnInit {
 
       let createIndex: any
       if (val?.companyFeatureName == 'Job Posting') {
-        // createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Job Create');
         if (noAccessIndex !== -1) {
           noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId
           val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
@@ -207,9 +165,6 @@ export class UpdateUserComponent implements OnInit {
       if (val?.companyFeatureName == 'Interviewer Management') {
         createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
       }
-      // console.log(createIndex);
-
-
       const newActivityId = val.featuresActivities[createIndex].companyActivityId;
       if (!val.privilage.includes(newActivityId)) {
         val.privilage.push(newActivityId);
@@ -235,7 +190,6 @@ export class UpdateUserComponent implements OnInit {
         return;
       }
     }
-    console.log(this.userData);
 
     if (this.userData.firstName == '' || this.userData.lastName == '' || this.userData.companyUserRoles.length < 1) {
       this.toastService.add({
@@ -245,11 +199,6 @@ export class UpdateUserComponent implements OnInit {
       })
       return;
     }
-
-
-    // console.log('compare', this.compareData(this.cloneRolePrevilage, this.getUserPrivilage()))
-    // console.log('compareroles', this.compareData(this.clonedUserRoles, this.userData.companyUserRoles))
-    // console.log(this.userData)
 
     let isValueChange: boolean = this.userData?.isPrivilegeModified ? true : false;
 
@@ -263,9 +212,6 @@ export class UpdateUserComponent implements OnInit {
         }
       }
     }
-
-    // console.log(this.preparePayload(isValueChange));
-    // return
 
     this.loadingService.showLoading();
     this.companyService.updatecompanyuser(this.preparePayload(isValueChange)).subscribe({
@@ -396,27 +342,6 @@ export class UpdateUserComponent implements OnInit {
     if (this.userRoleChanged) {
       this.newUserPrivilage = JSON.parse(JSON.stringify(this.getUserPrivilage()))
     }
-
-    // this.companyService.getprivilegeforroles(this.userData.companyUserRoleIDs).subscribe({
-    //   next: (res: any) => {
-    //     console.log(res)
-    //     // const allFeaturePrivileges = res.data.flatMap((role: any) => role.featurePrivileges);
-    //     // const mergedPrivileges = allFeaturePrivileges.reduce((acc: { [x: string]: any; }, privilege: { featureID: any; activity: any; }) => {
-    //     //   const { featureID, activity } = privilege;
-    //     //   if (!acc[featureID] || this.activityHierarchy[activity] > this.activityHierarchy[acc[featureID].activity]) {
-    //     //     acc[featureID] = privilege;
-    //     //   }
-    //     //   return acc;
-    //     // }, {});
-    //     // const mergedPrivilegesArray = Object.values(mergedPrivileges);
-    //     // this.userData.companyUserActivities = mergedPrivilegesArray
-    //     // console.log(mergedPrivilegesArray)
-    //   }, error: (err: Error) => {
-    //     this.userData.companyUserActivities.forEach((feature: any) => {
-    //       feature.activity = ''
-    //     })
-    //   }
-    // })
   }
 
   compareData(arr1: any, arr2: any) {

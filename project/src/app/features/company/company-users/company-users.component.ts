@@ -1,14 +1,11 @@
 import { Component } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { ICompany } from '../../../core/interfaces/company';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
-import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
-import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
-import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { roles, userRoles, userRoleConstants } from '../../../shared/constants/shared.constants';
 import { ICountry } from '../../../shared/models/master-data.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
@@ -35,7 +32,6 @@ export class CompanyUsersComponent {
 
   constructor(
     public companyService: CompanyService,
-    private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private router: Router,
@@ -77,7 +73,6 @@ export class CompanyUsersComponent {
   showRoleError = false;
   displayActionModal: boolean = false;
 
-  // Edit User
   identityUserID: string | undefined = '';
   editUser: any | null = null;
   editUserModal: boolean = false;
@@ -137,8 +132,6 @@ export class CompanyUsersComponent {
     this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log({ data: data });
-
         this.getCompanyUsers()
       });
 
@@ -163,7 +156,6 @@ export class CompanyUsersComponent {
         role.checked = false;
       } else {
         role.checked = ev.target.checked;
-        //console.log('here', role)
         if (role.checked !== true) {
           this.showRoleError = true;
         } else {
@@ -179,25 +171,15 @@ export class CompanyUsersComponent {
 
     let formObject = <any>{}
     formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
-    // formObject.searchParameter = null
-    // formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
     formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
     formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
-    // formObject.action = null
     formObject.companyID = this.loginData?.companyID
     formObject.pageOffSet = this.currentPage
     formObject.pageSize = this.rowPerpage
     this.companyService.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
-      //console.log('Company Users Response:', response);
       this.users = response.data.companyUsers
       this.totalRecord = response.data.totalRecords
-      //console.log(this.users)
       this.loadingService.hideLoading()
-
-      // this.approvedUsers = response.filter((d: any) => d.isApproved);
-      // this.pendingUsers = response.filter((d: any) => !d.isApproved);
-      // //console.log('Pending Users List:', this.pendingUsers.length);
-      // this.updatePendingUsersCount();
     },
       (error: any) => {
         let errorMessage:any = sessionStorage.getItem('errorMassage')
@@ -256,7 +238,6 @@ export class CompanyUsersComponent {
 
   removeUser(index: any) {
     this.loadingService.showLoading()
-
     let formObject = <any>{}
     formObject.email = this.users[index].email
     formObject.userID = this.users[index].userID
@@ -266,7 +247,6 @@ export class CompanyUsersComponent {
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
-
         this.ngOnInit()
       },
       error: (err: any) => {
@@ -288,8 +268,6 @@ export class CompanyUsersComponent {
   }
 
   handleActionEvents(event: any) {
-    //console.log('Action Event from grid:', event);
-    //console.log('Current User:', this.currentUser);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
@@ -316,11 +294,6 @@ export class CompanyUsersComponent {
         this.editUser = event.data;
         this.deleteUserModal = true;
       }
-
-      // if ( this.currentUser?.email !== event.data.email ) {
-      //   this.editUser = event.data;
-      //   this.deleteUserModal = true;
-      // }
     }
   }
 
@@ -338,7 +311,6 @@ export class CompanyUsersComponent {
     }
 
     this.companyService.updateCompanyUser(user).subscribe(response => {
-      //console.log('Update user response:', response);
       if (response.status === 'Success') {
         this.toggleEditUserModal();
         this.getCompanyUsers();
@@ -379,9 +351,6 @@ export class CompanyUsersComponent {
       }
     })
   }
-  customSort(event: any) {
-    //console.log(event);
-  }
 
   toggleEditUserModal() {
     this.editUser = null;
@@ -395,7 +364,6 @@ export class CompanyUsersComponent {
   }
 
   showAssignRolePopup(user: any) {
-    //console.log('here', user)
     this.assignRole = {
       userId: user.userID,
       userName: user.firstName + ' ' + user.lastName,
@@ -409,14 +377,11 @@ export class CompanyUsersComponent {
 
   updateRole() {
     this.assignRole.showPopup = false
-    // TODO call api to update role here
   }
 
   deleteUser(index: any, isAdmin: any, user: any) {
-    console.log(user)
     let message: string = '';
     let status: string = '';
-    console.log(user);
     let loginData:any = this.userService.getLoginData()
     if (isAdmin) {
       this.toastService.add({
@@ -456,12 +421,9 @@ export class CompanyUsersComponent {
       reject: () => {
       }
     })
-    // this.toDeleteIndex = index
-    // this.deleteUserModal = true
   }
 
   onPageChange(e: any) {
-    //console.log(e)
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
     this.getCompanyUsers()
@@ -476,7 +438,6 @@ export class CompanyUsersComponent {
 
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
-        console.log(data)
         if (data.success) {
           this.loadingService.hideLoading();
           this.toastService.add({
@@ -540,20 +501,12 @@ export class CompanyUsersComponent {
     this.userListArray.removeAt(index)
   }
 
-
-
   async uploadClicked(dataSorted?: any) {
-
     this.loadingService.showLoading()
-
     if (!dataSorted) {
       this.showFileUpload = false;
       let temp = await this.readFile(this.selectedFile);
-      console.log(temp);
-
       this.finalResult = this.processExcelRetrievedData(temp)
-      console.log(this.finalResult);
-
     }
 
     if (this.finalResult.error) {
@@ -591,8 +544,6 @@ export class CompanyUsersComponent {
           });
 
           if (this.finalResult.successData.length > 0) {
-            // let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
-            // this.companyService.bulkUpload(this.loginData.userID, this.finalResult.successData).subscribe({
             let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
             temp1 = temp1.map((e: any) => {
               let fo = { ...e }
@@ -601,27 +552,12 @@ export class CompanyUsersComponent {
             })
             this.companyService.bulkUploadNew(temp1).subscribe({
               next: (data: any) => {
-
-                // data.data.invitedUserList.forEach((e: any) => {
-                //   if (e.message !== 'User Invited successfully ') {
-                //     let fo = <any>{}
-                //     fo.FirstName = e?.invitedUser?.firstName
-                //     fo.LastName = e?.invitedUser?.lastName
-                //     fo.Email = e?.invitedUser?.email
-                //     fo.UserType = e?.invitedUser?.userType
-                //     fo.remarks = e?.message
-                //     this.finalResult.failureData.push(fo)
-                //   }
-                // })
-
                 if (this.finalResult.failureData.length > 0) {
                   this.showBulkErrorReportTrue = true
                   this.failureData = this.finalResult.failureData
                   this.failureData.forEach((e: any) => {
                     this.addKeyUserList(e)
                   })
-                  console.log(this.userListForm.value);
-
                 }
                 else {
                   this.ngOnInit();
@@ -633,7 +569,6 @@ export class CompanyUsersComponent {
                 });
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
-                // console.log('error hit',err);
                 this.loadingService.hideLoading()
                 this.toastService.add({
                   severity: 'error',
@@ -681,7 +616,6 @@ export class CompanyUsersComponent {
   closeBulkUpload() {
     this.showFileUpload = false
     this.userListArray.clear();
-    console.log(this.userListArray);
   }
 
   failureData: any
@@ -696,7 +630,6 @@ export class CompanyUsersComponent {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true });
-        console.log('File data in JSON format:', jsonData);
         resolve(jsonData);
       };
       reader.onerror = (error) => {
@@ -733,7 +666,6 @@ export class CompanyUsersComponent {
   reUploadData() {
     this.userListForm.markAllAsTouched()
     if (this.userListForm.invalid) {
-
       this.toastService.add({
         severity: 'error',
         summary: 'Invalid data',
@@ -818,7 +750,4 @@ export class CompanyUsersComponent {
     })
     return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
   }
-
-
-
 }
