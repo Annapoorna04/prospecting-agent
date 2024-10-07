@@ -5,7 +5,7 @@
         <div class="container-fluid p-4">
             <div class="creditHead">
                 <div class="creditBar">
-                    <label>Credit Balance</label>
+                    <label for="credit-balance">Credit Balance</label>
                     <div style="position: relative;">
                         <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage"
                             [style]="{ height: '36px'}">
@@ -141,11 +141,11 @@
     [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
     <ng-template pTemplate="message">
         <div class="row mt-2">
-            <div class="col-md-5"><label>Payment Cycle:</label></div>
+            <div class="col-md-5"><label for="payment-cycle">Payment Cycle:</label></div>
             <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.paymentCycle | titlecase}}</div>
         </div>
         <div class="row mt-2">
-            <div class="col-md-5"><label>Subscription End Date:</label></div>
+            <div class="col-md-5"><label for="sub-end-date">Subscription End Date:</label></div>
             <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate | date:
                 'mediumDate'}}</div>
         </div>

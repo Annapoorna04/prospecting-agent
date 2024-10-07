@@ -91,7 +91,7 @@
       <div class="tile mt-4">
         <div class="row">
           <div class="col-lg-2 col-md-4">
-            <label>Company Logo</label>
+            <label for="company-logo">Company Logo</label>
             <div class="comp-logo">
               <img [src]="this.companyLogoUrl || images.dummy" alt="logo"/>
               <div class="upload">
@@ -150,7 +150,7 @@
           <div class="col-lg-10 col-md-8">
             <div class="row">
               <div class="col-lg-4 col-md-6">
-                <label>Phone number<span class="mandatory">*</span></label>
+                <label for="ph-number">Phone number<span class="mandatory">*</span></label>
                 <div class="row">
                   <div class="panel-group" id="accordion">
                     <app-country-picker
@@ -175,7 +175,7 @@
                 </div>
               </div>
               <div class="col-lg-4 col-md-6">
-                <label>Industry</label>
+                <label for="industry">Industry</label>
                 <hb-dropdown
                   optionLabel="industryName"
                   optionValue="industryID"
@@ -189,7 +189,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-4 col-md-6">
-                <label>Company Size</label>
+                <label for="company-size">Company Size</label>
                 <hb-dropdown
                   optionLabel="companySizeName"
                   optionValue="companySizeID"
@@ -201,7 +201,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-4 col-md-6">
-                <label
+                <label for="website-url"
                   >Company website URL <span class="mandatory">*</span></label
                 >
                 <hb-textinput
@@ -243,7 +243,7 @@
                 </hb-textinput>
               </div>
               <div class="col-lg-8 col-md-6">
-                <label>Company revenue/annum</label>
+                <label for="revenue">Company revenue/annum</label>
                 <hb-dropdown
                   optionLabel="companyRevenueName"
                   optionValue="companyRevenueID"
@@ -308,7 +308,7 @@
     <div class="tile mt-4">
       <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Company Benefits</label>
+          <label for="company-benefits">Company Benefits</label>
           <button
             pButton
             type="button"
@@ -491,7 +491,7 @@
     <div class="tile mt-4">
       <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Locations</label>
+          <label for="locations">Locations</label>
           <button
             pButton
             type="button"
@@ -555,7 +555,7 @@
       <form [formGroup]="locationFormGroup" (ngSubmit)="closeModal()">
         <div class="row py-4">
           <div class="col-lg-12 col-md-12" style="position: relative">
-            <label>Street Address</label>
+            <label for="street-address">Street Address</label>
 
             <div
               class="p-inputgroup"
@@ -614,7 +614,7 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <label>Country</label>
+            <label for="country">Country</label>
             <hb-dropdown
               optionLabel="countryName"
               optionValue="countryID"
@@ -629,7 +629,7 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>State</label>
+            <label for="state">State</label>
             <hb-dropdown
               optionLabel="stateName"
               optionValue="stateID"
@@ -644,7 +644,7 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-4 col-md-6">
-            <label>City</label>
+            <label for="city">City</label>
             <hb-dropdown
               optionLabel="cityName"
               optionValue="cityID"
@@ -659,7 +659,7 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <label>Zip/Postal Code</label>
+            <label for="postal">Zip/Postal Code</label>
             <hb-textinput
               ngDefaultControl
               [control]="locationFormGroup.controls.zipCode"
@@ -737,7 +737,7 @@
     <div class="tile mt-4">
       <div class="row social-media">
         <div class="col-lg-12 col-md-12 col-sm-12">
-          <label>Social Media</label>
+          <label for="socials">Social Media</label>
           <button
             pButton
             type="button"
@@ -808,7 +808,7 @@
       <form [formGroup]="socialMediaFormGroup" (ngSubmit)="addSocialMedia()">
         <div class="row py-4">
           <div class="col-lg-4 col-md-6">
-            <label>Select</label>
+            <label for="socialselects">Select</label>
             <hb-dropdown
               optionLabel="socialMediaName"
               optionValue="socialMediaID"
@@ -823,7 +823,7 @@
             </hb-dropdown>
           </div>
           <div class="col-lg-8 col-md-6">
-            <label>URL</label>
+            <label for="url">URL</label>
             <hb-textinput
               ngDefaultControl
               [control]="socialMediaFormGroup.controls.socialMediaLink"

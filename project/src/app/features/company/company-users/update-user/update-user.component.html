@@ -96,28 +96,28 @@
                 <div class="mt-2 p-4">
 
                     <div class="row align-items-center">
-                        <div class="col-md-2"><label>First Name</label></div>
+                        <div class="col-md-2"><label for="first-name">First Name</label></div>
                         <div class="col-md-6">
                             <input type="text" pInputText [(ngModel)]="this.userData.firstName" />
                         </div>
                     </div>
 
                     <div class="row align-items-center mt-3">
-                        <div class="col-md-2"><label>Last Name</label></div>
+                        <div class="col-md-2"><label for="last-name">Last Name</label></div>
                         <div class="col-md-6">
                             <input type="text" pInputText [(ngModel)]="this.userData.lastName" />
                         </div>
                     </div>
 
                     <div class="row align-items-center mt-3">
-                        <div class="col-md-2"><label>Email Address</label></div>
+                        <div class="col-md-2"><label for="email-address">Email Address</label></div>
                         <div class="col-md-6">
                             <input type="text" pInputText [ngModel]="this.userData?.email" readonly style="background-color: #D8DFE7;" />
                         </div>
                     </div>
 
                     <div class="row align-items-center mt-3">
-                        <div class="col-md-2"><label>Status</label></div>
+                        <div class="col-md-2"><label for="status">Status</label></div>
                         <div class="col-md-6">
                             <div class="flex flex-wrap gap-3"
                                 style="display: flex;flex-direction: row;gap: 10px; align-items: center;">
@@ -135,7 +135,7 @@
                     </div>
 
                     <div class="row mt-3 align-items-center">
-                        <div class="col-md-2"><label>Access Level</label></div>
+                        <div class="col-md-2"><label for="access-level">Access Level</label></div>
                         <div class="col-md-6">
                             <div class="grid-container">
                                 <div *ngFor="let role of allRoles"
@@ -149,11 +149,11 @@
                     </div>
 
                     <div class="row mt-3">
-                        <div class="col-md-2 mt-3"><label>Activity</label></div>
+                        <div class="col-md-2 mt-3"><label for="activity">Activity</label></div>
                         <div class="row col-md-9">
                             <ng-container>
                                 <div class="row mt-3" *ngFor="let data of featuresList">
-                                    <div class="col-md-3 col-sm-6 flex items-center"><label>
+                                    <div class="col-md-3 col-sm-6 flex items-center"><label for="feature-name">
                                             {{data?.companyFeatureName}} :
                                         </label></div>
                                     <div class="col-md-4">
