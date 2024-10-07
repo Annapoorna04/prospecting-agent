@@ -53,25 +53,25 @@
                                 <ng-template pTemplate="header">
                                     <tr>
 
-                                        <th pSortableColumn="userID" style="width:20%;text-align: center;">Plain Name
+                                        <th scope="col" pSortableColumn="userID" style="width:20%;text-align: center;">Plain Name
                                             <p-sortIcon field="userID"></p-sortIcon>
                                         </th>
-                                        <th pSortableColumn="firstName" style="width:20%;text-align: center;">Status
+                                        <th scope="col" pSortableColumn="firstName" style="width:20%;text-align: center;">Status
                                             <p-sortIcon field="firstName"></p-sortIcon>
                                         </th>
-                                        <th pSortableColumn="lastName" style="width:20%;text-align: center;">Amount Paid
+                                        <th scope="col" pSortableColumn="lastName" style="width:20%;text-align: center;">Amount Paid
                                             <p-sortIcon field="lastName"></p-sortIcon>
                                         </th>
-                                        <th pSortableColumn="email" style="width:20%;text-align: center;">Total Credits
+                                        <th scope="col" pSortableColumn="email" style="width:20%;text-align: center;">Total Credits
                                             Bought <p-sortIcon field="email"></p-sortIcon></th>
-                                        <th pSortableColumn="roleName" style="width:20%;text-align: center;">Used
+                                        <th scope="col" pSortableColumn="roleName" style="width:20%;text-align: center;">Used
                                             Credits
                                             <p-sortIcon field="roleName"></p-sortIcon>
                                         </th>
-                                        <th style="width:20%;text-align: center;">Balance Credits</th>
-                                        <th style="width:20%;text-align: center;">Purchase Date </th>
-                                        <th style="width:20%;text-align: center;">Mode Of Payment </th>
-                                        <th style="width:20%;text-align: center;">Actions </th>
+                                        <th scope="col" style="width:20%;text-align: center;">Balance Credits</th>
+                                        <th scope="col" style="width:20%;text-align: center;">Purchase Date </th>
+                                        <th scope="col" style="width:20%;text-align: center;">Mode Of Payment </th>
+                                        <th scope="col" style="width:20%;text-align: center;">Actions </th>
                                     </tr>
                                 </ng-template>
                                 <ng-template pTemplate="body" let-paymentData let-i="rowIndex">
@@ -160,9 +160,9 @@
                 <p-table [value]="product" [tableStyle]="{ 'min-width': '50rem' }">
                     <ng-template pTemplate="header">
                         <tr>
-                            <th>Date</th>
-                            <th>Description</th>
-                            <th>Amount</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Amount</th>
                             
                         </tr>
                     </ng-template>

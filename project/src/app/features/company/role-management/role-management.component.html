@@ -55,25 +55,24 @@
                     <p-table [value]="allRoles" styleClass="p-datatable-striped" [tableStyle]="{'min-width': '50rem'}">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th
+                                <th scope="col"
                                     style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Role Name </th>
-                                <th
+                                <th scope="col"
                                     style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Description
                                 </th>
-                                <th
+                                <th scope="col"
                                     style="min-width: max-content;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Associated&nbsp;Users
                                 </th>
                                 <ng-container *ngFor="let feature of allRoles[0]?.featuresActivities">
-                                    <th
+                                    <th scope="col"
                                         style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                         {{feature.companyFeatureName}}
                                     </th>
                                 </ng-container>
-                                <!-- *ngIf="companyService.getRoleManagementPrivilege(9) == 'Delete'" -->
-                                <th
+                                <th scope="col"
                                     style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
                                     Action </th>
                             </tr>

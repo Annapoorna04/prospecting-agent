@@ -356,7 +356,4 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   navigateToInterviewView(scheduledId: number | undefined) {
     this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
   }
-
-
-
 }

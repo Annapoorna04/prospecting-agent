@@ -305,14 +305,14 @@
                                         Skills</h3>
                                 </div>
                                 <div style="width: 100%;overflow: auto;margin-bottom: 12px;">
-                                    <table *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
+                                    <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
                                         <thead>
                                             <tr>
-                                                <th style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
-                                                <th style="padding: 10px;">Month of Experience<span
+                                                <th scope="col" style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
+                                                <th scope="col" style="padding: 10px;">Month of Experience<span
                                                         class="mandatory">*</span></th>
-                                                <th style="padding: 10px;text-align: center;">Is Primary</th>
-                                                <th style="padding: 10px;text-align: center;">Actions</th>
+                                                <th scope="col" style="padding: 10px;text-align: center;">Is Primary</th>
+                                                <th scope="col" style="padding: 10px;text-align: center;">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody formArrayName="keySkillData">

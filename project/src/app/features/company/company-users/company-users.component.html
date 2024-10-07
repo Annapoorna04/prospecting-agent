@@ -21,12 +21,8 @@
                             <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
                         </div>
                     </div>
-                    <!-- <h3 class="inner-title mb-1">Users :&nbsp;<span class="username primary-clr-text">Test</span></h3> -->
-                    <!-- <h6>Admin :&nbsp;<span class="username">syamini@scadea.com</span></h6> -->
                 </div>
             </div>
-            <!-- bulk upload----------------------------------------------------------------------------- -->
-            <!-- TODO: Work on Bulk Upload in Future -->
             <div class="tile mt-3" *ngIf="companyService.getRoleManagementPrivilege(3,'Update')">
                 <label class="mb-3" style="color: black; font-size: 18px;">Bulk Upload</label>
                 <form action="">
@@ -61,20 +57,6 @@
             <div class="companyUser__title mt-3">
                 <form [formGroup]="searchForm" class="companyUser__content">
                     <div class="row g-4">
-                        <!-- <div class="col-lg-4 col-md-6 col-12">
-                            <div class="row g-4">
-                                <div class="col-lg-8 col-md-6 col-12">
-                                    <ng-select placeholder="Bulk Action">
-                                        <ng-option value="active">Delete</ng-option>
-                                    </ng-select>
-                                </div>
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <button class="p-button-primary p-button" style="height: 36px;">
-                                        Apply
-                                    </button>
-                                </div>
-                            </div>
-                        </div> -->
                         <div class="col-lg-6 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row align-items-start align-items-lg-center align-items-md-center gap-3"
                             style="margin-top: 24px;">
                             <label for="" class="m-0" style="color: black;"> Search:</label>
@@ -84,31 +66,12 @@
                         <div class="col-lg-6 col-md-6 col-12">
                             <div class="row g-4">
                                 <div class="col-lg-6 col-md-6 col-12">
-                                    <!-- <select [formControlName]="'accessLevel'" (change)="getCompanyUsers()"
-                                        class="form-select form-select-lg " aria-label=".form-select-lg example">
-                                        <option selected [disabled]="true" [value]="null">Access Level</option>
-                                        <option *ngFor="let role of roleList" [value]="role.value"
-                                            style="display: flex;flex-direction: row; gap: 6px;align-items: center;margin: 4px 0px;">
-                                            <span for="ny">{{role.name}}</span>
-                                        </option>
-                                    </select> -->
-                                    <!-- (change)="getCompanyUsers()" -->
                                     <ng-select [formControlName]="'accessLevel'"  (change)="getCompanyUsers()" placeholder="Access Level">
                                         <ng-option *ngFor="let role of allRoles"
                                             [value]="role?.companyRoleName">{{role?.companyRoleName}}</ng-option>
                                     </ng-select>
                                 </div>
                                 <div class="col-lg-6 col-md-6 col-12">
-                                    <!-- <select [formControlName]="'action'" (change)="getCompanyUsers()"
-                                        class="form-select form-select-lg " aria-label=".form-select-lg example">
-                                        <option selected [disabled]="true" [value]="null">Action</option>
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="reject">Rejected</option>
-                                        <option value="pending">Pending</option>
-                                        <option value="delete">Deleted</option>
-                                    </select> -->
-
                                     <ng-select [formControlName]="'action'" placeholder="Action"
                                         (change)="getCompanyUsers()">
                                         <ng-option value="active">Active</ng-option>
@@ -122,111 +85,32 @@
                         </div>
                     </div>
                 </form>
-                <!-- <div class="table">
-                    <table>
-                        <thead>
-                            <tr class="tr__head" style="width: 100%;">
-                                <th style="width: 10%;">
-                                    <div class=" d-flex justify-content-center gap-3">
-                                        <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
-                                        <p class="labelHead_text m-0">ID</p>
-                                    </div>
-                                </th>
-                                <th class="labelHead_text" style="width: 10%;">First Name</th>
-                                <th class="labelHead_text" style="width: 10%;">Last Name</th>
-                                <th class="labelHead_text" style="width: 30%;">Email</th>
-                                <th class="labelHead_text" style="width: 25%;">Access Level</th>
-                                <th class="labelHead_text" style="width: 5%;">Status</th>
-                                <th class="labelHead_text" style="width: 10%;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="d-flex justify-content-center gap-3">
-                                        <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
-                                        <label class="form-check-label mb-0  " for="flexCheckDefault"
-                                            style="color: black;">
-                                            HB0001
-                                        </label>
-                                    </div>
-                                </td>
-                                <td>
-                                    Susheel Kumar
-                                </td>
-                                <td>
-                                    Gardas
-                                </td>
-                                <td>
-                                    susheel.gardas&#64;scadea.com
-                                </td>
-                                <td> <span style="color: #1BA80F;cursor: pointer;"
-                                        (click)="showAssignRolePopup()">Assign Role</span> </td>
-                                <td>Active</td>
-                                <td>
-                                    <div class="d-flex gap-2">
-                                        <div style="cursor: pointer;" routerLink="/company/users/update-user/1">
-                                            <svg width="25" height="25" viewBox="0 0 25 25" fill="none"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <g clip-path="url(#clip0_110_24799)">
-                                                    <path
-                                                        d="M19.4479 20.8334H4.17014V5.55564H13.3507L14.7396 4.16675H4.17014C3.80178 4.16675 3.44851 4.31308 3.18805 4.57354C2.92758 4.83401 2.78125 5.18728 2.78125 5.55564V20.8334C2.78125 21.2018 2.92758 21.555 3.18805 21.8155C3.44851 22.076 3.80178 22.2223 4.17014 22.2223H19.4479C19.8163 22.2223 20.1695 22.076 20.43 21.8155C20.6905 21.555 20.8368 21.2018 20.8368 20.8334V10.4167L19.4479 11.8056V20.8334Z"
-                                                        fill="#808280" />
-                                                    <path
-                                                        d="M23.2845 4.05555L20.9442 1.71527C20.8403 1.61113 20.7169 1.5285 20.5811 1.47212C20.4452 1.41574 20.2996 1.38672 20.1525 1.38672C20.0054 1.38672 19.8598 1.41574 19.7239 1.47212C19.5881 1.5285 19.4647 1.61113 19.3609 1.71527L9.84002 11.2917L9.06918 14.6319C9.03635 14.7939 9.0398 14.961 9.07929 15.1215C9.11879 15.2819 9.19335 15.4316 9.2976 15.5597C9.40186 15.6879 9.53323 15.7913 9.68225 15.8627C9.83127 15.934 9.99425 15.9714 10.1595 15.9722C10.2449 15.9816 10.331 15.9816 10.4164 15.9722L13.7845 15.2292L23.2845 5.63888C23.3886 5.53502 23.4712 5.41163 23.5276 5.27579C23.584 5.13994 23.613 4.9943 23.613 4.84722C23.613 4.70013 23.584 4.5545 23.5276 4.41865C23.4712 4.2828 23.3886 4.15941 23.2845 4.05555ZM13.0622 13.9444L10.5206 14.5069L11.1109 11.9861L18.2775 4.77083L20.2359 6.72916L13.0622 13.9444ZM21.0206 5.94444L19.0622 3.98611L20.1386 2.88888L22.1109 4.86111L21.0206 5.94444Z"
-                                                        fill="#808280" />
-                                                </g>
-                                                <defs>
-                                                    <clipPath id="clip0_110_24799">
-                                                        <rect width="25" height="25" fill="white" />
-                                                    </clipPath>
-                                                </defs>
-                                            </svg>
-
-                                        </div>
-                                        <div style="cursor: pointer;" (click)="deleteUser()">
-                                            <svg width="25" height="25" viewBox="0 0 25 25" fill="none"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <path
-                                                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                                                    fill="#FF1925" />
-                                            </svg>
-
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div> -->
 
                 <div class="card">
                     <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th style="width:10%;text-align: center;">
+                                <th scope="col" style="width:10%;text-align: center;">
                                     <span>
                                         <p-checkbox name="groupname" value="a"></p-checkbox>
                                     </span>
                                 </th>
-                                <!-- <th pSortableColumn="userID" style="width:20%;text-align: center;">ID <p-sortIcon
-                                        field="userID"></p-sortIcon></th> -->
-                                <th pSortableColumn="firstName" style="width:20%;text-align: center;">First Name
+                                <th scope="col" pSortableColumn="firstName" style="width:20%;text-align: center;">First Name
                                     <p-sortIcon field="firstName"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="lastName" style="width:20%;text-align: center;">Last Name
+                                <th scope="col" pSortableColumn="lastName" style="width:20%;text-align: center;">Last Name
                                     <p-sortIcon field="lastName"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="email" style="width:20%;text-align: center;">Email <p-sortIcon
+                                <th scope="col" pSortableColumn="email" style="width:20%;text-align: center;">Email <p-sortIcon
                                         field="email"></p-sortIcon></th>
-                                <th pSortableColumn="roleName" style="width:20%;text-align: center;">Access Level
+                                <th scope="col" pSortableColumn="roleName" style="width:20%;text-align: center;">Access Level
                                     <p-sortIcon field="roleName"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="invitationStatus" style="width:20%;text-align: center;">Invitation Status
+                                <th scope="col" pSortableColumn="invitationStatus" style="width:20%;text-align: center;">Invitation Status
                                     <p-sortIcon field="invitationStatus"></p-sortIcon>
                                 </th>
-                                <th style="width:20%;text-align: center;">Status</th>
-                                <th style="width:20%;text-align: center;"
+                                <th scope="col" style="width:20%;text-align: center;">Status</th>
+                                <th scope="col" style="width:20%;text-align: center;"
                                     *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
                                     Action </th>
                             </tr>
@@ -236,20 +120,13 @@
                                 <td style="text-align: center;">
                                     <p-checkbox name="groupname" value="a"></p-checkbox>
                                 </td>
-                                <!-- <td>{{user?.userID}}</td> -->
                                 <td>{{user?.firstName}}</td>
                                 <td>{{user?.lastName}}</td>
                                 <td>{{user?.email}}</td>
-                                <!-- (click)="showAssignRolePopup(user)" -->
                                 <td style="cursor: pointer;">
-                                    <!-- <ng-container *ngIf="!user?.roleName">
-                                        <span style="color: #1BA80F;cursor: pointer;"
-                                            (click)="showAssignRolePopup()">Assign Role</span>
-                                    </ng-container> -->
                                     @if(user?.userID > 0){
                                         <ng-container *ngIf="user?.companyUserRoles?.length > 0">
                                             <span *ngFor="let data of user?.companyUserRoles;let last = last">
-                                                <!-- {{getRoleId(data.companyUserRoleID,'')}} -->
                                                 {{data?.companyRoleName}}
                                                 <span *ngIf="!last">,</span>
                                             </span>
@@ -266,10 +143,6 @@
                                 </td>
                                 <td>
                                     <span>
-                                        <!-- <span>
-                                            {{!user?.isApproved ? 'Pending Approval' : user?.isActive ? 'Active' :
-                                            'Inactive' }}
-                                        </span> -->
                                         <span [ngClass]="{
                                                 'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
                                               }">
@@ -279,7 +152,6 @@
                                         </span>
                                     </span>
                                 </td>
-                                <!-- -->
                                 <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
                                     @if(user?.userID > 0){
                                         <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
@@ -293,18 +165,11 @@
                                                 </span>
                                             </div>
                                             }
-                                            <!-- <div style="cursor: pointer;"
-                                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"> -->
-                                            <!-- <span class="material-symbols-outlined" style="color: #c72c2c">
-                                                    delete
-                                                    </span> -->
-                                            <!-- @if(this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN'){ -->
     
                                             @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
                                             this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
                                             (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
                                             @if(user.isActive){
-                                            <!--  -->
     
                                             <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
                                                 class="me-2 p-button-danger actionButtons" type="button" pButton
@@ -317,9 +182,6 @@
                                                 label="Activate"></button>
                                             }
                                             }
-                                            <!-- } -->
-    
-                                            <!-- </div> -->
                                             <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted )"
                                                 style="cursor: pointer;">
                                                 <svg (click)="approveUser(i)" width="100" height="31" viewBox="0 0 100 31"
@@ -373,7 +235,6 @@
         <hb-email-footer></hb-email-footer>
     </div>
 
-    <!-- ACTION MODAL -->
     <p-dialog [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
         <h5>Are you sure?</h5>
         <p>Please give a valid reason</p>
@@ -383,7 +244,6 @@
     </p-dialog>
 </div>
 
-<!-- DELETE USER MODAL -->
 <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteUserModal" [modal]="true"
     [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '40vw'}" [baseZIndex]="10000"
     [draggable]="false" [resizable]="false">
@@ -429,7 +289,6 @@
     </ng-template>
 </p-dialog>
 
-<!-- EDIT USER MODAL -->
 <p-dialog header="Title" header="Header" [(visible)]="editUserModal" [modal]="true"
     [style]="{width: '50vw', 'min-height': '500px'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
     <ng-template pTemplate="header">
@@ -527,7 +386,6 @@
                 </div>
             </div>
             <div class="row">
-                <!-- <hb-checkbox label="Is Active" name="isActive" value="isActive" [control]="editUserForm.controls.isActive"></hb-checkbox> -->
                 <p-checkbox formControlName="isActive" label="Is Active" value="Is Active" [binary]="true"></p-checkbox>
             </div>
         </form>
@@ -572,11 +430,6 @@
     <ng-template pTemplate="body">
 
         <div style="display: flex;flex-direction: column;gap: 10px;">
-
-            <!-- <div style="padding: 20px 10px;">
-                Here is the error report of bulk upload.
-            </div> -->
-
             <div class="" style="gap: 10px;">
                 <div>Total Data: {{finalResult.total}}</div>
                 <div>Total uploaded: {{ finalResult.successData.length}}</div>
@@ -701,6 +554,5 @@
     </ng-template>
 
 </p-dialog>
-
 
 <hb-spinner></hb-spinner>

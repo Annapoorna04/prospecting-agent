@@ -41,17 +41,16 @@
                     <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th pSortableColumn="couponCode" style="width:20%;text-align: center;">Cupon Code </th>
-                                <th pSortableColumn="limit" style="width:20%;text-align: center;">Redeem Limit
+                                <th scope="col" pSortableColumn="couponCode" style="width:20%;text-align: center;">Cupon Code </th>
+                                <th scope="col" pSortableColumn="limit" style="width:20%;text-align: center;">Redeem Limit
                                 </th>
-                                <th pSortableColumn="reuseIntervalDays" style="width:20%;text-align: center;">Reusable Interval Days
+                                <th scope="col" pSortableColumn="reuseIntervalDays" style="width:20%;text-align: center;">Reusable Interval Days
                                 </th>
-                                <th pSortableColumn="reuseLimit" style="width:20%;text-align: center;">Reusable Limit</th>
-                                <th pSortableColumn="expirationDate" style="width:20%;text-align: center;">Expiration Date
-                                    <!-- <p-sortIcon field="roleName"></p-sortIcon> -->
+                                <th scope="col" pSortableColumn="reuseLimit" style="width:20%;text-align: center;">Reusable Limit</th>
+                                <th scope="col" pSortableColumn="expirationDate" style="width:20%;text-align: center;">Expiration Date
                                 </th>
-                                <th pSortableColumn="points" style="width:20%;text-align: center;">Points</th>
-                                <th style="width:20%;text-align: center;">Action </th>
+                                <th scope="col" pSortableColumn="points" style="width:20%;text-align: center;">Points</th>
+                                <th scope="col" style="width:20%;text-align: center;">Action </th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-user let-i="rowIndex">
@@ -74,14 +73,6 @@
                             </tr>
                         </ng-template>
                     </p-table>
-                    <!-- <div style="    width: 100%;
-                    display: flex;
-                    justify-content: end;
-                    align-items: end;">
-                        <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
-                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10,20,30]"></p-paginator>
-                    </div> -->
-
                 </div>
             </div>
         </div>

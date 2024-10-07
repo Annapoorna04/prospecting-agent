@@ -5,7 +5,6 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -51,7 +50,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   filteredCountryList: any[] = [];
   textVal: any;
   phoneUtil = libphonenumber.PhoneNumberUtil.getInstance();
-  private countryCodeUrl = 'assets/data/country-code.json';
   valid: boolean = false;
   elementBlurred: boolean = false;
   elementKeydownErrorShow: boolean = false;
@@ -1544,11 +1542,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    // this.interviewerService.isPhoneVerified$.pipe(takeUntil(this._destroy)).subscribe((isVerified:string)=>{
-    //   this.verifybutton = isVerified;
-    // })
-
-
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {
@@ -1564,8 +1557,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       if (this.defaultCountry) {
         this.defaultCountry = `+${this.defaultCountry}`;
         let temp = [...this.countryList];
-        //console.log(temp);
-
         if (this.isCanada) {
           temp = temp.filter((e: any) => {
             if (e.name.common == "Canada") {
@@ -1589,22 +1580,14 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       }
       this.filteredCountryList = [...this.countryList];
     });
-    // })
   }
 
   getCountryDataAll(): Observable<any> {
-    // return this.http.get('https://restcountries.com/v3.1/all');
     const filePath = 'assets/country.json';
     return this.http.get(filePath);
   }
 
-  // getCountryCodeData(): Observable<any> {
-  //     return this.http.get(this.countryCodeUrl);
-  // }
-
   focusTextField() {
-    // console.log(this.selectedCountry)
-    // console.log(this.filteredCountryList)
     this.verifybutton = '';
     if (!this.selectedCountry) {
       this.valid = false;
@@ -1624,7 +1607,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         countryDetail: null,
       });
     }
-    // this.textVal = null;
     this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
       setTimeout(() => {
@@ -1667,18 +1649,12 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   onSearch(e: any) {
-    //console.log('search', this.selectedCountry)
     this.filteredCountryList = [...this.countryList];
     let temp: any[] = [];
     temp = this.filteredCountryList.filter((data: any) => {
       if (isNaN(+e.term)) {
         return data.name.common.toLowerCase().includes(e.term.toLowerCase());
       } else {
-        // if (e.term.startsWith('+')) {
-        //   e.term = e.term.slice(1);
-        // }
-        // return tempp.includes(e.term);
-        // let tempp = data.dial_code.slice(1);
         return data.dial_code.includes("+" + e.term.replace('+', ''))
       }
     });
@@ -1723,8 +1699,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   handleBlur(event: any) {
-    console.log('element blurred');
-
     this.elementBlurred = true;
   }
 
@@ -1732,7 +1706,6 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
     if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
       this.selectedCountry = changes["defaultCountry"].currentValue
-      //console.log(this.selectedCountry)
       this.ngOnInit()
     }
     if (this.defaultNumber) {

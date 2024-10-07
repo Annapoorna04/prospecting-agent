@@ -25,14 +25,10 @@
                         <div class="tile job-tile">
                             <div class="row">
                                 <div class="col-12" style="display: flex;justify-content: end;">
-
-
                                     <button pButton type="button" icon="pi pi-pencil" iconPos="left"
                                         class="float-left p-button-primary p-button-rounded edit-button view-jobs-btn-rounded"
                                         (click)="openHeaderModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
                                     </button>
-
-
                                 </div>
                                 <div class="col-12">
                                     <div class="row">
@@ -414,22 +410,18 @@
                                             class="p-button-outlined p-button-tertiary add-more-btn add-more add-rnd"
                                             (click)="addInterviewDetailsModel()"></button>
                                     </div>
-                                    <!-- <hb-grid [data]="jobInterviewRounds" [headerColumns]="gridColumns"
-                                        [paginator]="false" [rows]="jobInterviewRounds.length" [filtersRow]="false"
-                                        [actions]="true" [customActions]="gridActions"
-                                        (actionEvents)="handleActionEvents($event)"></hb-grid> -->
                                     <p-table [value]="jobInterviewRounds" [tableStyle]="{ 'min-width': '50rem' }"
                                         class="interview-rounds">
                                         <ng-template pTemplate="header">
                                             <tr>
-                                                <th>Round</th>
-                                                <th>Interview Type</th>
-                                                <th>Interview Round Type</th>
-                                                <th>Interviewer Overall Experience</th>
-                                                <th>Mandatory(Interviewer Relevant Experience)</th>
-                                                <th>External Interviewer</th>
-                                                <th>Automatic Schedule</th>
-                                                <th>Actions</th>
+                                                <th scope="col">Round</th>
+                                                <th scope="col">Interview Type</th>
+                                                <th scope="col">Interview Round Type</th>
+                                                <th scope="col">Interviewer Overall Experience</th>
+                                                <th scope="col">Mandatory(Interviewer Relevant Experience)</th>
+                                                <th scope="col">External Interviewer</th>
+                                                <th scope="col">Automatic Schedule</th>
+                                                <th scope="col">Actions</th>
                                             </tr>
                                         </ng-template>
                                         <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
@@ -582,12 +574,6 @@
                                                     [required]="true" [allowDecimals]="false">
                                                 </hb-numeric>
                                             </div>
-                                            <!-- <div>
-                                                <hb-numeric [control]="jobPostFormGroup.controls.interviewRound"
-                                                    [label]="'Interview Round'" [showIncrementButtons]="true"
-                                                    [minValue]="1" [required]="true">
-                                                </hb-numeric>
-                                            </div> -->
                                             <div>
                                                 <label>Pay Scale Period<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
@@ -673,10 +659,6 @@
                                     </ng-template>
                                 </p-dialog>
 
-
-
-                                <!-- add qualification modal--------------------------------------- -->
-
                                 <p-dialog
                                     [header]="currentUpdateData === null ? 'Add Qualification' : 'Edit Qualification'"
                                     [(visible)]="showQualificationModal" [modal]="true"
@@ -719,9 +701,6 @@
 
                                 </p-dialog>
 
-
-                                <!-- add required skills modal--------------------------------------- -->
-
                                 <p-dialog
                                     [header]="currentUpdateData === null ? 'Add Required Skill' : 'Edit Required Skill'"
                                     [(visible)]="showReqSkillsModal" [modal]="true"
@@ -758,8 +737,6 @@
                                         </div>
                                     </div>
                                 </p-dialog>
-
-                                <!-- add desired skills modal--------------------------------------- -->
 
                                 <p-dialog
                                     [header]="currentUpdateData === null ? 'Add Desired Skill' : 'Edit Desired Skill'"
@@ -803,8 +780,6 @@
                     <div class="row mt-1">
                         <div class="col-12 d-flex gap-2 flex-wrap">
                             @if(this.jobPostData.status.toUpperCase() === 'DRAFTED' ){
-                            <!-- <button pButton class="p-button-secondary me-2" label="Save draft" (click)="redraft()"
-                                style="border-radius: 5px;"></button> -->
                                 <button pButton style="border-radius: 5px;" class="p-button-primary me-2" label="Submit"
                                 (click)="onSubmit()"></button>
                             }
@@ -827,7 +802,6 @@
         </div>
     </div>
     <ng-container *ngIf="jobPostData">
-        <!-- DELETE JOB POST MODAL -->
         <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobModal" [modal]="true"
             [contentStyle]="{'overflow':'auto'}" [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false"
             [resizable]="false">
@@ -837,8 +811,6 @@
                     undone.
                 </p>
             </ng-template>
-            <!-- <pre>{{selectedCategoryToBeDeleted | json}}</pre>
-            <pre>{{selectedDataToBeDeleted | json}}</pre> -->
             <ng-template pTemplate="footer">
                 <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
                     (click)="onJobPostDelete(selectedCategoryToBeDeleted,selectedDataToBeDeleted)"></button>
@@ -847,7 +819,6 @@
             </ng-template>
         </p-dialog>
 
-        <!-- Job Post Interview Details -->
         <p-dialog class="popup-dialog" [header]="
     isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()
   " [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: 'clamp(75vw,80%,700px)', height: '25vw' }"
@@ -872,16 +843,6 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
-                    <!-- <div>
-                            <hb-dropdown [label]="'Interviewer Designation'"
-                                [control]="jobPostInterviewFormGroup.controls.interviewingRole"
-                                optionValue="interviewerDesignationID" optionLabel="interviewerDesignationName"
-                                [options]="masterData.interviewerDesignations || []" [required]="true"
-                                placeholder="Select Interviewer Designation" [showClear]="false"
-                                requiredErrorMessage="This field cannot be left blank.">
-                            </hb-dropdown>
-                        </div> -->
-
                     <div>
                         <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [required]="true" [control]=" 
                 jobPostInterviewFormGroup.controls.interviewerExperence
@@ -946,11 +907,11 @@
                             <table *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
                                 <thead>
                                     <tr>
-                                        <th style="padding: 10px;">Skill</th>
-                                        <th style="padding: 10px;">Candidate Relevant Experience</th>
-                                        <th style="padding: 10px;text-align: center;">Interviewer Relevant
+                                        <th scope="col" style="padding: 10px;">Skill</th>
+                                        <th scope="col" style="padding: 10px;">Candidate Relevant Experience</th>
+                                        <th scope="col" style="padding: 10px;text-align: center;">Interviewer Relevant
                                             Experience</th>
-                                        <th style="padding: 10px;text-align: center;">Required</th>
+                                        <th scope="col" style="padding: 10px;text-align: center;">Required</th>
                                     </tr>
                                 </thead>
                                 <tbody formArrayName="interviewRoundSkills">
@@ -1064,12 +1025,12 @@
                 <table style="width:100%" class="table table-bordered">
                     <thead>
                         <tr>
-                            <th style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>
-                            <th style="padding: 10px;" class="table-bg">Experience (Yr)</th>
-                            <th style="padding: 10px;text-align: center;" class="table-bg">Beginner&nbsp;Level</th>
-                            <th style="padding: 10px;text-align: center;" class="table-bg">Intermediate&nbsp;Level</th>
-                            <th style="padding: 10px;text-align: center;" class="table-bg">Expert&nbsp;Level</th>
-                            <th style="padding: 10px;text-align: center;" class="table-bg">Pass&nbsp;Percentage&nbsp;(%)
+                            <th scope="col" style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>
+                            <th scope="col" style="padding: 10px;" class="table-bg">Experience (Yr)</th>
+                            <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Beginner&nbsp;Level</th>
+                            <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Intermediate&nbsp;Level</th>
+                            <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Expert&nbsp;Level</th>
+                            <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Pass&nbsp;Percentage&nbsp;(%)
                             </th>
                         </tr>
                     </thead>

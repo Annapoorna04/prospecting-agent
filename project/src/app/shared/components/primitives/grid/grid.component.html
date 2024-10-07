@@ -14,15 +14,15 @@
     </ng-container>
     <ng-template pTemplate="header">
         <tr>
-            <th *ngIf="enableCheckboxSelection">
+            <th scope="col" *ngIf="enableCheckboxSelection">
                 <p-tableHeaderCheckbox (click)="onHeaderCheckboxClicked($event)"></p-tableHeaderCheckbox>
             </th>
             <ng-container *ngFor="let col of headerColumns">
-                <th class="head-column-table" *ngIf="!col.sortable; else sortableHeadCell">
+                <th scope="col" class="head-column-table" *ngIf="!col.sortable; else sortableHeadCell">
                     {{ col.title }}
                 </th>
                 <ng-template #sortableHeadCell>
-                    <th [pSortableColumn]="col.field">
+                    <th scope="col" [pSortableColumn]="col.field">
                         <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
                             <span style="width: auto;">{{ col.title }}</span>
                             <p-sortIcon [field]="col.field" style="color: white;"></p-sortIcon>
@@ -31,7 +31,7 @@
                     </th>
                 </ng-template>
             </ng-container>
-            <th *ngIf="actions">Actions</th>
+            <th scope="col" *ngIf="actions">Actions</th>
         </tr>
     </ng-template>
     <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">

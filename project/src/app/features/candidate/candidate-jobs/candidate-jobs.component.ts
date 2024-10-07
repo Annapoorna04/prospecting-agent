@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { Component, ElementRef, Inject, PLATFORM_ID } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
@@ -10,7 +10,6 @@ import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../shared/services/common.service';
-import { CompanyService } from '../../company/services/company.service';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -64,14 +63,11 @@ export class CandidateJobsComponent {
     private element: ElementRef,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private companyService: CompanyService,
     private router: Router,
-    private renderer2: Renderer2,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private Route: ActivatedRoute) {
     this.Route.params.subscribe((e: any) => {
-      console.log(e);
       this.params = e
     })
   }
@@ -120,8 +116,6 @@ export class CandidateJobsComponent {
       searchParam: ''
     };
 
-    console.log(this.jobSearcherPayload);
-
     this.jobs = this.candidateService.getSkills();
 
     this.cities = this.candidateService.getCities();
@@ -146,7 +140,6 @@ export class CandidateJobsComponent {
       this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     }
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
-    //console.log('this.salaryRange', this.salaryRange);
   }
   configureExperienceRange() {
     const maxExperience = 15;
@@ -158,7 +151,6 @@ export class CandidateJobsComponent {
       this.jobSearcherPayload.maxExp = this.displayMaxExperience;
     }
     this.jobSearcherPayload.minExp = this.displayMinExperience;
-    //console.log('this.experienceRange', this.experienceRange);
   }
   workPlaceChanged(value: any, ev: any) {
     const isChecked = ev.target.checked;
@@ -170,7 +162,6 @@ export class CandidateJobsComponent {
     } else {
       this.jobSearcherPayload.modeOfWork.push(value);
     }
-    //console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
   }
 
   jobTypeChanged(value: any, ev: any) {
@@ -183,11 +174,10 @@ export class CandidateJobsComponent {
     } else {
       this.jobSearcherPayload.jobTypeID.push(value);
     }
-    //console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
   }
   convertToArr(value: any): Array<string> {
     if (Array.isArray(value)) {
-      value = value;
+      return value;
     } else {
       value = [value];
     }
@@ -195,13 +185,6 @@ export class CandidateJobsComponent {
   }
 
   onSearch(isManual: boolean) {
-    console.log(this.searchValue)
-    //console.log(this.jobSearcherPayload)
-    // if (isManual) {
-    //   if (this.validateParams() === 'invalid') {
-    //     return;
-    //   }
-    // }
     this.loaderService.showLoading()
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,
@@ -212,13 +195,11 @@ export class CandidateJobsComponent {
       sortByNew: this.isSortByNew,
       searchParam: this.searchValue ? this.searchValue : ''
     };
-    //console.log('final payload', this.jobSearcherPayload);
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
           this.loaderService.hideLoading();
-          console.log('the response', this.searchJobResponse);
         },
         error: (err) => {
           this.onerror(err);
@@ -229,7 +210,6 @@ export class CandidateJobsComponent {
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
           this.loaderService.hideLoading();
-          //console.log('the response', this.searchJobResponse);
         },
         error: (err) => {
           this.onerror(err);
@@ -241,7 +221,6 @@ export class CandidateJobsComponent {
   }
   onerror(err: any): void {
     this.loaderService.hideLoading();
-    //console.log('on error', err)
     let errorSummary = 'Error Occurred';
     let errorDetail = 'An unexpected error occurred. Please try again later.';
     if (err && err.error && err.error.message) {
@@ -256,7 +235,6 @@ export class CandidateJobsComponent {
     });
   }
   validateParams(): string {
-    //console.log('countryID', this.selectedCountry)
     if (!this.selectedCountry) {
       this.toastService.add({
         severity: 'error',
@@ -307,7 +285,6 @@ export class CandidateJobsComponent {
   }
 
   search(event: any){
-    console.log(event)
     this.candidateService.jobsuggestions(event.query).subscribe({
       next: (res: any) => {
         this.suggestions = res.data;

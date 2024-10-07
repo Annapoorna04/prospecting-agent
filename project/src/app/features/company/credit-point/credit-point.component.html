@@ -40,13 +40,13 @@
                         styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th>S.No</th>
-                                <th pSortableColumn="createdDate">Date<p-sortIcon field="modifiedDate"></p-sortIcon></th>
-                                <th pSortableColumn="createdByName">Created By<p-sortIcon field="createdBy"></p-sortIcon>
+                                <th scope="col">S.No</th>
+                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon field="modifiedDate"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="createdByName">Created By<p-sortIcon field="createdBy"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="point">Points<p-sortIcon field="totalPoints"></p-sortIcon>
+                                <th scope="col" pSortableColumn="point">Points<p-sortIcon field="totalPoints"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="description">Activity<p-sortIcon field="remarks"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="description">Activity<p-sortIcon field="remarks"></p-sortIcon></th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-plan let-i="rowIndex">

@@ -378,8 +378,6 @@ export class CandidateDetailsComponent implements OnInit {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd selectedState", selectedState);
-
         if (selectedState.length > 0) {
           this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
           this.setCities(selectedState[0].stateID)
@@ -397,7 +395,6 @@ export class CandidateDetailsComponent implements OnInit {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log("Selected city:", selectedCity);
         if (selectedCity.length > 0) {
           this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
           break; // Exit the loop once the condition is met
@@ -410,10 +407,6 @@ export class CandidateDetailsComponent implements OnInit {
         this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
-
-    console.log('form value', this.candidateFormGroup.value);
-
-
   }
 
   async serachLocations(data: any) {
@@ -466,11 +459,6 @@ export class CandidateDetailsComponent implements OnInit {
         }
       }
     })
-
-    ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
-
-
-    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
     this.professionalDetailsFormGroup = new FormGroup({
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       maritalStatus: new FormControl(''),
@@ -478,15 +466,9 @@ export class CandidateDetailsComponent implements OnInit {
       language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
 
     })
-    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
   }
-  //////////////////// first page group list ///////////
 
-
-
-  /////////////second page group list //////////////////////////////////////////////////
   buildSecondPageData() {
-    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
       keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
       // this.createKeySkillFormArray()
@@ -533,10 +515,7 @@ export class CandidateDetailsComponent implements OnInit {
     })
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
   }
-  //////////////second page group list //////////////////////////////////////////////////
 
-
-  /////////// third page group list //////////////////////////////////////////////////////////
 
   buildThirdPageData() {
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
@@ -585,12 +564,6 @@ export class CandidateDetailsComponent implements OnInit {
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
-
-  ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-
-  ///////////////////////////////////////////// Employment Form Group functions  //////////////////////////////////////////////////////////
 
 
   get experienceFormArray() {
@@ -641,11 +614,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
 
-  ///////////////////////////////////////////// Employment Form Group functions ends  //////////////////////////////////////////////////////////
-
-  ///////////////////////////////////////////// Project Form Group functions  //////////////////////////////////////////////////////////
-
-
   get ProjectArray() {
     return this.ProjectFormGroup.get('projectData') as FormArray
   }
@@ -678,12 +646,6 @@ export class CandidateDetailsComponent implements OnInit {
   removProjectData(index: any, nestedIndex: any) {
     this.getProjectsFormArray(index).removeAt(nestedIndex)
   }
-
-  ///////////////////////////////////////////// Project Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-
-  ///////////////////////////////////////////// Educational Qualification Form Group functions  //////////////////////////////////////////////////////////
 
 
   get EducationalQualificationArray() {
@@ -718,11 +680,6 @@ export class CandidateDetailsComponent implements OnInit {
   removEducationalQualificationData(index: any) {
     this.EducationalQualificationArray.removeAt(index)
   }
-
-  ///////////////////////////////////////////// Educational Qualification Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-  ///////////////////////////////////////////// Career break Form Group functions  //////////////////////////////////////////////////////////
 
 
   get careerBreakFormArray() {
@@ -777,13 +734,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   }
 
-  ///////////////////////////////////////////// Career break Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-
-
-  ///////////////////////////////////////////// WrokPermit Form Group functions  //////////////////////////////////////////////////////////
-
 
   get WorkPermitArray() {
     return this.workPermitFromGroup.get('workPermitData') as FormArray
@@ -807,10 +757,6 @@ export class CandidateDetailsComponent implements OnInit {
   removWorkPermitData(index: any) {
     this.WorkPermitArray.removeAt(index)
   }
-
-  ///////////////////////////////////////////// WrokPermit Form Group functions ends  //////////////////////////////////////////////////////////
-
-  ///////////////////////////////////////////// Job Preferance Form Group functions  //////////////////////////////////////////////////////////
 
 
   get JobPreferanceArray() {
@@ -837,12 +783,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.JobPreferanceArray.removeAt(index)
   }
 
-  ///////////////////////////////////////////// Job Preferance Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-
-  ///////////////////////////////////////////// Refrence Verification Form Group functions  //////////////////////////////////////////////////////////
-
 
   get RefrenceVerificationArray() {
     return this.RefrenceVerificationFromGroup.get('refrenceVerificationData') as FormArray
@@ -867,8 +807,6 @@ export class CandidateDetailsComponent implements OnInit {
   removRefrenceVerificationData(index: any) {
     this.RefrenceVerificationArray.removeAt(index)
   }
-
-  ///////////////////////////////////////////// Refrence Verification Form Group functions ends  //////////////////////////////////////////////////////////
 
 
   updateCandidateDetails(): void {
@@ -1120,14 +1058,6 @@ export class CandidateDetailsComponent implements OnInit {
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
 
-  pSearch(e: any) {
-    console.log('from search', e)
-  }
-
-  pKeyup(e: any) {
-    console.log('from key up', e)
-  }
-
 
   selectedItems: any[] | undefined;
 
@@ -1156,7 +1086,6 @@ export class CandidateDetailsComponent implements OnInit {
         detail: `Language not available`
       });
     }
-    console.log(this.Languageitemss);
 
   }
 
@@ -1492,7 +1421,6 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   checkMobileVerified() {
-
     if (this.candidateFormGroup?.value?.mobile && this.candidateFormGroup?.value?.mobile.length > 3) {
       const phoneNumber = encodeURIComponent(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`);
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
@@ -1519,7 +1447,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   onDOBChange() {
-    console.log(this.professionalDetailsFormGroup.get('dateOfBirth').value);
     if (!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)) {
       this.toastService.add({
         severity: 'error',

@@ -92,18 +92,12 @@ export class HeaderNavbarComponent implements OnInit {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
     this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
-    console.log(this.loggedInUser);
 
     if (!this.loggedInUser) {
       this.loggedInUser = this.userService.getLoginData();
-
-      // Ensure that loggedInUser is an object
       if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
         this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
-      } else {
-        console.error('Logged in user data is not an object:', this.loggedInUser);
       }
-      console.log(this.loggedInUser);
 
     }
 
@@ -123,15 +117,6 @@ export class HeaderNavbarComponent implements OnInit {
   }
   toggleNotofication() {
     this.openNotification = !this.openNotification
-    const dropdownElement = this.notificationDropdown.nativeElement;
-
-    // if (isPlatformBrowser(this.platformId)) {
-    //   if (window.innerWidth <= 480) {
-    //     dropdownElement.style.right = '0'; // Set your desired left position
-    //   } else {
-    //     dropdownElement.style.right = ''; // Remove the left position
-    //   }
-    // }
   }
 
   RoleBasedMenu: any = {
@@ -195,17 +180,13 @@ export class HeaderNavbarComponent implements OnInit {
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.dashboardLink = `/${session}/dashboard`;
-      //console.log('Current Session:', this.dashboardLink);
     });
-    // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
     this.page = this.router.url;
-    //console.log(this.router.url, "=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
 
     this.rolePrivilageList = this.companyService.getRolePrivilageList()
-    console.log(this.rolePrivilageList);
 
     if (this.rolePrivilageList) {
       this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter((menu: any) => {
@@ -213,7 +194,6 @@ export class HeaderNavbarComponent implements OnInit {
         return !privilege || privilege.activityName !== 'No Access';
       });
     }
-    console.log(this.RoleBasedMenu.COMPANY);
 
   }
   sidebarCollapse() {
@@ -245,16 +225,13 @@ export class HeaderNavbarComponent implements OnInit {
     this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
       sub.next(msg))).pipe(
         tap((msg) => {
-          console.log("My Firebase Cloud Message", msg);
         })
       );
     const userProfileCollection = collection(this.firestore, 'notifications');
-    console.log(collectionData(userProfileCollection) as Observable<any>);
     let loginData: any = this.userService.getLoginData()
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
     onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
       snapshot.docChanges().forEach((change) => {
-        // console.log(change.doc.id,change.doc.data())
         if (change.doc.data().UserId == loggedInUserID) {
           let data = change.doc.data();
           data.id = change.doc.id;
@@ -262,22 +239,16 @@ export class HeaderNavbarComponent implements OnInit {
         }
       });
 
-      // console.log("allNotification", this.allNotification)
       this.groupNotifitaions();
-
-      // console.log("group by category", this.notificationData)
     });
 
     onMessage(this.msg, (payload: any) => {
-      console.log('Message received. ', payload);
-      // ...
     });
 
 
   }
 
   groupNotifitaions() {
-    // this.allNotification = this.allNotification.filter(notification => !notification.IsSeen)
     this.notificationData = this.allNotification.reduce((acc, item) => {
       if (!acc[item.CategoryId]) {
         acc[item.CategoryId] = [];
@@ -303,8 +274,6 @@ export class HeaderNavbarComponent implements OnInit {
         this.notificationData[key].sort(sortByIsSeenAndTime);
       }
     }
-
-    console.log(this.notificationData);
   }
 
 
@@ -327,8 +296,6 @@ export class HeaderNavbarComponent implements OnInit {
   logOut() {
 
     let temp = localStorage.getItem('errorPaymentApi')
-    //console.log(temp);
-
     if (temp == 'true') {
       this.toastService.add({
         summary: 'Logout Error',
@@ -402,7 +369,6 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   onNotificationClick(notificationData: any) {
-    console.log(notificationData)
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
@@ -433,14 +399,6 @@ export class HeaderNavbarComponent implements OnInit {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-      //   let filtered = this.allNotification.reduce((map, obj) => {
-      //     if (!map.has(obj.id) || (map.has(obj.id) && isSeen ? obj.IsSeen : !obj.IsSeen)) {
-      //         map.set(obj.id, obj);
-      //     }
-      //     return map;
-      // }, new Map());
-
-      // this.allNotification = Array.from(filtered.values());
       this.groupNotifitaions();
     } catch (error) {
       console.error('Error updating notification:', error);
@@ -454,7 +412,6 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   onCheckbox(event: any, category: number) {
-    console.log({ event: event, produc: this.selectedNotifications })
     let isSeen = event.value == 'Read' ? true : false;
     if (this.selectedNotifications) {
       this.selectedNotifications.forEach((notification: any) => {

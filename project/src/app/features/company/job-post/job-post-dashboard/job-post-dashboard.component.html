@@ -390,12 +390,12 @@
             <p-table [value]="jobInterviewData" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                <ng-template pTemplate="header">
                    <tr>
-                       <th>S.No</th>
-                       <th pSortableColumn="candidate">Candidate<p-sortIcon field="candidate"></p-sortIcon></th>
-                       <th pSortableColumn="jobTitle">Job Title<p-sortIcon field="jobTitle"></p-sortIcon></th>
-                       <th pSortableColumn="interviewer">Interviewer<p-sortIcon field="interviewer"></p-sortIcon>
+                       <th scope="col">S.No</th>
+                       <th scope="col" pSortableColumn="candidate">Candidate<p-sortIcon field="candidate"></p-sortIcon></th>
+                       <th scope="col" pSortableColumn="jobTitle">Job Title<p-sortIcon field="jobTitle"></p-sortIcon></th>
+                       <th scope="col" pSortableColumn="interviewer">Interviewer<p-sortIcon field="interviewer"></p-sortIcon>
                        </th>
-                       <th pSortableColumn="inteviewDate">Interview Date<p-sortIcon field="inteviewDate"></p-sortIcon>
+                       <th scope="col" pSortableColumn="inteviewDate">Interview Date<p-sortIcon field="inteviewDate"></p-sortIcon>
                        </th>
                    </tr>
                </ng-template>

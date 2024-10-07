@@ -7,7 +7,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { environment } from '../../../../environments/environment';
-import { ECharts, EChartsOption, graphic } from 'echarts';
+import { ECharts, EChartsOption } from 'echarts';
 import { provideEcharts } from 'ngx-echarts';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { MessageService } from 'primeng/api';
@@ -144,8 +144,6 @@ export class CompanyDashboardComponent implements OnInit {
     this.updateStackedBarOptions()
     this.updateStackedLineBarOption()
 
-    console.log(this.commonService.creditBalance$)
-
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
@@ -174,7 +172,6 @@ export class CompanyDashboardComponent implements OnInit {
     fromEvent(window, 'resize')
       .pipe(debounceTime(200))
       .subscribe((e) => {
-        // console.log('RESIZE');
         if (this.echartsIntance) {
           this.echartsIntance.resize({
             animation: {
@@ -187,7 +184,6 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   toggleDropdownValue(e: any) {
-    console.log(e);
     if (e && e == -1) {
       this.poverlayPanel.toggle(e)
       return
@@ -222,9 +218,6 @@ export class CompanyDashboardComponent implements OnInit {
 
     fo.companyAdminID = this.userID
     fo.companyID = this.companyID
-    // fo.startDate = startDate ? startDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
-    // fo.endDate = endDate ? endDate : new Date(new Date().getTime() + new Date().getTimezoneOffset() * 60000).toISOString()
-
     if (startDate && endDate) {
       fo.startDate = startDate
       fo.endDate = endDate
@@ -232,11 +225,8 @@ export class CompanyDashboardComponent implements OnInit {
 
     this.comapnyservice.getCompanyDahboardCardData(fo).subscribe({
       next: (cardDate: any) => {
-        // console.log(cardDate)
         this.cardData = cardDate.data
-
         const totalCount = this.cardData?.interviewCompleteTimeCount?.reduce((sum: any, item: { count: any; }) => sum + item.count, 0);
-
         this.cardData?.interviewCompleteTimeCount?.forEach((item: { percent: string | number; count: number; }) => {
           item.percent = totalCount > 0 ? ((item.count / totalCount) * 100) : 0;
           item.percent = item.percent % 1 === 0 ? item.percent.toFixed(0) : item.percent.toFixed(2);
@@ -259,7 +249,6 @@ export class CompanyDashboardComponent implements OnInit {
 
         this.comapnyservice.getCompanyDahboardGraphData(fo).subscribe({
           next: (gd: any) => {
-            // console.log(gd)
             this.graphData = gd.data
             this.loaderService.hideLoading()
             let ed: any = new Date()
@@ -268,7 +257,6 @@ export class CompanyDashboardComponent implements OnInit {
             const year = dateObject.getFullYear();
 
             this.totalApplicantData = this.generateMonthlyCounts(this.graphData?.jobApplicantsPerMonth, month, year)
-            // console.log(this.totalApplicantData);
             this.updateChartOptions()
             this.getCompanyUsers()
             this.summarizeInterviewCounts(this.graphData?.interviewTypePerMonth, month, year)
@@ -312,14 +300,12 @@ export class CompanyDashboardComponent implements OnInit {
     formObject.pageOffSet = 1
     formObject.pageSize = 5
     this.comapnyservice.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
-      console.log('Company Users Response:', response);
       this.users = response.data.companyUsers
       this.totalRecords = response?.data?.totalRecords
       this.users = this.users.map((e: any) => {
         let formObject = { ...e }
         if (formObject?.containerName && formObject?.profilePhoto) {
           this.isImageValid(environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`).then((e: any) => {
-            console.log(e);
             if (e) {
               formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`
             }
@@ -398,35 +384,6 @@ export class CompanyDashboardComponent implements OnInit {
     return item ? item.count : 0;
   }
 
-  // onChangeSelectDate(event: any) {
-  //   if (event.value === 'Last 7 days') {
-  //     const minDate = new Date();
-  //     minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-  //     this.startDate = minDate
-  //     this.endDate = new Date()
-  //   } else if (event.value === 'Last 30 days') {
-  //     const minDate = new Date();
-  //     minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-  //     this.startDate = minDate
-  //     this.endDate = new Date()
-  //   } else if (event.value === 'Last 3 months') {
-  //     const minDate = new Date();
-  //     minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-  //     this.startDate = minDate
-  //     this.endDate = new Date()
-  //   } else if (event.value === 'Last 6 months') {
-  //     const minDate = new Date();
-  //     minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-  //     this.startDate = minDate
-  //     this.endDate = new Date()
-  //   } else if (event.value === 'Last 12 months') {
-  //     const minDate = new Date();
-  //     minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-  //     this.startDate = minDate
-  //     this.endDate = new Date()
-  //   }
-  // }
-
   onChangeSelectDate(event: any) {
     const days = parseInt(event);
     if (!isNaN(days)) {
@@ -451,8 +408,6 @@ export class CompanyDashboardComponent implements OnInit {
 
   updateChartOptions() {
     const dataSource = this.totalApplicantData ? this.transformDataToArray(this.totalApplicantData) : this.getDataSource();
-    // console.log(dataSource);
-
     this.option = {
       dataset: [
         {
@@ -575,8 +530,6 @@ export class CompanyDashboardComponent implements OnInit {
   updateStackedLineBarOption(data?: any) {
     const dataSource = data ? data : this.getDataSourceStackedBar(); // Get data from function
     const colors = ['#418AF0', '#D47AF8', '#4E4BCC', '#D6E353'];
-    console.log({ dataSource });
-
     const botInterviewData = dataSource.map((item: any) => item[1]);
     const virtualData = dataSource.map((item: any) => item[2]);
     const inPersonData = dataSource.map((item: any) => item[3]);
@@ -584,7 +537,6 @@ export class CompanyDashboardComponent implements OnInit {
 
     // Finding the maximum value among BotInterview, Virtual, and InPerson
     let max = Math.max(...botInterviewData, ...virtualData, ...inPersonData);
-    console.log({ max });
     max = max + 3
 
     // Constructing the chart options
@@ -696,8 +648,6 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   summarizeInterviewCounts(data: any[], startMonth: number, startYear: number) {
-    // Initialize result array for 4 months (including the start month)
-
     data = data.map((e: any) => {
       if (!e?.year) {
         e.year = startYear

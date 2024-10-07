@@ -93,9 +93,6 @@ export class InterviewerDashboardComponent implements OnInit {
 
   ngAfterViewChecked() {
     this.cdr.detectChanges();
-    // const currDate = new Date();
-    // this.displayedMonth = currDate.getMonth();
-    // this.displayedYear = currDate.getFullYear();
     this.highlightDates();
   }
 
@@ -103,8 +100,6 @@ export class InterviewerDashboardComponent implements OnInit {
     this.getDashboardData();
     this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
       this.candidateAvailability = res;
-      // console.log(this.filteroutAvalibility(this.candidateAvailability));
-
       this.loadingService.hideLoading();
       this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
       this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
@@ -202,19 +197,14 @@ export class InterviewerDashboardComponent implements OnInit {
     const minDate: Date = new Date();
     if (event.value === 'Last 7 days') {
       minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-      console.log(minDate)
     } else if (event.value === 'Last 30 days') {
       minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-      console.log(minDate)
     } else if (event.value === 'Last 3 months') {
       minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-      console.log(minDate)
     } else if (event.value === 'Last 6 months') {
       minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-      console.log(minDate)
     } else if (event.value === 'Last 12 months') {
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-      console.log(minDate)
     }
     this.getDashboardSummary(minDate);
     this.getInterviewerDashboard(minDate);
@@ -313,11 +303,9 @@ export class InterviewerDashboardComponent implements OnInit {
   filteroutAvalibility(data: any, month?: any) {
     let initialAvailibilityData: any = data.data;
     let currentMonth = month ? month : Date.now()
-    // console.log(data, 'inside interviewer update availability');
 
     const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
     const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
-    // console.log({startOfMonth,endOfMonth});
 
     const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
     const rangeEndUTC = new Date(new Date(endOfMonth).toISOString());
@@ -374,7 +362,6 @@ export class InterviewerDashboardComponent implements OnInit {
         fo.availabilityTimeDTO = avail.availabilityTimeDTO;
         return fo;
       });
-      // console.log( {weekDaysDateList});
 
       availibilityRange.push(...weekDaysDateList);
     });
@@ -421,8 +408,6 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   onFilter(e: any){
-    // const fakeEvent: any = {}; // Simulate an empty event object
-    //   this.poverlayPanel.show(fakeEvent);
       this.poverlayPanel.toggle(e);
   }
 

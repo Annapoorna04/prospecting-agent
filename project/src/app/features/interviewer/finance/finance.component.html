@@ -1,9 +1,7 @@
 <div class="page-container">
-    <!-- <hb-sidebar></hb-sidebar> -->
     <hb-spinner></hb-spinner>
     <div class="color-bg page-content" style="overflow: unset;">
         <hb-header-navbar feature="interviewer"></hb-header-navbar>
-        <!-- <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar> -->
 
         <div class="container-fluid mt-3">
             <p-tabView [(activeIndex)]="activeIndex">
@@ -54,16 +52,7 @@
                                         </div>
                                     </p-panel>
                                     <hr>
-        
-                                    <!-- <p-panel #toggleablePanel7 [toggleable]="true">
-                                        <ng-template pTemplate="header">
-                                            <span class="mb-2">Status</span>
-        
-                                        </ng-template>
-                                    </p-panel> -->
                                     <hr>
-        
-        
                                     <div class="mt-auto apply-clear-filter">
                                         <button (click)="onApplyFilterClick()" pButton pRipple type="button"
                                             class="p-element p-button-primary  p-button p-component apply-filter-btn">
@@ -142,18 +131,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                </ng-container>
-        
-                                <!-- <ng-container *ngIf="paginationArray.length > 0">
-                                    <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
-                                        <div *ngFor="let i of paginationArray" class="pagination-button"
-                                            (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                                            [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
-                                            {{i}}
-                                        </div>
-                                    </div>
-                                </ng-container> -->
-        
+                                </ng-container>        
                             </div>
                         </div>
                     </div>
@@ -162,11 +140,11 @@
                     <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
                         <ng-template pTemplate="header">
                             <tr>
-                                <th>S.No</th>
-                                <th pSortableColumn="createdDate">Date<p-sortIcon field="createdDate"></p-sortIcon></th>
-                                <th pSortableColumn="transactionID">Transaction ID<p-sortIcon field="transactionID"></p-sortIcon>
+                                <th scope="col">S.No</th>
+                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon field="createdDate"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="transactionID">Transaction ID<p-sortIcon field="transactionID"></p-sortIcon>
                                 </th>
-                                <th pSortableColumn="amount">Amount($)<p-sortIcon field="amount"></p-sortIcon>
+                                <th scope="col" pSortableColumn="amount">Amount($)<p-sortIcon field="amount"></p-sortIcon>
                                 </th>
                             </tr>
                         </ng-template>
@@ -230,12 +208,9 @@
             <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
                 <div class="col-md-5">
                     <div style="font-weight: 500;">{{this.bankDetails.accountHoldersName    }}</div>
-                    <!-- <div style="background: #E5E5EA; border-radius: 5px; width: fit-content; padding: 2px 6px;" class="mt-2">IFSC Code :{{data.routing_number}}</div> -->
                 </div>
                 <div class="col-md-5">
                     <div style="font-weight: 500;">{{data.bank_name}}</div>
-                    <!-- <div class="mt-2">0973982472679290</div>
-                    <div style="font-weight: 500;" class="mt-2">Maharastra</div> -->
                 </div>
                 <div class="col-md-2 d-flex justify-content-end align-items-center">
                     <p-radioButton name="data" [value]="data"  [(ngModel)]="selectedBank"></p-radioButton>

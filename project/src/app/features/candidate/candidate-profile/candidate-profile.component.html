@@ -560,17 +560,17 @@
           </h3>
         </div>
 
-        <table *ngIf="keySkillsFormArray.length >= 1" style="width: 100%" class="table">
+        <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1" style="width: 100%" class="table">
           <thead>
             <tr>
-              <th style="padding: 10px">
+              <th scope="col" style="padding: 10px">
                 Skill Set<span class="mandatory">*</span>
               </th>
-              <th style="padding: 10px">
+              <th scope="col" style="padding: 10px">
                 Month of Experience<span class="mandatory">*</span>
               </th>
-              <th style="padding: 10px; text-align: center">Is Primary</th>
-              <th style="padding: 10px; text-align: center" *ngIf="keySkillsFormArray.value.length > 1">
+              <th scope="col" style="padding: 10px; text-align: center">Is Primary</th>
+              <th scope="col" style="padding: 10px; text-align: center" *ngIf="keySkillsFormArray.value.length > 1">
                 Actions
               </th>
             </tr>

@@ -498,14 +498,14 @@
               <p-table [value]="jobInterviewRounds" class="interview-rounds">
                 <ng-template pTemplate="header">
                   <tr>
-                    <th>Round</th>
-                    <th>Interview&nbsp;Type</th>
-                    <th>Interview&nbsp;Round&nbsp;Type</th>
-                    <th>Interviewer&nbsp;Overall&nbsp;Experience</th>
-                    <th>Mandatory&nbsp;(Interviewer&nbsp;Relevant&nbsp;Experience)</th>
-                    <th>External&nbsp;Interviewer</th>
-                    <th>Automatic&nbsp;Schedule</th>
-                    <th>Actions</th>
+                    <th scope="col">Round</th>
+                    <th scope="col">Interview&nbsp;Type</th>
+                    <th scope="col">Interview&nbsp;Round&nbsp;Type</th>
+                    <th scope="col">Interviewer&nbsp;Overall&nbsp;Experience</th>
+                    <th scope="col">Mandatory&nbsp;(Interviewer&nbsp;Relevant&nbsp;Experience)</th>
+                    <th scope="col">External&nbsp;Interviewer</th>
+                    <th scope="col">Automatic&nbsp;Schedule</th>
+                    <th scope="col">Actions</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
@@ -626,19 +626,16 @@
                     <table *ngIf="interviewRoundFromArray.length >= 1" style="width:100%" class="table">
                       <thead>
                         <tr>
-                          <th style="padding: 10px;">Skill</th>
-                          <th style="padding: 10px;">Candidate&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
-                          <th style="padding: 10px;text-align: center;">
+                          <th scope="col" style="padding: 10px;">Skill</th>
+                          <th scope="col" style="padding: 10px;">Candidate&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
+                          <th scope="col" style="padding: 10px;text-align: center;">
                             Interviewer&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
-                          <th style="padding: 10px;text-align: center;">Required</th>
-                          <!-- <th style="padding: 10px;text-align: center;">Mandatory</th> -->
+                          <th scope="col" style="padding: 10px;text-align: center;">Required</th>
                         </tr>
                       </thead>
                       <tbody formArrayName="interviewRoundSkills">
                         <ng-container *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                           <tr [formGroupName]="pointIndex">
-                            <!-- {{pointIndex}}
-                            {{interviewRoundFromArray.value[pointIndex] | json}} -->
                             <td style="padding: 10px;">
                               {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async}}
                             </td>
@@ -734,12 +731,12 @@
               <table style="width:100%" class="table table-bordered">
                 <thead>
                   <tr>
-                    <th style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>
-                    <th style="padding: 10px;" class="table-bg">Experience (Yr)</th>
-                    <th style="padding: 10px;text-align: center;" class="table-bg">Beginner&nbsp;Level</th>
-                    <th style="padding: 10px;text-align: center;" class="table-bg">Intermediate&nbsp;Level</th>
-                    <th style="padding: 10px;text-align: center;" class="table-bg">Expert&nbsp;Level</th>
-                    <th style="padding: 10px;text-align: center;" class="table-bg">Pass&nbsp;Percentage&nbsp;(%)</th>
+                    <th scope="col" style="padding: 10px;min-width: 215px;" class="table-bg">Skill</th>
+                    <th scope="col" style="padding: 10px;" class="table-bg">Experience (Yr)</th>
+                    <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Beginner&nbsp;Level</th>
+                    <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Intermediate&nbsp;Level</th>
+                    <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Expert&nbsp;Level</th>
+                    <th scope="col" style="padding: 10px;text-align: center;" class="table-bg">Pass&nbsp;Percentage&nbsp;(%)</th>
                   </tr>
                 </thead>
                 <tbody formArrayName="jobPostBotInterviewRoundSkillDetails">

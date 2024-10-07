@@ -464,8 +464,7 @@
                                                     <label for="activites">Activities and Societies</label>
                                                     <p-multiSelect class="custom-ms" [options]="activity" display="chip"
                                                         formControlName="activities" defaultLabel="Select activities"
-                                                        optionLabel="name" optionValue="value" [maxSelectedLabels]="8"
-                                                        (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
+                                                        optionLabel="name" optionValue="value" [maxSelectedLabels]="8">
                                                     </p-multiSelect>
                                                 </div>
                                             </div>
@@ -508,14 +507,14 @@
                                         Skills</h3>
 
                                 </div>
-                                <table *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
+                                <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
                                     <thead>
                                         <tr>
-                                            <th style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
-                                            <th style="padding: 10px;">Month of Experience<span
+                                            <th scope="col" style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
+                                            <th scope="col" style="padding: 10px;">Month of Experience<span
                                                     class="mandatory">*</span></th>
-                                            <th style="padding: 10px;text-align: center;">Is Primary</th>
-                                            <th style="padding: 10px;text-align: center;">Actions</th>
+                                            <th scope="col" style="padding: 10px;text-align: center;">Is Primary</th>
+                                            <th scope="col" style="padding: 10px;text-align: center;">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody formArrayName="keySkillData" class="key-skill">
@@ -877,9 +876,7 @@
                                                                         formControlName="skills"
                                                                         defaultLabel="Select skills Used"
                                                                         optionLabel="skillName" optionValue="skillName"
-                                                                        [maxSelectedLabels]="8"
-                                                                        (onKeyUp)="pKeyup($event)"
-                                                                        (onFilter)="pSearch($event)">
+                                                                        [maxSelectedLabels]="8">
                                                                     </p-multiSelect>
                                                                     <ng-container errorMessages>
                                                                         <small class="block text-danger"
@@ -1138,8 +1135,7 @@
                                                         [virtualScroll]="true" [virtualScrollItemSize]="20"
                                                         display="chip" formControlName="cityIDs" dataKey="city"
                                                         defaultLabel="Select preferred location" optionLabel="name"
-                                                        optionValue="id" [maxSelectedLabels]="3"
-                                                        (onKeyUp)="pKeyup($event)">
+                                                        optionValue="id" [maxSelectedLabels]="3">
                                                     </p-multiSelect>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -1411,7 +1407,7 @@
                                                                 [class.hide]="!isCapturedid" #canvasid id="canvasid"
                                                                 [width]="WIDTH" [height]="HEIGHT"></canvas>
 
-                                                            <img *ngIf="uploadedImage" [src]="uploadedImage" alt="upload"
+                                                            <img *ngIf="uploadedImage" [src]="uploadedImage" alt="icon"
                                                                 style="width:70% ;height: 50vh;" />
                                                         </div>
 
