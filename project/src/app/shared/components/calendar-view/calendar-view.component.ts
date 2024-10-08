@@ -452,10 +452,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
 
   }
 
-  getDefaultChecked(day: any) {
-
-  }
-
   lastItem(index: number): boolean {
     return index === this.items.length - 1;
   }

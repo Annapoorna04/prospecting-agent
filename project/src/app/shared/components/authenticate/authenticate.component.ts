@@ -86,11 +86,7 @@ export class AuthenticateComponent implements AfterViewInit {
     jobseeker: `${environment.imageSrc}/jobseeker.png`,
     interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
     interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
-
-  }
-
-  ngOnDestroy() {
-  }
+  }  
 
   removeScriptFromIndex() {
     if (this.script && this.script.parentNode) {

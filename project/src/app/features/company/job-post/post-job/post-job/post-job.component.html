@@ -642,12 +642,12 @@
                             <td style="padding: 10px;">
                               {{interviewRoundFromArray.value[pointIndex].candRelExperience}}
                             </td>
-                            <td style="padding: 10px;" scope="row">
+                            <td style="padding: 10px;">
                               <p-inputNumber class="w-50" [showButtons]="true" [min]="1" [max]="100"
                                 formControlName="intRelExp">
                               </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row">
+                            <td style="padding: 10px;">
                               <label class="switch">
                                 <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
                                   (ngModelChange)="addInterviewerMandatory($event)">
@@ -758,25 +758,25 @@
                       <td style="padding: 10px;">
                         {{botInterviewRoundFromArray.value[pointIndex].candRelExperience}}
                       </td>
-                      <td style="padding: 10px;" scope="row">
+                      <td style="padding: 10px;">
                         <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="beginner"
                           placeholder="Number of questions"
                           [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                         </p-inputNumber>
                       </td>
-                      <td style="padding: 10px;" scope="row">
+                      <td style="padding: 10px;">
                         <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="intermediate"
                           placeholder="Number of questions"
                           [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                         </p-inputNumber>
                       </td>
-                      <td style="padding: 10px;" scope="row">
+                      <td style="padding: 10px;">
                         <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="expert"
                           placeholder="Number of questions"
                           [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                         </p-inputNumber>
                       </td>
-                      <td style="padding: 10px;" scope="row">
+                      <td style="padding: 10px;">
                         <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="passPercentage"
                           placeholder="Pass Percentage"
                           [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
@@ -793,22 +793,22 @@
                     <td style="padding: 10px;" class="table-bg">
                       -
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="100" [(ngModel)]="botInterview.beginnerWeightage"
                         [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="100"
                         [(ngModel)]="botInterview.intermediateWeightage" [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="100" [(ngModel)]="botInterview.expertWeightage"
                         [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       -
                     </td>
                   </tr>
@@ -820,22 +820,22 @@
                     <td style="padding: 10px;" class="table-bg">
                       -
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="3600"
                         [(ngModel)]="botInterview.beginnerTimeDuration" [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="3600"
                         [(ngModel)]="botInterview.intermediateTimeDuration" [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       <p-inputNumber class="w-100" [min]="1" [max]="3600" [(ngModel)]="botInterview.expertTimeDuration"
                         [ngModelOptions]="{standalone: true}" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2">
                       </p-inputNumber>
                     </td>
-                    <td style="padding: 10px;" scope="row" class="table-bg">
+                    <td style="padding: 10px;" class="table-bg">
                       -
                     </td>
                   </tr>

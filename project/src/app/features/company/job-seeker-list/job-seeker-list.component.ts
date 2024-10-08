@@ -260,10 +260,10 @@ export class JobSeekerListComponent implements OnInit {
 
   setValueCount(data: any) {
     if (data.length == 0) return
-    var temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
+        let indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
           formObject[indexTemp].count = element.count
@@ -276,7 +276,7 @@ export class JobSeekerListComponent implements OnInit {
 
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
-        var indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
           formObject[indexTemp].count = element.count
@@ -289,7 +289,7 @@ export class JobSeekerListComponent implements OnInit {
 
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
-        var indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count

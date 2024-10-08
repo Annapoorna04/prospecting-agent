@@ -256,10 +256,10 @@ export class InterviewersComponent implements OnInit {
 
   setValueCount(data: any) {
     if (data.length == 0) return
-    var temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('interviewerType')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
+        let indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
           formObject[indexTemp].count = element.count
@@ -272,7 +272,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
-        var indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
           formObject[indexTemp].count = element.count
@@ -285,7 +285,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
-        var indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count
@@ -298,7 +298,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('interviewerStatus')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
+        let indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
           formObject[indexTemp].count = element.count

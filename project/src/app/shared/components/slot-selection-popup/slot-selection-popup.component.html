@@ -17,7 +17,7 @@
          <ng-container *ngFor="let slot of groupedByDate | keyvalue; let lastChild = last">
             <div class="row mt-4 align-items-center">
                <div class="col-md-2">
-                  <label>{{slot.key | date: 'mediumDate' }}</label>
+                  <label for="slot">{{slot.key | date: 'mediumDate' }}</label>
                </div>
                <div class="col-md-9 section-main-slots-time">
                   <ng-container *ngFor="let time of slot.value">

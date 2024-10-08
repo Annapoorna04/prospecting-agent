@@ -91,7 +91,6 @@ export class CreditPointComponent {
             if (transactionStatus == 'success') {
               this.handleSuccess()
             } else if (transactionStatus == 'error') {
-              // this.handleError()
             }
           })
 
@@ -121,7 +120,6 @@ export class CreditPointComponent {
         },
         error: (err: Error) => {},
       });
-  
   }
 
   addCredits() {
@@ -220,7 +218,6 @@ export class CreditPointComponent {
   }
 
   topupPayment() {
-    console.log(this.topUpAmount)
     this.stripeCheckout();
   }
 
@@ -228,7 +225,6 @@ export class CreditPointComponent {
 
   stripeCheckout(type?: string) {
     if (isPlatformBrowser(this.platformId)) {
-
       let loginData: any = this.userService.getLoginData()
       let fo: any = {}
       fo.subscriptionID = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID
@@ -237,7 +233,6 @@ export class CreditPointComponent {
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
       fo.currency = 'USD'
-      // fo.amount = this.topupDropdown.find((x: any) => x.topupID == this.topUpAmount).amount
 
       if (this.topUpControl?.value) {
         fo.amount = this.topUpAmount * Number(this.topUpControl.value);
@@ -255,7 +250,6 @@ export class CreditPointComponent {
       fo.paymentcycle = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.calledFrom = type == 'renew' ? 'RenewCompanySubscritionPlan' : 'BuyTopupRecharge'
       fo.companySubscriptionPlanID = this.currentPlanDetails.companySubscriptionPlanID
-      // this.payloadDetails = JSON.parse(JSON.stringify(fo))
       if(type == 'renew'){
         fo.amount = fo.planType == 'monthly' ? this.currentPlanDetails.companySubscriptionPlan.subscription.monthlyCost : this.currentPlanDetails.companySubscriptionPlan.subscription.yearlyCost
       } else {
@@ -271,7 +265,6 @@ export class CreditPointComponent {
       }
       sessionStorage.setItem('dataForSession', JSON.stringify(dataForSession))
 
-      console.log(fo);
       this.loadingService.showLoading()
       this.paymentService.stripeCheckout(fo).subscribe({
         next: (data: any) => {
@@ -281,7 +274,6 @@ export class CreditPointComponent {
           }
         },
         error: (err: any) => {
-          console.log(err);
           this.loadingService.hideLoading()
         }
       })
@@ -330,7 +322,6 @@ export class CreditPointComponent {
 
 
   onTopupChange(e?: any) {
-    // console.log(e);
     if(Number(this.topUpControl.value) == 0){
       this.topUpControl.patchValue(1)
     }
@@ -353,27 +344,6 @@ export class CreditPointComponent {
       }
   });
   }
-
-  // isOneDayBefore(date: any) {
-  //   // Parse the given date
-  //   const givenDate = new Date(date);
-  
-  //   // Get today's date
-  //   const today = new Date();
-    
-  //   // Normalize both dates to start of the day (to ignore time differences)
-  //   const startOfToday: any = new Date(today.setHours(0, 0, 0, 0));
-  //   const startOfGivenDate: any = new Date(givenDate.setHours(0, 0, 0, 0));
-  
-  //   // Calculate the difference in milliseconds
-  //   const differenceInMillis = startOfGivenDate - startOfToday;
-  
-  //   // Define one day in milliseconds
-  //   const oneDayInMillis = 24 * 60 * 60 * 1000;
-  
-  //   // Check if the difference is exactly one day
-  //   return differenceInMillis === oneDayInMillis;
-  // }
 
   isOneDayBefore(dateStr: any): boolean {
     const inputDate = new Date(dateStr);

@@ -1,16 +1,15 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
-import { JobPostService, TJobPostDetailView } from '../job-post.service';
+import { JobPostService } from '../job-post.service';
 import {
   ICompanyBenefit,
   IJobPostLocationControls,
   IJobPostQualificationControls,
   IJobPostSkill,
-  ISkill
 } from '../models/job-post.model';
-import { forkJoin, map, take, switchMap, mergeMap, of, Observable, EMPTY } from 'rxjs';
+import { forkJoin, map, take, switchMap, Observable, EMPTY } from 'rxjs';
 import { ICity, IMasterData, IQualification, ISpecialization, IState } from '../../../../shared/models/master-data.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
@@ -22,11 +21,9 @@ import { environment } from '../../../../../environments/environment';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
-import Quill from 'quill';
 import { IWorkplace } from '../models/post-job.model';
 import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
-import { isPlatformBrowser, NgIf } from '@angular/common';
 import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
 
@@ -34,7 +31,6 @@ import { CandidateService } from '../../../candidate/candidate.service';
   selector: 'hb-view-jobs',
   templateUrl: './view-jobs.component.html',
   styleUrls: ['./view-jobs.component.scss'],
-  // encapsulation : ViewEncapsulation.None,
 })
 export class ViewJobsComponent implements OnInit {
   @Input() user: string = 'company';
@@ -151,7 +147,6 @@ export class ViewJobsComponent implements OnInit {
   };
 
   quillConfig = {
-    //toolbar: '.toolbar',
     toolbar: {
       container: [
         ['bold', 'italic', 'underline', 'strike'],
@@ -281,8 +276,6 @@ export class ViewJobsComponent implements OnInit {
                 'specializationName'
               );
               this.skillOptions = this.masterData?.skills;
-              // this.skillOptions =
-              //   this.jobPostService.getSkillOptionsMasterData();
               this.bindMasterDataToMap(
                 this.skillOptions,
                 'skills',
@@ -341,7 +334,6 @@ export class ViewJobsComponent implements OnInit {
         this.candidateService.getCandidateData().subscribe({
           next: (data: any) => {
             this.loggedInCandidate = data.data
-            //console.log('logged', this.loggedInCandidate);
             this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
             if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
@@ -417,13 +409,9 @@ export class ViewJobsComponent implements OnInit {
         this.uploadedImage = reader.result;
         this.isResumeUploaded = null
       };
-      //console.log(this.loginData);
 
       this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
         next: (data: any) => {
-
-          //console.log(data);
-
           this.uploadedFileName = file.name
           this.uploadedFileType = mime
 
@@ -466,20 +454,17 @@ export class ViewJobsComponent implements OnInit {
       status: ''
     };
     this.loadingService.showLoading();
-    // add to applied job (api)
     this.candidateService.applyJob(jobStatus).subscribe({
       next: (res: any) => {
-        //console.log('applied job response', res);
         this.isApplied = true;
         this.loadingService.hideLoading();
         this.showResumePopup = false
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
-        //console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err && err.error && err.error.message) {
+        if (err?.error && err?.error?.message) {
           errorSummary = 'Error';
           errorDetail = err.error.message;
         }
@@ -518,10 +503,6 @@ export class ViewJobsComponent implements OnInit {
     return targetDate < currentDate;
   }
 
-  changeActiveState() {
-    const status = this.isAutomatic;
-  }
-
   getWorkPlace(workID: number) {
     return this.workPlaceTypes?.find(w => w.workplaceCode === workID)?.workplaceType ?? '';
   }
@@ -530,7 +511,6 @@ export class ViewJobsComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
-        //console.log('Company Users ', this.companyUsers);
       },
       error: (err) => {
         this.toastService.add({
@@ -539,7 +519,6 @@ export class ViewJobsComponent implements OnInit {
           detail: 'Get CompanyUsers failed...',
           life: 3000,
         });
-        //console.log(err);
       }
     });
     return EMPTY;

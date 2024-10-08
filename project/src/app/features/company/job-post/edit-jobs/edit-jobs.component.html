@@ -912,8 +912,6 @@
                                     <ng-container
                                         *ngFor="let data of interviewRoundFromArray.controls; let pointIndex = index">
                                         <tr [formGroupName]="pointIndex">
-                                            <!-- {{pointIndex}}
-                                  {{interviewRoundFromArray.value[pointIndex] | json}} -->
                                             <td style="padding: 10px;">
                                                 {{interviewRoundFromArray.value[pointIndex].skillID | idToNamePipe :
                                                 'skillID' | async}}
@@ -922,22 +920,12 @@
                                             <td style="padding: 10px;">
                                                 {{interviewRoundFromArray.value[pointIndex].yearsOfExperience}}
                                             </td>
-                                            <td style="padding: 10px;" scope="row">
+                                            <td style="padding: 10px;">
                                                 <p-inputNumber class="w-50" [showButtons]="true" [min]="0" [max]="100"
                                                     formControlName="intRelExp">
                                                 </p-inputNumber>
                                             </td>
-                                            <!-- <td style="padding: 10px;" scope="row">
-                                                    <label class="switch" for="switch-ele">
-                                                        <input type="checkbox" pInputText id="togBtn"
-                                                            formControlName="isRequired">
-                                                        <div class="slider round">
-                                                            <span class="on">YES</span>
-                                                            <span class="off">NO</span>
-                                                        </div>
-                                                    </label>
-                                                </td> -->
-                                            <td style="padding: 10px;" scope="row">
+                                            <td style="padding: 10px;">
                                                 <label class="switch">
                                                     <input type="checkbox" pInputText id="togBtn"
                                                         formControlName="isMandatory">
@@ -1050,25 +1038,25 @@
                                 <td style="padding: 10px;">
                                     {{botInterviewRoundFromArray.value[pointIndex].candRelExperience}}
                                 </td>
-                                <td style="padding: 10px;" scope="row">
+                                <td style="padding: 10px;">
                                     <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="beginner"
                                         placeholder="Number of questions"
                                         [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                                     </p-inputNumber>
                                 </td>
-                                <td style="padding: 10px;" scope="row">
+                                <td style="padding: 10px;">
                                     <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="intermediate"
                                         placeholder="Number of questions"
                                         [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                                     </p-inputNumber>
                                 </td>
-                                <td style="padding: 10px;" scope="row">
+                                <td style="padding: 10px;">
                                     <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="expert"
                                         placeholder="Number of questions"
                                         [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
                                     </p-inputNumber>
                                 </td>
-                                <td style="padding: 10px;" scope="row">
+                                <td style="padding: 10px;">
                                     <p-inputNumber class="w-100" [min]="1" [max]="100" formControlName="passPercentage"
                                         placeholder="Pass Percentage"
                                         [disabled]="!botInterviewRoundFromArray.value[pointIndex].checked">
@@ -1085,23 +1073,23 @@
                             <td style="padding: 10px;" class="table-bg">
                                 -
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="100"
                                     [(ngModel)]="botInterview.beginnerWeightage" [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="100"
                                     [(ngModel)]="botInterview.intermediateWeightage"
                                     [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="100"
                                     [(ngModel)]="botInterview.expertWeightage" [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 -
                             </td>
                         </tr>
@@ -1113,24 +1101,24 @@
                             <td style="padding: 10px;" class="table-bg">
                                 -
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="3600"
                                     [(ngModel)]="botInterview.beginnerTimeDuration"
                                     [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="3600"
                                     [(ngModel)]="botInterview.intermediateTimeDuration"
                                     [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 <p-inputNumber class="w-100" [min]="1" [max]="3600"
                                     [(ngModel)]="botInterview.expertTimeDuration" [ngModelOptions]="{standalone: true}">
                                 </p-inputNumber>
                             </td>
-                            <td style="padding: 10px;" scope="row" class="table-bg">
+                            <td style="padding: 10px;" class="table-bg">
                                 -
                             </td>
                         </tr>
@@ -1139,7 +1127,6 @@
                 }
                 <div class="col-12 d-flex justify-content-between flex-wrap">
                     <div class=" d-flex gap-2">
-                        <!-- {{jobPostInterviewFormGroup.invalid}} -->
                         <button pButton type="submit" class="p-button-primary me-2" label="Save"
                             [disabled]="checkskill(interviewRoundFromArray.value)"></button>
                         <button pButton type="button" class="p-button-danger" label="Cancel"

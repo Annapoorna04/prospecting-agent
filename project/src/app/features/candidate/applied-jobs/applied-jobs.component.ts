@@ -228,7 +228,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         this.loaderService.hideLoading();
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err && err.error && err.error.message) {
+        if (err?.error && err?.error?.message) {
             errorSummary = 'Error';
             errorDetail = err.error.message;
         }

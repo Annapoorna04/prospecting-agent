@@ -61,9 +61,6 @@ export class ResetPasswordComponent {
             this.loadingService.hideLoading();
           },
           error: (error: any) => {
-            let err: any = sessionStorage.getItem('errorMassage')
-              ? sessionStorage.getItem('errorMassage')
-              : '';
             this.toastService.add({
               severity: 'error',
               summary: 'Error',

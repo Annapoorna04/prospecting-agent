@@ -366,13 +366,8 @@ export class WeeklyHoursComponent implements OnInit  {
         life: 2500
       });
     }
-
-
   }
 
-  getDefaultChecked(day: any) {
-
-  }
 
   lastItem(index: number): boolean {
     return index === this.items.length - 1;
@@ -473,9 +468,6 @@ export class WeeklyHoursComponent implements OnInit  {
       this.dateWiseTime.push(formObject)
     })
 
-    //console.log(scheduledData)
-    //console.log(this.dateWiseTime)
-
     scheduledData.forEach((dat: any) => {
       let formObject = <any>{}
       formObject.date = dat.date
@@ -515,18 +507,12 @@ export class WeeklyHoursComponent implements OnInit  {
       })
       e.data = dat
     })
-    //console.log(this.dateWiseTime);
-
-
     this.sortDatewiseTime()
 
     this.selectedDateCalendar = []
     this.selectedDate = new Date()
     this.getDateArray.clear()
     this.showCalendar = false
-
-    //console.log(this.initialData);
-
   }
 
   editDatewiseData(data: any, index: any) {

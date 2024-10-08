@@ -16,8 +16,8 @@ export class DynamicPipePipe implements PipeTransform {
     }
     if ( pipeToken ) {
       if ( MAP.hasOwnProperty(pipeToken.name) ) {
-        var pipeClass = MAP[pipeToken.name];
-        var pipe = this.injector.get(pipeClass);
+        let pipeClass = MAP[pipeToken.name];
+        let pipe = this.injector.get(pipeClass);
 
         if ( Array.isArray(pipeToken.args) ) {
           return pipe.transform(value , ...pipeToken.args);

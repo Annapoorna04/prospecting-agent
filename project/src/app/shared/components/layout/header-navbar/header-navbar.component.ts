@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, tap } from 'rxjs';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
@@ -12,9 +12,11 @@ import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { CompanyService } from '../../../../features/company/services/company.service';
-import { collection, collectionData, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { collection, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
 import { Messaging, onMessage } from '@angular/fire/messaging';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { LoadingSpinnerService } from '../../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-header-navbar',
@@ -70,22 +72,24 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
-
+  contactForm: FormGroup = new FormGroup({});
 
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
-
+  contactUsPopup: boolean = false;
   loggedInUser: any;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
   Temppage?: string;
+  categoryList: any[] = []
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
     private store: Store<IAppState>,
-    private route: ActivatedRoute,
+    private formBuilder: FormBuilder,
     public companyService: CompanyService,
     private toastService: MessageService,
     private msg: Messaging,
+    private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private elRef: ElementRef, private renderer: Renderer2
   ) {
@@ -105,6 +109,21 @@ export class HeaderNavbarComponent implements OnInit {
       this.commonService.updateCreditPoints()
     }
 
+    this.commonService.getenquirycategory().subscribe({
+      next: (res: any) => {
+        this.categoryList = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
+
+    this.contactForm = this.formBuilder.group({
+      firstName: new FormControl(''),
+      lastName: new FormControl(''),
+      email: new FormControl(''),
+      enquiryMessage: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
+      EnquiryCategoryID: new FormControl('', [Validators.required])
+    });
 
   }
 
@@ -276,9 +295,6 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
-
-
-
   getRoleBasedList(role: string) {
     switch (role) {
       case 'CANDIDATE':
@@ -429,4 +445,46 @@ export class HeaderNavbarComponent implements OnInit {
       return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;
     }
   }
+
+  onContactUsClick() {
+    this.contactUsPopup = true;
+  }
+
+  contactUsSubmit() {
+    this.contactForm.get('firstName')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.firstName : this.loggedInUser?.user?.firstName)
+    this.contactForm.get('lastName')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.lastname : this.loggedInUser?.user?.lastname)
+    this.contactForm.get('email')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.email : this.loggedInUser?.user?.email)
+    this.loadingService.showLoading();
+    this.commonService.sendContactUs(this.contactForm.value).subscribe({
+      next: (response) => {
+        if (response?.statusCode === 200) {
+          const firstName = response?.data?.firstName;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Contact form submitted',
+            detail: `Thanks for contacting us ${firstName}. Our team will respond to you shortly.`
+          });
+          this.contactForm.reset();
+          this.contactUsPopup = false;
+          this.loadingService.hideLoading();
+        } else {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Contact form submitted Error',
+            detail: `Contact Us failed. ${response?.message}`
+          });
+          this.loadingService.hideLoading();
+        }
+      },
+      error: (error: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Contact form submitted Error',
+          detail: `${this.userService.getErrorMassage()}`
+        });
+        this.loadingService.hideLoading();
+      }
+    })
+  }
+
 }

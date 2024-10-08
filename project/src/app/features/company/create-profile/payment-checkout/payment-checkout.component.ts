@@ -343,14 +343,14 @@ export class PaymentCheckoutComponent implements OnInit {
           this.loadingService.showLoading()
           console.log('bbbb');
           this.paymentDetails = data;
-          await this.updateSession()
+          this.updateSession()
           console.log('zzz');
           const fetchedDetails = await actions.order.get();
-          await this.updateSession()
+          this.updateSession()
           console.log('xxx');
           this.fetchedDetails = fetchedDetails;
           const captureDetails = await actions.order.capture();
-          await this.updateSession()
+          this.updateSession()
           console.log('yyy');
           this.capturedDetails = captureDetails;
           this.loadingService.hideLoading();

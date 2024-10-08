@@ -33,7 +33,6 @@ export class CommonService {
 
   constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
-    //console.log('email',this.tempEmail)
 
     if (isPlatformBrowser(this.platformId)) {
 
@@ -437,6 +436,10 @@ export class CommonService {
     const totalSeconds = hoursInSeconds + minutesInSeconds + secondsInSeconds + millisecondsInSeconds;
 
     return Math.round(totalSeconds);
+}
+
+getenquirycategory() {
+  return this.http.get(`${environment.aggBaseUrl}/Admin/getenquirycategory`)
 }
   
 }

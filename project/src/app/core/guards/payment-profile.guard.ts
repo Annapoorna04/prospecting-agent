@@ -14,9 +14,6 @@ export class PaymentProfileGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
       if (typeof window !== "undefined") {
-    let loginData: any = localStorage.getItem('loginData');
-    if(loginData)
-    loginData = JSON.parse(loginData);
 
     if (!this.userService.isCompanyCreated()) {
       return false;

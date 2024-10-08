@@ -31,10 +31,9 @@ export class SavedJobsComponent implements OnInit {
   }
   onerror(err: any): void {
     this.loaderService.hideLoading();
-    //console.log('on error', err)
     let errorSummary = 'Error Occurred';
     let errorDetail = 'An unexpected error occurred. Please try again later.';
-    if (err && err.error && err.error.message) {
+    if (err?.error && err?.error?.message) {
       errorSummary = 'Error';
       errorDetail = err.error.message;
     }

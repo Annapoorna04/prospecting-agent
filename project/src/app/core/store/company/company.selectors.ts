@@ -1,7 +1,6 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { coreFeatureKey } from "../core.reducer";
 import { IAppState } from "../core.state";
-import { ICompany } from "../../interfaces/company";
 
 export const selectCoreState = createFeatureSelector<IAppState>(coreFeatureKey);
 

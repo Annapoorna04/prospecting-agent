@@ -1628,8 +1628,8 @@ export class PostJobComponent implements OnInit {
   }
 
   addSkill(skillType: string): void {
-    var skillID: number | null = 0;
-    var experience = 0;
+    let skillID: number | null = 0;
+    let experience = 0;
 
     const isRequiredSkillType = skillType === 'required';
 
@@ -1889,8 +1889,7 @@ export class PostJobComponent implements OnInit {
     }
   }
   isValidFormData(): boolean {
-    var isValid = true;
-    // this.jobPostFormGroup.markAllAsTouched();
+    let isValid = true;
 
     if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
       this.locations.forEach((locationControl) => {
@@ -1929,37 +1928,6 @@ export class PostJobComponent implements OnInit {
     if (!this.jobInterviewRounds?.length) {
       return false;
     }
-
-    // if (!this.jobPostInterviewModel.length) {
-    //   this.jobPostInterviewFormGroup.controls.round.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewType.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewingType.markAsTouched();
-    //   // this.jobPostInterviewFormGroup.controls.interviewingRole.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.isAutomatic?.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewerExperence.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.communication.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.technicalAbilty.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.attitude.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.appearance.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.presentation.markAsTouched();
-
-    //   isValid = !(
-    //     this.jobPostInterviewFormGroup.controls.round.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewType.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewingType.invalid ||
-    //     // this.jobPostInterviewFormGroup.controls.interviewingRole.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.isAutomatic?.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewerExperence.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.communication.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.technicalAbilty.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.attitude.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.appearance.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.presentation.invalid
-    //   );
-    // }
-
     return isValid;
   }
 
@@ -1975,10 +1943,6 @@ export class PostJobComponent implements OnInit {
     // }
 
     if (this.isValidFormData()) {
-      //console.log(
-      //   'Job Benefits:',
-      //   this.jobPostFormGroup.controls.jobBenefits.value
-      // );
       this.isDraftJob = false;
       const draft = this.isDraftJob;
       this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
@@ -1995,7 +1959,6 @@ export class PostJobComponent implements OnInit {
         desSkillSelectionList: this.desSkillSelectionList,
         jobPostInterviewDetails: this.jobInterviewRounds,
       } as ICreateJobPostParams;
-      //console.log('Save FormGroup', this.jobPostFormGroup.getRawValue());
       const CompanyID = this.companyyID;
       this.loadingService.showLoading();
       this.jobPostService

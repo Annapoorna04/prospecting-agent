@@ -418,7 +418,6 @@ export class UserService {
       this.loggedInUser?.roles?.filter((item: any) => roles?.includes(item))
         .length > 0
     );
-    // return true;
   }
 
   public isPaymentDone() {
@@ -429,31 +428,17 @@ export class UserService {
       if (loginData) {
 
         loginData = JSON.parse(loginData);
-
-        // &&        Yo function is for cecking if the subscription expires>
-        //   !this.paypalService.hasTimestampPassed(
-        //     loginData?.subscriptionExpiryDate
-        //   )
-
         if (
           loginData?.subscriptionID &&
           loginData?.subscriptionExpiryDate
 
         ) {
-          // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
-          //   return false;
-          // }
           return true;
         } else {
           return false;
         }
       }
     }
-
-    // if(loginData?.isSubscriptionExpired)
-    // {
-    // return null
-    // }
     return loginData?.subscriptionID;
   }
 

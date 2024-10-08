@@ -394,12 +394,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   setPhoneNumber() {
-    var match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+    let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
     if (match) {
       const currentCountryIsd = match[1];
       const remainingNumbers = match[2];
-      // //console.log(extractedNumbers);
-      // const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
       this.editCompanyProfileForm.controls.basicDetails
         .get('phoneISDCode')
         ?.setValue(currentCountryIsd);
@@ -410,10 +408,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   toggleBasicDetailsModal() {
-    //console.log("details",this.editCompanyProfileForm?.controls?.basicDetails)
-    // this.setPhoneNumber();
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
-    // debugger;
     if (!!this.loginData?.mobile) {
       const codenmobile = this.loginData?.mobile?.split('-');
       const mblno = codenmobile[1];
@@ -437,9 +432,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   setStates(countryId: number): void {
-    console.log(countryId);
-    console.log(this.mode);
-
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
@@ -476,11 +468,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     const currentCountryIsd =
       this.isdCodes?.find((i) => i.countryID === this.countryId)?.isdCode ?? 1;
     basicDetailsFormGroup.get('phoneISDCode')?.setValue(currentCountryIsd);
-    // basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
-
-    // TODO: Discuss and disable changing ISD codes.
-    // basicDetailsFormGroup.get('phoneISDCode')?.disable();
-    // basicDetailsFormGroup.get('mobileISDCode')?.disable();
     basicDetailsFormGroup.get('colorTheme')?.disable();
   }
 
@@ -543,7 +530,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   onAddUpdateBenefits() {
-    //console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
     this.addBenefits('addone');
   }
 
@@ -573,21 +559,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       isDeleted: false,
     };
 
-    // const benefits = this.companyBenefits.map((f) => {
-    //   return {
-    //     benefitID: f.benefitID ?? 0,
-    //     benefitName: f.title,
-    //     companyID: this.companyService.currentCompany?.companyID ?? 0,
-    //     description: f.description,
-    //     createdBy: null,
-    //     createdDate: null,
-    //     isActive: true,
-    //     isDeleted: false,
-    //     modifiedBy: null,
-    //     modifiedDate: null,
-    //   } as ICompanyBenefit;
-    // })
-
     let finalPayload = this.preparePayload(
       companyProfile,
       this.currentCompany.companyLocations,
@@ -595,10 +566,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.currentCompany.companySocialMediaLinks,
       this.companyLogo
     );
-    //console.log("finalPayload", finalPayload);
     this.companyService.updateCompanyprofile(finalPayload).subscribe({
       next: (res: any) => {
-        //console.log("update company",res)
         this.loadingService.hideLoading();
         if (res.success) {
           this.toastService.add({
@@ -734,114 +703,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     } else return false;
   }
 
-  // onSave(modal?: string): void {
-  //   // this.loadingService.showLoading();
-  //   //console.log("benefitFormGroup.controls", this.benefitFormGroup.controls)
-  //   const companyBenefits = {
-  //     benefitID: this.benefitFormGroup.controls.benefitID.value,
-  //     benefitName: this.benefitFormGroup.controls.benefitName.value,
-  //     companyID: this.companyService.currentUser?.companyID ?? 0,
-  //     description: this.benefitFormGroup.controls.benefitDescription.value,
-  //     isActive: true,
-  //     isDeleted: false
-  //   } as ICompanyBenefit;
-  //   if(this.mode == 'add'){
-  //     this.companyBenefits.push(companyBenefits);
-  //   } else {
-  //     // let editedCompanyBenefit = this.companyBenefits.findIndex(x => x.benefitID == this.benefitFormGroup.controls.benefitID.value)
-  //     // if(this.benefitEditID){
-  //       this.companyBenefits[this.benefitEditID].benefitName = companyBenefits.benefitName;
-  //       this.companyBenefits[this.benefitEditID].description = companyBenefits.description;
-  //       //console.log(this.companyBenefits)
-  //     // }
-  //   }
-  //   const  companySocialMediaLinks ={
-  //     companyID: 0,
-  //     socialMediaID: this.socialMediaFormGroup.controls.socialMediaID.value,
-  //     socialMediaLink:  this.socialMediaFormGroup.controls.socialMediaLink.value,
-  //     createdBy: this.companyService.currentUser?.userID?.toString() ?? 'NA',
-  //     createdDate: new Date(),
-  //     modifiedBy: null,
-  //     modifiedDate: new Date(),
-  //     isActive: true,
-  //     isDeleted: false,
-  //   } as ISocialMedia
-  //   const updatedCompany = this.companyService.editProfilePayload(this.editCompanyProfileForm, this.locations, [companyBenefits],[companySocialMediaLinks]);
-
-  //   if (modal === 'companyBenefitsModal' && !this.benefitFormGroup.controls.benefitName.value) {
-  //     this.benefitFormGroup.controls.benefitName.markAsTouched();
-  //     return;
-  //   }
-  //           if (modal === 'basicDetailsModalDisplay') this.toggleBasicDetailsModal();
-  //         else if (modal === 'accountDetailsModalDisplay') this.toggleAccountDetailsModal();
-  //         else if (modal === 'additionalDetailsModalDisplay') this.toggleAdditionalDetailsModal();
-  //         else if (modal === 'companyBenefitsModal') this.toggleCompanyBenefitsModal();
-
-  //   const addDetails: FormGroup<IEditCompanyAdditionalDetailsFormGroup> = this.editCompanyProfileForm.controls.additionalDetails;
-
-  //   const updatedUser: ICurrentUser = {
-  //     ...this.currentUser,
-  //     companyID: this.currentCompany?.companyID ?? 0,
-  //     email: addDetails.controls.email.value,
-  //     firstName: addDetails.controls.firstName.value,
-  //     lastname: addDetails.controls.lastName.value,
-  //     roles: this.currentUser?.roles ?? [],
-  //     userType: this.currentUser?.userType ?? '',
-  //     // mobile: this.editCompanyProfileForm.controls.basicDetails.controls.mobileNumber.value,
-  //     phone: this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value,
-  //   }
-  //   // this.companyService.updateCompanyprofile(updatedCompany).subscribe({
-  //   //   next: (response) => {
-  //   //     if (response?.userID) {
-  //   //       this.toastService.add({
-  //   //         summary: 'Profile Update',
-  //   //         severity: 'success',
-  //   //         detail: 'Profile details updated successfully..'
-  //   //       });
-  //   //       this.loadingService.hideLoading();
-  //   //       this.store.dispatch(setCurrentCompanyAction({
-  //   //         company: {
-  //   //           ...this.currentCompany,
-  //   //           ...updatedCompany.companyProfile,
-  //   //           createdBy: this.currentUser?.email ?? '',
-  //   //           modifiedBy: this.currentUser?.email ?? '',
-  //   //           createdDate: this.currentCompany?.createdDate ?? new Date(),
-  //   //           modifiedDate: new Date(),
-  //   //           locations: response.locations,
-  //   //           userID: updatedCompany.userID,
-  //   //           // industryRoleID: updatedCompany.companyProfile.industryRoleID,
-  //   //           companyLogo: addDetails.controls.companyLogo.value,
-  //   //           companyLogoFileType: addDetails.controls.companyLogoFileType.value
-  //   //         }
-  //   //       }));
-  //   //       if (response.companyBenefits.length) {
-  //   //         this.store.dispatch(updateCompanyBenefit({ benefit: response.companyBenefits[0] }));
-  //   //       }
-
-  //   //       this.store.dispatch(setLoginUserAction(updatedUser));
-
-  //   //       if (modal === 'basicDetailsModalDisplay') this.toggleBasicDetailsModal();
-  //   //       else if (modal === 'accountDetailsModalDisplay') this.toggleAccountDetailsModal();
-  //   //       else if (modal === 'additionalDetailsModalDisplay') this.toggleAdditionalDetailsModal();
-  //   //       else if (modal === 'companyBenefitsModal') this.toggleCompanyBenefitsModal();
-  //   //     }
-  //   //   },
-
-  //   //   error: () => {
-  //   //     this.loadingService.hideLoading();
-  //   //     this.toastService.add({
-  //   //       severity: 'error',
-  //   //       summary: 'Error',
-  //   //       detail: 'An error occurred while updating the profile.'
-  //   //     });
-  //   //   },
-  //   //   complete: () => {
-  //   //     this.loadingService.hideLoading();
-  //   //   }
-  //   // });
-
-  // }
-
   openModal() {
     if (this.activeTab === 0) {
       this.toggleBasicDetailsModal();
@@ -975,7 +836,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             return temp;
           } else return x;
         });
-      //console.log(this.currentCompany.companyLocations);
 
       this.updateLocation();
       this.toastService.add({

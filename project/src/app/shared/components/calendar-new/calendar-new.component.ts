@@ -642,9 +642,6 @@ export class CalendarNewComponent implements OnInit {
     return nextDayDate
   }
 
-  handleEditButtonClick() {
-  }
-
   filterAvail(text: any) {
     let temp = text.split(" ");
     if (temp[0] == "Avail:" || temp[0] == "Week:") {
@@ -1433,10 +1430,6 @@ export class CalendarNewComponent implements OnInit {
       });
     }
 
-
-  }
-
-  getDefaultChecked(day: any) {
 
   }
 

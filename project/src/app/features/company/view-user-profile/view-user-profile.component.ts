@@ -623,7 +623,7 @@ export class ViewUserProfileComponent {
 
 
   setPhoneNumber() {
-    var match = this.fetchedData?.mobile?.match(/\+(\d+)-(\d+)/);
+    let match = this.fetchedData?.mobile?.match(/\+(\d+)-(\d+)/);
     if (match) {
       const currentCountryIsd = match[1];
       const remainingNumbers = match[2];
