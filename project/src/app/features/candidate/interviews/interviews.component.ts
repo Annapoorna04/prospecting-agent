@@ -340,16 +340,12 @@ export class JobSeekerInterviewsComponent implements OnInit {
   convertToUtc(data: any) {
     try {
       let temp = this.availabilityService.convertToTargetTimeZoneInterviews(data)
-      console.log(temp);
 
       return { time: temp?.time, date: temp?.date }
     } catch (e) {
       return { time: data.time, date: data?.date }
     }
-
   }
-
-
 
   onClearFilterClick() {
     this.selectDate = 'Last 12 months';
@@ -378,16 +374,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
         this.totalRecords = data.data.totalRecords
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
-          // formData.startTime = formData.startTime.split(' ');
-          // if(formData.startTime.length > 2)
-          //   {
-          //     formData.startTime.shift();
-          //     formData.startTime[0]= formData.startTime[0].split(':')
-          //     formData.startTime[0].pop()
-          //     formData.startTime[0] = formData.startTime[0].join(':')
-          //   }
-          // formData.startTime = formData.startTime.join(' ')
-          // formData.startTime = this.availabilityService.convertToTargetTimeZoneSet(formData.startTime);
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
           formData.localDate = utcTime.date
           formData.localTime = utcTime.time
@@ -399,7 +385,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -408,8 +393,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
   setValueCount(data: any) {
     if (data.length == 0) return
     let temp = Object.keys(data[0])[0]
-
-    //console.log(temp);
 
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
@@ -551,9 +534,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   searchRound(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
-
-    //console.log(temp);
-
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
       temp = temp.map((item: any) => {
@@ -608,7 +588,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
-    //console.log(temp);
 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
@@ -640,9 +619,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    //console.log(event);
-    //console.log(data);
-
     let formObject = <any>{}
     formObject.jobPostID = this.jobPostID
     formObject.userID = data.userID
@@ -667,7 +643,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   onViewInterview(interviewData: InterviewSchedule) {
-    // console.log(interviewData)
     this.router.navigateByUrl(`jobseeker/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'candidate' } })
   }
 
@@ -690,7 +665,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
       icon: 'pi pi-info-circle',
       accept: () => {
         this.loader.showLoading();
-        console.log('interView Data', interviewData)
         let payload = {
           interviewScheduleID: interviewData.interviewScheduleID,
           userID: this.loginData.user.userID,
@@ -702,7 +676,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
           next: (res: any) => {
             if (res.success) {
               this.loader.hideLoading();
-              console.log(res)
               this.toastService.add({
                 severity: 'success',
                 summary: 'Success - Cancel Interview',
@@ -753,16 +726,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       accept: () => {
         this.commonService.CheckSlotAvailabilityForReschedule(interviewData.interviewerID).subscribe({
           next: (res: any) => {
-            console.log(res)
             if (res.data) {
-              // this.router.navigate([`jobseeker/reschedule-set-availability`],  {
-              //   queryParams: {
-              //     interviewScheduleID: interviewData.interviewScheduleID,
-              //     candidateUserID: interviewData.candidateID,
-              //     interviewerUserID: interviewData.interviewerID,
-              //     jobPostID: interviewData.jobPostID
-              //   }
-              // })
               this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
                 next: (res: any) => {
                   if (res.data) {
@@ -850,7 +814,6 @@ export class JobSeekerInterviewsComponent implements OnInit {
   rows: number = 10;
 
   onPageChange(event: any){
-    console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
       this.filterForm.value.pageSize = event.rows;

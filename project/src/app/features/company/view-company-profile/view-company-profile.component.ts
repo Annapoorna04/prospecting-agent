@@ -1118,29 +1118,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       }
     });
 
-    // if (selectedCountry[0].countryID != this.loginData?.countryID) {
-
-    //   let originalCountry = this.masterData?.countries
-    //   originalCountry = countryListTemp.filter((daat: any) => {
-    //     return daat.countryID == this.loginData?.countryID
-    //   })
-    //   this.locationFormGroup.get('countryID')?.setValue(this.loginData?.countryID)
-    //   this.locationFormGroup.get('stateID')?.setValue(null)
-    //   this.locationFormGroup.get('cityID')?.setValue(null)
-    //   this.locationFormGroup.get('zipCode')?.setValue(null)
-
-    //   if (originalCountry) {
-    //     this.toastService.add({
-    //       severity: 'error',
-    //       summary: 'Location',
-    //       detail: `Please select address inside ${originalCountry[0].countryName}`,
-    //       life: 3000
-    //     });
-    //     return
-    //   }
-
-    // }
-
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
       return dat?.countryID == selectedCountry[0]?.countryID;
     });

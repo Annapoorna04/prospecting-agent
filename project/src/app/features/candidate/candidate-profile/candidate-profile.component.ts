@@ -353,7 +353,6 @@ export class CandidateProfileComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('An error occurred:', error);
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
@@ -443,7 +442,6 @@ export class CandidateProfileComponent implements OnInit {
       // uncomment
       // this.checkMobileVerified();
     }
-    // console.log(this.candidateFormGroup)
   }
 
   @HostListener('window:resize', ['$event'])
@@ -515,7 +513,6 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   async initializeDialogueFormGroups() {
-    console.log('test>>>>>>>>>>>>>>>', this.telephoneNumber);
     let mobileisd = this.user.mobile.split('-')[0];
     this.candidateFormGroup = new FormGroup({
       userID: new FormControl(
@@ -601,37 +598,20 @@ export class CandidateProfileComponent implements OnInit {
         { nonNullable: true, validators: [Validators.required] }
       ),
     });
-    // let temp = this.telephoneNumber.split('-')[0]
 
     this.setStates(this.candidateFormGroup.value.countryID);
 
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === this.candidateFormGroup.value.stateID)
-      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
-    // this.selectedCountry = this.candidateFormGroup.value.phoneISDCode.slice(1);
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));    
 
     mobileisd = this.user.mobile.split('-')[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
 
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
-    // this.masterData?.countries?.forEach((e: any) => {
-    //   if (e.countryID == this.candidateFormGroup.value.countryID) {
-
-    //     this.selectedCountry = e.isdCode
-    //   }
-    // })
-    // this.selectedCountry = mobileisd;
-
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
 
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false;
@@ -667,10 +647,8 @@ export class CandidateProfileComponent implements OnInit {
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
       keySkillData: new FormArray([this.createKeySkillFormArray()]),
-      // this.createKeySkillFormArray()
     });
 
-    //console.log(this.keySkillsFormGroup.value);
 
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
 
@@ -708,7 +686,6 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   updateTelValue(e: any) {
-    //console.log(e);
     this.candidateFormGroup?.get('phone')?.setValue(e.number);
     this.candidateFormGroup
       ?.get('phoneISDCode')
@@ -848,7 +825,6 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   experienceWorkingToggled(event: any, index: any) {
-    //console.log(event, index);
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable();
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null);
@@ -1170,7 +1146,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
       } else {
@@ -1200,7 +1175,6 @@ export class CandidateProfileComponent implements OnInit {
                         detail: error.error.message,
                         life: 2500,
                       });
-                      //console.log(error);
                     },
                   });
               } else {
@@ -1223,7 +1197,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
       }
@@ -1263,7 +1236,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1273,7 +1245,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
       } else {
@@ -1291,7 +1262,6 @@ export class CandidateProfileComponent implements OnInit {
                       detail: data.message,
                       life: 2500,
                     });
-                    // window.location.reload();
                   },
                   error: (error: any) => {
                     this.spinnerService.hideLoading();
@@ -1301,7 +1271,6 @@ export class CandidateProfileComponent implements OnInit {
                       detail: error.error.message,
                       life: 2500,
                     });
-                    //console.log(error);
                   },
                 });
             } else {
@@ -1313,8 +1282,6 @@ export class CandidateProfileComponent implements OnInit {
                 life: 2500,
               });
             }
-
-            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1324,7 +1291,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
       }
@@ -1370,7 +1336,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
       } else {
@@ -1388,7 +1353,6 @@ export class CandidateProfileComponent implements OnInit {
                       detail: data.message,
                       life: 2500,
                     });
-                    // window.location.reload();
                   },
                   error: (error: any) => {
                     this.spinnerService.hideLoading();
@@ -1398,7 +1362,6 @@ export class CandidateProfileComponent implements OnInit {
                       detail: error.error.message,
                       life: 2500,
                     });
-                    //console.log(error);
                   },
                 });
             } else {
@@ -1421,15 +1384,12 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
       }
     }
 
     if (type == 'Work Permit') {
-      //console.log(this.workPermitFromGroup.value);
-
       let updateObject: any = [];
       let createObject: any = [];
 
@@ -1465,7 +1425,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
       } else {
@@ -1493,7 +1452,6 @@ export class CandidateProfileComponent implements OnInit {
                       detail: error.error.message,
                       life: 2500,
                     });
-                    //console.log(error);
                   },
                 });
             } else {
@@ -1516,15 +1474,12 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
       }
     }
 
     if (type == 'Job Preferance') {
-      //console.log(this.jobPreferanceFormGroup.value);
-
       let updateObject: any = [];
       let createObject: any = [];
 
@@ -1562,7 +1517,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
       } else {
@@ -1587,7 +1541,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
       }
@@ -1619,7 +1572,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
     }
@@ -1646,7 +1598,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
     }
@@ -1673,7 +1624,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
     }
@@ -1700,15 +1650,11 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
     }
 
     if (this.modalType == 'Job Preferance') {
-      //console.log(this.dataToBeDeleted);
-      //console.log(this.userJobPreferences);
-
       this.candidateService
         .deleteCandidatejobpreference(this.dataToBeDeleted.userJobPreferenceID)
         .subscribe({
@@ -1730,7 +1676,6 @@ export class CandidateProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500,
             });
-            //console.log(error);
           },
         });
     }
@@ -1756,8 +1701,6 @@ export class CandidateProfileComponent implements OnInit {
         disabled: this.getList(this.modalType),
       },
     ];
-    //console.log(this.jobSeekerItems)
-
     this.jobSeekerItems = [
       {
         label:
@@ -1923,10 +1866,6 @@ export class CandidateProfileComponent implements OnInit {
       ...this.professionalDetailsFormGroup.value,
     };
     formObject.language = formObject?.language?.toString();
-    // formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
-    // console.log("nepal",{formObject})
-    // return
-
     if (this.imageData) {
       this.candidateService
         .updateCompanyUserProfile(this.imageData, formObject.userID)
@@ -1945,7 +1884,6 @@ export class CandidateProfileComponent implements OnInit {
                 this.showBasicUpdateData = false
                 this.ngOnInit();
               })
-              // window.location.reload();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1955,7 +1893,6 @@ export class CandidateProfileComponent implements OnInit {
                 detail: error.error.message,
                 life: 2500,
               });
-              //console.log(error);
             },
           });
         });
@@ -1973,8 +1910,6 @@ export class CandidateProfileComponent implements OnInit {
             this.showBasicUpdateData = false
             this.ngOnInit();
           })
-          // this.ngOnInit();
-          // window.location.reload();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1984,7 +1919,6 @@ export class CandidateProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500,
           });
-          //console.log(error);
         },
       });
     }
@@ -1994,14 +1928,11 @@ export class CandidateProfileComponent implements OnInit {
 
   viewResume() {
     if (!this.pdfUrl) return;
-    //console.log(this.pdfUrl);
 
     window.open(this.pdfUrl, '_blank');
-    // this.pdfUrl = this.sanitizer.bypassSecurityTrustUrl(environment.companyProfileImg + this.loginData.user.containerName + '/' + this.pdfUrl);
   }
 
   handleFileUpload(event: any) {
-    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -2021,7 +1952,6 @@ export class CandidateProfileComponent implements OnInit {
           userProfile: this.userImageUrl.split(',')[1],
           userProfileFileType: mime.split('/')[1],
         };
-        //console.log("company logo", this.userProfile)
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -2037,7 +1967,6 @@ export class CandidateProfileComponent implements OnInit {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
-    //console.log("currentSelectedLocation", data);
     this.candidateFormGroup
       .get('countryID')
       ?.setValue(this.loginData?.user.countryID);
@@ -2052,12 +1981,8 @@ export class CandidateProfileComponent implements OnInit {
     this.showSuggestionDropdown = false;
     this.currentSelectedLocation = result?.result;
     this.candidateFormGroup.get('address')?.setValue(result?.result?.name);
-    //console.log("place details data ", result);
 
     let temp = result?.result;
-
-    console.log('selected place details', temp);
-
     let countryListTemp: any = this.masterData?.countries;
     let selectedCountry: any;
     temp.address_components.forEach((e: any) => {
@@ -2074,26 +1999,6 @@ export class CandidateProfileComponent implements OnInit {
       }
     });
 
-    // if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
-
-    //   let originalCountry = this.masterData?.countries
-    //   originalCountry = countryListTemp.filter((daat: any) => {
-    //     return daat.countryID == this.loginData?.user.countryID
-    //   })
-    //   this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
-    //   this.candidateFormGroup.get('stateID')?.setValue(null)
-    //   this.candidateFormGroup.get('cityID')?.setValue(null)
-    //   this.candidateFormGroup.get('postalCode')?.setValue(null)
-
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Location',
-    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
-    //     life: 3000
-    //   });
-    //   return
-    // }
-
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
       return dat?.countryID == selectedCountry[0]?.countryID;
     });
@@ -2104,7 +2009,6 @@ export class CandidateProfileComponent implements OnInit {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log('selectd selectedState', selectedState);
 
         if (selectedState.length > 0) {
           this.candidateFormGroup
@@ -2119,8 +2023,6 @@ export class CandidateProfileComponent implements OnInit {
       return dat?.stateID == selectedState[0]?.stateID;
     });
 
-    // console.log({cityList});
-
     let selectedCity: any;
     for (const e of temp.address_components) {
       if (
@@ -2132,7 +2034,6 @@ export class CandidateProfileComponent implements OnInit {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log('Selected city:', selectedCity);
         if (selectedCity.length > 0) {
           this.candidateFormGroup
             .get('cityID')
@@ -2147,19 +2048,15 @@ export class CandidateProfileComponent implements OnInit {
         this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name);
       }
     });
-
-    console.log('form value', this.candidateFormGroup.value);
   }
 
   async serachLocations(data: any) {
-    console.log('location data', data);
     if (!data) return;
     let result = await lastValueFrom(
       this.companyService.searchLocationsLocal(
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
-    console.log('location search result', result);
     this.showSuggestionDropdown = true;
     this.locationSuggestionList = result.predictions;
   }
@@ -2181,6 +2078,5 @@ export class CandidateProfileComponent implements OnInit {
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
-    console.log(result);
   }
 }

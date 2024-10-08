@@ -135,9 +135,6 @@ export class InterviewsComponent implements OnInit {
     }
   }
 
-
-
-
   interviewTypesListMaster: any = []
   interviewTypesList: any = []
   interviewTypesFilteresList: any = []

@@ -153,7 +153,7 @@ export class BotInterviewComponent {
   }
 
   async setupDevicesid() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({
           video: true

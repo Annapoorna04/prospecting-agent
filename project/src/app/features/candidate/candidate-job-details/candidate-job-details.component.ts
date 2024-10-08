@@ -20,15 +20,11 @@ export class CandidateJobDetailsComponent implements OnInit {
   currentUrl: any
   clientPage: any
   ngOnInit() {
-
-
     this.currentUrl = this.router.url
     this.clientPage = this.router.url.startsWith('/jobs/view-job-details') || this.router.url.startsWith('/jobs/career') ? true : false
-
     let jobId: number;
     let allJobIds: Array<number>;
     this.routeSubscription = this.route.paramMap.subscribe(params => {
-      //console.log(params);
       const jobIdParam = params.get('jobpost_id') || '0';
       jobId = parseInt(jobIdParam, 10);
     });

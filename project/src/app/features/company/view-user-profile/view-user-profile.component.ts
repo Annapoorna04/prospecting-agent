@@ -804,7 +804,7 @@ export class ViewUserProfileComponent {
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("country")) {
+      if (e?.types?.includes("country")) {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
@@ -814,26 +814,6 @@ export class ViewUserProfileComponent {
         }
       }
     })
-
-    // if (selectedCountry[0].countryID != this.loginData?.countryID) {
-
-    //   let originalCountry = this.masterData?.countries
-    //   originalCountry = countryListTemp.filter((daat: any) => {
-    //     return daat.countryID == this.loginData?.countryID
-    //   })
-    //   this.basicDetailsFormGroup.get('countryID')?.setValue(this.loginData?.countryID)
-    //   this.basicDetailsFormGroup.get('stateID')?.setValue(null)
-    //   this.basicDetailsFormGroup.get('cityID')?.setValue(null)
-    //   this.basicDetailsFormGroup.get('postalCode')?.setValue(null)
-
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Location',
-    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
-    //     life: 3000
-    //   });
-    //   return
-    // }
 
 
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {

@@ -28,9 +28,7 @@ export class CandidateComponent implements OnInit {
       this.subscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration') ? true : false
-          this.footerShow = urls.some((url)=>this.router.url.startsWith(url)) ? true : false;
-          //console.log(this.registrationRoute,this.router.url);
-          
+          this.footerShow = urls.some((url)=>this.router.url.startsWith(url)) ? true : false;          
         }
       });
 

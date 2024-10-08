@@ -295,20 +295,12 @@ export class InterviewerDetailsComponent implements OnInit {
       }
     })
 
-    if (this.editorComponent && this.editorComponent.quillEditor) {
+    if (this.editorComponent?.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
     this.obs = this.interviewerFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
-
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false
           return
@@ -374,18 +366,13 @@ export class InterviewerDetailsComponent implements OnInit {
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.interviewerFormGroup.get('address')?.setValue(result?.result?.name)
-    //console.log("place details data ", result);
-
 
     let temp = result?.result
-
-    console.log('selected place details', temp);
-
 
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("country")) {
+      if (e?.types?.includes("country")) {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
@@ -398,8 +385,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
     if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
 
-      let originalCountry = this.masterData?.countries
-      originalCountry = countryListTemp.filter((daat: any) => {
+      let originalCountry =  countryListTemp.filter((daat: any) => {
         return daat.countryID == this.loginData?.user.countryID
       })
       this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
@@ -439,9 +425,7 @@ export class InterviewerDetailsComponent implements OnInit {
     let cityList: any = this.masterData?.cities?.filter((dat: any) => {
       return dat?.stateID == selectedState[0]?.stateID
     })
-
-    // console.log({cityList});
-
+    
     let selectedCity: any
     for (const e of temp.address_components) {
       if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
@@ -461,16 +445,10 @@ export class InterviewerDetailsComponent implements OnInit {
         this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
-
-    console.log('form value', this.interviewerFormGroup.value);
-
-
   }
 
   async serachLocations(data: any) {
-    //console.log("location data", data);
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log("location search result", result);  
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -486,16 +464,7 @@ export class InterviewerDetailsComponent implements OnInit {
     }, 200)
   }
 
-  async validateLocal(data: any) {
-    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    //console.log(result);
-  }
-
-
-  ////////////////////// first page group list///////////////////
   buildFristPageData() {
-
-    ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
     this.interviewerFormGroup = new FormGroup({
 
       userID: new FormControl(this.loginData?.user.userID),
@@ -1166,7 +1135,7 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   async setupDevices() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true
@@ -1267,7 +1236,7 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   async setupDevicesid() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true

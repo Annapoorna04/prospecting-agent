@@ -455,7 +455,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("country")) {
+      if (e?.types?.includes("country")) {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
@@ -465,27 +465,6 @@ export class CreateProfileSecondScreenComponent implements OnInit {
         }
       }
     })
-
-    // if (selectedCountry[0].countryID != this.loginData?.countryID) {
-
-    //   let originalCountry = this.masterData?.countries
-    //   originalCountry = countryListTemp.filter((daat: any) => {
-    //     return daat.countryID == this.loginData?.countryID
-    //   })
-    //   this.createCompanyUserForm.get('countryID')?.setValue(this.loginData?.countryID)
-    //   this.createCompanyUserForm.get('stateID')?.setValue(null)
-    //   this.createCompanyUserForm.get('cityID')?.setValue(null)
-    //   this.createCompanyUserForm.get('postalCode')?.setValue(null)
-
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Location',
-    //     detail: `Please select address inside ${originalCountry[0].countryName}`,
-    //     life: 3000
-    //   });
-    //   return
-    // }
-
 
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
       return dat?.countryID == selectedCountry[0]?.countryID
@@ -556,14 +535,5 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       this.showSuggestionDropdown = false
     }, 200)
   }
-
-  async validateLocal(data: any) {
-    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log(result);
-  }
-
-
-
-
 
 }

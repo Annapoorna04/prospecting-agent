@@ -596,7 +596,7 @@
                   </small>
                 </td>
 
-                <td style="padding: 10px" scope="row">
+                <td style="padding: 10px">
                   <input type="number" formControlName="yearsOfExperience" pInputText appNumberRange
                     [range]="'extended'" [min]="0" [max]="1000" (keypress)="
                       setValue(
@@ -977,7 +977,6 @@
                       <div class="row" style="padding: 10px 0px">
                         <div class="col-lg-4">
                           <label for="team-size">Team Size </label>
-                          <!-- [ngClass]="{ 'ng-dirty ng-invalid': getProjectsFormArray(pointIndex).get('teamSize')?.invalid && getProjectsFormArray(pointIndex).get('teamSize')?.touched }" -->
                           <input id="team-size" [type]="'number'" [min]="0" [max]="1000" class="w-100" [range]="'extended'"
                             appNumberRange pInputText formControlName="teamSize" [placeholder]="'Team size'" (keypress)="
                               setValue(

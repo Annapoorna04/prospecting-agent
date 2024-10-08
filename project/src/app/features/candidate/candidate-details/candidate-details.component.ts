@@ -289,7 +289,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
     })
 
-    if (this.editorComponent && this.editorComponent.quillEditor) {
+    if (this.editorComponent?.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
 
@@ -336,7 +336,7 @@ export class CandidateDetailsComponent implements OnInit {
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("country")) {
+      if (e?.types?.includes("country")) {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
@@ -349,8 +349,7 @@ export class CandidateDetailsComponent implements OnInit {
 
     if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
 
-      let originalCountry = this.masterData?.countries
-      originalCountry = countryListTemp.filter((daat: any) => {
+      let originalCountry = countryListTemp.filter((daat: any) => {
         return daat.countryID == this.loginData?.user.countryID
       })
       this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
@@ -422,10 +421,6 @@ export class CandidateDetailsComponent implements OnInit {
     setTimeout(() => {
       this.showSuggestionDropdown = false
     }, 200)
-  }
-
-  async validateLocal(data: any) {
-    let result = await lastValueFrom(this.companyService.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
   }
 
   isCanada = false
@@ -873,9 +868,7 @@ export class CandidateDetailsComponent implements OnInit {
       Object.keys(formObject).forEach((key: string) => {
         if (formObject[key]) {
           let temp = formObject[key]
-          if (temp?.length >= 1) {
-          }
-          else {
+          if (temp?.length < 1) {
             formObject[key] = null
           }
         }
@@ -1117,7 +1110,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   async setupDevices() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true
@@ -1217,7 +1210,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   async setupDevicesid() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: true

@@ -47,7 +47,6 @@
     .info-ok {
       .p-dialog .p-dialog-header {
         background-color: white !important;
-        // color: #f44336 !important;
         border-bottom: solid 1px #ccc !important;
         padding: 10px 20px 10px 20px !important;
       }
@@ -194,7 +193,6 @@
     justify-content: center;
     align-items: center;
     gap: 4px;
-    // width: 25%;
   }
   
   .applied-jobs-head-details {
@@ -657,9 +655,6 @@
   
   .grid-desc {
     padding-left: 4px;
-    //  display: grid;
-    //  grid-template-columns: 1fr 4fr;
-    // grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     display: flex;
     row-gap: 2px;
     word-break: break-word;
@@ -707,12 +702,9 @@
     }
   }
   
-  //Toggle button starts
   .switch {
     position: relative;
     display: inline-block;
-    // width: 90px;
-    // height: 34px;
     width: 80px;
     height: 30px;
   }
@@ -793,9 +785,6 @@
     display: none;
   }
   
-  /*--------- END --------*/
-  
-  /* Rounded sliders */
   .slider.round {
     border-radius: 34px;
   }
@@ -803,8 +792,6 @@
   .slider.round:before {
     border-radius: 50%;
   }
-  
-  // Toggle button ends  
   
   .home-breadcrum {
     padding-top: 2%;

@@ -464,7 +464,7 @@ export class ViewJobsComponent implements OnInit {
         this.loadingService.hideLoading();
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err?.error && err?.error?.message) {
+        if (err?.error?.message) {
           errorSummary = 'Error';
           errorDetail = err.error.message;
         }

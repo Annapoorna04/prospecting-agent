@@ -65,8 +65,6 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
   }
 
   fetchAvailability(mode?: any) {
-    console.log(mode);
-
     this.loaderService.showLoading();
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
@@ -78,10 +76,8 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
             this.index = 0;
           }
         });
-        console.log(mode);
 
         if (mode === 'calendar') {
-          console.log('if part');
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
@@ -92,7 +88,6 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
             queryParamsHandling: 'merge'
           });
         } else {
-          console.log('else part');
           if(!this.isRescheduled){
             this.router.navigate([], {
               relativeTo: this.activatedRoute,
@@ -101,7 +96,6 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
             });
           }
         }
-        // this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
         this.loaderService.hideLoading();
       },
       error: (err: any) => {
@@ -122,7 +116,6 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
 
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
-    // this.index = 0;
     this.setAvailabilityNormal(ev, mode);
   }
 

@@ -16,13 +16,11 @@ export class SavedJobsComponent implements OnInit {
     private loaderService: LoadingSpinnerService,
     private toastService: MessageService) { }
   ngOnInit(): void {
-    //console.log('saved-job initialized')
     this.loaderService.showLoading();
     this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
       next: (res: SearchJobResponse) => {
         this.savedJob = res;
         this.loaderService.hideLoading();
-        //console.log('this.savedJob', this.savedJob);
       },
       error: (err) => {
         this.onerror(err);
@@ -33,7 +31,7 @@ export class SavedJobsComponent implements OnInit {
     this.loaderService.hideLoading();
     let errorSummary = 'Error Occurred';
     let errorDetail = 'An unexpected error occurred. Please try again later.';
-    if (err?.error && err?.error?.message) {
+    if (err?.error?.message) {
       errorSummary = 'Error';
       errorDetail = err.error.message;
     }

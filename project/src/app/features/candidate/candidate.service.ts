@@ -36,7 +36,6 @@ export class CandidateService {
         private userService: UserService) {
         this.initializeVariables();
         this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        //console.log({ tiem: this.currentTiemZone });
     }
     initializeVariables() {
         if (isPlatformBrowser(this.platformId)) {
@@ -52,7 +51,6 @@ export class CandidateService {
                 }
             }
         }
-        //console.log('constructed candidate service', this.masterData);
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
@@ -159,15 +157,12 @@ export class CandidateService {
 
 
     postCandidateSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/createskills`;
         return this.http.post(url, body);
     }
 
 
     postCandidateEmployment(body: any) {
-        //console.log(body);
-
         const url = `${environment.aggBaseUrl}/Candidate/createemployments`;
         return this.http.post(url, body);
     }
@@ -189,19 +184,16 @@ export class CandidateService {
 
 
     putCandidateSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/updateskills`;
         return this.http.put(url, body);
     }
 
     putCandidatebasicDetails(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/update`;
         return this.http.put(url, body);
     }
 
     putInterviewerbasicDetails(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Interviewer/update`;
         return this.http.put(url, body);
     }
@@ -209,14 +201,12 @@ export class CandidateService {
 
 
     postInterviewerSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${InterviewerId}`;
         const url = `${environment.aggBaseUrl}/Interviewer/createskills`;
         return this.http.post(url, body);
     }
 
 
     postInterviewerEmployment(body: any) {
-        //console.log(body);
 
         const url = `${environment.aggBaseUrl}/Interviewer/createemployments`;
         return this.http.post(url, body);
@@ -404,11 +394,7 @@ export class CandidateService {
         } else {
             payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`)
         }
-
-        console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-        // console.log(temp);
-        // return of({})
         return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
@@ -417,11 +403,7 @@ export class CandidateService {
         let originalTemp = JSON.parse(JSON.stringify(payload))
         let temp: any = this.ChangeToUTC(payload)
         temp = { ...originalTemp, ...temp }
-        console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-        // console.log(temp);
-        // console.log(temp);
-        // return of({})
         return this.http.post<any>(url, temp);
     }
 
@@ -515,7 +497,6 @@ export class CandidateService {
 
     getInterviewerAndAvailability(payload: any) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/GetUserAvailabilityFilter`;
-        console.log(payload);
 
         let params = new HttpParams()
             .set('start', this.formatDate(payload.start))
@@ -575,7 +556,6 @@ export class CandidateService {
     }
 
     remove12Data(data: any) {
-        console.log('function triggered');
         let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
@@ -816,7 +796,6 @@ export class CandidateService {
             }
         }
         if (!timeUTC.isValid) {
-            //console.log('Invalid time format');
             return null;
         }
         let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
@@ -918,12 +897,9 @@ export class CandidateService {
             });
         });
 
-        console.log({ temp });
-
         return temp;
     }
 
-    // Helper s for sorting
     compareTime(timeA: string, timeB: string): number {
         const [hoursA, minutesA] = this.parseTime(timeA);
         const [hoursB, minutesB] = this.parseTime(timeB);

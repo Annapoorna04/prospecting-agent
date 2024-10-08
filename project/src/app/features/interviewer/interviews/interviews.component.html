@@ -1,9 +1,7 @@
 <div class="page-container">
-    <!-- <hb-sidebar></hb-sidebar> -->
     <hb-spinner></hb-spinner>
     <div class="color-bg page-content" style="overflow: unset;">
         <hb-header-navbar feature="interviewer"></hb-header-navbar>
-        <!-- <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar> -->
 
         <div class="container-fluid">
             <div class="d-flex justify-content-between mt-3 me-2">
@@ -200,9 +198,6 @@
                         <div class="d-flex flex-row w-full tile tab-tile flex-wrap  justify-content-between"
                             style="gap: 20px;">
                             <div class="center-text" style="gap:10px">
-                                <!-- <p-checkbox name="pizza" value="Cheese"
-                                    [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                                <span style="white-space: nowrap;">Select All</span> -->
                             </div>
 
                             <div class="d-flex flex-row gap-4 flex-wrap">
@@ -245,10 +240,6 @@
                         <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
                             <div *ngFor="let interviewData of interviewList"
                                 class="tile tab-tile d-flex flex-row w-full gap-2">
-                                <!-- <div class="">
-                                    <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
-                                        [ngModelOptions]="{standalone: true}"></p-checkbox>
-                                </div> -->
                                 <div class="w-100">
                                     <div class="applied-jobs-head-group">
                                         <div class="applied-jobs-head-details">
@@ -384,12 +375,6 @@
 
                         <ng-container *ngIf="paginationArray.length > 0">
                             <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
-                                <!-- <div *ngFor="let i of paginationArray" class="pagination-button"
-                                    (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                                    [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
-                                    {{i}}
-                                </div> -->
-
                                 <p-paginator 
                                     (onPageChange)="onPageChange($event)" 
                                     [first]="first"
