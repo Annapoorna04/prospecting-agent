@@ -53,8 +53,6 @@ export class CandidateProfileViewComponent implements OnInit {
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
-        //console.log(this.pdfUrl);
-        
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
@@ -66,7 +64,6 @@ export class CandidateProfileViewComponent implements OnInit {
         this.spinnerService.hideLoading();
       },
       error: (error: any) => {
-        console.error('An error occurred:', error);
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
@@ -106,30 +103,12 @@ export class CandidateProfileViewComponent implements OnInit {
       if (controls) {
         const controlValue1 = controls.get('phone')!.value;
         const controlValue2 = controls.get('dateOfBirth')!.value;
-
-        // if (controlValue1 !== controlValue2) {
-        //   //this is an error set for a specific control which you can use in a mat-error
-        //   controls.get('ConfirmPassword')?.setErrors({ not_the_same: true });
-        //   //this is the returned error for the form normally used to disable a submit button
-        //   return { mismatchedPassword: true }
-        // }
       }
       return null;
     }
   }
   editBasicDetailsModal() {
     this.showBasicDetailsModal = true;
-    this.setBasicDetailsObtained();
-  }
-
-  editSkillsModal() {
-
-  }
-
-  setBasicDetailsObtained() {
-    // if (this.candidate) {
-    //   this.basicDetailsForm.patchValue(this.candidate);
-    // }
   }
 
   shouldBasicDetailsDisable(): boolean {
@@ -145,8 +124,6 @@ export class CandidateProfileViewComponent implements OnInit {
     if (!this.pdfUrl) return;
     this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfUrl);
     this.showPdfDialog = true;
-
-    // window.open(this.pdfUrl, '_blank');
   }
 
   downloadDocument() {

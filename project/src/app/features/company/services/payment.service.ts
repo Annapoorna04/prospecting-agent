@@ -73,8 +73,8 @@ export class PaymentService {
         return this.http.get<any>(`${environment.aggBaseUrl}/Payment/getPaymentDetails?paymentId=${paymentId}`,)
     }
 
-    savePaymentDetails(paymentId: any,body:any) {
-        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success?paymentId=${paymentId}`,body)
+    savePaymentDetails(body:any) {
+        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success`,body)
     }
 
     createsubscriptionplan(body: any) {

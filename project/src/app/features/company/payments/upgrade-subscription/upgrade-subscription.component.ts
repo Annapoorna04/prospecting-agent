@@ -114,6 +114,34 @@ export class UpgradeSubscriptionComponent {
     this.paymentDetails = sessionStorage.getItem('payloadDetails');
     this.paymentDetails = JSON.parse(this.paymentDetails);
 
+    let savePyamentData = {
+      companyCode: this.loginData?.companyCode,
+      transactionID: "",
+      currency: "usd",
+      paymentStatus: "",
+      transactionFee: 0,
+      subscriptionStatus: "paid",
+      userID: this.loginData?.userID,
+      subscriptionID: this.currentPlanDetails.companySubscriptionPlan.subscriptionID,
+      transactionDate: "",
+      companyID: this.loginData.companyID,
+      createdBy: this.loginData?.email,
+      paymentCycle: "",
+      paymentID: +this.routeData.paymentid
+    }
+
+  this.paymentService.savePaymentDetails(savePyamentData).subscribe({
+    next: (res: any) => {
+
+    }, error: (err: Error) => {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: this.userService.getErrorMassage()
+      })
+    }
+  })
+
     let payloadDetails = {
       companySubscriptionID: this.paymentDetails.companySubscriptionID,
       currentSubcriptionID: this.paymentDetails.currentSubcriptionID,

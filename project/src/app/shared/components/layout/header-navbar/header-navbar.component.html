@@ -215,7 +215,11 @@
                                             <i class="pi pi-lock"></i>
                                             <span>Two-factor authentication</span>
                                         </a>
+<<<<<<< HEAD
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="onContactUsClick(); op1.toggle($event)"><i class="pi pi-envelope"></i>Contact Us</a>
+=======
                                         <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="onContactUsClick()"><i class="pi pi-envelope"></i>Contact Us</a>
+>>>>>>> new-develop
                                         <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
                                     </div>
 
@@ -304,7 +308,7 @@
 </p-dialog>
 
 @if(contactUsPopup){
-    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false">
+    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" (visibleChange)="closeContactUsPopup()">
         <div [formGroup]="contactForm">
             <div class="row">
                 <div class="col-md-3">

@@ -13,6 +13,7 @@ import { ViewInterviewComponent } from "../company/view-interview/view-interview
 import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
 import { ViewCandidateFeedbackComponent } from "./view-candidate-feedback/view-candidate-feedback.component";
 import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.component";
+import { unsavedChangesGuard } from "../../core/guards/unsaved-changes.guard";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -44,7 +45,7 @@ const routes: Routes = [
         {
             path:'view-job-details/:jobpost_id',component:CandidateJobDetailsComponent
         },
-        { path: 'set-availability', component: CandidateSetAvailabilityComponent},
+        { path: 'set-availability', component: CandidateSetAvailabilityComponent, canDeactivate: [unsavedChangesGuard]},
         { path: 'reschedule-set-availability', component: CandidateSetAvailabilityComponent},
         { path: 'view-interview/:id', component: ViewInterviewComponent },
         { path: 'add-feedback/:id', component: CandidateFeedbackComponent },

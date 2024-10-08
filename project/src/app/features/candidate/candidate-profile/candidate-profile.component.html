@@ -1010,8 +1010,7 @@
                           <label for="skills-used">Skills Used<span class="mandatory">*</span></label>
                           <p-multiSelect id="skills-used" [appendTo]="'body'" class="custom-ms" [options]="masterData.skills"
                             display="chip" formControlName="skills" defaultLabel="Select skills Used"
-                            optionLabel="skillName" optionValue="skillName" [maxSelectedLabels]="8"
-                            (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
+                            optionLabel="skillName" optionValue="skillName" [maxSelectedLabels]="8">
                           </p-multiSelect>
                           <ng-container errorMessages>
                             <small class="block text-danger"
@@ -1247,7 +1246,7 @@
                   <label for="activities-and-societies">Activities and Societies</label>
                   <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="activity" display="chip"
                     formControlName="activities" defaultLabel="Select activities" optionLabel="name" optionValue="value"
-                    [maxSelectedLabels]="8" (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
+                    [maxSelectedLabels]="8">
                   </p-multiSelect>
                 </div>
               </div>
@@ -1476,8 +1475,7 @@
                   <label for="preffered-location">Preferred Location<span class="mandatory">*</span></label>
                   <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="formattedCity" [virtualScroll]="true"
                     [virtualScrollItemSize]="20" display="chip" formControlName="cityIDs" dataKey="city"
-                    defaultLabel="Select preferred location" optionLabel="name" optionValue="id" [maxSelectedLabels]="3"
-                    (onKeyUp)="pKeyup($event)" (onFilter)="flterPreferedLocation($event)">
+                    defaultLabel="Select preferred location" optionLabel="name" optionValue="id" [maxSelectedLabels]="3">
                   </p-multiSelect>
                   <ng-container errorMessages>
                     <small class="block text-danger"

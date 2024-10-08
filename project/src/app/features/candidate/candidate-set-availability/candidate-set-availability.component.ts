@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -7,14 +7,16 @@ import { CandidateService } from '../candidate.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
+import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
 
 @Component({
   selector: 'hb-candidate-set-availability',
   templateUrl: './candidate-set-availability.component.html',
   styleUrl: './candidate-set-availability.component.scss'
 })
-export class CandidateSetAvailabilityComponent implements OnInit {
-
+export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDeactivate {
+  @ViewChild(WeeklyHoursComponent, { static: false }) weeklyCompnent!: WeeklyHoursComponent;
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -128,13 +130,11 @@ export class CandidateSetAvailabilityComponent implements OnInit {
     this.candidateService.setAvailability(ev).subscribe({
       next: (data: any) => {
         this.toastService.add({ severity: 'success', summary: 'Success', detail: data.message });
-        // this.apiCallMade = true;
         this.fetchedData = null
         if(this.isRescheduled){
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
-        // this.loaderService.hideLoading();
 
       },
       error: (error) => {
@@ -173,6 +173,13 @@ export class CandidateSetAvailabilityComponent implements OnInit {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
       }
     })
+  }
+
+  canDeactivate(): boolean {
+    if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
+      return window.confirm('You have unsaved changes! Are you sure you want to leave?');
+    }
+    return true
   }
 
 

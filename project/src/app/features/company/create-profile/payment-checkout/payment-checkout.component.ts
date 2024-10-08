@@ -187,15 +187,43 @@ export class PaymentCheckoutComponent implements OnInit {
   fetchedPaymentDetails: any
   handleSuccess() {
     this.paymentId = this.routeData.paymentid
+    this.payloadDetails = sessionStorage.getItem('payloadDetails')
+    this.payloadDetails = JSON.parse(this.payloadDetails)
     this.loadingService.showLoading()
+    let savePyamentData = {
+      companyCode: this.loginData?.companyCode,
+      transactionID: "",
+      currency: "usd",
+      paymentStatus: "",
+      transactionFee: 0,
+      subscriptionStatus: "paid",
+      userID: this.loginData?.userID,
+      subscriptionID: this.payloadDetails?.subscriptionID,
+      transactionDate: "",
+      companyID: this.loginData.companyID,
+      createdBy: this.loginData?.email,
+      paymentCycle: "",
+      paymentID: +this.routeData.paymentid
+    }
+
+      this.paypalService.savePaymentDetails(savePyamentData).subscribe({
+        next: (res: any) => {
+
+        }, error: (err: Error) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          })
+        }
+      })
 
     this.paypalService.getPaymentDetails(this.paymentId).subscribe({
       next: (data: any) => {
         let loginData: any = this.userService.getLoginData()
         this.fetchedPaymentDetails = data?.data
 
-        this.payloadDetails = sessionStorage.getItem('payloadDetails')
-        this.payloadDetails = JSON.parse(this.payloadDetails)
+        
 
         console.log('fetchedPaymentDetails', this.fetchedPaymentDetails);
         console.log('payloadDetails', this.payloadDetails);

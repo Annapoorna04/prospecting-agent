@@ -42,10 +42,6 @@ showDialog() {
 
   }];
   paymentData: any
-  
-  getCompanyUsers(){
-
-  }
 
   constructor ( public paymentService :PaymentService,){
    this.paymentService.getDataForPayment().subscribe((response:any)=>{

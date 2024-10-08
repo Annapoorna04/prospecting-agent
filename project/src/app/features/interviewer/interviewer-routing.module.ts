@@ -9,6 +9,7 @@ import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewe
 import { ViewInterviewComponent } from '../company/view-interview/view-interview.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { FinanceComponent } from './finance/finance.component';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
@@ -16,7 +17,7 @@ const routes: Routes = [
     path: 'registration/:id',  
     component: InterviewerDetailsComponent,
   },
-  { path: 'set-availability', component: InterviewerAvailabilityComponent },
+  { path: 'set-availability', component: InterviewerAvailabilityComponent, canDeactivate: [unsavedChangesGuard] },
   { path: 'view-profile', component: InterviewerProfileComponent },
   { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
   { path: 'interviews', component: InterviewsComponent },

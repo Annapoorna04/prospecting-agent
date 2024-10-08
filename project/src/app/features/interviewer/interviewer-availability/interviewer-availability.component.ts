@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -7,14 +7,16 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
+import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
 
 @Component({
   selector: 'hb-interviewer-availability',
   templateUrl: './interviewer-availability.component.html',
   styleUrl: './interviewer-availability.component.scss'
 })
-export class InterviewerAvailabilityComponent implements OnInit {
-
+export class InterviewerAvailabilityComponent implements OnInit, CanComponentDeactivate {
+  @ViewChild(WeeklyHoursComponent, { static: false }) weeklyCompnent!: WeeklyHoursComponent;
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -167,5 +169,11 @@ export class InterviewerAvailabilityComponent implements OnInit {
     })
   }
 
+  canDeactivate(): boolean {
+    if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
+      return window.confirm('You have unsaved changes! Are you sure you want to leave?');
+    }
+    return true
+  }
 
 }

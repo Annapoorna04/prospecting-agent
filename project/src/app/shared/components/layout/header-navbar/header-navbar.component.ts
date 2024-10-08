@@ -487,4 +487,8 @@ export class HeaderNavbarComponent implements OnInit {
     })
   }
 
+  closeContactUsPopup(){
+    this.contactForm.reset();
+  }
+
 }

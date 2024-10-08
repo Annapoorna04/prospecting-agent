@@ -743,7 +743,6 @@ export class PostJobComponent implements OnInit {
       isAutomatic: this.isAutomatic,
     });
   }
-  addAboutCompany() {}
 
   addInterviewerRelativeExp(data: any) {
     this.jobPostInterviewerSkillsData[data.index].intRelExp =
@@ -765,7 +764,6 @@ export class PostJobComponent implements OnInit {
     // });
     //console.log('After Mandatory Change : ', this.jobPostInterviewerSkillsData);
   }
-  clonedProducts: { [s: number]: IJobPostInterviewerSkills } = {};
 
   fetchBenefits(companyID: number | null = null): void {
     this.companyService.getCompanyBenefits(companyID).subscribe({

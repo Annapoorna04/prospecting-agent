@@ -1115,14 +1115,6 @@ export class CandidateProfileComponent implements OnInit {
     this.JobPreferanceArray.removeAt(index);
   }
 
-  pSearch(e: any) {
-    //console.log('from search', e)
-  }
-
-  pKeyup(e: any) {
-    //console.log('from key up', e)
-  }
-
   verifyExperience(e: any, formGrading?: any, index?: any) {
     if (e.target.value.endsWith('.0')) {
       this.EducationalQualificationArray.controls[index]
@@ -1886,9 +1878,6 @@ export class CandidateProfileComponent implements OnInit {
         this.addJobPreferance();
       }
     }
-  }
-
-  flterPreferedLocation(e: any) {
   }
 
   Languageitemss: any[] = [];

@@ -3248,8 +3248,8 @@ export class EditJobsComponent implements OnInit {
     }
 
     // Sort arrays to ensure objects are compared in the same order
-    const sortedArr1 = arr1.slice().sort();
-    const sortedArr2 = arr2.slice().sort();
+    const sortedArr1 = arr1.slice().sort((a, b) => a - b);
+    const sortedArr2 = arr2.slice().sort((a, b) => a - b);
 
     // Iterate over each object in the arrays
     for (let i = 0; i < sortedArr1.length; i++) {
