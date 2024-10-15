@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://aggregatorqa.hiperbraindemo.com/api',
-  aggBaseUrl: 'https://aggregatorqa.hiperbraindemo.com/api',
+  apiUrl: 'http://35.85.209.197:8000/api',
+  aggBaseUrl: 'http://35.85.209.197:8000/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
