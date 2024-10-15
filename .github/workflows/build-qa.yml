@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: develop
+    runs-on: qa
     steps:
       - uses: actions/checkout@v3
       - name: Build docker image and deploy container
