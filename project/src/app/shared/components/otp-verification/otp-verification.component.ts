@@ -26,8 +26,6 @@ export class OtpVerificationComponent implements OnInit {
     private loadingService: LoadingSpinnerService,private toastService: MessageService,private userService: UserService){
   }
 
-
-
   ngOnInit(): void {
     console.log(this.countryCode)
   }
@@ -42,14 +40,11 @@ export class OtpVerificationComponent implements OnInit {
           this.loadingService.hideLoading();
           if(!this.success)
             {
-              // this.failed = true;
               this.otpError = res.message;
-              // this.userEnteredOtp = '';
               this.ngOtpInputRef.setValue('');
             }
             else{
               this.otpError = '';
-              // this.cancel(true);
             }
         },(error) => {
           this.loadingService.hideLoading();
@@ -93,23 +88,16 @@ export class OtpVerificationComponent implements OnInit {
 
   onSubmit(){
     this.isOtpVerified();
-    // console.log({phone:this.phone})
-  
-    // this.otpVerificationService
-    // this.success = true;
-    // this.failed = true;
   }
 
   onFailCloseBtnClicked() {
     this.failed = false;
-    // this.userEnteredOtp = '';
     this.ngOtpInputRef.setValue('');
   }
 
   cancel(status: boolean = false){
     this.failed = false;
     this.success = false;
-    // this.userEnteredOtp = '';
     this.ngOtpInputRef?.setValue('');
     this.otpError = '';
     this.cancellation.emit(status);

@@ -9,7 +9,6 @@ export class DynamicPipePipe implements PipeTransform {
   public constructor(private injector: Injector) {}
 
   transform(value: any, pipeToken: any): any {
-    //console.log(value)
     const MAP: any = {'date': DatePipe, 'currency': CurrencyPipe};
     if(Array.isArray(value)) {
       return value.join(', ')
@@ -25,7 +24,6 @@ export class DynamicPipePipe implements PipeTransform {
           return pipe.transform(value , pipeToken.args);
         }
       }
-      //console.log('Args', pipeToken);
     }
     return value;
   }

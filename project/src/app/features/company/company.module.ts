@@ -34,7 +34,6 @@ import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.com
 import { CuponComponent } from './cupon/cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
-// import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
@@ -78,7 +77,6 @@ import { InviteFreelancersComponent } from './invite-freelancers/invite-freelanc
     CuponComponent,
     InterviewersComponent,
     InterviewerProfileComponent,
-    // ViewInterviewComponent,
     ViewInterviewerFeedbackComponent,
     RoleManagementComponent,
     ScheduleInterviewComponent,

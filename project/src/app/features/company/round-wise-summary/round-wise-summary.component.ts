@@ -103,7 +103,6 @@ export class RoundWiseSummaryComponent {
     private store: Store<IAppState>,
     private jobPostService: JobPostService,
     private availabilityService: AvailabilityService,
- 
   ){
 
   }

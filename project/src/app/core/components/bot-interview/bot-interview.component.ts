@@ -72,7 +72,7 @@ export class BotInterviewComponent {
 
     this.commonService.getbotquestions(this.token).subscribe({
       next: (res: any) => {
-        console.log(res)
+        
         if (res.success) {
           this.fetchQuestionSet(res)
           this.totalMinutes = res.data.timeLeft;
@@ -114,11 +114,11 @@ export class BotInterviewComponent {
         dat.label = val?.skillName
         return dat
       })
-      console.log("question-set", this.questionset)
+      
       const lastSkill = this.questionset[this.questionset.length - 1];
       const questions = lastSkill.questions;
       this.lastQuestion = questions[questions.length - 1];
-      console.log('last question', this.lastQuestion)
+      
       this.loadingService.hideLoading()
     }
 
@@ -165,14 +165,14 @@ export class BotInterviewComponent {
           this.videoElement.nativeElement.style.transform = 'scaleX(-1)';
           this.isCameraOn = true;
         } else {
-          console.log("You have no output video device")
+          
           this.isCameraOn = false;
           this.stream = null;
         }
       } catch (e) {
         this.isCameraOn = false;
         this.stream = null;
-        console.log("You have no output video device", e)
+        
 
 
       }
@@ -223,7 +223,7 @@ export class BotInterviewComponent {
   }
 
   setAnswer(questionid: any, answerid: any, data: any) {
-    console.log(data)
+    
     if (!questionid && !answerid) return
     if(this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed){
       this.toastService.add({
@@ -240,7 +240,7 @@ export class BotInterviewComponent {
     if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
       selectedSkillQuestion.questions[ind].answer = answerid;
     }
-    console.log(this.getSelectedSkillQuestion()?.questions[ind]);
+    
   }
 
   getSelectedSkillQuestion() {
@@ -261,7 +261,7 @@ export class BotInterviewComponent {
       }
     })
 
-    console.log(this.selectedSkillsetQuestionAnsweredCount);
+    
 
   }
 
@@ -280,7 +280,7 @@ export class BotInterviewComponent {
     this.submitAnswer();
     this.checkAllAnswerSubmitted()
     this.calculateSelectedSkillQuestionSubmittedAnswer()
-    console.log(this.allAnswerSubmitted);
+    
 
   }
 
@@ -356,11 +356,11 @@ export class BotInterviewComponent {
       this.recordingStooppedByUser = true
       this.stopRecording();
     }
-    console.log('Screen sharing has been stopped by the user.');
+    
   }
 
   stepperClick(event: any) {
-    console.log(event, this.selectedSkillIdIndex)
+    
     this.selectedSkillId = this.questionset[this.selectedSkillIdIndex]?.skillID;
     this.allAnswerSubmitted = true
     this.currentSelectedQuestion = 0
@@ -370,7 +370,7 @@ export class BotInterviewComponent {
   submitAnswer() {
     let answer: any = this.getSelectedSkillQuestion()?.questions.find((e: any) => e?.questionID == this.currentQuestionID)
 
-    console.log("ans", answer)
+    
     if (!answer?.questionID) return
     if(this.apiresponse?.data?.tokenUsedCount > 0 && answer?.isViewed) return;
     let payload: any = {

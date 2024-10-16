@@ -227,7 +227,7 @@ export class ScheduleInterviewComponent implements OnInit {
       }
 
       this.route.queryParamMap.subscribe((params: any) => {
-        // console.log(params);
+        
         if (params?.params) {
           this.selectedCandidateId = params?.params?.userID
           this.selectedJobId = params?.params?.jobId
@@ -293,7 +293,7 @@ export class ScheduleInterviewComponent implements OnInit {
       if (i !== index) {
         const existingStart = temp[i].startTime;
         const existingEnd = temp[i].endTime;
-        console.log(this.isTimeInRange(startTime, existingStart, existingEnd))
+        
 
         if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
 
@@ -550,14 +550,14 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.isActive = true
     formObject.isDeleted = true
 
-    // console.log(formObject);
+    
     // return
 
     this.loader.showLoading()
 
     this.jobPostService.scheduleInterview(formObject).subscribe({
       next: (data: any) => {
-        console.log(data);
+        
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
@@ -650,7 +650,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateAvailibility() {
-    // console.log("change triggered");
+    
     this.filteredCanddiateAvailibility = []
     this.loader.showLoading();
 
@@ -707,7 +707,7 @@ export class ScheduleInterviewComponent implements OnInit {
         },
       ];
     }
-    console.log(this.filteredCanddiateAvailibility);
+    
     this.loader.hideLoading();
   }
 
@@ -764,17 +764,17 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.Round = this.currentActiveRound + 1
     formObject.PageOffSet = this.filterParams.pageOffSet
     formObject.PageSize = this.filterParams.pageSize
-    console.log(formObject);
+    
 
 
     this.candidateService.getInterviewerAndAvailability(formObject).subscribe({
       next: (data: any) => {
-        console.log(data);
+        
 
         this.totalRecord = data.totalPage
         this.interviewerAndAvailability = data.data;
         this.newInterviewAndAvailabilityModel = []
-        // console.log(this.interviewerAndAvailability);
+        
         let temp = JSON.parse(JSON.stringify(this.interviewerAndAvailability))
         temp.forEach((daataaa: any) => {
           this.newInterviewAndAvailabilityModel.push(
@@ -888,7 +888,7 @@ export class ScheduleInterviewComponent implements OnInit {
             ];
           }
         })
-        console.log(this.newInterviewAndAvailabilityModel);
+        
         this.fetchCandidateAvailability()
       },
       error: (err: any) => {
@@ -917,7 +917,7 @@ export class ScheduleInterviewComponent implements OnInit {
   filteroutAvalibility(data: any) {
     let initialAvailibilityData: any = data;
 
-    console.log(data, 'inside interviewer update availability');
+    
 
 
     const rangeStartUTC = new Date(this.filterParams.minDate.toISOString());
@@ -1024,7 +1024,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateFormArray(date: any) {
-    console.log(date);
+    
     this.getDateArray.clear()
     const year = date.getFullYear();
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -1051,12 +1051,12 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateDisabledDates(month: number, year: number): void {
-    // console.log(year, month);
+    
     const startDate = new Date(year, month - 1, 1); // Correct month adjustment for start date
     const endDate = new Date(year, month, 0); // Correct month adjustment for end date
     const disabledDates: Date[] = [];
-    // console.log(startDate);
-    // console.log(endDate);
+    
+    
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       if (!this.allowedDateObjects.some(allowedDate =>
         allowedDate.toDateString() === d.toDateString())) {
@@ -1065,8 +1065,8 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     this.disabledDates = disabledDates;
     this.prepareRange(this.addSlotType)
-    // console.log(this.disabledDates);
-    // console.log(this.allowedDateObjects);
+    
+    
   }
 
   prepareRange(type: any) {
@@ -1105,7 +1105,7 @@ export class ScheduleInterviewComponent implements OnInit {
     this.slectedSlotCheckbox = null
     this.newlyGenerateTimeSlots = null
     this.selectedSlotRadio = 0
-    // console.log(this.selectedSlotDateInitialAvailableAvailability);
+    
   }
 
   closeSlotPopup() {
@@ -1150,8 +1150,8 @@ export class ScheduleInterviewComponent implements OnInit {
     //   }
     // })
 
-    console.log({ initialData });
-    console.log({ finlaData });
+    
+    
 
     let finalUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(finlaData))
     let initialUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(initialData))
@@ -1174,8 +1174,8 @@ export class ScheduleInterviewComponent implements OnInit {
       return e?.availabilityTimeDTO.length > 0
     })
 
-    console.log({ initialUtc });
-    console.log({ finalUtc });
+    
+    
 
 
     let filteredData = this.conversionSrvc.adjustAvailabilityData(initialUtc, finalUtc)
@@ -1185,7 +1185,7 @@ export class ScheduleInterviewComponent implements OnInit {
       fo.date = this.convertToDateISOString(e?.date)
       return fo
     })
-    console.log({ filteredData });
+    
 
     return filteredData
   }
@@ -1211,10 +1211,10 @@ export class ScheduleInterviewComponent implements OnInit {
   updateSlot() {
 
     if (this.addSlotType == 'candidate') {
-      // console.log(this.newlyGenerateTimeSlots);
-      // console.log(this.inititalSlotpopupSelectedDate);
-      // console.log(this.getDateArray.value);
-      // console.log(this.initialCandidateAvailibility);
+      
+      
+      
+      
 
       let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
       let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
@@ -1248,7 +1248,7 @@ export class ScheduleInterviewComponent implements OnInit {
       formObject.userId = this.selectedCandidateId;
       formObject.createdBy = loginData?.email
       formObject.dataChangedToUtc = true
-      // console.log(formObject);
+      
       // return
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {
@@ -1270,8 +1270,8 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
     else if (this.addSlotType == 'interviewer') {
-      // console.log(this.newlyGenerateTimeSlots);
-      // console.log(this.inititalSlotpopupSelectedDate);
+      
+      
 
       let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
       let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
@@ -1308,7 +1308,7 @@ export class ScheduleInterviewComponent implements OnInit {
       formObject.userAvailabilityDayTime = []
       formObject.dataChangedToUtc = true
 
-      console.log(formObject);
+      
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {
           this.ngOnInit()
@@ -1342,16 +1342,16 @@ export class ScheduleInterviewComponent implements OnInit {
     let minutes = "00";
     let seconds = "00";
     let isoString = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}Z`;
-    console.log(isoString);
+    
     return isoString;
   }
 
   selectedTimeSlot(index: any) {
-    console.log("Selected initial data:", this.selectedSlotDateInitialAvailableAvailability?.inititalData[index]);
-    console.log("Selected checkbox:", this.slectedSlotCheckbox);
+    
+    
     const startTime = this.selectedSlotDateInitialAvailableAvailability?.inititalData[index].startTime;
     const endTime = this.selectedSlotDateInitialAvailableAvailability?.inititalData[index].endTime;
-    console.log("Calling createTimeSlots with start time:", startTime, "and end time:", endTime, "and interval times:", this.slectedSlotCheckbox);
+    
     if (this.slectedSlotCheckbox && this.slectedSlotCheckbox.length > 0) {
       const timeSlots = this.availabilityServuce.createTimeSlots(startTime, endTime, this.slectedSlotCheckbox);
       this.newlyGenerateTimeSlots = timeSlots
@@ -1359,7 +1359,7 @@ export class ScheduleInterviewComponent implements OnInit {
     else {
       this.newlyGenerateTimeSlots = null
     }
-    console.log("Generated time slots:", this.newlyGenerateTimeSlots);
+    
   }
 
   expandSelectedSlorRadioSection() {
@@ -1374,10 +1374,10 @@ export class ScheduleInterviewComponent implements OnInit {
     this.selectedInteviewer = mainData.selectedInterviewerDetails.userID
     this.seelctedInterviewerInterviewDate = dateData.date
 
-    // console.log(this.selectedInterviewerAvailability);
-    // console.log(this.selectedInteviewer);
-    // console.log(this.seelctedInterviewerInterviewDate);
-    // console.log(this.filteredCanddiateAvailibility);
+    
+    
+    
+    
 
     const selectedStartTime = this.selectedInterviewerAvailability.startTime;
     const selectedEndTime = this.selectedInterviewerAvailability.endTime;
@@ -1397,13 +1397,13 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   selectCanddiateAvailability(dateData: any, timeSlot: any) {
-    console.log(dateData);
-    console.log(timeSlot);
+    
+    
     this.selectedCandidateAvailability = timeSlot
     this.seelctedCandidateInterviewDate = dateData.date
 
-    // console.log(this.selectedCandidateAvailability);
-    // console.log(this.seelctedCandidateInterviewDate);
+    
+    
   }
 
 }

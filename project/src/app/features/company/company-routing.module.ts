@@ -28,17 +28,12 @@ import { InterviewerProfileComponent } from './interviewer-profile/interviewer-p
 import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 import { PaymentComponent } from './payment/payment.component';
-// import { ViewPaymentComponent } from './view-payment/view-payment.component'; 
-
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
 import { SlotSelectionComponent } from '../../core/components/slot-selection/slot-selection.component';
 import { CreditPointComponent } from './credit-point/credit-point.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
-
-
-
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -80,8 +75,6 @@ const routes: Routes = [
   { path: 'view-interview/candidate-feedback/:id', component: ViewInterviewerFeedbackComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payments', component: PaymentComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
   { path: 'credit-point', component: CreditPointComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
-
-
 ];
 
 @NgModule({

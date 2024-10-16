@@ -105,12 +105,9 @@ export class HomeComponent implements OnInit {
       if (this.stream) {
         this.screenRecorderService.startRecording(this.stream);
         this.isRecording = true;
-
-        // Monitor the stream for changes
         this.monitorStream();
       }
     } catch (error) {
-      console.error('Error starting screen recording:', error);
     }
   }
 
@@ -135,7 +132,6 @@ export class HomeComponent implements OnInit {
 
       this.isRecording = false;
     } catch (error) {
-      console.error('Error stopping screen recording:', error);
     }
   }
 
@@ -145,20 +141,17 @@ export class HomeComponent implements OnInit {
     // Listen for the end of the stream
     this.stream.getTracks().forEach(track => {
       track.onended = () => {
-        console.log('Stream ended');
         this.stopRecording();
       };
     });
 
     // Handle stream errors
     this.stream.addEventListener('inactive', () => {
-      console.log('Stream is inactive');
       this.stopRecording();
     });
 
     // Listen for track removals
     this.stream.addEventListener('ended', () => {
-      console.log('Stream ended');
       this.stopRecording();
     });
   }
@@ -170,6 +163,5 @@ export class HomeComponent implements OnInit {
   onTestStop() {
     this.stopRecording();
   }
-
 
 }

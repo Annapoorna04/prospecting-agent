@@ -17,7 +17,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -33,13 +32,10 @@ export class CommonService {
 
   constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
-
     if (isPlatformBrowser(this.platformId)) {
-
       this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     }
   }
-
 
   handleSidebarCollpase() {
     this.sidebarCollapsed$.next(!this.sidebarCollapsed$.getValue());
@@ -107,7 +103,6 @@ export class CommonService {
     const data = { token: decodeURI(token), email: email };
     return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data).pipe(
       map((response: any) => {
-        //console.log(response)
         return response;
       })
     );
@@ -150,7 +145,6 @@ export class CommonService {
     return decrypted;
   }
 
-
   sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost> {
     return this.http.post<ContactUsPost>(`${environment.aggBaseUrl}/Admin/createenquiry`, data);
   }
@@ -172,16 +166,7 @@ export class CommonService {
   }
 
   getpreferredslotsforreschedule(token: string) {
-    //  const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule?token=${token}`);
-    // return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule`, {
-    //   params: {
-    //     jobPostID: params.jobPostID,
-    //     candidateUserID: params.candidateUserID,
-    //     interviewerUserID: params.interviewerUserID
-    //   },
-    //   headers: headers
-    // });
   }
 
   candidatesubmitslots(data: any) {
@@ -365,10 +350,6 @@ export class CommonService {
   SubmitPreferredSlotsForReschedulePopup(payload: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/SubmitPreferredSlotsForReschedulePopup`, payload)
   }
-
-  // IsInterviewCompleted(interviewScheduleID: number){
-  //   return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/IsInterviewCompleted?interviewScheduleID=${interviewScheduleID}`)
-  // }
 
   IsInterviewCompleted(interviewScheduleID: number): boolean {
     this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/IsInterviewCompleted?interviewScheduleID=${interviewScheduleID}`).subscribe({

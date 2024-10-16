@@ -1,8 +1,6 @@
 <div class="page-container">
    <div class="page-content color-bg">
-      <!-- DASHBOARD HEADER -->
       <hb-header-navbar feature="interviewer"></hb-header-navbar>
-      <!-- END OF DASHBOARD HEADER -->
       <div class="container-fluid">
          <div class="row pt-3">
             <div class="col-md-12 d-flex justify-content-between align-items-center mt-3" *ngIf="loginData?.user">
@@ -152,7 +150,6 @@
 
       <hb-email-footer></hb-email-footer>
    </div>
-   <!-- END OF PAGE CONTENT SECTION -->
 </div>
 
 <p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{
