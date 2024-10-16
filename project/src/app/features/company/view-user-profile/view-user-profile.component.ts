@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { environment } from '../../../../environments/environment';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
@@ -130,7 +129,7 @@ export class ViewUserProfileComponent {
     this.userImageUrl = this.images.dummy;
 
     this.route.queryParams.subscribe((params: any) => {
-      console.log(params);
+      
       if (params?.userId) {
         this.fethedUser = params?.userId
         this.previewMode = true
@@ -140,9 +139,6 @@ export class ViewUserProfileComponent {
           summary: 'User Profile',
           detail: `Company user profile not available.`
         });
-        // setTimeout(() => {
-        //   this.router.navigate(['/company/dashboard'])
-        // }, 1000)
       }
     })
 
@@ -153,8 +149,8 @@ export class ViewUserProfileComponent {
     this.obs = this.basicDetailsFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
+        
+        
 
         // if (this.isEditing && this.idEditLoadedFirst) {
         //   this.idEditLoadedFirst = false
@@ -173,15 +169,6 @@ export class ViewUserProfileComponent {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
-      //   this.masterData?.countries?.forEach((e: any) => {
-      //     if (e.countryID == this.loginData?.countryID) {
-      //       this.selectedCountry = e.isdCode
-      //       if (e.countryName == "Canada") {
-      //         this.isCanada = true
-      //       }
-
-      //     }
-      // });
       if (!!this.loginData?.mobile) {
         const codenmobile = this.loginData?.mobile?.split("-");
         const mblno = codenmobile[1];
@@ -197,7 +184,7 @@ export class ViewUserProfileComponent {
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
         // Handle navigation start event
-        //console.log('Navigation started');
+        
         if (!this.disableSaveButton()) {
           alert('Unsaved changes detected! Please save changes before proceeding.');
           const extras: NavigationExtras = {
@@ -232,7 +219,6 @@ export class ViewUserProfileComponent {
   }
   checkMobileVerified() {
     if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value && (this.basicDetailsFormGroup?.controls?.phoneNumber?.value || "").length > 3) {
-      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.basicDetailsFormGroup.controls.phoneNumber.value}`
       const phoneNumber = encodeURIComponent(phoneno);
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
@@ -244,9 +230,7 @@ export class ViewUserProfileComponent {
         else {
           this.isVerified = 'notverified';
         }
-        // this.loadingService.hideLoading();
       }, (error) => {
-        // this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Mobile Verification',
           severity: 'error',
@@ -260,7 +244,7 @@ export class ViewUserProfileComponent {
     if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value) {
       this.loadingService.showLoading();
       this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`).subscribe(res => {
-        // console.log(res);
+        
         this.otpPopup = true;
         // this.toastService.add({
         //   severity: 'success',
@@ -291,7 +275,7 @@ export class ViewUserProfileComponent {
     this.loadingService.showLoading();
     this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
 
@@ -327,11 +311,6 @@ export class ViewUserProfileComponent {
           postalCode: this.fetchedData?.postalCode,
         });
         this.userSkills = this.fetchedData?.userSkills;
-        // this.userSkills = this.userSkills.map((skil: any) => {
-        //   let formObject = { ...skil }
-        //   formObject.userSkillID = 0
-        //   return formObject
-        // })
         this.setStates(this.fetchedData?.countryID);
         this.setCities(this.fetchedData?.stateID);
         this.setPhoneNumber();
@@ -526,7 +505,7 @@ export class ViewUserProfileComponent {
       this.userSkills.push(skills);
 
     }
-    //console.log(this.userSkills);
+    
 
     this.basicDetailsFormGroup.controls.userSkills.reset();
     this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
@@ -556,8 +535,8 @@ export class ViewUserProfileComponent {
   }
 
   preparePayload() {
-    //console.log(this.fetchedData);
-    //console.log(this.basicDetailsFormGroup.value);
+    
+    
     let formObject = {
       ...this.fetchedData,
       ...{
@@ -579,7 +558,6 @@ export class ViewUserProfileComponent {
         mobile: this.number,
         countryID: this.basicDetailsFormGroup.controls.countryID.value,
         userSkills: this.updateSkillPayload(),
-        // userSkills: this.userSkills,
         createdBy: null,
         createdDate: new Date(),
         modifiedBy: null,
@@ -634,7 +612,7 @@ export class ViewUserProfileComponent {
     }
   }
   handleFileUpload(event: any) {
-    //console.log('Test File Upload Event:', event);
+    
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -654,7 +632,7 @@ export class ViewUserProfileComponent {
           userProfile: this.userImageUrl.split(',')[1],
           userProfileFileType: mime.split('/')[1],
         }
-        //console.log("company logo", this.userProfile)
+        
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -672,10 +650,6 @@ export class ViewUserProfileComponent {
     reader.onload = (event) => { // called once readAsDataURL is completed
       this.userImageUrl = event.target?.result;
     }
-  }
-
-  handleFileSelect(event: any) {
-    //console.log('Test File Select Event:', event);
   }
 
   disableSaveButton(): boolean {
@@ -729,7 +703,7 @@ export class ViewUserProfileComponent {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
-        console.log(this.interviewsList);
+        
 
         this.loadingService.hideLoading()
       },
@@ -775,16 +749,10 @@ export class ViewUserProfileComponent {
         return '#1BA80F';
     }
   }
-
-
-
-
   currentSelectedLocation: any
-
-
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    //console.log("currentSelectedLocation", data);
+    
     this.basicDetailsFormGroup.get('countryID')?.setValue(this.loginData?.countryID)
     this.basicDetailsFormGroup.get('stateID')?.setValue(null)
     this.basicDetailsFormGroup.get('cityID')?.setValue(null)
@@ -793,14 +761,8 @@ export class ViewUserProfileComponent {
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.basicDetailsFormGroup.get('address')?.setValue(result?.result?.name)
-    //console.log("place details data ", result);
-
-
+    
     let temp = result?.result
-
-    console.log('selected place details', temp);
-
-
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
@@ -815,7 +777,6 @@ export class ViewUserProfileComponent {
       }
     })
 
-
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
       return dat?.countryID == selectedCountry[0]?.countryID
     })
@@ -826,7 +787,7 @@ export class ViewUserProfileComponent {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd selectedState", selectedState);
+        
 
         if (selectedState.length > 0) {
           this.basicDetailsFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
@@ -839,15 +800,13 @@ export class ViewUserProfileComponent {
       return dat?.stateID == selectedState[0]?.stateID
     })
 
-    // console.log({cityList});
-
     let selectedCity: any
     for (const e of temp.address_components) {
       if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log("Selected city:", selectedCity);
+        
         if (selectedCity.length > 0) {
           this.basicDetailsFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
           break; // Exit the loop once the condition is met
@@ -860,23 +819,16 @@ export class ViewUserProfileComponent {
         this.basicDetailsFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
-
-    console.log('form value', this.basicDetailsFormGroup.value);
-
-
   }
 
   async serachLocations(data: any) {
-    console.log("location data", data);
     if (!data) return
     let result = await lastValueFrom(this.service.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log("location search result", result);
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
 
   obs: Subscription = new Subscription
-
   locationSuggestionList: any = []
   showSuggestionDropdown = false
 
@@ -888,8 +840,7 @@ export class ViewUserProfileComponent {
 
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.service.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log(result);
+    
   }
-
 
 }

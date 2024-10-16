@@ -1,4 +1,3 @@
-<!-- <hb-sidebar></hb-sidebar> -->
 <div class="page-content" style="overflow: unset;">
 
    <div class="container-fluid">
@@ -7,7 +6,6 @@
                home
             </span><span class="mt-1">DASHBOARD</span></a>
       </div>
-      <!-- <h2 class="mb-4">Interviews</h2> -->
 
       <div [ngClass]="fromInnerTab ? '' : ' color-bg'" style="height: 100%;">
          <div class="row" [formGroup]="filterForm">
@@ -195,9 +193,6 @@
             <div class="col-lg-9">
                <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
                   <div class="center-text" style="gap:10px"> 
-                     <!-- <p-checkbox name="pizza" value="Cheese"
-                        [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                     <span style="white-space: nowrap;">Select All</span> -->
                   </div>
 
                   <div class="d-flex flex-row gap-4 flex-wrap">
@@ -235,10 +230,6 @@
                </div>
                <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
                   <div *ngFor="let interviewData of interviewList" class="tile tab-tile d-flex flex-row w-full gap-2">
-                     <!-- <div class="">
-                        <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
-                           [ngModelOptions]="{standalone: true}"></p-checkbox>
-                     </div> -->
                      <div class="w-100">
                         <div class="applied-jobs-head-group">
                            <div class="applied-jobs-head-details">
@@ -309,7 +300,6 @@
                            </div>
                         </div>
 
-
                         <div class="d-flex justify-content-between flex-wrap">
                            <div
                               style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
@@ -367,11 +357,6 @@
 
                <ng-container *ngIf="paginationArray.length > 0">
                   <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center" style="padding: 20px 0px;">
-                     <!-- <div *ngFor="let i of paginationArray" class="pagination-button"
-                        (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                        [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
-                        {{i}}
-                     </div> -->
 
                      <p-paginator 
                            (onPageChange)="onPageChange($event)" 

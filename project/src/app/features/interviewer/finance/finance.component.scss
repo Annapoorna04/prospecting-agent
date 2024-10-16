@@ -10,7 +10,6 @@
     .info-ok {
       .p-dialog .p-dialog-header {
         background-color: white !important;
-        // color: #f44336 !important;
         border-bottom: solid 1px #ccc !important;
         padding: 10px 20px 10px 20px !important;
       }
@@ -197,7 +196,6 @@
     justify-content: center;
     align-items: center;
     gap: 4px;
-    // width: 25%;
   }
   
   .applied-jobs-head-details {
@@ -360,7 +358,6 @@
   ::ng-deep .applied-dropdown .p-icon{
     color: white !important;
   }
-  
   
   .edit-button {
     position: absolute;
@@ -793,18 +790,13 @@
     display: none;
   }
   
-  /*--------- END --------*/
-  
-  /* Rounded sliders */
   .slider.round {
     border-radius: 34px;
   }
   
   .slider.round:before {
     border-radius: 50%;
-  }
-  
-  // Toggle button ends  
+  }  
   
   .home-breadcrum {
     padding-top: 2%;

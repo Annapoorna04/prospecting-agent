@@ -12,7 +12,6 @@
     border-radius: 15px;
 }
 
-///////////calendar css////////////////////////////////////////////////////
 ::ng-deep .info-upcoming .available-date,.scheduled-date,.not-available-date {
    position: relative;
    border-radius: 30%;
@@ -25,36 +24,14 @@
  }
  
  ::ng-deep .info-upcoming .scheduled-date {
-   // background-color: #fff3cd; /* Light yellow for scheduled dates */
-   // border-radius: 30%;
    position: relative;
    border-radius: 30%;
    color: #EF8128;
  }
- 
-//  ::ng-deep  .not-available-date {
-//    // background-color: #f8d7da; /* Light red for not available dates */
-//    // position: relative;
-//    // border-radius: 30%;
-//    position: relative;
-//    border-radius: 30%;
-//    color: red;
-//  }
 
  ::ng-deep .info-upcoming .p-datepicker table td > span {
    border-radius: 30%;
  }
-
-//  ::ng-deep .not-available-date::before {
-//    content: "";
-//    height: 8px;
-//    width: 8px;
-//    border-radius: 50%;
-//    position: absolute;
-//    left: 35%;
-//    top: 0px;
-//    background-color: red;
-// }
 
 ::ng-deep .info-upcoming .scheduled-date::before {
    content: "";
@@ -82,206 +59,6 @@
    color: #fff !important;
    background-color: #0190FC;
  }
-
-/// 
-
-// .tile p {
-//     font-size: 16px;
-//     line-height: 22px;
-// }
-
-// .tile h2 {
-//     color: black;
-// }
-
-
-// .green {
-//     color: #1BA80F;
-// }
-
-// // .dash-info-sections {
-// //     margin-top: 30px;
-// //     display: grid;
-// //     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-// //     gap: 2rem;
-
-// //     .dash-info {
-// //         display: flex;
-// //         justify-content: space-around;
-// //         gap: 5px;
-
-// //         .dash-detail {
-// //             font-weight: 500;
-// //             display: flex;
-// //             flex-direction: column;
-// //             justify-content: space-around;
-// //             gap: 60px;
-// //             padding-top: 10px;
-
-// //             .count-info {
-// //                 font-size: 45px;
-// //             }
-
-// //             .name-info {
-// //                 font-size: 20px;
-// //                 line-height: 1.35em;
-// //             }
-// //         }
-
-// //         img {
-// //             width: 60px;
-// //         }
-// //     }
-// // }
-
-// .dash-info-sections{
-//     margin-top: 30px;
-//     display: grid;
-//     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-//     gap: 1rem;
-//     .dash-info {
-//        display: flex;
-//        padding-left: 45px;
-//        justify-content: space-between;
-//        border-radius: 15px;
-//        .dash-detail { 
-//           font-weight: 500;
-//           display: flex;
-//           flex-direction: column;
-//           justify-content: space-around;
-//           gap: 60px;
-//           .count-info {
-//              font-size: 45px;
-//           }
-//           .name-info {
-//              font-size: 20px;
-//              width: 130px;
-//           }
-//        }
-//     }
-//     .dash-info > div img {
-//        width: 70px;
-//     }
-//  }
-
-// .bottom-info-sections {
-//     // margin-top: 35px;
-//     // display: grid;
-//     // grid-template-columns: 2fr 4fr;
-//     // gap: 30px;
-
-//     .icon-description-collect {
-//         display: flex;
-//         justify-content: space-between;
-//         gap: 30px;
-//     }
-
-//     .label-bold {
-//         font-weight: 500;
-//         font-size: 20px;
-//     }
-
-//     .icon-desc {
-//         display: flex;
-//         font-size: 16px;
-//         font-weight: 500;
-//         white-space: nowrap;
-//         gap: 10px;
-//     }
-
-//     .upcoming-interview {
-//         .upcoming-first {
-//             display: flex;
-//             flex-direction: column;
-//             gap: 20px;
-//         }
-//     }
-// }
-
-// .today-interview>div,
-// .upcoming-interview>div {
-//     font-weight: 600;
-//     font-size: 20px;
-// }
-
-// ::ng-deep hb-candidate-dashboard .weekPicker .p-datepicker-inline {
-//     border: none !important;
-//     box-shadow: none !important;
-// }
-
-// ::ng-deep .p-datatable .p-datatable-thead>tr>th {
-//     background: none;
-//     color: black;
-//     border-bottom: 1px solid #627E9A;
-// }
-
-// .tile-height {
-//     overflow: auto;
-//     height: 510px;
-// }
-
-// // @media (max-width: 768px) {
-// //     .dash-info-sections {
-// //         grid-template-columns: repeat(2, 1fr);
-// //     }
-// // }
-
-// // /* Mobile view: 1 column */
-// // @media (max-width: 480px) {
-// //     .dash-info-sections {
-// //         grid-template-columns: 1fr;
-// //     }
-// // }
-
-// @media screen and (max-width: 855px) {
-//     .bottom-info-sections {
-//        display: flex;
-//        flex-direction: column;
-//        gap: 20px;
-//        // border: 1px solid red;
-//        // grid-template-columns: 2fr 4fr;
-//     }
- 
-//     .info-upcoming {
-//        height: 42vh !important;
-//     }
-//  }
- 
-//  @media screen and (max-width:1260px) {
-//     .bottom-info-sections {
-//        grid-template-columns: 1fr;
-//     }
-//     .interview-main-div {
-//        height: 42vh !important;
-//     }
-//  }
- 
-//  @media screen and (max-width: 700px) {
-//     .up-interview {
-//        display: block !important;
-//        // flex: none;
-//        // flex-wrap: wrap;
-//     }
-//  }
- 
-//  @media screen and (max-width: 1160px) {
-//     .dash-info-sections {
-//        grid-template-columns: 1fr 1fr;
-//     }
-//     .dash-info {
-//        padding: 18px 15px;
-//     }
-//  }
- 
-//  @media screen and (max-width: 600px) {
-//     .dash-info-sections {
-//        grid-template-columns: 1fr;
-//     }
-//     .dash-info {
-//        padding: 18px 15px;
-//     }
-//  }   
-
 
 .green {
     color: #1BA80F;
@@ -465,8 +242,6 @@
        display: flex;
        flex-direction: column;
        gap: 20px;
-       // border: 1px solid red;
-       // grid-template-columns: 2fr 4fr;
     }
  
     .info-upcoming {
@@ -486,8 +261,6 @@
  @media screen and (max-width: 1000px) {
     .up-interview {
        display: block !important;
-       // flex: none;
-       // flex-wrap: wrap;
     }
  }
  

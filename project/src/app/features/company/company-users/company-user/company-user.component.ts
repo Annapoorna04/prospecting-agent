@@ -14,7 +14,6 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { isPlatformBrowser } from '@angular/common';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
 import { CompanyService, IRoleAndPrivilege } from '../../services/company.service';
-import { UserService } from '../../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-company-user',
@@ -85,7 +84,6 @@ export class CompanyUserComponent implements OnInit {
         companyRoleIDs: compRoleIds,
         userType: (this.adminId && compRoleIds.includes(this.adminId)) ? 'COMPANY_ADMIN' : 'COMPANY_USER'
       })
-      console.log({ compRoleIds, companyRoleID: role.companyRoleID })
       this.showRoleError = !compRoleIds.length;
       return;
     }
@@ -108,7 +106,6 @@ export class CompanyUserComponent implements OnInit {
       if (this.mailFormat?.length > 1) {
         this.mailFormat = this.mailFormat[this.mailFormat.length - 1]
       }
-
       this.inviteUserForm.get('countryID')?.setValue(temp.countryID)
       this.inviteUserForm.get('companyName')?.setValue(temp.companyName)
       this.inviteUserForm.get('companyID')?.setValue(temp.companyID)

@@ -533,7 +533,7 @@ export class CompanyDashboardComponent implements OnInit {
     const botInterviewData = dataSource.map((item: any) => item[1]);
     const virtualData = dataSource.map((item: any) => item[2]);
     const inPersonData = dataSource.map((item: any) => item[3]);
-    const totalInterview = dataSource.map((item: any) => item[4]);
+    // const totalInterview = dataSource.map((item: any) => item[4]);
 
     // Finding the maximum value among BotInterview, Virtual, and InPerson
     let max = Math.max(...botInterviewData, ...virtualData, ...inPersonData);

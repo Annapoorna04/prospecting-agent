@@ -1,5 +1,5 @@
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { CandidateService } from '../candidate.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -34,7 +34,6 @@ export class ViewCandidateFeedbackComponent {
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
     this.route.paramMap.subscribe((e: any) => {
-      console.log(e)
       if (e.params) {
         this.interviewId = e.params.id
       }

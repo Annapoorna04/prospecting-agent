@@ -102,13 +102,6 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.obs = this.createCompanyUserForm?.controls['address']?.valueChanges
     .pipe(debounceTime(500))
     .subscribe((data: any) => {
-      //console.log("searched data", data);
-      //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-      // if (this.isEditing && this.idEditLoadedFirst) {
-      //   this.idEditLoadedFirst = false
-      //   return
-      // }
 
       if (this.currentSelectedLocation?.name === data) {
         this.showSuggestionDropdown = false
@@ -199,7 +192,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     if (this.createCompanyUserForm.get('phoneNumber')) {
       this.loadingService.showLoading();
       this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`).subscribe(res => {
-        // console.log(res);
+        
         this.otpPopup = true;
         // this.toastService.add({
         //   severity: 'success',
@@ -369,7 +362,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   }
 
   handleFileUpload(event: any) {
-    //console.log('Test File Upload Event:', event);
+    
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     const allowedExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -435,7 +428,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    //console.log("currentSelectedLocation", data);
+    
     this.createCompanyUserForm.get('countryID')?.setValue(this.loginData?.countryID)
     this.createCompanyUserForm.get('stateID')?.setValue(null)
     this.createCompanyUserForm.get('cityID')?.setValue(null)
@@ -444,14 +437,8 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.createCompanyUserForm.get('address')?.setValue(result?.result?.name)
-    //console.log("place details data ", result);
-
 
     let temp = result?.result
-
-    console.log('selected place details', temp);
-
-
     let countryListTemp: any = this.masterData?.countries
     let selectedCountry: any
     temp.address_components.forEach((e: any) => {
@@ -476,7 +463,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd selectedState", selectedState);
+        
 
         if (selectedState.length > 0) {
           this.createCompanyUserForm.get('stateID')?.setValue(selectedState[0].stateID)
@@ -489,7 +476,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       return dat?.stateID == selectedState[0]?.stateID
     })
 
-    // console.log({cityList});
+    
 
     let selectedCity: any
     for (const e of temp.address_components) {
@@ -497,7 +484,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log("Selected city:", selectedCity);
+        
         if (selectedCity.length > 0) {
           this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[0].cityID);
           break; // Exit the loop once the condition is met
@@ -511,16 +498,16 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       }
     })
 
-    console.log('form value', this.createCompanyUserForm.value);
+    
 
 
   }
 
   async serachLocations(data: any) {
-    console.log("location data", data);
+    
     if (!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    console.log("location search result", result);
+    
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }

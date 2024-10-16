@@ -6,7 +6,6 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { UserService } from '../../../shared/services/user.service';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
-
 @Component({
   selector: 'hb-contact-us',
   templateUrl: './contact-us.component.html',

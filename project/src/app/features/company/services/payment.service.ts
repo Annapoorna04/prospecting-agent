@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { getDefaultCompany } from "../../../core/interfaces/company";
 import { IAppState } from "../../../core/store/core.state";
 import { environment } from "../../../../environments/environment";
-import { BehaviorSubject, Observable, catchError, interval, map, mergeMap, of, retryWhen, take, throwError, timer } from "rxjs";
+import { BehaviorSubject, Observable, map, mergeMap, retryWhen, throwError, timer } from "rxjs";
 
 
 @Injectable({

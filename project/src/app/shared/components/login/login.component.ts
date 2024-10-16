@@ -83,8 +83,6 @@ export class LoginComponent {
     }, 1000)
   }
 
-
-
   companyFeature: any
   login() {
     if (this.loginForm.valid) {

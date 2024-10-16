@@ -234,7 +234,6 @@ export class CandidateService {
 
 
     putInterviewerSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${InterviewerId}`;
         const url = `${environment.aggBaseUrl}/Interviewer/updateskills`;
         return this.http.put(url, body);
     }
@@ -247,9 +246,6 @@ export class CandidateService {
         formData.append('file', user[0]);
         return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userId}`, formData);
     }
-
-
-
 
     putCandidateEmployment(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/updateemployments`;
@@ -297,9 +293,6 @@ export class CandidateService {
         return this.http.put(url, body);
     }
 
-
-
-
     deleteCandidateSkills(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/deleteskill?userSkillID=${body}`;
         return this.http.delete(url);
@@ -326,11 +319,6 @@ export class CandidateService {
         return this.http.delete(url);
     }
 
-
-
-
-
-
     deleteInterviewerSkills(body: any, userProfileID: any) {
         const url = `${environment.aggBaseUrl}/Interviewer/deleteskills`;
         let params = new HttpParams()
@@ -339,8 +327,6 @@ export class CandidateService {
 
         return this.http.delete(url, { params });
     }
-
-
 
     deleteInterviewerEmployment(body: any) {
         const url = `${environment.aggBaseUrl}/Interviewer/deleteintervieweremployment?userEmploymentID=${body}`;

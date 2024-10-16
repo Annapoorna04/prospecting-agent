@@ -352,9 +352,6 @@
          </div>
          <div style="font-size: 18px;">Post Job</div>
       </div>
-      <!-- <h2 style="color: #f44336;"><i class="pi pi-times" style="
-         border-radius: 4px;
-    font-size: 12px;padding: 4px 3px 1px 3px;font-weight: 800;"></i> <span style="font-size: 20px;margin-left: 5px;">Post Job</span></h2> -->
    </ng-template>
    <ng-template pTemplate="body">
       <h3 style="font-size: 20px;">You don't have sufficient balance for proceeding to post a Job. Please check your
@@ -402,8 +399,8 @@
                <ng-template pTemplate="body" let-plan let-i="rowIndex">
                    <tr>
                        <td>{{i + 1}}</td>
-                       <td>{{this.jobTitle}}</td>
                        <td>{{plan.candidate}}</td>
+                       <td>{{this.jobTitle}}</td>
                        <td>{{plan.interviewer}}</td>
                        <td>{{plan.inteviewDate | date: 'MMM d, y' }}</td>
                    </tr>

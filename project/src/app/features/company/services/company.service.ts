@@ -1,7 +1,7 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { map, of, switchMap, throwError } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
@@ -53,13 +53,11 @@ export class CompanyService {
     { name: 'Sunday', code: 'SUN', value: 6 }
   ]
 
-
   constructor(private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   }
-
 
   getRoleManagementPrivilege(featureId: any, featurename?: any, checkmail?: any): boolean {
     if (isPlatformBrowser(this.platformId)) {
@@ -192,15 +190,12 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
-    // const logo = this.getLogoPath();
     const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
       companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false, validators: [] }),
       companyLogoFileType: new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
-      // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required] }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
       industryId: new FormControl(this.currentCompany?.industryID ?? null, { nonNullable: true, validators: [] }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? null, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? null, { nonNullable: false }),
@@ -234,7 +229,6 @@ export class CompanyService {
   }
 
   editAdditionalDetailsFormGroup(): FormGroup<IEditCompanyAdditionalDetailsFormGroup> {
-    const logo = this.getLogoPath();
     return new FormGroup<IEditCompanyAdditionalDetailsFormGroup>({
       companyName: new FormControl(this.currentCompany?.companyName ?? '', { nonNullable: true }),
       country: new FormControl(this.currentCountry?.countryName ?? '', { nonNullable: true }),
@@ -244,8 +238,6 @@ export class CompanyService {
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
       companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
       companyLogoFileType: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
       cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
@@ -262,8 +254,6 @@ export class CompanyService {
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
       aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
     });
   }
@@ -302,8 +292,6 @@ export class CompanyService {
       companySocialMediaLinks,
       companyLogo: addDetails.controls.companyLogo.value ?? null,
       companyLogoFileType: addDetails.controls.companyLogoFileType.value ?? null
-      // companyLogo:  null,
-      // companyLogoFileType:  null
     }
   }
 
@@ -370,12 +358,6 @@ export class CompanyService {
     return this.http.get<any>(`${environment.aggBaseUrl}/Common/placedetailsaddress?address=${payload}`)
   }
 
-  // updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
-  //   const url = `${environment.aggBaseUrl}/Company/update`;
-
-  //   return this.http.put<any>(url, requestPayload);
-  // }
-
   editCompanyUserFormGroup(): FormGroup<IEditCompanyUserFormGroup> {
     return new FormGroup<IEditCompanyUserFormGroup>({
       firstName: new FormControl('', { nonNullable: true }),
@@ -418,7 +400,6 @@ export class CompanyService {
   getCompanyUsers(body: any) {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
-    // return of(this.val)
   }
 
   getCompanyUsersListWithFilter(body: any) {
@@ -480,7 +461,6 @@ export class CompanyService {
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
   }  
-
 
   getAvailabilityRedirect(token: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
@@ -555,8 +535,6 @@ export class CompanyService {
       });
     });
 
-    console.log({ temp });
-
     return temp;
   }
 
@@ -591,7 +569,6 @@ export class CompanyService {
 
 
   remove12Data(data: any) {
-    console.log('function triggered');
     let data12: any = []
     let temp: any = <any>{}
     let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
@@ -639,29 +616,8 @@ export class CompanyService {
       let originalTemp = JSON.parse(JSON.stringify(payload))
       temp = this.ChangeToUTC(payload)
       temp = { ...originalTemp, ...temp }
-      console.log(temp);
     }
-    // payload.userAvailabilityDayTime = [
-    //   {
-    //     availabilityTimeDTO: [],
-    //     day: "Monday"
-    //   },
-    // ]
-    // payload.userAvailabilityDateTime = [
-    //   {
-    //     availabilityTimeDTO: [],
-    //     date: "2024-08-30T00:00:00Z",
-    //     weeklyReset: true
-    //   },
-    //   {
-    //     availabilityTimeDTO: [],
-    //     date: "2024-07-23T00:00:00Z",
-    //     weeklyReset: true
-    //   },
-    // ]
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-    // console.log(temp);
-    // return of({})
     return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
@@ -670,10 +626,7 @@ export class CompanyService {
     let originalTemp = JSON.parse(JSON.stringify(payload))
     let temp: any = this.ChangeToUTC(payload)
     temp = { ...originalTemp, ...temp }
-    console.log(temp);
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-    // console.log(temp);
-    // return of({})
     return this.http.post<any>(url, temp);
   }
 
@@ -780,8 +733,6 @@ export class CompanyService {
         if (te?.startTime !== te?.endTime) {
           convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
           convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
-
-
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
           innerFo.isInterviewScheduled = te?.isInterviewScheduled
@@ -791,7 +742,6 @@ export class CompanyService {
           innerFo.interviewStatus = te?.interviewStatus
           innerFo.interviewType = te?.interviewType
           innerFo.jobPostTitle = te?.jobPostTitle
-
           if (te?.endTime == '12:00 AM') {
             innerFo.endTime = convertedStartTime
             let newFo: any = {}
@@ -890,7 +840,6 @@ export class CompanyService {
       }
     }
     if (!timeUTC.isValid) {
-      //console.log('Invalid time format');
       return null;
     }
     let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
@@ -1162,10 +1111,6 @@ export class CompanyService {
   }
 
 }
-
-
-
-
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
 export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>

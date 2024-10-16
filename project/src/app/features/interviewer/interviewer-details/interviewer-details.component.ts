@@ -194,6 +194,7 @@ export class InterviewerDetailsComponent implements OnInit {
   registrationRoute = false
   subscription: Subscription | undefined
   isCanada = false
+  serviceCharge: number = 0;
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -239,12 +240,12 @@ export class InterviewerDetailsComponent implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       this.registrationRoute = this.router.url.startsWith('/interviewer/registration') ? true : false
-      //console.log(this.registrationRoute, this.router.url);
+      
 
       this.subscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           this.registrationRoute = this.router.url.startsWith('/interviewer/registration') ? true : false
-          //console.log(this.registrationRoute, this.router.url);
+          
         }
       });
 
@@ -308,8 +309,17 @@ export class InterviewerDetailsComponent implements OnInit {
         let temp = data
         this.serachLocations(temp)
       });
-
-      this.addInterviewPreference();
+      console.log(this.interviewPreferanceArray)
+      if(this.interviewPreferanceArray?.value?.length == 0){
+        this.addInterviewPreference();
+      }
+      this.commonService.getservicechargeforinterview().subscribe({
+        next: (res: any) => {
+          this.serviceCharge = res.data;
+        }, error: (err: Error) => {
+  
+        }
+      })
 
   }
 
@@ -357,7 +367,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    //console.log("currentSelectedLocation", data);
+    
     this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
     this.interviewerFormGroup.get('stateID')?.setValue(null)
     this.interviewerFormGroup.get('cityID')?.setValue(null)
@@ -413,7 +423,7 @@ export class InterviewerDetailsComponent implements OnInit {
         selectedState = stateListTemp.filter((daat: any) => {
           return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
         })
-        console.log("selectd selectedState", selectedState);
+        
 
         if (selectedState.length > 0) {
           this.interviewerFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
@@ -432,7 +442,7 @@ export class InterviewerDetailsComponent implements OnInit {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log("Selected city:", selectedCity);
+        
         if (selectedCity.length > 0) {
           this.interviewerFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
           break; // Exit the loop once the condition is met
@@ -481,7 +491,6 @@ export class InterviewerDetailsComponent implements OnInit {
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile,{ nonNullable: true, validators: [Validators.required] }),
       phoneISDCode: new FormControl(''),
       mobileISDCode: new FormControl('')
-      // company: new FormControl(''),
 
     })
     this.setStates(this.interviewerFormGroup.value.countryID)
@@ -493,11 +502,6 @@ export class InterviewerDetailsComponent implements OnInit {
         }
       }
     })
-
-    ///////////////////////////////////////////// Basic Details Form Group  //////////////////////////////////////////////////////////
-
-
-    ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
     this.professionalDetailsFormGroup = new FormGroup({
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -506,7 +510,6 @@ export class InterviewerDetailsComponent implements OnInit {
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
   }
-  //////////////////// first page group list ///////////
 
   verifyExperience(e: any, formGrading?: any, index?: any) {
 
@@ -522,15 +525,9 @@ export class InterviewerDetailsComponent implements OnInit {
 
   /////////////second page group list //////////////////////////////////////////////////
   buildSecondPageData() {
-    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
     this.keySkillsFormGroup = new FormGroup({
       keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
-      // this.createKeySkillFormArray()
     })
-    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
-
-
-    ///////////////////////////////////////////// Employment Form Group  //////////////////////////////////////////////////////////
     this.experienceFormGroup = new FormGroup({
       experienceData: new FormArray([this.createxperienceFormArray()])
     })
@@ -556,15 +553,13 @@ export class InterviewerDetailsComponent implements OnInit {
         this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
       }
     })
+
+    this.addInterviewPreference();
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
   }
-  //////////////second page group list //////////////////////////////////////////////////
 
-
-  /////////// third page group list //////////////////////////////////////////////////////////
 
   buildThirdPageData() {
-    ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
       kycDetailID: new FormControl(0),
       status: new FormControl('pending'),
@@ -574,21 +569,12 @@ export class InterviewerDetailsComponent implements OnInit {
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
     })
-    ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
-
-    /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
     this.RefrenceVerificationFromGroup = new FormGroup({
       refrenceVerificationData: new FormArray([])
     })
     /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
   }
 
-
-  ///////////// third page group list //////////////////////////////////////////////////////////
-
-
-
-  ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
   get keySkillsFormArray() {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
   }
@@ -611,13 +597,6 @@ export class InterviewerDetailsComponent implements OnInit {
     this.keySkillsFormArray.removeAt(index)
   }
 
-  ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
-
-
-
-  ///////////////////////////////////////////// Employment Form Group functions  //////////////////////////////////////////////////////////
-
-
   get experienceFormArray() {
     return this.experienceFormGroup.get('experienceData') as FormArray
   }
@@ -628,7 +607,6 @@ export class InterviewerDetailsComponent implements OnInit {
       userEmploymentID: new FormControl(0),
       companyName: new FormControl(''),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      // isBuyoutAvailable: new FormControl(true),
       jobDescription: new FormControl(''),
       cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
@@ -651,7 +629,7 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   experienceWorkingToggled(event: any, index: any) {
-    //console.log(event, index);
+    
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
@@ -825,7 +803,7 @@ export class InterviewerDetailsComponent implements OnInit {
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
-          //console.log(err);
+          
         }
       })
 
@@ -850,13 +828,13 @@ export class InterviewerDetailsComponent implements OnInit {
           if (temp?.length >= 1) {
             ////// Used Only when month and year in dropdown value //////////////////////
             // temp.forEach((keyValue: any, index: any) => {
-            //   //console.log(keyValue, index)
+            //   
             //   Object.keys(keyValue).forEach((childKeyValues: any) => {
             //     if (childKeyValues == 'startDate' || childKeyValues == 'endDate') {
             //       if (childKeyValues == 'startDate') {
-            //         //console.log(formObject[key])
-            //         //console.log(formObject[key][index])
-            //         //console.log(formObject[key][index].startDateMonth)
+            //         
+            //         
+            //         
             //         formObject[key][index].startDate = this.dateConversion(formObject[key][index].startDateMonth, formObject[key][index].startDateYear)
             //       } else {
             //         formObject[key][index].endDate = this.dateConversion(formObject[key][index].endDateMonth, formObject[key][index].endDateYear)
@@ -886,13 +864,13 @@ export class InterviewerDetailsComponent implements OnInit {
       formObject.userProfileID = this.loginData.userDetail.userProfileID
       formObject.overalLExperience = 0
 
-      //console.log(formObject)
+      
 
       // return
 
       this.interviewerservice.interviewerProfileAdditionalDetails(formObject).subscribe({
         next: (data: any) => {
-          // console.log({ data })
+          
           this.toastService.add({
             severity: 'success',
             summary: 'Profile updated',
@@ -917,7 +895,7 @@ export class InterviewerDetailsComponent implements OnInit {
             life: 3000
           });
           this.loadingService.hideLoading()
-          //console.log(err);
+          
         }
       })
 
@@ -1027,7 +1005,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   updateTelValue(e: any) {
-    //console.log(e);
+    
     this.interviewerFormGroup?.get('phone')?.setValue(e.number)
     this.interviewerFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber;
@@ -1038,7 +1016,7 @@ export class InterviewerDetailsComponent implements OnInit {
     if (interviewerMbl) {
       this.loadingService.showLoading();
       this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl.value}`).subscribe(res => {
-        // console.log(res);
+        
         this.otpPopup = true;
         // this.toastService.add({
         //   severity: 'success',
@@ -1073,7 +1051,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   pSearch(e: any) {
-    //console.log('from search', e)
+    
   }  
 
 
@@ -1084,7 +1062,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
-    //console.log(temp);
+    
 
     this.Languageitemss = []
     let matchFound = 0
@@ -1110,7 +1088,7 @@ export class InterviewerDetailsComponent implements OnInit {
     for (let year = 1990; year <= 2030; year++) {
       years.push({ name: year, value: year });
     }
-    //console.log(years);
+    
 
     this.years = years
   }
@@ -1355,12 +1333,12 @@ export class InterviewerDetailsComponent implements OnInit {
       reader.readAsDataURL(file); // Read file as data URL
       reader.onload = () => {
         this.uploadedImage = reader.result; // Store data URL in uploadedImage
-        // //console.log(this.uploadedImage);
+        // 
         this.verificationFromGroup.get('document').setValue('photo uploaded')
         this.isImageUploaded = null
       };
       event.target.value = null
-      // //console.log(file)
+      // 
       // this.uploadedImage = file
     }
   }
@@ -1431,10 +1409,10 @@ export class InterviewerDetailsComponent implements OnInit {
 
     this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
       },
       error: (err: any) => {
-        //console.log(err);
+        
       }
     })
   }
@@ -1445,10 +1423,10 @@ export class InterviewerDetailsComponent implements OnInit {
 
     this.interviewerservice.interviewerBankDetailsSubmit({ ...this.bankDetailsArray.value[0] }).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
       },
       error: (err: any) => {
-        //console.log(err);
+        
       }
     })
   }
@@ -1474,7 +1452,7 @@ export class InterviewerDetailsComponent implements OnInit {
     formObject.mobile = `${formObject.mobileISDCode}-${formObject.mobile}`
     this.interviewerservice.interviewerBasicDetailsSubmit(formObject).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
         this.toastService.add({
           severity: 'success',
           summary: 'Profile Creation',
@@ -1489,7 +1467,7 @@ export class InterviewerDetailsComponent implements OnInit {
         this.buildSecondPageData()
       },
       error: (err: any) => {
-        //console.log(err);
+        
       }
     })
   }
@@ -1544,10 +1522,10 @@ export class InterviewerDetailsComponent implements OnInit {
 
     this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value]).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
       },
       error: (err: any) => {
-        //console.log(err);
+        
       }
     })
   }
@@ -1558,16 +1536,16 @@ export class InterviewerDetailsComponent implements OnInit {
 
     this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }).subscribe({
       next: (data: any) => {
-        //console.log(data);
+        
       },
       error: (err: any) => {
-        //console.log(err);
+        
       }
     })
   }
 
   onDOBChange(){
-    console.log(this.professionalDetailsFormGroup.get('dateOfBirth').value);
+    
     if(!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)){
       this.toastService.add({
         severity: 'error',

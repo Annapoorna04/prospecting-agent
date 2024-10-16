@@ -423,19 +423,24 @@
                         <div *ngFor="let jobPreferance of userJobPreferences" style="padding: 0rem 1.5rem;">
 
                             <div class="d-flex justify-content-between ">
-                                <div class="mt-4 basic-details-part">
-
-                                    <div class="grid-title" style="min-width: 215px;">Preferred interview Type</div>
-                                    <div class="grid-desc">
-                                        <span class="colon">:</span> {{ jobPreferance?.interviewPreferenceType }}
+                                <div>
+                                    <div class="mt-4 basic-details-part">
+    
+                                        <div class="grid-title" style="min-width: 215px;">Preferred interview Type</div>
+                                        <div class="grid-desc">
+                                            <span class="colon">:</span> {{ jobPreferance?.interviewPreferenceType }}
+                                        </div>
+    
+                                        <div class="grid-title">Hourly Rate</div>
+                                        <div class="grid-desc">
+                                            <span class="colon">:</span>{{getCurrentcyName(jobPreferance?.currency)}}
+                                            {{jobPreferance?.hourlyRate}}
+                                        </div>
+    
                                     </div>
-
-                                    <div class="grid-title">Hourly Rate</div>
-                                    <div class="grid-desc">
-                                        <span class="colon">:</span>{{getCurrentcyName(jobPreferance?.currency)}}
-                                        {{jobPreferance?.hourlyRate}}
+                                    <div class="mt-3">
+                                        <i>*Note: Platform fee {{serviceCharge}}% will be deducted for every interview.</i>
                                     </div>
-
                                 </div>
 
                                 <div style="display:flex; justify-content: center; align-items: center;height: 40px;">
@@ -1006,8 +1011,7 @@
                                     <label for="activities-societies">Activities and Societies</label>
                                     <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="activity"
                                         display="chip" formControlName="activities" defaultLabel="Select activities"
-                                        optionLabel="name" optionValue="value" [maxSelectedLabels]="8"
-                                        (onKeyUp)="pKeyup($event)" (onFilter)="pSearch($event)">
+                                        optionLabel="name" optionValue="value" [maxSelectedLabels]="8">
                                     </p-multiSelect>
 
                                 </div>
@@ -1223,6 +1227,9 @@
                                     </p-dropdown>
 
                                 </div>
+                            </div>
+                            <div class="mt-3" style="font-size: 14px">
+                                <i>*Note: Platform fee {{serviceCharge}}% will be deducted for every interview.</i>
                             </div>
 
                         </div>

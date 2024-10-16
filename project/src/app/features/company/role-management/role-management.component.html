@@ -1,13 +1,7 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
-
         <div class="container-fluid p-4">
             <div class="row pt-3 mb-4">
                 <div class="col-md-12">
@@ -26,12 +20,10 @@
 
             <div class="companyUser__title mt-3">
                 <form [formGroup]="searchForm" class="companyUser__content ">
-                    <!-- *ngIf="companyService.getRoleManagementPrivilege(9) != 'No Access' && companyService.getRoleManagementPrivilege(9) != 'View'" -->
                     <div style="width: 100%;display: flex;justify-content: end;padding-bottom: 10px;">
                         <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Role"
                             class="p-button-primary " (click)="roleAddPopup = true"></button>
                     </div>
-
                     <div
                         style="width: 100%;display: flex;flex-direction: row;justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 20px;">
                         <div class="">
@@ -47,7 +39,6 @@
                             </div>
                         </div>
                     </div>
-
                 </form>
 
                 <div class="card w-full" style="overflow: auto;padding: 10px;">
@@ -105,13 +96,6 @@
                                 @if(roles?.featuresActivities){
                                 <ng-container *ngFor="let featurePrivilege of roles.featuresActivities">
                                     <td>
-                                        <!-- {{featurePrivilege?.companyFeatureId }} -->
-
-                                        <!-- {{ getFeatureValueList(featurePrivilege?.companyFeatureId) | json}} -->
-
-                                        <!-- (onChange)="onRoleChange(featurePrivilege, roles)" -->
-                                        <!-- [(ngModel)]="featurePrivilege.selectedFeature"            -->
-                                        <!-- getFeatureValueList(featurePrivilege?.companyFeatureId) -->
                                         <div class="w-full" style="width: 200px;">
                                             <p-multiSelect class="customDropdown"
                                                 [options]="filteredFeatureList[featurePrivilege?.companyFeatureId]?.featuresActivities"
@@ -125,7 +109,6 @@
                                     </td>
                                 </ng-container>
                                 }
-                                <!-- *ngIf="companyService.getRoleManagementPrivilege(9) == 'Delete'" -->
                                 <td>
                                     <span class="material-symbols-outlined" style="cursor: pointer;"
                                         pTooltip="Delete Role" tooltipPosition="top" (click)="deleteRole(roles)">
@@ -165,20 +148,6 @@
                     [placeholder]="'Description'" />
             </div>
         </div>
-
-        <!-- <ng-container *ngFor="let feature of this.addRoleData?.featurePrivileges">
-            <div class="row">
-                <div class="col-md-5 flex items-center">
-                    {{ feature.featureName + ' Access Level'}} :
-                </div>
-                <div class="col-md-7">
-                    <p-multiSelect [options]="accessLabelValueList" appendTo="body" [(ngModel)]="feature.activity"
-                        [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'" [resetFilterOnHide]="true"
-                        [filter]="true">
-                    </p-multiSelect>
-                </div>
-            </div>
-        </ng-container> -->
 
         @if(featuresList?.length > 0){
         <ng-container *ngFor="let feature of featuresList">

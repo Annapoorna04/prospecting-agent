@@ -704,7 +704,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   viewCandidateFeedback(interViewData: any) {
     localStorage.setItem('interviewData', JSON.stringify(interViewData))
-    this.router.navigateByUrl(`jobseeker/view-feedback/${interViewData.interviewScheduleID}`);
+    this.router.navigateByUrl(`jobseeker/view-feedback/${interViewData.interviewScheduleID}`, { state: interViewData });
   }
 
   rescheduleInterview(interviewData: InterviewSchedule) {

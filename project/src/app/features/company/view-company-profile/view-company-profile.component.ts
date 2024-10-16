@@ -157,14 +157,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.obs = this.locationFormGroup?.controls['streetAddress']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log("searched data", data);
-        //console.log("existed selected data name", this.currentSelectedLocation?.name);
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
-
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false;
           return;
@@ -181,20 +173,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.isAlive),
         map(([user, masterData]) => {
-          //console.log('benefits', this.companyBenefits);
           this.currentUser = user;
           this.masterData = masterData;
-          //   this.masterData?.countries?.forEach((e: any) => {
-          //     if (e.countryID == this.loginData?.countryID) {
-          //       this.editCompanyProfileForm?.controls?.basicDetails?.controls.phoneISDCode.setValue(e.isdCode);
-
-          //       this.selectedCountry = e.isdCode;
-          //       if (e.countryName == "Canada") {
-          //         this.isCanada = true
-          //       }
-
-          //     }
-          // });
         })
       )
       .subscribe();
@@ -205,7 +185,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.loadingService.hideLoading();
           this.currentCompany = response.data;
           this.companyBenefits = [...response.data.companyBenefits];
-          // this.locations = response.data.companyLocations;
           this.updateLocation();
 
           this.companyLogoUrl = response?.data?.companyLogo
@@ -229,7 +208,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             this.masterData?.countries?.filter((c) => c.isActive)?.sort() ?? [];
           this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
           this.setStates(response.data.countryId);
-          // this.setPhoneNumber();
           this.isImageValid(`${this.companyLogoUrl}`).then((e: any) => {
             this.validImage = e;
           });
@@ -247,8 +225,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
               phoneISDCode: isdcode,
             });
           }
-
-          // console.log("basic details", this.editCompanyProfileForm)
         }
       },
       error: (error) => {
@@ -260,36 +236,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         });
       },
     });
-
-    // combineLatest([
-    //   this.store.pipe(select(selectCurrentCompany)),
-    //   this.store.pipe(select(selectLoggedInUser)),
-    //   this.store.pipe(select(selectMasterData))
-    // ]).pipe(takeWhile(() => this.isAlive),
-    //   map(([company, user, masterData]) => {
-    //     //console.log('benefits', this.companyBenefits);
-    //     this.currentCompany = company;
-    //     this.currentUser = user;
-    //     this.masterData = masterData;
-    //     this.locations = company?.locations ?? [];
-    //     this.companyBenefits = company?.benefits ?? [];
-    //     this.countryId = this.currentCompany?.countryID ?? 0;
-    //     this.isdCodes = this.masterData?.countries?.filter(c => c.isActive)?.sort() ?? [];
-    //     this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
-    //     this.editCompanyProfileForm = this.companyService.createEditProfileFormGroup(this.currentCompany, this.currentUser);
-    //    this.companyLogoUrl = environment.companyLogoSrc + this.editCompanyProfileForm.controls.additionalDetails.controls.companyLogo.value;
-    //     this.setStates(this.countryId);
-    //     this.setValidators();
-    //     const basicDetailsFormGroup = this.editCompanyProfileForm.controls.basicDetails;
-    //     const currentCountryIsd = this.isdCodes?.find(i => i.countryID === this.countryId)?.isdCode ?? 1;
-    //     this.editCompanyProfileForm.controls.basicDetails.get('phoneISDCode')?.setValue(currentCountryIsd);
-
-    //     // basicDetailsFormGroup.controls.mobileNumber.setValue(user?.mobile ?? '');
-    //     basicDetailsFormGroup.controls.phoneNumber.setValue(user?.phone ?? '');
-
-    //     // basicDetailsFormGroup.get('mobileISDCode')?.setValue(currentCountryIsd);
-    //   })
-    // ).subscribe();
     if (this.currentUser?.userType == 'COMPANY_ADMIN') {
       this.editOnly = true;
     } else {
@@ -301,8 +247,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         (event as any).url != '/company/view-profile' &&
         event instanceof NavigationStart
       ) {
-        // Handle navigation start event
-        //console.log('Navigation started');
         if (!this.disableSaveButton()) {
           alert(
             'Unsaved changes detected! Please save changes before proceeding.'
@@ -325,7 +269,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           ?.phoneNumber?.value || ''
       ).length > 3
     ) {
-      // this.loadingService.showLoading();
       const phoneno = `+${this.selectedCountry}-${this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value}`;
       const phoneNumber = encodeURIComponent(phoneno);
 
@@ -338,10 +281,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           } else {
             this.isVerified = 'notverified';
           }
-          // this.loadingService.hideLoading();
         },
         (error) => {
-          // this.loadingService.hideLoading();
           this.toastService.add({
             summary: 'Mobile Verification',
             severity: 'error',
@@ -1143,8 +1084,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       return dat?.stateID == selectedState[0]?.stateID;
     });
 
-    // console.log({cityList});
-
     let selectedCity: any;
     for (const e of temp.address_components) {
       if (
@@ -1156,7 +1095,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         selectedCity = cityList.filter((data: any) => {
           return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
         });
-        console.log('Selected city:', selectedCity);
         if (selectedCity.length > 0) {
           this.locationFormGroup
             .get('cityID')
@@ -1171,19 +1109,15 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
       }
     });
-
-    console.log('form value', this.locationFormGroup.value);
   }
 
   async serachLocations(data: any) {
-    console.log('location data', data);
     if (!data) return;
     let result = await lastValueFrom(
       this.companyService.searchLocationsLocal(
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
-    console.log('location search result', result);
     this.showSuggestionDropdown = true;
     this.locationSuggestionList = result.predictions;
   }
@@ -1205,6 +1139,5 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
-    console.log(result);
   }
 }

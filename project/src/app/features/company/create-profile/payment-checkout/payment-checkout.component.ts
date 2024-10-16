@@ -132,7 +132,7 @@ export class PaymentCheckoutComponent implements OnInit {
         this.subscriptionId = params.id
         this.planType = params?.planType
       })
-      console.log(this.planType)
+      
       this.loadingService.showLoading()
       this.paypalService.getsubscriptionpackage().subscribe({
         next: (response: any) => {
@@ -150,26 +150,8 @@ export class PaymentCheckoutComponent implements OnInit {
           })
 
           this.subscriptionDetail = response.data
-
-          // this.route.params.subscribe((e: any) => {
-          //   console.log(e);
-          //   if (e?.id) {
-          //     this.receivedSubriptionId = e.id
-          //   }
-          // })
-          // console.log(this.subscriptionDetail);
-          // console.log(this.receivedSubriptionId);
-
-          // this.subscriptionDetail.forEach((e: any) => {
-          //   e?.forEach((dat: any) => {
-          //     if (dat?.subscriptionID == this.subscriptionId) {
-          //       this.selectedSubscription = dat
-          //     }
-          //   })
-          // })
-
           this.selectedSubscription = this.subscriptionDetail.find((plan: any) => plan.subscriptionID == this.subscriptionId)
-          console.log(this.selectedSubscription);
+          
           if (!this.routeData?.payment_status) {
             this.loadingService.hideLoading()
           }
@@ -180,8 +162,6 @@ export class PaymentCheckoutComponent implements OnInit {
 
         }
       })
-
-      // this.renderPaypal()
     }
   }
   fetchedPaymentDetails: any
@@ -225,8 +205,8 @@ export class PaymentCheckoutComponent implements OnInit {
 
         
 
-        console.log('fetchedPaymentDetails', this.fetchedPaymentDetails);
-        console.log('payloadDetails', this.payloadDetails);
+        
+        
 
         if (!this.payloadDetails || loginData?.companyCode != this.fetchedPaymentDetails?.paymentSubscription?.companyCode) {
           this.toastService.add({
@@ -281,7 +261,7 @@ export class PaymentCheckoutComponent implements OnInit {
                 }
               })
             }, error: (err: any) => {
-              console.log(err)
+              
               this.toastService.add({
                 summary: 'Payment error',
                 severity: 'error',
@@ -315,7 +295,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   getSubName(data: any) {
-    console.log(data);
+    
     
     if (!data) return ''
     data = data.split('_')
@@ -327,7 +307,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
       createOrder: (data: any, actions: any) => {
         // this.loadingService.showLoading()
-        console.log('aaaa');
+        
         ;
         this.count++
         this.userService.setCount(this.currentUser, this.count)
@@ -369,28 +349,28 @@ export class PaymentCheckoutComponent implements OnInit {
       onApprove: async (data: any, actions: any) => {
         try {
           this.loadingService.showLoading()
-          console.log('bbbb');
+          
           this.paymentDetails = data;
           this.updateSession()
-          console.log('zzz');
+          
           const fetchedDetails = await actions.order.get();
           this.updateSession()
-          console.log('xxx');
+          
           this.fetchedDetails = fetchedDetails;
           const captureDetails = await actions.order.capture();
           this.updateSession()
-          console.log('yyy');
+          
           this.capturedDetails = captureDetails;
           this.loadingService.hideLoading();
           this.generateToken();
         } catch (err) {
-          console.log('www');
+          
           this.loadingService.hideLoading();
           this.handlePaymentError(this.paymentDetails)
         }
       },
       onError: (err: any) => {
-        console.log('ppp');
+        
         this.loadingService.hideLoading();
       }
     }).render(this.paymentRef.nativeElement);
@@ -400,7 +380,7 @@ export class PaymentCheckoutComponent implements OnInit {
     this.transactionDetail.transactionNumber = paymentDetails.orderID
     this.transactionDetail.paymentMode = this.paymentDetails.paymentSource.toUpperCase()
     this.loadingService.showLoading()
-    console.log('cccc');
+    
     ;
 
     this.paypalService.generateAccessToken().subscribe(
@@ -437,7 +417,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   generateToken() {
     this.loadingService.showLoading()
-    console.log('dddd');
+    
     ;
 
     this.paypalService.generateAccessToken().subscribe(
@@ -456,7 +436,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   getOrderDetails() {
     this.loadingService.showLoading()
-    console.log('eeee');
+    
     ;
 
     this.paypalService.generateOrderDetails(this.paymentDetails.orderID, this.loginDetails.access_token).subscribe(
@@ -491,7 +471,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   updateSession(data?: any) {
     this.loadingService.showLoading()
-    console.log('ffff');
+    
     ;
 
     let formObject = { ...this.loginData }
@@ -545,7 +525,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
   submitPayment(payload: any) {
     this.loadingService.showLoading()
-    console.log('ggg');
+    
     ;
 
     this.paypalService.createPaymentIntent(payload).subscribe({
@@ -648,7 +628,7 @@ export class PaymentCheckoutComponent implements OnInit {
 
     if (roleWiseData.length > 0) {
       roleWiseData.forEach((e: any) => {
-        console.log(e);
+        
         e.featurePrivilegeList.forEach((dat: any) => {
           let index = roleList.findIndex((daataa: any) => daataa.featureID == dat.featureID)
           if (index == -1) {
@@ -732,7 +712,7 @@ export class PaymentCheckoutComponent implements OnInit {
       this.payloadDetails = JSON.parse(JSON.stringify(fo))
       sessionStorage.setItem('payloadDetails', JSON.stringify(this.payloadDetails))
 
-      console.log(fo);
+      
       this.loadingService.showLoading()
       this.paypalService.stripeCheckout(fo).subscribe({
         next: (data: any) => {
@@ -742,7 +722,7 @@ export class PaymentCheckoutComponent implements OnInit {
           }
         },
         error: (err: any) => {
-          console.log(err);
+          
           this.loadingService.hideLoading()
         }
       })

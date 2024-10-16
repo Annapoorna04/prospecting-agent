@@ -1,12 +1,7 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid">
             <form [formGroup]="inviteUserForm">
                 <div class="row pt-3">
@@ -63,13 +58,6 @@
                                 </ng-container>
                             </hb-email>
                         </div>
-                        <!-- <div class="col-lg-6">
-                            <hb-dropdown [label]="'Access Level'" optionLabel="role"
-                                [control]="inviteUserForm.controls.userType" ngDefaultControl [showClear]="true"
-                                placeholder="Select" optionValue="userType" [options]="userTypes" [required]="true"
-                                requiredErrorMessage="Please select access level.">
-                            </hb-dropdown>
-                        </div> -->
                         <div class="col-lg-6">
                             <div class="row">
                                 <label for="access-level">Access Level<span class="mandatory">*</span></label>
@@ -87,32 +75,6 @@
                             </div>
                         </div>
                     </div>
-                    <!-- <div class="row">
-                        <div class="col-lg-12 col-12 mb-2">
-                            <label>Activity</label>
-                            <p-multiSelect [options]="userTypes" optionLabel="role"></p-multiSelect>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <label>Action</label>
-                            <div class=" d-flex flex-column flex-lg-row flex-md-lg gap-2 pt-2">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked"
-                                        checked>
-                                    <label class="form-check-label" for="flexCheckChecked">
-                                        View
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked">
-                                    <label class="form-check-label" for="flexCheckChecked">
-                                        Edit
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div> -->
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <button pButton class="p-button-primary me-2" label="Invite" (click)="addUser()"></button>
