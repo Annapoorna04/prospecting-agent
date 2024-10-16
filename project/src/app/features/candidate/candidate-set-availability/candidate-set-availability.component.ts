@@ -128,6 +128,7 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
+        this.weeklyCompnent.ngOnInit();
 
       },
       error: (error) => {
