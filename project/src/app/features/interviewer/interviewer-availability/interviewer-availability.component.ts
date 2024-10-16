@@ -129,6 +129,7 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
+        this.weeklyCompnent.ngOnInit();
 
       },
       error: (error) => {
