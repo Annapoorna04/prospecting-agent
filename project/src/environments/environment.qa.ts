@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://35.85.209.197:8000/api',
-  aggBaseUrl: 'http://35.85.209.197:8000/api',
+  apiUrl: 'http://3.138.68.174:8000/api',
+  aggBaseUrl: 'http://3.138.68.174:8000/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
