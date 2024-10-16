@@ -549,7 +549,7 @@ export class CompanyDashboardComponent implements OnInit {
         }
       },
       legend: {
-        data: ['BotInterview', 'Virtual', 'InPerson', 'TotalInterview']
+        data: ['BotInterview', 'Virtual']
       },
       xAxis: {
         type: 'category',

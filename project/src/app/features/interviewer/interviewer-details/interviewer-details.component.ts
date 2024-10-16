@@ -194,6 +194,7 @@ export class InterviewerDetailsComponent implements OnInit {
   registrationRoute = false
   subscription: Subscription | undefined
   isCanada = false
+  serviceCharge: number = 0;
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -309,7 +310,13 @@ export class InterviewerDetailsComponent implements OnInit {
         this.serachLocations(temp)
       });
 
-      this.addInterviewPreference();
+      this.commonService.getservicechargeforinterview().subscribe({
+        next: (res: any) => {
+          this.serviceCharge = res.data;
+        }, error: (err: Error) => {
+  
+        }
+      })
 
   }
 
@@ -556,6 +563,8 @@ export class InterviewerDetailsComponent implements OnInit {
         this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
       }
     })
+
+    this.addInterviewPreference();
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
   }
   //////////////second page group list //////////////////////////////////////////////////

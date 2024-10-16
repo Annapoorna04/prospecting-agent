@@ -32,7 +32,7 @@ export class InterviewerProfileComponent implements OnInit {
   visible: boolean = false;
   number: string = '';
   isPhoneValid = false;
-
+  serviceCharge: number = 0;
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false
@@ -268,11 +268,8 @@ export class InterviewerProfileComponent implements OnInit {
         this.user = this.interviewerDetails.data.user;
         console.log({user: this.user});
         this.userDetails = this.interviewerDetails.data.userDetails;
-
-        // this.userProjects = this.interviewerDetails.data.userProjects;
         this.userSkills = this.interviewerDetails.data.userSkills;
         this.userEmployments = this.interviewerDetails.data.userEmployments;
-        // this.currentCompanies = this.userEmployments.filter((employment: any) => employment.isWorkingCurrently);
         this.userJobPreferences = this.interviewerDetails.data?.interviewPreferences ? [this.interviewerDetails.data?.interviewPreferences] : []
         this.userEducations = this.interviewerDetails.data.userEducations;
         this.userWorkPermits = this.interviewerDetails.data.userWorkPermits;
@@ -291,9 +288,6 @@ export class InterviewerProfileComponent implements OnInit {
         //   formObject['project'] = projectArray
         //   return formObject
         // })
-        console.log(this.userBankingDetails);
-
-        //console.log('currentCompanies', this.currentCompanies);
         this.spinnerService.hideLoading();
         this.initializeDialogueFormGroups();
         if (this.user?.mobile) {
@@ -321,6 +315,14 @@ export class InterviewerProfileComponent implements OnInit {
       }
     });
 
+    this.commonService.getservicechargeforinterview().subscribe({
+      next: (res: any) => {
+        this.serviceCharge = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
+
   }
 
   currentSelectedLocation: any
@@ -328,7 +330,6 @@ export class InterviewerProfileComponent implements OnInit {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    //console.log("currentSelectedLocation", data);
     this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
     this.interviewerFormGroup.get('stateID')?.setValue(null)
     this.interviewerFormGroup.get('cityID')?.setValue(null)
@@ -378,8 +379,6 @@ export class InterviewerProfileComponent implements OnInit {
       return dat?.stateID == selectedState[0]?.stateID
     })
 
-    // console.log({cityList});
-
     let selectedCity: any
     for (const e of temp.address_components) {
       if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
@@ -406,7 +405,6 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   async serachLocations(data: any) {
-    console.log("location data", data);
     if(!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
     console.log("location search result", result);

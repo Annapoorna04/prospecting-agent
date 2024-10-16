@@ -184,8 +184,8 @@ export class ViewUserProfileComponent {
       // });
       if (!!this.loginData?.mobile) {
         const codenmobile = this.loginData?.mobile?.split("-");
-        const mblno = codenmobile[1];
-        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+        const mblno = codenmobile?.[1];
+        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
         this.selectedCountry = isdcode;
         this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
       }
@@ -212,8 +212,8 @@ export class ViewUserProfileComponent {
     this.interviewRounds = this.generateArray();
     if (!!this.loginData?.mobile) {
       const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+      const mblno = codenmobile?.[1];
+      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
       this.selectedCountry = isdcode;
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
     }
@@ -224,8 +224,8 @@ export class ViewUserProfileComponent {
     this.visible = false;
     if (!!this.loginData?.mobile) {
       const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+      const mblno = codenmobile?.[1];
+      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
       this.selectedCountry = isdcode;
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
     }
@@ -337,7 +337,7 @@ export class ViewUserProfileComponent {
         this.setPhoneNumber();
         this.loginData.mobile = this.fetchedData?.mobile;
         const codenmobile = this.loginData?.mobile?.split("-");
-        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
         const mblno = this.fetchedData?.mobile?.split("-")[1];
         this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
         this.selectedCountry = isdcode;
@@ -354,8 +354,8 @@ export class ViewUserProfileComponent {
     this.setPhoneNumber();
     if (!!this.loginData?.mobile) {
       const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
+      const mblno = codenmobile?.[1];
+      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
       this.selectedCountry = isdcode;
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
       this.checkMobileVerified();

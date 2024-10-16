@@ -441,6 +441,10 @@ export class CommonService {
 getenquirycategory() {
   return this.http.get(`${environment.aggBaseUrl}/Admin/getenquirycategory`)
 }
+
+  getservicechargeforinterview(){
+    return this.http.get(`${environment.aggBaseUrl}/common/getservicechargeforinterview`)
+  }
   
 }
 
