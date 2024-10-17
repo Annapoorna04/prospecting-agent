@@ -311,7 +311,7 @@ export class InterviewerDetailsComponent implements OnInit {
       });
       this.commonService.getservicechargeforinterview().subscribe({
         next: (res: any) => {
-          this.serviceCharge = res.data;
+          this.serviceCharge = Math.floor(res.data);
         }, error: (err: Error) => {
   
         }
