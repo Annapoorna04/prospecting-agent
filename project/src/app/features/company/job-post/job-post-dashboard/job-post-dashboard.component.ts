@@ -1,0 +1,730 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  Inject,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  ViewChild,
+} from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Panel } from 'primeng/panel';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { JobPostService } from '../job-post.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { UserService } from '../../../../shared/services/user.service';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
+import { IAppState } from '../../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { Subject, takeUntil } from 'rxjs';
+import { CompanyService } from '../../services/company.service';
+
+interface FilterParametersJobDashboard {
+  searchParameter: string;
+  minDate: Date | any;
+  maxDate: Date | any;
+  status: string[];
+  jobTypeID: string[];
+  jobPostedby: string[];
+  pageOffSet: number;
+  pageSize: number;
+  sortByNew: boolean;
+  companyID: number;
+}
+
+@Component({
+  selector: 'hb-job-post-dashboard',
+  templateUrl: './job-post-dashboard.component.html',
+  styleUrl: './job-post-dashboard.component.scss',
+})
+export class JobPostDashboardComponent implements OnInit, OnDestroy {
+  @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
+  @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
+  @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
+  @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
+  private destroy$: Subject<void> = new Subject<void>();
+  closeJobForm: any;
+  jobList: any[] = [];
+  pageSizeOption: any[] = [
+    { name: 10, value: 10 },
+    { name: 20, value: 20 },
+    { name: 30, value: 30 },
+    { name: 40, value: 40 },
+  ];
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+  ];
+
+  sortByOption: any[] = [
+    { name: 'Asc', value: 'asc' },
+    { name: 'Desc', value: 'desc' },
+  ];
+  currentJobPostID = 0;
+  currentDate: Date = new Date();
+  closeJobPostModal: boolean = false;
+  isSufficientCreditJobModal = false;
+  filterFormGroup: any;
+  loginData: any = '';
+  selectDate: string = 'Last 12 months';
+  jobStatus: any[] = [];
+  isOtherReasons: boolean = false;
+  jobType: any;
+  checkedJobStatus: { [key: string]: boolean } = {};
+  checkedJobType: { [key: string]: boolean } = {};
+  checkedJobPosted: { [key: string]: boolean } = {};
+
+  jobPostedBy: any[] = [];
+  jobDashboardResponse: any;
+  items: any = {
+    OPEN: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => {
+          //console.log('here', data.item.label)
+        },
+      },
+    ],
+    ACTIVE: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => {
+          //console.log('here', data.item.label) 
+        },
+      },
+    ],
+    CLOSED: [
+      {
+        label: 'Clone',
+        command: () => { },
+      }
+    ],
+    DRAFTED: [
+      {
+        label: 'Edit',
+        command: () => { },
+      },
+      {
+        label: 'Delete',
+        command: () => { },
+      }
+    ],
+    ONHOLD: [
+      {
+        label: 'Clone',
+        command: () => { }
+      },
+      {
+        label: 'Edit',
+        command: () => { }
+      },
+      {
+        label: 'Reopen',
+        command: () => { }
+      },
+    ],
+    CANCELLED: [
+      {
+        label: 'Clone',
+        command: () => { },
+      }
+    ],
+  };
+  options: any;
+  jobTitle: string = '';
+  jobInterviewData: any;
+  showInterviewPopup: boolean = false;
+  filterParams!: FilterParametersJobDashboard;
+  pageArray: Array<number> = [1];
+  searchPostedBy: string = '';
+  fethedJobStatus: any
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private loadingService: LoadingSpinnerService,
+    private router: Router,
+    public companySerice: CompanyService,
+    private route: ActivatedRoute,
+    private jobPostService: JobPostService,
+    private toastService: MessageService,
+    private userService: UserService,
+    private store: Store<IAppState>,
+    private confirmationService: ConfirmationService,
+  ) {
+    // if (isPlatformBrowser(this.platformId)) {
+    //   if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
+    //     this.isSufficientCreditJobModal = true;
+    //   }
+    // }
+
+    this.route.queryParams.subscribe((params: any) => {
+      console.log(params);
+      if (params?.jobStatus) {
+        this.fethedJobStatus = params?.jobStatus
+        this.checkedJobStatus[this.fethedJobStatus] = true
+      }
+    })
+  }
+
+
+  onActionClick(mode: string, data: any) {
+    this.currentJobPostID = data?.jobPostID
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    if (mode === 'Edit') {
+      this.router.navigate(['company', 'jobs', 'edit-jobs', data?.jobPostID]);
+    } else if (mode === 'Clone') {
+      this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]);
+    } else if (mode === 'Close') {
+      this.closeJob(data.title);
+      // this.closeJobPostModal = true;
+    } else if (mode === 'Delete') {
+      this.deleteJobPost(data?.jobPostID);
+    } else {
+      if (mode === 'Reopen') mode = 'REOPEN';
+      if (mode === 'Onhold') mode = 'ONHOLD'
+      this.onJobPostUpdateStatus(mode)
+    }
+  }
+
+  deleteJobPost(jobPostID: number) {
+    this.confirmationService.confirm({
+      message: "Are you sure you want to delete this Job?",
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.loadingService.showLoading();
+        this.jobPostService.deleteJobPost(jobPostID).subscribe(data => {
+          if (data.success) {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: 'Jobs Dashboard',
+              severity: 'success',
+              detail: 'Job deleted successfully.',
+            });
+          }
+          this.ngOnInit();
+        }, error => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Jobs Dashboard',
+            severity: 'error',
+            detail: this.userService.getErrorMassage(),
+          });
+        })
+      },
+      reject: () => {
+      }
+    })
+  }
+
+  ngOnInit(): void {
+    this.store.select(selectMasterData).subscribe((masterData) => {
+      this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
+      this.jobType.forEach((job: any) => {
+        job.count = 0;
+      });
+    });
+
+    this.filterFormGroup = new FormGroup({
+      pageSize: new FormControl(10),
+      sortBy: new FormControl('asc'),
+    });
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+
+    this.resetFilterParams();
+    if (this.fethedJobStatus) {
+      this.filterParams.status.push(this.fethedJobStatus)
+    }
+    this.getJobs();
+    this.setupCloseJobForm();
+    this.closeJobForm.controls.radio.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe((x: any) => {
+      if (x === "3") {
+        this.isOtherReasons = true;
+        this.closeJobForm.controls.reason.setValue('');
+      } else if (x === '1') {
+        this.closeJobForm.controls.reason.setValue('Positions fulfilled');
+      } else if (x === '2') {
+        this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
+      }
+    });
+  }
+  private setupCloseJobForm(): void {
+    this.closeJobForm = new FormGroup({
+      radio: new FormControl('', [Validators.required]),
+      reason: new FormControl(''),
+    });
+  }
+
+  resetFilterParams() {
+    this.filterParams = {
+      searchParameter: '',
+      minDate: new Date(),
+      maxDate: new Date(),
+      status: [],
+      jobTypeID: [],
+      jobPostedby: [],
+      pageOffSet: 1,
+      pageSize: 10,
+      sortByNew: false,
+      companyID: this.loginData.companyID,
+    };
+    this.filterParams.minDate.setFullYear(
+      this.filterParams.minDate.getFullYear() - 1
+    );
+    this.selectDate = 'Last 12 months';
+    this.searchPostedBy = '';
+  }
+
+  getJobs() {
+    this.loadingService.showLoading();
+
+    let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
+
+    if (ind != -1) {
+      this.filterParams.status[ind] = 'ACTIVE'
+    }
+
+    this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
+      next: (response: any) => {
+        //console.log('job dashboard', response);
+        if (response.success) {
+          this.jobDashboardResponse = response.data;
+          this.loadingService.hideLoading();
+          this.jobType.forEach((job: any) => {
+            let selectedJob = response.data.jobTypeCount.find(
+              (jobs: any) => jobs.jobType === job.jobTypeID
+            );
+            if (selectedJob) {
+              job.count = selectedJob.count;
+            }
+          });
+          this.jobStatus = response.data.jobStatusCount;
+          this.jobStatus.forEach(item => {
+            if (item.jobStatus === "ACTIVE") {
+              item.jobStatus = "OPEN";
+            }
+          });
+          this.jobPostedBy = response.data.createdByCount;
+          this.jobList = response.data.companySearchJobDatas;
+          this.jobList.forEach(job => {
+            if (job.status === "ACTIVE") {
+              job.status = "OPEN";
+            }
+          });
+          //console.log('there',this.jobList);
+          this.pageArray = Array.from(
+            { length: response?.data?.totalPages },
+            (_, i) => i + 1
+          );
+
+
+          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
+          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
+
+          console.log(companyClosePrivilage);
+          console.log(comapnyUpdatePrivilage);
+
+
+
+          let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
+          jobData.forEach((e: any) => {
+            let itemList: any = [...this.items[e.status]]
+            console.log(e);
+
+            if (e?.candidatesAppliedCount > 0) {
+              itemList = itemList.filter((dat: any) => dat?.label != 'Edit')
+            }
+
+            if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+              e.menuItemList = [...itemList]
+              return
+            }
+
+            if (e?.postedBY != this.loginData?.email) {
+              if (companyClosePrivilage && companyClosePrivilage) {
+                e.menuItemList = [...itemList]
+              }
+              else if (comapnyUpdatePrivilage) {
+                itemList = itemList.filter((item: any) => {
+                  return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
+                });
+              }
+              else if (companyClosePrivilage) {
+                itemList = itemList.filter((item: any) => {
+                  return item.label == 'Close' || item.label == 'Delete';
+                });
+              }
+            }
+            e.menuItemList = [...itemList]
+
+
+
+          })
+
+          jobData.forEach((job: any) => {
+            if (job.status === "ACTIVE") {
+              job.status = "OPEN";
+            }
+          });
+          this.jobList = jobData
+
+          console.log(jobData);
+
+
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: 'Error - Jobs Dashboard',
+            severity: 'error',
+            detail: response.message,
+          });
+        }
+      },
+      error: (response: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - Jobs Dashboard',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      },
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel2.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel2.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onApplyFilterClick() {
+    this.filterParams.pageOffSet = 1
+    this.getJobs();
+  }
+
+  getColorBasedOnStatus(status: string): string {
+    switch (status) {
+      case 'OPEN':
+        return '#5cb85c'; // Green
+      case 'ACTIVE':
+        return '#5cb85c'; // Green
+      case 'CLOSED':
+        return '#d9534f'; // Red
+      case 'CANCELLED':
+        return '#d9534f'; // Red
+      case 'ONHOLD':
+        return '#f0ad4e'; // Orange
+      case 'DRAFTED':
+        return '#5bc0de'; // Blue
+      default:
+        return '#000'; // Default
+    }
+  }
+
+  // Discontinued
+  getColorBasedOnJobStatus(value: any): string {
+    switch (value) {
+      case 'Reopen':
+        return '#1BA80F';
+      case 'New':
+        return '';
+      case 'Repost':
+        return '#17A1FA';
+      default:
+        return ''; // Default color if status doesn't match any condition
+    }
+  }
+
+  public postJob(): void {
+    this.router.navigate(['/company/jobs/post-job']);
+    // const companyCode = this.loginData?.companyCode;
+    // this.loadingService.showLoading();
+    // this.jobPostService
+    //   ?.checkCreditSufficient(companyCode, 'CREATEJOB')
+    //   ?.subscribe(
+    //     (res) => {
+    //       this.loadingService.hideLoading();
+    //       if (res?.data) {
+    //         this.router.navigate(['/company/jobs/post-job']);
+    //       } else {
+    //         this.isSufficientCreditJobModal = false;
+    //         // this.toastService.add({
+    //         //   summary: 'POST JOB',
+    //         //   severity: 'error',
+    //         //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+    //         // });
+    //       }
+    //     },
+    //     (err) => {
+    //       this.loadingService.hideLoading();
+    //       this.toastService.add({
+    //         summary: 'Create Profile',
+    //         severity: 'error',
+    //         detail: `Error ${this.userService.getErrorMassage()}`,
+    //       });
+    //     }
+    //   );
+  }
+
+  onChangeJobStatus(jobStatus: any, event: Event) {
+    this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.status.push(jobStatus.jobStatus);
+    } else {
+      this.filterParams.status = this.filterParams.status.filter(
+        (status) => status !== jobStatus.jobStatus
+      );
+    }
+  }
+
+  onChangeJobType(jobType: any, event: Event) {
+    this.checkedJobType[jobType.jobTypeID] = (event.target as HTMLInputElement).checked;
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.jobTypeID.push(jobType.jobTypeID);
+    } else {
+      this.filterParams.jobTypeID = this.filterParams.jobTypeID.filter(
+        (type) => type !== jobType.jobTypeID
+      );
+    }
+  }
+
+  onChangeJobPostedBy(jobPostedBy: any, event: Event) {
+    this.checkedJobPosted[jobPostedBy.createdBy] = (event.target as HTMLInputElement).checked;
+    if ((event.target as HTMLInputElement).checked) {
+      this.filterParams.jobPostedby.push(jobPostedBy.createdBy);
+    } else {
+      this.filterParams.jobPostedby = this.filterParams.jobPostedby.filter(
+        (postedBy) => postedBy !== jobPostedBy.createdBy
+      );
+    }
+    //console.log('filter', this.filterParams);
+  }
+
+  onJobTitleClick(data: any) {
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=0`)
+
+  }
+
+  candidateAppliedClick(data: any) {
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    console.log('inside candidate applied');
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=1`)
+  }
+
+  redirectToInterview(data: any) {
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=2`)
+  }
+
+
+
+  onPageSizeChange(event: any) {
+    this.filterParams.pageSize = event.value;
+    this.getJobs();
+  }
+
+  onChangeSelectDate(event: any) {
+    this.filterParams.maxDate = new Date();
+    this.filterParams.minDate = new Date();
+    if (event.value === 'Last 7 days') {
+      this.filterParams.minDate.setDate(new Date().getDate() - 6);
+    } else if (event.value === 'Last 30 days') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 1);
+    } else if (event.value === 'Last 3 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 3);
+    } else if (event.value === 'Last 6 months') {
+      this.filterParams.minDate.setMonth(new Date().getMonth() - 6);
+    } else if (event.value === 'Last 12 months') {
+      this.filterParams.minDate.setFullYear(new Date().getFullYear() - 1);
+    }
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  newPage(i: number) {
+    if (i !== this.filterParams.pageOffSet) {
+      this.filterParams.pageOffSet = i;
+      this.getJobs();
+    }
+  }
+
+  onJobPostUpdateStatus(status = 'CLOSED'): void {
+    const payload = {
+      jobPostID: this.currentJobPostID,
+      status: status,
+      modifiedBy: this.userService.getLoginUser(),
+      modifiedDate: new Date().toISOString(),
+      cancellationReason: '',
+    };
+    let summary: string;
+    let detail: Array<string>
+    if (status === 'CLOSED') {
+      payload.cancellationReason = this.closeJobForm.controls.reason.value;
+      summary = 'Close';
+      if (this.closeJobForm.controls.radio.value == 2) {
+        payload.status = 'CANCELLED';
+      }
+      detail = ['closed', 'closing'];
+    } else if (status === 'ONHOLD') {
+      summary = 'Onhold';
+      detail = ['is put on hold', 'placement'];
+    } else if (status === 'DRAFTED') {
+      summary = 'Draft';
+      detail = ['drafted', 'drafting'];
+    } else if (status === 'REOPEN') {
+      summary = 'Open';
+      detail = ['opened', 'opening'];
+    }
+    this.loadingService.showLoading();
+    this.closeJobPostModal = false;
+    this.jobPostService.changeJobStatus(payload)
+      .subscribe({
+        next: (response: any) => {
+          if (response.statusCode === 200) {
+            this.loadingService.hideLoading();
+            this.getJobs();
+            this.toastService.add({
+              summary: summary + ' JobPost',
+              severity: 'success',
+              detail: 'Jobpost ' + detail[0] + ' successfully..'
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              summary: summary + ' JobPost',
+              severity: 'error',
+              detail: 'Jobpost ' + detail[1] + ' failed..'
+            });
+          }
+          this.closeJobPostModal = false;
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            summary: summary + ' JobPost',
+            severity: 'error',
+            detail: 'Jobpost ' + detail[1] + ' failed..'
+          });
+          this.closeJobPostModal = false;
+        }
+      });
+  }
+
+  onClearFilterClick() {
+    this.loadingService.showLoading();
+    for (const jobType of this.jobType) {
+      this.checkedJobType[jobType.jobTypeID] = false;
+    }
+    for (const jobPostedBy of this.jobPostedBy) {
+      this.checkedJobPosted[jobPostedBy.createdBy] = false;
+    }
+    for (const jobStatus of this.jobStatus) {
+      this.checkedJobStatus[jobStatus.jobStatus] = false;
+    }
+    this.resetFilterParams();
+    this.getJobs();
+  }
+
+  onChangeSortBy(event: any) {
+    this.filterParams.sortByNew = event.value == 'asc' ? false : true;
+    this.getJobs();
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  showUnauthorized() {
+    this.toastService.add({
+      summary: 'Unauthorized access',
+      severity: 'error',
+      detail: "You don't have permission. Please contact administrator.",
+    });
+  }
+
+  first: number = 1;
+
+    rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterParams.pageOffSet || event.rows != this.filterParams.pageSize) {
+      this.filterParams.pageOffSet = event.page + 1;
+      this.filterParams.pageSize = event.rows;
+      this.getJobs();
+    }
+
+  }
+
+  closeJob(jobTitle: string){
+    this.jobPostService.getinterviewsforjobpost(this.currentJobPostID).subscribe({
+      next: (res: any) => {
+        console.log(res)
+        if(res.data.anyScheduledInterview){
+          this.showInterviewPopup = true;
+          this.jobInterviewData = res.data.interviewsForJobPostDTOs;
+          this.jobTitle = jobTitle;
+        } else {
+          this.closeJobPostModal = true;
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Close Jobs',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      }
+    })
+  }
+
+  onCloseJobConfirm(){
+    this.jobTitle = '';
+    this.showInterviewPopup = false;
+    this.closeJobPostModal = true;
+  }
+
+
+}

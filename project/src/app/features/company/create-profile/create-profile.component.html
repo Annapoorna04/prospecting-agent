@@ -1,0 +1,27 @@
+<hb-email-header></hb-email-header>
+<div class="color-bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 mt-4">
+                <h3 class="inner-title mb-1">Create Your Company Profile</h3>
+                <p>And find the best talent from anywhere in the world with a seamless experience that hiring teams and
+                    developers adore.</p>
+            </div>
+
+            <div class="col-lg-12 mt-4">
+                <div>
+                    <p-steps [model]="steps" [(activeIndex)]="selectedStep" [readonly]="true" (click)="triggerClick($event,prevStepIndex)">
+                        
+                    </p-steps>
+                </div>
+                <br>
+                <hb-basic-details *ngIf="selectedStep === 0"
+                    (onStepSelection)="stepChange($event,'basic-details')"></hb-basic-details>
+                <hb-choose-plan *ngIf="selectedStep === 1"
+                    (onStepSelection)="stepChange($event,'plan')"></hb-choose-plan>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hb-email-footer></hb-email-footer>

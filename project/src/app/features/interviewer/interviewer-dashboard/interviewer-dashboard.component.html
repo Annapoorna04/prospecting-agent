@@ -1,0 +1,171 @@
+<div class="page-container">
+   <div class="page-content color-bg">
+      <hb-header-navbar feature="interviewer"></hb-header-navbar>
+      <div class="container-fluid">
+         <div class="row pt-3">
+            <div class="col-md-12 d-flex justify-content-between align-items-center mt-3" *ngIf="loginData?.user">
+               <div class="d-flex flex-column">
+                  <span class="inner-title mb-0" style="font-weight: 600 !important;font-size: 30px !important;">
+                     Welcome, {{ loginData.user.firstName | titlecase}} {{
+                     loginData.user.lastname | titlecase}}
+                  </span>
+                  <label for="summary-exp">Here is summary of your experience.</label>
+               </div>
+
+               <div>
+                  <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
+                     label="Filter" (click)="onFilter($event)"></button>
+               </div>
+            </div>
+
+         </div>
+
+         <div class="dash-info-sections">
+            <div class="tile dash-info" (click)="onCardClick('schedule')">
+               <div class="dash-detail">
+                  <div class="count-info" style="color: #1BA80F;">
+                     {{this.getInterviewData('InterviewScheduled')}}
+                  </div>
+                  <div class="name-info">Interviews Scheduled</div>
+               </div>
+               <div>
+                  <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
+               </div>
+            </div>
+            <div class="tile dash-info" (click)="onCardClick('completed')">
+               <div class="dash-detail">
+                  <div class="count-info" style="color: #D85252;">
+                     {{this.getInterviewData('InterviewCompleted')}}
+                  </div>
+                  <div class="name-info">Interviews Completed</div>
+               </div>
+               <div>
+                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interview">
+               </div>
+            </div>
+            <div class="tile dash-info" (click)="onCardClick('cancelled')">
+               <div class="dash-detail">
+                  <div class="count-info" style="color: #4B78D1;">
+                     {{this.getInterviewData('Cancelled')}}
+                  </div>
+                  <div class="name-info">Interviews Cancelled</div>
+               </div>
+               <div>
+                  <img src="assets/images/teamwork.svg" alt="teamwork">
+               </div>
+            </div>
+            <div class="tile dash-info" style="cursor: unset">
+               <div class="dash-detail">
+                  <div class="count-info" style="color: #4B78D1;">
+                     {{this.interviewDataSummary?.feedBackPending || 0}}
+                  </div>
+                  <div class="name-info">Pending Interviewers Feedback</div>
+               </div>
+               <div>
+                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interviews">
+               </div>
+            </div>
+         </div>
+
+         <div class="bottom-info-sections mb-3">
+            <div class="today-interview">
+               <div>Today's Interviews</div>
+               <div class="tile mt-3 interview-main-div">
+                  <div class="tbl-interview">
+                     <div class="tbl-interview-heading">
+                        <div>Job Seeker Name</div>
+                        <div>Job Role</div>
+                        <div>Status</div>
+                     </div>
+                     <div class="body-section">
+                        <div class="tbl-interview-body" *ngFor="let interviewData of interviewList; let i = index"
+                           [ngStyle]="{'background-color': i%2 != 0 ? '#F5FCF5' : ''}"
+                           (click)="onTodayInterviewClick(interviewData)">
+                           <div>{{ interviewData.jobSeekerName }}</div>
+                           <div>{{ interviewData.jobTitle }}</div>
+                           <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
+                              getInterviewStatus(interviewData.status) }}</div>
+                        </div>
+                        <div *ngIf="interviewList.length == 0" style="padding: 10px; font-size: 16px;">
+                           No interviews for today.
+                        </div>
+                     </div>
+
+                  </div>
+               </div>
+            </div>
+            <div class="upcoming-interview">
+               <div>Upcoming Interviews</div>
+               <div class="up-interview">
+                  <div class="tile  info-upcoming mt-3">
+                     <div class="upcoming-first">
+                        <div style="align-items: center; display: flex; gap: 12px; cursor: pointer;" *ngFor="let upcomeData of upcomingInterview; let i=index" (click)="onUpcomingInterviewClick(upcomeData)">
+                           @if(!upcomeData.hasOwnProperty('profileInitials'))
+                              {
+                                 <div>
+                                    <img [src]="upcomeData.profileLink" alt="" style="width: 72px;height:72px;border-radius: 50%;" alt="profile">
+                                 </div>
+                              }
+                              @else {
+                                 <div class="nameInitials">{{upcomeData.profileInitials}}</div>
+                              }
+                           <div style="display: flex;
+                           flex-direction: column;
+                           gap: 10px; flex-grow: 1;">
+                              <div class="label-bold">{{upcomeData.jobSeekerName}}</div>
+
+                              <div class="icon-description-collect">
+                                 <div class="icon-desc">
+                                    <label for="date-calender">
+                                       <img src="assets/images/calendar_today.svg" alt="calender">
+                                    </label>
+                                    <div>{{upcomeData.localDate | date: 'YYYY-MM-dd'}}</div>
+                                 </div>
+                                 <div class="icon-desc">
+                                    <label for="date-calender">
+                                       <img src="assets/images/acute.svg" alt="accute">
+                                    </label>
+                                    <div>{{upcomeData.localTime}}</div>
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                        <div *ngIf="upcomingInterview.length == 0" style="font-size: 16px;">
+                           No upcoming interviews.
+                        </div>
+                     </div>
+                  </div>
+                  <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;">
+                     <p-calendar appendTo="body" [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}"
+                        class="max-w-full weekPicker" [inline]="true" [(ngModel)]="selectedDateCalendar"
+                        [ngModelOptions]="{standalone: true}" (ngModelChange)="highlightDates()"
+                        (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"
+                        (onMonthChange)="onMonthChange($event)"></p-calendar>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+
+
+      <hb-email-footer></hb-email-footer>
+   </div>
+</div>
+
+<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{
+   'color': 'red'
+}">
+<div style="padding: 20px;">
+   <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+   <div class="d-flex mt-1">
+      <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
+      <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
+   </div>
+   <div class="mt-3">
+      <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
+      <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
+   </div>
+</div>
+   
+</p-overlayPanel>
+<hb-spinner></hb-spinner>

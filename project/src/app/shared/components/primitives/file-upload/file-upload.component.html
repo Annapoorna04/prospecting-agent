@@ -1,0 +1,18 @@
+<ng-container *ngIf="mode === 'advanced'; else basic">
+    <p-fileUpload [multiple]="multiple" [customUpload]="true" [accept]="accept" [maxFileSize]="maxFileSize" [chooseLabel]="label" (uploadHandler)="onUpload($event)" (onClear)="onClear()" (onRemove)="onRemove($event)" (onSelect)="onSelect($event)" [disabled]="disabled" [fileLimit]="fileLimit">
+        <button type="button">X</button>
+    </p-fileUpload>
+</ng-container>
+
+<ng-template #basic>
+    <div class="file-upload">
+        <button type="button" class="file-upload-btn" (click)="handleFileUploadClick()">
+            <i class="pi pi-plus"></i>
+            <span *ngIf="label" class="file-upload-label">{{ label }}</span>
+        </button>
+        <div *ngIf="basicFiles.length > 0" class="file-upload-list">
+            {{ basicFiles[0].name }} <span *ngIf="basicFiles.length > 1">...</span>
+        </div>
+        <input type="file" name="basicFiles[]" multiple #uploadInput (change)="handleFileChange($event)" [accept]="accept" class="file-upload-input">
+    </div>
+</ng-template>

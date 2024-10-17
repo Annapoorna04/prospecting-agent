@@ -1,0 +1,23 @@
+<div class="d-flex flex-column justify-content-between h-100">
+    <div>
+        <hb-email-header></hb-email-header>
+        <section class="verify-email-box mt-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-12">
+                        <img [src]="images.verify" class="verify-email-box-image" alt="verify">
+                    </div>
+                    <div class="col-lg-6 col-md-12">
+                        <h3 class="main-title">Please Verify Your email</h3>
+                        <p>You're almost there! We sent an email to <span class="bold">{{ email }}</span>.</p>
+                        <p>Please check your email and click on the link to verify your email.</p>
+                        <p>Still can't find the email? </p>
+                        <button pButton type="button" class="p-button-primary mt-3" (click)="onResend()">Resend Email</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <hb-email-footer></hb-email-footer>
+</div>
+<p-toast [breakpoints]="{'920px': {width: '90%', 'font-size': '14px'}}"></p-toast>

@@ -1,0 +1,160 @@
+<div class="page-container">
+    <hb-sidebar></hb-sidebar>
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <div class="container-fluid p-4">
+            <div class="creditHead">
+                <div class="creditBar">
+                    <label for="credit-balance">Credit Balance</label>
+                    <div style="position: relative;">
+                        <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage"
+                            [style]="{ height: '36px'}">
+                        </p-progressBar>
+                        <div class="used-points" *ngIf="currentPlanDetails?.usedPoints > 0" pTooltip="Used Points" tooltipPosition="top">
+                            {{currentPlanDetails?.usedPoints}}
+                        </div>
+                        <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">
+                            {{currentPlanDetails?.remainingPoints}}</div>
+                    </div>
+                </div>
+                <div class="creditButton">
+                    <button pButton class="p-button-primary" label="Renew Subscription"
+                        (click)="renewSubscription()" [disabled]="this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID == 8"></button>
+                    <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
+                        (click)="addCredits()"></button>
+                    <button pButton class="p-button-primary" label="Change Subscription"
+                        (click)="changeSubscription()"></button>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="d-flex align-items-center justify-content-between table_header">
+                    <div>
+                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}} <i style="color: grey" *ngIf="currentPlanDetails?.companySubscriptionPlan?.onHold">(Inactive)</i>
+                    </div>
+                    <div class="view-plan" (click)="viewPlanPopup = true">
+                        View Plan Features
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p-table [value]="plans" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
+                        styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="col">S.No</th>
+                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon field="modifiedDate"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="createdByName">Created By<p-sortIcon field="createdBy"></p-sortIcon>
+                                </th>
+                                <th scope="col" pSortableColumn="point">Points<p-sortIcon field="totalPoints"></p-sortIcon>
+                                </th>
+                                <th scope="col" pSortableColumn="description">Activity<p-sortIcon field="remarks"></p-sortIcon></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                            <tr>
+                                <td>{{i + 1}}</td>
+                                <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
+                                <td>{{plan.createdByName}}</td>
+                                <td [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;">{{plan.point}}</td>
+                                <td>{{plan.description}}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </div>
+        </div>
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>
+
+<hb-spinner></hb-spinner>
+
+<p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Add Credits">
+    <div class="row mt-2">
+        <div class="col-md-6">
+            Add top-up to the existing credits <br><i>(in $ dollar)</i>
+        </div>
+        <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+            <p-dropdown [options]="topupDropdown" [(ngModel)]="topUpAmount" [optionLabel]="'amount'"
+                [optionValue]="'amount'" appendTo="body" placeholder="Select amount" (onChange)="onTopupChange()"
+                [ngStyle]="{'width': topUpAmount ? '50%' : '100%'}"></p-dropdown>
+                <span *ngIf="topUpAmount">
+                    *
+                </span>
+            <hb-numeric style="padding-top: 11px;" *ngIf="topUpAmount" [placeholder]="'Quantity'"
+                [control]="topUpControl" [value]="topupQuantity" [minValue]="1"  (onInput)="onTopupChange($event)"></hb-numeric>
+        </div>
+        <ng-container *ngIf="topUpAmount">
+            <div class="text-center mt-3" style="color: #1ba80f; font-weight: 500;">{{creditTopupAmt}} points will be
+                added to your account.</div>
+        </ng-container>
+    </div>
+    <div class="mt-4 mb-3">
+
+        <button pButton [disabled]="!topUpAmount || topUpControl.invalid" class="p-button-primary me-3" label="Pay Now"
+            (click)="topupPayment()"></button>
+        <button pButton class="p-button-danger" label="Cancel" (click)="topUpControl.setValue(null)"
+            (click)="topUpAmount = 0" (click)="addCreditsPopup = false"></button>
+    </div>
+</p-dialog>
+
+@if(viewPlanPopup){
+<p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" [header]="">
+    <ng-template pTemplate="header">
+        <div class="popup-header">
+            {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
+        </div>
+    </ng-template>
+    <div class="wrapper w2 mt-5 wrapper-tile">
+        <ng-container *ngFor="let service of providedServices; let last = last">
+            <div class="grid" [ngClass]="last ? 'border-0' : ''">
+                <div class="row justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        @if(service.providedServiceID == 7){
+                            <img [src]="images.bi" class="mb-4" alt="icon">
+                        } @else if(service.providedServiceID == 8){
+                            <img [src]="images.oi" class="mb-4" alt="icon">
+                        } @else if(service.providedServiceID == 9){
+                            <img [src]="images.oi2" class="mb-4" alt="icon">
+                        } @else if(service.providedServiceID == 10){
+                            <img [src]="images.pi" class="mb-4" alt="icon">
+                        } @else {
+                            <img [src]="images.pi2" class="mb-4" alt="icon">
+                        }
+                        <h5>{{service.providedServiceName}}</h5>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="foot d-flex justify-content-center">
+                        <button><span>{{service.deductionPoints}} </span>Credits</button>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+    <div class="mt-4 mb-3">
+        <button pButton class="p-button-danger float-right" label="Cancel" (click)="viewPlanPopup = false"></button>
+    </div>
+</p-dialog>
+}
+
+<p-confirmDialog #cd [style]="{ width: '45vw'}" header="Renew Subscription"
+    [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
+    <ng-template pTemplate="message">
+        <div class="row mt-2">
+            <div class="col-md-5"><label for="payment-cycle">Payment Cycle:</label></div>
+            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.paymentCycle | titlecase}}</div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-5"><label for="sub-end-date">Subscription End Date:</label></div>
+            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate | date:
+                'mediumDate'}}</div>
+        </div>
+    </ng-template>
+    
+    <ng-template pTemplate="footer">
+        <div class="flex align-items-center gap-2 mt-3">
+            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()" [disabled]="!checkIfTodayOrPast(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
+            <button pButton class="p-button-danger me-3" label="Close" (click)="cd.reject()"></button>
+        </div>
+    </ng-template>
+</p-confirmDialog>

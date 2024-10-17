@@ -1,0 +1,30 @@
+.toggle-transition {
+    transition: width 0.3s ease;
+  }
+
+.dataHoursButton{
+    border: 1px solid #1BA80F ;
+    color: #1BA80F ;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    padding: 10px;
+    border-radius: 50px;
+}
+
+.dropdown{
+  width: 100%;
+}
+
+.dialog-content {
+  max-height: 65vh; /* Adjust the max height as needed */
+  overflow-y: auto;
+}
+
+.hover-div:hover {
+	color: #fff;
+	background-color: #aaa;
+  }

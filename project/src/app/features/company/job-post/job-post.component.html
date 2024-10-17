@@ -1,0 +1,110 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12 mt-4 mb-4">
+                    <div class="home-breadcrum">
+                        <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center pt-3 justify-content-between flex-wrap ">
+                <h1 class="inner-title mb-1 w-auto">Jobs</h1>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <!-- <p-splitButton label="Schedule Interview"
+                        styleClass="p-button-raised schedule-btn p-button-text  mr-2" [model]="items">
+                    </p-splitButton> -->
+                    <button pButton class="p-button-success" label="Post Job" icon="pi pi-plus"
+                        (click)="postJob()"></button>
+                </div>
+            </div>
+
+
+            <!-- table-------------------------------------------------------------- -->
+            <div class="tile mt-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between mx-3 gap-2">
+                    <div class="p-input-icon-right">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" placeholder="Search Jobs" style="padding-left:40px;"
+                            (input)="onSearchQueryInput($event)"/>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <div class="p-0 flex-grow-1 dropdown-section">
+                            <p-dropdown [options]="jobFilters" optionLabel="name" placeholder="Filters"
+                                [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                        </div>
+                        <!-- <div class="dropdown-section p-0">
+                            <p-dropdown [options]="jobSort" optionLabel="name" placeholder="Sorts"
+                            [(ngModel)]="selectedJobsFilter" (ngModelChange)="onFilterChange($event)"></p-dropdown>
+                        </div> -->
+
+                        <button pButton class="p-button-success flex-grow-1" label="Customize Column"></button>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <hb-grid [data]="activeJobPosts" [headerColumns]="gridColumns" [paginator]="false"
+                [rows]="activeJobPosts.length" [filtersRow]="false" [actions]="true" [customActions]="gridActions"
+                (actionEvents)="handleActionEvents($event)"></hb-grid>
+ 
+        </div>
+
+
+        <!-- DELETE JOB POST MODAL -->
+        <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteJobPostModal" [modal]="true"
+            [style]="{width: '50vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+            <ng-template pTemplate="body">
+                <h4>Are you sure?</h4>
+                <p>Do you really want to delete this job post? This action cannot be undone.</p>
+            </ng-template>
+
+            <ng-template pTemplate="footer">
+                <button pButton class="p-button-danger" style="margin-right: 10px;" type="button" label="Delete"
+                    (click)="onJobPostDelete()"></button>
+                <button pButton type="button" label="Cancel" (click)="deleteJobPostModal = false;"
+                    class="p-button-outlined p-button-tertiary"></button>
+            </ng-template>
+        </p-dialog>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>
+<!-- DELETE JOB POST MODAL -->
+<p-dialog  header="Title" [className]="'info-ok'" [(visible)]="isSufficientCreditJobModal" [modal]="true" [style]="{width: 'clamp(192px,80%,605px)'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false" [closable]="false">
+    <ng-template pTemplate="header">
+        <div style="display: flex; color: #f44336;font-weight: 800;gap:8px;align-items: center !important;">
+            <div>
+                <i class="pi pi-times cross-times" style=" border-radius: 6px;
+                border: 2px solid red !important;
+                font-size: 10px;
+                padding: 2px;
+                position: relative;"></i> 
+            </div>
+            <div style="font-size: 18px;">Post Job</div>
+        </div>
+        <!-- <h2 style="color: #f44336;"><i class="pi pi-times" style="
+         border-radius: 4px;
+    font-size: 12px;padding: 4px 3px 1px 3px;font-weight: 800;"></i> <span style="font-size: 20px;margin-left: 5px;">Post Job</span></h2> -->
+    </ng-template>
+    <ng-template pTemplate="body">
+        <h3 style="font-size: 20px;">You don't have sufficient balance for proceeding to post a Job. Please check your Subscription Plan.</h3>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-success" style="float: right; margin-right: 2px; color: #ffffff;background: #627e9a;" type="button" label="OK"
+            (click)="isSufficientCreditJobModal=false"></button>
+    </ng-template>
+</p-dialog>
+<hb-spinner></hb-spinner>
+<!-- <p-toast></p-toast> -->

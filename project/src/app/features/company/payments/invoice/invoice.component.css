@@ -1,0 +1,40 @@
+.s-balance {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.e-balance {
+  font-weight: 600;
+  color: red;
+}
+
+::ng-deep .p-datatable .p-datatable-footer {
+  background: #f8f9fa;
+}
+
+::ng-deep .p-breadcrumb {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+::ng-deep .p-breadcrumb .p-menuitem-link {
+  padding: 0;
+}
+
+::ng-deep .p-breadcrumb ul li .p-menuitem-link .p-menuitem-text {
+  color: var(--blue);
+}
+
+::ng-deep .p-breadcrumb ul li:last-child .p-menuitem-text {
+  color: var(--gray);
+}
+
+::ng-deep .p-breadcrumb ul li.p-breadcrumb-chevron {
+  color: var(--gray);
+}
+
+::ng-deep .p-breadcrumb ul li .p-menuitem-link .p-menuitem-icon {
+  color: var(--blue);
+  margin-right: 5px;
+}/*# sourceMappingURL=invoice.component.css.map */

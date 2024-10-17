@@ -1,0 +1,293 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg" style="overflow: unset;">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+
+        <!-- <button (click)="redirectTo({id:6})">test</button> -->
+
+        <div style="height: 100%;">
+            <div style="padding: 10px" class="d-flex flex-row justify-content-between">
+                <div class="d-flex justify-content-end w-100">
+                    <div class="home-breadcrum d-flex justify-content-end w-100" style="padding: 0px  !important;">
+                        <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid row mt-4" [formGroup]="filterForm" style="height: 100%;">
+                <div class="col-lg-3 col-md-3 mb-4">
+                    <div class="sticky-filter">
+                        <h2 style="font-size: 20px;font-weight: 500;" class="mb-4 filter-interviewer-head">Interviewers
+                            List</h2>
+                        <div class="tile filter-panel">
+                            <div class="d-flex">
+                                <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                    <rect width="22" height="22" fill="url(#pattern0)" />
+                                    <defs>
+                                        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1"
+                                            height="1">
+                                            <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
+                                        </pattern>
+                                        <image id="image0_2304_27209" width="512" height="512"
+                                            xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAADV5JREFUeJzt3b2vXdWdgOH3BjNMlMA1iLi2QxURFAkMSFBTEJkm0ohYykRpQAkpppiEKdKMUqVInSCFioYe/gEaIOFDUXA8UqSMDTWRxpePsUGMPcV2JISCfY597XXWuc8j7f4tLK/fXWfttQsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDttDM6YIAj1bHq9svPobE5AAzyWfXh5edM9f7YnJtr2weAnerB6kT1aHW8umNoEQCb6oPqzerV6uXqrbE5N9a2DgB3Vk9XP66Ojk0BYFJnq99Wv6vODW7Zd9s2ANxaPVP9Mn/pA7A/Pq5+Xf2qujC4Zd9s0wDwnerF6lujQwDYSqerk9Wp0SH74SujA/bJyer3WfwBuHHurd6onhwdsh9uGR2wD56pnm/Z/geAG+lQ9b2WNwamPiQ4+wDw/ZbFf1t2MgDYfDvVd1teHXxncMs1m/kMwLdbtmK+OjoEgAPpk+rh6k+jQ67FrAPAbdUf85s/AGOdru6vPh0dsq5ZfwJ4tmX7HwBGOtJyk+Bro0PWNeMOwF3Vuy3X+ALAaHstl85NdVnQjIfnns7iD8Dm2K2eGh2xrtl2AHZaTl0eHdwBAJ93trqnujQ6ZFWz7QA8lMUfgM1zrHpgdMQ6ZhsATowOAIAv8cTogHXMNgA8OjoAAL7EI6MD1jHbGYC9fOUPgM20Vx0eHbGqmXYAjmTxB2Bz7VZ3j45Y1UwDwNHRAQBwFcdGB6xqpgFgd3QAAFzFNDvVMw0AXxsdAABX8fXRAauaaQAAAPbJTAPAx6MDAOAqPhodsKqZBoCpPrIAwIG0NzpgVTMNAO+NDgCAq3h3dMCqXAQEAPvDRUA30JujAwDgS/xhdMA6ZhsAXh0dAABf4vXRAeuYbQB4eXQAAHyJl0YHrGO2MwA71V+rb44OAYDPOVPdMzpiHbPtAFyqnhsdAQBf8JvRAeuabQeglhOW7+VtAAA2w7mWD9ZNcwdA1S2jA67Bhepi9djoEACoflG9MjpiXTPuAFTdVr1d3Ts6BIAD7VR1vPp0dMi6ZjsD8HefVE9W50eHAHBgXah+0ISLf807AFSdrn7U8nMAANxMF6sfVu+MDrlWM54B+LzT1fvV4837cwYAc7lY/bR6YXTI9Zh9AKh6q/pLdaI6NLgFgO12vmXbf+rFv7brr+b7qhdzMBCAG+NUdbJl93l6M58B+KJT1f3Vs032LiYAG+1c9bOW0/5bsfjXdu0AfN7h6qnqJ9WxwS0AzOlMyw1/z7eFf1hu6wDwecerJ6pHqger3bE5AGyoveqN6rWWj8+9PTbnxjoIA8AXfaPlysbd6vYcHAQ4qD6rPmxZ+M9WfxubAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABskp3RAdx0R6pj1e2Xn0Njc4CBPqs+vPycqd4fm8PNZADYbjvVg9WJ6tHqeHXH0CJgk31QvVm9Wr1cvTU2hxvJALCd7qyern5cHR2bAkzsbPXb6nfVucEt7DMDwHa5tXqm+mX+0gf2z8fVr6tfVRcGt7BPDADb4zvVi9W3RocAW+t0dbI6NTqE6/eV0QHsi5PV77P4AzfWvdUb1ZOjQ7h+t4wO4Lo9Uz3fsv0PcKMdqr7X8saAQ4ITMwDM7fsti7+dHOBm2qm+2/Lq4DuDW7hGzgDM69stW3FfHR0CHFifVA9XfxodwvoMAHO6rfpjfvMHxjtd3V99OjqE9fgJYE7Ptmz/A4x2pOUmwddGh7AeOwDzuat6t+UaX4BNsNdy6ZjLgibi8Nh8ns7iD2yW3eqp0RGsxw7AXHZaTt0eHdwB8EVnq3uqS6NDWI0dgLk8lMUf2EzHqgdGR7A6A8BcTowOALiCJ0YHsDoDwFweHR0AcAWPjA5gdc4AzGUvX/kDNtdedXh0BKuxAzCPI1n8gc22W909OoLVGADmcXR0AMAKjo0OYDUGgHnsjg4AWIGdykkYAObxtdEBACv4+ugAVmMAAIADyAAwj49HBwCs4KPRAazGADAPH9kAZrA3OoDVGADm8d7oAIAVvDs6gNW4CGguLgICNpmLgCZiB2Aub44OALiCP4wOYHUGgLm8OjoA4ApeHx3A6gwAc3l5dADAFbw0OoDVOQMwl53qr9U3R4cAfMGZ6p7REazODsBcLlXPjY4A+Ad+MzqA9dgBmM/hllcCvQ0AbIpzLR8scwfARG4ZHcDaLlQXq8dGhwBc9ovqldERrMcOwJxuq96u7h0dAhx4p6rj1aejQ1iPMwBz+qR6sjo/OgQ40C5UP8jiPyUDwLxOVz9q+TkA4Ga7WP2wemd0CNfGGYC5na7erx7PzznAzXOx+mn1wugQrp0BYH5vVX+pTlSHBrcA2+98y7a/xX9y/mrcHvdVL+ZgIHDjnKpOtuw+MjlnALbHqer+6tm8iwvsr3PVz1pO+1v8t4QdgO10uHqq+kl1bHALMK8zLTf8PZ8/LLaOAWD7Ha+eqB6pHqx2x+YAG2yveqN6reXjY2+PzeFGMgAcPN9oubJzt7o9BwfhIPus+rBl4T9b/W1sDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA5tgZHQA32ZHqWHX75efQ2BwG+6z68PJzpnp/bA7cPAYAttlO9WB1onq0Ol7dMbSITfdB9Wb1avVy9dbYHADWcWf1H9XZ6pLHcx3Pmern1eEA2Fi3Vv9W7TV+4fBs1/NR9Z/VPwfARvlO9V+NXyg82/38ubovADbCyep84xcHz8F4zldPBpO7ZXQAXKdnqudbtv/hZjhUfa/ljQGHBAEG+H71f43/i9BzMJ+L1b8Gk/IaILP6dvVG9dXRIRxon1QPV38aHQLrMgAwo9uqP1bfGh0C1enq/urT0SGwDmcAmNGzLdv/sAmOtNwk+NroEFiHHQBmc1f1bss1vrAp9qqj1bnBHbCyr4wOgDU9ncWfzbNbPTU6AtZhB4CZ7LRczXp0cAf8I2ere1reEICNZweAmTyUxZ/Ndax6YHQErMoAwExOjA6Aq3hidACsygDATB4dHQBX8cjoAFiVMwDMZK+6Y3QEXMFePh3MJOwAMIsjWfzZfLvV3aMjYBUGAGZxdHQArOjY6ABYhQGAWeyODoAV2aliCgYAZvG10QGwoq+PDoBVGAAA4AAyADCLj0cHwIo+Gh0AqzAAMAsfWWEWe6MDYBUGAGbx3ugAWNG7owNgFS4CYiYuAmLTuQiIadgBYCZvjg6Aq/jD6ABYlQGAmbw6OgCu4vXRAbAqAwAzeXl0AFzFS6MDYFXOADCTneqv1TdHh8A/cKa6Z3QErMoOADO5VD03OgK+xG9GB8A67AAwm8MtrwR6G4BNcq7lg1XuAGAat4wOgDVdqC5Wj40Ogc/5RfXK6AhYhx0AZnRb9XZ17+gQqE5Vx6tPR4fAOpwBYEafVE9W50eHcOBdqH6QxZ8JGQCY1enqRy0/B8AIF6sfVu+MDoFr4QwAMztdvV89np+zuLkuVj+tXhgdAnCQ/f3ngEsez014/rf6lwDYCPdVf2784uDZ7uedHD4F2Dj/VP285Z3s0QuFZ7ue/6n+veXfGAAb6nDLIHCm8QuHZ+7nv1sW/t1gyzg4xbY7Xj1RPVI9mP/IubK96o3qtZaPT709NgduHAMAB803Wq5s3a1urw4NrWG0z6oPWxb+s9XfxuYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXK//B+6Wkw+q/3z/AAAAAElFTkSuQmCC" />
+                                    </defs>
+                                </svg>
+                                <h3 class="mb-0">Filter</h3>
+                            </div>
+                            <hr>
+                            <div class="p-input-icon-right w-100">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" formControlName="searchParameter"
+                                    placeholder="Search by Name/ Job title/ Location" style="padding-right: 35px;" />
+                            </div>
+                            <hr>
+
+                            <p-panel #toggleablePanel5 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Select Date</span>
+                                </ng-template>
+                                <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                                    [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
+                                    (onChange)="onChangeSelectDate($event)"></p-dropdown>
+                                <div class="mt-2">
+                                    <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                                    <div class="d-flex mt-1">
+                                        <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                                            [maxDate]="filterForm.value?.maxDate"
+                                            (ngModelChange)="onChangeDate()"></p-calendar>
+                                        <p-calendar placeholder="End Date" [minDate]="filterForm.value?.mindate" class="end-date"
+                                            formControlName="maxDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                                    </div>
+                                </div>
+                            </p-panel>
+                            <hr>
+
+                            <div class="experience">
+                                <div class="mt-5 mb-3 bold d-flex justify-content-between flex-wrap">
+                                    <span>Experience</span>
+                                    <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 30}}
+                                        Yrs</span>
+                                </div>
+                                <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
+                                    [ngModelOptions]="{standalone: true}" [range]="true"></p-slider>
+                            </div>
+                            <hr>
+
+                            <p-panel #toggleablePanel7 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Interviewer Type</span>
+
+                                </ng-template>
+                                <div class="d-flex flex-column">
+                                    <ng-container *ngFor="let data of interviewerType;let i = index">
+                                        <ng-container *ngIf="i <= 4">
+                                            <ng-container *ngIf="data.display">
+                                                <li class="count-interviewtype d-flex align-items-center justify-content-between mb-1">
+                                                    <div class=" d-flex align-items-center" style="gap: 5px;">
+                                                        <input type="radio" class="me-2 radio"
+                                                            formControlName="interviewerStatus" [value]="data?.value">
+                                                        <span>{{data?.name == 'External' ? 'Freelancer' : data?.name
+                                                            }}</span>
+
+                                                    </div>
+                                                    <span class="count-val">{{data?.count}}</span>
+                                                
+                                                </li>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-container>
+                                    <span style="font-size: 12px; color: #1BA80F;" *ngIf="getTypeCount() > 4">
+                                        +{{getTypeCount() - 4}} more type </span>
+                                </div>
+                            </p-panel>
+                            <hr>
+                            <div class="mt-auto apply-clear-filter">
+                                <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                                    class="p-element p-button-primary p-button p-component" style="width: 100%;">
+                                    <span class="material-symbols-outlined"> filter_alt </span>
+                                    <span>Apply Filter</span>
+                                </button>
+                                <button (click)="onClearFilterClick()" pButton pRipple type="button" style="width: 100%;"
+                                    class="p-button-outlined p-button-success">
+                                    <span class="material-symbols-outlined"> filter_alt_off </span>
+                                    <span class="ms-1">Clear Filter</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9 col-md-9">
+                    <h2 class="mb-4 filter-interviewer-head">All Interviewers ({{this.totalRecords || 0}})</h2>
+
+                    <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap "
+                        style="gap: 20px;">
+
+                        <div class="center-text" style="gap:16px"> 
+                            <!-- <p-checkbox name="pizza" value="Cheese"
+                                [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
+                            <span>Select All</span> -->
+                        </div>
+
+                        <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
+
+                            <div class="d-flex flex-row center-text">
+                                <span class="applied-jobs-body center-text">
+                                    <span>
+                                        Show
+                                    </span>
+                                    <span><p-dropdown [options]="pageSizeList" optionLabel="value"
+                                            formControlName="pageSize"
+                                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
+                                            (onChange)="fetchAllInterviewers()"></p-dropdown></span>
+                                </span>
+                            </div>
+                            <div class="d-flex flex-row center-text">
+                                <span class="applied-jobs-body center-text">
+                                    <span>
+                                        Sort By
+                                    </span>
+                                    <span style="width: 75%;                               "><p-dropdown
+                                            [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                            optionValue="value" (onChange)="fetchAllInterviewers()"></p-dropdown></span>
+                                </span>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                    <div *ngIf="candidateList?.length == 0" style="text-align: center;margin-top: 20px;">
+                        No Data Found.
+                    </div>
+
+                    <div *ngIf="candidateList.length > 0"
+                        style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
+
+                        <div *ngFor="let appliedListData of candidateList"
+                            class="tile tab-tile d-flex flex-row w-full gap-4">
+                            <!-- <div class="">
+                                <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
+                                    [ngModelOptions]="{standalone: true}"></p-checkbox>
+                            </div> -->
+                            <div class="w-100">
+                                <div class="flex flex-col gap-2" style="width: 80%;">
+
+                                    <div class="text-lg"
+                                        style="font-weight: 600;font-size: 24px;cursor: pointer; overflow-wrap: anywhere;"
+                                        (click)="redirectTo(appliedListData)">
+                                        {{appliedListData?.name | titlecase}}
+                                    </div>
+
+                                    <div class="grid gap-2"
+                                        style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-left: unset;">
+                                        <div class="flex flex-row gap-2">
+                                            <div>Designation:</div>
+                                            <div style="color: #71C969; font-style: italic;">
+                                                {{appliedListData?.designation | titlecase}}</div>
+                                        </div>
+
+                                        <div class="flex flex-row gap-2">
+                                            <div>Experience:</div>
+                                            <div style="color: #71C969; font-style: italic;">
+                                                {{appliedListData?.experience}} Yrs</div>
+                                        </div>
+
+                                        <div class="flex flex-row gap-2">
+                                            <div>Email:</div>
+                                            <div style="color: #71C969; font-style: italic;overflow-wrap: anywhere;">
+                                                {{appliedListData?.email}}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid gap-2"
+                                        style="color: #A7A7B0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-left: unset;">
+                                        <div class="flex flex-row gap-2">
+                                            <div class="flex flex-row gap-2" style="width: 100%;">
+                                                <div style="white-space: nowrap;">Interviewer Type:</div>
+                                                <div>{{appliedListData?.type == 'external' ? 'Freelancer' :
+                                                    appliedListData?.type|
+                                                    titlecase}}</div>
+                                            </div>
+                                            <div>
+                                                |
+                                            </div>
+
+                                        </div>
+
+                                        <div class="flex flex-row gap-2">
+                                            <div class="flex flex-row gap-2" style="width: 100%;">
+                                                <div> <span class="material-symbols-outlined">
+                                                        location_on
+                                                    </span></div>
+                                                <div>{{appliedListData?.location | titlecase}}</div>
+                                            </div>
+                                            <div>
+                                                |
+                                            </div>
+
+                                        </div>
+
+
+                                        <div class="flex flex-row items-center "
+                                            style="align-items: flex-start !important;">
+                                            <div style="white-space: nowrap;">
+                                                Registration Date:
+                                            </div>
+                                            <div>{{appliedListData?.createdDate | date:"mediumDate"}}</div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <ng-container *ngIf="paginationArray.length > 0">
+                        <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
+                            <!-- <div *ngFor="let i of paginationArray" class="pagination-button"
+                                (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
+                                [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#1BA80F' : ' #D8DFE7','color': filterForm.value.pageOffSet == i ? ' white ' : 'black'}">
+                                {{i}}
+                            </div> -->
+
+                            <p-paginator 
+                                (onPageChange)="onPageChange($event)" 
+                                [first]="first"
+                                [rows]="rows" 
+                                [totalRecords]="this.totalRecords" 
+                                [rowsPerPageOptions]="[10, 20, 30]" />
+                        </div>
+                    </ng-container>
+
+
+                </div>
+            </div>
+
+            <hb-email-footer></hb-email-footer>
+        </div>
+        <hb-spinner></hb-spinner>
+
+
+        <p-dialog header="Title" header="Candidate Details" [(visible)]="numberModal" [modal]="true"
+            [style]="{width: '40vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+            <ng-template pTemplate="body">
+                <div style="display: flex;flex-direction: column;gap: 15px;">
+                    <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70; padding-right: 10px;">Phone
+                            Number:</span> {{seletedNumber.phoneNumber}}</span>
+                    <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70;padding-right: 10px;">Email
+                            Id:</span> {{seletedNumber.email}}</span>
+                </div>
+
+            </ng-template>
+
+        </p-dialog>
+
+    </div>

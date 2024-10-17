@@ -1,0 +1,222 @@
+<div class="h-100 d-flex flex-col justify-content-between">
+   <div>
+      <header class="d-flex justify-between align-items-center">
+         <div>
+            <img [src]="images.white_logo" class="logo" alt="Logo">
+         </div>
+         <div class="text" *ngIf="!viewTermAndConditions">
+            <span class="me-3">Total Marks : {{apiresponse?.data?.totalMarks}}</span> <span>Pass Marks : {{apiresponse?.data?.passMarks}}</span>
+         </div>
+      </header>
+
+      <main class="mt-2">
+         @if(viewTermAndConditions){
+         <div class="terms">
+            <label for="term&conditions">Terms And Conditions</label><br>
+            <div class="agg my-2">Your Agreement</div>
+            <p>Last Revised: December 16, 2013
+               Welcome to www.lorem-ipsum.info. This site is provided as a service to our visitors and may be used for
+               informational purposes only. Because the Terms and Conditions contain legal obligations, please read them
+               carefully.<br>
+               1. YOUR AGREEMENT<br>
+               By using this Site, you agree to be bound by, and to comply with, these Terms and Conditions. If you do
+               not agree to these Terms and Conditions, please do not use this site.
+               PLEASE NOTE: We reserve the right, at our sole discretion, to change, modify or otherwise alter these
+               Terms and Conditions at any time. Unless otherwise indicated, amendments will become effective
+               immediately. Please review these Terms and Conditions periodically. Your continued use of the Site
+               following the posting of changes and/or modifications will constitute your acceptance of the revised
+               Terms and Conditions and the reasonableness of these standards for notice of changes. For your
+               information, this page was last updated as of the date at the top of these terms and conditions.<br>
+               2. PRIVACY<br>
+               Please review our Privacy Policy, which also governs your visit to this Site, to understand our
+               practices.<br>
+               3. LINKED SITES<br>
+               This Site may contain links to other independent third-party Web sites ("Linked Sites”). These Linked
+               Sites are provided solely as a convenience to our visitors. Such Linked Sites are not under our control,
+               and we are not responsible for and does not endorse the content of such Linked Sites, including any
+               information or materials contained on such Linked Sites. You will need to make your own independent
+               judgment regarding your interaction with these Linked Sites.<br>
+               4. FORWARD LOOKING STATEMENTS<br>
+               All materials reproduced on this site speak as of the original date of publication or filing. The fact
+               that a document is available on this site does not mean that the information contained in such document
+               has not been modified or superseded by events or by a subsequent document or filing. We have no duty or
+               policy to update any information or statements contained on this site and, therefore, such information or
+               statements should not be relied upon as being current as of the date you access this site.<br>
+               5. DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY</p>
+         </div>
+         } @else {
+         <div *ngIf="interviewStarted" class="stepper">
+            <p-steps class="steps" [model]="questionset" [(activeIndex)]="selectedSkillIdIndex" [readonly]="false"
+               (click)="stepperClick($event)" />
+         </div>
+         <div class="row align-items-center w-100 main-body">
+            <div class="col-md-5">
+               <video #videoElement controls autoplay></video>
+            </div>
+            <div *ngIf="!interviewStarted" class="col-md-7">
+               <div class="mt-2">
+
+                  <ng-container *ngFor="let data of questionset">
+                     <div [ngStyle]="{'border-color': selectedSkillId === data?.skillID ? '#1BA80F' : 'transparent'}"
+                        class="mt-3 d-flex justify-content-between align-items-center tab choiceTab "
+                        (click)="selectedSkillId = data?.skillID;">
+                        <span class="name">{{data.skillID | idToNamePipe:'skillID' | async}}</span> <span
+                           class="tag">{{data.questions?.length}} questions</span>
+                     </div>
+                  </ng-container>
+               </div>
+            </div>
+
+            <div *ngIf="interviewStarted" class="col-md-7">
+               <div class="d-flex align-items-center justify-content-between">
+                  <div class="d-flex justify-content-between" style="width: 90%">
+                     <ng-container *ngFor="let skill of this.getSelectedSkillQuestion()?.questions">
+                        <div [ngClass]="skill.answer ? 'black-stepper-line' : 'stepper-line'"></div>
+                     </ng-container>
+                  </div>
+                  <div class="circle d-flex align-items-center justify-content-center">
+                     {{currentSelectedQuestion + 1}}/{{this.getSelectedSkillQuestion()?.questions?.length}}
+                  </div>
+               </div>
+               <div class="mt-2">
+                  <ng-container *ngFor="let data of  this.getSelectedSkillQuestion()?.questions;let i = index">
+                     <ng-container *ngIf="currentSelectedQuestion == i">
+                        <label for="qns">{{i+1}}. {{data?.questionText}}</label>
+                        <ng-container>
+                           <div
+                              [ngStyle]="{'border-color': data?.answer === data?.answerAID ? '#1BA80F' : 'transparent'}"
+                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                              (click)="setAnswer(data.questionID,data?.answerAID, data)">
+                              <span class="name">{{data.answerAText}}</span>
+                           </div>
+                           <div
+                              [ngStyle]="{'border-color': data?.answer === data?.answerBID ? '#1BA80F' : 'transparent'}"
+                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                              (click)="setAnswer(data.questionID,data?.answerBID, data)">
+                              <span class="name">{{data.answerBText}}</span>
+                           </div>
+                           <div
+                              [ngStyle]="{'border-color': data?.answer === data?.answerCID ? '#1BA80F' : 'transparent'}"
+                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                              (click)="setAnswer(data.questionID,data?.answerCID, data)">
+                              <span class="name">{{data.answerCText}}</span>
+                           </div>
+                           <div
+                              [ngStyle]="{'border-color': data?.answer === data?.answerDID ? '#1BA80F' : 'transparent'}"
+                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                              (click)="setAnswer(data.questionID,data?.answerDID, data)">
+                              <span class="name">{{data.answerDText}}</span>
+                           </div>
+                        </ng-container>
+                     </ng-container>
+                  </ng-container>
+               </div>
+
+            </div>
+
+         </div>
+         }
+      </main>
+
+   </div>
+
+   <footer class="d-flex justify-content-between align-items-center">
+      @if(viewTermAndConditions){
+      <div class="d-flex align-items-center">
+         <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox><label for="temrsconfirm">I confirm that I have
+            read and accept the terms and condtions and privacy policy.</label>
+      </div>
+      <div>
+         <button pButton class="p-button-text me-2" label="Cancel"></button>
+         <button pButton class="p-button-primary" label="Accept" (click)="visible = true"
+            [disabled]="!TandCChecked"></button>
+      </div>
+      } @else {
+      <div>
+         <div class="tag d-flex align-items-center"><span class="me-2 material-symbols-outlined">
+               timer
+            </span>Total Timer :
+            @if(!interviewStarted){
+            <span>&nbsp;{{ getFormattedTime() }} Minutes</span>
+            }@else {
+            <div [ngClass]="{'red': timeLeft < 10 * 60}">
+               <span>{{ getFormattedTime() }}</span>
+            </div>
+            }
+         </div>
+      </div>
+      <div style="display: flex;flex-direction: row;gap: 8px;">
+         <button *ngIf="!interviewStarted" pButton class="p-button-primary" label="Get Started"
+            (click)="startInterview()"></button>
+         <ng-container *ngIf="interviewStarted">
+            <button pButton class="p-button-primary" [disabled]="currentSelectedQuestion == 0" label="Previous"
+               icon="pi pi-arrow-left" (click)="previous()"></button>
+               @if(!isLastQuestion()){
+                  <button pButton class="p-button-primary"
+               label="Next" icon="pi pi-arrow-right"
+               (click)=" currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 ? changeSkillIndex() :  next()"></button>
+               }
+         </ng-container>
+         <ng-container
+            *ngIf="isLastQuestion()">
+            <button pButton class="p-button-primary" label="Submit Answers" (click)="finalSubmit()"></button>
+         </ng-container>
+
+      </div>
+      }
+   </footer>
+</div>
+
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="signup-tc mt-3">
+      <p>
+         To start the interview, you need to share your entire screen as well as open your camera. Please donot try to
+         stop recording manually. Please be seated in proper lightining place where your face is clearly visible.
+         In case of cheating, or any other disturbance, your test will be invalid. We will be recording your test for
+         validation.
+      </p>
+
+      <div class="signup-tc-btn mb-2">
+         <button pButton type="submit" (click)="acceptTandC()" class="hb-btn p-button-primary" label="I agree"></button>
+      </div>
+
+   </div>
+</p-dialog>
+
+@if(timerExpired) {
+<p-dialog [(visible)]="timerExpired" [style]="{ width: '45vw', height: '350px' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="mt-3 text-center" style="padding: 10% 0;">
+      <div style="font-size: 20px; font-weight: 500;">
+         Your interview time has expired!
+      </div>
+
+      <div class="signup-tc-btn mb-2 mt-4">
+         <button pButton type="submit" (click)="onTimeExpired()" class="hb-btn p-button-primary mt-3"
+            label="Ok"></button>
+      </div>
+
+   </div>
+</p-dialog>
+}
+
+@if(interviewCompleted) {
+<p-dialog [(visible)]="interviewCompleted" [style]="{ width: '45vw', height: '350px' }"
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false">
+   <div class="mt-3 text-center" style="padding: 10% 0;">
+      <div style="font-size: 20px; font-weight: 500;">
+         Your interview has been completed successfully!
+      </div>
+
+      <div class="signup-tc-btn mb-2 mt-4">
+         <button pButton type="submit" (click)="onInterviewCompleted()" class="hb-btn p-button-primary mt-3"
+            label="Ok"></button>
+      </div>
+
+   </div>
+</p-dialog>
+}

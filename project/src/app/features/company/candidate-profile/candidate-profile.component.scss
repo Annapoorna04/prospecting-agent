@@ -1,0 +1,141 @@
+.head-banner {
+    height: fit-content;
+    background: #1BA80F;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between !important;
+    padding-bottom: 10px;
+}
+
+
+.resume-button {
+    margin-top: 40px;
+}
+
+.grid-contents {
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+}
+
+.dashboard-btn {
+    color: #1BA80F;
+}
+
+.yellow {
+    color: #eed515;
+}
+
+@media screen and (max-width: 550px) {
+    .grid-contents {
+        grid-template-columns: repeat(1, 200px);
+    }
+}
+
+@media screen and (min-width: 885px) {
+    .head-banner {
+        flex-direction: row;
+        align-items: unset;
+        justify-content: space-between !important;
+    }
+
+}
+
+.company__title {
+    color: black;
+    font-weight: 600;
+    line-height: 36.31px;
+    font-size: 22px;
+}
+
+.company__breadcrum a {
+    margin: 0px;
+}
+
+.company__breadcrum h3 {
+    margin: 0px;
+}
+
+.grid-desc {
+    font-size: 17px !important;
+    padding-left: 4px;
+    display: flex;
+    row-gap: 2px;
+    word-break: break-word;
+    hyphens: auto;
+
+    .colon {
+        margin-right: 12px;
+    }
+}
+
+
+.view-details-rounded {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    min-width: 30px !important;
+    padding: 15px !important;
+}
+
+::ng-container {
+
+    .view-details-rounded,
+    .p-button-rounded {
+        width: 10px !important;
+        height: 10px !important;
+        border-radius: 30% !important;
+        min-width: 14px !important;
+        padding: 10px !important;
+
+        .pi-check {
+            font-size: 10px !important;
+        }
+
+        .pi-check::before {
+            font-size: 10px !important;
+        }
+
+        .pi-check::after {
+            font-size: 10px !important;
+        }
+    }
+}
+
+.basic-details-part {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    row-gap: 1rem;
+}
+
+::ng-deep .pdf-viewer .p-dialog-content{
+    height: 88vh !important;
+}
+
+.skills-btn-check {
+    margin-right: 5px;
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 30% !important;
+    min-width: 14px !important;
+
+    ::ng-container .pi-check {
+        font-size: 10px !important;
+    }
+}
+
+.grid-comp-resp {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 1rem;
+}
+
+.grid-title {
+    color: #899fb5;
+    font-size: 16px !important;
+    font-family: "inter", sans-serif;
+}
+
+.fw-small {
+    font-size: 14px;
+}

@@ -1,0 +1,114 @@
+<div class="page-container">
+   <hb-sidebar></hb-sidebar>
+   <div class='color-bg page-content'>
+      <hb-header-navbar feature="company"></hb-header-navbar>
+      <div class="container-fluid">
+         <div class="pt-3">
+            <div class="interview-breadcrum interview__breadcrum row">
+               <div class="col-lg-5 col-12">
+                  <h3 class="inner-title interview__title mb-1">{{this.feedbackType === 'interviewer-feedback' ? 'View Interviewer Feedback' : 'View Candidate Feedback'}}</h3>
+               </div>
+               <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
+                  <a class="list-interview-backbtn d-flex justify-content-end" routerLink="/company/dashboard"><span
+                        class="material-symbols-outlined me-1">
+                        home
+                     </span>Go to Dashboard</a>
+               </div>
+            </div>
+            @if(this.feedbackType == 'interviewer-feedback'){
+            <div class="tile mt-2">
+               <div class="row col-md-12 mt-2">
+                  <div class="col-md-5 label">Date</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date | date:'mediumDate' || 'N/A'}}</div>
+               </div>
+               <div class="row col-md-12 mt-3">
+                  <div class="col-md-5 label">Jobseeker Name</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.jobseekerName || 'N/A'}}</div>
+               </div>
+               <div class="row col-md-12 mt-3">
+                  <div class="col-md-5 label">Evaluator</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.interviewerName || 'N/A'}}</div>
+               </div>
+               <div class="row col-md-12 mt-3">
+                  <div class="col-md-5 label">The jobseeker is good fit for this position</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.overallopinion || 'N/A'}}</div>
+               </div>
+            </div>
+
+            <div class="tile mt-2 rating">
+               <div class="label" style="color: black">Please rate the Job Seeker's skill</div>
+               <div class="row col-12 mt-3">
+                  <div class="col-lg-2 col-md-4 col-sm-6 label">Communication</div>
+                  <div class="col-lg-6 col-md-4 col-sm-6 label-text">
+                     <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.communication" />
+                  </div>
+               </div>
+               <div class="row col-12 mt-3">
+                  <div class="col-lg-2 col-md-4 col-sm-6 label">Technical Ability</div>
+                  <div class="col-lg-6 col-md-4 col-sm-6 label-text">
+                     <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.technicalAbilty"/>
+                  </div>
+               </div>
+               <div class="row col-12 mt-3">
+                  <div class="col-lg-2 col-md-4 col-sm-6 label">Attitude</div>
+                  <div class="col-lg-6 col-md-4 col-sm-6 label-text">
+                     <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.attitude"/>
+                  </div>
+               </div>
+               <div class="row col-12 mt-3">
+                  <div class="col-lg-2 col-md-4 col-sm-6 label">Presentation</div>
+                  <div class="col-lg-6 col-md-4 col-sm-6 label-text">
+                     <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.presentation"/>
+                  </div>
+               </div>
+            </div>
+
+            <div class="tile mt-2">
+               <div class="label">Background and employment experience as they relate to the position
+               </div>
+               <div class="label-text mt-3">
+                  {{this.feedbackDetails?.personalityFeedback || 'N/A'}}
+               </div>
+            </div>
+            } @else {
+            <div class="tile mt-2">
+               <div class="row col-md-12 mt-2">
+                  <div class="col-md-5 label">Date</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date | date:'mediumDate' || 'N/A' }}</div>
+               </div>
+               <div class="row col-md-12 mt-3">
+                  <div class="col-md-5 label">Jobseeker Name</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.jobseekerName || 'N/A' }}</div>
+               </div>
+            </div>
+
+            <div class="tile mt-2">
+               <div class="label">Any Questions?
+               </div>
+               <div class="label-text mt-3">
+                  {{this.feedbackDetails?.question}}
+               </div>
+            </div>
+
+            <div class="tile mt-2">
+               <div class="label">How did you feel about the interview?
+               </div>
+               <div class="label-text mt-3">
+                  {{this.feedbackDetails?.feedback}}
+               </div>
+            </div>
+
+            <div class="tile mt-2">
+               <div class="label">On a scale of 1-5 how tough was this interview?
+               </div>
+               <div class="label-text mt-3">
+                  {{this.feedbackDetails?.rating}}
+               </div>
+            </div>
+            }
+            <button type="button" class="p-button-link mt-2" (click)="onBack()">Back</button>
+         </div>
+      </div>
+      <hb-email-footer></hb-email-footer>
+   </div>
+</div>

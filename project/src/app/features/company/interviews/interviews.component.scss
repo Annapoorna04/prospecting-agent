@@ -1,0 +1,836 @@
+.p-button-success {
+  border-radius: 4px;
+}
+
+::ng-deep .p-splitbutton.p-button-success > .p-button {
+  background: var(--blue) !important;
+}
+
+::ng-deep {
+  .info-ok {
+    .p-dialog .p-dialog-header {
+      background-color: white !important;
+      // color: #f44336 !important;
+      border-bottom: solid 1px #ccc !important;
+      padding: 10px 20px 10px 20px !important;
+    }
+
+    .p-button.p-button-success,
+    .p-buttonset.p-button-success > .p-button,
+    .p-splitbutton.p-button-success > .p-button {
+      display: flex !important;
+      align-items: center !important;
+      color: #ffffff !important;
+      background: #38959f !important;
+    }
+
+    .p-button .p-button-label {
+      padding: 1px 3px !important;
+    }
+  }
+}
+
+::ng-deep .p-menu-overlay {
+  position: absolute;
+  top: 24px !important;
+  left: -210px !important;
+
+  ul {
+    padding-left: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+::ng-deep .p-menuitem-link {
+  top: 0;
+  left: 0;
+}
+
+::ng-deep .p-panel {
+  box-shadow: none;
+
+  .p-panel-header {
+    padding: 0;
+  }
+
+  .p-panel-content {
+    padding: 0;
+  }
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.filter-fields {
+  color: #627e9a;
+  font-size: 14px;
+}
+
+.checkbox {
+  height: 16px;
+  width: 16px;
+}
+
+.p-button-outlined {
+  color: #1ba80f;
+  border-radius: 4px;
+}
+
+::ng-deep .dashboard .field {
+  margin: 0;
+}
+
+.pagination {
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 10px;
+  transition: background-color 0.3s, color 0.3s;
+  width: 40px;
+  text-align: center;
+  display: block;
+}
+
+.green-button {
+  background-color: #1ba80f;
+  color: white;
+}
+
+.white-button {
+  background-color: white;
+  color: black;
+}
+
+::ng-deep .pi-plus-circle{
+  rotate: 45deg;
+}
+
+.minLength {
+  white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.filter-panel{
+  ::ng-deep .p-panel-toggler{
+    width: inherit;
+    height: inherit;
+  }
+
+  ::ng-deep .p-panel-header{
+    margin-bottom: 6px;
+  }
+}
+
+.filter-icon {
+  margin-top: 2px;
+}
+
+.nodata{
+  text-align: center;
+  font-size: 18px;
+  color: #666666;
+}
+
+.applied-jobs-head-group {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+
+.apply-clear-filter{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  >button {
+    padding: 14px !important;
+  }
+}
+
+.page-content .sticky-filter {
+  position: sticky; 
+  top: -400px;
+  z-index: 1001;
+}
+
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
+}
+
+@media screen and (max-width: 765px) {
+  .home-icon {
+    display: none;
+  }
+  .page-content .sticky-filter {
+    position: unset;
+  }
+  .page-content {
+    overflow: auto !important;
+  }
+}
+
+.applied-jobs-head {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.applied-jobs-head-section {
+  width: 75%;
+}
+
+.applied-jobs-head-img {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  // width: 25%;
+}
+
+.applied-jobs-head-details {
+  display: flex;
+  flex-direction: row;
+  gap: 8px !important;
+}
+
+.applied-jobs-body {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+}
+
+.center-text {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.material-symbols-outlined {
+  color: #1BA80F;
+}
+
+.phone-display-button {
+  padding: 2px 10px;
+  color: white !important;
+  border-radius: 99px;
+  background-color: #1BA80F;
+}
+
+.phone-display-button-outline {
+  width: fit-content;
+  padding: 2px 10px;
+  color: #1BA80F !important;
+  border: 1px solid #1BA80F;
+  border-radius: 99px;
+}
+
+.home-breadcrum {
+  padding-top: 2%;
+  padding-bottom: 2%;
+
+  a {
+      color: #1ba80f;
+  }
+}
+
+::ng-deep .p-panel {
+  box-shadow: none;
+
+  .p-panel-header {
+    padding: 0;
+  }
+
+  .p-panel-content {
+    padding: 0;
+  }
+}
+
+.pagination-button {
+  padding: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+
+
+.applied-jobs-head-group {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.applied-jobs-head {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.applied-jobs-head-img {
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+}
+
+.applied-jobs-head-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.applied-jobs-body {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.center-text {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.applied-jobs-body-head {
+  display: flex;
+  flex-direction: row;
+  width: 35%;
+  font-weight: 600;
+  font-size: 14px;
+  color: #686b70;
+}
+
+.applied-jobs-body-value {
+  display: flex;
+  flex-direction: row;
+  width: 65%;
+}
+
+.phone-display-button {
+  padding: 2px 10px;
+  color: white !important;
+  border-radius: 99px;
+  background-color: #1BA80F;
+}
+
+.filter-panel {
+  ::ng-deep .p-panel-toggler {
+      width: inherit;
+      height: inherit;
+  }
+
+  ::ng-deep .p-panel-header {
+      margin-bottom: 6px;
+  }
+}
+
+.divider {
+  border-bottom: 1px solid #cbcfcf;
+  margin: 18px 0px;
+}
+
+::ng-deep .applied-dropdown .p-dropdown, .p-inputnumber-input{
+  border: 1px solid #1BA80F !important;
+  background: #1ba80f !important;
+}
+::ng-deep .applied-dropdown  .p-dropdown .p-inputtext, .p-calendar-w-btn .p-inputtext{
+  color: white !important;
+}
+
+::ng-deep .applied-dropdown .p-icon{
+  color: white !important;
+}
+
+
+.edit-button {
+  position: absolute;
+  right: 35px;
+  top: 15px;
+}
+
+.tab-tile {
+  position: relative;
+}
+
+.job-tile {
+  position: relative;
+}
+
+.job-tile h5 {
+  font-weight: 600;
+}
+
+.green {
+  color: #1BA80F;
+}
+
+.job-tile h5 span {
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 4px 10px 4px 10px;
+  border-radius: 17px;
+}
+
+.job-tile p {
+  font-size: 16px;
+  line-height: 20px;
+  margin: 15px 0px 0px 0px;
+}
+
+.job-tile h5 i {
+  color: var(--blue);
+  margin-right: 10px;
+  font-size: 22px;
+}
+
+::ng-deep {
+  .p-tabview-title {
+    font-size: 18px;
+    color: #627E9A;
+  }
+
+  .p-tabview-panels {
+    box-shadow: none !important;
+  }
+
+  .p-tabview {
+    .p-tabview-nav-container .p-tabview-nav-content {
+
+      ol,
+      ul {
+        padding-left: unset;
+      }
+    }
+
+    .p-tabview-nav {
+      .p-tabview-ink-bar {
+        left: unset;
+        background-color: #1BA80F;
+        bottom: 0 !important;
+        height: 2px !important;
+        top: unset !important;
+      }
+
+      li.p-highlight .p-tabview-nav-link {
+        color: #18B50A;
+        font-weight: 500;
+        
+        font-size: 18px;
+        box-shadow: none !important;
+
+        .p-tabview-title {
+          color: #18B50A
+        }
+
+        :focus {
+          box-shadow: none !important;
+          background-color: rgb(233 252 231);
+        }
+      }
+    }
+  }
+}
+
+.skills,
+.locations,
+.qualifications,
+.benefits-section {
+  list-style: none;
+}
+
+.skills li i {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.skills li .delete {
+  color: red;
+  padding: 10px;
+}
+
+.skills li .edit {
+  margin-left: 6px;
+  background: #18B50A;
+  width: 40px;
+  height: 44px;
+  float: right;
+  padding: 10px;
+  text-align: center;
+  color: white;
+}
+
+.skills .action-btns {
+  float: right;
+}
+
+.skills .texts {
+  padding: 10px;
+  float: left;
+  font-weight: 500;
+}
+
+.skills li {
+  display: block;
+  width: 30%;
+  height: 44px;
+  float: left;
+  margin-bottom: 13px;
+  margin-right: 20px;
+  border: 1px solid #9EDB99;
+  color: #1BA80F;
+  position: relative;
+  border-radius: 4px;
+}
+
+.skills .exp {
+  color: var(--gray);
+  font-weight: 400;
+  margin: 0px 5px 0px 5px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.skill-title {
+  font-weight: 500;
+}
+
+.skills-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  color: #1BA80F;
+  font-weight: 500;
+  font-size: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #D3CFCF;
+
+}
+
+.skills-body {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
+.skills-body-heading {
+  color: black;
+  font-weight: 500;
+  font-size: 18px;
+  margin-top: 14px;
+}
+
+.skills-section {
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grid-container-skill {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-gap: 10px;
+  padding-right: 300px;
+}
+
+.grid-item-skill {
+  background-color: #E2FFE0;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #7ED377;
+  border-radius: 100px;
+}
+
+hr {
+  color: #6C86A0;
+}
+
+.qualifications li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.qualifications {
+  margin-top: -15px !important;
+}
+
+.qualifications,
+.benefits-section {
+  padding: 0px !important;
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #D5D5D5;
+
+    i {
+      color: #1BA80F;
+    }
+
+    span {
+      font-family: "inter", sans-serif;
+      padding: 15px 0px 15px 0px;
+      font-size: 16px;
+    }
+  }
+}
+
+.locations li:last-child,
+.benefits-section li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.locations {
+  padding: 0px;
+
+  li {
+    font-family: "inter", sans-serif;
+    padding: 15px 0px 15px 0px;
+    border-bottom: 1px dashed #D5D5D5;
+
+    i {
+      color: red;
+    }
+
+    button,
+    .s-btn {
+      width: 35px !important;
+      height: 35px !important;
+    }
+  }
+}
+
+.view-jobs-btn-rounded {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  min-width: 30px !important;
+  padding: 15px !important;
+}
+
+
+h3 {
+  font-weight: 500;
+  font-size: 20px;
+}
+
+
+
+.job-details-part {
+  display: grid;
+  grid-template-columns: 1fr 4fr;
+  row-gap: 1rem;
+}
+
+
+.rounded-pill {
+  min-width: 11rem;
+  width: auto;
+  background-color: #E2FFE0;
+}
+
+.grid-desc {
+  padding-left: 4px;
+  //  display: grid;
+  //  grid-template-columns: 1fr 4fr;
+  // grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  display: flex;
+  row-gap: 2px;
+  word-break: break-word;
+  hyphens: auto;
+
+  .colon {
+    margin-right: 12px;
+  }
+}
+
+::ng-deep {
+
+  .view-jobs-btn-rounded,
+  .p-button-rounded {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 30% !important;
+    min-width: 14px !important;
+    padding: 10px !important;
+
+    .pi-check {
+      font-size: 10px !important;
+    }
+
+    .pi-check::before {
+      font-size: 10px !important;
+    }
+
+    .pi-check::after {
+      font-size: 10px !important;
+    }
+  }
+}
+
+.benefit-btn-check {
+  margin-right: 5px;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 30% !important;
+  min-width: 14px !important;
+  padding: 10px !important;
+
+  ::ng-deep .pi-check {
+    font-size: 10px !important;
+  }
+}
+
+//Toggle button starts
+.switch {
+  position: relative;
+  display: inline-block;
+  // width: 90px;
+  // height: 34px;
+  width: 80px;
+  height: 30px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ca2222;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.p-tabview .p-tabview-nav li {
+  width: fit-content !important;
+}
+
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked+.slider {
+  background-color: #2ab934;
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked+.slider:before {
+  -webkit-transform: translateX(47px);
+  -ms-transform: translateX(47px);
+  transform: translateX(47px);
+}
+
+/*------ ADDED CSS ---------*/
+.on-off-common-styles {
+  color: white;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  font-size: 14px;
+  font-family: sans-serif;
+}
+
+.on {
+  @extend .on-off-common-styles;
+  left: 40%;
+  display: none;
+}
+
+.off {
+  @extend .on-off-common-styles;
+  left: 60%;
+}
+
+input:checked+.slider .on {
+  display: block;
+}
+
+input:checked+.slider .off {
+  display: none;
+}
+
+/*--------- END --------*/
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+// Toggle button ends  
+
+.home-breadcrum {
+  padding-top: 2%;
+  padding-bottom: 2%;
+
+  a {
+    color: #1ba80f;
+  }
+}
+
+.rounded-button {
+  border-radius: 40px !important;
+  cursor: pointer;
+}
+
+.p-button-link {
+  font-size: 21px;
+  color: #1BA80F;
+  border: none;
+}
+
+.p-button-link:hover {
+  text-decoration: underline;
+}
+
+:host ::ng-deep .p-paginator{
+  background: transparent;
+}

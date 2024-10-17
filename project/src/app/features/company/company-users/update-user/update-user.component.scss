@@ -1,0 +1,186 @@
+.customDropdown .p-dropdown .p-inputtext, .p-calendar-w-btn .p-inputtext {
+    padding-left: 36px !important;
+    }
+
+.candidate-view-tile {
+    background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/view-candidate-bg.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.grid-container {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.head-banner {
+    height: fit-content;
+    background: #1BA80F;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+}
+
+.sub-banner {
+    padding-top: 50px;
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+}
+
+.item-container {
+    display: flex;
+    flex-direction: row;
+    gap: 80px;
+    align-items: center;
+}
+
+.item-label {
+    width: 18%;
+}
+
+.item-element {
+    width: 40%;
+}
+
+@media screen and (min-width: 600px) {
+    .head-banner {
+        gap: 0px;
+    }
+
+    /* Styles for screens with a minimum width of 768 pixels (standard tablet size) */
+}
+
+
+
+@media screen and (max-width: 480px) {
+    .sub-banner {
+        padding-top: 0px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .grid-container {
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    .item-container {
+        gap: 0px;
+    }
+
+    .item-label {
+        width: 100%;
+    }
+
+    .item-element {
+        width: 100%;
+    }
+
+    /* Styles for screens with a minimum width of 768 pixels (standard tablet size) */
+}
+
+@media screen and (min-width: 481px) and (max-width: 645px) {
+    .grid-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .item-container {
+        gap: 0px;
+    }
+
+    .item-label {
+        width: 100%;
+    }
+
+    .item-element {
+        width: 100%;
+    }
+
+
+}
+
+
+@media screen and (min-width: 645px) {
+    .head-banner {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    /* Styles for screens with a minimum width of 768 pixels (standard tablet size) */
+}
+
+
+@media screen and (min-width: 768px) {
+    .head-banner {
+        flex-direction: row;
+        align-items: unset;
+        justify-content: unset;
+    }
+
+    /* Styles for screens with a minimum width of 768 pixels (standard tablet size) */
+}
+
+@media screen and (min-width: 768px) and (max-width:1023px) {
+    .head-banner {
+        gap: 100px;
+    }
+
+    /* Styles for screens with a minimum width of 768 pixels (standard tablet size) */
+}
+
+
+@media screen and (min-width: 1320px) {
+    .head-banner {
+        gap: 25px;
+    }
+
+    /* Styles for screens with a minimum width of 1200 pixels (larger desktop size) */
+}
+
+@media screen and (min-width: 1200px) {
+    .head-banner {
+        gap: 10px;
+    }
+
+    /* Styles for screens with a minimum width of 1200 pixels (larger desktop size) */
+}
+
+
+
+.company__title {
+    color: black;
+    font-weight: 600;
+    line-height: 36.31px;
+    font-size: 22px;
+}
+
+.company__breadcrum a {
+    margin: 0px;
+}
+
+.company__breadcrum h3 {
+    margin: 0px;
+}
+
+.profile-detail p {
+
+    margin: 0px;
+    color: white;
+    font-family: 'inter', sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+}
+
+.profile-detail p i {
+    color: #eed515;
+    margin-right: 10px;
+    font-size: 16px;
+}

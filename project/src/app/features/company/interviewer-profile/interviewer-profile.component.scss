@@ -1,0 +1,257 @@
+.head-banner {
+    height: fit-content;
+    background: #1BA80F;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between !important;
+}
+
+
+.resume-button {
+    margin-top: 40px;
+}
+
+.grid-contents {
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+}
+
+.dashboard-btn {
+    color: #1BA80F;
+}
+
+.yellow {
+    color: #eed515;
+}
+
+@media screen and (max-width: 550px) {
+    .grid-contents {
+        grid-template-columns: repeat(1, 200px);
+    }
+}
+
+@media screen and (min-width: 885px) {
+    .head-banner {
+        flex-direction: row;
+        align-items: unset;
+        justify-content: space-between !important;
+    }
+
+}
+
+.company__title {
+    color: black;
+    font-weight: 600;
+    line-height: 36.31px;
+    font-size: 22px;
+}
+
+.company__breadcrum a {
+    margin: 0px;
+}
+
+.company__breadcrum h3 {
+    margin: 0px;
+}
+
+.grid-desc {
+    font-size: 17px !important;
+    padding-left: 4px;
+    display: flex;
+    row-gap: 2px;
+    word-break: break-word;
+    hyphens: auto;
+
+    .colon {
+        margin-right: 12px;
+    }
+}
+
+
+.view-details-rounded {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    min-width: 30px !important;
+    padding: 15px !important;
+}
+
+::ng-container {
+
+    .view-details-rounded,
+    .p-button-rounded {
+        width: 10px !important;
+        height: 10px !important;
+        border-radius: 30% !important;
+        min-width: 14px !important;
+        padding: 10px !important;
+
+        .pi-check {
+            font-size: 10px !important;
+        }
+
+        .pi-check::before {
+            font-size: 10px !important;
+        }
+
+        .pi-check::after {
+            font-size: 10px !important;
+        }
+    }
+}
+
+.basic-details-part {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    row-gap: 1rem;
+}
+
+.skills-btn-check {
+    margin-right: 5px;
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 30% !important;
+    min-width: 14px !important;
+
+    ::ng-container .pi-check {
+        font-size: 10px !important;
+    }
+}
+
+.grid-comp-resp {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 1rem;
+}
+
+.grid-title {
+    color: #899fb5;
+    font-size: 16px !important;
+    font-family: "inter", sans-serif;
+    // min-width: max-content;
+}
+
+.fw-small {
+    font-size: 14px;
+}  
+
+.applied-jobs-head-group {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.applied-jobs-head {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.applied-jobs-head-section {
+    width: 75%;
+}
+
+.applied-jobs-head-img {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 25%;
+}
+
+.applied-jobs-head-details {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+} 
+
+.applied-jobs-body-head {
+    display: flex;
+    flex-direction: row;
+    width: 20%;
+    font-weight: 600;
+    font-size: 14px;
+    color: #686b70;
+}
+
+.applied-jobs-body-value {
+    display: flex;
+    flex-direction: row;
+    width: 80%;
+}
+
+.center-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.material-symbols-outlined {
+    color: #1BA80F;
+}
+
+.phone-display-button {
+    padding: 2px 10px;
+    color: white !important;
+    border-radius: 99px;
+    background-color: #1BA80F;
+}
+
+.phone-display-button-outline {
+    width: fit-content;
+    padding: 2px 10px;
+    color: #1BA80F !important;
+    border: 1px solid #1BA80F;
+    border-radius: 99px;
+}
+
+.filter-panel {
+    ::ng-deep .p-panel-toggler {
+        width: inherit;
+        height: inherit;
+    }
+
+    ::ng-deep .p-panel-header {
+        margin-bottom: 6px;
+    }
+}
+
+.home-breadcrum {
+    padding-top: 2%;
+    padding-bottom: 2%;
+
+    a {
+        color: #1ba80f;
+    }
+}
+
+.pagination-button {
+    padding: 10px;
+    width: 40px; 
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+::ng-deep .p-panel {
+    box-shadow: none;
+  
+    .p-panel-header {
+      padding: 0;
+    }
+  
+    .p-panel-content {
+      padding: 0;
+    }
+  }
+
+  ::ng-deep .p-dropdown .p-dropdown-clear-icon {
+    right: 2rem;
+  }

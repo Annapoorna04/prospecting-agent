@@ -1,0 +1,55 @@
+import { ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { DefaultUrlSerializer, UrlSerializer, UrlTree, provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { BrowserModule, provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
+import { provideStore } from '@ngrx/store';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { coreFeatureKey, coreReducer } from './core/store/core.reducer';
+import { errorReducer } from './core/store/errors/error.reducer';
+import { metaReducer } from './core/store';
+import { environment } from '../environments/environment';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { HttpClientModule, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideToastr } from 'ngx-toastr';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { getMessaging, provideMessaging } from '@angular/fire/messaging';
+import { provideFirestore, getFirestore } from '@angular/fire/firestore';
+import { demoInterceptor } from './core/helpers/auth.interceptor';
+import { MessageService } from 'primeng/api';
+import { domainUrlInterceptor } from './core/helpers/domain-url.interceptor';
+
+export default class CustomUrlSerializer implements UrlSerializer {
+  private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
+
+  parse(url: string): UrlTree {
+    // Encode "+" to "%2B"
+    url = url.replace(/\+/gi, '%2B');
+    // Use the default serializer.
+    return this._defaultUrlSerializer.parse(url);
+  }
+
+  serialize(tree: UrlTree): string {
+    return this._defaultUrlSerializer.serialize(tree).replace(/\+/gi, '%2B');
+  }
+}
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideToastr(),
+    provideRouter(routes),
+    provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: true })),
+    provideHttpClient(withInterceptors([demoInterceptor])),
+    provideHttpClient(withInterceptors([domainUrlInterceptor])),
+    provideStore({ [coreFeatureKey]: coreReducer, error: errorReducer }, { metaReducers: metaReducer }),
+    provideStoreDevtools({
+      name: 'Hiperbrains App',
+      logOnly: environment.production
+    }),
+    MessageService,
+    importProvidersFrom(BrowserAnimationsModule, BrowserModule, HttpClientModule),
+    { provide: UrlSerializer, useClass: CustomUrlSerializer },
+    provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
+    provideMessaging(() => getMessaging()),
+    provideFirestore(() => getFirestore()),
+  ]
+};

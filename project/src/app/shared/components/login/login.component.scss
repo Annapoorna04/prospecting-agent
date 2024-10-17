@@ -1,0 +1,26 @@
+.tC{
+    font-size: 15px !important;
+    font-family: 'inter',sans-serif;
+}
+.p-button:disabled {
+    background-color: rgb(224 224 224) !important;
+    color: rgba(0, 0, 0, 0.38) !important;
+    opacity: 1 !important;
+    cursor: no-drop;
+}
+
+.line-through {
+    position: relative;
+    background-color: #627E9A !important;
+}
+
+.line-through::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: #627E9A;
+    transform: translateY(-50%);
+}

@@ -1,0 +1,67 @@
+<div class="sidebar-common" [ngClass]="(toggleSidebar$ | async) ? 'sidebar' : 'sidebar-collapse' " style="z-index: 999;">
+    <div class="row pb-3">
+        <div class="col-lg-12 col-12">
+            <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
+                <div class="company-logo-icon">
+                    <img [src]="images.logo" style="width:39px" alt="logo">
+                </div>
+                <div class="company-logo-text">
+                    <img [src]="images.logotext" style="width:66%" alt="logotext">
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div *ngIf="Temppage !== '/change-password/temp-password'">
+        <ul *ngIf="loggedInUser?.userType !=='CANDIDATE'" class="nav flex-column sidebar-nav">
+            <li class="nav-item">
+                <a class="nav-link" routerLink="/company/dashboard" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-home"></i></span>
+                    <span class="nav-link-text">Dashboard</span>
+                </a>
+            </li>
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(4,'No Access' ) " class="nav-item">
+                <a class="nav-link" routerLink="/company/job-seeker" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-user"></i></span>
+                    <span class="nav-link-text">Job Seekers</span>
+                </a>
+            </li>
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(5,'No Access' ) " class="nav-item">
+                <a class="nav-link" routerLink="/company/interviews" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-briefcase"></i></span>
+                    <span class="nav-link-text">Interviews</span>
+                </a>
+            </li>
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(8,'No Access' ) " class="nav-item">
+                <a class="nav-link" routerLink="/company/interviewers" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-user"></i></span>
+                    <span class="nav-link-text">Interviewers</span>
+                </a>
+            </li>
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(6,'No Access' ) " class="nav-item">
+                <a class="nav-link" routerLink="/company/payments" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-money-bill"></i></span>
+                    <span class="nav-link-text">Payment</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" routerLink="#" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+                    <span class="nav-link-icon"><i class="pi pi-chart-bar"></i></span>
+                    <span class="nav-link-text">Reports</span>
+                </a>
+            </li>
+            <li *ngIf="loggedUser == 'COMPANY_ADMIN' " class="nav-item">
+                <a class="nav-link" routerLink="/company/role-management" routerLinkActive="active"
+                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
+                    <span class="nav-link-icon"><i class="pi pi-users"></i></span>
+                    <span class="nav-link-text">Role Management</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,129 @@
+.main-div {
+    font-size: 18px;
+ }
+ 
+ .topic-head {
+    font-weight: 500;
+    margin-top: 28px;
+ }
+ 
+ .good-fit-check {
+    color: #627E9A;
+    // font-size: 20px;
+    font-weight: 500;
+    height: 11px;
+ }
+ 
+ .main-head {
+    font-weight: 600;
+    font-size: 18px;
+    color: #000000;
+    margin-left: 22px;
+ }
+ 
+ // :host ::ng-deep .p-radio-btn .p-radiobutton  {
+ //    width: unset !important;
+ //    .p-radiobutton-box {
+ //        width: 18px !important;
+ //        height: 18px !important;
+ //    }
+ // }
+ 
+ .feedback-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+ }
+ 
+ .top-feed-info {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 20px 40px;
+    background-color: #627E9A;
+    color: #FFFFFF;
+    // font-size: 20px;
+ }
+ 
+ .icon-feed-label {
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+ }
+ 
+ .bottom-feed-section {
+    flex: 1;
+    background-color: #232527;
+    position: relative;
+ }
+ 
+ .feed-form {
+    background-color: #495B6F;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 20px;
+ }
+ 
+ .feed-main-head {
+    // font-size: 25px;
+    color: #FFFFFF;
+    font-weight: 700;
+ }
+ 
+ .inner-feed-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: center;
+ }
+ 
+ .inner-feed-form label {
+    color: #FFFFFF;
+ }
+ 
+ .feed-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+ }
+ 
+ .feed-section textarea,.feed-section input {
+    width: 500px;
+ }
+ 
+ :host ::ng-deep .p-radiobutton .p-radiobutton-box.p-highlight {
+    border-color: #1ba80f;
+    background-color: unset;
+  }
+  :host ::ng-deep .p-radiobutton .p-radiobutton-box .p-radiobutton-icon {
+    background-color: #1ba80f;
+  }
+ 
+  :host ::ng-deep .p-checkbox .p-checkbox-box.p-highlight {
+    background-color: #1ba80f; 
+    border-color: #1ba80f;;
+  }
+  .row{
+    padding: 0px 41px 23px 11px;
+
+  }
+  .job-seeker-head{
+    padding: 0px 9px 1px 11px;
+  }
+  .check{
+    padding: 28px;
+  }
+  
+   textarea {
+   min-height: 100px;
+  }

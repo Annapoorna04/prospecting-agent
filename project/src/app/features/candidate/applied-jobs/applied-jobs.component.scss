@@ -1,0 +1,70 @@
+._title {
+   font-weight: 900;
+   font-size: 27px;
+   color: black;
+   margin-left: 10px;
+}
+
+.details {
+   font-size: 1.1em;
+}
+
+.job-title {
+   font-size: 1.5em;
+}
+
+.bold {
+   font-weight: bold;
+}
+
+.p-dilalog .uploadresumeDialog{
+   height: 450px !important;
+}
+
+.orange {
+   color: orange;
+}
+
+.green {
+   color: #1ba80f;
+}
+
+.pagination {
+   border: none;
+   border-radius: 50%;
+   cursor: pointer;
+   font-size: 16px;
+   padding: 10px;
+   transition: background-color .3s, color .3s;
+   width: 40px;
+   text-align: center;
+   display: block;
+}
+
+.green-button {
+   background-color: #1BA80F;
+   color: white;
+}
+
+.white-button {
+   background-color: white;
+   color: black;
+}
+
+.rounded-button {
+   border-radius: 40px !important;
+   cursor: pointer;
+}
+
+.save-job {
+   cursor: pointer;
+}
+@media screen and (max-width: 460px) {
+   .dash-gayap {
+      display: none;
+   }
+}
+
+:host ::ng-deep .p-paginator{
+   background: transparent;
+ }

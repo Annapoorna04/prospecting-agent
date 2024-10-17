@@ -1,0 +1,57 @@
+<div class="h-100 d-flex flex-col justify-content-between">
+   <div>
+      <header class="d-flex justify-between align-items-center">
+         <div>
+            <img [src]="images.white_logo" class="logo" alt="Logo">
+         </div>
+         <div class="text">
+            Login to <span (click)="onHomeRoute()">hiperbrains.com</span>
+         </div>
+      </header>
+      <main class="mt-4">
+         <div class="main_title">
+            Dear {{this.paramsBody?.name ? this.paramsBody?.name : 'Candidate'}}
+         </div>
+         <div class="main_sub mt-4">
+            Please select your suitable slot(s) for the interview
+         </div>
+         <hr>
+         <div class="main_slots">
+            <ng-container *ngIf="isGroupedByDateEmpty()">
+               <div style="font-size: large;">
+                  Please set your availability.
+               </div>
+            </ng-container>
+            <ng-container *ngFor="let slot of groupedByDate | keyvalue">
+               <div class="row mt-4">  
+                  <div class="col-md-2">
+                     <label for="date">{{slot.key | date: 'mediumDate' }}</label>
+                  </div>
+                  <div class="col-md-9 section-main-slots-time">
+                     <ng-container *ngFor="let time of slot.value">
+                        <div class="main_slots_time" (click)="onSlotClick(slot, time)"
+                           [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
+                           {{ time.startTimeString }} - {{ time.endTimeString }}
+                        </div>
+                     </ng-container>
+                  </div>
+               </div>
+            </ng-container>
+         </div>  
+         <hr>
+         <div class="d-flex justify-content-end">
+            @if(isGroupedByDateEmpty()){
+               <button pButton type="button" label="Login" class="p-button-primary me-2" (click)="login()"></button>
+            } @else {
+               <button pButton type="button" label="Submit" class="p-button-primary me-2" (click)="submit()"></button>
+            }
+            <button type="button" class="p-button-link" (click)="onHomeRoute()">Cancel</button>
+         </div>
+      </main>
+   </div>
+
+   <footer>
+      <div>Need help? Ask at <span>{{'support@hiperbrains.com'}}</span></div>
+   </footer>
+</div>
+<hb-spinner></hb-spinner>

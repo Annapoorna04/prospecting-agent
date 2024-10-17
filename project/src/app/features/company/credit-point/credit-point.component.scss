@@ -1,0 +1,284 @@
+.add-credits {
+  background-color: #627e9a;
+  border-radius: 5px;
+}
+
+// :host ::ng-deep .p-dialog-header {
+//   display: none;
+// }
+
+.creditHead {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.creditBar {
+  width: 450px;
+}
+
+.creditButton {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+@media (max-width: 470px) {
+  .creditButton {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .creditBar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 940px) {
+  .creditHead {
+    flex-direction: column;
+    gap: 10px;
+    justify-content: start;
+    align-items: start;
+  }
+}
+
+.label {
+  color: #1ba80f;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+hr {
+  color: #627e9a;
+}
+
+:host ::ng-deep .p-progressbar .p-progressbar-label {
+  display: flex !important;
+}
+
+:host ::ng-deep .p-progressbar {
+  background-color: var(--blue);
+}
+
+:host ::ng-deep .p-progressbar .p-progressbar-value {
+  background: #ff6c00 !important;
+}
+
+.used-points {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translatey(-50%);
+  font-size: 20px;
+  color: white;
+  font-weight: 500;
+}
+
+.remaining-points {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translatey(-50%);
+  font-size: 20px;
+  color: white;
+  font-weight: 500;
+}
+
+.table_header {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+td {
+  text-align: center;
+  border: 1px solid black;
+  border-collapse: collapse;
+  padding: 12px 20px;
+}
+
+tr {
+  width: 100%;
+  border: 1px solid black;
+}
+
+th {
+  border: 1px solid black !important;
+  text-align: center;
+}
+
+.view-plan {
+  cursor: pointer;
+}
+
+.view-plan:hover {
+  text-decoration: underline;
+}
+
+.wrapper {
+  grid-gap: 10px;
+  width: 100%;
+  display: grid;
+  min-height: 210px;
+}
+
+
+
+/* For small devices (less than 576px) */
+@media (max-width: 575.98px) {
+  .wrapper {
+    grid-template-columns: repeat(1, 1fr);
+  }
+
+  .wrapper-tile {
+    grid-template-columns: repeat(2, 1fr);
+
+  }
+
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
+  }
+
+  .amount-section {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 8px;
+
+  }
+}
+
+/* For medium devices (576px to 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .wrapper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wrapper-tile {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
+  }
+
+  .amount-section {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 8px;
+  }
+}
+
+/* For large devices (992px to 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .wrapper {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .wrapper-tile {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
+  }
+
+  .amount-section {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* For extra-large devices (1200px and above) */
+@media (min-width: 1200px) {
+  .wrapper {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .wrapper-tile {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .amount-section {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.wrapper .grid {
+  position: relative;
+  min-height: 215px;
+}
+
+.w2 .foot button {
+  background: #FFECD8;
+  border-radius: 28px;
+  text-align: left;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 600;
+
+  padding: 4px 14px 7px 14px;
+  border: 1px solid #b6e9b6;
+  cursor: default;
+  font-family: 'Inter';
+}
+
+.w2 .foot button span {
+  color: #F29436;
+  font-weight: 700;
+}
+
+.w2 .grid {
+  border-right: 1px dashed #627E9A;
+}
+
+.w2 .foot {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+}
+
+.w2 {
+  min-height: 276px;
+  grid-gap: 24px;
+}
+
+.wrapper h5 {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.wrapper p {
+  font-size: 18px;
+}
+
+.border-0 {
+  border: none;
+}
+
+.sub-button {
+  background-color: #1ba80f;
+  border-radius: 5px;
+}
+
+.popup-header{
+  font-weight: 500;
+    font-size: 1.25rem;
+}
+
+:host ::ng-deep .p-dialog-header-close-icon{
+  color: white;
+}
+
+:host ::ng-deep .p-dialog-header-icon{
+  color: white !important;
+}
+
+
+:host ::ng-deep .p-dialog-content{
+  display: unset;
+}

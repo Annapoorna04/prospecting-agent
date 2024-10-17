@@ -1,0 +1,388 @@
+<hb-spinner></hb-spinner>
+<div class="page-container">
+   @if(!this.userLoginType || (this.userLoginType.toLowerCase() !== 'interviewer' && this.userLoginType.toLowerCase()
+   !== 'jobseeker')) {
+   <hb-sidebar></hb-sidebar>
+   }
+   <div class='color-bg page-content'>
+      <!-- <div style="display: flex;flex-direction: column-reverse !important;"> -->
+      <hb-header-navbar *ngIf="this.userLoginType !== 'jobseeker'" [feature]="this.featureType()"></hb-header-navbar>
+      <div class="container-fluid">
+         <div class="pt-3">
+            <div class="interview-breadcrum interview__breadcrum row">
+               <div class="col-lg-3 col-12">
+                  <h3 class="inner-title interview__title mb-1">Interview View</h3>
+               </div>
+               <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
+                  <a class="list-interview-backbtn d-flex justify-content-end" routerLink="/company/dashboard"><span
+                        class="material-symbols-outlined me-1">
+                        home
+                     </span>Go to Dashboard</a>
+               </div>
+            </div>
+
+            <div class="tile mt-2">
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Job Details
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Job Code</div>
+                              <div class="col-md-6 label-text">: {{this.jobDetails?.jobCode || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Job Type</div>
+                              <div class="col-md-6 label-text">: {{this.jobDetails?.jobTypeID | idToNamePipe:
+                                 'jobTypeID' |
+                                 async}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Job Title</div>
+                              <div class="col-md-6 label-text">: {{this.jobDetails?.title || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Interview Rounds</div>
+                              <div class="col-md-6 label-text">: {{this.jobDetails?.rounds || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Job created by Name</div>
+                              <div class="col-md-6 label-text">: {{this.jobDetails?.createdBYName || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Email</div>
+                              <div class="col-md-6 label-text">: {{ this.jobDetails?.createdBYEmail || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-12 mt-3">
+                              <div class="col-md-2 label" style="width: 20.4%">Job description</div>
+                              <div class="col-md-9 label-text d-flex">:&nbsp;<div
+                                    [innerHTML]="this.jobDetails?.description"></div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+            </div>
+
+            <div class="tile mt-2">
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Job Seeker Details
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Jobseeker ID</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.userID || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Skills</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.skills || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Jobseeker Name</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.name || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Experience</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.experience || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Email</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.email || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Location</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.cityID | idToNamePipe :
+                                 "cityID" |
+                                 async}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Source</div>
+                              <div class="col-md-6 label-text">: {{this.candidateDetails?.source || 'N/A'}}</div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+            </div>
+
+            @if(this.userLoginType === 'company'){
+            <div class="tile mt-2">
+               @if(this.items.length){
+               <p-steps class="steps" [model]="items" [(activeIndex)]="selectedStep" [readonly]="false" />
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Interview Details
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Interview Type</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.interviewType | idToNamePipe :
+                                 "interviewTypeID" |
+                                 async}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Start time</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.localTime || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Interview ID</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.interviewScheduleID || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">End time</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.localEndTime
+                                 || 'N/A'}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Date</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' ||
+                                 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Status</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.status
+                                 || 'N/A'}}</div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+
+               @for(interviewerDetails of this.interviewRoundDetails?.interviewerDetails; track
+               interviewerDetails.userID){
+
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Interviewer Details
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Interviewer ID</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.userID || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Location</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.cityID | idToNamePipe :
+                                 "cityID"
+                                 |
+                                 async}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Interviewer Name</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.name || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Star Rating </div>
+                              <div class="col-md-6 label-text">: <p-rating [readonly]="true" [cancel]="false"
+                                    [ngModel]="this.interviewerDetails?.rating" /></div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Email</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.email || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Rate</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.rate || 0}}</div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Feedback
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Interview Round</div>
+                              <div class="col-md-6 label-text">: Round {{this.interviewRoundDetails?.round}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-12 mt-3 align-items-center">
+                              <div class="col-md-2 label" style="width: 20.4%">Interview Feedback</div>
+                              <div class="col-md-8 ">
+                                 <button type="button" pButton
+                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="'View Interviewer Feedback'"
+                                    (click)="viewInterviewFeedback(this.interviewRoundDetails?.feedback, this.candidateDetails?.name, this.interviewRoundDetails?.interviewDetails?.inteviewDate, interviewerDetails.userID, interviewerDetails.name )"></button>
+                              </div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-12 mt-3 align-items-center">
+                              <div class="col-md-2 label" style="width: 20.4%">Candidate Feedback</div>
+                              <div class="col-md-8">
+                                 <button type="button" pButton
+                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="'View Candidate Feedback'"
+                                    (click)="viewCandidateFeedback(this.interviewRoundDetails?.interviewFeedback, this.candidateDetails?.name, this.interviewRoundDetails?.interviewDetails?.inteviewDate)"></button>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+               }
+               } @else {
+               <p>No Interview Details</p>
+               }
+
+               @if(this.interviewRoundDetails?.interviewDetails?.interviewType == 1){
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Feedback
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Interview Round</div>
+                              <div class="col-md-6 label-text">: Round {{this.interviewRoundDetails?.round}}</div>
+                           </div>
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-12 mt-3 align-items-center">
+                              <div class="col-md-2 label" style="width: 20.4%">Interview Score</div>
+                              <div class="col-md-8 ">
+                                 <button type="button" pButton
+                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="'View Result'" (click)="viewInterviewScore()"></button>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+               }
+
+
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Interview Recording Link
+                     </ng-template>
+                     <div class="d-flex align-items-center">
+                        <span class="material-symbols-outlined" style="width: 28px">
+                           play_circle
+                        </span>
+                        <div class="label" style="cursor: pointer;"
+                           (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
+                           Click here to view interview video</div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+            </div>
+            }
+            <button type="button" class="p-button-link mt-2" (click)="onBack()">Back</button>
+         </div>
+      </div>
+      <hb-email-footer></hb-email-footer>
+   </div>
+</div>
+
+@if(videoPopup){
+<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }"
+   [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false" cl>
+   @if( !this.videoLink){
+   <div class="gap-4" style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
+      <ng-container *ngFor="let video of this.videoLinks; let i=index">
+         <div class="d-flex flex-col align-items-center" style="width: 100%">
+            <video class="w-100 thumbnail" (click)="onClickVideo(video)">
+               <source [src]='video.accessLink'>
+            </video>
+            <label class="mt-2" for="recording">Recording {{i+1}}</label>
+         </div>
+      </ng-container>
+   </div>
+   }
+
+   @if(this.videoLink){
+   <video class="w-100 thumbnail" controls autoplay>
+      <source [src]='this.videoLink'>
+   </video>
+   <button *ngIf="this.videoLinks" type="button" class="p-button-link mt-2" (click)="onVideoBack()">Back</button>
+   }
+</p-dialog>
+}
+
+
+@if(botResultPopup){
+<p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+   [style]="{ width: '45vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false"
+   [contentStyle]="{'overflow':'auto'}">
+   <div class="row align-items-center botInterview-content">
+      <div class="col-md-6">
+         <div style="font-size: 20px; font-weight: 500;line-height:36px">EBot Interview</div>
+         <div class="date"><i class="pi pi-calendar me-2"
+               style="color:#01AB2C;"></i>{{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate'
+            || 'N/A'}}</div>
+      </div>
+      <div class="col-md-6">
+         <div class="d-flex flex-col align-items-center totalscore">
+            <div class="score">
+               <span>{{this.botResultData.score}}/</span>
+               {{this.botResultData.totalScore}}
+            </div>
+            <div class=" d-flex gap-2 align-items-end" style="font-size:20px"><span class="material-symbols-outlined"
+                  style="color:#01AB2C;">
+                  article
+               </span>Total Score</div>
+         </div>
+      </div>
+   </div>
+   <div class="row justify-content-center mt-4">
+      <ng-container *ngFor="let botData of this.botResultData.botInterviewResult">
+         <div class="col-lg-4 col-md-6 col-12">
+            <div class="ind-score text-center">
+               <div class="score">
+                  <span style="color: #1BA80F;">{{botData.score}}/</span>
+                  {{botData.totalScore}}
+               </div>
+               <div class="mt-3" style="font-size: 20px;">{{botData.skillID | idToNamePipe:'skillID' | async}}</div>
+            </div>
+         </div>
+      </ng-container>
+
+   </div>
+</p-dialog>
+}

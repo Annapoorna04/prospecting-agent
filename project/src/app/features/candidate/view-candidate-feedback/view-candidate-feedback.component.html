@@ -1,0 +1,46 @@
+<div>
+   <div class="container-fluid" style="padding: 0 35px;">
+      <div class="d-flex justify-content-between mt-3 align-items-center header">
+         <span>View Candidate Feedback</span>
+         <a class="green d-flex align-items-center" routerLink="/" style="padding: 10px 0px;"><span
+               class="material-symbols-outlined">
+               home
+            </span><a class="mt-1">DASHBOARD</a></a>
+      </div>
+      <div class="tile mt-4">
+         <div class="row">
+            <div class="col-md-4">
+               <label for="date">Date</label>
+            </div>
+            <div class="col-md-6">
+              : {{this.interviewData?.inteviewDate | date: 'mediumDate'}}
+            </div>
+         </div>
+         <div class="row">
+            <div class="col-md-4">
+               <label for="js-name">Jobseeker Name</label>
+            </div>
+            <div class="col-md-6">
+               : {{this.interviewData?.candidate}}
+            </div>
+         </div>
+      </div>
+
+      <div class="tile mt-4">
+         <label for="any-ques">Any Questions?</label>
+         <div>{{this.feedbackData.question}}</div>
+      </div>
+
+      <div class="tile mt-4">
+         <label for="feel-about-interview">How did you feel about the interview?</label>
+         <div>{{this.feedbackData.feedback}}</div>
+      </div>
+
+      <div class="tile mt-4">
+         <label for="toughness-interview">On scale on 1 to 5 how tough was the interview?</label>
+         <div>{{this.feedbackData.rating}}</div>
+      </div>
+
+      <button type="button" class="p-button-link mt-4" (click)="onBack()">Back</button>
+   </div>
+</div>

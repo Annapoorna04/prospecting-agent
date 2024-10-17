@@ -1,0 +1,558 @@
+<div class="page-container">
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+
+        <div class="container-fluid p-4">
+            <div class="row pt-3 mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h3 class="inner-page-title m-0">Company User</h3>
+                        <div class="d-flex gap-2 align-items-center" style="cursor: pointer;"
+                            routerLink="/company/dashboard">
+                            <span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
+                                home
+                            </span>
+                            <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tile mt-3" *ngIf="companyService.getRoleManagementPrivilege(3,'Update')">
+                <label class="mb-3" style="color: black; font-size: 18px;" for="bulk-upload">Bulk Upload</label>
+                <form action="">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-lg-4 col-md-5 col-12 d-flex flex-lg-row flex-md-row flex-column">
+                            <div class="input-group ">
+                                <input type="text" class="form-control" id="form-control" placeholder="Upload File"
+                                    aria-label="Upload File" readonly aria-describedby="basic-addon2"
+                                    (click)="initFileUpload()">
+                                <span class="input-group-text uploadFile__svg" id="basic-addon2">
+                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M23.301 2.04L21.4635 0H6.993C5.949 0 5.5455 0.774 5.5455 1.3785V6.8235H7.575V2.4795C7.575 2.2485 7.77 2.0535 7.995 2.0535H18.3495C18.5775 2.0535 18.6915 2.094 18.6915 2.2815V9.5115H26.061C26.3505 9.5115 26.463 9.6615 26.463 9.8805V27.5355C26.463 27.9045 26.313 27.96 26.088 27.96H7.995C7.88343 27.9573 7.77727 27.9113 7.69892 27.8319C7.62056 27.7524 7.57613 27.6456 7.575 27.534V25.92H5.559V28.4625C5.532 29.3625 6.012 30 6.993 30H27.09C28.14 30 28.4985 29.2395 28.4985 28.5465V7.7805L27.9735 7.2105L23.2995 2.0415L23.301 2.04ZM20.754 2.28L21.3345 2.931L25.2285 7.2105L25.443 7.47H21.4635C21.1635 7.47 20.973 7.4205 20.8935 7.32C20.814 7.2225 20.7675 7.065 20.754 6.8505V2.28ZM19.119 16.0005H25.9845V18.0015H19.1175V16.0005H19.119ZM19.119 12.0015H25.9845V14.001H19.1175V12L19.119 12.0015ZM19.119 20.001H25.9845V22.002H19.1175V20.001H19.119ZM1.5 8.439V24.4395H17.1975V8.439H1.5ZM9.3495 17.745L8.3895 19.212H9.3495V21H4.524L8.025 15.735L4.923 11.001H7.515L9.351 13.755L11.1855 11.001H13.776L10.668 15.735L14.1735 21H11.484L9.3495 17.745Z"
+                                            fill="white" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-12">
+                            <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
+                        </div>
+                        <div
+                            class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
+                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Invite User"
+                                class="p-button-primary " routerLink="/company/users/add-user"></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- table-------------------------------------------------------------- -->
+            <div class="companyUser__title mt-3">
+                <form [formGroup]="searchForm" class="companyUser__content">
+                    <div class="row g-4">
+                        <div class="col-lg-6 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row align-items-start align-items-lg-center align-items-md-center gap-3"
+                            style="margin-top: 24px;">
+                            <label for="" class="m-0" style="color: black;"> Search:</label>
+                            <input type="text" [formControlName]="'searchStr'" placeholder="Ex: Name, Email..."
+                                class="search__input">
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-12">
+                            <div class="row g-4">
+                                <div class="col-lg-6 col-md-6 col-12">
+                                    <ng-select [formControlName]="'accessLevel'"  (change)="getCompanyUsers()" placeholder="Access Level">
+                                        <ng-option *ngFor="let role of allRoles"
+                                            [value]="role?.companyRoleName">{{role?.companyRoleName}}</ng-option>
+                                    </ng-select>
+                                </div>
+                                <div class="col-lg-6 col-md-6 col-12">
+                                    <ng-select [formControlName]="'action'" placeholder="Action"
+                                        (change)="getCompanyUsers()">
+                                        <ng-option value="active">Active</ng-option>
+                                        <ng-option value="inactive">Inactive</ng-option>
+                                        <ng-option value="reject">Rejected</ng-option>
+                                        <ng-option value="pending">Pending</ng-option>
+                                        <ng-option value="deleted">Deleted</ng-option>
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="card">
+                    <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th scope="col" style="width:10%;text-align: center;">
+                                    <span>
+                                        <p-checkbox name="groupname" value="a"></p-checkbox>
+                                    </span>
+                                </th>
+                                <th scope="col" pSortableColumn="firstName" style="width:20%;text-align: center;">First Name
+                                    <p-sortIcon field="firstName"></p-sortIcon>
+                                </th>
+                                <th scope="col" pSortableColumn="lastName" style="width:20%;text-align: center;">Last Name
+                                    <p-sortIcon field="lastName"></p-sortIcon>
+                                </th>
+                                <th scope="col" pSortableColumn="email" style="width:20%;text-align: center;">Email <p-sortIcon
+                                        field="email"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="roleName" style="width:20%;text-align: center;">Access Level
+                                    <p-sortIcon field="roleName"></p-sortIcon>
+                                </th>
+                                <th scope="col" pSortableColumn="invitationStatus" style="width:20%;text-align: center;">Invitation Status
+                                    <p-sortIcon field="invitationStatus"></p-sortIcon>
+                                </th>
+                                <th scope="col" style="width:20%;text-align: center;">Status</th>
+                                <th scope="col" style="width:20%;text-align: center;"
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
+                                    Action </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-user let-i="rowIndex">
+                            <tr>
+                                <td style="text-align: center;">
+                                    <p-checkbox name="groupname" value="a"></p-checkbox>
+                                </td>
+                                <td>{{user?.firstName}}</td>
+                                <td>{{user?.lastName}}</td>
+                                <td>{{user?.email}}</td>
+                                <td style="cursor: pointer;">
+                                    @if(user?.userID > 0){
+                                        <ng-container *ngIf="user?.companyUserRoles?.length > 0">
+                                            <span *ngFor="let data of user?.companyUserRoles;let last = last">
+                                                {{data?.companyRoleName}}
+                                                <span *ngIf="!last">,</span>
+                                            </span>
+                                        </ng-container>
+                                    } @else {
+                                        {{user?.designation}}
+                                    }
+                                    <ng-container *ngIf="user?.companyUserRoleIDs?.length == 0">
+                                        {{user?.roleName}}
+                                    </ng-container>
+                                </td>
+                                <td>
+                                    {{user?.invitationStatus}}
+                                </td>
+                                <td>
+                                    <span>
+                                        <span [ngClass]="{
+                                                'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
+                                              }">
+                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
+                                            !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' :
+                                            'Inactive' }}
+                                        </span>
+                                    </span>
+                                </td>
+                                <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
+                                    @if(user?.userID > 0){
+                                        <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
+                                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' && companyService.getRoleManagementPrivilege(3,'Update')) ||
+                                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
+                                            <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit"
+                                                tooltipPosition="top">
+                                                <span class="material-symbols-outlined">
+                                                    edit_square
+                                                </span>
+                                            </div>
+                                            }
+    
+                                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
+                                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
+                                            @if(user.isActive){
+    
+                                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
+                                                class="me-2 p-button-danger actionButtons" type="button" pButton
+                                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
+                                                label="Deactivate"></button>
+                                            } @else {
+                                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
+                                                class="me-2 p-button-primary actionButtons" type="button" pButton
+                                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )"
+                                                label="Activate"></button>
+                                            }
+                                            }
+                                            <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted )"
+                                                style="cursor: pointer;">
+                                                <svg (click)="approveUser(i)" width="100" height="31" viewBox="0 0 100 31"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="100" height="31" rx="5" fill="#1BA80F" />
+                                                    <path d="M11 15.6229L14.7486 19.3714L24.12 10" stroke="white"
+                                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <text x="60%" y="50%" dominant-baseline="middle" text-anchor="middle"
+                                                        fill="white" font-size="12" font-family="Arial">
+                                                        Approve
+                                                    </text>
+                                                </svg>
+    
+                                            </div>
+                                            <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted)"
+                                                style="cursor: pointer;">
+                                                <svg (click)="rejectUser(i)" width="80" height="31" viewBox="0 0 80 31"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="31" rx="5" fill="#EF1010" />
+                                                    <path
+                                                        d="M13.2344 21.44L18.6452 15.72M18.6452 15.72L24.056 10M18.6452 15.72L13.2344 10M18.6452 15.72L24.056 21.44"
+                                                        stroke="white" stroke-width="2" stroke-linecap="round"
+                                                        stroke-linejoin="round" />
+                                                    <text x="60%" y="50%" dominant-baseline="middle" text-anchor="middle"
+                                                        fill="white" font-size="12" font-family="Arial">
+                                                        Reject
+                                                    </text>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="user?.isDeleted" style="text-align: center;">
+                                            User Deleted
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <div style="    width: 100%;
+                    display: flex;
+                    justify-content: end;
+                    align-items: end;">
+                        <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
+                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10,20,30]"></p-paginator>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+
+    <p-dialog [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
+        <h5>Are you sure?</h5>
+        <p>Please give a valid reason</p>
+        <hb-textarea></hb-textarea>
+        <button pButton class="p-button-danger me-2 mb-3" label="Reject"></button>
+        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary mb-3"></button>
+    </p-dialog>
+</div>
+
+<p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteUserModal" [modal]="true"
+    [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '40vw'}" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <h4>Are you sure?</h4>
+        <p>Do you really want to delete this user? This action cannot be undone.</p>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <div style="display: flex;flex-direction: row;gap: 4px;justify-content: end;">
+            <button [disabled]="disableDelete" pButton class="p-button-danger" type="button" label="Delete"
+                (click)="onUserDelete()"></button>
+            <button [disabled]="disableDelete" pButton type="button" label="Cancel" (click)="toggleDeleteUserModal()"
+                class="p-button-outlined p-button-tertiary"></button>
+        </div>
+
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Title" header="{{assignRole.userId+'. ' + assignRole.userName}}" [(visible)]="assignRole.showPopup"
+    [modal]="true" [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '30vw'}" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+
+        <label for="set-access">Set Access Level<span class="mandatory">*</span></label>
+        <div class="form-check mt-3" *ngFor="let role of allRoles; let i = index">
+            <input (change)="roleChanged(role.companyRoleID, $event)" class="form-check-input" type="checkbox"
+                [id]="'defaultCheck'+i" [checked]="role.checked">
+            <label class="form-check-label ms-1" [for]="'defaultCheck'+i">
+                {{role.companyRoleName}}
+            </label>
+        </div>
+        <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
+    </ng-template>
+    8852
+    <ng-template pTemplate="footer">
+        <div style="display: flex; flex-direction: row; gap: 4px;">
+            <button pButton class="p-button-primary" type="button" label="Update " (click)="updateRole()"></button>
+            <button pButton type="button" label="Cancel" (click)="toggleAssignRolePopup()"
+                class="p-button-outlined p-button-tertiary"></button>
+        </div>
+
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Title" header="Header" [(visible)]="editUserModal" [modal]="true"
+    [style]="{width: '50vw', 'min-height': '500px'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="header">
+        <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <form [formGroup]="editUserForm">
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Email" [required]="true"
+                        requiredErrorMessage="Please enter Email address" [control]="editUserForm.controls.email">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('email')?.errors?.['required']">Please enter Email Address.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="First Name" [required]="true"
+                        requiredErrorMessage="Please enter First Name" [control]="editUserForm.controls.firstName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('firstName')?.errors?.['required']">Please enter First Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <hb-textinput ngDefaultControl label="Last Name" [required]="true"
+                        requiredErrorMessage="Please enter Last Name" [control]="editUserForm.controls.lastName">
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="editUserForm.get('lastName')?.errors?.['required']">Please enter Last Name.
+                            </small>
+                        </ng-container>
+                    </hb-textinput>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Phone Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.phoneISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Phone Number"
+                                [control]="editUserForm.controls.phone">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('phone')?.errors?.['required']">Please enter Phone
+                                        Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Mobile Number</label>
+
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
+                                [showClear]="false" [control]="editUserForm.controls.mobileISDCode"
+                                [options]="isdCodes ?? []"></hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-8">
+                            <hb-textinput ngDefaultControl [required]="true"
+                                requiredErrorMessage="Please enter Mobile Number"
+                                [control]="editUserForm.controls.mobile">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="editUserForm.get('mobile')?.errors?.['required']">Please enter Mobile
+                                        Number.
+                                    </small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label for="phoneNumber">Access Level</label>
+                    <hb-dropdown optionLabel="role" optionValue="role" [required]="true" [showClear]="false"
+                        [control]="editUserForm.controls.roleName" [options]="userTypes"></hb-dropdown>
+                </div>
+            </div>
+            <div class="row">
+                <p-checkbox formControlName="isActive" label="Is Active" value="Is Active" [binary]="true"></p-checkbox>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton class="p-button-primary" type="button" label="Update" (click)="onUserUpdate()"></button>
+        <button pButton type="button" label="Cancel" (click)="toggleEditUserModal()"
+            class="p-button-outlined p-button-tertiary"></button>
+    </ng-template>
+</p-dialog>
+
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw,80%,700px)'}">
+    <ng-template pTemplate="header">
+        <h2>Confirmation</h2>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+            (click)="cd.reject()"></button>
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+            (click)="cd.accept()"></button>
+    </ng-template></p-confirmDialog>
+
+<p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true" [style]="{width: 'clamp(40vw,80%,700px)'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <input type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)">
+        <div style="font-size: 12px;padding-left: 10px;color:#D32F2F;">*Only XLSX files are supported.</div>
+        <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
+            <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="uploadClicked()"
+                [disabled]="!fileSelected"></button>
+            <button pButton type="button" label="Back" class="p-button-danger" (click)="closeBulkUpload()"></button>
+        </div>
+    </ng-template>
+
+</p-dialog>
+
+<p-dialog [breakpoints]="{ '960px': '80vw' }" [style]="{ width: '80vw' }" [draggable]="false"
+    header="Bulk Upload Summary" [(visible)]="showBulkErrorReportTrue" [modal]="true"
+    [contentStyle]="{'overflow':'auto'}" [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000"
+    [resizable]="false" (onHide)="ngOnInit()">
+    <ng-template pTemplate="body">
+
+        <div style="display: flex;flex-direction: column;gap: 10px;">
+            <div class="" style="gap: 10px;">
+                <div>Total Data: {{finalResult.total}}</div>
+                <div>Total uploaded: {{ finalResult.successData.length}}</div>
+                <div>Total rejected: {{finalResult.failureData.length}}</div>
+            </div>
+
+            <div>
+                Below is the report of rejected records.
+            </div>
+
+            <table aria-describedby="rejected records" class="table" [formGroup]="userListForm">
+                <thead class="thead-dark"
+                    style="background-color: #25BD18 !important; color: white !important; text-align: center;">
+                    <tr>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">S.N</th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">Firstname
+                        </th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">Lastname
+                        </th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">Email
+                        </th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">Role</th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">Error
+                            Remarks
+                        </th>
+                        <th scope="col" style="background-color: #25BD18 !important; color: white !important;">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <ng-container formArrayName="data">
+                        <tr *ngFor="let data of userListArray.controls; let pointIndex = index"
+                            [formGroupName]="pointIndex">
+                            <th scope="col" style="background: none !important;">{{pointIndex + 1}}.</th>
+                            <td>
+                                <div class="w-full">
+
+                                    <input [type]="'text'" class="w-100"
+                                        [ngClass]="{ 'ng-dirty ng-invalid': userListArray.controls[pointIndex].get('FirstName')?.invalid && userListArray.controls[pointIndex].get('FirstName')?.touched }"
+                                        pInputText formControlName="FirstName" [placeholder]="'FirstName'" />
+                                    <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userListArray.controls[pointIndex].get('FirstName')?.touched && userListArray.controls[pointIndex].get('FirstName')?.errors?.['required']">Please
+                                            enter first name .
+                                        </small>
+                                    </ng-container>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="w-full">
+                                    <input [type]="'text'" class="w-100"
+                                        [ngClass]="{ 'ng-dirty ng-invalid': userListArray.controls[pointIndex].get('LastName')?.invalid && userListArray.controls[pointIndex].get('LastName')?.touched }"
+                                        pInputText formControlName="LastName" [placeholder]="'LastName'" />
+                                    <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userListArray.controls[pointIndex].get('LastName')?.touched && userListArray.controls[pointIndex].get('LastName')?.errors?.['required']">Please
+                                            enter last name .
+                                        </small>
+                                    </ng-container>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="w-full">
+                                    <input [type]="'text'" class="w-100"
+                                        [ngClass]="{ 'ng-dirty ng-invalid': userListArray.controls[pointIndex].get('Email')?.invalid && userListArray.controls[pointIndex].get('Email')?.touched }"
+                                        pInputText formControlName="Email" [placeholder]="'Email'" />
+                                    <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userListArray.controls[pointIndex].get('Email')?.touched && userListArray.controls[pointIndex].get('Email')?.errors?.['required']">Please
+                                            enter email.
+                                        </small>
+                                    </ng-container>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="w-full">
+                                    <p-dropdown [options]="allRoles" formControlName="CompanyRoleIDs"
+                                        [optionLabel]="'companyRoleName'" [optionValue]="'companyRoleID'"
+                                        [placeholder]="'Role'" [resetFilterOnHide]="true" [appendTo]="'body'"
+                                        [filter]="true">
+                                    </p-dropdown>
+                                    <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="userListArray.controls[pointIndex].get('CompanyRoleIDs')?.touched && userListArray.controls[pointIndex].get('CompanyRoleIDs')?.errors?.['required']">Please
+                                            enter role.
+                                        </small>
+                                    </ng-container>
+                                </div>
+                            </td>
+
+                            <td> {{ userListArray.controls[pointIndex].get('remarks')?.value}} </td>
+                            <td>
+                                <svg pTooltip="Remove user data " style="cursor:pointer"
+                                    (click)="removekeyUserListData(pointIndex)" width="25" height="25"
+                                    viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
+                                        fill="#FF1925" />
+                                </svg>
+                            </td>
+                        </tr>
+                    </ng-container>
+
+                </tbody>
+            </table>
+
+            <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
+
+                <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="reUploadData()"
+                    [disabled]="!fileSelected"></button>
+
+                <button pButton type="button" label="Close" class="p-button-danger" (click)="closeErrorPopup()"
+                    (click)="ngOnInit()"></button>
+            </div>
+        </div>
+
+    </ng-template>
+
+</p-dialog>
+
+<hb-spinner></hb-spinner>

@@ -1,0 +1,49 @@
+<footer>
+    <div class="color-bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <p class="privacy mt-3">
+                        <small> © {{currentYear}} HiperBrains |
+                            <a [routerLink]="loginData ? '/jobseeker/candidate-jobs': '/jobs'"
+                                class="forgot-password-link">Careers</a> |
+                            <a class="forgot-password-link" (click)="showDialog()">Privacy Policy</a>
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p-dialog header="Privacy Policy" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }">
+        <div class="signup-tc mt-3">
+            <p>HiperBrains is a company that values the privacy of its users and is committed to ensuring that their
+                personal data is handled in compliance with the relevant laws and regulations. The collection,
+                processing, and use of personal data are guided by the principles of transparency, purpose limitation,
+                data minimization, accuracy, storage limitation, and confidentiality.</p>
+
+            <p>Users are required to provide accurate and complete personal data without the knowledge or consent of
+                third parties. Any personal data that is no longer necessary for the purposes for which it was collected
+                will be securely deleted or anonymized. HiperBrains ensures that user data is protected by implementing
+                various technical and organizational security measures, such as firewalls, restricted access, Secure
+                Socket Layer (SSL), malware protection, and IT authentication, to safeguard against unauthorized access,
+                alteration, or destruction.</p>
+
+            <p>Users have the right to access, rectify, cancel, and oppose the use of their personal data, which can be
+                done through the contact forms provided on the website or by sending an email to <a
+                    href="mailto: support@hiperbrains.com">{{'support@hiperbrains.com.'}}</a> HiperBrains will respond
+                to any requests within a reasonable timeframe, as required by law.</p>
+
+            <p>HiperBrains collects user data through various contact methods, such as email, to provide information
+                about the products and services offered and to assist users who require it. The collected data is used
+                only for the intended purposes, which include answering queries, providing appropriate solutions, and
+                keeping users informed through emails, newsletters, and blog updates.</p>
+
+            <p>In addition, HiperBrains is fully GDPR-compliant, and its privacy policy outlines the reasons for
+                collecting personal information, how it will be used, and the measures taken to protect it. Users can
+                rest assured that their personal data is collected and processed only for legitimate purposes, and is
+                protected through various technical and organizational measures. If users have any questions or
+                concerns, they can contact HiperBrains for more information.</p>
+        </div>
+    </p-dialog>
+</footer>

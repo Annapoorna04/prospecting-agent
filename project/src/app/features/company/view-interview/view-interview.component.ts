@@ -1,0 +1,180 @@
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { CompanyService } from '../services/company.service';
+import { CandidateDetails, JobDetails } from '../models/company.model';
+import { UserService } from '../../../shared/services/user.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+
+@Component({
+  selector: 'hb-view-interview',
+  templateUrl: './view-interview.component.html',
+  styleUrl: './view-interview.component.scss'
+})
+export class ViewInterviewComponent {
+
+  interviewId: number | null = null;
+  selectedStep: number = 0;
+  prevStepIndex = 0;
+  items: any[] = []
+  candidateDetails?: CandidateDetails
+  jobDetails?: JobDetails;
+  interviewRoundDetails: any;
+  userLoginType: string = '';
+  videoPopup: boolean = false;
+  @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
+  botResultPopup: boolean = false;
+  botResultData: any;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private userService: UserService,
+    private toastService: MessageService,
+    private companyService: CompanyService,
+    private spinnerService: LoadingSpinnerService,
+    private availabilityService: AvailabilityService
+  ) {
+    const routerState = this.router.routerState.snapshot.url.split('/');
+    this.userLoginType = routerState[1]
+  }
+
+  ngOnInit() {    
+    this.route.paramMap.subscribe((e: any) => {
+      if (e.params) {
+        this.interviewId = e.params.id
+      }
+    })
+    this.getInterviewDetails();
+  }
+
+  getInterviewDetails() {
+    this.spinnerService.showLoading();
+    this.companyService.getInterviewDetails(this.interviewId).subscribe(data => {
+      console.log(data)
+      if (data.success) {
+        this.spinnerService.hideLoading();
+        this.candidateDetails = data.data?.candidateDetails;
+        this.jobDetails = data.data?.jobDetails;
+        this.items = []
+        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
+        if(this.selectedStep < 0) this.selectedStep = 0
+        this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
+        let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+        this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
+        this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+        this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+        
+        data.data.interviewRoundDetails.forEach((item: any, index: number) => {
+          this.items.push({
+            label: `Round ${index + 1}`,
+            command: (event: any) => {
+              this.interviewRoundDetails = item
+              let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+              this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+              this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+              this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+            }
+          })
+        })
+        
+        this.toastService.add({
+          summary: 'Success - View Interview',
+          severity: 'success',
+          detail: 'Interview details successfully loaded.'
+        });
+      }
+    }, error => {
+      this.spinnerService.hideLoading();
+      this.toastService.add({
+        summary: 'Error - View Interview',
+        severity: 'error',
+        detail: this.userService.getErrorMassage()
+      });
+    })
+
+  }
+
+
+  viewInterviewFeedback(feedbacks: any, jobseekerName: string | undefined, date: any, userId: number, interviewerName: string) {
+    let feedback = feedbacks.find((f: any) => f.interviewerID === userId)
+    let feedbackData = { ...feedback, jobseekerName: jobseekerName, date: date, interviewerName: interviewerName }
+    this.router.navigateByUrl(`company/view-interview/interviewer-feedback/${this.interviewId}`, { state: feedbackData })
+  }
+
+  viewCandidateFeedback(interviewFeedback: any, jobseekerName: string | undefined, date: any) {
+    let feedbackData = { ...interviewFeedback, jobseekerName: jobseekerName, date: date }
+    this.router.navigateByUrl(`company/view-interview/candidate-feedback/${this.interviewId}`, { state: feedbackData })
+  }
+
+  featureType(): string {
+    if(this.userLoginType === 'interviewer'){
+      return 'interviewer';
+    } else if(this.userLoginType === 'jobseeker'){
+      return 'candidate'
+    } else return 'company'
+  }
+
+  onBack(){
+    window.history.back();
+  }
+
+  videoLinks: any;
+  videoLink: string | null = null;
+
+  onClickInterviewVideo(interviewScheduleID: number){
+    this.spinnerService.showLoading();
+    this.companyService.getinterviewrecordingsaccesslink(interviewScheduleID).subscribe({
+      next: (res: any) => {
+        if(res.success) {
+          this.spinnerService.hideLoading();
+          if (res.data.length > 1) {
+            this.videoLinks = null
+            this.videoLinks = res.data;
+            this.videoLink = null;
+          } else if (res.data.length == 1) {
+            this.videoLink = null
+            this.videoLink = res.data[0].accessLink;
+            this.videoLinks = null
+          }
+          this.videoPopup = true;
+        }
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Error - View Recording',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+
+    })
+  }
+
+  onClickVideo(video: any) {
+    this.videoLink = video.accessLink;
+  }
+
+  onVideoBack(){
+    this.videoLink = null;
+  }
+
+  viewInterviewScore(){
+    this.spinnerService.showLoading()
+    this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hideLoading()
+        this.botResultPopup = true;
+        this.botResultData = res.data
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading()
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+  }
+}

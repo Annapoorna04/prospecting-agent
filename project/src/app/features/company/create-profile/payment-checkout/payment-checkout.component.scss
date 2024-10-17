@@ -1,0 +1,161 @@
+.cc-selector input {
+    margin: 0;
+    padding: 0;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    float: left;
+    border: none;
+}
+
+.cc-selector-2 input {
+    position: absolute;
+    z-index: 999;
+}
+
+.text-wrapper {
+    word-wrap: break-word;
+    overflow-wrap: 'anywhere';
+}
+
+.visa {
+    background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/visa.png);
+    background-position: center;
+}
+
+.mastercard {
+    background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/Maestro.png);
+    background-position: center;
+}
+
+.paypal {
+    background-image: url(https://hiperbrainsdevstorage.blob.core.windows.net/app-images/paypal.png);
+    background-position: center;
+}
+
+.cc-selector-2 input:active+.drinkcard-cc,
+.cc-selector input:active+.drinkcard-cc {
+    opacity: .9;
+}
+
+.cc-selector-2 input:checked+.drinkcard-cc,
+.cc-selector input:checked+.drinkcard-cc {
+    -webkit-filter: none;
+    -moz-filter: none;
+    filter: none;
+}
+
+.drinkcard-cc {
+    cursor: pointer;
+    background-size: contain;
+    background-repeat: no-repeat;
+    display: inline-block;
+    width: 133px;
+    height: 58px;
+    text-align: center;
+    margin-right: 5px;
+    -webkit-transition: all 100ms ease-in;
+    -moz-transition: all 100ms ease-in;
+    transition: all 100ms ease-in;
+    -webkit-filter: brightness(1.8) grayscale(1) opacity(.7);
+    -moz-filter: brightness(1.8) grayscale(1) opacity(.7);
+    filter: brightness(1.8) grayscale(1) opacity(.7);
+    border: 1px solid #4caf50;
+}
+
+.drinkcard-cc:hover {
+    -webkit-filter: brightness(1.2) grayscale(.5) opacity(.9);
+    -moz-filter: brightness(1.2) grayscale(.5) opacity(.9);
+    filter: brightness(1.2) grayscale(.5) opacity(.9);
+}
+
+.payment-head {
+    width: 100%;
+    margin-top: 40px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.head-title {
+    color: #000000;
+    font-size: 24px;
+    font-weight: 600;
+
+}
+
+.h5-override {
+    margin-bottom: 0px
+}
+
+.payment-body-content-amount {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1BA80F;
+    padding-left: 10px
+}
+
+.payment-body-sub-type {
+    font-size: 16px;
+    color: black
+}
+
+.payment-body-sub-detail {
+    border-right: 2px solid #D8DFE6;
+}
+
+.payment-body-sub-body {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+}
+
+.payment-body-desc {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1BA80F;
+    border-bottom: 1px solid #D8DFE6;
+}
+
+.p-dialog .p-dialog-header .p-dialog-header-icon {
+    color: black !important;
+}
+
+.p-dialog .p-dialog-header {
+    background: none !important;
+}
+
+.blur-backdrop {
+    backdrop-filter: blur(5px);
+    /* Adjust the blur strength as needed */
+}
+
+.tile {
+    padding: 40px;
+}
+
+@media (max-width: 575.98px) {
+    .tile {
+        padding: 12px;
+    }
+
+    .payment-head {
+        margin-top: 150px;
+    }
+
+    .head-title {
+        color: #000000;
+        font-size: 16px;
+        font-weight: 600;
+    }
+}
+
+/* For medium devices (576px to 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {}
+
+/* For large devices (992px to 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {}
+
+/* For extra-large devices (1200px and above) */
+@media (min-width: 1200px) {}

@@ -1,0 +1,33 @@
+<div>
+    <label for="label" *ngIf="label" class="block">{{ label }} <span *ngIf="required" class="label-required">*</span></label>
+    <div class="p-inputgroup" *ngIf="inputGroup; else normalField">
+        <ng-content select="[leftIcon]"></ng-content>
+        <input
+            type="email"
+            class="w-100"
+            [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
+            pInputText
+            [formControl]="control"
+            [placeholder]="placeholder"
+            [readonly]="readonly"
+            (blur)="handleBlur($event)"
+            (change)="handleChange($event)"
+        />
+        <ng-content select="[rightIcon]"></ng-content>
+    </div>
+    <ng-template #normalField>
+        <input
+            type="email"
+            class="w-100"
+            [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
+            pInputText
+            [formControl]="control"
+            [readonly]="readonly"
+            [placeholder]="placeholder"
+            (change)="handleChange($event)"
+        />
+    </ng-template>
+    <ng-container *ngIf="control.touched">
+        <ng-content select="[errorMessages]"></ng-content>
+    </ng-container>
+</div>

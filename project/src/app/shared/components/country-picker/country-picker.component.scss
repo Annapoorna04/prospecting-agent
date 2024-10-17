@@ -1,0 +1,82 @@
+.ng-select.ng-select-single .ng-select-container .ng-value-container,
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+    padding-left: 5% !important;
+}
+
+.ng-select.ng-select-single .ng-select-container {
+    height: 44px !important;
+}
+
+.formValid {
+    border: 1px solid rgb(189, 189, 189) !important;
+}
+
+.formInValid {
+    border: 1px solid red !important;
+}
+
+.word-inside-input {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translatey(-50%);
+    color: #1BA80F;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.verified-mobile {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translatey(-50%);
+    color: #1BA80F;
+    font-size: 12px;
+}
+
+.phone-section {
+    // width: 55%;
+    // flex: 2;
+    width: 100%;
+    position: relative;
+}
+
+.country {
+    width: 45%
+}
+
+.phone-main-section {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+}
+
+@media screen and (max-width: 547px) {
+    .phone-main-section {
+        flex-direction: row !important;
+        gap: 10px !important;
+    }
+
+    // ::ng-deep .phone-main-section app-country-picker ng-select {
+    //     width: 95% !important;
+    // }
+
+    // ::ng-deep .p-inputtext {
+    //     width: max-content !important;
+    // }
+    .country {
+        width: 100%
+    }
+}
+
+@media screen and (max-width: 440px) {
+    .phone-section {
+        width: 100%;
+    }
+
+    .phone-main-section {
+        flex-wrap: wrap;
+    }
+}

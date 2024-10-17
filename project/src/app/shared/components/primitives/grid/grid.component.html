@@ -1,0 +1,120 @@
+<p-table #dt1 [value]="data" [(selection)]="selectedItems" sortMode="multiple" [paginator]="paginator" [rows]="rows"
+    [globalFilterFields]="globalFilterOptions" [selectionMode]="selectionMode" (onRowSelect)="onRowSelect($event)"
+    (onRowUnselect)="onRowUnSelect($event)">
+    <ng-container *ngIf="globalFilterOptions.length > 0">
+        <ng-template pTemplate="caption">
+            <div class="d-flex">
+                <span class="p-input-icon-left ms-auto">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" style="padding: 40px 20px;" (input)="handleGlobalFilter($event)"
+                        placeholder="Search keyword" />
+                </span>
+            </div>
+        </ng-template>
+    </ng-container>
+    <ng-template pTemplate="header">
+        <tr>
+            <th scope="col" *ngIf="enableCheckboxSelection">
+                <p-tableHeaderCheckbox (click)="onHeaderCheckboxClicked($event)"></p-tableHeaderCheckbox>
+            </th>
+            <ng-container *ngFor="let col of headerColumns">
+                <th scope="col" class="head-column-table" *ngIf="!col.sortable; else sortableHeadCell">
+                    {{ col.title }}
+                </th>
+                <ng-template #sortableHeadCell>
+                    <th scope="col" [pSortableColumn]="col.field">
+                        <div style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
+                            <span style="width: auto;">{{ col.title }}</span>
+                            <p-sortIcon [field]="col.field" style="color: white;"></p-sortIcon>
+                        </div>
+
+                    </th>
+                </ng-template>
+            </ng-container>
+            <th scope="col" *ngIf="actions">Actions</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+        <tr [pSelectableRow]="item" 
+            *ngIf="(selectionMode === 'single' || selectionMode === 'multiple'); else withoutRowSelection"
+            (click)="onRowClick()">
+            <ng-container *ngFor="let cell of headerColumns;">
+                <td>{{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}</td>
+            </ng-container>
+            <td *ngIf="actions">
+                <ng-container *ngIf="customActions.length === 0; else customActionsContainer">
+                    <button pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action"
+                        (click)="onActionClick('VIEW', item,rowIndex)"></button>
+                    <button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
+                        (click)="onActionClick('EDIT', item,rowIndex)"></button>
+                    <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
+                        (click)="onActionClick('DELETE', item,rowIndex)"></button>
+                </ng-container>
+                <ng-template #customActionsContainer>
+                    <button pButton pRipple *ngFor="let action of customActions" [icon]="action.icon"
+                        [class]="action.classList" (click)="onActionClick(action.action, item)"></button>
+                </ng-template>
+            </td>
+        </tr>
+        <ng-template #withoutRowSelection>
+            <tr>
+                <td *ngIf="enableCheckboxSelection">
+                    <p-tableCheckbox [value]="item"></p-tableCheckbox>
+                </td>
+                <ng-container *ngFor="let cell of headerColumns">
+                    <td>
+                        @if (cell.field === 'interviewerExperence') {
+                            {{ formatExperience(item[cell.field]) }}
+                        } @else if (cell.field === 'skills') {
+                            <ng-container *ngFor="let skill of item[cell.field]; let last=last">
+                                {{ skill | idToNamePipe: 'skillID' | async  }}<span *ngIf="!last">,</span>
+                            </ng-container>
+                        } @else if (cell.field === 'interviewType') {
+                                {{ item[cell.field] | idToNamePipe: 'interviewTypeID' | async  }}
+                        } @else {
+                            {{ item[cell.field] | dynamicPipe: cell.pipe ?? '' }}
+                        }
+                       
+                        
+                    </td>
+                </ng-container>
+                <td class="action-column">
+                    <ng-container *ngIf="customActions.length === 0; else customActionsContainer">
+                        <button pButton pRipple icon="pi pi-eye" class="hb-action-icon hb-view-action"
+                            (click)="onActionClick('VIEW', item,rowIndex)"></button>
+                        <button pButton pRipple icon="pi pi-file-edit" class="hb-action-icon hb-edit-action"
+                            (click)="onActionClick('EDIT', item,rowIndex)"></button>
+                        <button pButton pRipple icon="pi pi-trash" class="hb-action-icon hb-danger-action"
+                            (click)="onActionClick('DELETE', item,rowIndex)"></button>
+                    </ng-container>
+                    <ng-template #customActionsContainer>
+                        <div class="d-flex align-items-center flex-row justify-content-between">
+                            <ng-container *ngFor="let action of customActions">
+                                @if (action.imgSrc) {
+                                <img [src]="action.imgSrc" [class]="action.classList"
+                                    (click)="onActionClick(action.action, item,rowIndex)" 
+                                    style="flex: 1; padding: 0;border: unset !important;height: 15px;"
+                                    pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom" alt="action-icon" >
+                                }
+
+                                @else {
+                                <button pButton pRipple class="tooltip-control" [icon]="action.icon ||''" [class]="action.classList" pInputText [pTooltip]="action.tooltipMsg" tooltipPosition="bottom"
+                                    (click)="onActionClick(action.action, item,rowIndex)" style="flex: 1; padding: 0;border: unset !important;"></button>
+                                }
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </td>
+            </tr>
+        </ng-template>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+            <td [attr.colspan]="headerColumns.length">
+                <div class="grid-no-data text-center">{{ noRecordsMessage }}</div>
+            </td>
+            <td></td>
+        </tr>
+    </ng-template>
+</p-table>

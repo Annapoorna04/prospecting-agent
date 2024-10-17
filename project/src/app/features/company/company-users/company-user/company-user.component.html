@@ -1,0 +1,94 @@
+<div class="page-container">
+    <hb-sidebar></hb-sidebar>
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <div class="container-fluid">
+            <form [formGroup]="inviteUserForm">
+                <div class="row pt-3">
+                    <div class="col-md-12">
+                        <h3 class="inner-title mb-1" style="font-size: 24px; font-weight: 600;">Invite User</h3>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-textinput [label]="'First Name'" [control]="inviteUserForm.controls.firstName"
+                                ngDefaultControl [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteUserForm.get('firstName')?.errors?.['required']">Please enter
+                                        First Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                        <div class="col-lg-6">
+                            <hb-textinput [label]="'Last Name'" [control]="inviteUserForm.controls.lastName"
+                                ngDefaultControl [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteUserForm.get('lastName')?.errors?.['required']">Please enter
+                                        Last Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-email [label]="'Email'" [control]="inviteUserForm.controls.email" ngDefaultControl
+                                [required]="true" requiredErrorMessage="Please enter Email">
+                                <ng-container errorMessages>
+                                    @if(inviteUserForm.get('email')?.errors?.['required'])
+                                    {
+                                        <small class="block text-danger">Please enter your
+                                            Email
+                                            ID.</small>
+                                    }
+                                    @else if (inviteUserForm.get('email')?.errors?.['email']) {
+                                        <small class="block text-danger"
+                                            >Please enter valid
+                                            Email
+                                            ID.</small>
+                                    }
+                                    @else {
+                                        <small class="block text-danger"
+                                            *ngIf="inviteUserForm.get('email')?.errors?.['validity']">Mail you entered must
+                                            be related to this company.</small>
+                                    }
+
+                                </ng-container>
+                            </hb-email>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="row">
+                                <label for="access-level">Access Level<span class="mandatory">*</span></label>
+                                <div class="d-flex mt-2 flex-wrap" style="column-gap: 20px;">
+                                    <div class="form-check d-flex" *ngFor="let role of roleList; let i = index" style="white-space: nowrap;">
+                                        <!-- [checked]="this.inviteUserForm.value.userType === role.companyRoleID" -->
+                                        <input (change)="roleChanged($event,role)" class="form-check-input"
+                                            type="checkbox" [id]="'defaultCheck'+i">
+                                        <label class="form-check-label ms-2" [for]="'defaultCheck'+i">
+                                            {{role.companyRoleName}}
+                                        </label>
+                                    </div>
+                                </div>
+                                <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <button pButton class="p-button-primary me-2" label="Invite" (click)="addUser()"></button>
+                            <button type="button" pButton label="Back" class="p-button-outlined p-button-tertiary"
+                                routerLink="/company/users"></button>
+                        </div>
+                    </div>
+                </div>
+                <hb-spinner></hb-spinner>
+
+            </form>
+            <p-toast></p-toast>
+        </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>

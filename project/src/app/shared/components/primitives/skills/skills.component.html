@@ -1,0 +1,19 @@
+<div class="field">
+    <label for="label" *ngIf="label" class="block">{{ label }}</label>
+    <p-chips
+      [(ngModel)]="values"
+      [max]="max"
+      [disabled]="disabled"
+      [placeholder]="placeholder"
+      [allowDuplicate]="allowDuplicate"
+      [addOnTab]="addOnTab"
+      [addOnBlur]="addOnBlur"
+      [showClear]="showClear"
+      (onAdd)="onAdd($event)"
+      (onRemove)="onRemove($event)"
+      (onChipClick)="onChipClick($event)"
+      (onFocus)="onFocus($event)"
+      (onBlur)="onBlur($event)"
+      (onClear)="onClear()"
+    ></p-chips>
+</div>

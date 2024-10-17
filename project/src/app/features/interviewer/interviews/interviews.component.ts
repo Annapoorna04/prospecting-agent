@@ -1,0 +1,811 @@
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { FormGroup, FormBuilder } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { Panel } from 'primeng/panel';
+import { environment } from '../../../../environments/environment';
+import { IAppState } from '../../../core/store/core.state';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { InterviewSchedule } from '../../company/models/company.model';
+import { InterviewerService } from '../interviewer.service';
+import { UserService } from '../../../shared/services/user.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { CommonService } from '../../../shared/services/common.service';
+
+@Component({
+  selector: 'hb-interviews',
+  templateUrl: './interviews.component.html',
+  styleUrl: './interviews.component.scss'
+})
+export class InterviewsComponent implements OnInit {
+  @Input() jobPostID!: any;
+  @Input() companyID!: any;
+  @Input() userID!: any;
+  @Input() fromInnerTab = false
+
+  @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
+  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
+  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+
+  interviewList: any = []
+  paginationArray: any[] = []
+
+  pageSize: any = 10
+  pageSizeList = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
+
+  dummyDropdown = [
+    { name: "some Filter name", value: 1, count: 1 },
+    { name: "Some filter name 2", value: 1, count: 2 },
+  ]
+
+  sortBy: any = 10
+  sortByList = [
+    { name: 'Interview date asc', value: true },
+    { name: 'Interview date desc', value: false },
+  ]
+
+  bulkActionList = [
+    { name: 'Cancel', value: 'Cancel' },
+    { name: 'Schedule/Reschedule', value: 'Reschedule' },
+  ]
+
+  jobStatus = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Reject', value: 'REJECTED' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
+  ]
+
+  selectedStatus: any
+  checkboxValue: any
+  totalRecords: number = 0;
+
+  items = [
+    {
+      label: 'Send a job',
+      command: (data: any) => { },
+    },
+    {
+      label: 'Send email',
+      command: (data: any) => { },
+    },
+
+  ];
+
+  interviewStatus = [
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'NotShortlisted', value: 'NotShortlisted' },
+    { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
+    { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
+    { name: 'CancelledByCompany', value: 'CancelledByCompany' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'Rescheduled', value: 'Rescheduled' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'EmailSent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'OnHold', value: 'OnHold' },
+  ]
+
+  getStatusDisplayName(statusName: any): string {
+    switch (statusName) {
+      case 'Shortlisted':
+        return 'Shortlisted';
+      case 'NotShortlisted':
+        return 'Not Shortlisted';
+      case 'CancelledByCandidate':
+        return 'Cancelled By Candidate';
+      case 'CancelledByInterviewer':
+        return 'Cancelled By Interviewer';
+      case 'CancelledByCompany':
+        return 'Cancelled By Company';
+      case 'InterviewScheduled':
+        return 'Interview Scheduled';
+      case 'InterviewCompleted':
+        return 'Interview Completed';
+      case 'FeedbackRemaining':
+        return 'Feedback Remaining';
+      case 'Pending':
+        return 'Pending';
+      case 'EmailSent':
+        return 'Email Sent';
+      case 'Selected':
+        return 'Selected';
+      case 'Rejected':
+        return 'Rejected';
+      case 'OnHold':
+        return 'On Hold';
+      default:
+        return statusName;
+    }
+  }
+
+  interviewTypesListMaster: any = []
+  interviewTypesList: any = []
+  interviewTypesFilteresList: any = []
+  interviewRoundList: any = []
+  interviewRoundListMaster: any = []
+  interviewStatusList: any = []
+  interviewStatusListMaster: any = []
+  skillsFilterList: any = []
+  skillsFilterListMaster: any = []
+
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+  ];
+
+
+  selectDate: string = '';
+  currentDate: Date = new Date();
+  typesTemp: any
+  roundTemp: any
+  statusTemp: any
+  slotSelectionPopup: boolean = false;
+  slotData: any;
+  interviewData: any;
+
+  filterForm: FormGroup = new FormGroup({})
+  masterData: IMasterData = getDefaultMasterData();
+
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
+  loginData: any
+  fethedInterviewStatus: any
+  constructor(private loader: LoadingSpinnerService,
+    private service: PostJobService,
+    private fb: FormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private store: Store<IAppState>,
+    private confirmationService: ConfirmationService,
+    private interviewService: InterviewerService,
+    private userService: UserService,
+    private availabilityService: AvailabilityService,
+    private toastService: MessageService,
+    private commonService: CommonService) {
+
+    this.route.queryParams.subscribe((params: any) => {
+      if (params?.interviewStatus) {
+        this.fethedInterviewStatus = params?.interviewStatus
+        if (this.fethedInterviewStatus == 'Cancelled') {
+          this.fethedInterviewStatus = ['CancelledByCandidate', 'CancelledByInterviewer', 'CancelledByCompany']
+        }
+        else {
+          this.fethedInterviewStatus = [this.fethedInterviewStatus]
+        }
+      }
+    })
+    this.buildForm()
+  }
+
+  ngOnInit(): void {
+
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+        this.userID = this.loginData.userID;
+        if (!this.fromInnerTab) {
+          this.companyID = this.loginData.companyID
+        }
+      }
+    }
+
+
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+      this.interviewTypesList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+      this.interviewTypesFilteresList = this.interviewTypesList.map((interviewTypes: any) => {
+        let temp = { ...interviewTypes }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+
+
+      this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
+      this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+        let temp = { ...interviewstatus }
+        temp.count = 0
+        temp.display = this.fethedInterviewStatus == interviewstatus?.name ? true : false
+
+        return temp
+      })
+
+
+      this.interviewRoundList = JSON.parse(JSON.stringify(this.generateArray()))
+      this.interviewRoundList = this.interviewRoundList.map((round: any) => {
+        let temp = { ...round }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+    })
+
+    this.buildForm()
+    this.fetchAllInterviews()
+  }
+
+
+  getColor(text: string): string {
+    switch (text) {
+      case 'Scheduled':
+        return '#1BA80F';
+      case 'Cancel':
+        return '#E0656B';
+      case 'Reject':
+        return '#E0656B';
+      case 'Not Shortlisted':
+        return '#0465CB';
+      case 'Re-Scheduled':
+        return '#0465CB';
+      default:
+        return '#1BA80F';
+    }
+  }
+
+
+  generateArray() {
+    let array = [];
+    for (let i = 0; i <= 10; i++) {
+      array.push({ interviewRound: i });
+    }
+    return array;
+  }
+
+  buildForm() {
+    this.filterForm = this.fb.group({
+      searchParameter: [''],
+      pageOffSet: [1],
+      pageSize: [10],
+      jobPostID: [Number(this.jobPostID)],
+      sortBy: [true],
+      bulkAction: ['Reschedule'],
+      interviewType: [[]],
+      interviewStatus: [this.fethedInterviewStatus ? [...this.fethedInterviewStatus] : []],
+      interviewRound: [[]],
+      minDate: [],
+      maxDate: [],
+      companyID: [Number(this.companyID)],
+      userID: [Number(this.userID)]
+    })
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onApplyFilterClick() {
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.fetchAllInterviews()
+  }
+
+  paginateList(i: any) {
+    this.filterForm.get('pageOffSet')?.setValue(i)
+    this.fetchAllInterviews()
+  }
+
+  onClearFilterClick() {
+    this.selectDate = '';
+    this.buildForm()
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.typesTemp = ''
+    this.statusTemp = ''
+    this.roundTemp = ''
+    this.searchType('')
+    this.searchRound('')
+    this.searchStatus('')
+    this.fetchAllInterviews()
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  onChangeSelectDate(event: any) {
+    if (event.value === 'Last 7 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 30 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 3 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 6 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 12 months') {
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+  }
+
+
+  fetchAllInterviews() {
+    this.loader.showLoading()
+    this.service.getInterviews(this.filterForm.value).subscribe({
+      next: (data: any) => {
+        Object.keys(data.data).forEach((key: any) => {
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
+          }
+        })
+        this.paginationArray = []
+        this.interviewList = data.data.interviewSearchData;
+        this.totalRecords = data.data.totalRecords
+        this.interviewList = this.interviewList.map((interviewData: any) => {
+          let formData = { ...interviewData }
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          formData.localDate = utcTime.date
+          formData.localTime = utcTime.time
+          return formData
+        })
+        for (let i = 1; i <= data.data.totalPages; i++) {
+          this.paginationArray.push(i)
+        }
+        this.loader.hideLoading()
+      },
+      error: (err: any) => {
+        this.loader.hideLoading()
+      }
+    })
+  }
+
+  setValueCount(data: any) {
+    if (data.length == 0) return
+    let temp = Object.keys(data[0])[0]
+    if (temp.startsWith('interviewRound')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewRoundList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewRoundList = formObject
+          this.interviewRoundListMaster = JSON.parse(JSON.stringify(this.interviewRoundList))
+        }
+      });
+    }
+
+    if (temp.startsWith('interviewStatus')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewStatusList = formObject
+          this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+        }
+      });
+    }
+
+    if (temp.startsWith('interviewType')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewTypesList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewTypesList = formObject
+          this.interviewTypesListMaster = JSON.parse(JSON.stringify(this.interviewTypesList))
+        }
+      });
+    }
+    this.interviewTypesList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
+    this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
+
+  }
+
+  getStatusCount() {
+    let count = 0
+    if (this.interviewStatusList.length > 0) {
+      this.interviewStatusList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewStatus
+    let ind = 0
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewStatus
+    if (e.target.checked) {
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+  }
+
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewStatusList = temp
+    }
+    else {
+      this.interviewStatusList = this.interviewStatusListMaster
+    }
+  }
+
+
+  getRoundCount() {
+    let count = 0
+    if (this.interviewRoundList.length > 0) {
+      this.interviewRoundList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedRound(id: any) {
+    let temp = this.filterForm.value.interviewRound
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  RoundChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewRound
+    if (e.target.checked) {
+      temp.push(data.interviewRound)
+      this.filterForm.get('interviewRound')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.interviewRound)
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewRound')?.setValue(temp)
+    }
+  }
+
+  searchRound(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewRoundListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewRound.toString().includes(e?.target?.value.toString()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewRoundList = temp
+    }
+    else {
+      this.interviewRoundList = this.interviewRoundListMaster
+    }
+  }
+
+
+
+  getTypeCount() {
+    let count = 0
+    if (this.interviewTypesList.length > 0) {
+      this.interviewTypesList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedType(id: any) {
+    let temp = this.filterForm.value.interviewType
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  TypeClicked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewType
+    if (e.target.checked) {
+      temp.push(data.interviewTypeID)
+      this.filterForm.get('interviewType')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.interviewTypeID)
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewType')?.setValue(temp)
+    }
+  }
+
+  searchType(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.interviewTypeName.toLowerCase().includes(e?.target?.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewTypesList = temp
+    }
+    else {
+      this.interviewTypesList = this.interviewTypesListMaster
+    }
+  }
+
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
+
+  candiateAppliedStatusChanged(event: any, data: any) {
+    let formObject = <any>{}
+    formObject.jobPostID = this.jobPostID
+    formObject.userID = data.userID
+    formObject.currentRound = data.currentRound
+    formObject.status = event.value
+    formObject.modifiedBy = this.loginData.email
+    formObject.modifiedDate = new Date()
+
+  }
+
+
+  redirectToCandidate(data: any) {
+    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+  }
+
+  redirectToJob(data: any) {
+    this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
+  }
+
+  redirectToInterviewer(data: any) {
+    this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
+  }
+  onAddFeedback(data: any) {
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`interviewer/interviewer-feedback/${data.interviewScheduleID}`)
+  }
+  onViewFeedBack(data: any) {
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`interviewer/view-interviewer-feedback/${data.interviewScheduleID}`)
+  }
+
+  onViewInterview(interviewData: InterviewSchedule) {
+    this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'interviewer' } })
+  }
+
+  onCancelInterview(interviewData: InterviewSchedule) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Cancel Interview',  
+        detail: 'The interview has already been completed and cannot be canceled.'
+      });
+      return;
+    }
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to cancel this interview?',
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.loader.showLoading();
+        let payload = {
+          interviewScheduleID: interviewData.interviewScheduleID,
+          userID: this.loginData.user.userID,
+          candidateUserID: interviewData.candidateID,
+          interviewerUserID: interviewData.interviewerID,
+          jobPostID: interviewData.jobPostID
+        }
+        this.interviewService.cancelbyinterviewer(payload).subscribe({
+          next: (res: any) => {
+            if (res.success) {
+              this.loader.hideLoading();
+              this.fetchAllInterviews()
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - Cancel Interview',
+                detail: 'Interview cancelled successfully!'
+              });
+            }
+          }, error: (err: any) => {
+            this.loader.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error - Cancel Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      },
+      reject: () => {
+      }
+    })
+  }
+
+  rescheduleInterview(interviewData: InterviewSchedule) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+      return;
+    }
+    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Reschedule Interview',
+        detail: 'The interview has already been completed and cannot be rescheduled.'
+      });
+      return;
+    }
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to reschedule this interview?',
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
+          next: (res: any) => {
+            if (res.data) {
+              this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, false).subscribe({
+                next: (res: any) => {
+                  if (res.success) {
+                    this.slotSelectionPopup = true;
+                    this.slotData = res.data;
+                    this.interviewData = interviewData;
+                  }
+                }, error: (err: Error) => {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error - Reschedule Interview',
+                    detail: this.userService.getErrorMassage()
+                  })
+                }
+              })
+            } else {
+              let data = {
+                interviewScheduleID: interviewData.interviewScheduleID,
+                candidateUserID: interviewData.candidateID,
+                interviewerUserID: interviewData.interviewerID,
+                jobPostID: interviewData.jobPostID,
+                userID: this.loginData.userID,
+              }
+              this.commonService.InviteInterviewersToMatchCandidateSlot(data).subscribe({
+                next: (res: any) => {
+                  if (res.success) {
+                    this.fetchAllInterviews()
+                    this.toastService.add({
+                      severity: 'success',
+                      summary: 'Success - Reschedule Interview',
+                      detail: 'Rescheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+                    })
+                  }
+                }, error: (err: any) => {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error - Reschedule Interview',
+                    detail: this.userService.getErrorMassage()
+                  })
+                }
+              })
+            }
+          }, error: (err: Error) => {
+            this.loader.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error - Reschdeule Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        })
+      },
+      reject: () => {
+      }
+    })
+  }
+
+  showToastMessage(message: any) {
+    this.toastService.add({
+      severity: message.severity,
+      summary: message.summary,
+      detail: message.detail
+    })
+  }
+
+  closePopup() {
+    this.slotSelectionPopup = false;
+  }
+
+  showLoading(event: any) {
+    if (event) {
+      this.loader.showLoading();
+    } else {
+      this.fetchAllInterviews();
+      this.loader.hideLoading();
+    }
+  }
+
+
+  showExtraStatus = false
+  showExtraRounds = false
+  showExtraType = false
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviews()
+    }
+
+  }
+
+
+}

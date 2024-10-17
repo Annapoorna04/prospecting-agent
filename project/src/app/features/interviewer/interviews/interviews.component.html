@@ -1,0 +1,415 @@
+<div class="page-container">
+    <hb-spinner></hb-spinner>
+    <div class="color-bg page-content" style="overflow: unset;">
+        <hb-header-navbar feature="interviewer"></hb-header-navbar>
+
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between mt-3 me-2">
+                <h2 class="mb-4">Interviews</h2>
+                <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
+                        home
+                    </span><span class="mt-1">DASHBOARD</span></a>
+            </div>
+
+            <div [ngClass]="fromInnerTab ? '' : 'color-bg'" style="height: 100%;">
+                <div class="row" [formGroup]="filterForm">
+                    <div class="col-lg-3 ">
+                        <div class="tile filter-panel sticky-filter">
+                            <div class="d-flex">
+                                <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                    <rect width="22" height="22" fill="url(#pattern0)" />
+                                    <defs>
+                                        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1"
+                                            height="1">
+                                            <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
+                                        </pattern>
+                                        <image id="image0_2304_27209" width="512" height="512"
+                                            xlink:href="data:image/png;base64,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" />
+                                    </defs>
+                                </svg>
+                                <h3 class="mb-0">Filters</h3>
+                            </div>
+                            <hr>
+                            <div class="p-input-icon-right w-100">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" formControlName="searchParameter"
+                                    placeholder="Search by Interviewer name / Job Code" style="padding-right: 35px;" />
+                            </div>
+                            <hr>
+
+                            <p-panel #toggleablePanel5 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Select Date</span>
+                                </ng-template>
+                                <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                                    [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
+                                    (onChange)="onChangeSelectDate($event)"></p-dropdown>
+                                <div class="mt-2">
+                                    <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                                    <div class="d-flex mt-1">
+                                        <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate"
+                                            (ngModelChange)="onChangeDate()"></p-calendar>
+                                        <p-calendar placeholder="End Date" formControlName="maxDate" class="end-date"
+                                            (ngModelChange)="onChangeDate()"></p-calendar>
+                                    </div>
+                                </div>
+                            </p-panel>
+                            <hr>
+
+                            <p-panel #toggleablePanel7 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Interview Status</span>
+
+                                </ng-template>
+                                <div class="d-flex flex-column">
+                                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                                        <i class="pi pi-search"></i>
+                                        <input pInputText type="text" placeholder="Search status"
+                                            style="padding-right: 35px;" [(ngModel)]="statusTemp"
+                                            [ngModelOptions]="{standalone: true}" (keyup)="searchStatus($event)" />
+                                    </div>
+                                    <ng-container *ngFor="let data of interviewStatusList;let i = index">
+                                        <ng-container *ngIf="!showExtraStatus ?i <= 4: true">
+                                            <ng-container *ngIf="data.display">
+                                                <li class="d-flex align-items-center mb-1">
+                                                    <input type="checkbox" class="me-2 checkbox"
+                                                        [checked]="getCheckedStatus(data.name)"
+                                                        (change)="statusChecked($event,data)">
+                                                    <div class="filter-fields d-flex justify-content-between w-100">
+                                                        <span>{{ getStatusDisplayName(data?.name)}}</span>
+                                                        <span>{{data?.count}}</span>
+                                                    </div>
+                                                </li>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="!showExtraStatus">
+                                        <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                            *ngIf="getStatusCount() > 4" (click)="showExtraStatus = true">
+                                            +{{getStatusCount() - 4}} more status </span>
+                                    </ng-container>
+                                    <span *ngIf="showExtraStatus"
+                                        style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                        (click)="showExtraStatus = false">
+                                        Hide status </span>
+                                </div>
+                            </p-panel>
+                            <hr>
+
+
+                            <p-panel #toggleablePanel6 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Round</span>
+
+                                </ng-template>
+                                <div class="d-flex flex-column">
+                                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                                        <i class="pi pi-search"></i>
+                                        <input pInputText type="text" placeholder="Search round number"
+                                            [(ngModel)]="roundTemp" [ngModelOptions]="{standalone: true}"
+                                            style="padding-right: 35px;" (keyup)="searchRound($event)" />
+                                    </div>
+                                    <ng-container *ngFor="let data of interviewRoundList;let i = index">
+                                        <ng-container *ngIf="!showExtraRounds ? i <= 4 : true">
+                                            <ng-container *ngIf="data.display">
+                                                <li class="d-flex align-items-center mb-1">
+                                                    <input type="checkbox" class="me-2 checkbox"
+                                                        [checked]="getCheckedRound(data.interviewRound)"
+                                                        (change)="RoundChecked($event,data)">
+                                                    <div class="filter-fields d-flex justify-content-between w-100">
+                                                        <span>Round {{data?.interviewRound}}</span>
+                                                        <span>{{data?.count}}</span>
+                                                    </div>
+                                                </li>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="!showExtraRounds">
+                                        <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                            *ngIf="getRoundCount() > 4" (click)="showExtraRounds = true">
+                                            +{{getRoundCount() - 4}} more rounds </span>
+                                    </ng-container>
+                                    <span *ngIf="showExtraRounds"
+                                        style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                        (click)="showExtraRounds = false">
+                                        Hide rounds </span>
+                                </div>
+                            </p-panel>
+                            <hr>
+
+                            <p-panel #toggleablePanel4 [toggleable]="true">
+                                <ng-template pTemplate="header">
+                                    <span class="mb-2">Interview Type</span>
+
+                                </ng-template>
+                                <div class="d-flex flex-column">
+                                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                                        <i class="pi pi-search"></i>
+                                        <input pInputText type="text" placeholder="Search types"
+                                            style="padding-right: 35px;" [(ngModel)]="typesTemp"
+                                            [ngModelOptions]="{standalone: true}" (keyup)="searchType($event)" />
+                                    </div>
+                                    <ng-container *ngFor="let data of interviewTypesList;let i = index">
+                                        <ng-container *ngIf="!showExtraType ? i <= 4 : true">
+                                            <ng-container *ngIf="data.display">
+                                                <li class="d-flex align-items-center mb-1">
+                                                    <input type="checkbox" class="me-2 checkbox"
+                                                        [checked]="getCheckedType(data.interviewTypeID)"
+                                                        (change)="TypeClicked($event,data)">
+                                                    <div class="filter-fields d-flex justify-content-between w-100">
+                                                        <span>{{data?.interviewTypeName}}</span>
+                                                        <span>{{data?.count}}</span>
+                                                    </div>
+                                                </li>
+                                            </ng-container>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="!showExtraType">
+                                        <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                            *ngIf="getTypeCount() > 4" (click)="showExtraType = true">
+                                            +{{getTypeCount() - 4}} more types </span>
+                                    </ng-container>
+                                    <span *ngIf="showExtraType"
+                                        style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                        (click)="showExtraType = false">
+                                        Hide types </span>
+                                </div>
+                            </p-panel>
+                            <hr>
+
+                            <div class="mt-auto apply-clear-filter">
+                                <button (click)="onApplyFilterClick()" pButton pRipple type="button"
+                                    class="p-element p-button-primary  p-button p-component apply-filter-btn">
+                                    <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
+                                    <span>Apply Filter</span>
+                                </button>
+                                <button (click)="onClearFilterClick()" pButton pRipple type="button"
+                                    class="p-button-outlined p-button-success">
+                                    <span class="material-symbols-outlined"> filter_alt_off </span>
+                                    <span class="ms-1">Clear Filter</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="d-flex flex-row w-full tile tab-tile flex-wrap  justify-content-between"
+                            style="gap: 20px;">
+                            <div class="center-text" style="gap:10px">
+                            </div>
+
+                            <div class="d-flex flex-row gap-4 flex-wrap">
+                                <div class="d-flex flex-row center-text flex-wrap">
+                                    <span class="applied-jobs-body center-text">
+                                        <span>
+                                            Bulk Actions
+                                        </span>
+                                        <span><p-dropdown [options]="bulkActionList" optionLabel="name"
+                                                formControlName="bulkAction" optionValue="value"
+                                                (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                                    </span>
+                                </div>
+
+                                <div class="d-flex flex-row center-text flex-wrap">
+                                    <span class="applied-jobs-body center-text flex-wrap">
+                                        <span>
+                                            Show
+                                        </span>
+                                        <span><p-dropdown [options]="pageSizeList" optionLabel="value"
+                                                formControlName="pageSize"
+                                                (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
+                                                optionValue="value"
+                                                (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-row center-text">
+                                    <span class="applied-jobs-body center-text">
+                                        <span>
+                                            Sort By
+                                        </span>
+                                        <span><p-dropdown [options]="sortByList" optionLabel="name"
+                                                formControlName="sortBy" optionValue="value"
+                                                (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
+                            <div *ngFor="let interviewData of interviewList"
+                                class="tile tab-tile d-flex flex-row w-full gap-2">
+                                <div class="w-100">
+                                    <div class="applied-jobs-head-group">
+                                        <div class="applied-jobs-head-details">
+                                            <div class="applied-jobs-head">
+                                                <div class="d-flex flex-row gap-2">
+                                                    <div style="font-size: 16px;font-weight: 600;"><span
+                                                            style="font-size: 14px;font-weight: 400;">Job Seeker:</span>
+                                                        <span style="cursor: pointer;"
+                                                            (click)="redirectToCandidate(interviewData)">
+                                                            {{interviewData?.candidate}}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex flex-row gap-2" *ngIf="interviewData?.interviewType != 1">
+                                                    <div style="font-size: 16px;font-weight: 600;"><span
+                                                            style="font-size: 14px;font-weight: 400;">Interviewer:</span>
+                                                        <span style="cursor: pointer;"
+                                                            (click)="redirectToInterviewer(interviewData)">
+                                                            {{interviewData?.interviewer}}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="applied-jobs-head">
+                                                <div style="font-size: 14px;color: #1BA80F;"><span
+                                                        style="color: black;"> Job
+                                                        Code:</span>
+                                                    <span style="cursor: pointer;"
+                                                        (click)="redirectToJob(interviewData)">
+                                                        {{interviewData?.jobPostCode}}
+                                                    </span>
+                                                </div>
+
+                                                <div style="font-size: 14px;color: #1BA80F;"><span
+                                                        style="color: black;">
+                                                        Status:</span>
+                                                    <span
+                                                        [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
+                                                </div>
+
+                                                <div style="font-size: 14px;color: #1BA80F;"><span
+                                                        style="color: black;"> Current
+                                                        Round:</span>
+                                                    {{interviewData?.currentRound }}</div>
+
+                                                    <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule Count:</span>
+                                                        {{interviewData?.resheduleCount }}</div>
+                                            </div>
+
+                                        </div>
+                                        <div class="applied-jobs-head-img">
+                                            <div
+                                                style="padding:4px 12px;border-radius: 40px;background-color: #E5F8E3;display: flex;flex-direction: row;gap: 10px;">
+                                                <span class="material-symbols-outlined" pTooltip="View"
+                                                    tooltipPosition="top" (click)="onViewInterview(interviewData)"
+                                                    style="color: #1BA80F !important;cursor: pointer;">
+                                                    visibility
+                                                </span>
+
+                                                <span class="material-symbols-outlined" pTooltip="Cancel Interview"
+                                                    tooltipPosition="top" (click)="onCancelInterview(interviewData)"
+                                                    [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                                    [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                                    cancel
+                                                </span>
+
+                                                <span class="material-symbols-outlined" pTooltip="Reschedule Interview"
+                                                    tooltipPosition="top" (click)="rescheduleInterview(interviewData)"
+                                                    [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                                    [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
+                                                    event_available
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div
+                                        style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;flex-wrap: wrap;">
+                                        <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                                            <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
+                                                {{ !interviewData?.localDate ? 'N/A' :interviewData?.localDate |
+                                                date:'mediumDate'}}</div> |
+                                            <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
+                                                {{interviewData?.localTime ? interviewData?.localTime : 'N/A' }}</div> |
+                                            <div
+                                                style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
+                                                <span>
+                                                    <span *ngIf="interviewData?.interviewType == 3"
+                                                        class="material-symbols-outlined"
+                                                        style="color: #1BA80F !important;">
+                                                        airplay
+                                                    </span>
+                                                    <span *ngIf="interviewData?.interviewType == 1"
+                                                        class="material-symbols-outlined"
+                                                        style="color: #1BA80F !important;">
+                                                        smart_toy
+                                                    </span>
+
+                                                    <span *ngIf="interviewData?.interviewType == 2"
+                                                        class="material-symbols-outlined"
+                                                        style="color: #1BA80F !important;">
+                                                        groups
+                                                    </span>
+
+                                                </span>
+                                                {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" |
+                                                async}}
+                                            </div>
+                                        </div>
+                                        <div>  
+
+                                            <button *ngIf="interviewData?.interviewerFeedbackID == 0"
+                                                style="height: 39.5px; border-radius: 40px;" pButton pRipple
+                                                type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
+                                                (click)="onAddFeedback(interviewData)">
+                                                <small class="ms-1">Add Interviewer Feedback</small>
+                                            </button>
+                                            <button
+                                                *ngIf="interviewData?.interviewerFeedbackID && interviewData?.interviewerFeedbackID > 0"
+                                                style="height: 39.5px; border-radius: 40px;" pButton pRipple
+                                                type="button" class="ms-2 mt-2 p-button-outlined p-button-success"
+                                                (click)="onViewFeedBack(interviewData)">
+                                                <small class="ms-1">View Interviewer Feedback</small>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <ng-container *ngIf="paginationArray.length > 0">
+                            <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
+                                <p-paginator 
+                                    (onPageChange)="onPageChange($event)" 
+                                    [first]="first"
+                                    [rows]="rows" 
+                                    [totalRecords]="this.totalRecords" 
+                                    [rowsPerPageOptions]="[10, 20, 30]" />
+                            </div>
+                        </ng-container>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>
+
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw,80%,700px)'}">
+    <ng-template pTemplate="header">
+        <h2>Confirmation</h2>
+    </ng-template>
+    <ng-template pTemplate="footer">
+        <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+            (click)="cd.reject()"></button>
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+            (click)="cd.accept()"></button>
+    </ng-template>
+</p-confirmDialog>
+
+<p-dialog [showHeader]="false" class="slot-selection" [(visible)]="slotSelectionPopup"
+    [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw', minHeight: '75vh' }" [draggable]="false"
+    [contentStyle]="{'overflow': 'auto'}" [resizable]="false" [modal]="true">
+    <ng-container *ngIf="slotSelectionPopup">
+        <hb-slot-selection-popup [slots]="slotData" [interviewData]="interviewData"
+            (toastMessage)="showToastMessage($event)" (closeModal)="closePopup()"
+            (showLoading)="showLoading($event)"></hb-slot-selection-popup>
+    </ng-container>
+</p-dialog>

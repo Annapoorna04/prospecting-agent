@@ -1,0 +1,42 @@
+.demo-app-main {
+    width: 100vw !important;
+    height: 100vh !important;
+}
+
+
+.toggle-transition {
+    transition: width 0.3s ease;
+  }
+
+.dataHoursButton{
+    border: 1px solid #1BA80F ;
+    color: #1BA80F ;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    padding: 10px;
+    border-radius: 50px;
+}
+
+.dropdown{
+  width: 100%;
+}
+
+.dialog-content {
+  max-height: 65vh; /* Adjust the max height as needed */
+  overflow-y: auto;
+}
+
+.readonly-dropdown .p-dropdown-label {
+  background-color: #f0f0f0; /* Light gray background */
+  color: #a0a0a0; /* Gray text color */
+  cursor: not-allowed; /* Show not-allowed cursor */
+}
+
+.readonly-dropdown .p-dropdown-trigger {
+  display: none; /* Hide the dropdown arrow */
+}
+

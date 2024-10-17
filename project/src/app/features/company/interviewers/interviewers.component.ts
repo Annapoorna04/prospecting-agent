@@ -1,0 +1,450 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Panel } from 'primeng/panel';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { PostJobService } from '../job-post/post-job.service';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { IAppState } from '../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { environment } from '../../../../environments/environment';
+import { Router } from '@angular/router';
+import { UserService } from '../../../shared/services/user.service';
+
+@Component({
+  selector: 'hb-interviewers',
+  templateUrl: './interviewers.component.html',
+  styleUrl: './interviewers.component.scss'
+})
+export class InterviewersComponent implements OnInit {
+
+  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+
+  candidateList: any = []
+  paginationArray: any[] = []
+
+  displayMinExperience: any;
+  displayMaxExperience: any;
+
+  pageSize: any = 10
+  pageSizeList = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
+
+  dummyDropdown = [
+    { name: "some Filter name", value: 1, count: 1 },
+    { name: "Some filter name 2", value: 1, count: 2 },
+  ]
+
+  sortBy: any = 10
+  sortByList = [
+    { name: 'Total experience asc', value: 'Experience_Asc' },
+    { name: 'Total experience desc', value: 'Experience_Dsc' }
+  ]
+
+  jobStatus = [
+    { name: 'Applied', value: 'Applied' },
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'Not Shortlisted', value: 'Not_Shortlisted' },
+    { name: 'Interview Scheduled', value: 'Interview_Scheduled' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'On Hold', value: 'On_Hold' },
+    { name: 'Rejected', value: 'Rejected' },
+  ]
+
+
+
+  selectedStatus: any
+  checkboxValue: any
+
+  items = [
+    {
+      label: 'Send a job',
+      command: (data: any) => { },
+    },
+    {
+      label: 'Send email',
+      command: (data: any) => { },
+    },
+
+  ];
+
+  departmentFilterListMaster: any = []
+  departmentFilterList: any = []
+  locationFilterList: any = []
+  locationFilterListMaster: any = []
+  IndustryFilterList: any = []
+  IndustryFilterListMaster: any = []
+  skillsFilterList: any = []
+  skillsFilterListMaster: any = []
+  numberModal = false
+  seletedNumber: any
+
+  filterForm: FormGroup = new FormGroup({})
+  masterData: IMasterData = getDefaultMasterData();
+
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
+
+  selectedDate: any = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+    { label: 'Next 6 months' },
+    { label: 'Next 12 months' },
+  ];
+
+  interviewerStatus = [
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+  ]
+
+
+  interviewerTypeList = [
+    { name: 'All', value: 'all' },
+    { name: 'Internal', value: 'internal' },
+    { name: 'External', value: 'external' }
+  ]
+
+  totalRecords: number = 0;
+
+  loginData: any
+  selectDate: string = '';
+  currentDate: Date = new Date();
+  interviewerType: any = []
+  interviewerTypeMaster: any = []
+  experienceRange: any
+  constructor(private loader: LoadingSpinnerService,
+    private userService: UserService,
+    private service: PostJobService,
+    private fb: FormBuilder,
+    private router: Router,
+    private store: Store<IAppState>) {
+  }
+
+  ngOnInit(): void {
+    this.loginData = this.userService.getLoginData()
+    this.experienceRange = [0, 100];
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+      this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
+      this.departmentFilterList = this.departmentFilterList.map((department: any) => {
+        let temp = { ...department }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
+      this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
+        let temp = { ...industry }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
+      this.locationFilterList = this.locationFilterList.map((city: any) => {
+        let temp = { ...city }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
+      this.skillsFilterList = this.skillsFilterList.map((city: any) => {
+        let temp = { ...city }
+        temp.count = 0
+        temp.display = true
+        return temp
+      })
+      this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+
+
+      this.interviewerType = JSON.parse(JSON.stringify(this.interviewerTypeList))
+      this.interviewerType = this.interviewerType.map((interviewerstatus: any) => {
+        let temp = { ...interviewerstatus }
+        temp.count = 0
+        temp.display = true
+        return temp
+      })
+    })
+
+    this.buildForm()
+    this.fetchAllInterviewers()
+  }
+
+  buildForm() {
+    this.filterForm = this.fb.group({
+      searchParameter: [''],
+      minExp: [0],
+      maxExp: [30],
+      pageOffSet: [1],
+      pageSize: [10],
+      interviewerStatus: ['all'],
+      minDate: [],
+      maxDate: [],
+      sortBy: ['Experience_Asc'],
+      companyID: [this.loginData.companyID]
+    })
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onApplyFilterClick() {
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
+    this.fetchAllInterviewers()
+  }
+
+  paginateList(i: any) {
+    this.filterForm.get('pageOffSet')?.setValue(i)
+    this.fetchAllInterviewers()
+  }
+
+  statusTemp: any
+
+  onClearFilterClick() {
+    this.buildForm()
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.statusTemp = ''
+    this.searchStatus('')
+    this.fetchAllInterviewers()
+  }
+
+  fetchAllInterviewers() {
+    this.loader.showLoading()
+    this.service.getAllInterviewers(this.filterForm.value).subscribe({
+      next: (data: any) => {
+        Object.keys(data.data).forEach((key: any) => {
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
+          }
+        })
+        this.paginationArray = []
+        this.candidateList = []
+        this.candidateList = data.data.searchInterviewersDTO
+        this.totalRecords = data.data?.totalRecords
+
+        for (let i = 1; i <= data.data.totalPages; i++) {
+          this.paginationArray.push(i)
+        }
+        this.loader.hideLoading()
+      },
+      error: (err: any) => {
+        this.loader.hideLoading()
+      }
+    })
+  }
+
+  setValueCount(data: any) {
+    if (data.length == 0) return
+    let temp = Object.keys(data[0])[0]
+    if (temp.startsWith('interviewerType')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewerType = formObject
+          this.interviewerTypeMaster = JSON.parse(JSON.stringify(this.interviewerType))
+        }
+      });
+    }
+
+    if (temp.startsWith('industry')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.IndustryFilterList = formObject
+          this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
+        }
+      });
+    }
+
+    if (temp.startsWith('location')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.locationFilterList = formObject
+          this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
+        }
+      });
+    }
+
+    if (temp.startsWith('interviewerStatus')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewerType = formObject
+          this.interviewerTypeMaster = JSON.parse(JSON.stringify(this.interviewerType))
+        }
+      });
+    }
+
+    this.interviewerType.sort((a: any, b: any) => b?.count - a?.count);
+    this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
+  }
+
+  getTypeCount() {
+    let count = 0
+    if (this.interviewerType.length > 0) {
+      this.interviewerType.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewerStatus
+    let ind = 0
+    ind = temp.findIndex((element: any) => element?.name === id.toLowerCase())
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewerStatus
+    if (e.target.checked) {
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewerStatus')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element?.name === data.name.toLowerCase())
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewerStatus')?.setValue(temp)
+    }
+  }
+
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewerTypeMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewerType = temp
+    }
+    else {
+      this.interviewerType = this.interviewerTypeMaster
+    }
+  }
+
+  configureExperienceRange() {
+    const maxExperience = 30;
+    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
+    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
+    if (this.experienceRange[1] === 100) {
+      this.filterForm.get('maxExp')?.setValue(null)
+    } else {
+      this.filterForm.get('maxExp')?.setValue(this.displayMaxExperience)
+    }
+    this.filterForm.get('minExp')?.setValue(this.displayMinExperience)
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  onChangeSelectDate(event: any) {
+    if (event.value === 'Last 7 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 30 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 3 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 6 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 12 months') {
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+    else if (event.value === 'Next 6 months') {
+      const maxDate = new Date();
+      maxDate.setMonth(new Date().getMonth() + 6);
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+    else if (event.value === 'Next 12 months') {
+      const maxDate = new Date();
+      maxDate.setFullYear(new Date().getFullYear() + 1);
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+  }
+
+
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
+
+  redirectTo(data: any) {
+    this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
+  }
+
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviewers()
+    }
+
+  }
+}

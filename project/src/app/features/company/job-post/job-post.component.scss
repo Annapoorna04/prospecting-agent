@@ -1,0 +1,88 @@
+::ng-deep p-badge {
+  margin: -26px 0px 0px 0px;
+}
+
+::ng-deep .p-badge {
+  background: #3d424a;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: black;
+  font-weight: 600;
+}
+
+::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+  background-color: #1ba80f;
+}
+
+::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
+  background-color: transparent;
+}
+
+::ng-deep .past .p-badge {
+  background: #ff8181;
+}
+
+::ng-deep .reject-modal .p-dialog-header {
+  display: none !important;
+}
+
+::ng-deep .p-splitbutton.p-button-success > .p-button {
+  background: var(--blue) !important;
+}
+
+.home-breadcrum {
+  margin-right: 10px;
+
+  a {
+    float: right;
+    color: #1ba80f;
+  }
+}
+
+.p-dropdown-items-wrapper ul {
+  padding-left: 0;
+}
+
+@media screen and (min-width: 1024px) {
+  .dropdown-section {
+    width: 200px;
+  }
+}
+
+.jobs-inside-body-head {
+  margin-bottom: 10px;
+}
+
+.jobs-inside-body-head .d-flex {
+  justify-content: flex-end;
+}
+
+.tile {
+  padding: 10px 0px !important;
+}
+
+::ng-deep {
+  .info-ok{
+  .p-dialog .p-dialog-header {
+    background-color: white !important;
+    // color: #f44336 !important;
+    border-bottom: solid 1px #ccc !important;
+    padding: 10px 20px 10px 20px !important;
+  }
+  
+ 
+  .p-button.p-button-success, .p-buttonset.p-button-success > .p-button, .p-splitbutton.p-button-success > .p-button {
+    display: flex !important;
+    align-items: center !important;
+    color: #ffffff !important;
+    background: #38959f !important;
+  }
+  .p-button .p-button-label {
+    padding: 1px 3px !important;
+  }
+}
+
+
+}
+

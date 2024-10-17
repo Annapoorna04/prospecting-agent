@@ -1,0 +1,120 @@
+<div *ngIf="this.isBrowser" class="page-container">
+
+    <!-- SIDEBAR SECTION -->
+    <hb-sidebar></hb-sidebar>
+    <!-- END OF SIDE BAR SECTION -->
+
+    <!-- PAGE CONTENT SECTION -->
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company" [showSidebar]="true"></hb-header-navbar>
+        <!-- END OF DASHBOARD HEADER -->
+        <div class="container-fluid">
+            <div class="row pt-3">
+                <div class="col-md-12">
+                    <div class="inner-title mb-1">Multi-factor Authentication</div>
+                </div>
+            </div>
+            <div class="mfa-tile tile mt-3" style="width: 85%; margin: auto;">
+                <div>
+                    <div class="mfa-head" style="border-bottom: 1px solid grey;">
+                        <div>Manage Your Account</div>
+                        <div>Change your account settings</div>
+                    </div>
+                    <div *ngIf="!this.isMfaActivated">
+                        <div class="mfa-head" style="margin-top: 10px;">Configure authenticator app</div>
+                        <div class="mfa-main-section">
+                            <div>To use an authenticator app go through the following steps:</div>
+                            <div class="grid-no-desc">
+                                <span>1.</span>
+                                <span>Download a two-factor authenticator app like Microsoft Authenticator for Android
+                                    and IOS or Google Authenticator for Android and IOS.</span>
+
+                            </div>
+                            <div class="grid-no-desc">
+                                <span>2.</span>
+                                <span>Scan the QR Code or enter this key <span class="mfa-key">{{keyForMfa}}</span> into
+                                    your two factor authenticator app. Spaces and casing do not matter.</span>
+                            </div>
+                            <div class="box-container">
+                                @if(!!keyForMfa)
+                                {
+                                <div>
+                                    <qrcode [qrdata]="QRkeyForMfa" [width]="256" [errorCorrectionLevel]="'M'"></qrcode>
+                                </div>
+
+                                }
+                                @else {
+                                <div>
+                                    Learn how to enable QR code generation.
+                                </div>
+                                }
+                            </div>
+
+                            <div class="grid-no-desc">
+                                <span>3.</span>
+                                <span>Once you have scanned the QR Code or input the key above, your two factor
+                                    authenticator app will provide you with unique code. Enter the code in the
+                                    confirmation box below.</span>
+
+                            </div>
+
+                        </div>
+
+                        <form [formGroup]="mfaForm" (ngSubmit)="registerGetMFAClient()">
+                            <div class="form-section-verification">
+                                <hb-textinput [control]="mfaForm.controls.code" [inputGroup]="true"
+                                    placeholder="Verification Code" [required]="true">
+                                    <ng-container errorMessages>
+                                        <small class="block text-danger"
+                                            *ngIf="mfaForm.get('code')?.errors?.['required']">Verification code field is
+                                            required.</small>
+
+                                    </ng-container>
+                                </hb-textinput>
+                                <div>
+                                    <button type="submit" pButton label="Verify" class="p-button-primary me-3"
+                                        [disabled]="mfaForm.invalid"></button>
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                    <div *ngIf="this.isMfaActivated" class="status-mfa">
+                        <div class="show-green">Multi-factor Authentication Successful !</div>
+                        <div>
+                            <img src="assets/images/tick.svg" alt="security">
+                        </div>
+                        <div class="deactivate-label" style="display: flex;gap: 20px;flex-direction: column;">
+                            <div class="show-dim">Do you want to deactivate multi-factor authentication :</div>
+                            <div class="btn-section">
+                                <button type="button" pButton class="p-button-danger" label="Deactivate"
+                                    (click)="deactivateMfa()"></button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hb-email-footer></hb-email-footer>
+    </div>
+
+    <div class="card flex text-center">
+        <p-dialog [(visible)]="successPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }"
+            [draggable]="false" [resizable]="false" [modal]="true">
+            <div class="result">
+                <div class="pb-4">
+                    <img src="assets/images/tick.svg" alt="security">
+                </div>
+                <div class="message mt-4 pb-3">
+                    Verified Successfully.
+                </div>
+                <div>
+                    <button type="button" pButton class="p-button-primary mt-4" label="Close"
+                        (click)="cancel()"></button>
+                </div>
+            </div>
+        </p-dialog>
+    </div>
+
+    <hb-spinner></hb-spinner>
