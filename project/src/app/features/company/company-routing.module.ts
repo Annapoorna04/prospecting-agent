@@ -34,6 +34,7 @@ import { SlotSelectionComponent } from '../../core/components/slot-selection/slo
 import { CreditPointComponent } from './credit-point/credit-point.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
+import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -47,6 +48,7 @@ const routes: Routes = [
   { path: 'payment-checkout', component: PaymentCheckoutComponent },
   { path: 'jobs', component: JobPostDashboardComponent },
   { path: 'cupon', component: CuponComponent },
+  { path: 'redeem-cupon', component: CouponPageComponent },
   { path: 'cupon/create', component: AddEditCuponComponent },
   { path: 'jobs/post-job', component: PostJobComponent },
   { path: 'jobs/clone-jobs/:jobpost_id', component: PostJobComponent },

@@ -576,6 +576,10 @@ export class PaymentCheckoutComponent implements OnInit {
 
   }
 
+  goToCuponPage(){
+    this.router.navigate(["/company/redeem-cupon"])
+  }
+
   onBackClick() {
     this.router.navigate(["/company/paymentPlan"])
   }
