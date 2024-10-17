@@ -90,7 +90,7 @@ export class ChoosePlanComponent implements OnInit {
         temp.subscriptionExpiryDate = data.data.subscriptionEndDate
         localStorage.setItem('loginData', JSON.stringify(temp))
         this.loginData = temp;
-        this.router.navigate(['/company/dashboard'], { queryParams: { plan: this.newSelectedTab } });
+        this.router.navigate(['/company/redeem-cupon'], { queryParams: { plan: this.newSelectedTab } });
       },
       error: (error: any) => {
         sessionStorage.setItem('errorPaymentApi', 'true')

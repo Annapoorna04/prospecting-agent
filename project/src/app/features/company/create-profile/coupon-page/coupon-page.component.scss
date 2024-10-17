@@ -1,0 +1,43 @@
+.coupon-body{
+    background-color: #f4f6f9; 
+    height: 100vh;
+    padding: 6%;
+ 
+    h1{
+       font-weight: 500;
+    }
+ }
+ 
+ .card-header{
+ 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+ 
+    .card{
+        display: flex;
+        align-items: center;
+        width: 28vw;
+        position: relative;
+        box-shadow: 0 0 6px #bdd6f1;
+        border: none;
+ 
+        img {
+          width: 100%;
+          height: 100%;
+        }
+ 
+        .card-bottom-content {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-top: -40px;
+        }
+ 
+        button {
+          width: 100%;
+        }
+    }
+ }
+ 
