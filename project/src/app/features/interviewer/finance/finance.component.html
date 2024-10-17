@@ -204,6 +204,38 @@
                 <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" ></p-inputNumber>
             </div>
         </div>
+        @if(amount > 0){
+            <div class="row mt-3 align-items-center">
+                <div class="col-md-6 text-end">
+                    Transaction Fee:
+                </div>
+                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                    1$
+                </div>
+            </div>
+            @if(amount >= 100){
+                <div class="row mt-3 align-items-center">
+                    <div class="col-md-6 text-end">
+                        Waived Amount:
+                    </div>
+                    <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                        1$
+                    </div>
+                </div>
+            }
+            <div class="row mt-3 align-items-center">
+                <div class="col-md-6 text-end">
+                    Total receivable amount:
+                </div>
+                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                    @if(amount < 100){
+                        {{amount-1}}$
+                    } @else {
+                        {{amount}}$
+                    }
+                </div>
+            </div>
+        }
         <ng-container *ngFor="let data of this.bankDetails.bankDetails.data">
             <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
                 <div class="col-md-5">

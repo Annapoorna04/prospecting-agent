@@ -328,7 +328,7 @@
                     </div>
                 </div>
 
-                <div *ngIf="userBankingDetails" class="mt-4 p-2" style="background: white;">
+                <!-- <div *ngIf="userBankingDetails" class="mt-4 p-2" style="background: white;">
                     <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                         <div class="d-flex flex-row">
                             <img class="mt-1" height="45%" src="assets/images/employment.png" alt="employment">
@@ -397,7 +397,7 @@
                         </div>
                     </ng-container>
 
-                </div>
+                </div> -->
 
                 <!-- Job Preference -->
 
@@ -1195,11 +1195,11 @@
 
                             <div class="row" style="padding: 10px 0px;">
                                 <div class="col-lg-4">
-                                    <label for="preferred-interview-types">Preferred Interview Types<span class="mandatory">*</span></label>
-                                    <p-dropdown [options]="masterData.jobTypes"
+                                    <label for="preferred-interview-types">Preferred Interview Type<span class="mandatory">*</span></label>
+                                    <p-dropdown [options]="masterData.interviewTypes"
                                         formControlName="interviewPreferenceType" [appendTo]="'body'"
-                                        [optionLabel]="'jobTypeName'" [optionValue]="'jobTypeName'"
-                                        [placeholder]="'Job type'" [showClear]="true" [resetFilterOnHide]="true"
+                                        [optionLabel]="'interviewTypeName'" [optionValue]="'interviewTypeName'"
+                                        [placeholder]="'Interview type'" [showClear]="true" [resetFilterOnHide]="true"
                                         [filter]="filter">
                                     </p-dropdown>
 
