@@ -314,7 +314,7 @@
                                                     </small>
                                                 </div>
                                             </div>
-
+                                            @if(locationFormGroup.controls.streetAddress.value){
                                             <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown && recentlyOpened"
                                                 class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
                                               z-index: 99 !important;
@@ -326,6 +326,7 @@
                                                     {{data?.description}}
                                                 </div>
                                             </div>
+                                        }
 
                                         </div>
 

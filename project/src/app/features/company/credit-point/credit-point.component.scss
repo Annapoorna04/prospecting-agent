@@ -179,7 +179,7 @@ th {
   }
 
   .wrapper-tile {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
 
   .w2 .grid {
@@ -199,7 +199,7 @@ th {
   }
 
   .wrapper-tile {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
 
   .amount-section {

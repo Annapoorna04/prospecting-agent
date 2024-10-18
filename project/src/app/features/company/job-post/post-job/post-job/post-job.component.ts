@@ -1599,7 +1599,7 @@ export class PostJobComponent implements OnInit {
     this.qualifications[index].specializationOptions =
       this.masterData.specializations.filter(
         (f) =>
-          f.specializationID ===
+          f.qualificationID ===
           Number(this.qualifications[index].qualification.value)
       );
     //console.log(

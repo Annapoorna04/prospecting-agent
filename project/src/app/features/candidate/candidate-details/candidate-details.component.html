@@ -113,7 +113,7 @@
                                                 </small>
                                             </div>
                                         </div>
-
+                                        @if(candidateFormGroup.controls.address.value){
                                         <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
                                             z-index: 99 !important;
                                             background: whitesmoke;
@@ -124,6 +124,7 @@
                                                 {{data?.description}}
                                             </div>
                                         </div>
+                                    }
                                     </div>
 
                                     <div class="col-lg-4 col-md-4">

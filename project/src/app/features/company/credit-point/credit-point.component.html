@@ -117,7 +117,11 @@
                             <img [src]="images.oi2" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 10){
                             <img [src]="images.pi" class="mb-4" alt="icon">
-                        } @else {
+                        } @else if(service.providedServiceID == 2){
+                            <img [src]="images.oi" class="mb-4" alt="icon">
+                        } @else if(service.providedServiceID == 3){
+                            <img [src]="images.bi" class="mb-4" alt="icon">
+                        }@else {
                             <img [src]="images.pi2" class="mb-4" alt="icon">
                         }
                         <h5>{{service.providedServiceName}}</h5>
@@ -125,7 +129,7 @@
                 </div>
                 <div class="row justify-content-center">
                     <div class="foot d-flex justify-content-center">
-                        <button><span>{{service.deductionPoints}} </span>Credits</button>
+                        <button><span>{{service.deductionPoints}} </span>Credits <ng-container *ngIf="service.providedServiceID == 4">+ freelancer charge</ng-container></button>
                     </div>
                 </div>
             </div>
