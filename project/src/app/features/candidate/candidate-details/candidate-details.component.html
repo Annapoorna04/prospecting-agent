@@ -113,7 +113,7 @@
                                                 </small>
                                             </div>
                                         </div>
-
+                                        @if(candidateFormGroup.controls.address.value){
                                         <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
                                             z-index: 99 !important;
                                             background: whitesmoke;
@@ -124,6 +124,7 @@
                                                 {{data?.description}}
                                             </div>
                                         </div>
+                                    }
                                     </div>
 
                                     <div class="col-lg-4 col-md-4">
@@ -523,7 +524,7 @@
 
                                                 <td style="padding: 10px;">
                                                     <input type="number" formControlName="yearsOfExperience" pInputText
-                                                        appNumberRange [range]="'extended'" [min]="0" [max]="1000"
+                                                        appNumberRange [range]="'extended'" [min]="1" [max]="1000"
                                                         (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('yearsOfExperience'))" />
                                                     <small
                                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"

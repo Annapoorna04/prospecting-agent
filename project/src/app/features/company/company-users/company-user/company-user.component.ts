@@ -124,9 +124,9 @@ export class CompanyUserComponent implements OnInit {
         this.roleList = res.data;
         this.adminId = this.roleList.find((data) => data.companyRoleName === 'COMPANY ADMIN')?.companyRoleID;
 
-        this.roleList = this.roleList.filter((e: any) => {
-          return e?.companyRoleName != "COMPANY ADMIN"
-        })
+        // this.roleList = this.roleList.filter((e: any) => {
+        //   return e?.companyRoleName != "COMPANY ADMIN"
+        // })
 
         this.loadingService.hideLoading();
       }, error: (err: Error) => {
@@ -147,7 +147,7 @@ export class CompanyUserComponent implements OnInit {
       if (isValidEmail) {
         return isValidEmail;
       }
-      const validity = email.endsWith(`@${this.mailFormat}`);
+      const validity = email?.toLowerCase().endsWith(`@${this.mailFormat?.toLowerCase()}`);
       return validity ? null : { 'validity': true };
     };
   }

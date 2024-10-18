@@ -57,7 +57,7 @@
         grid-template-columns: repeat(3, 1fr);
     }
     .wrapper-tile{
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     }
     .w2 .grid {
         border-bottom: 1px dashed #627E9A !important;
@@ -75,7 +75,7 @@
         grid-template-columns: repeat(4, 1fr);
     }
     .wrapper-tile{
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     }
 
     .amount-section{

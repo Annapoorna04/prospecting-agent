@@ -1384,7 +1384,7 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   toggleFresher(e: any) {
-    this.candidateFormGroup.get('overallExperience')?.setValue(0)
+    this.candidateFormGroup.get('overallExperience')?.setValue(null)
   }
 
   setValue(e: any, formControl: AbstractControl, index?: any) {

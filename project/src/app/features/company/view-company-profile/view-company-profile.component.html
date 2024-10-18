@@ -882,7 +882,7 @@
                 </small>
               </div>
             </div>
-
+            @if(locationFormGroup.controls.streetAddress.value){
             <div
               *ngIf="
                 locationSuggestionList.length > 0 && showSuggestionDropdown
@@ -907,6 +907,7 @@
                 {{ data?.description }}
               </div>
             </div>
+          }
           </div>
 
           <div class="col-lg-4 col-md-6">

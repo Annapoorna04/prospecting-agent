@@ -35,6 +35,7 @@ export class ChoosePlanComponent implements OnInit {
   loginData: any
   subscriptionId: any
   subscriptionPlan: any  
+  providedServices: any
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
@@ -54,6 +55,14 @@ export class ChoosePlanComponent implements OnInit {
   ngOnInit(): void {
     this.fromPaymentPlan = this.router.url.split('/')[2] == 'paymentPlan' ? true : false
     this.loadingService.showLoading();
+
+    this.paymentService.getprovidedservices(false).subscribe({
+      next: (res: any) => {
+        this.providedServices = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
   }
 
   ngAfterViewInit() {

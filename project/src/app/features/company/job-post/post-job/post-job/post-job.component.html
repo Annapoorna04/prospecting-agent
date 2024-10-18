@@ -136,7 +136,7 @@
           </hb-textarea> -->
                 <label for="job-desc">Job Description<span class="mandatory">*</span></label>
                 <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  class="quillText" formControlName="jobDescription"
-                  (onEditorChanged)="changedEditor($event)" [style]="{width: '100%'}" placeholder="Job Description"
+                  (onEditorChanged)="changedEditor($event)" [style]="{width: '100%', height: '255px'}" placeholder="Job Description"
                   [modules]="quillConfig"></quill-editor>
                 <ng-container errorMessages>
                   <small class="block text-danger"
@@ -208,7 +208,7 @@
               <div class="tile mt-4">
                 <div class="row">
                   <div class="col-lg-12 col-md-12 col-sm-12">
-                    <label for="locations">Locations</label>
+                    <label for="locations">Locations<span class="mandatory">*</span></label>
                     <button pButton type="button" icon="pi pi-plus" iconPos="left"
                       class="float-right p-button-primary p-button-rounded" (click)="addlocationmodal()"></button>
 
@@ -273,7 +273,8 @@
                           </small>
                         </div>
                       </div>
-
+                      
+                      @if(locationFormGroup.controls.streetAddress.value){
                       <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
                       z-index: 99 !important;
                       overflow: auto;
@@ -283,6 +284,7 @@
                           {{data?.description}}
                         </div>
                       </div>
+                    }
 
                     </div>
 
@@ -374,14 +376,14 @@
               <div class="col-lg-4 col-md-6">
                 <hb-dropdown [label]="'Qualification'" [control]="qual_ctrl.qualification" optionValue="qualificationID"
                   optionLabel="qualificationName" [options]="qual_ctrl.qualificationOptions" [required]="true"
-                  placeholder="Select Qualification" (onChange)="setSpecializations(i)" [filter]="filter"
+                  placeholder="Select Qualification" (onChange)="setSpecializations(i)" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank."></hb-dropdown>
               </div>
               <div class="col-lg-4 col-md-6">
                 <hb-dropdown [label]="'Specialization'" [control]="qual_ctrl.specialization"
                   (onChange)="ckeckSpecializations(i,qual_ctrl.specialization,$event)" optionValue="specializationID"
                   optionLabel="specializationName" [required]="true" [options]="qual_ctrl.specializationOptions"
-                  placeholder="Select Specialization" [filter]="filter"
+                  placeholder="Select Specialization" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
@@ -420,8 +422,8 @@
             <div class="row mt-1">
               <div class="col-lg-4">
                 <hb-dropdown [label]="'Skill'" [required]="true" [control]="jobPostFormGroup.controls.requiredSkills"
-                  optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired"
-                  placeholder="Select Skill" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                  optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true"
+                  placeholder="Select Skill" [filter]="true" requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
@@ -465,7 +467,7 @@
               <div class="col-lg-4">
                 <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" [required]="true"
                   optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
-                  placeholder="Select Skill" [filter]="filter" requiredErrorMessage="This field cannot be left blank.">
+                  placeholder="Select Skill" [filter]="true" requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
@@ -574,9 +576,9 @@
               </div>
               }
               <div class="col-lg-4 col-md-6">
-                <hb-numeric [label]="'Max Candidates Accept'" [control]="
+                <hb-numeric [label]="'Max Candidates To Interview'" [control]="
                         jobPostInterviewFormGroup.controls.maxCandidatesAccept
-                      " placeholder="Select Max Candidates Accept" [minValue]="1" [required]="true">
+                      " placeholder="Select Max Candidates To Interview" [minValue]="1" [required]="true">
                 </hb-numeric>
               </div>
 

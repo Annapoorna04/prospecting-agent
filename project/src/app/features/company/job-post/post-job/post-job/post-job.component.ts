@@ -1599,7 +1599,7 @@ export class PostJobComponent implements OnInit {
     this.qualifications[index].specializationOptions =
       this.masterData.specializations.filter(
         (f) =>
-          f.specializationID ===
+          f.qualificationID ===
           Number(this.qualifications[index].qualification.value)
       );
     //console.log(
@@ -1890,19 +1890,22 @@ export class PostJobComponent implements OnInit {
     let isValid = true;
 
     if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
-      this.locations.forEach((locationControl) => {
-        locationControl.country.markAsTouched();
-        locationControl.state.markAsTouched();
-        locationControl.city.markAsTouched();
-        locationControl.streetAddress.markAsTouched();
-        locationControl.zipCode.markAsTouched();
-        isValid = !(
-          locationControl.country.invalid ||
-          locationControl.state.invalid ||
-          locationControl.city.invalid ||
-          locationControl.zipCode.invalid
-        );
-      });
+      // this.locations.forEach((locationControl) => {
+      //   locationControl.country.markAsTouched();
+      //   locationControl.state.markAsTouched();
+      //   locationControl.city.markAsTouched();
+      //   locationControl.streetAddress.markAsTouched();
+      //   locationControl.zipCode.markAsTouched();
+      //   isValid = !(
+      //     locationControl.country.invalid ||
+      //     locationControl.state.invalid ||
+      //     locationControl.city.invalid ||
+      //     locationControl.zipCode.invalid
+      //   );
+      // });
+      if(!this.companyLocations?.length){
+        return false
+      }
     }
     if (
       this.qualifications.find(
@@ -2465,6 +2468,7 @@ export class PostJobComponent implements OnInit {
       )
     );
     //console.log("location search result", result);
+    console.log(this.locationFormGroup.controls.streetAddress)
     this.showSuggestionDropdown = true;
     this.locationSuggestionList = result.predictions;
   }
