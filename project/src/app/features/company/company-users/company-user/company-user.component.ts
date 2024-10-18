@@ -147,7 +147,7 @@ export class CompanyUserComponent implements OnInit {
       if (isValidEmail) {
         return isValidEmail;
       }
-      const validity = email.endsWith(`@${this.mailFormat}`);
+      const validity = email?.toLowerCase().endsWith(`@${this.mailFormat?.toLowerCase()}`);
       return validity ? null : { 'validity': true };
     };
   }
