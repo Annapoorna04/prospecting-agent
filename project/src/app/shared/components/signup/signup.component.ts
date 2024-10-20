@@ -35,7 +35,7 @@ export class SignupComponent implements OnInit {
   isAlive = true;
   invalidEmailError = false;
   signupType: string | null = null;
-
+  isCanada: boolean = false;
   signupForm!: any
   selectedCountry: any = null
   ciID = null;
@@ -114,6 +114,9 @@ export class SignupComponent implements OnInit {
           return e.countryID == newValue
         })
         this.selectedCountry = temp[0].isdCode
+        if(temp[0].countryName == 'Canada'){
+          this.isCanada = true;
+        }
 
       }
     })
