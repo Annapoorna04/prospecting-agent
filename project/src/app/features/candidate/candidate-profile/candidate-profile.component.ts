@@ -1275,6 +1275,8 @@ export class CandidateProfileComponent implements OnInit {
                 });
             } else {
               this.spinnerService.hideLoading();
+              this.showModal = false;
+                    this.ngOnInit();
               this.toastService.add({
                 severity: 'success',
                 summary: 'Employment update',

@@ -875,11 +875,14 @@
                                                                     </ng-container>
                                                                 </div>
 
-                                                                <div class="col-lg-4">
+                                                            </div>
+                                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
+                                                                <div class="col-lg-12">
                                                                     <label for="projectdesc">Project Description</label>
-                                                                    <input [type]="'text'" class="w-100" pInputText
-                                                                        formControlName="description"
-                                                                        [placeholder]="'Project Description'" />
+                                                                        
+                                                                        <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="description"
+                                                        placeholder="Project Description" [modules]="quillConfig"
+                                                        class="w-100"></quill-editor>
                                                                 </div>
                                                             </div>
                                                         </div>
