@@ -400,8 +400,7 @@ textarea:focus,
 }
 
 .p-component:disabled {
-  opacity: 0.7;
-  background: #e8e8e8;
+  background: #d7d7d7;
 }
 
 .tooltip-container {
@@ -1234,13 +1233,17 @@ ul {
 }
 
 .disabled-email .p-inputtext {
-  background: #EEEEEE !important;
+  background: #d7d7d7 !important;
 }
 
 
 .disabled-dropdown .p-dropdown {
-  background: #EEEEEE !important;
+  background: #d7d7d7 !important;
 
+}
+
+.ng-select.ng-select-disabled > .ng-select-container {
+  background: #d7d7d7 !important;
 }
 
 .p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token {

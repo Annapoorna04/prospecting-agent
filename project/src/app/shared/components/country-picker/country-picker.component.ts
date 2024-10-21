@@ -16,6 +16,9 @@ import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { select, Store } from '@ngrx/store';
+import { IAppState } from '../../../core/store/core.state';
+import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 
 @Component({
   selector: 'app-country-picker',
@@ -1532,7 +1535,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     },
   ];
 
-  constructor(private http: HttpClient, private interviewerService: InterviewerService) {
+  constructor(private http: HttpClient, private interviewerService: InterviewerService, private store: Store<IAppState>,) {
     this.fb.get('searchControl')?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((value: any) => {
@@ -1542,6 +1545,9 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.store.pipe(select(selectCountries)).subscribe(countries => {
+      this.coutryListAll = this.coutryListAll.filter(itemA => countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
+    })
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {
@@ -1555,7 +1561,9 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       }
       this.countryList = mappedData;
       if (this.defaultCountry) {
-        this.defaultCountry = `+${this.defaultCountry}`;
+        if (!this.defaultCountry.startsWith('+')) {
+          this.defaultCountry = `+${this.defaultCountry}`;
+        }
         let temp = [...this.countryList];
         if (this.isCanada) {
           temp = temp.filter((e: any) => {
@@ -1583,7 +1591,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   getCountryDataAll(): Observable<any> {
-    const filePath = 'assets/country.json';
+  const filePath = 'assets/country.json';
     return this.http.get(filePath);
   }
 
@@ -1704,8 +1712,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
-      this.selectedCountry = changes["defaultCountry"].currentValue
+    if ((changes["defaultCountry"] && !changes["defaultCountry"].firstChange) || (changes['isCanada'] && !changes["isCanada"].firstChange)) {
+      this.selectedCountry = changes?.["defaultCountry"]?.currentValue ? changes?.["defaultCountry"]?.currentValue : "1"
       this.ngOnInit()
     }
     if (this.defaultNumber) {

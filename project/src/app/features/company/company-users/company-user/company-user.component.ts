@@ -14,6 +14,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { isPlatformBrowser } from '@angular/common';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
 import { CompanyService, IRoleAndPrivilege } from '../../services/company.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-company-user',
@@ -73,6 +74,7 @@ export class CompanyUserComponent implements OnInit {
     private candidateservice: CandidateSharedService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private companyService: CompanyService,
+    private router: Router,
     private store: Store<IAppState>) { }
 
   roleChanged(ev: Event, role: any) {
@@ -165,21 +167,22 @@ export class CompanyUserComponent implements OnInit {
       next: (response) => {
         if (response?.statusCode === 200) {
           this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'success',
-            summary: 'User Registration',
-            detail: response?.message,
-            life: 3000
-          });
           this.inviteUserForm.get('email')?.reset();
           this.inviteUserForm.get('firstName')?.reset();
           this.inviteUserForm.get('lastName')?.reset();
           this.inviteUserForm.get('userType')?.reset();
-          window.history.back();
+          this.router.navigateByUrl(`company/users`);
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success - User Registration',
+              detail: response?.message,
+            });
+          })
         } else {
           this.toastService.add({
             severity: 'error',
-            summary: 'User Registration Error',
+            summary: 'Error - User Registration Error',
             detail: response.message
           });
         }

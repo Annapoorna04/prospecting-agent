@@ -20,7 +20,7 @@
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
-                [ngStyle]="{'background':(!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#EEEEEE':''}"
+                [ngStyle]="{'background':(!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
                 [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
         </div>
     </div>

@@ -116,6 +116,8 @@ export class SignupComponent implements OnInit {
         this.selectedCountry = temp[0].isdCode
         if(temp[0].countryName == 'Canada'){
           this.isCanada = true;
+        } else {
+          this.isCanada = false;
         }
 
       }
