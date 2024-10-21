@@ -316,7 +316,7 @@
 
                     <div class="grid-title">Project description</div>
                     <div class="grid-desc">
-                      <span class="colon">:</span> {{ projectData.description }}
+                      <span class="colon">:</span> <div [innerHTML]="projectData.description"></div>
                     </div>
                     <div class="grid-title">Project role</div>
                     <div class="grid-desc">
@@ -1019,11 +1019,13 @@
                           </ng-container>
                         </div>
 
-                        <div class="col-lg-4">
+                      </div>
+                      <div class="row" style="padding: 10px 0px">
+                        <div class="col-lg-12">
                           <label for="project-description">Project Description</label>
-
-                          <input id="project-description" [type]="'text'" class="w-100" pInputText formControlName="description"
-                            [placeholder]="'Project Description'" />
+                            <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="description"
+                                                        placeholder="Project Description" [modules]="quillConfig"
+                                                        class="w-100"></quill-editor>
                         </div>
                       </div>
                     </div>

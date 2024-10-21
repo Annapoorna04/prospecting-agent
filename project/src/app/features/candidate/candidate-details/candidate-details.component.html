@@ -213,7 +213,7 @@
                                     <div class="row" style="padding-right: unset !important;">
                                         <div class="col-lg-12"
                                             style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
-                                            <label for="profsummary">Professional Summary</label>
+                                            <label for="profsummary">Professional Summary<span class="mandatory">*</span></label>
                                             <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important; "  formControlName="professionalSummary"
                                                 placeholder="Enter professional summary" [modules]="quillConfig"
                                                 class="w-100"></quill-editor>
@@ -223,7 +223,7 @@
                                     <div class="row gap-maintain-sm" style="padding-right: unset !important;">
                                         <div class="col-lg-12"
                                             style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
-                                            <label for="exesummary">Executive Summary</label>
+                                            <label for="exesummary">Executive Summary<span class="mandatory">*</span></label>
                                             <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="executiveSummary"
                                                 placeholder="Enter executive summary" [modules]="quillConfig"
                                                 class="w-100"></quill-editor>
@@ -381,7 +381,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4">
-                                                    <label for="fieldofstudy">Field of Study</label>
+                                                    <label for="fieldofstudy">Field of Study<span class="mandatory">*</span></label>
                                                     <input [type]="'text'" class="w-100" pInputText
                                                         formControlName="fieldOfStudy"
                                                         [placeholder]="'Field of study'" />
@@ -404,7 +404,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4">
-                                                    <label for="enddate">End Date<span class="mandatory">*</span></label>
+                                                    <label for="enddate">End Date</label>
                                                     <p-calendar formControlName="endDate"
                                                         [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value : null"
                                                         [showIcon]="true"></p-calendar>
@@ -417,7 +417,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4">
-                                                    <label for="gradingsystem">Grading System</label>
+                                                    <label for="gradingsystem">Grading System<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="masterData.gradingSystem"
                                                         (onChange)="EducationalQualificationArray.controls[pointIndex].get('grade')?.reset()"
                                                         formControlName="gradingsystemID"
@@ -436,7 +436,7 @@
                                                     *ngIf="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value != '4'">
                                                     <label for="eduQualification">{{
                                                         EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value
-                                                        == '3' ? 'Percentage' : 'Grade'}}</label>
+                                                        == '3' ? 'Percentage' : 'Grade'}}<span class="mandatory">*</span></label>
                                                     <input [type]="'number'" [min]="0"
                                                         [max]="EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '3'? 100 :  EducationalQualificationArray.controls[pointIndex].get('gradingsystemID')?.value == '1' ? 10 : 4"
                                                         class="w-100" appNumberRange
@@ -450,7 +450,7 @@
 
                                                 <div
                                                     [ngClass]="EducationalQualificationArray.controls[pointIndex].get('gradingSystem')?.value != '4' ? 'col-lg-8' : 'col-lg-12' ">
-                                                    <label for="activites">Activities and Societies</label>
+                                                    <label for="activites">Activities and Societies<span class="mandatory">*</span></label>
                                                     <p-multiSelect class="custom-ms" [options]="activity" display="chip"
                                                         formControlName="activities" defaultLabel="Select activities"
                                                         optionLabel="name" optionValue="value" [maxSelectedLabels]="8">
@@ -460,7 +460,7 @@
                                             <div class="row mt-2" style="padding-right: unset !important">
                                                 <div class="col-lg-12"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
-                                                    <label for="desc">Description</label>
+                                                    <label for="desc">Description<span class="mandatory">*</span></label>
                                                     <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="description"
                                                         placeholder="Enter qualificational description"
                                                         [modules]="quillConfig" class="w-100"></quill-editor>
@@ -633,7 +633,7 @@
 
 
                                                 <div class="col-lg-4">
-                                                    <label for="employmentType">Employment Type</label>
+                                                    <label for="employmentType">Employment Type<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="employmentType"
                                                         formControlName="employmentType" [optionLabel]="'name'"
                                                         [optionValue]="'value'" [placeholder]="'Employment Type'"
@@ -647,7 +647,7 @@
 
 
                                                 <div class="col-lg-4">
-                                                    <label for="loc">Location</label>
+                                                    <label for="loc">Location<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
@@ -704,7 +704,7 @@
                                                 </div>
 
                                                 <div class="col-lg-4">
-                                                    <label for="notice">Notice Period</label>
+                                                    <label for="notice">Notice Period<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="noticePeriod" formControlName="noticePeriod"
                                                         [optionLabel]="'name'" [optionValue]="'value'"
                                                         [placeholder]="'Notice Period'" [showClear]="true"
@@ -717,7 +717,7 @@
                                             <div class="row mt-2" >
                                                 <div class="col-lg-12"
                                                     style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
-                                                    <label for="JD">Job Description</label>
+                                                    <label for="JD">Job Description<span class="mandatory">*</span></label>
                                                     <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="jobDescription"
                                                         placeholder="Enter job description" [modules]="quillConfig"
                                                         class="w-100"></quill-editor>
@@ -835,7 +835,7 @@
 
                                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
                                                                 <div class="col-lg-4">
-                                                                    <label for="teamsize">Team Size </label>
+                                                                    <label for="teamsize">Team Size<span class="mandatory">*</span></label>
                                                                     <input [type]="'number'" [min]="0" [max]="1000"
                                                                         class="w-100" [range]="'extended'"
                                                                         appNumberRange pInputText
@@ -845,7 +845,7 @@
                                                                 </div>
 
                                                                 <div class="col-lg-4">
-                                                                    <label for="duration">Duration (In months) </label>
+                                                                    <label for="duration">Duration (In months)<span class="mandatory">*</span></label>
                                                                     <input [type]="'number'" [min]="0" [max]="1000"
                                                                         class="w-100" [range]="'extended'"
                                                                         appNumberRange pInputText
@@ -875,11 +875,14 @@
                                                                     </ng-container>
                                                                 </div>
 
-                                                                <div class="col-lg-4">
-                                                                    <label for="projectdesc">Project Description</label>
-                                                                    <input [type]="'text'" class="w-100" pInputText
-                                                                        formControlName="description"
-                                                                        [placeholder]="'Project Description'" />
+                                                            </div>
+                                                            <div class="row gap-maintain-sm" style="padding: 10px 0px;">
+                                                                <div class="col-lg-12">
+                                                                    <label for="projectdesc">Project Description<span class="mandatory">*</span></label>
+                                                                        
+                                                                        <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="description"
+                                                        placeholder="Project Description" [modules]="quillConfig"
+                                                        class="w-100"></quill-editor>
                                                                 </div>
                                                             </div>
                                                         </div>
