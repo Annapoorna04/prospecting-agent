@@ -554,7 +554,7 @@ export class ViewJobsComponent implements OnInit {
 
   checkRole(): boolean {
     if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
-      return this.companySerice.getRoleManagementPrivilege(1, 'View Job Details', true);
+      return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
   }
 }
