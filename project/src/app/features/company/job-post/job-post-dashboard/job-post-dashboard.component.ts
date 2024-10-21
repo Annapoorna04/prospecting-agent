@@ -353,8 +353,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           );
 
 
-          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(1, 'Job Close');
-          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(1, 'Job Update');
+          const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
+          const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
 
           console.log(companyClosePrivilage);
           console.log(comapnyUpdatePrivilage);
