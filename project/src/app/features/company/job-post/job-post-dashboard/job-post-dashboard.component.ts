@@ -376,7 +376,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
 
             if (e?.postedBY != this.loginData?.email) {
-              if (companyClosePrivilage && companyClosePrivilage) {
+              if (companyClosePrivilage && comapnyUpdatePrivilage) {
                 e.menuItemList = [...itemList]
               }
               else if (comapnyUpdatePrivilage) {
