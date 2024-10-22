@@ -197,7 +197,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
                     this.toastService.add({
                         summary: 'File Upload',
-                        severity: 'Success',
+                        severity: 'success',
                         detail: data.message,
                     });
                     this.checkedCheckbox = true

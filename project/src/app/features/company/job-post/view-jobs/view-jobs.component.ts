@@ -417,7 +417,7 @@ export class ViewJobsComponent implements OnInit {
 
           this.toastService.add({
             summary: 'File Upload',
-            severity: 'Success',
+            severity: 'success',
             detail: data.message,
           });
 

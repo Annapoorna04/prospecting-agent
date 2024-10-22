@@ -83,7 +83,9 @@ export class InviteJobseekersComponent {
 
   inviteJobseekers(){
     let payload = {
-      companyID: this.loginData.companyID,
+      companyID: this.loginData?.companyID,
+      companyName: this.loginData?.companyName,
+      countryID: this.inviteJobseekersForm.get('countryID')?.value,
       invitation: this.inviteJobseekersForm.value
     }
     this.loadingService.showLoading();

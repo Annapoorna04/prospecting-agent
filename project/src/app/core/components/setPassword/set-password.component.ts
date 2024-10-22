@@ -129,7 +129,10 @@ export class SetPassword {
           });
           if(this.userType === 'EXTERNAL_INTERVIEWER'){
             this.rotuer.navigate(['/login/interviewer'])
-          } else {
+          } else if(this.userType === 'CANDIDATE'){
+            this.rotuer.navigate(['/login/candidate'])
+          }
+          else {
             this.rotuer.navigate(['/login/company'])
           }
         },
