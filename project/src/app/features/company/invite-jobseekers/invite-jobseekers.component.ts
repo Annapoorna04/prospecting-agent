@@ -10,6 +10,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
+import { takeWhile } from 'rxjs';
 
 @Component({
   selector: 'hb-invite-jobseekers',
@@ -57,10 +58,16 @@ export class InviteJobseekersComponent {
       nonNullable: true,
       validators: [Validators.required]
     }),
+    mobile: new FormControl(''),
+    phoneISDCode: new FormControl(null, [Validators.required]),
   })
 
   loginData: any;
   countries: ICountry[] | any = [];
+  isPhoneValid: boolean = false;
+  selectedCountry: any = null
+  isAlive: boolean = true;
+  isCanada: boolean = false;
 
   constructor(
     private router: Router,
@@ -79,6 +86,19 @@ export class InviteJobseekersComponent {
     this.store.select(selectCountries).subscribe(countries => {
       this.countries = countries
     })
+
+    this.inviteJobseekersForm.get('countryID')?.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe((newValue: any) => {
+        let temp = [...this.countries]
+        temp = temp.filter((e: any) => {
+          return e.countryID == newValue
+        })
+        this.selectedCountry = temp[0].isdCode
+        if(temp[0].countryName == 'Canada'){
+          this.isCanada = true;
+        } else {
+          this.isCanada = false;
+        }
+    })
   }
 
   inviteJobseekers(){
@@ -86,6 +106,8 @@ export class InviteJobseekersComponent {
       companyID: this.loginData?.companyID,
       companyName: this.loginData?.companyName,
       countryID: this.inviteJobseekersForm.get('countryID')?.value,
+      mobile: `${this.inviteJobseekersForm.get('phoneISDCode')?.value}-${this.inviteJobseekersForm.get('mobile')?.value}`,
+      phoneISDCode: this.inviteJobseekersForm.get('phoneISDCode')?.value,
       invitation: this.inviteJobseekersForm.value
     }
     this.loadingService.showLoading();
@@ -111,6 +133,12 @@ export class InviteJobseekersComponent {
         })
       }
     })
+  }
+
+  updateValue(e: any) {
+    this.inviteJobseekersForm?.get('mobile')?.setValue(e.number)
+    this.inviteJobseekersForm?.get('phoneISDCode')?.setValue(e.countryCode)
+    this.isPhoneValid = e.validNumber
   }
 
 }
