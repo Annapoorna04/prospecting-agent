@@ -44,6 +44,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() showFlag: boolean = true;
   @Input() verifybutton: string = '';
   @Input() disabledCountryPicker: boolean = false;
+  @Input() countries?: any;
 
   fb: FormGroup = new FormGroup({
     searchControl: new FormControl('', [Validators.required])
@@ -1546,7 +1547,9 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.store.pipe(select(selectCountries)).subscribe(countries => {
-      this.coutryListAll = this.coutryListAll.filter(itemA => countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
+      if(countries){
+        this.coutryListAll = this.coutryListAll.filter(itemA => countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
+      }
     })
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
@@ -1719,6 +1722,11 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     if (this.defaultNumber) {
       this.fb.get('searchControl')?.setValue(this.defaultNumber)
       this.validateInput(this.defaultNumber);
+    }
+    if (changes['countries'] && changes['countries'].currentValue) {
+      if(this.countries?.length){
+        this.coutryListAll = this.coutryListAll.filter(itemA => this.countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
+      }
     }
 
   }

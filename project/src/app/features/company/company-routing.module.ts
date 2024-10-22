@@ -35,6 +35,7 @@ import { CreditPointComponent } from './credit-point/credit-point.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
+import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -61,6 +62,7 @@ const routes: Routes = [
   { path: 'role-management', component: RoleManagementComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/add-user', component: CompanyUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'freelancers/add', component: InviteFreelancersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'jobseekers/add', component: InviteJobseekersComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/update-user/:id', component: UpdateUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } },

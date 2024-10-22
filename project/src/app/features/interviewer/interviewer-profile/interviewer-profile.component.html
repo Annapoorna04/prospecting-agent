@@ -850,7 +850,7 @@
 
                                     <quill-editor
                                         style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
-                                        formControlName="jobDescription" placeholder="Enter job description"
+                                        formControlName="jobDescription" placeholder="Enter job description" [style]="{ height: '255px'}"
                                         [modules]="quillConfig" class="w-100"></quill-editor>
 
                                 </div>
@@ -1025,7 +1025,7 @@
                     ">
                                     <label for="desc">Description</label>
 
-                                    <quill-editor
+                                    <quill-editor [style]="{ height: '255px'}"
                                         style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
                                         formControlName="description" placeholder="Enter qualificational description"
                                         [modules]="quillConfig" class="w-100"></quill-editor>
@@ -1133,7 +1133,7 @@
                     padding-right: unset !important
                     ">
                                     <label for="desc">Description</label>
-                                    <quill-editor
+                                    <quill-editor [style]="{ height: '255px'}"
                                         style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
                                         formControlName="description" placeholder="Enter permit description"
                                         [modules]="quillConfig" class="w-100"></quill-editor>

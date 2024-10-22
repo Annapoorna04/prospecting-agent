@@ -43,6 +43,7 @@ import { CreditPointComponent } from './credit-point/credit-point.component';
 import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summary.component";
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
+import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 
 
 @NgModule({
@@ -86,7 +87,8 @@ import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.co
     CreditPointComponent,
     RoundWiseSummaryComponent,
     InviteFreelancersComponent,
-    CouponPageComponent
+    CouponPageComponent,
+    InviteJobseekersComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [

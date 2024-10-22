@@ -517,7 +517,7 @@
                                                     <label for="job-desc">Job Description</label>
                                                     <quill-editor
                                                         style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
-                                                        formControlName="jobDescription"
+                                                        formControlName="jobDescription" [style]="{ height: '255px'}"
                                                         placeholder="Enter job description" [modules]="quillConfig"
                                                         class="w-100"></quill-editor>
                                                 </div>
