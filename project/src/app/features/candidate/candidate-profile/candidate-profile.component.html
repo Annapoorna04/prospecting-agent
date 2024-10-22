@@ -836,7 +836,7 @@
                   <label for="job-description">Job Description</label>
 
                   <quill-editor id="job-description" style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
-                    formControlName="jobDescription" placeholder="Enter job description" [modules]="quillConfig"
+                    formControlName="jobDescription" placeholder="Enter job description" [modules]="quillConfig" [style]="{ height: '255px'}"
                     class="w-100"></quill-editor>
                 </div>
               </div>
@@ -1024,7 +1024,7 @@
                         <div class="col-lg-12">
                           <label for="project-description">Project Description</label>
                             <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  formControlName="description"
-                                                        placeholder="Project Description" [modules]="quillConfig"
+                                                        placeholder="Project Description" [modules]="quillConfig" [style]="{ height: '255px'}"
                                                         class="w-100"></quill-editor>
                         </div>
                       </div>
@@ -1263,7 +1263,7 @@
                   <label for="description">Description</label>
 
                   <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
-                    formControlName="description" placeholder="Enter qualificational description"
+                    formControlName="description" placeholder="Enter qualificational description" [style]="{ height: '255px'}"
                     [modules]="quillConfig" class="w-100"></quill-editor>
                 </div>
               </div>
@@ -1387,7 +1387,7 @@
                   ">
                   <label for="description">Description</label>
                   <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
-                    formControlName="description" placeholder="Enter permit description" [modules]="quillConfig"
+                    formControlName="description" placeholder="Enter permit description" [modules]="quillConfig" [style]="{ height: '255px'}"
                     class="w-100"></quill-editor>
                 </div>
               </div>
@@ -1738,7 +1738,7 @@
                   padding-right: unset !important
                 ">
                 <label for="professional-summary">Professional Summary<span class="mandatory">*</span></label>
-                <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
+                <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;" [style]="{ height: '255px'}"
                   formControlName="professionalSummary" placeholder="Enter professional summary" [modules]="quillConfig"
                   class="w-100"></quill-editor>
                 <ng-container nextErrorMessages>
@@ -1758,7 +1758,7 @@
                   padding-right: unset !important
                 ">
                 <label for="executive-summary">Executive Summary</label>
-                <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"
+                <quill-editor style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;" [style]="{ height: '255px'}"
                   formControlName="executiveSummary" placeholder="Enter executive summary" [modules]="quillConfig"
                   class="w-100"></quill-editor>
               </div>
