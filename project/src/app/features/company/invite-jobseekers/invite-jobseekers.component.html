@@ -37,15 +37,15 @@
                             <hb-email [label]="'Email'" [control]="inviteJobseekersForm.controls.invitationTo"
                                 ngDefaultControl [required]="true" requiredErrorMessage="Please enter Email">
                                 <ng-container errorMessages>
-                                    @if(inviteJobseekersForm.get('email')?.errors?.['required'])
+                                    @if(inviteJobseekersForm.get('invitationTo')?.errors?.['required'])
                                     {
                                     <small class="block text-danger">Please enter your
                                         Email
                                         ID.</small>
                                     }
-                                    @else if (inviteJobseekersForm.get('email')?.errors?.['email'] ||
-                                    inviteJobseekersForm.get('email')?.errors?.['pattern'] ||
-                                    inviteJobseekersForm.get('email')?.errors?.['moreThanTwoDotsAfterAt'] ) {
+                                    @else if (inviteJobseekersForm.get('invitationTo')?.errors?.['email'] ||
+                                    inviteJobseekersForm.get('invitationTo')?.errors?.['pattern'] ||
+                                    inviteJobseekersForm.get('invitationTo')?.errors?.['moreThanTwoDotsAfterAt'] ) {
                                     <small class="block text-danger">Please enter valid
                                         Email
                                         ID.</small>
@@ -69,6 +69,7 @@
                                         *ngIf="inviteJobseekersForm.get('countryID')?.errors?.['required']">Please
                                         select your
                                         country.</small>
+
                                 </ng-container>
                             </hb-dropdown>
                         </div>

@@ -538,4 +538,23 @@ export class JobSeekerListComponent implements OnInit {
     }
 
   }
+
+  onCall(number: any){
+    if(number) {
+      window.location.href = `tel:${number}`;
+    }
+  }
+
+  whatsApp(number: any){
+    if(number){
+      let formattedNumber = number.replace(/[+,-]/g, '');
+      window.open(`https://wa.me/${formattedNumber}`, '_blank');
+    }
+  }
+
+  mailTo(email: string){
+    if(email){
+      window.location.href = `mailto:${email}`;
+    }
+  }
 }

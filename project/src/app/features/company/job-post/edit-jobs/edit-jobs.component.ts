@@ -3719,6 +3719,9 @@ export class EditJobsComponent implements OnInit {
   sortBotInterviewRoundArray() {
     // Cast controls to FormGroup
     console.log(this.botInterviewRoundFromArray?.value);
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Communication' || x.skillName == 'Problem Solving');
+    const comID = defaultSkills.find((x: any) => x.skillName == 'Communication').skillID;
+    const psID = defaultSkills.find((x: any) => x.skillName == 'Problem Solving').skillID;
 
     const sortedArray = this.botInterviewRoundFromArray.controls
       .map((control) => control as FormGroup) // Cast to FormGroup
@@ -3734,8 +3737,8 @@ export class EditJobsComponent implements OnInit {
         if (!isRequired_A && isRequired_B) return 1;
 
         // Then, sort skill IDs 16 and 17 to the end
-        if (skillID_A === 16 || skillID_A === 17) return 1;
-        if (skillID_B === 16 || skillID_B === 17) return -1;
+        if (skillID_A === comID || skillID_A === 17) return 1;
+        if (skillID_B === psID || skillID_B === 17) return -1;
 
         return 0; // Maintain original order if neither of the conditions apply
       });
@@ -3812,16 +3815,7 @@ export class EditJobsComponent implements OnInit {
 
     console.log(this.botInterviewRoundFromArray.value);
 
-    let defaultSkills = [
-      {
-        skillName: 'Communication',
-        skillID: 16,
-      },
-      {
-        skillName: 'Problem Solving',
-        skillID: 17,
-      },
-    ];
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Communication' || x.skillName == 'Problem Solving');
 
     defaultSkills.forEach((e: any) => {
       this.addBotInterviewRoundArray(e, false);
