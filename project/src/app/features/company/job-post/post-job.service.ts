@@ -28,7 +28,7 @@ export class PostJobService {
     return new FormGroup<IJobPostFormGroup>({
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
-      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : null, disabled: false }, { nonNullable: false }),
+      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : 0, disabled: false }, { nonNullable: false }),
       payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: false }),
       // isAutomatic: new FormControl({ value: jobPostData ? jobPostData.isAutomatic : false, disabled: false }, { nonNullable: true }),
@@ -162,7 +162,7 @@ export class PostJobService {
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
           departmentID: Number(params.formGroup.controls.departmentID.value) || null,
-          compensation: Number(params.formGroup.controls.compensation.value) || null,
+          compensation: Number(params.formGroup.controls.compensation.value) || 0,
           expiryDate: params.formGroup.controls.expiryDate.value || null,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           // isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
