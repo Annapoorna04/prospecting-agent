@@ -12,7 +12,7 @@
                   </div>
                   <div class="row search-bar">
                      <div class="col-lg-9">
-                        <p-autoComplete [(ngModel)]="searchValue" [suggestions]="suggestions" (completeMethod)="search($event)" placeholder="Search by Job Title, Skill, Organization or Location"/>
+                        <p-autoComplete appendTo="body" [(ngModel)]="searchValue" [suggestions]="suggestions" (completeMethod)="search($event)" placeholder="Search by Job Title, Skill, Organization or Location"/>
                      </div>
                      <div class="col-lg-3 mt-2 mt-lg-0 search-button-group"
                         style="display: flex;flex-direction: column;align-items: center; justify-content: center;">
