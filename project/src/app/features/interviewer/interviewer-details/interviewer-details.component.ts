@@ -707,7 +707,7 @@ export class InterviewerDetailsComponent implements OnInit {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userinterviewPreferenceID: new FormControl(0),
-      expectedSalary: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      hourlyRate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       currency: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       interviewPreferenceType: new FormControl(''),
       openToWork: new FormControl(true),
