@@ -584,6 +584,10 @@ export class ViewAppliedCandidateComponent implements OnInit {
       },
     })
   }
+
+  getStatus(statusName: string){
+    return this.jobStatus.find((status: any) => status?.value == statusName)?.name;
+  }
   
   showExtraLocation = false
   showExtraSkills = false
