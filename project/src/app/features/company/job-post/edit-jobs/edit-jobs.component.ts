@@ -1132,25 +1132,7 @@ export class EditJobsComponent implements OnInit {
       data.Mandatory = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => (val?.isRequired == 'isRequired' ? true : val?.isRequired ? val.isRequired : false)
       );
-      if (!this.isEditing) {
-        let count = this.countRound + 1;
-        data.round = count;
-        this.jobInterviewRounds.push(data);
-        this.countRound = this.jobInterviewRounds.length;
-        this.interviewRoundsLength = this.jobInterviewRounds.length;
-        this.toastService.add({
-          summary: 'Job Interview Details',
-          severity: 'success',
-          detail: 'Job Interview Details has been added successfully.',
-        });
-      } else {
-        this.jobInterviewRounds[this.selectedDataIndexWhileEditing] = data;
-        this.toastService.add({
-          summary: 'Job Interview Details',
-          severity: 'success',
-          detail: 'Job Interview Details has been edited successfully.',
-        });
-      }
+      this.jobInterviewRounds[this.selectedDataIndexWhileEditing] = data
       console.log(data);
     } else {
       (data['interviewRoundSkills'] = this.interviewRoundFromArray.value),
@@ -1162,10 +1144,8 @@ export class EditJobsComponent implements OnInit {
         (val: any) => val.intRelExp + (val.intRelExp == 1 ? ' yr' : ' yrs')
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
-
     }
     
-
 
     if (
       Number(this.jobPostInterviewFormGroup.get('interviewType')?.value) != 1
