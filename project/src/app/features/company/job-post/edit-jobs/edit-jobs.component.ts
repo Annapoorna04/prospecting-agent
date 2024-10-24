@@ -2208,9 +2208,9 @@ export class EditJobsComponent implements OnInit {
       if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
         err += 'Payscale Period, ';
       }
-      if (!this.jobPostFormGroup.controls.joiningPeriod) {
-        err += 'Joining Period, ';
-      }
+      // if (!this.jobPostFormGroup.controls.joiningPeriod.value) {
+      //   err += 'Joining Period, ';
+      // }
       err = err.slice(0, err.length - 2);
       if (err.length) {
         this.toastService.add({
@@ -3368,9 +3368,9 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
       err += 'Payscale Period, ';
     }
-    if (!this.jobPostFormGroup.controls.joiningPeriod) {
-      err += 'Joining Period, ';
-    }
+    // if (!this.jobPostFormGroup.controls.joiningPeriod.value) {
+    //   err += 'Joining Period, ';
+    // }
     err = err.slice(0, err.length - 2);
     if (err.length) {
       this.toastService.add({
