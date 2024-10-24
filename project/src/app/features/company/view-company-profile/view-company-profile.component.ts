@@ -120,7 +120,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     socialMediaName: new FormControl(''),
     socialMediaLink: new FormControl(''),
   });
-
+  imageEdited: boolean = false
   companyBenefits: ICompanyBenefit[] = [];
   showCompanyBenefitsModal: boolean = false;
   filter: boolean = false;
@@ -142,7 +142,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private router: Router,
     private otpVerificationService: OtpVerificationService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private CommonService: CommonService
   ) {
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -186,14 +187,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentCompany = response.data;
           this.companyBenefits = [...response.data.companyBenefits];
           this.updateLocation();
-
-          this.companyLogoUrl = response?.data?.companyLogo
-            ? environment.companyProfileImg +
-              response?.data?.companyCode +
-              '/' +
-              response?.data?.companyLogo
-            : this.images.dummy;
           this.currentCompany.companyLogoUrl = this.companyLogoUrl;
+          this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              this.companyLogoUrl = url;
+              this.validImage = true;
+            }, error: (err: Error) => {
+              this.validImage = false;
+            }
+          })
           this.clonedCompanyDetails = JSON.parse(
             JSON.stringify(this.currentCompany)
           );
@@ -516,6 +519,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             severity: 'success',
             detail: 'Changes saved successfully.',
           });
+          this.imageEdited = false;
           this.ngOnInit();
         } else {
           this.toastService.add({
@@ -638,7 +642,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         this.currentCompany?.companyBenefits
       ) &&
       this.checkBasicDetails(this.clonedCompanyDetails, this.currentCompany) &&
-      this.clonedCompanyDetails?.companyLogoUrl === this.companyLogoUrl
+      !this.imageEdited
     ) {
       return true;
     } else return false;
@@ -871,6 +875,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           companyLogo: this.companyLogoUrl.split(',')[1],
           companyLogoFileType: mime.split('/')[1],
         };
+        this.imageEdited = true;
         //console.log("company logo",this.companyLogo)
         this.toastService.add({
           summary: 'Upload Logo',
