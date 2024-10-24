@@ -854,7 +854,7 @@
                   <button pButton type="button" class="p-button-danger" label="Cancel" (click)="closePopup()"></button>
                 </div>
                 @if(!isEditing && jobPostInterviewFormGroup.get('interviewType')?.value != 1){
-                <button pButton type="button" label="Add more" class="p-button-outlined p-button-tertiary add-more-btn"
+                <button pButton type="button" label="Add more rounds" class="p-button-outlined p-button-tertiary add-more-btn"
                   [disabled]="checkskill(interviewRoundFromArray.value)" style="color: #1ba80f"
                   (click)="addInterviewDetails(true)"></button>
                 }

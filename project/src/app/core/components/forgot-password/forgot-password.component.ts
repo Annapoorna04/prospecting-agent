@@ -78,7 +78,6 @@ export class ForgotPasswordComponent {
   }
 
   togglePassword() {
-    debugger;
     this.showPassword = !this.showPassword;
   }
 
@@ -88,7 +87,7 @@ export class ForgotPasswordComponent {
 
   visible: boolean = false;
   showDialog() {
-    this.visible = true;
-    this.router.navigateByUrl(`/login/company`);
+    this.visible = false;
+    this.router.navigateByUrl(`/home`);
   }
 }

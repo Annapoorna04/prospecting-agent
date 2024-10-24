@@ -426,7 +426,7 @@ getenquirycategory() {
   getservicechargeforinterview(){
     return this.http.get(`${environment.aggBaseUrl}/common/getservicechargeforinterview`)
   }
-  
+
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

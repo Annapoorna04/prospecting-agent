@@ -493,10 +493,10 @@
                             </ng-container>
 
                             <div>
-                                <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
+                                <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
                                     [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
-                                    optionValue="value"></p-dropdown>
-
+                                    optionValue="value"></p-dropdown> -->
+                                <button style="pointer-events: none;" pButton class="p-button-primary">{{getStatus(appliedListData.status)}}</button>
                                 <!-- (onChange)="candiateAppliedStatusChanged($event,appliedListData)" -->
                             </div>
 

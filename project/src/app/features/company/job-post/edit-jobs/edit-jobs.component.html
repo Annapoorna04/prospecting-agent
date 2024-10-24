@@ -530,7 +530,7 @@
                                                 </hb-dropdown>
                                             </div>
                                             <div>
-                                                <hb-numeric [label]="'Open Positions'"
+                                                <hb-numeric [label]="'Open Positions'" [required]="true"
                                                     [control]="jobPostFormGroup.controls.requirement">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -570,8 +570,8 @@
                                             </div>
                                             <div>
                                                 <hb-numeric [control]="jobPostFormGroup.controls.compensation"
-                                                    [showIncrementButtons]="true" [minValue]="1" label="Compensation"
-                                                    [required]="true" [allowDecimals]="false">
+                                                    [showIncrementButtons]="true" label="Compensation"
+                                                    [allowDecimals]="false">
                                                 </hb-numeric>
                                             </div>
                                             <div>
@@ -710,7 +710,7 @@
                                         <div>
                                             <hb-dropdown [label]="'Skill'" [required]="true"
                                                 [control]="jobPostFormGroup.controls.requiredSkills"
-                                                optionValue="skillID" optionLabel="skillName"
+                                                optionValue="skillID" optionLabel="skillName" [filter]="true"
                                                 [options]="filteredSkillsRequired" placeholder="Select Skill">
                                             </hb-dropdown>
                                         </div>
@@ -745,7 +745,7 @@
                                     [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
                                     <div class="row">
                                         <div class="col-lg-6 col-md-6">
-                                            <hb-dropdown [label]="'Skill'"
+                                            <hb-dropdown [label]="'Skill'" [filter]="true"
                                                 [control]="jobPostFormGroup.controls.desiredSkills"
                                                 optionValue="skillID" optionLabel="skillName"
                                                 [options]="filteredSkillsDesired" placeholder="Select Skill">
@@ -851,9 +851,9 @@
                     </div>
                     }
                     <div>
-                        <hb-numeric [label]="'Max Candidates Accept'" [control]="
+                        <hb-numeric [label]="'Max Candidates To Interview'" [control]="
                               jobPostInterviewFormGroup.controls.maxCandidatesAccept
-                            " placeholder="Select Max Candidates Accept" [minValue]="1" [required]="true">
+                            " placeholder="Select Max Candidates To Interview" [minValue]="1" [required]="true">
                         </hb-numeric>
                     </div>
                     @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
@@ -1135,7 +1135,7 @@
                     </div>
 
                     <ng-container *ngIf="!isEditing">
-                        <button pButton type="button" label="Add more"
+                        <button pButton type="button" label="Add more rounds"
                             class="p-button-outlined p-button-tertiary add-more-btn"
                             [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
                             (click)="addInterviewDetails(true)"></button>
