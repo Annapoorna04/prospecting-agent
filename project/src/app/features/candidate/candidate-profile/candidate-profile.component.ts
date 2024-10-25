@@ -1994,11 +1994,13 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup.get('stateID')?.setValue(null);
     this.candidateFormGroup.get('cityID')?.setValue(null);
     this.candidateFormGroup.get('postalCode')?.setValue(null);
-    let result = await lastValueFrom(
-      this.companyService.getPlaceDetailLocal(
-        this.currentSelectedLocation.place_id
-      )
-    );
+    this.spinnerService.showLoading();
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
     this.showSuggestionDropdown = false;
     this.currentSelectedLocation = result?.result;
     this.candidateFormGroup.get('address')?.setValue(result?.result?.name);
@@ -2069,6 +2071,10 @@ export class CandidateProfileComponent implements OnInit {
         this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name);
       }
     });
+  } catch {}
+  finally {
+    this.spinnerService.hideLoading();
+  }
   }
 
   async serachLocations(data: any) {

@@ -320,11 +320,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationFormGroup.get('stateID')?.setValue(null);
     this.locationFormGroup.get('cityID')?.setValue(null);
     this.locationFormGroup.get('zipCode')?.setValue(null);
-    let result = await lastValueFrom(
-      this.companyService.getPlaceDetailLocal(
-        this.currentSelectedLocation.place_id
-      )
-    );
+    this.loadingService.showLoading();
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
     this.showSuggestionDropdown = false;
     this.currentSelectedLocation = result?.result;
     this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
@@ -397,6 +399,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
       }
     });
+  } catch {}
+  finally {
+    this.loadingService.hideLoading();
+  }
   }
 
   onVerifyClick() {

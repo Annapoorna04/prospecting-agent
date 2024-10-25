@@ -1145,7 +1145,7 @@ export class EditJobsComponent implements OnInit {
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
     }
-
+    
 
     if (
       Number(this.jobPostInterviewFormGroup.get('interviewType')?.value) != 1
@@ -2197,9 +2197,9 @@ export class EditJobsComponent implements OnInit {
       if (!this.jobPostFormGroup.controls.jobType.value) {
         err += 'Job Type, ';
       }
-      if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
-        err += 'Interview rounds, ';
-      }
+      // if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
+      //   err += 'Interview rounds, ';
+      // }
       // if (!this.jobPostFormGroup.controls.interviewRound.value) {
       //   err += 'Interview Round, ';
       // }
@@ -2236,7 +2236,7 @@ export class EditJobsComponent implements OnInit {
       }
     })
 
-    finalPayload.jobPostInterviewDetails = temp
+    finalPayload.jobPostInterviewDetails = this.jobInterviewRounds
 
     finalPayload.jobPostInterviewDetails.forEach((val: any) => {
       // Initialize jobPostInterviewRoundSkillDetails to an empty array if it's null or undefined
@@ -2310,6 +2310,11 @@ export class EditJobsComponent implements OnInit {
     // console.log(finalPayload);
 
     // return
+    if(finalPayload?.jobPostInterviewDetails?.length > 0){
+      if (!finalPayload.ModifiedObjectNames.includes('jobpostinterviewdetails')) {
+        finalPayload.ModifiedObjectNames.push('jobpostinterviewdetails');
+      }
+    }
     this.loadingService.showLoading();
     this.jobPostService.updateJobPost(finalPayload).subscribe({
       next: (data) => {
@@ -3854,6 +3859,9 @@ export class EditJobsComponent implements OnInit {
     this.botInterviewRoundFromArray.controls[index]
       ?.get('intermediate')
       ?.setValue(null);
+      this.botInterviewRoundFromArray.controls[index]
+      ?.get('passPercentage')
+      ?.setValue(null);
   }
 
   checkskill(skillArray: any) {
@@ -3861,18 +3869,32 @@ export class EditJobsComponent implements OnInit {
       // console.log(this.botInterviewRoundFromArray.value);
       // console.log(this.botInterview);
       return this.botInterviewRoundFromArray.value.some((skill: any) => {
-        if (skill.checked) {
-          const isNull = [
-            skill.beginner,
-            skill.intermediate,
-            skill.expert,
-            skill.passPercentage,
-          ].some(
-            (value) => value === null || value === undefined || value === 0
-          );
-          if (isNull) {
+        if (skill.checked && skill.isRequired) {
+          if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } else if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
             return true;
-          }
+          } else return false
+          // const isNull = [
+          //   skill.beginner,
+          //   skill.intermediate,
+          //   skill.expert,
+          //   skill.passPercentage,
+          // ].some(
+          //   (value) => value === null || value === undefined || value === 0
+          // );
+          // if (isNull) {
+          //   return true;
+          // }
+        }
+        if(skill.checked){
+          if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } 
         }
         if (
           this.jobPostInterviewFormGroup.controls.maxCandidatesAccept.invalid ||

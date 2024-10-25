@@ -32,7 +32,7 @@ export class ResetPasswordComponent {
     token: string | null;
   }[] = [];
   passVerified = false;
-
+  userType: string = '';
   constructor(
     private commonService: CommonService,
     private toastService: MessageService,
@@ -43,6 +43,7 @@ export class ResetPasswordComponent {
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       this.email = params['email'];
+      this.userType = params['userType']
       if (this.token) {
         this.token = this.token.replace(/ /g, '+');
 
@@ -160,6 +161,12 @@ export class ResetPasswordComponent {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
-    this.rotuer.navigateByUrl(`/login/company`);
+    if(this.userType == 'CANDIDATE'){
+      this.rotuer.navigateByUrl(`/login/candidate`);
+    } else if(this.userType == 'EXTERNAL_INTERVIEWER'){
+      this.rotuer.navigateByUrl(`/login/interviewer`);
+    } else {
+      this.rotuer.navigateByUrl(`/login/company`);
+    }
   }
 }

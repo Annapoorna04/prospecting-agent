@@ -590,13 +590,13 @@
                                                     <label for="rate-per-hour">Rate Per Hour <span class="mandatory">*</span></label>
                                                     <input class="w-100" type="number" pInputText appNumberRange
                                                         [min]="0" [max]="10000000" [range]="'salary'"
-                                                        [ngClass]="{ 'ng-dirty ng-invalid': interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid && interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched }"
-                                                        formControlName="expectedSalary"
+                                                        [ngClass]="{ 'ng-dirty ng-invalid': interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.invalid && interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.touched }"
+                                                        formControlName="hourlyRate"
                                                         [placeholder]="'Expected Salary'"
-                                                        (keypress)="setValue($event,interviewPreferanceFormGroup.get('interviewPreferanceData').controls[pointIndex].get('expectedSalary'))" />
+                                                        (keypress)="setValue($event,interviewPreferanceFormGroup.get('interviewPreferanceData').controls[pointIndex].get('hourlyRate'))" />
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
-                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched && interviewPreferanceArray.controls[pointIndex].get('expectedSalary')?.errors?.['required']">Please
+                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.touched && interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.errors?.['required']">Please
                                                             select expected salary.
                                                         </small>
                                                     </ng-container>

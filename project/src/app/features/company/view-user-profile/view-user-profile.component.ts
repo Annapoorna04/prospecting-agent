@@ -774,7 +774,9 @@ export class ViewUserProfileComponent {
     this.basicDetailsFormGroup.get('stateID')?.setValue(null)
     this.basicDetailsFormGroup.get('cityID')?.setValue(null)
     this.basicDetailsFormGroup.get('postalCode')?.setValue(null)
-    let result = await lastValueFrom(this.service.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.loadingService.showLoading();
+    try {
+      let result = await lastValueFrom(this.service.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.basicDetailsFormGroup.get('address')?.setValue(result?.result?.name)
@@ -836,6 +838,11 @@ export class ViewUserProfileComponent {
         this.basicDetailsFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
+  }
+  catch {
+  } finally {
+    this.loadingService.hideLoading()
+  }
   }
 
   async serachLocations(data: any) {
