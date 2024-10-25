@@ -7,6 +7,7 @@ import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { CommonService } from '../../../shared/services/common.service';
 
 
 @Component({
@@ -34,8 +35,7 @@ export class CandidateProfileViewComponent implements OnInit {
   safePdfUrl!: SafeResourceUrl;
   showPdfDialog: boolean = false;
   constructor(private toastService: MessageService, private candidateService: CandidateService,
-    private route: ActivatedRoute,
-    private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer) {
+    private route: ActivatedRoute, private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer, private commonService: CommonService) {
   }
 
   ngOnInit(): void {
@@ -52,7 +52,7 @@ export class CandidateProfileViewComponent implements OnInit {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
-        this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
+        this.pdfUrl = candidatePayload.data?.user?.resume
         this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
@@ -120,17 +120,29 @@ export class CandidateProfileViewComponent implements OnInit {
   }
 
   pdfUrl!: any
+  pdf: any
   viewResume() {
     if (!this.pdfUrl) return;
-    this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfUrl);
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        this.pdf = url;
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to view resume.',
+        });
+      }
+    })
     this.showPdfDialog = true;
   }
 
   downloadDocument() {
     if (typeof document !== 'undefined') {
     const link = document.createElement('a');
-    link.href = this.pdfUrl;
-    link.download = this.getFileNameFromUrl(this.pdfUrl);
+    link.href = this.pdf;
+    link.download = this.getFileNameFromUrl(this.pdf);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

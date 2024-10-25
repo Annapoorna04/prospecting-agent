@@ -643,7 +643,7 @@
                                     <p-dropdown [appendTo]="'body'" [options]="masterData.skills"
                                         formControlName="skillID" [optionLabel]="'skillName'" [optionValue]="'skillID'"
                                         [placeholder]="'Skill type'" [showClear]="false" [resetFilterOnHide]="true"
-                                        [filter]="filter">
+                                        [filter]="true">
                                     </p-dropdown>
                                     <small class="block text-danger"
                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
