@@ -1720,6 +1720,7 @@ export class EditJobsComponent implements OnInit {
         detail:
           'Location has been edited successfully. Please click on Update button to save changes.',
       });
+      this.locationDisplay = false;
     }
     this.isNotUpdating = false;
     this.locationFormGroup.reset();

@@ -514,7 +514,7 @@
                                                     <p-dropdown [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
                                                         [optionLabel]="'skillName'" [optionValue]="'skillID'"
                                                         [placeholder]="'Skill type'" [showClear]="true"
-                                                        [resetFilterOnHide]="true" [filter]="filter" appendTo="body" >
+                                                        [resetFilterOnHide]="true" [filter]="true" appendTo="body" >
                                                     </p-dropdown>
                                                     <small class="block text-danger"
                                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
@@ -862,7 +862,7 @@
                                                                             class="mandatory">*</span></label>
                                                                     <p-multiSelect class="custom-ms"
                                                                         [options]="masterData.skills" display="chip"
-                                                                        formControlName="skills"
+                                                                        formControlName="skills" [filter]="true"
                                                                         defaultLabel="Select skills Used"
                                                                         optionLabel="skillName" optionValue="skillName"
                                                                         [maxSelectedLabels]="8">

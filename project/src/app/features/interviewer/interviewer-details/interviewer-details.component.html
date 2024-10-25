@@ -314,7 +314,7 @@
                                                             [optionLabel]="'skillName'" [optionValue]="'skillID'"
                                                             [placeholder]="'Skill type'" [showClear]="true"
                                                             appendTo="body"
-                                                            [resetFilterOnHide]="true" [filter]="filter">
+                                                            [resetFilterOnHide]="true" [filter]="true">
                                                         </p-dropdown>
                                                         <small class="block text-danger"
                                                             *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
