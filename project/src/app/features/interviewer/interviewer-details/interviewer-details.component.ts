@@ -368,6 +368,8 @@ export class InterviewerDetailsComponent implements OnInit {
     this.interviewerFormGroup.get('stateID')?.setValue(null)
     this.interviewerFormGroup.get('cityID')?.setValue(null)
     this.interviewerFormGroup.get('postalCode')?.setValue(null)
+    this.loadingService.showLoading();
+    try {
     let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
@@ -451,6 +453,10 @@ export class InterviewerDetailsComponent implements OnInit {
         this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
+  } catch {}
+  finally {
+    this.loadingService.hideLoading()
+  }
   }
 
   async serachLocations(data: any) {

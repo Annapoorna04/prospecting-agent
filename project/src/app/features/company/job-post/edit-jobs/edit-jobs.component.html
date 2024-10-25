@@ -336,7 +336,7 @@
                                                 placeholder="Select Country"
                                                 [control]="locationFormGroup.controls.countryID"
                                                 [options]="masterData.countries || []" [showClear]="false"
-                                                [filter]="filter" (onChange)="setStates($event.value)"
+                                                [filter]="true" (onChange)="setStates($event.value)"
                                                 requiredErrorMessage="Please select country.">
                                             </hb-dropdown>
                                         </div>
@@ -346,14 +346,14 @@
                                                 placeholder="Select a State"
                                                 [control]="locationFormGroup.controls.stateID"
                                                 [options]="masterData.states || []" [showClear]="false"
-                                                [filter]="filter" (onChange)="setCities($event.value)"
+                                                [filter]="true" (onChange)="setCities($event.value)"
                                                 requiredErrorMessage="Please select state.">
                                             </hb-dropdown>
                                         </div>
                                         <div>
                                             <label for="city">City<span class="mandatory">*</span></label>
                                             <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                                                [control]="locationFormGroup.controls.cityID" [filter]="filter"
+                                                [control]="locationFormGroup.controls.cityID" [filter]="true"
                                                 [options]="cities || []" [showClear]="false" placeholder="Select a City"
                                                 requiredErrorMessage="Please select a city.">
                                             </hb-dropdown>
@@ -495,7 +495,7 @@
                                         <div class="grid-comp-resp">
                                             <div>
                                                 <label for="industry">Industry<span class="mandatory">*</span></label>
-                                                <hb-dropdown [control]="jobPostFormGroup.controls.industry"
+                                                <hb-dropdown [control]="jobPostFormGroup.controls.industry" [filter]="true"
                                                     [options]="masterData.industries || []" optionLabel="industryName"
                                                     optionValue="industryID" [showClear]="false"
                                                     [required]="true"></hb-dropdown>
@@ -505,7 +505,7 @@
                                                     [control]="jobPostFormGroup.controls.workPlace"
                                                     optionValue="workplaceCode" optionLabel="workplaceType"
                                                     [options]="workPlaceTypes" placeholder="Select Work Place"
-                                                    [filter]="filter"
+                                                    [filter]="true"
                                                     requiredErrorMessage="This field cannot be left blank."><ng-container
                                                         errorMessages>
                                                         <small class="block text-danger"
@@ -519,7 +519,7 @@
                                                 <hb-dropdown [label]="'Point of Contact'" [required]="true"
                                                     [control]="jobPostFormGroup.controls.pointOfContact"
                                                     optionValue="userID" optionLabel="poc" [options]="companyUsers"
-                                                    placeholder="Select Point Of Contact" [filter]="filter"
+                                                    placeholder="Select Point Of Contact" [filter]="true"
                                                     requiredErrorMessage="This field cannot be left blank.">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
@@ -556,7 +556,7 @@
                                                     [control]="jobPostFormGroup.controls.departmentID"
                                                     optionValue="departmentID" optionLabel="departmentName"
                                                     [options]="masterData.departments" placeholder="Select Industry"
-                                                    [filter]="filter"
+                                                    [filter]="true"
                                                     requiredErrorMessage="This field cannot be left blank.">
                                                 </hb-dropdown>
                                             </div>
@@ -564,7 +564,7 @@
                                             <div>
                                                 <label for="job-type">Job type<span class="mandatory">*</span></label>
                                                 <hb-dropdown [options]="masterData.jobTypes || []"
-                                                    [control]="jobPostFormGroup.controls.jobType"
+                                                    [control]="jobPostFormGroup.controls.jobType" [filter]="true"
                                                     optionLabel="jobTypeName" optionValue="jobTypeID"
                                                     [showClear]="false"></hb-dropdown>
                                             </div>
@@ -577,12 +577,12 @@
                                             <div>
                                                 <label for="pay-scale-period">Pay Scale Period<span class="mandatory">*</span></label>
                                                 <hb-dropdown [control]="jobPostFormGroup.controls.payScalePeriod"
-                                                    [options]="payScalePeriods" optionLabel="payscaleType"
+                                                    [options]="payScalePeriods" optionLabel="payscaleType" [filter]="true"
                                                     optionValue="payscaleCode" [showClear]="false"></hb-dropdown>
                                             </div>
                                             <div>
                                                 <label for="joining-period">Joining Period<span class="mandatory">*</span></label>
-                                                <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod"
+                                                <hb-dropdown [control]="jobPostFormGroup.controls.joiningPeriod" [filter]="true"
                                                     placeholder="Select Joining Period" [options]="joiningPeriods"
                                                     optionLabel="joiningType" optionValue="joiningCode"
                                                     [showClear]="false">
@@ -629,7 +629,7 @@
                                         <div *ngIf="this.jobStatus.toLowerCase() !== 'drafted'">
                                             <hb-dropdown [label]="'Status'" [required]="true" [showClear]="false"
                                                 [control]="jobPostFormGroup.controls.status" optionValue="code"
-                                                optionLabel="name" [options]="statusList"
+                                                optionLabel="name" [options]="statusList" [filter]="true"
                                                 [placeholder]="'Select Status'">
                                             </hb-dropdown>
                                         </div>
@@ -667,7 +667,7 @@
 
                                     <div class="row" [formGroup]="qualificationFormGroup">
                                         <div class="col-6">
-                                            <hb-dropdown [label]="'Qualification'" [required]="true"
+                                            <hb-dropdown [label]="'Qualification'" [required]="true" [filter]="true"
                                                 [control]="qualificationFormGroup.controls.qualification"
                                                 optionValue="qualificationID" optionLabel="qualificationName"
                                                 [options]="qualificationList" placeholder="Select Qualification"
@@ -675,7 +675,7 @@
 
                                         </div>
                                         <div class="col-6">
-                                            <hb-dropdown [label]="'Specialization'" [required]="true"
+                                            <hb-dropdown [label]="'Specialization'" [required]="true" [filter]="true"
                                                 [control]="qualificationFormGroup.controls.specialization"
                                                 optionValue="specializationID" optionLabel="specializationName"
                                                 [options]="specializationList" placeholder="Select Specialization"
@@ -826,7 +826,7 @@
             <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
                 <div style="display: grid;grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));gap: 1rem;">
                     <div>
-                        <hb-dropdown [label]="'Interview Type'"
+                        <hb-dropdown [label]="'Interview Type'" [filter]="true"
                             [control]="jobPostInterviewFormGroup.controls.interviewType" optionValue="interviewTypeID"
                             optionLabel="interviewTypeName" [options]="masterData.interviewTypes || []"
                             [required]="true" [showClear]="false" placeholder="Select Interview Type"  (onChange)="interviewTypeChange()"
@@ -835,7 +835,7 @@
                     </div>
                     @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                     <div>
-                        <hb-dropdown [label]="'Interview Round Type'"
+                        <hb-dropdown [label]="'Interview Round Type'" [filter]="true"
                             [control]="jobPostInterviewFormGroup.controls.interviewingType"
                             optionValue="interviewRoundName" optionLabel="interviewRoundName"
                             [options]="masterData.interviewRoundTypes || []" [required]="true" [showClear]="false"

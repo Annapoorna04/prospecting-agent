@@ -30,7 +30,7 @@
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Job type'" [required]="true" optionValue="jobTypeID"
                   [control]="jobPostFormGroup.controls.jobType" optionLabel="jobTypeName"
-                  [options]="masterData.jobTypes" placeholder="Select Job Type" [filter]="filter"
+                  [options]="masterData.jobTypes" placeholder="Select Job Type" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank.">
                   <ng-container errorMessages>
                     <small class="block text-danger"
@@ -50,7 +50,7 @@
                 <hb-dropdown [label]="'Pay Cycle'" [required]="true"
                   [control]="jobPostFormGroup.controls.payScalePeriod" optionValue="payscaleCode"
                   optionLabel="payscaleType" [options]="payScalePeriods" placeholder="Select Pay Scale"
-                  [filter]="filter" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
+                  [filter]="true" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
                     <small class="block text-danger"
                       *ngIf="jobPostFormGroup.controls.payScalePeriod?.errors?.['required']">This field
                       cannot be left blank.</small>
@@ -59,14 +59,14 @@
               </div>
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Joining Period'" [control]="jobPostFormGroup.controls.joiningPeriod"
-                  optionValue="joiningCode" optionLabel="joiningType" [options]="joiningPeriods" [filter]="filter"
+                  optionValue="joiningCode" optionLabel="joiningType" [options]="joiningPeriods" [filter]="true"
                   placeholder="Select Joining Period"></hb-dropdown>
               </div>
 
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Industry'" [required]="true" [control]="jobPostFormGroup.controls.industry"
                   optionValue="industryID" optionLabel="industryName" [options]="masterData.industries"
-                  [filter]="filter" placeholder="Select Industry"
+                  [filter]="true" placeholder="Select Industry"
                   requiredErrorMessage="This field cannot be left blank.">
                   <ng-container errorMessages>
                     <small class="block text-danger"
@@ -79,7 +79,7 @@
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Workplace'" [required]="true" [control]="jobPostFormGroup.controls.workPlace"
                   optionValue="workplaceCode" optionLabel="workplaceType" [options]="workPlaceTypes"
-                  placeholder="Select Work Place" [filter]="filter"
+                  placeholder="Select Work Place" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
                     <small class="block text-danger"
                       *ngIf="jobPostFormGroup.controls.workPlace?.errors?.['required']">This field cannot be left
@@ -91,7 +91,7 @@
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Point of Contact'" [required]="true"
                   [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
-                  [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
+                  [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank.">
                   <ng-container errorMessages>
                     <small class="block text-danger"
@@ -104,7 +104,7 @@
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Department'" [required]="true" [control]="jobPostFormGroup.controls.departmentID"
                   optionValue="departmentID" optionLabel="departmentName" [options]="masterData.departments"
-                  placeholder="Select Department" [filter]="filter"
+                  placeholder="Select Department" [filter]="true"
                   requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
@@ -292,7 +292,7 @@
                       <label for="country">Country</label>
                       <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
                         [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
-                        [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)"
+                        [showClear]="false" [filter]="true" (onChange)="setStates($event.value)"
                         requiredErrorMessage="Please select country.">
                       </hb-dropdown>
                     </div>
@@ -300,14 +300,14 @@
                       <label for="state">State</label>
                       <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                         [control]="locationFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
-                        [filter]="filter" (onChange)="setCities($event.value)"
+                        [filter]="true" (onChange)="setCities($event.value)"
                         [requiredErrorMessage]="'Please select state.' ">
                       </hb-dropdown>
                     </div>
                     <div class="col-lg-4 col-md-6">
                       <label for="city">City</label>
                       <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                        [control]="locationFormGroup.controls.cityID" [filter]="filter" [options]="cities ?? []"
+                        [control]="locationFormGroup.controls.cityID" [filter]="true" [options]="cities ?? []"
                         [showClear]="false" placeholder="select a city" requiredErrorMessage="Please select a city.">
                       </hb-dropdown>
                     </div>
@@ -552,7 +552,7 @@
           <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
             <div class="row py-4">
               <div class="col-lg-4 col-md-6">
-                <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType"
+                <hb-dropdown [label]="'Interview Type'" [control]="jobPostInterviewFormGroup.controls.interviewType" [filter]="true"
                   optionValue="interviewTypeID" optionLabel="interviewTypeName" [options]="masterData.interviewTypes"
                   [required]="true" placeholder="Select Interview Type" (onChange)="interviewTypeChange()"
                   requiredErrorMessage="This field cannot be left blank.">
@@ -561,7 +561,7 @@
 
               @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
               <div class="col-lg-4 col-md-6">
-                <hb-dropdown [label]="'Interview Round Type'"
+                <hb-dropdown [label]="'Interview Round Type'" [filter]="true"
                   [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
                   optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true"
                   (onChange)="onChangeInterviewRound($event)" placeholder="Select Interview Round Type"
