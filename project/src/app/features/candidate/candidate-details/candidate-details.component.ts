@@ -327,7 +327,13 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup.get('stateID')?.setValue(null)
     this.candidateFormGroup.get('cityID')?.setValue(null)
     this.candidateFormGroup.get('postalCode')?.setValue(null)
-    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.loadingService.showLoading()
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
@@ -406,6 +412,11 @@ export class CandidateDetailsComponent implements OnInit {
         this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
       }
     })
+  } catch {
+
+  } finally {
+    this.loadingService.hideLoading()
+  }
   }
 
   async serachLocations(data: any) {
@@ -1456,6 +1467,12 @@ export class CandidateDetailsComponent implements OnInit {
       });
       this.professionalDetailsFormGroup.get('dateOfBirth')?.setValue(null);
     }
+  }
+
+  getFilteredSkills(index: number) {
+    const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
+    const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
+    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
   }
 
 }

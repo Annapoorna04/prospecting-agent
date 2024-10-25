@@ -2165,6 +2165,9 @@ export class PostJobComponent implements OnInit {
     this.botInterviewRoundFromArray.controls[index]
       ?.get('intermediate')
       ?.setValue(null);
+      this.botInterviewRoundFromArray.controls[index]
+      ?.get('passPercentage')
+      ?.setValue(null);
   }
 
   deleteLocation(index: number): void {
@@ -2264,6 +2267,13 @@ export class PostJobComponent implements OnInit {
           // if (isNull) {
           //   return true;
           // }
+        }
+        if(skill.checked){
+          if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } 
         }
         if (
           this.jobPostInterviewFormGroup.controls.maxCandidatesAccept.invalid ||

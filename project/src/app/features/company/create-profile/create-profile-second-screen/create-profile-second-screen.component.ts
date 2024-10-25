@@ -433,7 +433,13 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.createCompanyUserForm.get('stateID')?.setValue(null)
     this.createCompanyUserForm.get('cityID')?.setValue(null)
     this.createCompanyUserForm.get('postalCode')?.setValue(null)
-    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+    this.loadingService.showLoading();
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
     this.showSuggestionDropdown = false
     this.currentSelectedLocation = result?.result
     this.createCompanyUserForm.get('address')?.setValue(result?.result?.name)
@@ -498,7 +504,10 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       }
     })
 
-    
+  } catch {}
+  finally {
+    this.loadingService.hideLoading()
+  }
 
 
   }
