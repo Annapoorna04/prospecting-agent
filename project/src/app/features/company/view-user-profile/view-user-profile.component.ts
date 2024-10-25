@@ -13,6 +13,7 @@ import { NavigationExtras, NavigationStart, Router, Event, ActivatedRoute } from
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { PostJobService } from '../job-post/post-job.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -125,6 +126,7 @@ export class ViewUserProfileComponent {
     private jobPostService: PostJobService,
     private fb: FormBuilder,
     private otpVerificationService: OtpVerificationService,
+    private CommonService: CommonService
   ) {
     this.userImageUrl = this.images.dummy;
 
@@ -274,7 +276,7 @@ export class ViewUserProfileComponent {
   fetchUserData(userId?: any) {
     this.loadingService.showLoading();
     this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
-      next: (data: any) => {
+      next: (data: any) => { 
         
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
@@ -294,10 +296,25 @@ export class ViewUserProfileComponent {
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
         this.userProfile = this.fetchedData.profilePhoto
-        this.isImageValid(environment.companyProfileImg + this.fetchedData?.containerName + '/' + this.fetchedData?.profilePhoto).then((e: any) => {
-          this.validImage = e;
-        });
-        this.userImageUrl = environment.companyProfileImg + this.fetchedData?.containerName + '/' + this.fetchedData?.profilePhoto
+        if(this.fetchedData?.profilePhoto){
+          this.CommonService.getFiles(this.fetchedData?.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            }, error: (err: Error) => {
+              this.validImage = false;
+            }
+          })
+        }
 
         this.basicDetailsFormGroup.patchValue({
           role: this.fetchedData?.industryRoleID,
