@@ -1558,7 +1558,12 @@ export class InterviewerDetailsComponent implements OnInit {
       this.professionalDetailsFormGroup.get('dateOfBirth')?.setValue(null);
     }
   }
-
+  
+  getFilteredSkills(index: number) {
+    const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
+    const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
+    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
+  }
 
 }
 
