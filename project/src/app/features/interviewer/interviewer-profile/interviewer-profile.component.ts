@@ -241,12 +241,30 @@ export class InterviewerProfileComponent implements OnInit {
         this.telephoneNumber = interviewerDetails.data.user.phone
         this.userProfile = interviewerDetails.data.user.profilePhoto
         this.containerName = interviewerDetails.data.user.containerName
-        this.isImageValid(environment.companyProfileImg + this.containerName + '/' + this.userProfile).then((e: any) => {
-          this.validImage = e;
-        });
-        this.userImageUrl = environment.companyProfileImg + this.containerName + '/' + this.userProfile
 
-        this.pdfUrl = interviewerDetails.data?.user?.resume ? environment.companyProfileImg + this.loginData.user.containerName + '/' + interviewerDetails.data?.user?.resume : null
+        if(interviewerDetails.data.user.profilePhoto){
+          this.commonService.getFiles(interviewerDetails.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+              console.error('Error loading image', err);
+            }
+          });
+        } 
+
+        this.pdfUrl = interviewerDetails.data?.user?.resume
         this.interviewerDetails = interviewerDetails
         this.user = this.interviewerDetails.data.user;
         this.userDetails = this.interviewerDetails.data.userDetails;
@@ -1578,7 +1596,19 @@ export class InterviewerProfileComponent implements OnInit {
 
   viewResume() {
     if (!this.pdfUrl) return
-    window.open(this.pdfUrl, '_blank');
+
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        window.open(url, '_blank');
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to view resume.',
+        });
+      }
+    })
   }
 
   handleFileUpload(event: any) {

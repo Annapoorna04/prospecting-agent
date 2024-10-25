@@ -188,15 +188,25 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.companyBenefits = [...response.data.companyBenefits];
           this.updateLocation();
           this.currentCompany.companyLogoUrl = this.companyLogoUrl;
-          this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
-            next: (res: Blob) => {
-              const url = URL.createObjectURL(res);
-              this.companyLogoUrl = url;
-              this.validImage = true;
-            }, error: (err: Error) => {
-              this.validImage = false;
-            }
-          })
+          if(response?.data?.companyLogo){
+            this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  this.companyLogoUrl = url;
+                };
+                this.validImage = true;
+                img.onerror = () => {
+                  this.validImage = false;
+                  URL.revokeObjectURL(url); 
+                };
+              }, error: (err: Error) => {
+                this.validImage = false;
+              }
+            })
+          }
           this.clonedCompanyDetails = JSON.parse(
             JSON.stringify(this.currentCompany)
           );
