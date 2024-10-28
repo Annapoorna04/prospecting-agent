@@ -114,10 +114,10 @@
       </div>
 
       <div class="details d-flex flex-wrap" style="gap: 8px;">
-         <div class="salary d-flex">
+         <div class="salary d-flex" *ngIf="searchJobData?.compensation && searchJobData.compensation > 0">
             <span class="material-symbols-outlined green"> attach_money </span>
 
-            <span class="ms-2 me-5">{{searchJobData.maxPay}}</span>
+            <span class="ms-2 me-5">{{searchJobData.compensation}}/{{getPayScale(searchJobData.payScalePeriod)}}</span>
          </div>
          <div class="location d-flex" *ngIf="searchJobData.modeOfWork!==2">
             <span class="material-symbols-outlined green"> location_on </span>

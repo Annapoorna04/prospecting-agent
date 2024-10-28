@@ -399,4 +399,18 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
 
   }
+  
+  getPayScale(payScaleID: number): string{
+    if(payScaleID == 1){
+        return 'day'
+    } else if(payScaleID == 2){
+        return 'hr'
+    } else if(payScaleID == 3){
+        return 'week'
+    } else if(payScaleID == 4){
+        return 'month'        
+    } else if(payScaleID == 5){
+        return 'yr'
+    } else return ''
+  }
 }
