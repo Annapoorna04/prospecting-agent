@@ -34,6 +34,7 @@ import { environment } from '../../../../environments/environment';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -233,7 +234,8 @@ export class CandidateProfileComponent implements OnInit {
     private store: Store<IAppState>,
     private otpVerificationService: OtpVerificationService,
     private companyService: CompanyService,
-    private spinnerService: LoadingSpinnerService
+    private spinnerService: LoadingSpinnerService,
+    private commonService: CommonService
   ) {}
 
   openBasicUpdateModal() {
@@ -282,26 +284,29 @@ export class CandidateProfileComponent implements OnInit {
         this.telephoneNumber = candidatePayload.data.user.phone;
         this.userProfile = candidatePayload.data.user.profilePhoto;
         this.containerName = candidatePayload.data.user.containerName;
-        this.isImageValid(
-          environment.companyProfileImg +
-            this.containerName +
-            '/' +
-            this.userProfile
-        ).then((e: any) => {
-          this.validImage = e;
-        });
-        this.userImageUrl =
-          environment.companyProfileImg +
-          this.containerName +
-          '/' +
-          this.userProfile;
+        if(candidatePayload.data.user.profilePhoto){
+          this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+              console.error('Error loading image', err);
+            }
+          });
+        } 
 
         this.pdfUrl = candidatePayload.data?.user?.resume
-          ? environment.companyProfileImg +
-            this.loginData.user.containerName +
-            '/' +
-            candidatePayload.data?.user?.resume
-          : null;
         this.candidatePayload = candidatePayload;
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
@@ -433,8 +438,8 @@ export class CandidateProfileComponent implements OnInit {
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup
-      ?.get('phoneISDCode')
-      ?.setValue(e?.countryCode?.substring(1));
+      ?.get('mobileISDCode')
+      ?.setValue(e?.countryCode);
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
@@ -1897,6 +1902,8 @@ export class CandidateProfileComponent implements OnInit {
               });
             },
           });
+        }, error => {
+          this.spinnerService.hideLoading();
         });
     } else {
       this.candidateService.putCandidatebasicDetails(formObject).subscribe({
@@ -1931,7 +1938,19 @@ export class CandidateProfileComponent implements OnInit {
   viewResume() {
     if (!this.pdfUrl) return;
 
-    window.open(this.pdfUrl, '_blank');
+    // window.open(this.pdfUrl, '_blank');
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        window.open(url, '_blank');
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to view resume.',
+        });
+      }
+    })
   }
 
   handleFileUpload(event: any) {

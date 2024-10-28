@@ -427,6 +427,10 @@ getenquirycategory() {
     return this.http.get(`${environment.aggBaseUrl}/common/getservicechargeforinterview`)
   }
 
+  getFiles(fileName: string){
+    return this.http.get(`${environment.aggBaseUrl}/Candidate/downloadfile?filePath=${fileName}`, { responseType: 'blob' })
+  }
+
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

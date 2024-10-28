@@ -346,7 +346,7 @@
             class="p-button-raised p-button-success" icon="pi pi-cloud-download" iconPos="right" (click)="downloadDocument()" style="margin-bottom: 5px;">
         </button>
         <ng-template pTemplate="body">
-            <ngx-doc-viewer [url]="pdfUrl" viewer="google" style="width:100%;height:77vh;"
+            <ngx-doc-viewer [url]="pdf" viewer="pdf" style="width:100%;height:77vh;"
             (loaded)="contentLoaded()">
                 <div>Loading</div>
             </ngx-doc-viewer>
