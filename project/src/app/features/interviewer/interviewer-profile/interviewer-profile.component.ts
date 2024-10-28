@@ -1539,7 +1539,10 @@ export class InterviewerProfileComponent implements OnInit {
     // }
     this.spinnerService.showLoading()
 
-    let formObject = { ...this.interviewerFormGroup.value, ...this.professionalDetailsFormGroup.value }
+    let formObject = { ...this.interviewerFormGroup.value,
+      mobile:  `+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`,
+      phone:  `+${this.selectedCountry}-${this.interviewerFormGroup.value.phone}`,
+       ...this.professionalDetailsFormGroup.value }
     formObject.language = formObject?.language?.toString()
 
     if (this.imageData) {
