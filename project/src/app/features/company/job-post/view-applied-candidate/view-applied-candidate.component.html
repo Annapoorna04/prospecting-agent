@@ -347,7 +347,7 @@
                                     <span class="center-text"><span class="material-symbols-outlined">
                                             business_center
                                         </span> {{appliedListData?.experience | yearsAndMonths}} </span>
-                                    <span class="center-text"><span class="material-symbols-outlined">
+                                    <span class="center-text" *ngIf="appliedListData?.expectedSalary && appliedListData?.expectedSalary > 0"><span class="material-symbols-outlined">
                                         attach_money
                                         </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
                                 </div>

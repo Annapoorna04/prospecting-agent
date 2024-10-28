@@ -694,7 +694,7 @@ export class CandidateProfileComponent implements OnInit {
     this.candidateFormGroup?.get('phone')?.setValue(e.number);
     this.candidateFormGroup
       ?.get('phoneISDCode')
-      ?.setValue(e.countryCode?.substring(1));
+      ?.setValue(e.countryCode);
     this.isTelValid = e.validNumber;
   }
 
@@ -1870,6 +1870,8 @@ export class CandidateProfileComponent implements OnInit {
 
     let formObject = {
       ...this.candidateFormGroup.value,
+      mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`,
       ...this.professionalDetailsFormGroup.value,
     };
     formObject.language = formObject?.language?.toString();
