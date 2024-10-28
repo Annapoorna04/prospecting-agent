@@ -833,6 +833,7 @@
                             requiredErrorMessage="This field cannot be left blank.">
                         </hb-dropdown>
                     </div>
+                    <!-- {{jobPostInterviewFormGroup.get('interviewType')?.value }} -->
                     @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                     <div>
                         <hb-dropdown [label]="'Interview Round Type'" [filter]="true"

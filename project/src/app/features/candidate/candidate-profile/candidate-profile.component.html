@@ -582,7 +582,7 @@
               ">
               <tr [formGroupName]="pointIndex">
                 <td style="padding: 10px">
-                  <p-dropdown [appendTo]="'body'" [options]="masterData.skills" formControlName="skillID"
+                  <p-dropdown [appendTo]="'body'" [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
                     [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'"
                     [showClear]="false" [resetFilterOnHide]="true" [filter]="true">
                   </p-dropdown>
