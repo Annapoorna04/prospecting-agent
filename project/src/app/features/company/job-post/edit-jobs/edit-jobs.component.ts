@@ -2121,13 +2121,7 @@ export class EditJobsComponent implements OnInit {
     if (this.interviewRoundFromArray.value.length > 0) {
       this.interviewRoundFromArray.value.forEach(
         (intData: any, pointIndex: any) => {
-          if (
-            (intData.isRequired &&
-              isRequired === 'required' &&
-              intData.skillID === data.skillID) ||
-            (intData.skillID === data.skillID &&
-              !intData.isRequired &&
-              isRequired === '')
+          if (intData.skillID === data.skillID 
           ) {
             res = { matched: true, index: pointIndex };
             return res;
@@ -3922,6 +3916,11 @@ export class EditJobsComponent implements OnInit {
           // }
         }
         if (skill.checked) {
+          if(skill.skillName == 'Communication' || skill.skillName == 'Problem Solving'){
+            if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+              return true
+            }
+          }
           if ((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))) {
             return true
           } else if ((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
