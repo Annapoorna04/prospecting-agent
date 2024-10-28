@@ -438,8 +438,8 @@ export class CandidateProfileComponent implements OnInit {
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup
-      ?.get('phoneISDCode')
-      ?.setValue(e?.countryCode?.substring(1));
+      ?.get('mobileISDCode')
+      ?.setValue(e?.countryCode);
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
