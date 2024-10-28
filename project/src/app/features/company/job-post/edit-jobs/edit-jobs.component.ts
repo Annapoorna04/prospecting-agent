@@ -3869,6 +3869,9 @@ export class EditJobsComponent implements OnInit {
     if (this.jobPostInterviewFormGroup.get('interviewType')?.value == 1) {
       // console.log(this.botInterviewRoundFromArray.value);
       // console.log(this.botInterview);
+      if(this.botInterviewRoundFromArray.value.find((x: any) => (x.beginner > 0 && (this.botInterview.beginnerWeightage <=0 || this.botInterview.beginnerTimeDuration <=0)) || (x.intermediate > 0 && (this.botInterview.intermediateWeightage <=0 || this.botInterview.intermediateTimeDuration <=0)) || (x.expert > 0 && (this.botInterview.expertWeightage <=0 || this.botInterview.expertTimeDuration <=0)))){
+        return true
+      }
       return this.botInterviewRoundFromArray.value.some((skill: any) => {
         if (skill.checked && skill.isRequired) {
           if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
@@ -3903,15 +3906,16 @@ export class EditJobsComponent implements OnInit {
         ) {
           return true;
         }
-        const isZero = [
-          this.botInterview.beginnerWeightage,
-          this.botInterview.intermediateWeightage,
-          this.botInterview.expertWeightage,
-          this.botInterview.beginnerTimeDuration,
-          this.botInterview.intermediateTimeDuration,
-          this.botInterview.expertTimeDuration,
-        ].some((value) => value === 0 || value === null || value === undefined);
-        return isZero;
+        return false
+        // const isZero = [
+        //   this.botInterview.beginnerWeightage,
+        //   this.botInterview.intermediateWeightage,
+        //   this.botInterview.expertWeightage,
+        //   this.botInterview.beginnerTimeDuration,
+        //   this.botInterview.intermediateTimeDuration,
+        //   this.botInterview.expertTimeDuration,
+        // ].some((value) => value === 0 || value === null || value === undefined);
+        // return isZero;
       });
     } else {
       if (this.jobPostInterviewFormGroup.invalid) {
