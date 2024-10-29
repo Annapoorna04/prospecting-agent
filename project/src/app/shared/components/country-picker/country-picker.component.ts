@@ -1537,11 +1537,18 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   ];
 
   constructor(private http: HttpClient, private interviewerService: InterviewerService, private store: Store<IAppState>,) {
+    if(!this.isRequired) {
+      this.fb.get('searchControl')?.setValidators([]);
+    }
+    else {
+      this.fb.get('searchControl')?.setValidators([Validators.required]);
+    }
     this.fb.get('searchControl')?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((value: any) => {
         this.validateInput(value)
       });
+      
 
   }
 
@@ -1585,6 +1592,12 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
         this.selectedCountry = temp[0];
         if (this.defaultNumber) {
+          if(!this.isRequired) {
+            this.fb.get('searchControl')?.setValidators([]);
+          }
+          else {
+            this.fb.get('searchControl')?.setValidators([Validators.required]);
+          }
           this.fb.get('searchControl')?.setValue(this.defaultNumber)
           this.validateInput(this.defaultNumber);
         }
@@ -1720,6 +1733,12 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       this.ngOnInit()
     }
     if (this.defaultNumber) {
+      if(!this.isRequired) {
+        this.fb.get('searchControl')?.clearValidators();
+      }
+      else {
+        this.fb.get('searchControl')?.setValidators([Validators.required]);
+      }
       this.fb.get('searchControl')?.setValue(this.defaultNumber)
       this.validateInput(this.defaultNumber);
     }

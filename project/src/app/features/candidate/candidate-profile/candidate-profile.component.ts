@@ -252,6 +252,13 @@ export class CandidateProfileComponent implements OnInit {
         mobile: mblno,
         phoneISDCode: isdcode,
       });
+      if(this.candidateFormGroup.value.isFresher)  //fresher
+      {
+        this.candidateFormGroup.get('overallExperience').setValidators([]);
+      }
+      else {
+        this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+      }
       this.checkMobileVerified();
     }
   }
@@ -568,7 +575,8 @@ export class CandidateProfileComponent implements OnInit {
       email: new FormControl(
         this.userDetails?.email
           ? this.userDetails?.email
-          : this.loginData?.user?.email
+          : this.loginData?.user?.email,
+          { nonNullable: true, validators: [Validators.required] }
       ),
       countryID: new FormControl(
         this.userDetails?.countryID
@@ -581,6 +589,7 @@ export class CandidateProfileComponent implements OnInit {
             ? this.user.mobile.split('-')[1]
             : this.user.mobile
           : ''
+          ,{ nonNullable: true, validators: [Validators.required] }
       ),
       phone: new FormControl(
         this.telephoneNumber
@@ -713,7 +722,14 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   toggleFresher(e: any) {
-    this.candidateFormGroup.get('overallExperience')?.setValue(0);
+    this.candidateFormGroup.get('overallExperience')?.setValue(null)
+    if(e.checked){
+      this.candidateFormGroup.get('overallExperience').clearValidators();
+      this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
+    } else {
+      this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+      this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
+    }
   }
 
   get keySkillsFormArray() {

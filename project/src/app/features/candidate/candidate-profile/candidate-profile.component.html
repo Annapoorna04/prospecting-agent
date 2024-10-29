@@ -1567,7 +1567,7 @@
           <div class="row" style="padding: 10px 0px">
             <div class="col-lg-4">
               <hb-email class="disabled-email" [label]="'Email Address'" [control]="candidateFormGroup.controls.email"
-                ngDefaultControl [readonly]="true" requiredErrorMessage="Please enter Email">
+                ngDefaultControl [readonly]="true" requiredErrorMessage="Please enter Email" [required]="true">
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Please
                     enter your Email ID.</small>
@@ -1578,7 +1578,7 @@
             </div>
 
             <div class="col-lg-4">
-              <label for="mobile-number">Mobile Number</label>
+              <label for="mobile-number">Mobile Number <span class="mandatory">*</span> </label>
               <div class="row">
                 <div class="panel-group" id="accordion">
                   <app-country-picker [isRequired]="true" [formControlTouched]="
@@ -1616,7 +1616,7 @@
             <div class="col-lg-4" *ngIf="!candidateFormGroup.value.isFresher">
               <label for="overall-experience">Overall experience (In years)
                 <span class="mandatory">*</span></label>
-              <input id="overall-experience" type="number" formControlName="overallExperience" pInputText [min]="0" [max]="100"
+              <input id="overall-experience" type="number" formControlName="overallExperience" pInputText [min]="1" [max]="100"
                 [range]="'normal'" appNumberRange (keyup)="verifyExperience($event)" (keypress)="
                   setValue($event, candidateFormGroup.get('overallExperience'))
                 " />
@@ -1835,7 +1835,7 @@
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
         style="color: #1ba80f" (click)="cancelModalEdit()"></button>
       <button pButton type="submit" class="p-button-primary" [disabled]="
-          candidateFormGroup.invalid && professionalDetailsFormGroup.invalid
+          (candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || !isPhoneValid || (!!candidateFormGroup.value.phone && !isTelValid))
         " label="Update" (click)="updateBasicDetails()"></button>
     </div>
   </ng-template>
