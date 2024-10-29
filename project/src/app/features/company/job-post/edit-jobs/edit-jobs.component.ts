@@ -2318,7 +2318,23 @@ export class EditJobsComponent implements OnInit {
         })
       }
     })
-    // console.log(finalPayload);
+    console.log(finalPayload);
+    if(finalPayload?.jobPostInterviewDetails.length){
+      finalPayload.jobPostInterviewDetails.forEach((x: any) => {
+        if(!x.jobPostInterviewDetailID){
+          x.jobPostInterviewDetailID = 0
+        }
+        if(x.interviewType == 1){
+          if(x?.jobPostBotInterviewRoundSkillDetails.length){
+            x.jobPostBotInterviewRoundSkillDetails.forEach((y: any) => {
+              if(!y.jobPostInterviewDetailID){
+                y.jobPostInterviewDetailID = 0
+              }
+            })
+          }
+        }
+      })
+    }
 
     // return
     if (finalPayload?.jobPostInterviewDetails?.length > 0) {
