@@ -1742,6 +1742,9 @@ export class PostJobComponent implements OnInit {
       this.interviewRoundFromArray.controls[index]
         .get('candRelExperience')
         ?.setValue(data.experience);
+        this.jobInterviewRounds.forEach((x: any) => {
+          x.interviewRoundSkills.find((skill: any) => skill.skillID == data.skillID).candRelExperience = data.experience;
+        })
     } else {
       //console.log("Control not found at index", index);
     }
@@ -2026,7 +2029,7 @@ export class PostJobComponent implements OnInit {
       qualifications: this.qualifications,
       reqSkillSelectionList: this.reqSkillSelectionList,
       desSkillSelectionList: this.desSkillSelectionList,
-      jobPostInterviewDetails: this.jobPostInterviewModel,
+      jobPostInterviewDetails: this.jobInterviewRounds,
     } as ICreateJobPostParams;
     //console.log('Draft FormGroup', this.jobPostFormGroup.getRawValue());
     const CompanyID = this.companyyID;
