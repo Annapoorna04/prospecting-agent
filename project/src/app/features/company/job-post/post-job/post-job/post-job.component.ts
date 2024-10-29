@@ -1579,30 +1579,29 @@ export class PostJobComponent implements OnInit {
   }
 
   setSpecializations(index: number): void {
-    //console.log(
-    //   'Selected Qualification ID:',
-    //   this.qualifications[index].qualification.value
-    // );
     this.qualifications[index].specializationOptions =
       this.masterData.specializations.filter(
         (f) =>
           f.qualificationID ===
           Number(this.qualifications[index].qualification.value)
       );
-    //console.log(
-    //   'Specialization Options:',
-    //   this.qualifications[index].specializationOptions
-    // );
   }
 
   ckeckSpecializations(index: any, control: FormControl, event: any) {
     let temp = this.qualifications.map((e: any) => {
-      return e.qualification.value;
+      return {
+        qID: e.qualification.value,
+        sID: e.specialization.value
+      }
     });
     let eventValue = event.value;
-    let count = temp.filter((value) => value === eventValue).length;
+    const result = temp.some((item, index) => 
+      temp.some((otherItem, otherIndex) => 
+          index !== otherIndex && item.qID === otherItem.qID && item.sID === otherItem.sID && item.sID === eventValue
+      )
+  );
 
-    if (count > 1) {
+    if (result) {
       control.setValue(null);
       this.toastService.add({
         summary: 'Add specialization ',

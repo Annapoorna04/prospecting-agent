@@ -1064,8 +1064,8 @@ export class EditJobsComponent implements OnInit {
       let intermediateMarks = 0;
 
       let botAdditionalDetails = { ...this.botInterview };
-      console.log("botAdditionalDetails",botAdditionalDetails);
-      
+      console.log("botAdditionalDetails", botAdditionalDetails);
+
       this.botInterviewRoundFromArray.controls.forEach(
         (control: any, index: number) => {
           if (control instanceof FormGroup) {
@@ -2121,7 +2121,7 @@ export class EditJobsComponent implements OnInit {
     if (this.interviewRoundFromArray.value.length > 0) {
       this.interviewRoundFromArray.value.forEach(
         (intData: any, pointIndex: any) => {
-          if (intData.skillID === data.skillID 
+          if (intData.skillID === data.skillID
           ) {
             res = { matched: true, index: pointIndex };
             return res;
@@ -2237,6 +2237,9 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
+
+    console.log('before error jobInterviewRounds', JSON.parse(JSON.stringify(this.jobInterviewRounds)));
+    let tempJobinternRounds = JSON.parse(JSON.stringify(this.jobInterviewRounds))
     let temp = JSON.parse(JSON.stringify(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails))
     temp.forEach((dat: any, index: any) => {
       if (dat.interviewType == 1) {
@@ -2315,7 +2318,23 @@ export class EditJobsComponent implements OnInit {
         })
       }
     })
-    // console.log(finalPayload);
+    console.log(finalPayload);
+    if(finalPayload?.jobPostInterviewDetails.length){
+      finalPayload.jobPostInterviewDetails.forEach((x: any) => {
+        if(!x.jobPostInterviewDetailID){
+          x.jobPostInterviewDetailID = 0
+        }
+        if(x.interviewType == 1){
+          if(x?.jobPostBotInterviewRoundSkillDetails.length){
+            x.jobPostBotInterviewRoundSkillDetails.forEach((y: any) => {
+              if(!y.jobPostInterviewDetailID){
+                y.jobPostInterviewDetailID = 0
+              }
+            })
+          }
+        }
+      })
+    }
 
     // return
     if (finalPayload?.jobPostInterviewDetails?.length > 0) {
@@ -2346,8 +2365,12 @@ export class EditJobsComponent implements OnInit {
           severity: 'error',
           detail: `Error ${result}`,
         });
+        this.jobInterviewRounds = tempJobinternRounds
+        console.log('after error jobInterviewRounds', JSON.parse(JSON.stringify(this.jobInterviewRounds)));
+
       },
     });
+
   }
 
   setStates(countryId: number | null): void {
@@ -2961,8 +2984,8 @@ export class EditJobsComponent implements OnInit {
         this.interviewModelDisplay = true;
         this.interviewIndexSetForEditing = index;
         this.ExternalInterviewer =
-          this.jobPostInterviewModel[index].includeExternalInterviewer;
-        this.isAutomatic = this.jobPostInterviewModel[index].isAutomatic;
+        selectedData.includeExternalInterviewer ? selectedData.includeExternalInterviewer : false;
+        this.isAutomatic = selectedData.isAutomatic;
         this.editCount = this.jobPostInterviewModel[index]?.round;
         this.jobPostInterviewModel.forEach((element, i) => {
           element.round = i + 1;
@@ -3891,7 +3914,7 @@ export class EditJobsComponent implements OnInit {
     if (this.jobPostInterviewFormGroup.get('interviewType')?.value == 1) {
       // console.log(this.botInterviewRoundFromArray.value);
       // console.log(this.botInterview);
-      if(this.botInterviewRoundFromArray.value.find((x: any) => (x.beginner > 0 && (this.botInterview.beginnerWeightage <=0 || this.botInterview.beginnerTimeDuration <=0)) || (x.intermediate > 0 && (this.botInterview.intermediateWeightage <=0 || this.botInterview.intermediateTimeDuration <=0)) || (x.expert > 0 && (this.botInterview.expertWeightage <=0 || this.botInterview.expertTimeDuration <=0)))){
+      if (this.botInterviewRoundFromArray.value.find((x: any) => (x.beginner > 0 && (this.botInterview.beginnerWeightage <= 0 || this.botInterview.beginnerTimeDuration <= 0)) || (x.intermediate > 0 && (this.botInterview.intermediateWeightage <= 0 || this.botInterview.intermediateTimeDuration <= 0)) || (x.expert > 0 && (this.botInterview.expertWeightage <= 0 || this.botInterview.expertTimeDuration <= 0)))) {
         return true
       }
       return this.botInterviewRoundFromArray.value.some((skill: any) => {
@@ -3916,8 +3939,8 @@ export class EditJobsComponent implements OnInit {
           // }
         }
         if (skill.checked) {
-          if(skill.skillName == 'Communication' || skill.skillName == 'Problem Solving'){
-            if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+          if (skill.skillName == 'Communication' || skill.skillName == 'Problem Solving') {
+            if ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
               return true
             }
           }

@@ -385,7 +385,7 @@
                                         style="margin-top: 10px; flex-wrap: wrap">
                                         <div class="d-flex flex-wrap: wrap">
                                             <button pButton type="submit" class="p-button-primary me-2" label="Save"
-                                                [disabled]="isLocationValid() || checkLocationUpdating()"></button>
+                                                [disabled]="isLocationValid()"></button>
                                             <button pButton type="button" class="p-button-danger me-2 my-5"
                                                 label="Cancel" (click)="locationDisplay=false"
                                                 (click)="resetLocation()"></button>
@@ -1138,7 +1138,7 @@
                     <ng-container *ngIf="!isEditing">
                         <button pButton type="button" label="Add more rounds"
                             class="p-button-outlined p-button-tertiary add-more-btn"
-                            [disabled]="jobPostInterviewFormGroup.invalid" style="color: #1ba80f"
+                            [disabled]="checkskill(interviewRoundFromArray.value)" style="color: #1ba80f"
                             (click)="addInterviewDetails(true)"></button>
                     </ng-container>
                 </div>
