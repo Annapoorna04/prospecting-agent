@@ -1659,7 +1659,7 @@
             <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
                 style="color: #1ba80f" (click)="cancelModalEdit()"></button>
             <button pButton type="submit" class="p-button-primary "
-                [disabled]="interviewerFormGroup.invalid && professionalDetailsFormGroup.invalid " label='Update'
+                [disabled]="(interviewerFormGroup.invalid || professionalDetailsFormGroup.invalid || !this.isMobileValid) ||(!!interviewerFormGroup.value.phone  && !this.isTelValid) " label='Update'
                 (click)="updateBasicDetails()"></button>
         </div>
     </ng-template>
