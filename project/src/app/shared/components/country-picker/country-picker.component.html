@@ -16,7 +16,7 @@
                 <span style="display: none;">{{country.name.common}}</span> </ng-option>
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
-            <input [ngClass]="((fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
+            <input [ngClass]="(isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' " #phoneNumberSection
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
@@ -34,5 +34,8 @@
                 Invalid phone number
             </span>
         }
+    </div>  
+    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:red">
+        Invalid phone number
     </div>  
 </div>
