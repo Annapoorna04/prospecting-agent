@@ -1579,20 +1579,12 @@ export class PostJobComponent implements OnInit {
   }
 
   setSpecializations(index: number): void {
-    //console.log(
-    //   'Selected Qualification ID:',
-    //   this.qualifications[index].qualification.value
-    // );
     this.qualifications[index].specializationOptions =
       this.masterData.specializations.filter(
         (f) =>
           f.qualificationID ===
           Number(this.qualifications[index].qualification.value)
       );
-    //console.log(
-    //   'Specialization Options:',
-    //   this.qualifications[index].specializationOptions
-    // );
   }
 
   ckeckSpecializations(index: any, control: FormControl, event: any) {
