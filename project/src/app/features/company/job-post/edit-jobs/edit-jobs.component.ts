@@ -469,7 +469,7 @@ export class EditJobsComponent implements OnInit {
                           masterSkill.skillID === mappingData.skillID
                       );
 
-                      mappingData.checked = true;
+                        mappingData.checked = true;
                       mappingData.skillName = matchedSkill?.skillName;
 
                       if (desInd == -1 && reqInd == -1) {
@@ -2196,9 +2196,6 @@ export class EditJobsComponent implements OnInit {
       ) {
         err += 'Open Positions, ';
       }
-      if (!this.jobPostData.expiryDate) {
-        err += 'Expiry Date, ';
-      }
       if (!this.jobPostFormGroup.controls.departmentID.value) {
         err += 'Department, ';
       }
@@ -2950,7 +2947,7 @@ export class EditJobsComponent implements OnInit {
         },
         {}
       );
-
+    
       // Update array `b` with `isRequired` values
       console.log(selectedData);
       // console.log(this.jobPostData?.jobPostSkills);
@@ -2960,6 +2957,12 @@ export class EditJobsComponent implements OnInit {
         item.isRequired = item.isRequired
           ? item.isRequired
           : isRequiredMap[item.skillID];
+
+          if(item.skillName == 'Problem Solving' || item.skillName == 'Communication'){
+            if(item.beginner == 0 && item.intermediate == 0 && item.expert == 0 && item.passPercentage == 0){
+              item.checked = false;
+            }
+          }
       });
     }
 
@@ -3396,9 +3399,6 @@ export class EditJobsComponent implements OnInit {
     ) {
       err += 'Open Positions, ';
     }
-    if (!this.jobPostData.expiryDate) {
-      err += 'Expiry Date, ';
-    }
     if (!this.jobPostFormGroup.controls.departmentID.value) {
       err += 'Department, ';
     }
@@ -3744,7 +3744,8 @@ export class EditJobsComponent implements OnInit {
   }
 
   createBotInterviewRoundFromArray(data?: any, isRequired?: any) {
-    return new FormGroup({
+   
+    const formGroup =  new FormGroup({
       jobPostBotInterviewRoundSkillDetailsID: new FormControl(
         data.jobPostBotInterviewRoundSkillDetailsID ?? 0
       ),
@@ -3768,8 +3769,32 @@ export class EditJobsComponent implements OnInit {
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
       candRelExperience: new FormControl(data.yearsOfExperience ?? null),
-      checked: new FormControl(true),
+      checked: new FormControl(data?.checked ? data.checked : true),
     });
+
+    formGroup.get('checked')?.valueChanges.subscribe((isChecked) => {
+      if (!isChecked) {
+        formGroup.get('beginner')?.disable();
+        formGroup.get('intermediate')?.disable();
+        formGroup.get('expert')?.disable();
+        formGroup.get('passPercentage')?.disable();
+      } else {
+        formGroup.get('beginner')?.enable();
+        formGroup.get('intermediate')?.enable();
+        formGroup.get('expert')?.enable();
+        formGroup.get('passPercentage')?.enable();
+      }
+    });
+  
+    // Initialize `beginner` and `expert` fields based on the initial `checked` value
+    if (!formGroup.get('checked')?.value) {
+      formGroup.get('beginner')?.disable();
+      formGroup.get('intermediate')?.disable();
+      formGroup.get('expert')?.disable();
+      formGroup.get('passPercentage')?.disable();
+    }
+  
+    return formGroup;
   }
 
   addBotInterviewRoundArray(data: any, isRequired: any) {
