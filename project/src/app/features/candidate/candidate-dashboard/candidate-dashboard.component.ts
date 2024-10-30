@@ -143,26 +143,33 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
       let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
       formObject.localDate = utcTime.date
       formObject.localTime = utcTime.time
-          
+           
       
-        if (formObject?.blobContainerName && formObject?.profilePhoto) {
-          this.commonService.isImageValid(environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`).then((e: any) => {
-            if (e) {
-              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.blobContainerName}/${formObject?.profilePhoto}`
-            }
-            else {
+        if (formObject?.profilePhoto) {
+          this.commonService.getFiles(formObject.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                formObject['profilePhoto'] = url
+              }
+
+              img.onerror = () => {
+                URL.revokeObjectURL(url); 
+                const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+              }
+            },
+            error: (err) => {
               const nameParts = formObject?.profilePhoto.trim().split(' ');
-              const firstInitial = nameParts[0][0];
-              const lastInitial = nameParts[nameParts.length - 1][0];
-              formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
             }
           })
-        }
-        else {
-          const nameParts = formObject?.profilePhoto.trim().split(' ');
-          const firstInitial = nameParts[0][0];
-          const lastInitial = nameParts[nameParts.length - 1][0];
-          formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
         }
 
         return formObject;

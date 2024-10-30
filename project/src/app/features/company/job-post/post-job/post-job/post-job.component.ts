@@ -944,7 +944,7 @@ export class PostJobComponent implements OnInit {
   }
 
   createBotInterviewRoundFromArray(data?: any, isRequired?: any) {
-    return new FormGroup({
+    const formGroup = new FormGroup({
       jobPostInterviewRoundSkillDetailsID: new FormControl(
         data.jobPostInterviewRoundSkillDetailsID ?? 0
       ),
@@ -964,8 +964,32 @@ export class PostJobComponent implements OnInit {
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
       candRelExperience: new FormControl(data.experience ?? null),
-      checked: new FormControl(true),
+      checked: new FormControl(data?.checked ? data.checked : true),
     });
+
+    formGroup.get('checked')?.valueChanges.subscribe((isChecked) => {
+      if (!isChecked) {
+        formGroup.get('beginner')?.disable();
+        formGroup.get('intermediate')?.disable();
+        formGroup.get('expert')?.disable();
+        formGroup.get('passPercentage')?.disable();
+      } else {
+        formGroup.get('beginner')?.enable();
+        formGroup.get('intermediate')?.enable();
+        formGroup.get('expert')?.enable();
+        formGroup.get('passPercentage')?.enable();
+      }
+    });
+  
+    // Initialize `beginner` and `expert` fields based on the initial `checked` value
+    if (!formGroup.get('checked')?.value) {
+      formGroup.get('beginner')?.disable();
+      formGroup.get('intermediate')?.disable();
+      formGroup.get('expert')?.disable();
+      formGroup.get('passPercentage')?.disable();
+    }
+  
+    return formGroup;
   }
 
   addBotInterviewRoundArray(data: any, isRequired: any) {
