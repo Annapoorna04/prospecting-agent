@@ -451,6 +451,7 @@ export class CandidateDetailsComponent implements OnInit {
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID, Validators.required),
       mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile),
+      mobileISDCode: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[0] : this.loginData?.user.mobile),
       phoneISDCode: new FormControl(''),
       isFresher: new FormControl(false),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -828,7 +829,8 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
 
-      let formObject = { ...this.candidateFormGroup.value, ...this.professionalDetailsFormGroup.value }
+      let formObject = { ...this.candidateFormGroup.value,mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value }
       formObject.language = formObject?.language?.toString()
       this.candidateservice.candidateProfileCreation(formObject).subscribe({
         next: (data: any) => {
