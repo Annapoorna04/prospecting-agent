@@ -1157,7 +1157,8 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              window.location.reload();
+              this.ngOnInit()
+              // window.location.reload();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1174,41 +1175,51 @@ export class CandidateProfileComponent implements OnInit {
           .putCandidateSkills(this.keySkillsFormGroup.value.keySkillData)
           .subscribe({
             next: (data: any) => {
-              if (createObject.length > 0) {
-                this.candidateService
-                  .postCandidateSkills(createObject)
-                  .subscribe({
-                    next: (data: any) => {
-                      this.spinnerService.hideLoading();
-                      this.toastService.add({
-                        severity: 'success',
-                        summary: 'Skills added',
-                        detail: data.message,
-                        life: 2500,
-                      });
-                      window.location.reload();
-                    },
-                    error: (error: any) => {
-                      this.spinnerService.hideLoading();
-                      this.toastService.add({
-                        severity: 'error',
-                        summary: 'Error adding skills',
-                        detail: error.error.message,
-                        life: 2500,
-                      });
-                    },
-                  });
-              } else {
-                this.spinnerService.hideLoading();
+              this.spinnerService.hideLoading();
                 this.toastService.add({
                   severity: 'success',
                   summary: 'Skills update',
                   detail: data.message,
                   life: 2500,
                 });
-              }
+                this.showModal = false;
+                this.ngOnInit();
+              // if (createObject.length > 0) {
+              //   this.candidateService
+              //     .postCandidateSkills(createObject)
+              //     .subscribe({
+              //       next: (data: any) => {
+              //         this.spinnerService.hideLoading();
+              //         this.toastService.add({
+              //           severity: 'success',
+              //           summary: 'Skills added',
+              //           detail: data.message,
+              //           life: 2500,
+              //         });
+              //         // window.location.reload();
+              //         this.ngOnInit()
+              //       },
+              //       error: (error: any) => {
+              //         this.spinnerService.hideLoading();
+              //         this.toastService.add({
+              //           severity: 'error',
+              //           summary: 'Error adding skills',
+              //           detail: error.error.message,
+              //           life: 2500,
+              //         });
+              //       },
+              //     });
+              // } else {
+              //   this.spinnerService.hideLoading();
+              //   this.toastService.add({
+              //     severity: 'success',
+              //     summary: 'Skills update',
+              //     detail: data.message,
+              //     life: 2500,
+              //   });
+              // }
 
-              window.location.reload();
+              // window.location.reload();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -2128,6 +2139,13 @@ export class CandidateProfileComponent implements OnInit {
   getFilteredSkills(index: number) {
     const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
     const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
-    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
+    const totalSkills = [...new Set([...selectedSkills, ...this.userSkills.map((skill: any) => skill.skillID)])];
+    let uniqueSkills: any;
+    if(this.modalFunctionality == 'add'){
+      uniqueSkills = totalSkills
+    } else {
+      uniqueSkills = selectedSkills
+    }
+    return this.masterData.skills.filter(skill => !uniqueSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
   }
 }

@@ -1653,7 +1653,14 @@ export class InterviewerProfileComponent implements OnInit {
   getFilteredSkills(index: number) {
     const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
     const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
-    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
+    const totalSkills = [...new Set([...selectedSkills, ...this.userSkills.map((skill: any) => skill.skillID)])];
+    let uniqueSkills: any;
+    if(this.modalFunctionality == 'add'){
+      uniqueSkills = totalSkills
+    } else {
+      uniqueSkills = selectedSkills
+    }
+    return this.masterData.skills.filter(skill => !uniqueSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
   }
 
 }
