@@ -123,11 +123,12 @@
                             <div class="grid-title" *ngIf="userSkills.length> 0">Skills [Experience]</div>
                             <div class="grid-desc" *ngIf="userSkills.length> 0">
                                 <span class="colon">:</span>
-                                <span *ngFor="let data of userSkills;let last = last">
-                                    {{(data.skillID | idToNamePipe :
-                                        "skillID" |
-                                        async)  + ' [' + data.yearsOfExperience + ' months]' }} <span *ngIf="!last">,</span>
-                                </span>
+                                <div class="skills-container">
+                                    <span *ngFor="let data of userSkills; let last = last" class="skill-entry">
+                                        {{(data.skillID | idToNamePipe : "skillID" | async) + ' [' + data.yearsOfExperience + ' months]' }}
+                                        <span *ngIf="!last">,</span>
+                                    </span>
+                                </div>
                             </div>
 
                         </div>

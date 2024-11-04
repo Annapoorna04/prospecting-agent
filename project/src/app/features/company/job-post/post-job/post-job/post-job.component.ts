@@ -823,6 +823,7 @@ export class PostJobComponent implements OnInit {
   addInterviewDetailsModel() {
     this.isEditing = false;
     this.interviewModelDisplay = true;
+    this.isAutomatic = true;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.setDefaultRadio();
@@ -1481,9 +1482,7 @@ export class PostJobComponent implements OnInit {
         e.stateID == data.stateID &&
         e.cityID == data.cityID &&
         e.streetAddress == data.streetAddress &&
-        e.zipCode == data.zipCode &&
-        e.companyLocationID == data.companyLocationID &&
-        e.companyID == data.companyID
+        e.zipCode == data.zipCode
       ) {
         return true;
       }
@@ -1550,6 +1549,7 @@ export class PostJobComponent implements OnInit {
             severity: 'error',
             detail: 'Location already exists.',
           });
+          this.locationFormGroup.reset();
           this.locationSuggestionList = [];
           this.showSuggestionDropdown = false;
           this.currentSelectedLocation = null;
@@ -1564,6 +1564,7 @@ export class PostJobComponent implements OnInit {
         this.locationSuggestionList = [];
         this.showSuggestionDropdown = false;
         this.currentSelectedLocation = null;
+        this.locationFormGroup.reset();
         return;
       }
     }
