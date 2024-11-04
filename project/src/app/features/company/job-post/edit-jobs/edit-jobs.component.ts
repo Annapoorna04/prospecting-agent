@@ -428,6 +428,9 @@ export class EditJobsComponent implements OnInit {
                   jobInterviewRounds?.jobPostInterviewDetailID ?? 0;
                 jobInterviewRounds.jobPostID =
                   jobInterviewRounds?.jobPostID ?? this.jobPostID;
+                  if(jobInterviewRounds.interviewType== 1){
+                    jobInterviewRounds.jobPostInterviewRoundSkillDetails = []
+                  }
                 jobInterviewRounds['interviewRoundSkills'] =
                   jobInterviewRounds.jobPostInterviewRoundSkillDetails;
                 jobInterviewRounds.Mandatory =
@@ -1153,6 +1156,9 @@ export class EditJobsComponent implements OnInit {
       } else {
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing] = data
       }
+      this.ExternalInterviewer = false;
+      data.includeExternalInterviewer = false
+      
       console.log({ data });
     } else {
       (data['interviewRoundSkills'] = this.interviewRoundFromArray.value),
