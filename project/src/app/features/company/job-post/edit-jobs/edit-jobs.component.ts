@@ -913,6 +913,7 @@ export class EditJobsComponent implements OnInit {
   addInterviewDetailsModel() {
     // this.latestValueofParticularSection = this.jobPostInterviewModel;
     this.isEditing = false;
+    this.isAutomatic = true;
     this.interviewModelDisplay = true;
     // this.ExternalInterviewer = false;
     // this.jobPostInterviewFormGroup.reset();
@@ -1141,6 +1142,13 @@ export class EditJobsComponent implements OnInit {
         }
       });
       if (!this.isEditing) {
+        let temp = this.jobInterviewRounds.filter((data: any) => {
+          if (!data.isDeleted) {
+            return data;
+          }
+        });
+        let count = temp.length + 1;
+        this.countRound = count;
         this.jobInterviewRounds.push({ ...data, round: temp.length + 1 })
       } else {
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing] = data
@@ -1250,6 +1258,10 @@ export class EditJobsComponent implements OnInit {
     }
     if (!isFromAddMore) {
       this.interviewModelDisplay = false;
+    } else {
+      this.jobPostInterviewFormGroup.get('interviewType')?.reset();
+      this.resetFieldsInAllRounds()
+      this.isAutomatic = true;
     }
 
 
@@ -4013,5 +4025,34 @@ export class EditJobsComponent implements OnInit {
 
   interviewTypeChange() {
     this.sortBotInterviewRoundArray()
+  }
+
+
+  resetFieldsInAllRounds() {
+    this.botInterviewRoundFromArray.controls.forEach(control => {
+      const formGroup = control as FormGroup;
+      formGroup.patchValue({
+        beginner: null,
+        intermediate: null,
+        expert: null,
+        beginnerWeightage: null,
+        intermediateWeightage: null,
+        expertWeightage: null,
+        beginnerTimeDuration: null,
+        intermediateTimeDuration: null,
+        expertTimeDuration: null,
+        passPercentage: null,
+        checked: true
+      });
+    });
+
+    this.botInterview = {
+      beginnerWeightage: 0,
+      intermediateWeightage: 0,
+      expertWeightage: 0,
+      beginnerTimeDuration: 0,
+      intermediateTimeDuration: 0,
+      expertTimeDuration: 0,
+    }
   }
 }
