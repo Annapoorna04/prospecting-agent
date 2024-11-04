@@ -91,6 +91,7 @@ export class EditJobsComponent implements OnInit {
     jobBenefits: new FormControl([], []),
     aboutCompany: new FormControl('', []),
     status: new FormControl('', []),
+    POCIDs: new FormControl<Array<number> | null>(null),
   });
   qualificationFormGroup = new FormGroup({
     qualification: new FormControl(0, []),
@@ -251,6 +252,7 @@ export class EditJobsComponent implements OnInit {
   jobBenfitIDMappingWithBenefitId: Record<string, any> = {};
   interviewIndexSetForEditing: number = 0;
   particularDataForCheckingChange: any = {};
+  pocIdPayload: number[] | null = [];
   quillValue: any = '';
   quillConfig = {
     //toolbar: '.toolbar',
@@ -1475,6 +1477,7 @@ export class EditJobsComponent implements OnInit {
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
+      POCIDs:this.jobPostData ? this.jobPostData?.jobPostPOCDTOs?.map((poc: any) => poc.userId) : null
     });
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
   }
@@ -1803,6 +1806,13 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.workPlace.value;
         this.jobPostData.poc =
           this.jobPostFormGroup.controls.pointOfContact.value;
+          const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
+          this.pocIdPayload = selectedPOCIDs;
+          this.jobPostData.jobPostPOCDTOs = selectedPOCIDs?.map((pocID: any) => {
+            const pocData = this.companyUsers.find((user: any) => user.userId === pocID);
+            return pocData ;
+          }) || [];
+          console.log("check",this.jobPostData.jobPostPOCDTOs);
         this.jobPostData.departmentID =
           this.jobPostFormGroup.controls.departmentID.value;
         this.jobPostData.requirement =
@@ -2245,6 +2255,8 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostLocations,
       this.jobPostData.jobPostQualifications
     );
+    finalPayload.jobPostBasicDetails.POCIDs =  this.pocIdPayload;
+    delete finalPayload.jobPostBasicDetails.jobPostPOCDTO
     console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
 
     console.log('before error jobInterviewRounds', JSON.parse(JSON.stringify(this.jobInterviewRounds)));
@@ -2830,6 +2842,7 @@ export class EditJobsComponent implements OnInit {
         'jobBenefits',
         'aboutCompany',
         'status',
+        'POCIDs'
       ])
     );
   }
@@ -3464,6 +3477,8 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostLocations,
       this.jobPostData.jobPostQualifications
     );
+    finalPayload.jobPostBasicDetails.POCIDs =  this.pocIdPayload;
+    delete finalPayload.jobPostBasicDetails.jobPostPOCDTOs;
     console.log({ finalPayload });
 
     console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
