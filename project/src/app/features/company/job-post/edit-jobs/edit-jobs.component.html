@@ -80,7 +80,20 @@
                                 </div>
                                 <div class="grid-title">Point of Contact</div>
                                 <div class="grid-desc">
-                                    <span class="colon">:</span>{{ getPOC(jobPostData?.poc) }}
+                                    <span class="colon">:</span>
+                                    <span
+                                    *ngFor="
+                                      let contact of jobPostData?.jobPostPOCDTOs;
+                                      let pocInd = index
+                                    "
+                                  >
+                                    {{ contact?.fullName  }}
+                                    <span
+                                      *ngIf="pocInd != jobPostData?.jobPostPOCDTOs.length - 1 &&
+                          jobPostData?.jobPostPOCDTOs[pocInd + 1]?.fullName"
+                                      >&nbsp;,
+                                    </span>
+                                  </span>
                                 </div>
                                 <div class="grid-title">Department</div>
                                 <div class="grid-desc">
