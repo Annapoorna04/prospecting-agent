@@ -89,16 +89,25 @@
               </div>
 
               <div class="col-lg-4 col-md-6 mt-2">
-                <hb-dropdown [label]="'Point of Contact'" [required]="true"
+                <hb-multi-select [options]="companyUsers" [control]="jobPostFormGroup.controls.POCIDs"
+                [required]="true" optionLabel="poc" optionValue="userID" placeholder="Select Point Of Contact"
+                [label]="'Point of Contact'" appendTo="body"  requiredErrorMessage="This field cannot be left blank.">
+                <ng-container errorMessages>
+                  <small class="block text-danger"
+                    *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
+                    blank.</small>
+                </ng-container>
+              </hb-multi-select>
+                <!-- <hb-dropdown [label]="'Point of Contact'" [required]="true"
                   [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
-                  [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="true"
+                  [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
                   requiredErrorMessage="This field cannot be left blank.">
                   <ng-container errorMessages>
                     <small class="block text-danger"
                       *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This field cannot be left
                       blank.</small>
                   </ng-container>
-                </hb-dropdown>
+                </hb-dropdown> -->
               </div>
 
               <div class="col-lg-4 col-md-6 mt-2">

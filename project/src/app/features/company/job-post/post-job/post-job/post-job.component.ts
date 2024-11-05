@@ -80,7 +80,8 @@ export class PostJobComponent implements OnInit {
   skillOptions: any = [];
   filteredSkillsDesired: any = [];
   filteredSkillsRequired: any = [];
-
+  pocIdPayload: number[] | null = null;
+  jobPostData:any =[];
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits: ICompanyBenefit[] = [];
@@ -308,6 +309,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe({
         next: (res: any) => {
           let data = res.data;
+          this.jobPostData = data;
           this.loadingService.hideLoading();
           this.jobPostInterviewDetails = data.jobPostInterviewDetails;
           if (data?.jobPostLocations.length > 0) {
@@ -562,11 +564,18 @@ export class PostJobComponent implements OnInit {
             workPlace: data?.modeOfWork,
             // companyCode:
             jobBenefits: data?.jobPostBenefits,
+            POCIDs: data?.jobPostPOCDTOs?.map((poc: any) => poc.userId) || []
             // requiredSkills: this.requiredListSkills,
             // requiredExperience:
             // desiredExperience:
             // desiredSkills:
           });
+          const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
+          this.pocIdPayload = selectedPOCIDs;
+          this.jobPostData.jobPostPOCDTOs = selectedPOCIDs?.map((pocID: any) => {
+            const pocData = this.companyUsers.find((user: any) => user.userID === pocID);
+            return pocData;
+          }) || [];
           this.updateFiterSkill();
 
           console.log(this.jobInterviewRounds);
@@ -1482,7 +1491,7 @@ export class PostJobComponent implements OnInit {
         e.stateID == data.stateID &&
         e.cityID == data.cityID &&
         e.streetAddress == data.streetAddress &&
-        e.zipCode == data.zipCode
+        e.zipCode == data.zipCode 
       ) {
         return true;
       }
