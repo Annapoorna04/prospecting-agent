@@ -1202,7 +1202,6 @@ export class EditJobsComponent implements OnInit {
           isDeleted: false,
           isActive: true,
         };
-
         formObject['interviewRoundSkills'] = this.interviewRoundFromArray.value;
         formObject.Mandatory = formObject.interviewRoundSkills.map(
           (val: any) => val.isMandatory
@@ -3980,7 +3979,7 @@ export class EditJobsComponent implements OnInit {
   interviewTypeChange() {
     this.sortBotInterviewRoundArray()
   }
-  
+
   resetFieldsInAllRounds() {
     this.botInterviewRoundFromArray.controls.forEach(control => {
       const formGroup = control as FormGroup;
