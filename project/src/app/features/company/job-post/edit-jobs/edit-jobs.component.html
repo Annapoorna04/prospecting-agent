@@ -745,7 +745,7 @@
                                         <div>
                                             <hb-numeric [label]="'Experience(Yrs)'"
                                                 [control]="jobPostFormGroup.controls.requiredExperience"
-                                                [minValue]="1"></hb-numeric>
+                                                [minValue]="1" [maxValue]="100"></hb-numeric>
                                         </div>
 
                                         <div class="col-12 d-flex justify-content-between flex-wrap">
@@ -782,7 +782,7 @@
                                         <div class="col-lg-6 col-md-6">
                                             <hb-numeric [label]="'Experience(Yrs)'"
                                                 [control]="jobPostFormGroup.controls.desiredExperience"
-                                                [minValue]="1"></hb-numeric>
+                                                [minValue]="1" [maxValue]="100"></hb-numeric>
                                         </div>
                                         <div class="col-12 d-flex justify-content-between flex-wrap">
                                             <div class=" d-flex gap-2">
