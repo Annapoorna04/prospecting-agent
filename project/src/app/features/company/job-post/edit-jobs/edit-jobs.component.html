@@ -575,9 +575,11 @@
                                                     [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"
                                                     (ngModelChange)="patchDate()"
                                                     [ngModelOptions]="{standalone: true}"></p-calendar>
-                                                <ng-container>
-                                                    <ng-content select="[errorMessages]"></ng-content>
-                                                </ng-container>
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger"
+                                                          *ngIf="jobPostFormGroup.controls.expiryDate?.errors?.['required']">This field cannot be left
+                                                          blank.</small>
+                                                      </ng-container>
                                             </div>
                                             <div>
                                                 <hb-dropdown [label]="'Department'" [required]="true"
