@@ -2136,6 +2136,10 @@ export class EditJobsComponent implements OnInit {
       this.interviewRoundFromArray.controls[index]
         .get('yearsOfExperience')
         ?.setValue(data.yearsOfExperience);
+        console.log("jobInterviewRounds", this.jobInterviewRounds)
+        this.jobInterviewRounds.forEach((rounds: any) => {
+          rounds.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+        })
     } else {
       //console.log("Control not found at index", index);
     }
@@ -3933,19 +3937,41 @@ export class EditJobsComponent implements OnInit {
     if (this.jobPostInterviewFormGroup.get('interviewType')?.value == 1) {
       // console.log(this.botInterviewRoundFromArray.value);
       // console.log(this.botInterview);
+      if(this.botInterviewRoundFromArray.value.find((x: any) => (x.beginner > 0 && (this.botInterview.beginnerWeightage <=0 || this.botInterview.beginnerTimeDuration <=0)) || (x.intermediate > 0 && (this.botInterview.intermediateWeightage <=0 || this.botInterview.intermediateTimeDuration <=0)) || (x.expert > 0 && (this.botInterview.expertWeightage <=0 || this.botInterview.expertTimeDuration <=0)))){
+        return true
+      }
       return this.botInterviewRoundFromArray.value.some((skill: any) => {
-        if (skill.checked) {
-          const isNull = [
-            skill.beginner,
-            skill.intermediate,
-            skill.expert,
-            skill.passPercentage,
-          ].some(
-            (value) => value === null || value === undefined || value === 0
-          );
-          if (isNull) {
+        if (skill.checked && skill.isRequired) {
+          if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } else if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
             return true;
+          } else return false
+          // const isNull = [
+          //   skill.beginner,
+          //   skill.intermediate,
+          //   skill.expert,
+          //   skill.passPercentage,
+          // ].some(
+          //   (value) => value === null || value === undefined || value === 0
+          // );
+          // if (isNull) {
+          //   return true;
+          // }
+        }
+        if(skill.checked){
+          if(skill.skillName == 'Communication' || skill.skillName == 'Problem Solving'){
+            if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
+              return true
+            }
           }
+          if((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))){
+            return true
+          } else if((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } 
         }
         if (
           this.jobPostInterviewFormGroup.controls.maxCandidatesAccept.invalid ||
@@ -3953,15 +3979,16 @@ export class EditJobsComponent implements OnInit {
         ) {
           return true;
         }
-        const isZero = [
-          this.botInterview.beginnerWeightage,
-          this.botInterview.intermediateWeightage,
-          this.botInterview.expertWeightage,
-          this.botInterview.beginnerTimeDuration,
-          this.botInterview.intermediateTimeDuration,
-          this.botInterview.expertTimeDuration,
-        ].some((value) => value === 0 || value === null || value === undefined);
-        return isZero;
+        return false;
+        // const isZero = [
+        //   this.botInterview.beginnerWeightage,
+        //   this.botInterview.intermediateWeightage,
+        //   this.botInterview.expertWeightage,
+        //   this.botInterview.beginnerTimeDuration,
+        //   this.botInterview.intermediateTimeDuration,
+        //   this.botInterview.expertTimeDuration,
+        // ].some((value) => value === 0 || value === null || value === undefined);
+        // return isZero;
       });
     } else {
       if (this.jobPostInterviewFormGroup.invalid) {
@@ -3969,7 +3996,7 @@ export class EditJobsComponent implements OnInit {
       } else if (
         this.jobPostInterviewFormGroup.valid &&
         this.jobPostInterviewFormGroup.get('interviewingType')?.value ===
-        'Technical'
+          'Technical'
       ) {
         if (skillArray.find((skill: any) => !skill.intRelExp)) {
           return true;

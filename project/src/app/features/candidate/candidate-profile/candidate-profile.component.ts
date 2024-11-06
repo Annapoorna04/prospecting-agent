@@ -1907,6 +1907,9 @@ export class CandidateProfileComponent implements OnInit {
         .updateCompanyUserProfile(this.imageData, formObject.userID)
         .subscribe((data: any) => {
           formObject.profilePhoto = data.data;
+          let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+          userData.user.profilePhoto = data.data;
+          localStorage.setItem('loginData', JSON.stringify(userData));
           this.candidateService.putCandidatebasicDetails(formObject).subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();

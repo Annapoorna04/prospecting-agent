@@ -8,6 +8,7 @@ import { MessageService } from 'primeng/api';
 import { JobPostService } from '../../company/job-post/job-post.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
     selector: 'hb-applied-jobs',
@@ -49,6 +50,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     actualUploadedImage: any
     uploadedImage: any
     loginData: any
+    userImageUrl: any = 'assets/images/dummy-user.png';
 
     checkedCheckbox = false
     loggedInCandidate: any
@@ -59,7 +61,8 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         private candidateService: CandidateService,
         private jobPostService: JobPostService,
         private userService: UserService,
-        public router: Router) { }
+        public router: Router,
+    private commonService: CommonService) { }
 
     ngOnInit(): void {
 
@@ -244,6 +247,28 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         this.modalOptions.title = jobData.companyName;
         this.modalOptions.jobPostID = jobData.jobPostID;
         this.checkedCheckbox = this.uploadedFileName ? true : false;
+
+        if(this.loginData?.user?.profilePhoto){
+            this.commonService.getFiles(this.loginData.user.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  this.userImageUrl = url;
+                };
+                img.onerror = () => {
+                  this.userImageUrl = "assets/images/dummy-user.png";
+                  URL.revokeObjectURL(url); 
+                };
+              },
+              error: (err) => {
+                this.userImageUrl = "assets/images/dummy-user.png";
+                console.error('Error loading image', err);
+              }
+            });
+          } 
+
     }
 
     applyJob() {
