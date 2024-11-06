@@ -341,7 +341,7 @@
                                                         </div>
                                                     </td>
                                                     <td style="padding: 10px;">
-                                                        <div
+                                                        <div *ngIf="keySkillsFormArray.value.length >= 2"
                                                             style="display:flex; justify-content: center; align-items: center;height: 40px;">
                                                             <svg pTooltip="Remove key skill" style="cursor:pointer"
                                                                 (click)="removekeySkillData(pointIndex)" width="25"

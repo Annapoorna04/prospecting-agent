@@ -362,6 +362,7 @@ export class CandidateDetailsComponent implements OnInit {
             detail: `Please select address inside ${originalCountry[0].countryName}`,
             life: 3000
           });
+          this.candidateFormGroup.get('address')?.setValue('')
           selectedCountry[0].countryID = this.loginData?.user.countryID
           return
         }
@@ -1474,9 +1475,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
-    const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
-    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
+    const selectedSkills = this.keySkillsFormArray?.value?.map((skill: any) => skill?.skillID);
+    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
+    return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
   }
 
 }
