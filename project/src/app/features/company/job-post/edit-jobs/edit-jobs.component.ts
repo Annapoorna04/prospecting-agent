@@ -2138,7 +2138,12 @@ export class EditJobsComponent implements OnInit {
         ?.setValue(data.yearsOfExperience);
         console.log("jobInterviewRounds", this.jobInterviewRounds)
         this.jobInterviewRounds.forEach((rounds: any) => {
-          rounds.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+          if(rounds.interviewType == 1){
+            rounds.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+          } else {
+            rounds.jobPostInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+            rounds.interviewRoundSkills.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+          }
         })
     } else {
       //console.log("Control not found at index", index);

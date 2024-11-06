@@ -1777,7 +1777,13 @@ export class PostJobComponent implements OnInit {
         .get('candRelExperience')
         ?.setValue(data.experience);
         this.jobInterviewRounds.forEach((x: any) => {
-          x.interviewRoundSkills.find((skill: any) => skill.skillID == data.skillID).candRelExperience = data.experience;
+          // x.interviewRoundSkills.find((skill: any) => skill.skillID == data.skillID).candRelExperience = data.experience;
+          if(x.interviewType == 1){
+            x.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).candRelExperience = data.experience
+          } else {
+            // x.jobPostInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+            x.interviewRoundSkills.find((x: any) => x.skillID == data.skillID).candRelExperience = data.experience
+          }
         })
     } else {
       //console.log("Control not found at index", index);
