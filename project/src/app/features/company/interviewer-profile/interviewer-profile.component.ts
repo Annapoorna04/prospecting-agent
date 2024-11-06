@@ -12,6 +12,7 @@ import { IMasterData } from '../../../shared/models/master-data.model';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from "../../../core/store/master-data/master-data.selectors";
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -57,6 +58,7 @@ export class InterviewerProfileComponent implements OnInit {
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    private commonService: CommonService,
     private store: Store<IAppState>,
     private spinnerService: LoadingSpinnerService) {
   }
@@ -76,7 +78,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
-        this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
+        this.pdfUrl = candidatePayload.data?.user?.resume;
         //console.log(this.pdfUrl);
         console.log(this.userDetails);
 
@@ -189,10 +191,22 @@ export class InterviewerProfileComponent implements OnInit {
 
 
   pdfUrl!: any
+  pdf: any
   viewResume() {
-    if (!this.pdfUrl) return
-
-    window.open(this.pdfUrl, '_blank');
+    if (!this.pdfUrl) return;
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        this.pdf = url;
+        window.open(this.pdf, '_blank');
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to view resume.',
+        });
+      }
+    })
   }
 
   paginationArray: any[] = []
@@ -224,9 +238,9 @@ export class InterviewerProfileComponent implements OnInit {
     this.spinnerService.showLoading()
 
     let formObject = { ...this.filterForm.value }
-    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null  ? [] : [this.filterForm.value.interviewType]
-    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null  ? [] : [this.filterForm.value.interviewRound]
-    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null  ? [] : [this.filterForm.value.interviewStatus]
+    formObject.interviewType = this.filterForm.value.interviewType == "" || this.filterForm.value.interviewType == null ? [] : [this.filterForm.value.interviewType]
+    formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [this.filterForm.value.interviewRound]
+    formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [this.filterForm.value.interviewStatus]
     formObject.userID = this.receivedUserId
 
     this.service.getInterviews(formObject).subscribe({
@@ -239,7 +253,7 @@ export class InterviewerProfileComponent implements OnInit {
           this.paginationArray.push(i)
         }
         console.log(this.interviewsList);
-        
+
         this.spinnerService.hideLoading()
       },
       error: (err: any) => {
