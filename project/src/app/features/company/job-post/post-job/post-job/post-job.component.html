@@ -120,11 +120,17 @@
               <!-- Expiry Date -->
               <div class="col-lg-4 col-md-6 mt-2">
                 <div class="field">
-                  <label class="block" for="valid-till">Valid Till</label>
-                  <hb-calendar-input [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="false"
+                  <!-- <label class="block" for="valid-till">Valid Till</label> -->
+                  <hb-calendar-input [label]="'Valid Till'" [control]="jobPostFormGroup.controls.expiryDate" view="date" [required]="true"
                     dateFormat="dd/mm/yy" [readonlyInput]="true" [showIcon]="true" inputId="icon"
                     [placeholder]="'Select Valid Till'" [minDate]="minDate" [readonlyInput]="false"
-                    appendTo="body"></hb-calendar-input>
+                    appendTo="body">
+                    <ng-container errorMessages>
+                      <small class="block text-danger"
+                        *ngIf="jobPostFormGroup.controls.expiryDate?.errors?.['required']">This field cannot be left
+                        blank.</small>
+                    </ng-container>
+                  </hb-calendar-input>
                 </div>
               </div>
               <!--  -->
