@@ -154,8 +154,8 @@ export class CompanyDashboardComponent implements OnInit {
       }
     }
     this.plan = this.route.snapshot.queryParams['plan'];
-    if(this.plan == 11){
-      this.isEnterprise= true;
+    if (this.plan == 11) {
+      this.isEnterprise = true;
     }
   }
 
@@ -304,18 +304,25 @@ export class CompanyDashboardComponent implements OnInit {
       this.totalRecords = response?.data?.totalRecords
       this.users = this.users.map((e: any) => {
         let formObject = { ...e }
-        if (formObject?.containerName && formObject?.profilePhoto) {
-          this.isImageValid(environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`).then((e: any) => {
-            if (e) {
-              formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.containerName}/${formObject?.profilePhoto}`
-            }
-            else {
-              formObject['profilePhoto'] = this.imagess.dummy
+        if (formObject?.profilePhoto) {
+          this.commonService.getFiles(formObject.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                formObject['profilePhoto'] = url
+              }
+
+              img.onerror = () => {
+                URL.revokeObjectURL(url);
+                formObject['profilePhoto'] = this.imagess.dummy;
+              }
+            },
+            error: (err) => {
+              formObject['profilePhoto'] = this.imagess.dummy;
             }
           })
-        }
-        else {
-          formObject['profilePhoto'] = this.imagess.dummy
         }
         return formObject
       })
@@ -751,7 +758,7 @@ export class CompanyDashboardComponent implements OnInit {
     })
   }
 
-  isEnterpriseOk(){
+  isEnterpriseOk() {
     this.isEnterprise = false;
     this.resetRoute();
   }

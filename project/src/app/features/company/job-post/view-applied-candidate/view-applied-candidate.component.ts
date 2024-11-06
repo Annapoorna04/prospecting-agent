@@ -13,6 +13,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { MessageService } from 'primeng/api';
+import { CommonService } from '../../../../shared/services/common.service';
 
 
 @Component({
@@ -122,7 +123,8 @@ export class ViewAppliedCandidateComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     public companySerice: CompanyService,
-    private toastService:MessageService,
+    private toastService: MessageService,
+    private commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
   }
@@ -253,19 +255,25 @@ export class ViewAppliedCandidateComponent implements OnInit {
         this.candidateList = data.data.appliedCandidates
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
-          if (formObject?.container && formObject?.profilePhoto) {
-            this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              //console.log(e);
-              if (e) {
-                formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-              }
-              else {
-                formObject['profilePhoto'] = this.images.dummy
+          if (formObject?.profilePhoto) {
+            this.commonService.getFiles(formObject.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  formObject['profilePhoto'] = url
+                }
+
+                img.onerror = () => {
+                  URL.revokeObjectURL(url);
+                  formObject['profilePhoto'] = this.images.dummy;
+                }
+              },
+              error: (err) => {
+                formObject['profilePhoto'] = this.images.dummy;
               }
             })
-          }
-          else {
-            formObject['profilePhoto'] = this.images.dummy
           }
           formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
           return formObject
@@ -279,7 +287,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        let errorMessage: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
           detail: errorMessage,
@@ -585,10 +593,10 @@ export class ViewAppliedCandidateComponent implements OnInit {
     })
   }
 
-  getStatus(statusName: string){
+  getStatus(statusName: string) {
     return this.jobStatus.find((status: any) => status?.value == statusName)?.name;
   }
-  
+
   showExtraLocation = false
   showExtraSkills = false
   showExtraDepartment = false

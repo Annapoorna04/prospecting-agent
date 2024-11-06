@@ -12,6 +12,7 @@ import { selectMasterData } from '../../../core/store/master-data/master-data.se
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { environment } from '../../../../environments/environment';
 import { Router } from '@angular/router';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-job-seeker-list',
@@ -100,6 +101,7 @@ export class JobSeekerListComponent implements OnInit {
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
+    private commonService: CommonService,
     private store: Store<IAppState>) {
   }
 
@@ -229,19 +231,25 @@ export class JobSeekerListComponent implements OnInit {
         this.totalRecords = data.data.totalRecords
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
-          if (formObject?.container && formObject?.profilePhoto) {
-            this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              //console.log(e);
-              if (e) {
-                formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-              }
-              else {
-                formObject['profilePhoto'] = this.images.dummy
+          if (formObject?.profilePhoto) {
+            this.commonService.getFiles(formObject.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  formObject['profilePhoto'] = url
+                }
+
+                img.onerror = () => {
+                  URL.revokeObjectURL(url);
+                  formObject['profilePhoto'] = this.images.dummy;
+                }
+              },
+              error: (err) => {
+                formObject['profilePhoto'] = this.images.dummy;
               }
             })
-          }
-          else {
-            formObject['profilePhoto'] = this.images.dummy
           }
           return formObject
         })
@@ -529,9 +537,9 @@ export class JobSeekerListComponent implements OnInit {
   first: number = 1;
   rows: number = 10;
 
-  onPageChange(event: any){
+  onPageChange(event: any) {
     console.log(event)
-    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
       this.filterForm.value.pageSize = event.rows;
       this.fetchAllCandidate()
@@ -539,21 +547,21 @@ export class JobSeekerListComponent implements OnInit {
 
   }
 
-  onCall(number: any){
-    if(number) {
+  onCall(number: any) {
+    if (number) {
       window.location.href = `tel:${number}`;
     }
   }
 
-  whatsApp(number: any){
-    if(number){
+  whatsApp(number: any) {
+    if (number) {
       let formattedNumber = number.replace(/[+,-]/g, '');
       window.open(`https://wa.me/${formattedNumber}`, '_blank');
     }
   }
 
-  mailTo(email: string){
-    if(email){
+  mailTo(email: string) {
+    if (email) {
       window.location.href = `mailto:${email}`;
     }
   }
