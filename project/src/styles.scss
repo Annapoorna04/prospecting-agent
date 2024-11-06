@@ -104,7 +104,7 @@ a {
 }
 
 section {
-  margin: 0px 0px 50px 0px;
+  margin: 0px 0px 60px 0px;
   width: 100%;
   float: left;
 }
@@ -385,6 +385,7 @@ textarea:focus,
 }
 
 @media screen and (max-width: 600px) {
+
   .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol,
   .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul {
     flex-direction: row !important;
@@ -1242,7 +1243,7 @@ ul {
 
 }
 
-.ng-select.ng-select-disabled > .ng-select-container {
+.ng-select.ng-select-disabled>.ng-select-container {
   background: #d7d7d7 !important;
 }
 
