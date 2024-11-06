@@ -3799,7 +3799,6 @@ export class EditJobsComponent implements OnInit {
     this.botInterviewRoundFromArray.push(
       this.createBotInterviewRoundFromArray(data, isRequired)
     );
-    // this.sortBotInterviewRoundArray();
     console.log(this.botInterviewRoundFromArray.value);
   }
 
@@ -3824,8 +3823,8 @@ export class EditJobsComponent implements OnInit {
         if (!isRequired_A && isRequired_B) return 1;
 
         // Then, sort skill IDs 16 and 17 to the end
-        if (skillID_A === comID || skillID_A === 17) return 1;
-        if (skillID_B === psID || skillID_B === 17) return -1;
+        if (skillID_A === comID || skillID_A === psID) return 1;
+        if (skillID_B === comID || skillID_B === psID) return -1;
 
         return 0; // Maintain original order if neither of the conditions apply
       });

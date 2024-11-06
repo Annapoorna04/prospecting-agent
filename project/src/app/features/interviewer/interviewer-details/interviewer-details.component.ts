@@ -384,6 +384,26 @@ export class InterviewerDetailsComponent implements OnInit {
         selectedCountry = countryListTemp.filter((daat: any) => {
           return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
         })
+        if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+
+          let originalCountry =  countryListTemp.filter((daat: any) => {
+            return daat.countryID == this.loginData?.user.countryID
+          })
+          this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+          this.interviewerFormGroup.get('stateID')?.setValue(null)
+          this.interviewerFormGroup.get('cityID')?.setValue(null)
+          this.interviewerFormGroup.get('postalCode')?.setValue(null)
+    
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Location',
+            detail: `Please select address inside ${originalCountry[0].countryName}`,
+            life: 3000
+          });
+          this.interviewerFormGroup.get('address')?.setValue('')
+              selectedCountry[0].countryID = this.loginData?.user.countryID
+              return
+        }
         if (selectedCountry.length > 0) {
           this.interviewerFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
           this.setStates(selectedCountry[0]?.countryID)
@@ -391,24 +411,7 @@ export class InterviewerDetailsComponent implements OnInit {
       }
     })
 
-    if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
-
-      let originalCountry =  countryListTemp.filter((daat: any) => {
-        return daat.countryID == this.loginData?.user.countryID
-      })
-      this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
-      this.interviewerFormGroup.get('stateID')?.setValue(null)
-      this.interviewerFormGroup.get('cityID')?.setValue(null)
-      this.interviewerFormGroup.get('postalCode')?.setValue(null)
-
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Location',
-        detail: `Please select address inside ${originalCountry[0].countryName}`,
-        life: 3000
-      });
-      return
-    }
+  
 
 
     let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
@@ -460,7 +463,7 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   async serachLocations(data: any) {
-    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data?.replace(/,/g, '%2c').replace(/ /g, '%20')))
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -1560,9 +1563,9 @@ export class InterviewerDetailsComponent implements OnInit {
   }
   
   getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray.value.map((skill: any) => skill.skillID);
-    const currentSkillID = this.keySkillsFormArray.at(index)?.get('skillID')?.value;
-    return this.masterData.skills.filter(skill => !selectedSkills.includes(skill.skillID) || skill.skillID === currentSkillID);
+    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
+    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
+    return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
   }
 
 }
