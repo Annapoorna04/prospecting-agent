@@ -311,6 +311,8 @@ export class CandidateProfileComponent implements OnInit {
               console.error('Error loading image', err);
             }
           });
+        } else {
+          this.validImage = false;
         } 
 
         this.pdfUrl = candidatePayload.data?.user?.resume

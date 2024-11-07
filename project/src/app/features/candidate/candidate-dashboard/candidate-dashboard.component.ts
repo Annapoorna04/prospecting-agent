@@ -170,6 +170,11 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
                 formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
             }
           })
+        } else {
+          const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
         }
 
         return formObject;

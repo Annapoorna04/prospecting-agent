@@ -201,7 +201,7 @@
                 Enter amount to checkout:
             </div>
             <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" ></p-inputNumber>
+                <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" [maxFractionDigits]="5"></p-inputNumber>
             </div>
         </div>
         @if(amount > 0){

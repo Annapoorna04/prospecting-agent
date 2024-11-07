@@ -274,6 +274,8 @@ export class ViewAppliedCandidateComponent implements OnInit {
                 formObject['profilePhoto'] = this.images.dummy;
               }
             })
+          } else {
+            formObject['profilePhoto'] = this.images.dummy;
           }
           formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
           return formObject
