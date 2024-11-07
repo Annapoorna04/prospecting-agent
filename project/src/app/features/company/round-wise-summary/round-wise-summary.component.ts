@@ -168,7 +168,7 @@ export class RoundWiseSummaryComponent {
             x.interviewStartTime = utcStartTime.time
             let utcEndTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.interviewEndTime })
             x.interviewEndTime = utcEndTime.time
-            x.interviewDate = utcEndTime.date
+            // x.interviewDate = utcEndTime.date
           })
         })
         
