@@ -296,7 +296,7 @@ export interface IJobPostInterviewDetailsControls {
     maxCandidatesAccept: FormControl<number | null>,
     includeExternalInterviewer: FormControl<boolean | null>,
     isAutomatic?: FormControl<boolean | null>;
-
+    byPassSkillSet?: FormControl<boolean | null>;
     // botInterviewTopic: FormControl<number | null>,
     // botInterviewLevel: FormControl<number | null>,
     // botInterviewOptions: FormControl<number | null>,
