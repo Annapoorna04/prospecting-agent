@@ -155,7 +155,7 @@
                                      <!-- {{ getUser(jobPostData?.jobPostPOCDTOs) }} -->
                                        <span *ngFor="let contact of jobPostData?.jobPostPOCDTOs; let pocInd = index" >
                                         {{contact?.fullName}}
-                                        <span *ngIf="pocInd != jobPostData?.jobPostPOCDTOs.length-1">,</span>
+                                        <span *ngIf="pocInd != jobPostData?.jobPostPOCDTOs.length-1">,&nbsp;</span>
                                        </span>
                                 </div>
                                 <div class="grid-title">Department</div>

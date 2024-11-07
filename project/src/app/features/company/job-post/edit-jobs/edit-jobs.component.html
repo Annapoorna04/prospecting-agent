@@ -91,7 +91,7 @@
                                     <span
                                       *ngIf="pocInd != jobPostData?.jobPostPOCDTOs.length - 1 &&
                           jobPostData?.jobPostPOCDTOs[pocInd + 1]?.fullName"
-                                      >&nbsp;,
+                                      >,&nbsp;
                                     </span>
                                   </span>
                                 </div>
@@ -558,7 +558,7 @@
                                                           </hb-multi-select>
                                             </div>
                                             <div>
-                                                <hb-numeric [label]="'Open Positions'" [required]="true"
+                                                <hb-numeric [label]="'Open Positions'" [required]="true" [minValue]="1"
                                                     [control]="jobPostFormGroup.controls.requirement">
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"

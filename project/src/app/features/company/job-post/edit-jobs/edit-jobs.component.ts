@@ -433,6 +433,8 @@ export class EditJobsComponent implements OnInit {
                   jobInterviewRounds?.jobPostID ?? this.jobPostID;
                   if(jobInterviewRounds.interviewType== 1){
                     jobInterviewRounds.jobPostInterviewRoundSkillDetails = []
+                  } else {
+                    jobInterviewRounds.jobPostBotInterviewRoundSkillDetails = []
                   }
                 jobInterviewRounds['interviewRoundSkills'] =
                   jobInterviewRounds.jobPostInterviewRoundSkillDetails;

@@ -254,12 +254,12 @@ export class CandidateProfileComponent implements OnInit {
       });
       if(this.candidateFormGroup.value.isFresher)  //fresher
       {
-        this.candidateFormGroup.get('overallExperience').setValidators([]);
+        this.candidateFormGroup.get('overallExperience').clearValidators();
       }
       else {
         this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
       }
-      this.checkMobileVerified();
+      // this.checkMobileVerified();
     }
   }
 
@@ -614,6 +614,12 @@ export class CandidateProfileComponent implements OnInit {
         { nonNullable: true, validators: [Validators.required] }
       ),
     });
+
+    if(this.candidateFormGroup.value.isFresher) {
+        this.candidateFormGroup.get('overallExperience').clearValidators();
+      } else {
+        this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+      }
 
     this.setStates(this.candidateFormGroup.value.countryID);
 
