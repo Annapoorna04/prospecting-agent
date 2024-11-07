@@ -323,6 +323,8 @@ export class CompanyDashboardComponent implements OnInit {
               formObject['profilePhoto'] = this.imagess.dummy;
             }
           })
+        } else {
+          formObject['profilePhoto'] = this.imagess.dummy;
         }
         return formObject
       })

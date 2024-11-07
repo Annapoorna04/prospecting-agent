@@ -267,7 +267,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 console.error('Error loading image', err);
               }
             });
-          } 
+          }  else {
+            this.userImageUrl = "assets/images/dummy-user.png";
+          }
 
     }
 

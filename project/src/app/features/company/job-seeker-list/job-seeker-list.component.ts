@@ -250,6 +250,8 @@ export class JobSeekerListComponent implements OnInit {
                 formObject['profilePhoto'] = this.images.dummy;
               }
             })
+          } else {
+            formObject['profilePhoto'] = this.images.dummy;
           }
           return formObject
         })

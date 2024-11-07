@@ -206,6 +206,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
                 this.validImage = false;
               }
             })
+          } else {
+            this.validImage = false;
           }
           this.clonedCompanyDetails = JSON.parse(
             JSON.stringify(this.currentCompany)
