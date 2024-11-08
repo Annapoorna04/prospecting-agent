@@ -971,30 +971,30 @@ export class InterviewerProfileComponent implements OnInit {
         this.candidateService.putInterviewerSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
           next: (data: any) => {
 
-            if (createObject.length > 0) {
-              this.candidateService.postInterviewerSkills(createObject).subscribe({
-                next: (data: any) => {
+            // if (createObject.length > 0) {
+            //   this.candidateService.postInterviewerSkills(createObject).subscribe({
+            //     next: (data: any) => {
 
-                  this.spinnerService.hideLoading();
-                  this.toastService.add({
-                    severity: 'success',
-                    summary: 'Skills added',
-                    detail: data.message,
-                    life: 2500
-                  });
-                  window.location.reload();
-                },
-                error: (error: any) => {
-                  this.spinnerService.hideLoading();
-                  this.toastService.add({
-                    severity: 'error',
-                    summary: 'Error adding skills',
-                    detail: error.error.message,
-                    life: 2500
-                  });
-                }
-              })
-            } else {
+            //       this.spinnerService.hideLoading();
+            //       this.toastService.add({
+            //         severity: 'success',
+            //         summary: 'Skills added',
+            //         detail: data.message,
+            //         life: 2500
+            //       });
+            //       window.location.reload();
+            //     },
+            //     error: (error: any) => {
+            //       this.spinnerService.hideLoading();
+            //       this.toastService.add({
+            //         severity: 'error',
+            //         summary: 'Error adding skills',
+            //         detail: error.error.message,
+            //         life: 2500
+            //       });
+            //     }
+            //   })
+            // } 
               this.spinnerService.hideLoading();
               this.toastService.add({
                 severity: 'success',
@@ -1002,9 +1002,8 @@ export class InterviewerProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500
               });
-            }
-
-            window.location.reload();
+              this.ngOnInit();
+              this.showModal = false;
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1249,7 +1248,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.location.reload();
+          this.deleteModal = false;
+          this.ngOnInit();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1259,6 +1259,7 @@ export class InterviewerProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
+          this.deleteModal = false;
         }
       })
     }
