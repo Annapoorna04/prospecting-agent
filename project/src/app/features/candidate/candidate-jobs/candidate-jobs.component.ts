@@ -26,6 +26,7 @@ export class CandidateJobsComponent {
   displayMaxExperience: any;
   jobSearcherPayload!: JobSearcher;
   salaryRange!: [number, number];
+  clonedSalaryRange!: [number, number];
   experienceRange!: [number, number];
   selectedCity!: Array<number>;
   selectedCountry!: number;
@@ -95,6 +96,7 @@ export class CandidateJobsComponent {
     this.selectedCity = [];
     this.selectedJob = null;
     this.salaryRange = [0, 100];
+    this.clonedSalaryRange = this.salaryRange,
     this.experienceRange = [0, 100];
     this.countries = this.candidateService.getCountries();
 
@@ -120,7 +122,6 @@ export class CandidateJobsComponent {
 
     this.cities = this.candidateService.getCities();
 
-    this.configureSalaryRange();
     this.configureExperienceRange();
     this.onSearch(false);
   }
@@ -131,15 +132,21 @@ export class CandidateJobsComponent {
     this.searchJobResponse.data.totalSaved = count;
   }
   configureSalaryRange() {
-    const maxSalary = 1000000;
-    this.displayMinSalary = this.salaryRange[0] / 100 * maxSalary;
-    this.displayMaxSalary = this.salaryRange[1] / 100 * maxSalary;
-    if (this.salaryRange[1] === 100) {
-      this.jobSearcherPayload.maxSalary = null;
+    this.salaryRange = this.clonedSalaryRange 
+    const maxSalary = this.searchJobResponse.data.maxSalary;
+    this.displayMinSalary = Math.ceil(this.salaryRange[0] / 100 * maxSalary);
+    if(this.salaryRange[1] == this.searchJobResponse.data.maxSalary){
+      this.displayMaxSalary = Math.ceil(maxSalary)
     } else {
-      this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
+      this.displayMaxSalary = Math.ceil(this.salaryRange[1] / 100 * maxSalary);
     }
+    // if (this.salaryRange[1] === 100) {
+    //   this.jobSearcherPayload.maxSalary = null;
+    // } else {
+      // }
+    this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
+    console.log(this.salaryRange)
   }
   configureExperienceRange() {
     const maxExperience = 15;
@@ -195,10 +202,13 @@ export class CandidateJobsComponent {
       sortByNew: this.isSortByNew,
       searchParam: this.searchValue ? this.searchValue : ''
     };
+    this.clonedSalaryRange = JSON.parse(JSON.stringify(this.salaryRange));
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
+          this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.configureSalaryRange();
           this.loaderService.hideLoading();
         },
         error: (err) => {
@@ -209,6 +219,8 @@ export class CandidateJobsComponent {
       this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
+          this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.configureSalaryRange();
           this.loaderService.hideLoading();
         },
         error: (err) => {

@@ -37,6 +37,7 @@ export interface SearchJobResponseData {
     totalSaved: number;
     totalRecords: number;
     totalPages: number;
+    maxSalary: number;
 }
 export interface SearchJobDataList {
     aboutCompany: string;
