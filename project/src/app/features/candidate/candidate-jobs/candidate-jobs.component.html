@@ -72,11 +72,11 @@
                   <div class="salary-range">
                      <div class="mb-3 bold d-flex justify-content-between">
                         <span>Salary Range</span>
-                        <span>${{displayMinSalary/1000||0}}K - ${{displayMaxSalary/1000||1000}}K</span>
+                        <span>${{(displayMinSalary/1000) | number }}K - ${{displayMaxSalary/1000 | number}}K</span>
                      </div>
                      <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
                   </div>
-                  <div class="experience">
+                  <!-- <div class="experience">
                      <div class="mt-5 mb-3 bold d-flex justify-content-between">
                         <span>Experience</span>
                         <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
@@ -84,7 +84,7 @@
                      </div>
                      <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
                         [range]="true"></p-slider>
-                  </div>
+                  </div> -->
                   <div class="mt-4 work-place">
                      <span class="bold">Workplace</span>
                      <div class="mt-2 form-check">
