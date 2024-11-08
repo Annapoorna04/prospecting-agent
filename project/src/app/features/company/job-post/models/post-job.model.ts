@@ -268,7 +268,7 @@ export interface IJobPostInterviewDetails {
     maxCandidatesAccept: number | null,
     includeExternalInterviewer: boolean | null,
     isAutomatic: boolean | null,
-
+    byPassSkillSet: boolean,
     botInterviewTopic: number,
     botInterviewLevel: number,
     botInterviewOptions: number,

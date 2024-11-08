@@ -841,6 +841,9 @@ export class PostJobComponent implements OnInit {
     this.isEditing = false;
     this.interviewModelDisplay = true;
     this.isAutomatic = true;
+    this.jobPostInterviewFormGroup.patchValue({
+      isAutomatic: this.isAutomatic,
+    });
     this.byPassSkillSet = false;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
@@ -1997,6 +2000,8 @@ export class PostJobComponent implements OnInit {
         jobPostInterviewDetails: this.jobInterviewRounds,
       } as ICreateJobPostParams;
       const CompanyID = this.companyyID;
+      // console.log(params)
+      // return
       this.loadingService.showLoading();
       this.jobPostService
         .getCreateJobPostPayload(params, CompanyID)
