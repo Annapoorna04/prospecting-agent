@@ -93,6 +93,7 @@ export class PostJobComponent implements OnInit {
   remoteLocationId = RemoteLocationId;
   filter: boolean = false;
   isAutomatic: boolean = true;
+  byPassSkillSet: boolean = false;
   isAutomaticOriginalState: boolean = this.isAutomatic;
   countRound: number = 0;
   editCount: number = 0;
@@ -744,6 +745,13 @@ export class PostJobComponent implements OnInit {
     });
   }
 
+  byPassSkillToggle(){
+    this.jobPostInterviewFormGroup.patchValue({
+      byPassSkillSet: this.byPassSkillSet,
+    });
+  }
+
+
   addInterviewerRelativeExp(data: any) {
     this.jobPostInterviewerSkillsData[data.index].intRelExp =
       data.relativeIntExp ?? false;
@@ -833,6 +841,10 @@ export class PostJobComponent implements OnInit {
     this.isEditing = false;
     this.interviewModelDisplay = true;
     this.isAutomatic = true;
+    this.jobPostInterviewFormGroup.patchValue({
+      isAutomatic: this.isAutomatic,
+    });
+    this.byPassSkillSet = false;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.setDefaultRadio();
@@ -1146,6 +1158,7 @@ export class PostJobComponent implements OnInit {
       data.Mandatory = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => (val.isRequired == 'isRequired' ? true : val.isRequired)
       );
+      data.byPassSkillSet = this.byPassSkillSet
     } else {
       let interviewData = JSON.parse(
         JSON.stringify(this.interviewRoundFromArray.value)
@@ -1159,6 +1172,7 @@ export class PostJobComponent implements OnInit {
       data.Mandatory = data.interviewRoundSkills.map(
         (val: any) => val.isMandatory
       );
+      
     }
 
     data.includeExternalInterviewer = this.ExternalInterviewer;
@@ -1271,6 +1285,7 @@ export class PostJobComponent implements OnInit {
               selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
                 .expertTimeDuration,
           };
+          this.byPassSkillSet = selectedData.skillMedia.byPassSkillSet
         }
 
         if (
@@ -1985,6 +2000,8 @@ export class PostJobComponent implements OnInit {
         jobPostInterviewDetails: this.jobInterviewRounds,
       } as ICreateJobPostParams;
       const CompanyID = this.companyyID;
+      // console.log(params)
+      // return
       this.loadingService.showLoading();
       this.jobPostService
         .getCreateJobPostPayload(params, CompanyID)

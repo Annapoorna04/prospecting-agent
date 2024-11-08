@@ -923,6 +923,19 @@
                             </div>
                         </label>
                     </div>
+                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
+                        <div>
+                          <label for="bypass-skill">Bypass Skill Set Match</label>
+                        </div>
+                        <label class="switch">
+                          <input type="checkbox" id="togBtn" [(ngModel)]="byPassSkillSet" (ngModelChange)="byPassSkillToggle()"
+                            [ngModelOptions]="{standalone: true}">
+                          <div class="slider round">
+                            <span class="on">YES</span>
+                            <span class="off">NO</span>
+                          </div>
+                        </label>
+                      </div>
                 </div>
                 @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                 <div class="row py-6 mb-3" style="margin-top:30px"

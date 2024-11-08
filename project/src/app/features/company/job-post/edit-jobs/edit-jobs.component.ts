@@ -136,7 +136,7 @@ export class EditJobsComponent implements OnInit {
     { joiningType: '2 Month', joiningCode: 4 },
     { joiningType: '3 Month', joiningCode: 5 },
   ];
-
+  byPassSkillSet: boolean = false;
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -922,6 +922,7 @@ export class EditJobsComponent implements OnInit {
     // this.latestValueofParticularSection = this.jobPostInterviewModel;
     this.isEditing = false;
     this.isAutomatic = true;
+    this.byPassSkillSet = false;
     this.interviewModelDisplay = true;
     // this.ExternalInterviewer = false;
     // this.jobPostInterviewFormGroup.reset();
@@ -1278,6 +1279,12 @@ export class EditJobsComponent implements OnInit {
   checkAutomatic() {
     this.jobPostInterviewFormGroup.patchValue({
       isAutomatic: this.isAutomatic,
+    });
+  }
+
+  byPassSkillToggle(){
+    this.jobPostInterviewFormGroup.patchValue({
+      byPassSkillSet: this.byPassSkillSet,
     });
   }
 
@@ -3017,6 +3024,7 @@ export class EditJobsComponent implements OnInit {
         this.ExternalInterviewer =
         selectedData.includeExternalInterviewer ? selectedData.includeExternalInterviewer : false;
         this.isAutomatic = selectedData.isAutomatic;
+        this.byPassSkillSet = selectedData.byPassSkillSet;
         this.editCount = this.jobPostInterviewModel[index]?.round;
         this.jobPostInterviewModel.forEach((element, i) => {
           element.round = i + 1;
@@ -3063,6 +3071,7 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.ExternalInterviewer = false;
     this.isAutomatic = false;
+    this.byPassSkillSet = false;
     this.resetRadio();
     this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
       this.interviewRoundFromArray.controls[index]

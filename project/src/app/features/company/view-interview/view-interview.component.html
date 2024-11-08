@@ -295,22 +295,23 @@
                </p-tabView>
                }
 
-
-               <p-tabView>
-                  <p-tabPanel>
-                     <ng-template pTemplate="header">
-                        Interview Recording Link
-                     </ng-template>
-                     <div class="d-flex align-items-center">
-                        <span class="material-symbols-outlined" style="width: 28px">
-                           play_circle
-                        </span>
-                        <div class="label" style="cursor: pointer;"
-                           (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
-                           Click here to view interview video</div>
-                     </div>
-                  </p-tabPanel>
-               </p-tabView>
+               @if(this.interviewRoundDetails?.interviewDetails?.interviewType != 1){
+                  <p-tabView>
+                     <p-tabPanel>
+                        <ng-template pTemplate="header">
+                           Interview Recording Link
+                        </ng-template>
+                        <div class="d-flex align-items-center">
+                           <span class="material-symbols-outlined" style="width: 28px">
+                              play_circle
+                           </span>
+                           <div class="label" style="cursor: pointer;"
+                              (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
+                              Click here to view interview video</div>
+                        </div>
+                     </p-tabPanel>
+                  </p-tabView>
+               }
             </div>
             }
             <button type="button" class="p-button-link mt-2" (click)="onBack()">Back</button>

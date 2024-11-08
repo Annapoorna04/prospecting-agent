@@ -67,6 +67,7 @@ export class PostJobService {
       maxCandidatesAccept: new FormControl({ value: jobPostIntData ? jobPostIntData?.maxCandidatesAccept : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       includeExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
+      byPassSkillSet: new FormControl({ value: jobPostIntData ? jobPostIntData.byPassSkillSet : false, disabled: false }, { nonNullable: false }),
       // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
       // botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
       // botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
@@ -422,6 +423,7 @@ export class PostJobService {
         maxCandidatesAccept: Number(j.maxCandidatesAccept) || 0,
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
         isAutomatic: Boolean(j.isAutomatic) || false,
+        byPassSkillSet: Boolean(j.byPassSkillSet) || false,
 
         botInterviewLevel: Number(j.botInterviewLevel) || null,
         botInterviewTopic: Number(j.botInterviewTopic) || null,
