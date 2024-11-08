@@ -132,7 +132,10 @@ export class CandidateJobsComponent {
     this.searchJobResponse.data.totalSaved = count;
   }
   configureSalaryRange() {
-    this.salaryRange = this.clonedSalaryRange 
+    // if(this.salaryRange[0] > this.salaryRange[1]){
+    //   this.salaryRange[0] = this.salaryRange[1]-1
+    // }
+    // this.salaryRange = this.clonedSalaryRange 
     const maxSalary = this.searchJobResponse.data.maxSalary;
     this.displayMinSalary = Math.ceil(this.salaryRange[0] / 100 * maxSalary);
     if(this.salaryRange[1] == this.searchJobResponse.data.maxSalary){
@@ -207,7 +210,8 @@ export class CandidateJobsComponent {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
-          this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          // this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
         },
@@ -219,7 +223,8 @@ export class CandidateJobsComponent {
       this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
-          this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          // this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
         },
