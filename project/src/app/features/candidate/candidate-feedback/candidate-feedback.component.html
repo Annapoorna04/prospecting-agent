@@ -33,7 +33,11 @@
             </div>
             <div class="mt-2">
                <label for="feed-tough">On a scale of 1-5 how tough was this interview? </label>
-               <textarea id="feed-tough" rows="3" cols="30" pInputTextarea formControlName="rating"></textarea>
+               <div class="d-flex flex-wrap">
+                  <ng-container *ngFor="let rate of rating">
+                        <p-radioButton [value]="rate.value" [label]="rate.label" class="me-3" formControlName="rating"></p-radioButton>
+                    </ng-container>
+                 </div>
             </div>
          </form>
       </div>
