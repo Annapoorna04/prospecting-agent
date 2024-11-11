@@ -493,10 +493,31 @@ export class HeaderNavbarComponent implements OnInit {
     this.contactForm.reset();
   }
 
-  setUserImage(update?: boolean){
+  public setUserImage(update?: boolean){
     let loginData: any = this.userService.getLoginData()
     if(loginData.companyID){
-
+      if(loginData.profilePhoto){
+        this.commonService.getFiles(loginData.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.profileImage = url;
+            };
+            img.onerror = () => {
+              this.profileImage = "assets/images/dummy-user.png";
+              URL.revokeObjectURL(url); 
+            };
+          },
+          error: (err) => {
+            this.profileImage = "assets/images/dummy-user.png";
+            console.error('Error loading image', err);
+          }
+        });
+      } else {
+        this.profileImage = "assets/images/dummy-user.png";
+      }
     } else {
       if(loginData.user.profilePhoto){
         this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
