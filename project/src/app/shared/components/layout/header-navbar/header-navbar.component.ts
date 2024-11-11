@@ -451,9 +451,10 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   contactUsSubmit() {
-    this.contactForm.get('firstName')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.firstName : this.loggedInUser?.user?.firstName)
-    this.contactForm.get('lastName')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.lastname : this.loggedInUser?.user?.lastname)
-    this.contactForm.get('email')?.setValue(this.loggedInUser?.companyID ? this.loggedInUser?.email : this.loggedInUser?.user?.email)
+    let loginData: any = this.userService.getLoginData()
+    this.contactForm.get('firstName')?.setValue(loginData?.companyID ? loginData?.firstName : loginData?.user?.firstName)
+    this.contactForm.get('lastName')?.setValue(loginData?.companyID ? loginData?.lastName : loginData?.user?.lastname)
+    this.contactForm.get('email')?.setValue(loginData?.companyID ? loginData?.email : loginData?.user?.email)
     this.loadingService.showLoading();
     this.commonService.sendContactUs(this.contactForm.value).subscribe({
       next: (response) => {
