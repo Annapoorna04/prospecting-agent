@@ -2036,7 +2036,7 @@ export class PostJobComponent implements OnInit {
                 this.toastService.add({
                   summary: 'Create JobPost',
                   severity: 'success',
-                  detail: 'Jobpost created successfully..',
+                  detail: 'Job created successfull.',
                 });
               });
               this.loadingService.hideLoading();
@@ -2045,7 +2045,7 @@ export class PostJobComponent implements OnInit {
                 this.toastService.add({
                   summary: 'Create JobPost',
                   severity: 'error',
-                  detail: 'Jobpost creation failed..',
+                  detail: 'Job creation failed.',
                 });
               });
               this.loadingService.hideLoading();
@@ -2125,7 +2125,7 @@ export class PostJobComponent implements OnInit {
               this.toastService.add({
                 summary: 'JobPost in draft',
                 severity: 'success',
-                detail: 'Jobpost saved as draft..',
+                detail: 'Job saved as draft..',
               });
             });
             this.loadingService.hideLoading();
