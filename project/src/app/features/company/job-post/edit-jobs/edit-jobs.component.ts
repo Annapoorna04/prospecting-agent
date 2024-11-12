@@ -1894,12 +1894,15 @@ export class EditJobsComponent implements OnInit {
         this.showHeaderModal = false;
         this.latestValueofParticularSection = this.updatedHeaderParts;
         if (this.jobPostData.status !== 'DRAFTED') {
-          this.toastService.add({
-            summary: 'Edit Job',
-            severity: 'success',
-            detail:
+          if(closeModal){
+
+            this.toastService.add({
+              summary: 'Edit Job',
+              severity: 'success',
+              detail:
               'Job header updated. Please click on Update button to save changes.',
-          });
+            });
+          }
         }
         break;
       }
@@ -3594,6 +3597,13 @@ export class EditJobsComponent implements OnInit {
       next: (data) => {
         this.loadingService.hideLoading();
         this.router.navigate(['/company/jobs']);
+        setTimeout(() => {
+          this.toastService.add({
+            summary: 'Edit Jobs',
+            severity: 'success',
+            detail: data.data,
+          });
+        })
       },
       error: (err) => {
         const errorMessage = this.userService.getErrorMassage();
