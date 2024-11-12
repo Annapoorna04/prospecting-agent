@@ -627,16 +627,16 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             this.loadingService.hideLoading();
             this.getJobs();
             this.toastService.add({
-              summary: summary + ' JobPost',
+              summary: summary + ' Job',
               severity: 'success',
-              detail: 'Jobpost ' + detail[0] + ' successfully..'
+              detail: 'Job ' + detail[0] + ' successfully.'
             });
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
-              summary: summary + ' JobPost',
+              summary: summary + ' Job',
               severity: 'error',
-              detail: 'Jobpost ' + detail[1] + ' failed..'
+              detail: 'Job ' + detail[1] + ' failed.'
             });
           }
           this.closeJobPostModal = false;
@@ -644,9 +644,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         error: (error) => {
           this.loadingService.hideLoading();
           this.toastService.add({
-            summary: summary + ' JobPost',
+            summary: summary + ' Job',
             severity: 'error',
-            detail: 'Jobpost ' + detail[1] + ' failed..'
+            detail: 'Jobp ' + detail[1] + ' failed.'
           });
           this.closeJobPostModal = false;
         }
