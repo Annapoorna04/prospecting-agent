@@ -1234,9 +1234,9 @@ export class PostJobComponent implements OnInit {
       //console.log('Deleted jobInterviewRounds ##', this.jobInterviewRounds, 'JobPostModel ', this.jobPostInterviewModel)
     }
     this.toastService.add({
-      summary: 'JobPost Interview details',
+      summary: 'Job Interview details',
       severity: 'success',
-      detail: 'JobPost Interview details has been removed successfully.',
+      detail: 'Job Interview details has been removed successfully.',
     });
   }
 
@@ -2134,7 +2134,7 @@ export class PostJobComponent implements OnInit {
               this.toastService.add({
                 summary: 'JobPost in draft',
                 severity: 'error',
-                detail: 'Jobpost failed to save..',
+                detail: 'Job failed to save..',
               });
             });
             this.loadingService.hideLoading();

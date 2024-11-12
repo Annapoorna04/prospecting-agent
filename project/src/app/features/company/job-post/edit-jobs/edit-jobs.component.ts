@@ -911,10 +911,10 @@ export class EditJobsComponent implements OnInit {
     // this.isNotUpdatin
 
     this.toastService.add({
-      summary: 'JobPost Interview details',
+      summary: 'Job Interview details',
       severity: 'success',
       detail:
-        'JobPost Interview details has been removed successfully. Please click on Save button to save changes.',
+        'Job Interview details has been removed successfully. Please click on Save button to save changes.',
     });
   }
 
@@ -1874,10 +1874,10 @@ export class EditJobsComponent implements OnInit {
         this.updatedBasicDetailParts['modifiedBy'] = this.loginData.email;
         this.updatedBasicDetailParts['modifiedDate'] = new Date();
         this.toastService.add({
-          summary: 'JobPost Basic Details',
+          summary: 'Edit Job',
           severity: 'success',
           detail:
-            'JobPost Basic Details added successfully. Please click on Update button to save changes.',
+            'Job Basic Details added successfully. Please click on Update button to save changes.',
         });
         break;
       }
@@ -1895,10 +1895,10 @@ export class EditJobsComponent implements OnInit {
         this.latestValueofParticularSection = this.updatedHeaderParts;
         if (this.jobPostData.status !== 'DRAFTED') {
           this.toastService.add({
-            summary: 'JobPost Header',
+            summary: 'Edit Job',
             severity: 'success',
             detail:
-              'JobPost header updated. Please click on Update button to save changes.',
+              'Job header updated. Please click on Update button to save changes.',
           });
         }
         break;
@@ -1908,7 +1908,7 @@ export class EditJobsComponent implements OnInit {
        
         if(this.jobPostData.jobPostQualifications.find((x: any) => x.specializationID == this.qualificationFormGroup.controls['specialization'].value && x.qualificationID ==this.qualificationFormGroup.controls['qualification'].value )){
           this.toastService.add({
-            summary: 'JobPost required skills',
+            summary: 'Required skills',
             severity: 'error',
             detail: 'Cannot add duplicate entries!'
           });
@@ -1946,10 +1946,10 @@ export class EditJobsComponent implements OnInit {
             ...data,
           };
           this.toastService.add({
-            summary: 'JobPost Qualifications',
+            summary: 'Job Qualifications',
             severity: 'success',
             detail:
-              'JobPost Qualifications edited successfully. Please click on Update button to save changes.',
+              'Job Qualifications edited successfully. Please click on Update button to save changes.',
           });
         } else {
           const obtainQualification = {
@@ -1971,10 +1971,10 @@ export class EditJobsComponent implements OnInit {
             obtainQualification
           );
           this.toastService.add({
-            summary: 'JobPost Qualifications',
+            summary: 'Job Qualifications',
             severity: 'success',
             detail:
-              'JobPost Qualifications added successfully. Please click on Update button to save changes.',
+              'Job Qualifications added successfully. Please click on Update button to save changes.',
           });
         }
         console.log(this.jobPostData.jobPostQualifications)
@@ -2040,10 +2040,10 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.requiredExperience.setValue(1);
           this.jobPostFormGroup.controls.requiredSkills.setValue(null);
           this.toastService.add({
-            summary: 'JobPost required skills',
+            summary: 'Required skills',
             severity: 'success',
             detail:
-              'JobPost required skills added successfully. Please click on Update button to save changes.',
+              'Job required skills added successfully. Please click on Update button to save changes.',
           });
 
           let dataTemp =
@@ -2125,10 +2125,10 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.desiredExperience.setValue(1);
           this.jobPostFormGroup.controls.desiredSkills.setValue(null);
           this.toastService.add({
-            summary: 'JobPost desired skills',
+            summary: 'Desired skills',
             severity: 'success',
             detail:
-              'JobPost desired skills added successfully. Please click on Update button to save changes.',
+              'Job desired skills added successfully. Please click on Update button to save changes.',
           });
         }
         console.log(this.jobInterviewRounds);
@@ -2226,7 +2226,7 @@ export class EditJobsComponent implements OnInit {
         ].includes(0)
       ) {
         this.toastService.add({
-          summary: 'JobPost Edit',
+          summary: 'Edit Job',
           severity: 'error',
           detail: 'Please fill up all the required fields.',
         });
@@ -2277,7 +2277,7 @@ export class EditJobsComponent implements OnInit {
       err = err.slice(0, err.length - 2);
       if (err.length) {
         this.toastService.add({
-          summary: 'JobPost Edit',
+          summary: 'Edit Job',
           severity: 'error',
           detail: `Missing fields: ${err}`,
         });
@@ -2404,9 +2404,9 @@ export class EditJobsComponent implements OnInit {
       next: (data) => {
         setTimeout(() => {
           this.toastService.add({
-            summary: 'Update JobPost',
+            summary: 'Edit Job',
             severity: 'success',
-            detail: 'Jobpost updated successfully..',
+            detail: 'Job updated successfully.',
           });
         });
         this.loadingService.hideLoading();
@@ -3421,7 +3421,7 @@ export class EditJobsComponent implements OnInit {
       ].includes(0)
     ) {
       this.toastService.add({
-        summary: 'JobPost Edit',
+        summary: 'Edit Job',
         severity: 'error',
         detail: 'Please fill up all the required fields.',
       });
@@ -3475,7 +3475,7 @@ export class EditJobsComponent implements OnInit {
     err = err.slice(0, err.length - 2);
     if (err.length) {
       this.toastService.add({
-        summary: 'JobPost Edit',
+        summary: 'Edit Job',
         severity: 'error',
         detail: `Missing fields: ${err}`,
       });
@@ -3483,7 +3483,7 @@ export class EditJobsComponent implements OnInit {
     }
     if (!this.jobPostData.description) {
       this.toastService.add({
-        summary: 'JobPost Edit',
+        summary: 'Edit Job',
         severity: 'error',
         detail: `Job description is missing!`,
       });
