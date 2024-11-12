@@ -51,6 +51,14 @@ export class InterviewerProfileComponent implements OnInit {
     { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
 
+  userImageUrl: any;
+  validImage = false;
+
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `${environment.imageSrc}/nodata.png`,
+    user: `${environment.imageSrc}/userimage-new.png`,
+  };
 
   masterData: IMasterData = getDefaultMasterData();
   constructor(private toastService: MessageService, private candidateService: CandidateService,
@@ -81,6 +89,30 @@ export class InterviewerProfileComponent implements OnInit {
         this.pdfUrl = candidatePayload.data?.user?.resume;
         //console.log(this.pdfUrl);
         console.log(this.userDetails);
+
+        if(candidatePayload.data.user.profilePhoto){
+          this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.validImage = false;
+        } 
 
         // this.userSkills = this.candidatePayload.data.userSkills;
         this.userEmployments = this.candidatePayload.data.userEmployments;
