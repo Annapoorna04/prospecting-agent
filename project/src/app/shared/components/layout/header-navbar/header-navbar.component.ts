@@ -73,7 +73,7 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   contactForm: FormGroup = new FormGroup({});
-
+  profileImage: any;
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
   contactUsPopup: boolean = false;
   loggedInUser: any;
@@ -213,6 +213,8 @@ export class HeaderNavbarComponent implements OnInit {
         return !privilege || privilege.activityName !== 'No Access';
       });
     }
+
+    this.setUserImage();
 
   }
   sidebarCollapse() {
@@ -490,6 +492,82 @@ export class HeaderNavbarComponent implements OnInit {
 
   closeContactUsPopup(){
     this.contactForm.reset();
+  }
+
+  public setUserImage(update?: boolean){
+    let loginData: any = this.userService.getLoginData()
+    if(loginData.companyID){
+      if(loginData.userType[0] == 'COMPANY_USER'){
+        if(loginData.profilePhoto){
+          this.commonService.getFiles(loginData.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.profileImage = url;
+              };
+              img.onerror = () => {
+                this.profileImage = "assets/images/dummy-user.png";
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.profileImage = "assets/images/dummy-user.png";
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.profileImage = "assets/images/dummy-user.png";
+        }
+      } else{
+        if(loginData.companyLogoPath){
+          this.commonService.getFiles(loginData.companyLogoPath).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.profileImage = url;
+              };
+              img.onerror = () => {
+                this.profileImage = "assets/images/dummy-user.png";
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.profileImage = "assets/images/dummy-user.png";
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.profileImage = "assets/images/dummy-user.png";
+        }
+      }
+    } else {
+      if(loginData.user.profilePhoto){
+        this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.profileImage = url;
+            };
+            img.onerror = () => {
+              this.profileImage = "assets/images/dummy-user.png";
+              URL.revokeObjectURL(url); 
+            };
+          },
+          error: (err) => {
+            this.profileImage = "assets/images/dummy-user.png";
+            console.error('Error loading image', err);
+          }
+        });
+      }  else {
+        this.profileImage = "assets/images/dummy-user.png";
+      }
+    }
   }
 
 }

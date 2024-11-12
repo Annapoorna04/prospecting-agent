@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -17,6 +17,7 @@ import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
+import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -24,6 +25,7 @@ import { CompanyService } from '../../company/services/company.service';
   styleUrls: ['./interviewer-profile.component.scss']
 })
 export class InterviewerProfileComponent implements OnInit {
+  @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
   otpPopup: boolean = false;
   selectedCountry: any;
@@ -1549,6 +1551,10 @@ export class InterviewerProfileComponent implements OnInit {
     if (this.imageData) {
       this.candidateService.updateCompanyUserProfile(this.imageData, formObject.userID).subscribe((data: any) => {
         formObject.profilePhoto = data.data
+        let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+         userData.user.profilePhoto = data.data;
+         localStorage.setItem('loginData', JSON.stringify(userData));
+        this.headerCompnent.setUserImage();
         this.candidateService.putInterviewerbasicDetails(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();

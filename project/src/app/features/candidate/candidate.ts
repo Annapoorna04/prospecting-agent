@@ -64,6 +64,7 @@ export interface SearchJobDataList {
     postedDate?: string;
     savedDate?: string;
     appliedDate?: string;
+    jobPostCode: string;
 }
 
 export interface CandidatePayload {

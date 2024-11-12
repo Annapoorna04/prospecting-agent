@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
@@ -14,6 +14,7 @@ import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { PostJobService } from '../job-post/post-job.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -21,6 +22,7 @@ import { CommonService } from '../../../shared/services/common.service';
   styleUrl: './view-user-profile.component.scss',
 })
 export class ViewUserProfileComponent {
+  @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
   otpPopup: boolean = false;
   selectedCountry: any;
@@ -407,6 +409,10 @@ export class ViewUserProfileComponent {
     if (this.imageData) {
       this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
         temp.profilePhoto = data.data
+        let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+         userData.profilePhoto = data.data;
+         localStorage.setItem('loginData', JSON.stringify(userData));
+        this.headerCompnent.setUserImage();
         this.isImageChanged = false;
         this.service.updateCompanyUserNew(temp).subscribe({
           next: (data: any) => {

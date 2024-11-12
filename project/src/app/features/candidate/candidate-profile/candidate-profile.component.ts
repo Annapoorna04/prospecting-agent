@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -35,6 +35,7 @@ import { OtpVerificationService } from '../../../shared/components/otp-verificat
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -235,7 +236,7 @@ export class CandidateProfileComponent implements OnInit {
     private otpVerificationService: OtpVerificationService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
-    private commonService: CommonService
+    private commonService: CommonService,
   ) {}
 
   openBasicUpdateModal() {
@@ -1927,10 +1928,11 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              setTimeout(() => {
-                this.showBasicUpdateData = false
-                this.ngOnInit();
-              })
+              // setTimeout(() => {
+              //   this.showBasicUpdateData = false
+              //   this.ngOnInit();
+              // })
+              window.location.reload();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();

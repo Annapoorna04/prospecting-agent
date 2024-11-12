@@ -93,7 +93,9 @@
          <div class="d-flex flex-column" style="gap: 10px;">
             <div class="bold green">{{searchJobData.companyName}}</div>
             <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
-               <h1 class="job-title">{{searchJobData.title}}</h1>
+               <span class="job-title">{{searchJobData.title}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
+               class="job-code fs-14 ms-2">(Job Code:
+               {{searchJobData?.jobPostCode}})</div>
             </a>
          </div>
          <div class="me-2">
