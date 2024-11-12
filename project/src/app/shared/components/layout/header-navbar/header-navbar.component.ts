@@ -320,9 +320,22 @@ export class HeaderNavbarComponent implements OnInit {
       });
       return
     }
+    this.loadingService.showLoading()
+    this.userService.logout().subscribe({
+      next: (res: any) => {
+        this.userService.clearLoginUser();
+        this.loadingService.hideLoading()
+        this.router.navigate(['/home']);
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading()
+        this.toastService.add({
+          summary: 'Logout Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
 
-    this.userService.clearLoginUser();
-    this.router.navigate(['/home']);
   }
 
   timeAgo(timestamp: { seconds: number, nanoseconds: number }) {

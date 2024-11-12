@@ -107,6 +107,7 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.usersData?.token);
+              this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
@@ -154,6 +155,7 @@ export class LoginComponent {
               }
               localStorage.setItem('loginData', JSON.stringify(response.data));
               this.userService.saveToken(response?.data?.token);
+              this.userService.saveRefreshToken(response?.data?.refreshToken);
               this.userService.setLoginUser(email);
               const currentCandidate = {
                 ...response.data.userDetail,
@@ -180,6 +182,7 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.token);
+              this.userService.saveRefreshToken(response?.data?.refreshToken);
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
