@@ -350,7 +350,6 @@ export class PostJobComponent implements OnInit {
                 ),
                 specialization: new FormControl<number | null>(
                   qualification?.specializationID || null,
-                  Validators.required
                 ),
                 qualificationOptions: this.masterData?.qualifications ?? [],
                 specializationOptions: this.masterData?.specializations ?? [],
@@ -1949,8 +1948,7 @@ export class PostJobComponent implements OnInit {
     if (
       this.qualifications.find(
         (qualification) =>
-          !qualification.qualification.value ||
-          !qualification.specialization.value
+          !qualification.qualification.value
       )
     ) {
       return false;
@@ -1971,6 +1969,20 @@ export class PostJobComponent implements OnInit {
     return isValid;
   }
 
+  checkDuplicateQualificationAndSpecialization(data: any[]): boolean {
+    const seenCombinations = new Set();
+  
+    for (let item of data) {
+      const combo = `${item.specialization.value}-${item.qualification.value}`;
+      if (seenCombinations.has(combo)) {
+        return true;
+      }
+      seenCombinations.add(combo);
+    }
+  
+    return false;
+  }
+
   save(): void {
     //console.log('Save Post Job:', this.jobPostFormGroup);
     // if (this.companyLocations?.length == 0) {
@@ -1982,6 +1994,15 @@ export class PostJobComponent implements OnInit {
     //   return
     // }
 
+    if(this.checkDuplicateQualificationAndSpecialization(this.qualifications)){
+      this.toastService.add({
+            summary: 'Create JobPost',
+            severity: 'error',
+            detail: 'Duplicate qualifications detected!',
+          });
+          return;
+    }
+    
     if (this.isValidFormData()) {
       this.isDraftJob = false;
       const draft = this.isDraftJob;

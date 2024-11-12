@@ -1905,6 +1905,15 @@ export class EditJobsComponent implements OnInit {
       }
       case EditJobModalTypes.JobPostQualification: {
         // this.isNotUpdating = false;
+       
+        if(this.jobPostData.jobPostQualifications.find((x: any) => x.specializationID == this.qualificationFormGroup.controls['specialization'].value && x.qualificationID ==this.qualificationFormGroup.controls['qualification'].value )){
+          this.toastService.add({
+            summary: 'JobPost required skills',
+            severity: 'error',
+            detail: 'Cannot add duplicate entries!'
+          });
+          return;
+        }
         if (this.mode === 'edit') {
           this.jobPostData.jobPostQualifications[
             this.selectedIndex
@@ -1968,6 +1977,9 @@ export class EditJobsComponent implements OnInit {
               'JobPost Qualifications added successfully. Please click on Update button to save changes.',
           });
         }
+        console.log(this.jobPostData.jobPostQualifications)
+        
+        
         this.qualificationFormGroup.reset();
         this.showQualificationModal = !closeModal;
         break;
@@ -2600,9 +2612,7 @@ export class EditJobsComponent implements OnInit {
     if (
       this.qualificationFormGroup.invalid ||
       this.qualificationFormGroup.get('qualification')?.value === null ||
-      this.qualificationFormGroup.get('qualification')?.value === 0 ||
-      this.qualificationFormGroup.get('specialization')?.value === null ||
-      this.qualificationFormGroup.get('specialization')?.value === 0
+      this.qualificationFormGroup.get('qualification')?.value === 0
     ) {
       return true;
     }

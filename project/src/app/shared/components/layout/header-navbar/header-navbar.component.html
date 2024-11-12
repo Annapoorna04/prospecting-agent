@@ -304,7 +304,7 @@
 </p-dialog>
 
 @if(contactUsPopup){
-    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" (visibleChange)="closeContactUsPopup()">
+    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" (visibleChange)="closeContactUsPopup()" [modal]="true">
         <div [formGroup]="contactForm">
             <div class="row">
                 <div class="col-md-3">

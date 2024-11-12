@@ -34,6 +34,14 @@ export class CandidateProfileViewComponent implements OnInit {
   receivedUserId: any;
   safePdfUrl!: SafeResourceUrl;
   showPdfDialog: boolean = false;
+  userImageUrl: any;
+  validImage = false;
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `${environment.imageSrc}/nodata.png`,
+    user: `${environment.imageSrc}/userimage-new.png`,
+  };
+
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute, private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer, private commonService: CommonService) {
   }
@@ -51,6 +59,31 @@ export class CandidateProfileViewComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
+
+        if(candidatePayload.data.user.profilePhoto){
+          this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.validImage = false;
+        } 
+
         this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume
         this.userSkills = this.candidatePayload.data.userSkills;

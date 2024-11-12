@@ -206,7 +206,7 @@
                                                     <img src="./../../../../../assets/images/qualificationicon.png"
                                                         alt="qualification">
                                                     &nbsp; <span>
-                                                        {{masterMapData['qualifications'][qualification?.qualificationID]}},&nbsp;
+                                                        {{masterMapData['qualifications'][qualification?.qualificationID]}}<ng-container *ngIf="qualification?.specializationID">,&nbsp;</ng-container>
                                                         {{masterMapData['specializations'][qualification?.specializationID]}}</span>
                                                 </span>
                                                 <span class="edit-delete-btn">
