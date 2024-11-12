@@ -366,9 +366,22 @@ export class UserService {
     }
   }
 
+  public saveRefreshToken(token: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("refresh-token");
+      localStorage.setItem("refresh-token", token);
+    }
+  }
+
   public getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem(tokenKey);
+    } else return null;
+  }
+
+  public getRefreshToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('refresh-token');
     } else return null;
   }
 
@@ -534,5 +547,19 @@ export class UserService {
       companyID: null,
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
+  }
+
+  getNewToken(refreshToken: any){
+    let loginData: any = this.getLoginData();
+    let payload = {
+      email: loginData.email,
+      refreshToken: refreshToken
+    }
+    return this.http.post(`${environment.aggBaseUrl}/Account/refresh-token`, payload);
+  }
+
+  logout(){
+    let email = (this.getLoginData() as any).email;
+    return this.http.post(`${environment.aggBaseUrl}/Account/logout`, {email});
   }
 }
