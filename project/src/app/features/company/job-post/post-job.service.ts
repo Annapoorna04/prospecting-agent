@@ -391,7 +391,7 @@ export class PostJobService {
   }
 
   getQulaificationsPayload(qualifications: IJobPostQualificationControls[]) {
-    return qualifications.filter(f => f.qualification.value && f.qualification.value !== 0 && f.specialization.value && f.specialization.value !== 0)
+    return qualifications.filter(f => f.qualification.value && f.qualification.value !== 0)
       .map(q => {
         return {
           createdBy: 'SYSTEM',
@@ -403,7 +403,7 @@ export class PostJobService {
           modifiedBy: 'SYSTEM',
           modifiedDate: new Date(),
           qualificationID: Number(q.qualification.value),
-          specializationID: Number(q.specialization.value),
+          specializationID: Number(q.specialization.value) || null,
           status: 'Active'
         } as IJobPostQualification;
       });

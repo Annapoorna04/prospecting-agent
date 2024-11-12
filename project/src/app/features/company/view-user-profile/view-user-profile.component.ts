@@ -179,7 +179,7 @@ export class ViewUserProfileComponent {
         this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
       }
     });
-    this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+    this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData?.interviewTypes))
 
     this.fetchUserData(this.fethedUser);
 
@@ -429,6 +429,13 @@ export class ViewUserProfileComponent {
           }
         })
 
+      }, error => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Company user update',
+          detail: this.userService.getErrorMassage()
+        });
       })
 
     } else {
