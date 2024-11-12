@@ -15,6 +15,7 @@ import {
   OnDestroy,
   PLATFORM_ID,
   Inject,
+  ViewChild,
 } from '@angular/core';
 import { CompanyService } from '../services/company.service';
 import { environment } from '../../../../environments/environment';
@@ -47,6 +48,7 @@ import {
   Router,
 } from '@angular/router';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
   selector: 'hb-view-company-profile',
@@ -54,6 +56,7 @@ import { OtpVerificationService } from '../../../shared/components/otp-verificat
   styleUrls: ['./view-company-profile.component.scss'],
 })
 export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
+  @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
   otpPopup: boolean = false;
   selectedCountry: any;
@@ -189,6 +192,10 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.updateLocation();
           this.currentCompany.companyLogoUrl = this.companyLogoUrl;
           if(response?.data?.companyLogo){
+            let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            userData.companyLogoPath = response?.data?.companyLogo;
+            localStorage.setItem('loginData', JSON.stringify(userData));
+            this.headerCompnent.setUserImage();
             this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
               next: (res: Blob) => {
                 const url = URL.createObjectURL(res);
