@@ -137,4 +137,8 @@ export class ChangePasswordComponent {
       this.visible = false;
       this.rotuer.navigateByUrl(`/home`);
   }
+
+  onCancel(){
+    window.history.back();
+  }
 }
