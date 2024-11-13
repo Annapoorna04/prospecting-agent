@@ -923,7 +923,7 @@
                             </div>
                         </label>
                     </div>
-                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
+                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1 && isEditing ? jobPostInterviewFormGroup.controls.round.value == 1 : countRound == 0">
                         <div>
                           <label for="bypass-skill">Bypass Skill Set Match</label>
                         </div>
