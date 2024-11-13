@@ -200,17 +200,17 @@
                                         </ng-template>
                                         <ng-template
                                             [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'EXTERNAL_INTERVIEWER'">
-                                            <a
+                                            <a (click)="op1.toggle($event)"
                                                 [routerLink]=" loggedInUser?.userType === 'EXTERNAL_INTERVIEWER' ? '/interviewer/dashboard' : '/jobseeker/candidate-dashboard'"><i
                                                     class="pi pi-desktop"></i>Dashboard</a>
-                                            <a
+                                            <a (click)="op1.toggle($event)"
                                                 [routerLink]=" loggedInUser?.userType === 'EXTERNAL_INTERVIEWER' ? '/interviewer/view-profile' : '/jobseeker/view-profile'"><i
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Profile</a>
                                         </ng-template>
-                                        <a *ngIf="Temppage !== '/change-password/temp-password'"
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
                                             routerLink="/changepassword"><i class="pi pi-key"></i>Change Password</a>
-                                        <a *ngIf="Temppage !== '/change-password/temp-password'"
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
                                             routerLink="/multifactor-authentication">
                                             <i class="pi pi-lock"></i>
                                             <span>Two-factor authentication</span>
