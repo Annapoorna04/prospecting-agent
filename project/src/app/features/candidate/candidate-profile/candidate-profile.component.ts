@@ -1270,6 +1270,8 @@ export class CandidateProfileComponent implements OnInit {
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateEmployment(formObject).subscribe({
           next: (data: any) => {
+            this.showModal = false;
+            this.ngOnInit();
             this.spinnerService.hideLoading();
             this.toastService.add({
               severity: 'success',
@@ -1297,6 +1299,8 @@ export class CandidateProfileComponent implements OnInit {
                 .subscribe({
                   next: (data: any) => {
                     this.spinnerService.hideLoading();
+                    this.showModal = false;
+                    this.ngOnInit();
                     this.toastService.add({
                       severity: 'success',
                       summary: 'Employment added',
@@ -1363,6 +1367,8 @@ export class CandidateProfileComponent implements OnInit {
         this.candidateService.postCandidateEducations(formObject).subscribe({
           next: (data: any) => {
             this.spinnerService.hideLoading();
+            this.showModal = false;
+                    this.ngOnInit();
             this.toastService.add({
               severity: 'success',
               summary: 'Education added',
@@ -1389,6 +1395,8 @@ export class CandidateProfileComponent implements OnInit {
                 .postCandidateEducations(createObject)
                 .subscribe({
                   next: (data: any) => {
+                    this.showModal = false;
+                    this.ngOnInit();
                     this.spinnerService.hideLoading();
                     this.toastService.add({
                       severity: 'success',
@@ -1458,7 +1466,8 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              window.location.reload();
+              this.showModal = false;
+              this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1485,7 +1494,8 @@ export class CandidateProfileComponent implements OnInit {
                       detail: data.message,
                       life: 2500,
                     });
-                    window.location.reload();
+                    this.showModal = false;
+                    this.ngOnInit();
                   },
                   error: (error: any) => {
                     this.spinnerService.hideLoading();
@@ -1550,7 +1560,8 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              window.location.reload();
+              this.showModal = false;
+                    this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1574,7 +1585,8 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
-              window.location.reload();
+              this.showModal = false;
+                    this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1925,7 +1937,7 @@ export class CandidateProfileComponent implements OnInit {
               this.toastService.add({
                 severity: 'success',
                 summary: 'Basic details update',
-                detail: data.message,
+                detail: 'Basic details successfully!',
                 life: 2500,
               });
               // setTimeout(() => {
@@ -1954,7 +1966,7 @@ export class CandidateProfileComponent implements OnInit {
           this.toastService.add({
             severity: 'success',
             summary: 'Basic details update',
-            detail: data.message,
+            detail: 'Basic details successfully!',
             life: 2500,
           });
           setTimeout(() => {
@@ -2019,7 +2031,7 @@ export class CandidateProfileComponent implements OnInit {
           summary: 'Upload Logo',
           severity: 'success',
           detail:
-            'Image updated successfully. Please click on Save button to update changes.',
+            'Image uploaded successfully. Please click on Update button to save changes.',
         });
         this.validImage = true;
       };
