@@ -72,6 +72,7 @@ import { QRCodeModule } from 'angularx-qrcode';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { SlotSelectionPopupComponent } from './components/slot-selection-popup/slot-selection-popup.component';
 import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
+import { TitlecasePipe } from './pipes/titlecase.pipe';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -127,7 +128,8 @@ import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
     MultiFactorAuthenticationComponent,
     MfAuthenticatorComponent,
     SlotSelectionPopupComponent,
-    TrimDialCodeDirective
+    TrimDialCodeDirective,
+    TitlecasePipe
   ],
   imports: [
     FullCalendarModule,
@@ -218,7 +220,8 @@ import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
     MultiFactorAuthenticationComponent,
     MfAuthenticatorComponent,
     AutoCompleteModule,
-    SlotSelectionPopupComponent
+    SlotSelectionPopupComponent,
+    TitlecasePipe
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })

@@ -392,7 +392,7 @@
    </ng-template>
 </p-confirmDialog>
 
-@if(this.rescheduleSuccess){
+@if(this.rescheduleSuccess){ 
    <p-dialog header="Reschedule Interview" [(visible)]="rescheduleSuccess" [modal]="true" [breakpoints]=" {'900px': '65vw','600px': '85vw'}"
       [style]="{width: '45vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
       <div>
@@ -412,11 +412,11 @@
             </div>
             <div class="row">
                <div class="col-lg-4 col-md-4 col-4"><label for="candidate">Candidate:</label></div>
-               <div class="col-lg-8 col-md-8 col-8">{{this.rescheduleData.candidate}}</div>
+               <div class="col-lg-8 col-md-8 col-8">{{this.rescheduleData.candidate | customtitlecase}}</div>
             </div>
             <div class="row">
                <div class="col-lg-4 col-md-4 col-4"><label for="interviewer">Interviewer:</label></div>
-               <div class="col-lg-8 col-md-8 col-8">{{this.rescheduleData.interviewer}}</div>
+               <div class="col-lg-8 col-md-8 col-8">{{this.rescheduleData.interviewer | customtitlecase}}</div>
             </div>
          </div>
       </div>
