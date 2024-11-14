@@ -1641,7 +1641,8 @@ export class CandidateDetailsComponent implements OnInit {
     if(this.parserDetails?.personalDetails){
       this.professionalDetailsFormGroup.patchValue({
         gender: this.parserDetails?.personalDetails?.gender?.toLowerCase() || '',
-        maritalStatus: this.parserDetails?.basicDetails?.maritalStatus?.toLowerCase() || '',
+        maritalStatus: this.parserDetails?.personalDetails?.maritalStatus?.toLowerCase() || '',
+        language: this.parserDetails?.personalDetails?.language || []
       })
     }
   }
@@ -1653,11 +1654,10 @@ export class CandidateDetailsComponent implements OnInit {
       educationalArrayData.clear();
       this.parserDetails.education.forEach((edu: any) => {
         const newFormGroup = this.createEducationalQualificationArray();
-        const degree: any = this.masterData.degrees.find(degreeItem => 
-          edu.degree.toLowerCase().split(" ").some((word: any) => 
-              degreeItem.degreeName.toLowerCase().includes(word)
+        const degree: any = this.masterData?.degrees?.find(degreeItem => 
+          edu?.degree?.toLowerCase()?.split(" ")?.some((word: any) => 
+              degreeItem?.degreeName?.toLowerCase()?.includes(word)
           ))
-          console.log(degree)
         newFormGroup.patchValue({
           school: edu?.institute,
           degreeID: degree?.degreeID, // Assuming you set degree name here; replace with actual degree ID if applicable
@@ -1712,10 +1712,10 @@ export class CandidateDetailsComponent implements OnInit {
       
       // Filter skillsList to find matches, ensuring no duplicate skillIDs
       const uniqueSkills = new Set();
-      const matchedSkills = this.masterData.skills.filter(skillItem => {
-          const isMatch = flattenedUserSkills.includes(skillItem.skillName.toLowerCase());
-          if (isMatch && !uniqueSkills.has(skillItem.skillID)) {
-              uniqueSkills.add(skillItem.skillID);
+      const matchedSkills = this.masterData?.skills?.filter(skillItem => {
+          const isMatch = flattenedUserSkills?.includes(skillItem?.skillName?.toLowerCase());
+          if (isMatch && !uniqueSkills?.has(skillItem?.skillID)) {
+              uniqueSkills?.add(skillItem?.skillID);
               return true;
           }
           return false;
@@ -1736,7 +1736,7 @@ export class CandidateDetailsComponent implements OnInit {
       //     return false;
       // });
 
-      matchedSkills.forEach((skill: any) => {
+      matchedSkills?.forEach((skill: any) => {
         const newSkillFormGroup = this.createKeySkillFormArray();
         newSkillFormGroup.patchValue({
           skillID: skill.skillID || null
