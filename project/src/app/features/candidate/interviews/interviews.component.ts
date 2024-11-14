@@ -375,7 +375,11 @@ export class JobSeekerInterviewsComponent implements OnInit {
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-          formData.localDate = utcTime.date
+          if(utcTime.date){
+            formData.localDate = utcTime.date
+          } else {
+            formData.localDate = formData?.inteviewDate
+          }
           formData.localTime = utcTime.time
           return formData
         })

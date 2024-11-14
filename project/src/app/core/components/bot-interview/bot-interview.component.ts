@@ -78,12 +78,27 @@ export class BotInterviewComponent {
           this.totalMinutes = res.data.timeLeft;
           this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
         }
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error: Bot Interview',
-          detail: this.userService.getErrorMassage()
-        });
+      }, error: (err: any) => {
+        if (isPlatformBrowser(this.platformId)) {
+          if(err.status == 401){
+                this.userService.clearLoginUser();
+                this.loadingService.hideLoading()
+                this.rotuer.navigate(['/home']);
+                setTimeout(() => {
+                  this.toastService.add({
+                    summary: 'Error',
+                    severity: 'error',
+                    detail: 'Token has expired'
+                  });
+                })
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error: Bot Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        }
       }
     })
 
@@ -381,12 +396,29 @@ export class BotInterviewComponent {
     this.commonService.submitanswer(payload).subscribe({
       next: (res: any) => {
 
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error: Bot Interview',
-          detail: this.userService.getErrorMassage()
-        });
+      }, error: (err: any) => {
+        if (isPlatformBrowser(this.platformId)) {
+          if (isPlatformBrowser(this.platformId)) {
+            if(err.status == 401){
+                  this.userService.clearLoginUser();
+                  this.loadingService.hideLoading()
+                  this.rotuer.navigate(['/home']);
+                  setTimeout(() => {
+                    this.toastService.add({
+                      summary: 'Error',
+                      severity: 'error',
+                      detail: 'Token has expired'
+                    });
+                  })
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error: Bot Interview',
+                detail: this.userService.getErrorMassage()
+              });
+            }
+          }
+        }
       }
     })
   }
@@ -404,18 +436,37 @@ export class BotInterviewComponent {
         } else {
           this.selectedSkillId = null
             this.currentSelectedQuestion = 0
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error: Bot Interview',
-            detail: res.message
-          });
+            if (isPlatformBrowser(this.platformId)) {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error: Bot Interview',
+                detail: res.message
+              });
+            }
         }
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error: Bot Interview',
-          detail: this.userService.getErrorMassage()
-        });
+      }, error: (err: any) => {
+        if (isPlatformBrowser(this.platformId)) {
+          if (isPlatformBrowser(this.platformId)) {
+            if(err.status == 401){
+                  this.userService.clearLoginUser();
+                  this.loadingService.hideLoading()
+                  this.rotuer.navigate(['/home']);
+                  setTimeout(() => {
+                    this.toastService.add({
+                      summary: 'Error',
+                      severity: 'error',
+                      detail: 'Token has expired'
+                    });
+                  })
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error: Bot Interview',
+                detail: this.userService.getErrorMassage()
+              });
+            }
+          }
+      }
       }
     })
   }
