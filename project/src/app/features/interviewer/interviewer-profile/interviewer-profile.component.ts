@@ -1561,7 +1561,7 @@ export class InterviewerProfileComponent implements OnInit {
             this.toastService.add({
               severity: 'success',
               summary: 'Basic details update',
-              detail: data.message,
+              detail: 'Basic details updated successfully!',
               life: 2500
             });
             setTimeout(() => {
@@ -1650,7 +1650,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
-          detail: 'Image updated successfully. Please click on Save button to update changes.',
+          detail: 'Image uploaded successfully. Please click on Update button to save changes.',
         });
         this.validImage = true;
       };

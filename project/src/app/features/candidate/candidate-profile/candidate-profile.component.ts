@@ -1966,7 +1966,7 @@ export class CandidateProfileComponent implements OnInit {
           this.toastService.add({
             severity: 'success',
             summary: 'Basic details update',
-            detail: 'Basic details successfully!',
+            detail: 'Basic details updated successfully!',
             life: 2500,
           });
           setTimeout(() => {

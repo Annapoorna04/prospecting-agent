@@ -4101,4 +4101,20 @@ export class EditJobsComponent implements OnInit {
       expertTimeDuration: 0,
     }
   }
+
+  showByPass(jobPostInterviewFormGroup: any) : boolean{
+    if(this.isEditing){
+      if(jobPostInterviewFormGroup?.controls?.round?.value == 1){
+        return true;
+      } else {
+        return false
+      }
+    } else {
+      if(this.countRound == 0){
+        return true
+      } else {
+        return false
+      }
+    }
+  }
 }

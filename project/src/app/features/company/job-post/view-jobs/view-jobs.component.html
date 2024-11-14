@@ -329,7 +329,7 @@
                                                         <td>{{ jobInterviewRounds.interviewType | idToNamePipe:
                                                             'interviewTypeID' | async }}</td>
                                                         <td>{{jobInterviewRounds.interviewType == 1 ? '' :jobInterviewRounds.interviewingType }}</td>
-                                                        <td>{{ jobInterviewRounds.interviewerExperence }}</td>
+                                                        <td>{{jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
                                                         <td>{{ getMandatorySkills(jobInterviewRounds.jobPostInterviewRoundSkillDetails) }}</td>
                                                         <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No'
                                                             }}
