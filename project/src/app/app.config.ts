@@ -1,5 +1,5 @@
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { DefaultUrlSerializer, UrlSerializer, UrlTree, provideRouter } from '@angular/router';
+import { DefaultUrlSerializer, InMemoryScrollingFeature, InMemoryScrollingOptions, UrlSerializer, UrlTree, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { BrowserModule, provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { provideStore } from '@ngrx/store';
@@ -33,10 +33,18 @@ export default class CustomUrlSerializer implements UrlSerializer {
   }
 }
 
+const scrollConfig: InMemoryScrollingOptions = {
+  scrollPositionRestoration: 'top',
+  anchorScrolling: 'enabled',
+};
+
+const inMemoryScrollingFeature: InMemoryScrollingFeature =
+  withInMemoryScrolling(scrollConfig);
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideToastr(),
-    provideRouter(routes),
+    provideRouter(routes, inMemoryScrollingFeature),
     provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: true })),
     provideHttpClient(withInterceptors([demoInterceptor])),
     provideHttpClient(withInterceptors([domainUrlInterceptor])),

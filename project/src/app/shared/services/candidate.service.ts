@@ -58,4 +58,10 @@ export class CandidateSharedService {
     return this.http.post<any>(url, {});
   }
 
+  parseResume(file: File){
+    const formData = new FormData();
+        formData.append('resume', file);
+    return this.http.post<any>(`${environment.aggBaseUrl}/Common/parseResume`, formData);
+  }
+
 }

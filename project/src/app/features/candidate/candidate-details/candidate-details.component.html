@@ -1,8 +1,14 @@
 <div class="page-container candidate-details-page" style="padding: 16px;display: flex;flex-direction: column;">
-    <div *ngIf="activeSection != 3 " style="display: flex;flex-direction: column;gap: 10px;padding-left: 16px;">
-        <span style="font-size: 24px;font-weight:600;">Hi, {{loginData?.user?.firstName |titlecase }}
-            {{loginData?.user?.lastname | titlecase}}</span>
-        <span style="font-size: 16px;">Create your profile</span>
+    <div class="d-flex justify-content-between">
+
+        <div *ngIf="activeSection != 3 " style="display: flex;flex-direction: column;gap: 10px;padding-left: 16px;">
+            <span style="font-size: 24px;font-weight:600;">Hi, {{loginData?.user?.firstName |titlecase }}
+                {{loginData?.user?.lastname | titlecase}}</span>
+                <span style="font-size: 16px;">Create your profile</span>
+            </div>
+            <div *ngIf="activeSection == 1">
+                <button pButton class="p-button-primary" label="Upload Resume" (click)="resumeParserPopup = true"></button>
+            </div>
     </div>
     <div class="page-container">
         <div class="color-bg">
@@ -1675,4 +1681,60 @@
     <hb-otp-verification [phone]="candidateFormGroup?.value?.mobile" [countryCode]="selectedCountry"
         (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
 </p-dialog>
+}
+
+@if(resumeParserPopup){
+    <p-dialog [(visible)]="resumeParserPopup"  header="Upload your resume" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '45vw' }" [draggable]="false" [resizable]="false">
+
+        <div class="d-flex justify-center align-items-center" style="padding:60px 0">
+            <div style="margin-right: 45px;">
+                <input type="file" hidden #userResume accept=".pdf" (change)="onFileSelected($event)">
+                <div class="w-full d-flex align-items-center flex-column">
+                    <button pButton class=" p-button-outlined mx-2" type="submit" 
+                    style="display: flex;flex-direction: row;gap: 10px;height: 60px; width: 200px; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+                    (click)="userResume.click()">
+                    <span class="material-symbols-outlined" style="color: #1BA80F;">
+                        upload_file
+                    </span>
+                    Upload Resume</button>
+                    <!-- <div style="font-size: 12px;padding-left: 10px;">PDF (2MB)</div> -->
+                </div>
+            </div>
+                <button icon="pi pi-pencil" style="height: 60px; width: 200px; border-radius: 100px !important;" pButton class="p-button-primary" label="Manual Entry"  (click)="resumeParserPopup = false;"></button>
+        </div>
+<!-- 
+        <div class="dropzone mx-auto mt-3" fileDragDrop (filesChangeEmiter)="onFileChange($event)" modal="true">
+            <div class="text-wrapper">
+              <div class="centered">
+                <input
+                  type="file"
+                  name="file"
+                  id="file"
+                  (change)="onFileChange($event)"
+                />
+                <button icon="pi pi-plus" styleClass="p-button-sm" pButton class="p-button-primary me-2" label="Select your file" (click)="fileUpload.click()"></button>
+                <label for="file">
+                  or Drop it here!</label
+                >
+              </div>
+              <div *ngIf="inputFileName" class="flex items-center justify-center mt-2">
+                <span>{{ inputFileName }}</span>
+                <button icon="pi pi-times" style="height: 30px; width: 30px" pButton class="p-button-danger ms-2" (click)="removeFile()"></button>
+              </div>
+            </div>
+          </div>
+          <div style="width: 50%; text-align: center;" class="mx-auto mb-3">
+             <button icon="pi pi-upload" pButton class="p-button-primary mt-3 me-3" label="Upload" styleClass="p-button-sm" (click)="onFileUpload()"></button>
+             <button icon="pi pi-pencil" pButton class="p-button-primary mt-3" label="Manual Entry"  (click)="resumeParserPopup = false;"></button>
+
+          </div>
+        
+        <input
+          #fileUpload
+          type="file"
+          class="input_fileupload--hidden"
+          (change)="onFileSelected($event)"
+          [accept]="accept"
+        /> -->
+    </p-dialog>
 }

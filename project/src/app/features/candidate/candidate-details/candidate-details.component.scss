@@ -39,7 +39,7 @@ h3{
 }
 
 :host ::ng-deep .p-dialog-header{
-  display: none;
+  // display: none;
 }
 
 
@@ -56,3 +56,70 @@ h3{
 ::ng-deep .key-skill .p-inputtext {
   padding-right: 20px;
 }
+
+// .input_fileupload--hidden{
+//   display:none;
+// }
+
+// .uploadzone {
+//  min-height: 400px;
+//  min-width: 400px;
+//  display: table;
+//  width: 100%;
+//  background-color:   #eee;
+//  border: grove 1px #111;
+// }
+
+// .text-wrapper {
+//  display: table-cell;
+//  vertical-align: middle;
+// }
+
+// .centered {
+//  font-family: sans-serif;
+//  font-size: 1.3em;
+//  font-weight: bold;
+//  text-align:center;
+// }
+
+
+
+
+// .text-wrapper {
+//  display: table-cell;
+//  vertical-align: middle;
+// }
+
+// .centered {
+//  font-family: sans-serif;
+//  font-size: 1.3em;
+//  text-align:center;
+// }
+
+// .dropzone {
+//    height: 200px;
+//    display: table;
+//    width: 65%;
+//    background-color: #eee;
+//    border: dotted 1px #aaa;
+// }
+
+// input[type="file"]{
+//  display:none;
+// }
+
+// .textLink{
+//  background-color: #f45e61;
+//  color:#fff;
+//  padding:10px;
+//  border-radius:5px;
+//  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+// }
+// .textLink::before{
+//  content: "\f093";
+//    font-family: "Font Awesome 5 Free";
+//    font-weight: 900;
+//    color: #fff;
+//    font-size: large;
+//    margin-right: 10px;
+// }
