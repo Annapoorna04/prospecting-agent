@@ -136,12 +136,14 @@
                         <div class="col-md-2"><label for="access-level">Access Level</label></div>
                         <div class="col-md-6">
                             <div class="grid-container">
-                                <div *ngFor="let role of allRoles"
-                                    style="display: flex;flex-direction: row; gap: 6px;align-items: center;">
-                                    <p-checkbox [value]="role.companyRoleID" [(ngModel)]="userData.companyUserRoles"
-                                        inputId="ny" (click)="onRoleClick(role.companyRoleID)"></p-checkbox>
-                                    <span for="ny">{{role.companyRoleName}}</span>
-                                </div>
+                                <ng-container *ngFor="let role of allRoles">
+                                    <div *ngIf="showRoles(role)"
+                                        style="display: flex;flex-direction: row; gap: 6px;align-items: center;">
+                                        <p-checkbox [value]="role.companyRoleID" [(ngModel)]="userData.companyUserRoles"
+                                            inputId="ny" (click)="onRoleClick(role.companyRoleID)"></p-checkbox>
+                                        <span for="ny">{{role.companyRoleName}}</span>
+                                    </div>
+                                </ng-container>
                             </div>
                         </div>
                     </div>

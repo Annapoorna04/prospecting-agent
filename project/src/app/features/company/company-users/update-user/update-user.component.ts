@@ -368,4 +368,14 @@ export class UpdateUserComponent implements OnInit {
     return true; // Arrays are equal
   }
 
+  showRoles(role: any){
+    if(this.userData.roleName == 'COMPANY_ADMIN'){
+      return true
+    } else {
+      if(role.companyRoleName == 'COMPANY ADMIN'){
+        return false;
+      } else return true;
+    }
+  }
+
 }

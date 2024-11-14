@@ -190,7 +190,7 @@ export class RoundWiseSummaryComponent {
       searchParameter: [''],
       pageOffSet: [1],
       pageSize: [10],
-      sortBy: [true],
+      sortByAsc: [true],
     })
   }
 
