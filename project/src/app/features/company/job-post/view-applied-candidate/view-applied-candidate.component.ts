@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -10,10 +10,11 @@ import { IMasterData } from '../../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -21,7 +22,7 @@ import { CommonService } from '../../../../shared/services/common.service';
   templateUrl: './view-applied-candidate.component.html',
   styleUrl: './view-applied-candidate.component.scss'
 })
-export class ViewAppliedCandidateComponent implements OnInit {
+export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   @Input() jobId!: any;
 
@@ -118,6 +119,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   loginData: any
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -183,7 +185,14 @@ export class ViewAppliedCandidateComponent implements OnInit {
     })
 
     this.buildForm()
+    this.filterForm.patchValue(JSON.parse(localStorage.getItem('filterData') || '{}'));
     this.fetchAllCandidate()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.handleNavigation(event.url);
+      }
+    });
   }
 
   buildForm() {
@@ -582,6 +591,7 @@ export class ViewAppliedCandidateComponent implements OnInit {
   }
 
   redirectTo(data: any) {
+    localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
     this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
   }
 
@@ -597,6 +607,27 @@ export class ViewAppliedCandidateComponent implements OnInit {
 
   getStatus(statusName: string) {
     return this.jobStatus.find((status: any) => status?.value == statusName)?.name;
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/job-seeker-profile',
+      '/company/jobs/view-jobs',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('filterData');
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
   }
 
   showExtraLocation = false
