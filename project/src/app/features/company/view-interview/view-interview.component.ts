@@ -58,6 +58,7 @@ export class ViewInterviewComponent {
         this.candidateDetails = data.data?.candidateDetails;
         this.jobDetails = data.data?.jobDetails;
         this.items = []
+        data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if(this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]

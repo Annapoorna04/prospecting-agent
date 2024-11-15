@@ -1595,6 +1595,11 @@ export class CandidateDetailsComponent implements OnInit {
         this.parserDetails = res;
         this.resumeParserPopup = false;
         this.setPageOneValuesFromParser();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Resume uploaded successfully!'
+        });
         // this.setPageTwoValuesFromParser();
         console.log(res)
       }, error: (err: Error) => {
