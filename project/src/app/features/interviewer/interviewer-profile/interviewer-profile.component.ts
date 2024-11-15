@@ -956,7 +956,9 @@ export class InterviewerProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            this.deleteModal= false;
+            this.ngOnInit();
+            // window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -966,6 +968,8 @@ export class InterviewerProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
+            this.deleteModal= false;
+            this.ngOnInit();
           }
         })
       }
@@ -1046,7 +1050,9 @@ export class InterviewerProfileComponent implements OnInit {
               summary: 'Employment added',
               detail: data.message,
               life: 2500
-            });
+            }); 
+            this.showModal=false
+            this.ngOnInit();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1071,8 +1077,10 @@ export class InterviewerProfileComponent implements OnInit {
                     summary: 'Employment added',
                     detail: data.message,
                     life: 2500
-                  });
-                  window.location.reload();
+                  }); 
+                  this.showModal=false
+                  this.ngOnInit();
+                  
                 },
                 error: (error: any) => {
                   this.spinnerService.hideLoading();
@@ -1092,7 +1100,8 @@ export class InterviewerProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500
               });
-              window.location.reload();
+              this.showModal=false
+                  this.ngOnInit();
             }
 
           },
@@ -1133,7 +1142,8 @@ export class InterviewerProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            this.ngOnInit();
+            this.showModal = false
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1156,7 +1166,8 @@ export class InterviewerProfileComponent implements OnInit {
               detail: data.message,
               life: 2500
             });
-            window.location.reload();
+            this.ngOnInit();
+            this.showModal = false
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1276,7 +1287,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.location.reload();
+          this.deleteModal = false;
+          this.ngOnInit();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1300,7 +1312,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.location.reload();
+          this.deleteModal = false;
+          this.ngOnInit();
         },
         error: (error: any) => {
           this.spinnerService.hideLoading();
@@ -1310,6 +1323,8 @@ export class InterviewerProfileComponent implements OnInit {
             detail: error.error.message,
             life: 2500
           });
+          this.deleteModal = false;
+          this.ngOnInit();
         }
       })
     }
@@ -1587,7 +1602,7 @@ export class InterviewerProfileComponent implements OnInit {
           this.toastService.add({
             severity: 'success',
             summary: 'Basic details update',
-            detail: data.message,
+            detail: data.message|| 'Your basic details were updated successfully.',
             life: 2500
           });
           setTimeout(() => {
