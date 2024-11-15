@@ -773,8 +773,7 @@
                       <td style="padding: 10px;">
                         <div
                           [ngClass]="botInterviewRoundFromArray.value[pointIndex].isRequired ? 'required-skill' : 'desired-skill'">
-                          @if(botInterviewRoundFromArray.value[pointIndex].skillName == 'Communication' ||
-                          botInterviewRoundFromArray.value[pointIndex].skillName == 'Problem Solving'){
+                          @if(botInterviewRoundFromArray.value[pointIndex].skillName == 'Problem Solving'){
                           <p-checkbox class="me-1" formControlName="checked" [binary]="true"
                             (onChange)="resetControl(pointIndex)" inputId="binary"></p-checkbox>
                           {{botInterviewRoundFromArray.value[pointIndex].skillName}}

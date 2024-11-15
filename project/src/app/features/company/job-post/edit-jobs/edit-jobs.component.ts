@@ -3006,7 +3006,7 @@ export class EditJobsComponent implements OnInit {
           ? item.isRequired
           : isRequiredMap[item.skillID];
 
-          if(item.skillName == 'Problem Solving' || item.skillName == 'Communication'){
+          if(item.skillName == 'Problem Solving'){
             if(item.beginner == 0 && item.intermediate == 0 && item.expert == 0 && item.passPercentage == 0){
               item.checked = false;
             }
@@ -3870,8 +3870,7 @@ export class EditJobsComponent implements OnInit {
   sortBotInterviewRoundArray() {
     // Cast controls to FormGroup
     console.log(this.botInterviewRoundFromArray?.value);
-    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Communication' || x.skillName == 'Problem Solving');
-    const comID = defaultSkills.find((x: any) => x.skillName == 'Communication').skillID;
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
     const psID = defaultSkills.find((x: any) => x.skillName == 'Problem Solving').skillID;
 
     const sortedArray = this.botInterviewRoundFromArray.controls
@@ -3888,8 +3887,8 @@ export class EditJobsComponent implements OnInit {
         if (!isRequired_A && isRequired_B) return 1;
 
         // Then, sort skill IDs 16 and 17 to the end
-        if (skillID_A === comID || skillID_A === psID) return 1;
-        if (skillID_B === comID || skillID_B === psID) return -1;
+        if (skillID_A === psID) return 1;
+        if (skillID_B === psID) return -1;
 
         return 0; // Maintain original order if neither of the conditions apply
       });
@@ -3946,12 +3945,12 @@ export class EditJobsComponent implements OnInit {
 
   resetBotArray() {
     this.botInterview = {
-      beginnerWeightage: 0,
-      intermediateWeightage: 0,
-      expertWeightage: 0,
-      beginnerTimeDuration: 0,
-      intermediateTimeDuration: 0,
-      expertTimeDuration: 0,
+      beginnerWeightage: 1,
+      intermediateWeightage: 2,
+      expertWeightage: 3,
+      beginnerTimeDuration: 10,
+      intermediateTimeDuration: 20,
+      expertTimeDuration: 30,
     };
 
     this.botInterviewRoundFromArray.controls.forEach(
@@ -3966,7 +3965,7 @@ export class EditJobsComponent implements OnInit {
 
     console.log(this.botInterviewRoundFromArray.value);
 
-    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Communication' || x.skillName == 'Problem Solving');
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
 
     defaultSkills.forEach((e: any) => {
       this.addBotInterviewRoundArray(e, false);
@@ -4023,7 +4022,7 @@ export class EditJobsComponent implements OnInit {
           // }
         }
         if(skill.checked){
-          if(skill.skillName == 'Communication' || skill.skillName == 'Problem Solving'){
+          if(skill.skillName == 'Problem Solving'){
             if((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)){
               return true
             }
