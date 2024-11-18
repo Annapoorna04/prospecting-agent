@@ -1110,6 +1110,11 @@ export class CompanyService {
     return this.http.post<any>(url, payload)
   }
 
+  updateInterviewDetails(interviewData: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/scheduleinterview`;
+    return this.http.post(url, interviewData);
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

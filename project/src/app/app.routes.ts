@@ -21,6 +21,7 @@ import { BotInterviewComponent } from './core/components/bot-interview/bot-inter
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
@@ -54,7 +55,7 @@ export const routes: Routes = [
     path: 'jobs/career/:id1/:jobpost_id', component: CandidateJobDetailsComponent,
   },
   {
-    path: 'jobs/view-job-details/:jobpost_id', component: CandidateJobDetailsComponent
+    path: 'jobs/view-job-detils/:jobpost_id', component: CandidateJobDetailsComponent
   },
   {
     path: 'signup/:type', component: AuthenticateComponent,
@@ -118,5 +119,6 @@ export const routes: Routes = [
   },
   {
     path: '**', redirectTo: '404', pathMatch: 'full'
-  }
+  },
+  
 ];

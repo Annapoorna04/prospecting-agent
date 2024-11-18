@@ -44,6 +44,7 @@ import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summa
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
+import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 
 
 @NgModule({
@@ -88,7 +89,8 @@ import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers
     RoundWiseSummaryComponent,
     InviteFreelancersComponent,
     CouponPageComponent,
-    InviteJobseekersComponent
+    InviteJobseekersComponent,
+    ReinitiateInterviewComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [

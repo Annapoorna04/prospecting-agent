@@ -36,6 +36,7 @@ import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
+import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -79,6 +80,9 @@ const routes: Routes = [
   { path: 'view-interview/candidate-feedback/:id', component: ViewInterviewerFeedbackComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'payments', component: PaymentComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
   { path: 'credit-point', component: CreditPointComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
+  {
+    path:'schedule-manual-interview',component:ReinitiateInterviewComponent
+  }
 ];
 
 @NgModule({
