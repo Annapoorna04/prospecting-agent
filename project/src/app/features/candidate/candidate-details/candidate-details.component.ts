@@ -55,7 +55,7 @@ export class CandidateDetailsComponent implements OnInit {
   isVerified: string = ''
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
-
+  filledFormPopup: boolean = false;
   quillConfig = {
     toolbar: {
       container: [
@@ -217,6 +217,7 @@ export class CandidateDetailsComponent implements OnInit {
   RefrenceVerificationFromGroup: any
   locationSuggestionList: any = []
   showSuggestionDropdown = false
+  hideManualEntry = false;
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -257,91 +258,6 @@ export class CandidateDetailsComponent implements OnInit {
   filteredFormatedCityForCareerBreak: any[] = []
   filteredFormatedCityForJobPreferance: any[] = []
   parserDetails: any;
-//    {
-//     "basicDetails": {
-//         "streetAddress": null,
-//         "cityName": null,
-//         "stateName": null,
-//         "postalCode": null,
-//         "professionalSummary": "Detail-oriented junior manual tester with 1 year of hands-on experience in manual testing and development experience in SQL and Mendix. Proven ability to ensure 100% adherence to sprint deadlines while collaborating effectively with cross-functional teams. Eagerness to contribute analytical and technical skills in a dynamic organization that fosters professional growth and excellence in the software industry.",
-//         "email": "harshavardhini384@gmail.com",
-//         "countryName": null,
-//         "isFresher": null,
-//         "overallExperience": null
-//     },
-//     "personalDetails": {
-//         "gender": null,
-//         "maritalStatus": null,
-//         "dateOfBirth": null,
-//         "language": null
-//     },
-//     "education": [
-//         {
-//             "institude": "Women's Christian College",
-//             "degree": "Master of Science",
-//             "fieldOfStudy": "Information Technology",
-//             "startDateMonth": "Sept",
-//             "startDateYear": "2021",
-//             "endDateMonth": "May",
-//             "endDateYear": "2023",
-//             "startDate": null,
-//             "endDate": null,
-//             "grade": "CGPA-8.2",
-//             "gradingSystem": null,
-//             "activities": null,
-//             "description": null
-//         },
-//         {
-//             "institude": "Women's Christian College",
-//             "degree": "Bachelor of Science",
-//             "fieldOfStudy": "Information Technology",
-//             "startDateMonth": "June",
-//             "startDateYear": "2018",
-//             "endDateMonth": "May",
-//             "endDateYear": "2021",
-//             "startDate": null,
-//             "endDate": null,
-//             "grade": "CGPA-8.1",
-//             "gradingSystem": null,
-//             "activities": null,
-//             "description": null
-//         }
-//     ],
-//     "skills": [
-//         {
-//             "skill": "Mendix, PowerApps, PowerAutomate (Debugging & Troubleshooting)",
-//             "yearsOfExperience": null
-//         }
-//     ],
-//     "experience": [
-//         {
-//             "companyName": "Scadea Software Solutions",
-//             "industry": null,
-//             "jobDescription": "Design and build applications for the Mendix platform. Worked on a live project called “Learning Management System”. Attended a comprehensive Mendix development program and gained proficiency in low-code application development platform. Implemented user interface designs using HTML, JavaScript, and CSS. Assessed testing to determine potential glitches and bugs. Worked on the production side of the project called “Learning Management System” configuring programs for the application.",
-//             "city": "Hyderabad",
-//             "startDateMonth": "Aug",
-//             "startDateYear": "2023",
-//             "endDateMonth": "Present",
-//             "endDateYear": null,
-//             "endDate": null,
-//             "jobTitle": "Mendix Developer Trainee",
-//             "employmentType": null,
-//             "startDate": null,
-//             "isWorkingCurrently": true,
-//             "noticePeriod": null,
-//             "userProjects": [
-//                 {
-//                     "projectTitle": "Learning Management System",
-//                     "role": null,
-//                     "teamSize": null,
-//                     "duration": null,
-//                     "skills": null,
-//                     "description": "Designed and implemented user-friendly Dashboard design for end users to know the progress of their courses and to enhance the overall user experience. Implemented Email attachment as downloadable Certificates. Implemented tracking users duration for completion of each course. Worked on configuring SSO for the application. Testing and Quality Assurance: Conducted comprehensive manual testing, including unit testing, integration testing, and user acceptance testing, to identify and resolve issues, ensure reliability, and maintain data integrity. Production: Worked completely on the production side deployment by uploading, organizing, and updating course materials, multimedia content, assessments, and resources dynamically."
-//                 }
-//             ]
-//         }
-//     ]
-// }
 
   ngOnInit() {
 
@@ -682,7 +598,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   createxperienceFormArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true }),
       userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -736,7 +652,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   createProjectArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true, validators: [Validators.required] }),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true,}),
       userProjectID: new FormControl(0),
       userEmploymentID: new FormControl(0),
       projectTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -1593,8 +1509,16 @@ export class CandidateDetailsComponent implements OnInit {
       next: (res: any) => {
         this.loadingService.hideLoading();
         this.parserDetails = res;
-        this.resumeParserPopup = false;
+        if (!this.loginData.userDetail) {
+          this.loginData.userDetail = {};
+        }
+        this.loginData.userDetail.userProfileID = 0
         this.setPageOneValuesFromParser();
+        this.buildSecondPageData();
+        this.resumeParserPopup = false;
+        this.filledFormPopup = true;
+        this.clearValidatorsForResumeParser()
+        this.hideManualEntry = true;
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
@@ -1642,6 +1566,13 @@ export class CandidateDetailsComponent implements OnInit {
       })
       this.autoFill = true;
     }
+
+    if(this.parserDetails?.personalDetails?.language){
+      if (typeof this.parserDetails?.personalDetails?.language === 'string') {
+        // Split by comma and trim whitespace
+        this.parserDetails.personalDetails.language = this.parserDetails?.personalDetails?.language.split(',').map((language: any) => language.trim());
+    }
+  }
 
     if(this.parserDetails?.personalDetails){
       this.professionalDetailsFormGroup.patchValue({
@@ -1694,6 +1625,7 @@ export class CandidateDetailsComponent implements OnInit {
           exp.userProjects.forEach((proj: any) => {
             const newUserProjectsFormGroup = this.createProjectArray()
             newUserProjectsFormGroup.patchValue({
+              userProfileID: this.loginData?.userDetail?.userProfileID,
               projectTitle: proj?.projectTitle,
               description: proj?.description,
               duration: proj?.duration ? proj?.duration : '',
@@ -1726,21 +1658,6 @@ export class CandidateDetailsComponent implements OnInit {
           return false;
       });
 
-      // const flattenedUserSkills = this.parserDetails?.skills.flatMap((userSkill: any) =>
-      //   userSkill.skill.split(',').map((skill: any) => skill.trim ().toLowerCase())
-      // );
- 
-
-      // const uniqueSkills = new Set();
-      // const matchedSkills = this.masterData.skills.filter(skillItem => {
-      //     const isMatch = flattenedUserSkills.includes(skillItem.skillName.toLowerCase());
-      //     if (isMatch && !uniqueSkills.has(skillItem.skillID)) {
-      //         uniqueSkills.add(skillItem.skillID);
-      //         return true;
-      //     }
-      //     return false;
-      // });
-
       matchedSkills?.forEach((skill: any) => {
         const newSkillFormGroup = this.createKeySkillFormArray();
         newSkillFormGroup.patchValue({
@@ -1757,5 +1674,131 @@ export class CandidateDetailsComponent implements OnInit {
       }
     }
   }
+
+  clearValidatorsForResumeParser() {
+    Object.values(this.professionalDetailsFormGroup.controls as FormGroup[]).forEach((control) => {
+      control.clearValidators();
+      control.updateValueAndValidity();
+    });
+
+    (this.EducationalQualificationArray.controls as FormGroup[]).forEach((group) => {
+      const activitiesControl = group.get('activities');
+      const descriptionControl = group.get('description');
+      if (activitiesControl) {
+        activitiesControl.clearValidators();
+        activitiesControl.updateValueAndValidity();
+      }
+
+      if(descriptionControl){
+        descriptionControl.clearValidators();
+        descriptionControl.updateValueAndValidity();
+      }
+    });
+
+    (this.experienceFormArray.controls as FormGroup[]).forEach((group) => {
+      const activitiesControl = group.get('industryID');
+      if (activitiesControl) {
+        activitiesControl.clearValidators();
+        activitiesControl.updateValueAndValidity();
+      }
+    });
+  }
+
+  submitFullCandidateDetails(){
+    console.log(this.candidateFormGroup.invalid || this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid)
+    let formObject = { ...this.candidateFormGroup.value,mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value }
+      formObject.language = formObject?.language?.toString()
+
+      console.log(formObject)
+
+
+      let formObject1: any = { 'userQualifications': null, 'userSkills': [...this.keySkillsFormGroup.value.keySkillData], 'userEmployments': [...this.experienceFormGroup.value.experienceData], 'userCareerBreak': [...this.careerBreakFormGroup.value.careerBreakData], 'userProjects': [...this.ProjectFormGroup.value.projectData], 'userEducation': [...this.educationalQualificationFormGroup.value.educationalArrayData], 'userWorkPermits': [...this.workPermitFromGroup.value.workPermitData], 'userJobPreferences': [...this.jobPreferanceFormGroup.value.jobPreferanceData] }
+
+      Object.keys(formObject1).forEach((key: string) => {
+        if (formObject1[key]) {
+          let temp = formObject1[key]
+          if (temp?.length < 1) {
+            formObject1[key] = null
+          }
+        }
+      });
+
+      if (formObject1.userProjects?.length > 0) {
+        formObject1.userProjects.forEach((projectData: any, index: any) => {
+          formObject1.userProjects[index].skills = formObject1.userProjects[index].skills.toString()
+        })
+      }
+
+      if (formObject1.userEducation?.length > 0) {
+        formObject1.userEducation.forEach((educationData: any, index: any) => {
+          formObject1.userEducation[index].activities = formObject1.userEducation[index].activities.toString()
+        })
+      }
+
+      if (formObject1.userEmployments?.length > 0) {
+        formObject1.userEmployments.forEach((employemntData: any, index: any) => {
+          formObject1.userEmployments[index].userProjects.forEach((projectData: any, jindex: any) => {
+            formObject1.userEmployments[index].userProjects[jindex].skills = formObject1.userEmployments[index].userProjects[jindex].skills.toString()
+          })
+        })
+      }
+
+      if (formObject1.userJobPreferences?.length > 0) {
+        formObject1.userJobPreferences = formObject1.userJobPreferences[0]
+      }
+
+      formObject1.userDetailID = 0
+      formObject1.userProfileID = this.loginData?.userDetail?.userProfileID
+      formObject1.overalLExperience = 0
+
+      console.log(formObject1)
+      formObject1.createdBy = ''
+      formObject1.userEmployments.forEach((x: any) => {
+        if(x.industryID == "" || !x.industryID){
+          x.industryID = null;
+        }
+      })
+      delete formObject1.userProjects
+
+      let payload = {
+        candidateProfile: formObject,
+        candidateDetails: formObject1
+      }
+
+      console.log(payload)
+      this.loadingService.showLoading()
+      this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
+        next: (res: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Profile updated',
+            detail: res?.message,
+            life: 3000
+          });
+          this.loadingService.hideLoading()
+          this.activeSection = this.activeSection + 1
+          this.loginData.userDetail = res.data.userProfile;
+          let userDetailObject = { ...this.loginData, educations: [...formObject.userEducation] }
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          this.loginData = userDetailObject
+          this.loadingService.hideLoading()
+          this.activeSection = 3
+          this.buildThirdPageData()
+          this.filledFormPopup = false;
+          this.hideManualEntry = false;
+          this.buildThirdPageData()
+        }, error: (err: Error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Profile updated',
+            detail: this.userService.getErrorMassage(),
+            life: 3000
+          });
+        }
+      })
+  }
+
 }
 

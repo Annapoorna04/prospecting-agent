@@ -11,7 +11,7 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { debounceTime, Observable, Subject, takeUntil } from 'rxjs';
+import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
@@ -1553,11 +1553,15 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.store.pipe(select(selectCountries)).subscribe(countries => {
-      if(countries){
-        this.coutryListAll = this.coutryListAll.filter(itemA => countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
-      }
-    })
+    this.store.pipe(
+      select(selectCountries),
+      filter(countries => !!countries),
+      take(1) // Completes after the first non-null emission
+    ).subscribe(countries => {
+      this.coutryListAll = this.coutryListAll.filter((itemA: any) =>
+        countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase())
+      );
+    });
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {

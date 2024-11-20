@@ -64,4 +64,8 @@ export class CandidateSharedService {
     return this.http.post<any>(`${environment.aggBaseUrl}/Common/parseResume`, formData);
   }
 
+  saveuserdetailsfromresume(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Candidate/saveuserdetailsfromresume`, payload);
+  }
+
 }
