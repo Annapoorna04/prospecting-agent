@@ -198,7 +198,11 @@ export class HeaderNavbarComponent implements OnInit {
       this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
-      this.dashboardLink = `/${session}/dashboard`;
+      if(session == 'candidate'){
+        this.dashboardLink = '/jobseeker/candidate-dashboard'
+      } else {
+        this.dashboardLink = `/${session}/dashboard`;
+      }
     });
     this.page = this.router.url;
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));

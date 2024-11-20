@@ -3458,9 +3458,7 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostFormGroup.controls.jobType.value) {
       err += 'Job Type, ';
     }
-    if (!this.jobPostFormGroup.controls.compensation.value) {
-      err += 'Compensation, ';
-    }
+
     if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
       err += 'Interview rounds, ';
     }
