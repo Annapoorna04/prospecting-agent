@@ -1,0 +1,19 @@
+.dashboard {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  
+    .tile {
+      width: 100%;
+      cursor: pointer;
+  
+      .title {
+        font-size: 18px;
+        font-weight: 500;
+      }
+  
+      .count {
+        font-size: 25px;
+        font-weight: 600;
+      }
+    }
+  }
+  

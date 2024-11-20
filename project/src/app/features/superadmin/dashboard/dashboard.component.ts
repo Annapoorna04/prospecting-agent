@@ -8,4 +8,16 @@ import { CommonModule } from '@angular/common';
 })
 export class DashboardComponent {
 
+  constructor(){
+
+  }
+
+  ngOnInit(){
+    
+  }
+
+  onCardClick(){
+
+  }
+
 }

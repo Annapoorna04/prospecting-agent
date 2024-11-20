@@ -186,6 +186,7 @@ export class LoginComponent {
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
+      
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
@@ -202,6 +203,29 @@ export class LoginComponent {
               ) {
                 this.router.navigate(['/interviewer/dashboard']);
               }
+            } else {
+              console.log('superadmin')
+              if (response?.data) {
+                this.userService.saveToken(response.data.token);
+                this.userService.saveRefreshToken(response.data.refreshToken);
+                this.userService.setLoginUser(email);
+                if (response.data.usersData?.isTemporaryPassword === true) {
+                  localStorage.setItem('TempPassword', JSON.stringify(true));
+                  this.router.navigate(['/changetemppassword']);
+                  return;
+                }
+                localStorage.setItem(
+                  'loginData',
+                  JSON.stringify({ ...response.data, userID: response.data.user?.userID })
+                );
+                this.store.dispatch(
+                  setCurrentSessionAction({ session: 'user' })  
+                )   
+                if (response.data?.userID > 0) {
+                  this.router.navigate(['/superAdmin/dashboard']); 
+                }
+              }
+              
             }
           }
           else if(response?.statusCode === 307) {

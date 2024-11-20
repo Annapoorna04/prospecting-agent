@@ -1,0 +1,237 @@
+.p-button-success {
+    border-radius: 4px;
+}
+
+::ng-deep .p-splitbutton.p-button-success>.p-button {
+    background: var(--blue) !important;
+}
+
+.apply-clear-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    >button {
+        padding: 14px !important;
+    }
+}
+
+.filterButton {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.page-content .sticky-filter {
+    position: sticky;
+    top: -700px;
+    z-index: 1002;
+}
+
+@media screen and (max-width: 490px) {
+    ::ng-deep .end-date .p-datepicker {
+        left: unset !important;
+        right: 0px;
+    }
+}
+
+@media screen and (max-width: 765px) {
+    .home-icon {
+        display: none;
+    }
+
+    .page-content .sticky-filter {
+        position: unset;
+    }
+
+    .page-content {
+        overflow: auto !important;
+    }
+}
+
+.posted-by-job {
+    width: 290px;
+    border-right: 1px solid #92929D;
+}
+
+.posted-on-job {
+    width: 170px;
+    border-right: 1px solid #92929D;
+}
+
+.location-on-job {
+    width: 170px;
+}
+
+.job-title-portion {
+    max-width: 200px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fs-14 {
+    font-size: 14px;
+}
+
+@media screen and (max-width: 447px) {
+    .job-title-portion {
+        font-size: 16px;
+    }
+
+    .posted-by-job {
+        width: 212px;
+    }
+
+    // .posted-on-job {
+    //   width:170px; 
+    // }  
+
+    // .location-on-job {
+    //   width: 170px;
+    // }
+
+}
+
+
+::ng-deep {
+    .info-ok {
+        .p-dialog .p-dialog-header {
+            background-color: white !important;
+            // color: #f44336 !important;
+            border-bottom: solid 1px #ccc !important;
+            padding: 10px 20px 10px 20px !important;
+        }
+
+        .p-button.p-button-success,
+        .p-buttonset.p-button-success>.p-button,
+        .p-splitbutton.p-button-success>.p-button {
+            display: flex !important;
+            align-items: center !important;
+            color: #ffffff !important;
+            background: #38959f !important;
+        }
+
+        .p-button .p-button-label {
+            padding: 1px 3px !important;
+        }
+    }
+}
+
+::ng-deep .p-menu-overlay {
+    position: absolute;
+    top: 24px !important;
+    left: -210px !important;
+
+    ul {
+        padding-left: 0 !important;
+        margin-bottom: 0 !important;
+    }
+}
+
+::ng-deep .p-menuitem-link {
+    top: 0;
+    left: 0;
+}
+
+::ng-deep .p-panel {
+    box-shadow: none;
+
+    .p-panel-header {
+        padding: 0;
+    }
+
+    .p-panel-content {
+        padding: 0;
+    }
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.filter-fields {
+    color: #627e9a;
+    font-size: 14px;
+}
+
+.checkbox {
+    height: 16px;
+    width: 16px;
+}
+
+.p-button-outlined {
+    color: #1ba80f;
+    border-radius: 4px;
+}
+
+::ng-deep .dashboard .field {
+    margin: 0;
+}
+
+.pagination {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 10px;
+    transition: background-color 0.3s, color 0.3s;
+    width: 40px;
+    text-align: center;
+    display: block;
+}
+
+.green-button {
+    background-color: #1ba80f;
+    color: white;
+}
+
+.white-button {
+    background-color: white;
+    color: black;
+}
+
+::ng-deep .pi-plus-circle {
+    rotate: 45deg;
+}
+
+.minLength {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.filter-panel {
+    ::ng-deep .p-panel-toggler {
+        width: inherit;
+        height: inherit;
+    }
+
+    ::ng-deep .p-panel-header {
+        margin-bottom: 6px;
+    }
+}
+
+.filter-icon {
+    margin-top: 2px;
+}
+
+.nodata {
+    text-align: center;
+    font-size: 18px;
+    color: #666666;
+}
+
+.radio {
+    accent-color: #1ba80f;
+}
+
+.hover-div:hover {
+    color: #fff;
+    background-color: #aaa;
+}
