@@ -19,6 +19,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { IInterviewType } from '../../company/job-post/models/post-job.model';
 
 
 @Component({
@@ -195,6 +196,7 @@ export class InterviewerDetailsComponent implements OnInit {
   subscription: Subscription | undefined
   isCanada = false
   serviceCharge: number = 0;
+  interviewTypes!: IInterviewType[];
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -259,6 +261,7 @@ export class InterviewerDetailsComponent implements OnInit {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
+      this.interviewTypes = masterData.interviewTypes.filter(x => x.interviewTypeName.toLowerCase() != 'bot')
       this.masterData.cities.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID

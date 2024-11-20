@@ -18,6 +18,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
+import { IInterviewType } from '../../company/job-post/models/post-job.model';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -195,6 +196,7 @@ export class InterviewerProfileComponent implements OnInit {
   message = "You wont't be able to revert this."
   containerName: any
   telephoneNumber: any
+  interviewTypes!: IInterviewType[];
 
 
   constructor(private toastService: MessageService,
@@ -228,6 +230,7 @@ export class InterviewerProfileComponent implements OnInit {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
+      this.interviewTypes = masterData.interviewTypes.filter(x => x.interviewTypeName.toLowerCase() != 'bot')
       this.masterData?.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
