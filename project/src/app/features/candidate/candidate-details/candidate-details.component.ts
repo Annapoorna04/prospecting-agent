@@ -1779,7 +1779,7 @@ export class CandidateDetailsComponent implements OnInit {
           this.loadingService.hideLoading()
           this.activeSection = this.activeSection + 1
           this.loginData.userDetail = res.data.userProfile;
-          let userDetailObject = { ...this.loginData, educations: [...formObject.userEducation] }
+          let userDetailObject = { ...this.loginData, educations: [...formObject1.userEducation] }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
           this.loginData = userDetailObject
           this.loadingService.hideLoading()

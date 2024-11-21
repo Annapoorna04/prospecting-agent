@@ -1703,7 +1703,7 @@
 }
 
 @if(filledFormPopup){
-    <p-dialog [(visible)]="filledFormPopup"  header="Upload your resume" [modal]="true" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}" [closable]="false">
+    <p-dialog [(visible)]="filledFormPopup"  header="Upload your resume" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}" [closable]="false">
 
         <div [formGroup]="candidateFormGroup">
             <div class="tile mt-3">
