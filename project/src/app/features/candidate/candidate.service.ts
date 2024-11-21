@@ -128,9 +128,14 @@ export class CandidateService {
     }
 
     
-    getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
-        const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
-        return this.http.get<SearchJobResponse>(url);
+    // getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
+    //     const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    //     return this.http.get<SearchJobResponse>(url);
+    // }
+
+    getAppliedJobs(payload: any): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs`;
+        return this.http.post<SearchJobResponse>(url, payload);
     }
 
     getSavedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {

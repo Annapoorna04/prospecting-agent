@@ -9,7 +9,7 @@ import { selectMasterData } from "../../../core/store/master-data/master-data.se
 import { getDefaultMasterData } from "../../../core/store/master-data/master-data.state";
 import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { PostJobService } from "../../company/job-post/post-job.service";
 import { InterviewSchedule } from "../../company/models/company.model";
 import { ConfirmationService, MessageService } from "primeng/api";
@@ -191,6 +191,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
     private toastService: MessageService,
     private availabilityService: AvailabilityService,
     private commonService: CommonService,
+    private activatedRoute: ActivatedRoute,
   ) {
   }
 
@@ -240,6 +241,14 @@ export class JobSeekerInterviewsComponent implements OnInit {
     })
 
     this.buildForm()
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      if(params.from || params.to) {
+        this.filterForm.patchValue({
+          minDate: new Date(params.from),
+          maxDate: new Date(params.to),
+        })
+      }
+    });
     this.fetchAllInterviews()
   }
 

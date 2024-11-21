@@ -73,6 +73,19 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         if (this.appliedJob?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
         }
+        let payload: any = {
+            userId: this.candidateService.getUserID(),
+            pageSize: 8,
+            pageNumber: this.pageOffSet,
+            startDate: null,
+            endDate: null
+        }
+        this.route.queryParams.subscribe((params: any) => {
+            if(params.from || params.to) {
+                payload.startDate = new Date(params.from),
+                payload.endDate = new Date(params.to)
+            }
+          });
         this.routeSubscription = this.route.url.subscribe(urlSegments => {
             if (urlSegments.length > 0) {
                 this.page = urlSegments[0].path; //'candidate-dashboard', 'applied-jobs', 'saved-jobs'
@@ -80,7 +93,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             if (this.page === 'applied-jobs') {
                 this.order = "Newest"
                 this.loaderService.showLoading();
-                this.candidateService.getAppliedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
+                this.candidateService.getAppliedJobs(payload).subscribe({
                     next: (res: SearchJobResponse) => {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);

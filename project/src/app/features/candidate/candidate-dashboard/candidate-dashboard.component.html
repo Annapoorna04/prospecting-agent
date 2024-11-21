@@ -11,7 +11,7 @@
       </div>
    </div>
    <div class="dash-info-sections">
-      <div class="tile dash-info" routerLink="/jobseeker/applied-jobs">
+      <div class="tile dash-info" (click)="appliedJobs()">
          <div class="dash-detail">
             <div class="count-info" style="color: #1BA80F;">{{interviewDetail.jobApplyed || 0}}</div>
             <div class="name-info">Jobs Applied</div>
@@ -20,7 +20,7 @@
             <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
          </div>
       </div>
-      <div class="tile dash-info" routerLink="/jobseeker/interviews">
+      <div class="tile dash-info" (click)="scheduleInterview()">
          <div class="dash-detail">
             <div class="count-info" style="color: #627E9A;">{{interviewDetail.scheduledInterview || 0}}</div>
             <div class="name-info">Interview Scheduled</div>

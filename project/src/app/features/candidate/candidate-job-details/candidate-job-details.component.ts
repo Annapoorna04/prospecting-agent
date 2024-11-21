@@ -29,7 +29,14 @@ export class CandidateJobDetailsComponent implements OnInit {
       jobId = parseInt(jobIdParam, 10);
     });
     if (!this.clientPage) {
-      this.candidateService.getAppliedJobs(this.candidateService.getUserID(), 1, 100).pipe(
+      let payload: any = {
+        userId: this.candidateService.getUserID(),
+        pageSize: 100,
+        pageNumber: 1,
+        startDate: null,
+        endDate: null
+    }
+      this.candidateService.getAppliedJobs(payload).pipe(
         map(res => res.data.searchJobDataList)
       ).subscribe(
         (res) => {
