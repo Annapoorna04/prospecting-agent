@@ -127,7 +127,9 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
-        this.weeklyCompnent.ngOnInit();
+        if(this.index == 0){
+          this.weeklyCompnent.ngOnInit();
+        }
         
       },
       error: (error) => {

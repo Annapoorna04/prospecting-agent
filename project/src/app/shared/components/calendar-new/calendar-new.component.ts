@@ -657,20 +657,20 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleDateSelect(selectInfo: DateSelectArg) {
-    const title = prompt('Please enter a new title for your event');
-    const calendarApi = selectInfo.view.calendar;
+    // const title = 'xyz'; // prompt('Please enter a new title for your event');
+    // const calendarApi = selectInfo.view.calendar;
 
-    calendarApi.unselect();
+    // calendarApi.unselect();
 
-    if (title) {
-      calendarApi.addEvent({
-        id: createEventId(),
-        title,
-        start: selectInfo.startStr,
-        end: selectInfo.endStr,
-        allDay: selectInfo.allDay
-      });
-    }
+    // if (title.includes(':')) {
+    //   calendarApi.addEvent({
+    //     id: createEventId(),
+    //     title,
+    //     start: selectInfo.startStr,
+    //     end: selectInfo.endStr,
+    //     allDay: selectInfo.allDay
+    //   });
+    // }
   }
 
   handleEventClick(clickInfo: EventClickArg) {
@@ -683,7 +683,7 @@ export class CalendarNewComponent implements OnInit {
   handleEvents(events: EventApi[]) {
     const eventInputs: EventInput[] = events.map(event => ({
       id: event.id,
-      title: event.title.split(':')[1].trim(),
+      title: event.title?.split(':')[1]?.trim()??'',
       start: event.start || new Date(),
       end: event.end || new Date(),
       allDay: event.allDay || false,
