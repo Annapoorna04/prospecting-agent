@@ -106,7 +106,7 @@ export class CandidateService {
         return this.countries;
     }
     getUserID(): any {
-        return this.loginData.user.userID;
+        return this.loginData?.user?.userID;
     }
     getUserEmail(): any {
         return this.loginData.user.email;
