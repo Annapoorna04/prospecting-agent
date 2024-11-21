@@ -2035,7 +2035,7 @@ export class PostJobComponent implements OnInit {
                 this.toastService.add({
                   summary: 'Create JobPost',
                   severity: 'success',
-                  detail: 'Job created successfull.',
+                  detail: 'Job created successfully.',
                 });
               });
               this.loadingService.hideLoading();
