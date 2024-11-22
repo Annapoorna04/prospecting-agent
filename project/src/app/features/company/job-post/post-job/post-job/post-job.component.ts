@@ -309,6 +309,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
       this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe({
         next: (res: any) => {
+          console.log('la eta bata ho one')
           let data = res.data;
           this.jobPostData = data;
           this.loadingService.hideLoading();

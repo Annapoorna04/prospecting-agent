@@ -86,6 +86,7 @@ export class ViewJobsComponent implements OnInit {
   qualificationControls!: IJobPostQualificationControls;
   skillOptions: any = [];
   jobPostID: any;
+  jobPostCode: any;
   companyID: any;
   userID: any;
   checkurl: string = '';
@@ -201,20 +202,33 @@ export class ViewJobsComponent implements OnInit {
         this.activeTabIndex = params?.params?.activeTab
       }
     })
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      console.log('queryparams', params);
+      this.jobPostCode = params.jobPosCode
+    
+    })
+    this.activatedRoute.queryParams.subscribe((params:any)=>{
+      console.log('candidate',params)
+
+    })
 
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
+          console.log('paramas', params, this.activatedRoute);
           this.jobPostID = params['jobpost_id'];
+          this.jobPostCode = this.jobPostCode;
           return forkJoin({
             jobPosts: this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID),
             masterData: this.store.pipe(select(selectMasterData), take(1)),
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
             map((resp) => {
+              console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
+            
               if (this.hasExpiryTimePassed(this.jobPostData?.expiryDate)) {
                 this.isAutomatic = false;
               }

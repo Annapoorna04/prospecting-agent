@@ -334,7 +334,7 @@
             <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
                 No Data Found.
              </div>
-            <div *ngFor="let appliedListData of candidateList" class="tile tab-tile d-flex flex-row w-full gap-2">
+            <div *ngFor="let appliedListData of candidateList; let indd = index;" class="tile tab-tile d-flex flex-row w-full gap-2">
                 <div class="">
                     <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                         [ngModelOptions]="{standalone: true}"></p-checkbox> -->
@@ -361,7 +361,12 @@
                                 <span>{{appliedListData?.appliedDate |
                                     date:'mediumDate'}}</span>
                             </div>
+
+                            <!-- added button  -->
+                            
                         </div>
+
+                        
                         <div class="applied-jobs-head-img">
                             <img [src]="appliedListData?.profilePhoto" alt="profile"
                                 style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
@@ -502,10 +507,25 @@
                             </ng-container>
 
                             <div>
+                                <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
+                        label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
+                        (click)="postJob()"></button>  -->
+                        <!-- view-applied-candidate.component.html -->
+    <button *ngIf="['ShortListed', 'EmailSent'].includes(appliedListData.status)"
+    pButton 
+    class="me-1"
+    label="Schedule Manual" 
+    style="background: #1BA80F; border-radius: 4px;"
+    (click)="postJob(indd)">
+    </button>
+
+                    
                                 <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
                                     [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
                                     optionValue="value"></p-dropdown> -->
-                                <button style="pointer-events: none;" pButton class="p-button-primary">{{getStatus(appliedListData.status)}}</button>
+                                <button   pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
+                                    
+                                </button>
                                 <!-- (onChange)="candiateAppliedStatusChanged($event,appliedListData)" -->
                             </div>
 
@@ -517,6 +537,123 @@
             </div>
 
         </div>
+        <p-dialog header="Manual Schedule Interview"[(visible)]="visible" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+   [style]="{ width: '65vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false"
+   [contentStyle]="{'overflow':'auto'}">
+   <div class="mt-2 p-4">
+    <form [formGroup]="interviewForm" (ngSubmit)="onReinitiateInterview()"> 
+        <div class="row align-items-center mt-3">
+            <div class="col-md-2"><label for="job-post-code">Job Post Code</label></div>
+            <div class="col-md-6">
+              <input
+                id="jobPostCode"
+                type="text"
+                class="form-control"
+                formControlName="jobPostCode"
+                placeholder="Enter job post code"
+                readonly
+              />
+              <small *ngIf="interviewForm.get('jobPostCode')?.invalid && interviewForm.get('jobPostCode')?.touched" class="text-danger">
+                Job Post Code is required.
+              </small>
+            </div>
+          </div>
+        <div class="row align-items-center mt-3">
+            <div class="col-md-2"><label for="interviewer-type">Interviewer Type</label></div>
+            <div class="col-md-6">
+              <p-dropdown
+                id="interviewerType"
+                [options]="interviewerTypes"
+                formControlName="interviewerType"
+                placeholder="Select interviewer type"
+                (onChange)="onInterviewerTypeChange($event)"
+              ></p-dropdown>
+              <small *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched" class="text-danger">
+                Interviewer Type is required.
+              </small>
+            </div>
+          </div>
+
+      
+      
+      <div class="row align-items-center mt-3">
+        <div class="col-md-2"><label for="interviewer-email">Interviewer Email</label></div>
+        <div class="col-md-6">
+          <p-dropdown
+            id="interviewerEmail"
+            formControlName="interviewerEmail"
+            [options]="filteredInterviewers"
+            [editable]="true" 
+            placeholder="Select interviewer's email"
+            [disabled]="!interviewForm.get('interviewerEmail')?.enabled"
+            optionLabel="label"
+          ></p-dropdown>
+          <small
+            *ngIf="interviewForm.get('interviewerEmail')?.invalid && interviewForm.get('interviewerEmail')?.touched"
+            class="text-danger"
+          >
+            Interviewer Email is required.
+          </small>
+        </div>
+      </div>
+
+      <div class="row align-items-center mt-3">
+        <div class="col-md-2"><label for="start-time">Start Time</label></div>
+        <div class="col-md-6">
+          <input
+            id="startTime"
+            type="datetime-local"
+            class="form-control"
+            formControlName="startTime"
+            placeholder="YYYY-MM-DDTHH:MM"
+          />
+          <small *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched" class="text-danger">
+            Start Time is required.
+          </small>
+        </div>
+      </div>
+  
+      <!-- <div class="row align-items-center mt-3">
+        <div class="col-md-2"><label for="round">Round</label></div>
+        <div class="col-md-6">
+          <input
+            id="round"
+            type="number"
+            class="form-control"
+            formControlName="round"
+            placeholder="Enter round number"
+            min="1"
+          />
+          <small *ngIf="interviewForm.get('round')?.invalid && interviewForm.get('round')?.touched" class="text-danger">
+            Round is required and must be greater than 0.
+          </small>
+        </div>
+      </div> -->
+  
+      <!-- <div class="row align-items-center mt-3">
+        <div class="col-md-2"><label for="candidate-email">Candidate Email</label></div>
+        <div class="col-md-6">
+          <input
+            id="candidateEmail"
+            type="email"
+            class="form-control"
+            formControlName="candidateEmail"
+            placeholder="Enter candidate's email address"
+          />
+          <small *ngIf="interviewForm.get('candidateEmail')?.invalid && interviewForm.get('candidateEmail')?.touched" class="text-danger">
+            Candidate Email is required.
+          </small>
+        </div>
+      </div> -->
+      
+      <div class="w-100 mt-4" style="display: flex; gap: 4px; justify-content: end;">
+        <button  (click)="submitForm()"  type="submit" pButton label="Submit" class="p-button-primary"></button>
+        <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary" (click)="visible = false"></button>
+      </div>
+
+    </form>
+  </div>
+   </p-dialog>
 
         <ng-container *ngIf="paginationArray.length > 0">
             <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
