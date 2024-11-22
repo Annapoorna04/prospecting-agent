@@ -31,6 +31,7 @@ interface FilterParametersJobDashboard {
   pageSize: number;
   sortByNew: boolean;
   companyID: number;
+  jobPostedByEmail?: string
 }
 
 @Component({
@@ -315,6 +316,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       pageSize: 10,
       sortByNew: false,
       companyID: this.loginData.companyID,
+      jobPostedByEmail: ''
     };
     this.filterParams.minDate.setFullYear(
       this.filterParams.minDate.getFullYear() - 1

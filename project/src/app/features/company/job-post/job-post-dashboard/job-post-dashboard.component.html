@@ -86,7 +86,7 @@
                      <div class="p-input-icon-right w-100 mb-2">
                         <i class="pi pi-search"></i>
                         <input pInputText type="text" placeholder="Search by Username" style="padding-right: 35px;"
-                           [(ngModel)]="searchPostedBy" />
+                           [(ngModel)]="this.filterParams.jobPostedByEmail" />
                      </div>
                      <ul>
                         <ng-container *ngFor="let jobPostedBy of jobPostedBy">
