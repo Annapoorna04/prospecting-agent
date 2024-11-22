@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, SimpleChange, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -25,6 +25,7 @@ import { Subscription } from 'rxjs';
 export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   @Input() jobId!: any;
+  @Input() jobData!: any;
 
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
@@ -103,6 +104,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   ];
 
+  rescheduleBotPopup: boolean = false;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -634,4 +636,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   showExtraSkills = false
   showExtraDepartment = false
   showExtraInductry = false
+
+  reinitiateBot(interviewID: number){
+    this.loader.showLoading()
+    this.companySerice.reschedulebot(interviewID).subscribe({
+      next: (res: any) => {
+        this.loader.hideLoading();
+        this.rescheduleBotPopup = true;
+      }, error: (err: Error) => {
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: error,
+          summary: 'Reinitiate Bot Interview',
+        });
+      }
+    })
+  }
 }

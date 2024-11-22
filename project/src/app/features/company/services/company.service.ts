@@ -1115,6 +1115,11 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
+  reschedulebot(interviewID: number){
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulebot?interviewID=${interviewID}`;
+    return this.http.get(url);
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

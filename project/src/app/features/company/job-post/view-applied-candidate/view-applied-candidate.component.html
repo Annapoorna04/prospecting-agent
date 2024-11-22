@@ -495,6 +495,12 @@
                                 </div>
                             </ng-container>
 
+                            <ng-container *ngIf="appliedListData?.interviewType == 1 && appliedListData?.status?.toLowerCase() == 'interviewscheduled' && this.jobData?.status == 'ACTIVE' ">
+                                <button pButton class="p-button-primary" label="Reinitiate Bot Interview" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
+                                        
+                                    </button>
+                            </ng-container>
+
                             <div>
                                 <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
                                     [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
@@ -524,3 +530,17 @@
 
     </div>
 </div>
+
+
+@if(this.rescheduleBotPopup){
+    <p-dialog header="Reinitiate Bot Interview" [(visible)]="rescheduleBotPopup" [modal]="true" [breakpoints]=" {'900px': '55vw','600px': '70vw'}"
+       [style]="{width: '35vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
+      <div class="mt-4">
+        Ebot interview is re-triggered for this candidate. The link will be valid for next 72 hours.
+    </div>
+    <ng-template pTemplate="footer">
+       <button pButton class="p-button-primary" type="button" label="Okay"
+       (click)="rescheduleBotPopup=false"></button>
+    </ng-template>
+    </p-dialog>
+ }
