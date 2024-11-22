@@ -7,20 +7,18 @@
     flex-wrap: wrap;
 }
 
-.apply-clear-filter{
+.apply-clear-filter {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
     justify-content: center;
-  
-    >button {
-      padding: 14px !important;
-    }
-  }
- 
-  .sticky-filter {
 
-  }
+    >button {
+        padding: 14px !important;
+    }
+}
+
+.sticky-filter {}
 
 
 .applied-jobs-head {
@@ -105,15 +103,15 @@
 
 ::ng-deep .p-panel {
     box-shadow: none;
-  
+
     .p-panel-header {
-      padding: 0;
+        padding: 0;
     }
-  
+
     .p-panel-content {
-      padding: 0;
+        padding: 0;
     }
-  }
+}
 
 .pagination-button {
     padding: 10px;
@@ -165,6 +163,7 @@
     align-items: center;
     gap: 4px;
 }
+
 @media screen and (max-width: 478px) {
     .jobs-apply-post-detail {
         display: flex !important;
@@ -224,15 +223,23 @@
     margin: 18px 0px;
 }
 
-::ng-deep .applied-dropdown .p-dropdown, .p-inputnumber-input{
+::ng-deep .applied-dropdown .p-dropdown,
+.p-inputnumber-input {
     border: 1px solid #1BA80F !important;
     background: #1ba80f !important;
 }
-::ng-deep .applied-dropdown  .p-dropdown .p-inputtext, .p-calendar-w-btn .p-inputtext{
+
+::ng-deep .applied-dropdown .p-dropdown .p-inputtext,
+.p-calendar-w-btn .p-inputtext {
     color: white !important;
 }
 
-::ng-deep .applied-dropdown .p-icon{
+::ng-deep .applied-dropdown .p-icon {
     color: white !important;
 }
 
+.nodata {
+    text-align: center;
+    font-size: 18px;
+    color: #666666;
+}
