@@ -409,7 +409,11 @@ export class HeaderNavbarComponent implements OnInit {
     }
     if (notificationData.CategoryId === 1) {
       if (this.loggedInUser?.userType == 'CANDIDATE') {
-        this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+        if(notificationData.Message.toLowerCase().includes('shortlisted')){
+          this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+        } else {
+          this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+        }
       } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
         this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
       } else {
