@@ -8,12 +8,13 @@
                     <span class="inner-title mb-0">Welcome, {{ user.firstName }} {{ user.lastname }}</span>
                     <p>Explore seamless screening & hiring process</p>
                 </div>
-                <div class="d-flex justify-content-end" style="position: relative !important;">
+                <div class="d-flex justify-content-end" style="position: relative !important; flex-direction: column;">
                     <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue" [showClear]="true"
                         [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
                         optionLabel="name" optionValue="value" placeholder="Filter" [appendTo]="'body'" />
+                        <button #mainFilterDiv (click)="op.toggle($event)" style="height: 0px;visibility: hidden;"></button>
 
-                    <p-overlayPanel #op class="dashboard-overlay" [dismissable]="false" [showCloseIcon]="true">
+                    <p-overlayPanel #op class="dashboard-overlay" [dismissable]="false" [showCloseIcon]="true" (onHide)="drodownSelectedValue = ''">
                         <div style="padding: 20px;">
                             <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
                             <div class="d-flex mt-1">

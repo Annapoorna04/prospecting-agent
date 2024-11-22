@@ -334,3 +334,10 @@
 .p-progressbar .p-progressbar-value {
     background: #ff6c00 !important;
 }
+
+::ng-deep .p-overlaypanel-close {
+    background-color: unset !important;
+    color: red !important;
+    right: 0 !important;
+    top: 0 !important;
+ }

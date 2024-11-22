@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -22,9 +22,10 @@ import { CommonService } from '../../../shared/services/common.service';
   templateUrl: './company-dashboard.component.html',
   styleUrls: ['./company-dashboard.component.scss'],
   providers: [provideEcharts()],
-  encapsulation: ViewEncapsulation.None
 })
 export class CompanyDashboardComponent implements OnInit {
+
+  @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
   images = {
     oi: `${environment.imageSrc}/oi-2.png`,
@@ -185,7 +186,8 @@ export class CompanyDashboardComponent implements OnInit {
 
   toggleDropdownValue(e: any) {
     if (e && e == -1) {
-      this.poverlayPanel.toggle(e)
+      // this.poverlayPanel.toggle(e)
+      this.mainFilterDiv.nativeElement.click();
       return
     }
     else {
@@ -202,6 +204,7 @@ export class CompanyDashboardComponent implements OnInit {
   clearFilter() {
     this.startDate = '';
     this.endDate = '';
+    this.drodownSelectedValue = '';
     this.getDashboardSummary();
     this.poverlayPanel.hide();
   }
