@@ -12,15 +12,23 @@
          <div class="main_title">
             Dear {{this.paramsBody?.name ? this.paramsBody?.name : 'Candidate'}}
          </div>
-         <div class="main_sub mt-4">
+         <div class="main_sub mt-4" *ngIf="!isGroupedByDateEmpty()">
             Please select your suitable slot(s) for the interview
          </div>
-         <hr>
+         <hr *ngIf="!isGroupedByDateEmpty()">
          <div class="main_slots">
             <ng-container *ngIf="isGroupedByDateEmpty()">
-               <div style="font-size: large;">
-                  Please set your availability.
-               </div>
+               <div class="containers mt-5 pt-3">
+                  <h1>Interview Scheduling - No Available Slots</h1>
+                  <p>Thank you for clicking the link!</p>
+                  <p>There are no interviewers available at your selected time. Our team at Hiperbrains will reach out shortly to assist with rescheduling. The job posting owner will also receive an email to manually schedule the interview. We appreciate your patience!</p>
+                  
+                  <div class="footer">
+                      <p>If you need assistance, please <a style="color: #1BA80F; font-weight: 500;" (click)="contactUs()">contact us</a>.</p>
+                      <p>Follow us on our social channels for updates.</p>
+                  </div>
+              </div>
+          
             </ng-container>
             <ng-container *ngFor="let slot of groupedByDate | keyvalue">
                <div class="row mt-4">  

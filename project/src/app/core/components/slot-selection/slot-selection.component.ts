@@ -571,4 +571,7 @@ export class SlotSelectionComponent {
     }
   }
 
+  contactUs(){
+    this.router.navigate(['/home'], { fragment: 'contact-us' });
+  }
 }
