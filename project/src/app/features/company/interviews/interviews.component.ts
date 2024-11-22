@@ -183,6 +183,8 @@ export class InterviewsComponent implements OnInit {
   };
   loginData: any
   fethedInterviewStatus: any
+  startDate: any;
+  endDate: any;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -207,8 +209,16 @@ export class InterviewsComponent implements OnInit {
           this.fethedInterviewStatus = [this.fethedInterviewStatus]
         }
       }
+      this.startDate = params?.startDate
+      this.endDate = params?.endDate
     })
     this.buildForm()
+    if(this.startDate && this.startDate != "" && this.endDate && this.endDate != ""){
+      this.filterForm.patchValue({
+        minDate: new Date(this.startDate),
+        maxDate: new Date(this.endDate)
+      })
+    }
   }
 
   ngOnInit(): void {
@@ -248,7 +258,7 @@ export class InterviewsComponent implements OnInit {
         return temp
       })
     })
-    this.buildForm()
+    // this.buildForm()
     this.fetchAllInterviews()
   }
 

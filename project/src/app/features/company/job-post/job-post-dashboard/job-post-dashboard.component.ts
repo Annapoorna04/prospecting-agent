@@ -166,6 +166,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   pageArray: Array<number> = [1];
   searchPostedBy: string = '';
   fethedJobStatus: any
+  startDate: any;
+  endDate: any;
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
@@ -190,6 +192,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.fethedJobStatus = params?.jobStatus
         this.checkedJobStatus[this.fethedJobStatus] = true
       }
+      this.startDate = params?.startDate
+      this.endDate = params?.endDate
     })
   }
 
@@ -268,6 +272,15 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (this.fethedJobStatus) {
       this.filterParams.status.push(this.fethedJobStatus)
     }
+
+    
+    if(this.endDate && this.endDate != ""){
+        this.filterParams.maxDate = new Date(this.endDate)
+    }
+    if(this.startDate && this.startDate != "") {
+        this.filterParams.minDate = new Date(this.startDate)
+    }
+
     this.getJobs();
     this.setupCloseJobForm();
     this.closeJobForm.controls.radio.valueChanges.pipe(

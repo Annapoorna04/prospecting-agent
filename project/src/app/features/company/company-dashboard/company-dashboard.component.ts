@@ -727,7 +727,9 @@ export class CompanyDashboardComponent implements OnInit {
   navigateToJob(status: any) {
     this.router.navigate([`/company/jobs`], {
       queryParams: {
-        jobStatus: status
+        jobStatus: status,
+        startDate: this.startDate,
+        endDate: this.endDate
       }
     })
   }
@@ -746,7 +748,9 @@ export class CompanyDashboardComponent implements OnInit {
   navigateToInterview(status: any) {
     this.router.navigate([`/company/interviews`], {
       queryParams: {
-        interviewStatus: status
+        interviewStatus: status,
+        startDate: this.startDate,
+        endDate: this.endDate
       }
     })
   }
