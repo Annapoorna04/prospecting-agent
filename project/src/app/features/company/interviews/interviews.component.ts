@@ -212,13 +212,8 @@ export class InterviewsComponent implements OnInit {
       this.startDate = params?.startDate
       this.endDate = params?.endDate
     })
-    this.buildForm()
-    if(this.startDate && this.startDate != "" && this.endDate && this.endDate != ""){
-      this.filterForm.patchValue({
-        minDate: new Date(this.startDate),
-        maxDate: new Date(this.endDate)
-      })
-    }
+    
+    
   }
 
   ngOnInit(): void {
@@ -258,7 +253,13 @@ export class InterviewsComponent implements OnInit {
         return temp
       })
     })
-    // this.buildForm()
+    this.buildForm()
+    if(this.startDate && this.startDate != "" && this.endDate && this.endDate != ""){
+      this.filterForm.patchValue({
+        minDate: new Date(this.startDate),
+        maxDate: new Date(this.endDate)
+      })
+    }
     this.fetchAllInterviews()
   }
 
