@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-slot-selection',
@@ -324,6 +325,7 @@ export class SlotSelectionComponent {
   activeTimes: { slot: any, time: any }[] = [];
   isRescheduled: boolean = false;
   paramsBody: any = {};
+  isBrowser: boolean = false;
 
   constructor(
     private router: Router,
@@ -333,13 +335,14 @@ export class SlotSelectionComponent {
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
     private spinnerService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) {
 
   }
   groupedByDate: { [key: string]: any[] } = {}
   ngOnInit() {
 
-
+    this.isBrowser = isPlatformBrowser(this.platformId)
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-slot-selection'
     this.spinnerService.showLoading();
     this.token = this.route.snapshot.queryParams['token'];
@@ -393,11 +396,13 @@ export class SlotSelectionComponent {
             }
           }, error: (err: Error) => {
             this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: this.userService.getErrorMassage()
-            });
+            if(this.isBrowser){
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: this.userService.getErrorMassage()
+              });
+            }
           }
         })
       } else {
@@ -434,22 +439,26 @@ export class SlotSelectionComponent {
             }
           }, error: (err: Error) => {
             this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: this.userService.getErrorMassage()
-            });
+            if(this.isBrowser){
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: this.userService.getErrorMassage()
+              });
+            }
           }
         })
 
       }
     } else {
       this.onHomeRoute();
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Token Not Found!'
-      });
+      if(this.isBrowser){
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Token Not Found!'
+        });
+      }
     }
   }
 
@@ -503,11 +512,13 @@ export class SlotSelectionComponent {
           }
         }, error: (err: any) => {
           this.spinnerService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
-          });
+          if(this.isBrowser){
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
         }
       })
     } else {
@@ -524,11 +535,13 @@ export class SlotSelectionComponent {
           }
         }, error: (err: any) => {
           this.spinnerService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
-          });
+          if(this.isBrowser){
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
         }
       })
     }

@@ -286,6 +286,7 @@ export class CandidateDetailsComponent implements OnInit {
       if (params?.id) {
         this.activeSection = params.id
         if (this.activeSection == 1) {
+          this.resumeParserPopup = true;
           this.buildFristPageData()
         }
         else if (this.activeSection == 2) {
@@ -314,7 +315,30 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-      this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+      // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+      //   .pipe(debounceTime(500))
+      //   .subscribe((data: any) => {
+      //     if (this.currentSelectedLocation?.name === data) {
+            
+      //       this.showSuggestionDropdown = false
+      //       return
+      //     }
+      //     let temp = data
+      //     if(!this.autoFill){
+      //       this.serachLocations(temp)
+      //     } else {
+      //       this.autoFill = false;
+      //     }
+      //   });
+
+      this.addressDropdown();
+    
+
+  }
+
+
+  addressDropdown() {
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
         .pipe(debounceTime(500))
         .subscribe((data: any) => {
           if (this.currentSelectedLocation?.name === data) {
@@ -329,8 +353,6 @@ export class CandidateDetailsComponent implements OnInit {
             this.autoFill = false;
           }
         });
-    
-
   }
 
   currentSelectedLocation: any
@@ -490,7 +512,6 @@ export class CandidateDetailsComponent implements OnInit {
       language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
 
     })
-    this.resumeParserPopup = true;
   }
 
   buildSecondPageData() {
@@ -539,7 +560,6 @@ export class CandidateDetailsComponent implements OnInit {
       jobPreferanceData: new FormArray([])
     })
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
-    this.setPageTwoValuesFromParser()
   }
 
 
@@ -1515,15 +1535,18 @@ export class CandidateDetailsComponent implements OnInit {
         this.loginData.userDetail.userProfileID = 0
         this.setPageOneValuesFromParser();
         this.buildSecondPageData();
+        this.setPageTwoValuesFromParser()
         this.resumeParserPopup = false;
         this.filledFormPopup = true;
         this.clearValidatorsForResumeParser()
         this.hideManualEntry = true;
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Resume uploaded successfully!'
-        });
+        setTimeout(() => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Resume uploaded successfully!'
+          });
+        })
         // this.setPageTwoValuesFromParser();
         console.log(res)
       }, error: (err: Error) => {
@@ -1798,6 +1821,15 @@ export class CandidateDetailsComponent implements OnInit {
           });
         }
       })
+  }
+
+  onClose(){
+    this.filledFormPopup = false;
+    this.hideManualEntry = false;
+    this.autoFill = false;
+    this.buildFristPageData();
+    this.addressDropdown();
+
   }
 
 }

@@ -1128,7 +1128,7 @@ export class EditJobsComponent implements OnInit {
       );
       data.botInterviewTotalMarks =
         beginerMarks + expertmarks + intermediateMarks;
-
+        data.includeExternalInterviewer = false
 
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
@@ -1359,7 +1359,7 @@ export class EditJobsComponent implements OnInit {
         {
           value: jobPostIntData
             ? jobPostIntData.includeExternalInterviewer
-            : null,
+            : false,
           disabled: false,
         },
         { nonNullable: false }
