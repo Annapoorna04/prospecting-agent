@@ -1493,18 +1493,32 @@ export class CalendarNewComponent implements OnInit {
 
 
   calculateTooltipPosition(element: HTMLElement): string {
-    const rect = element.getBoundingClientRect();
+     const rect = element.getBoundingClientRect();
     const viewWidth = window.innerWidth;
     const viewHeight = window.innerHeight;
 
-    if (rect.bottom + rect.height > viewHeight) {
-      return 'top';
-    } else if (rect.top - rect.height < 0) {
-      return 'bottom';
-    } else if (rect.right + rect.width > viewWidth) {
-      return 'left';
+    // Check if there's space to show the tooltip on each side
+    const spaceTop = rect.top;
+    const spaceBottom = viewHeight - rect.bottom;
+    const spaceLeft = rect.left;
+    const spaceRight = viewWidth - rect.right;
+
+    // Determine the best position based on available space
+    if (spaceBottom >= rect.height) {
+        return 'bottom'; // Place below if there's enough space
+    } else if (spaceTop >= rect.height) {
+        return 'top'; // Place above if there's enough space
+    } else if (spaceRight >= rect.width) {
+        return 'right'; // Place to the right if there's enough space
+    } else if (spaceLeft >= rect.width) {
+        return 'left'; // Place to the left if there's enough space
     } else {
-      return 'right';
+        // If no single side has enough space, default to the side with the most available space
+        const maxSpace = Math.max(spaceTop, spaceBottom, spaceLeft, spaceRight);
+        if (maxSpace === spaceBottom) return 'bottom';
+        if (maxSpace === spaceTop) return 'top';
+        if (maxSpace === spaceRight) return 'right';
+        return 'left';
     }
   }
 
