@@ -227,6 +227,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.buildForm()
     this.filterForm.patchValue(JSON.parse(localStorage.getItem('filterData') || '{}'));
     this.fetchAllCandidate()
+    this.sortCheckedSkillsToTop();
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -571,17 +572,28 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
 
   SkillsClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.skills
+    let temp: any = this.filterForm.value.skills;
     if (e.target.checked) {
-      temp.push(data.skillID)
-      this.filterForm.get('skills')?.setValue(temp)
+      temp.push(data.skillID);
+    } else {
+      let ind = temp.findIndex((element: any) => element === data.skillID);
+      temp.splice(ind, 1);
     }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.skillID)
-      temp.splice(ind, 1)
-      this.filterForm.get('skills')?.setValue(temp)
-    }
+    this.filterForm.get('skills')?.setValue(temp);
+    this.sortCheckedSkillsToTop();
+  }
+
+  sortCheckedSkillsToTop() {
+    this.skillsFilterList.sort((a: any, b: any) => {
+      const aChecked = this.getCheckedSkills(a.skillID);
+      const bChecked = this.getCheckedSkills(b.skillID);
+      return Number(bChecked) - Number(aChecked);
+    });
+  }
+
+  getCheckedSkills(id: any) {
+    let temp = this.filterForm.value.skills;
+    return temp.includes(id);
   }
 
   searchSkills(e: any) {
@@ -598,16 +610,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     else {
       this.skillsFilterList = this.skillsFilterListMaster
     }
-  }
-
-  getCheckedSkills(id: any) {
-    let temp = this.filterForm.value.skills
-    let ind = 0
-    ind = temp.findIndex((element: any) => element === id)
-    if (ind != -1) {
-      return true
-    }
-    return false
+    this.sortCheckedSkillsToTop();
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
