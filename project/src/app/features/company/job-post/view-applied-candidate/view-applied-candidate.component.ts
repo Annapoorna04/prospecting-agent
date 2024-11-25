@@ -15,6 +15,7 @@ import { CompanyService } from '../../services/company.service';
 import { MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
 import { Subscription } from 'rxjs';
+import { UserService } from '../../../../shared/services/user.service';
 
 
 @Component({
@@ -39,6 +40,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   candidateList: any = []
   paginationArray: any[] = []
+  
   interviewForm!: FormGroup;
 
   pageSize: any = 10
@@ -116,6 +118,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   skillsFilterList: any = []
   skillsFilterListMaster: any = []
   visible: boolean = false;
+  minDateTime: Date;
   filteredInterviewers: { label: string; value: string }[] = [];
   appliedCandidates = [
     { status: 'EmailSent' }, 
@@ -134,7 +137,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { label: 'Internal', value: 'internal' },
     { label: 'External', value: 'external' }
   ];
-  interviewers = [];
+  interviewers: { label: string; value: string }[] = []; 
   isinternal? : boolean = true;
   public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
@@ -146,37 +149,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
+    private userService: UserService,
 
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
+      this.minDateTime = new Date();
   }
   ngOnInit(): void {
    
     if (isPlatformBrowser(this.platformId)) {
-      let data = localStorage.getItem('loginData');
-      if (data) { 
-        this.loginData = JSON.parse(data);
-      }
+      this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
-        jobPostCode: [this.jobPostCode, Validators.required],
+        jobPostCode: [this.jobData.jobPostCode, Validators.required],
         startTime: ['', Validators.required],
         round: [1, [Validators.required, Validators.min(1)]],
         candidateEmail: ['', [Validators.required, Validators.email]],
-        interviewerEmail: [{ value: '', disabled: true }, [Validators.required, ]],
+        interviewerEmail: [{ value: null, disabled: true }, [Validators.required, ]],
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
+        
       });
-      this.filteredInterviewers = [
-        { label: 'John Doe (john.doe@example.com)', value: 'john.doe@example.com' },
-        { label: 'Jane Smith (jane.smith@example.com)', value: 'jane.smith@example.com' },
-        { label: 'Emily Johnson (emily.johnson@example.com)', value: 'emily.johnson@example.com' },
-      ];
+      
       this.interviewForm.get('interviewerType')?.valueChanges.subscribe(() => this.filterInterviewers());
       this.interviewForm.get('interviewerType')?.valueChanges.subscribe((type) => {
+        const interviewerEmailControl = this.interviewForm.get('interviewerEmail');
         if (type === 'internal') {
           this.enableInterviewerEmail();
-        } else {
-          this.disableInterviewerEmail();
+          interviewerEmailControl?.enable();
+        } else if (type === 'external') {
+          interviewerEmailControl?.enable();
         }
       });
       
@@ -198,10 +199,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-
-      //console.log(this.IndustryFilterList);
-
-
+      
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
         let temp = { ...city }
@@ -209,9 +207,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-
-      //console.log(this.locationFilterList);
-
 
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
@@ -627,8 +622,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   candiateAppliedStatusChanged(event: any, data: any) {
-    //console.log(event);
-    //console.log(data);
 
     let formObject = <any>{}
     formObject.jobPostID = this.jobId
@@ -637,18 +630,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     formObject.status = event.value
     formObject.modifiedBy = this.loginData.email
     formObject.modifiedDate = new Date()
-    // this.loader.showLoading()
-    // this.service.appliedJobseekerChangeStatus(formObject).subscribe({
-    //   next: (data: any) => {
-    //     //console.log(data);
-    //     this.loader.hideLoading()
-    //     this.fetchAllCandidate()
-    //   },
-    //   error: (err: any) => {
-    //     //console.log(err);
-    //     this.loader.hideLoading()
-    //   }
-    // })
+
   }
 
   redirectTo(data: any) {
@@ -695,12 +677,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onInterviewerTypeChange(event: any): void {
     const selectedType = event.value;
     if (selectedType === 'internal') {
-      // Populate email based on API response
-      // this.fetchInternalInterviewerEmail();
+      
     } else {
       this.isinternal = false
-      // // Clear email field for external
-      // this.interviewForm.get('interviewerEmail')?.reset();
+      
     }
   }
 
@@ -724,6 +704,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       ...formData,
       startTime,
     };
+    delete payload.interviewerType; 
     this.loadingService.showLoading(); 
     this.companyService.updateInterviewDetails(payload).subscribe({
       next: (response) => {
@@ -735,6 +716,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           life: 3000
         });
         this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
       },
       error: (error) => {
         this.toastService.add({
@@ -743,6 +726,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           detail: error?.message || 'Failed to update interview details.',
           life: 3000
         });
+        this.visible = false;
         this.interviewForm.reset();
         this.loadingService.hideLoading();
       },
@@ -762,71 +746,50 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.interviewForm.get('interviewerEmail')?.reset();
   }
   fetchInterviewers(type: string): void {
-    const body = {
-      scheduleInterviewers: {
-        interviewType: type.toUpperCase(),
-        status: 'TRUE',
-      },
-      interviewerUserID: 80,
-      pageOffset: 1,
-    };
     const isInternal=this.isinternal;
     const email = null;
     console.log('hello',  localStorage.getItem('companyID'))
     let comId : any = localStorage.getItem('companyID')
     const companyID = this.loginData?.companyID;
-    this.companySerice.getInterviewers(body, isInternal, email, companyID).subscribe(
-      (response) => {
-        console.log('hello 2', response)
-        this.filteredInterviewers = response.data.map((email: string) => ({
-          label: email,  
+    this.companySerice.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
+      next: (res: any) => {
+       
+        this.filteredInterviewers = res.data.map((email: string) => ({
+          label: email,
           value: email,
         }));
         this.interviewForm.get('interviewerEmail')?.enable();
+  
         if (this.filteredInterviewers.length > 0) {
           this.interviewForm.get('interviewerEmail')?.setValue(this.filteredInterviewers[0].value);
         }
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Update Interview Details',
+          detail: res?.message || 'Interview details updated successfully!',
+          life: 3000,
+        });
+        this.visible = false;
+        this.interviewForm.reset();
       },
-      (error) => {
-        console.error('Error fetching interviewers:', error);
+      error: (err: any) => {
+        console.error('Error fetching interviewers:', err);
         this.filteredInterviewers = [];
         this.interviewForm.get('interviewerEmail')?.disable();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Update Interview Details',
+          detail: err?.message || 'Failed to update interview details.',
+          life: 3000,
+        });
+        this.visible = false;
+        this.interviewForm.reset();
+        this.loadingService.hideLoading();
       }
-    );
+    });
   }
-  // fetchJobPostDetails(): void {
-  //   this.companyService.getJobsPostDetails().subscribe(
-  //       (response: any) => {
-  //         // Check if the data exists in the response
-  //         if (response?.data?.jobPostCode) {
-  //           this.interviewForm.patchValue({
-  //             jobPostCode: response.data.jobPostCode, 
-  //           });
-  //           console.log('after apiu hit', this.interviewForm);
-  //         }
-  //       },
-  //       (error) => {
-  //         console.error('Error fetching job post details:', error);
-  //       }
-  //     );
-  // }
 
-  // simulateApiCall(): void {
-  //   // Simulate a delay and mock response
-  //   setTimeout(() => {
-  //     const mockResponse = [
-  //       { email: 'internal.interviewer1@example.com', name: 'Internal Interviewer 1' },
-  //       { email: 'internal.interviewer2@example.com', name: 'Internal Interviewer 2' },
-  //       { email: 'external.interviewer1@example.com', name: 'External Interviewer 1' },
-  //       { email: 'external.interviewer2@example.com', name: 'External Interviewer 2' },
-  //     ];
-  //     const selectedType = this.interviewForm.get('interviewerType')?.value; // Replace with actual API data
-  //     const filteredEmails = mockResponse
-  //     .filter((interviewer) => interviewer.email.includes(selectedType))
-  //     .map((interviewer) => interviewer.email);
-  //     this.interviewForm.get('interviewerEmail')?.setValue(filteredEmails[0] || '');
-  // }, 1000); // Simulated API delay
-  // }
   filterInterviewers(): void {
     const selectedType = this.interviewForm.get('interviewerType')?.value;
     if (selectedType) {
@@ -840,41 +803,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
   submitForm() {
     if (this.interviewForm.valid) {
+      const emailValue= this.interviewForm.get('interviewerEmail')?.value || null
+      const emailPayload = {
+        interviewersEmail: emailValue,
+
+      }
       const payload = this.interviewForm.value;
+
       console.log('Payload:', payload);
 
-      // Send the payload to the API
-     this.companyService.updateInterviewDetails(payload).subscribe({
-      next: (response) => {
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Update Interview Details',
-          detail: response?.message || 'Interview details updated successfully!',
-          life: 3000,
-        });
-        this.visible = false;
-        this.interviewForm.reset();
-      },
-      error: (error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Update Interview Details',
-          detail: error?.message || 'Failed to update interview details.',
-          life: 3000,
-        });
-        this.visible = false;
-        this.interviewForm.reset();
-        this.loadingService.hideLoading();
-      },
-    });
-  } else {
-    console.log('Form is invalid, please fill all required fields.');
-  }
-  
+    }
 }
-
-
 reinitiateBot(interviewID: number){
   this.loader.showLoading()
   this.companySerice.reschedulebot(interviewID).subscribe({
@@ -891,6 +830,38 @@ reinitiateBot(interviewID: number){
     }
   })
 }
+
+fetchAllInterviewers(event: any) {
+  console.log(event);
+  const isInternal = event.value === 'internal'; 
+  const email = this.interviewForm.get('interviewerEmail')?.value;
+  this.companySerice.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
+    next: (res: any) => {
+     
+      this.filteredInterviewers = res.data.map((email: string) => ({
+        label: email,   
+        value: email,   
+      }));
+      this.interviewForm.get('interviewerEmail')?.enable();
+      if (this.filteredInterviewers.length > 0) {
+        this.interviewForm.get('interviewerEmail')?.setValue(this.filteredInterviewers[0].value);
+      }
+    },
+    error: (err: any) => {
+      console.error('Error fetching interviewers:', err);
+      this.filteredInterviewers = [];
+      this.interviewForm.get('interviewerEmail')?.disable();
+    }
+  });
+  // this.companySerice.getInterviewers(event.value == 'internal' ? true : false, this.interviewForm.get('interviewerEmail')?.value, this.loginData.companyID, ).subscribe({
+  //   next: (res: any) => {
+
+  //   }, error: (err: Error) => { 
+
+  //   }
+  // })
+}
+
 }
 
 

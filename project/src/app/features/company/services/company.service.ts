@@ -401,9 +401,13 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
   }
-  getInterviewers (body: any,isInternal:any, email: any, companyID:any){
+  getInterviewers (isInternal:any, email: any, companyID:any){
     console.log('check')
-    return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&email=${email}&companyId=${companyID}`);
+    if(email) {
+      return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&email=${email}&companyId=${companyID}`);
+    } else {
+      return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
+    }
   }
   getJobsPostDetails (){
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)
