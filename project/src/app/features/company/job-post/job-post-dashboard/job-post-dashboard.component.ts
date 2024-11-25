@@ -186,6 +186,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //     this.isSufficientCreditJobModal = true;
     //   }
     // }
+    this.currentDate = this.formatDate(this.formatDate(new Date()))
 
     this.route.queryParams.subscribe((params: any) => {
       console.log(params);
@@ -332,6 +333,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     if (ind != -1) {
       this.filterParams.status[ind] = 'ACTIVE'
+    }
+
+    this.filterParams.minDate = this.filterParams.minDate ? this.formatDate(this.filterParams.minDate) : ''
+    if(this.filterParams.maxDate < this.currentDate){
+      this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
     }
 
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
@@ -741,5 +747,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.closeJobPostModal = true;
   }
 
+  formatDate(date: Date): Date {
+    return new Date(new Date(date).getTime() -
+    new Date(date).getTimezoneOffset() * 60000
+)
+  }
 
 }
