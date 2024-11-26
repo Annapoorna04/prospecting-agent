@@ -20,6 +20,7 @@
 .skilllist li {
   display: inline-flex;
   margin-right: 10px;
+  margin-bottom: 3px;
   background: #effdef;
   padding: 4px 10px 6px 10px;
   border-radius: 20px;
@@ -324,7 +325,7 @@ input:checked+.slider .off {
 .table-bg {
   background: #627E9A;
   color: white;
-}  
+}
 
 .responsoveDiv {
   max-width: 100%;
@@ -349,4 +350,3 @@ input:checked+.slider .off {
     width: 80vw !important;
   }
 }
-
