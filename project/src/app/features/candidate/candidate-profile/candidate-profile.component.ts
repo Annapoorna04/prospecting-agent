@@ -1919,8 +1919,10 @@ export class CandidateProfileComponent implements OnInit {
     let formObject = {
       ...this.candidateFormGroup.value,
       mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`,
-      ...this.professionalDetailsFormGroup.value,
+      phone: this.candidateFormGroup.value.phone
+    ? `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`
+    : '',
+    ...this.professionalDetailsFormGroup.value,
     };
     formObject.language = formObject?.language?.toString();
     if (this.imageData) {

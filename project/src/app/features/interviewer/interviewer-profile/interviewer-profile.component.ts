@@ -956,10 +956,10 @@ export class InterviewerProfileComponent implements OnInit {
             this.toastService.add({
               severity: 'success',
               summary: 'Skills added',
-              detail: data.message,
+              detail: 'Skills added successfully.',
               life: 2500
             });
-            this.deleteModal= false;
+            this.showModal = false;
             this.ngOnInit();
             // window.location.reload();
           },
@@ -1051,7 +1051,7 @@ export class InterviewerProfileComponent implements OnInit {
             this.toastService.add({
               severity: 'success',
               summary: 'Employment added',
-              detail: data.message,
+              detail: 'Employment added successfully.',
               life: 2500
             }); 
             this.showModal=false
@@ -1141,8 +1141,8 @@ export class InterviewerProfileComponent implements OnInit {
             this.spinnerService.hideLoading();
             this.toastService.add({
               severity: 'success',
-              summary: 'Interview Preferance added',
-              detail: data.message,
+              summary: 'Interview Preferance',
+              detail: 'Interview preferance added successfully.',
               life: 2500
             });
             this.ngOnInit();
@@ -1165,8 +1165,8 @@ export class InterviewerProfileComponent implements OnInit {
             this.spinnerService.hideLoading();
             this.toastService.add({
               severity: 'success',
-              summary: 'Interview Preferance update',
-              detail: data.message,
+              summary: 'Interview Preferance',
+              detail: 'Interview preferance updated successfully.',
               life: 2500
             });
             this.ngOnInit();
@@ -1579,7 +1579,7 @@ export class InterviewerProfileComponent implements OnInit {
             this.toastService.add({
               severity: 'success',
               summary: 'Basic details update',
-              detail: 'Basic details updated successfully!',
+              detail: 'Basic details updated successfully.',
               life: 2500
             });
             setTimeout(() => {

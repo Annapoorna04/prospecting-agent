@@ -1835,7 +1835,7 @@
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
         style="color: #1ba80f" (click)="cancelModalEdit()"></button>
       <button pButton type="submit" class="p-button-primary" [disabled]="
-          (candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || !isPhoneValid || (!!candidateFormGroup.value.phone && !isTelValid))
+          (candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || !isPhoneValid || (candidateFormGroup.value.phone && !isTelValid))
         " label="Update" (click)="updateBasicDetails()"></button>
     </div>
   </ng-template>
