@@ -243,7 +243,26 @@
                                     <div *ngIf="!requiredListSkills.length">
                                         <p class="pl-1">No Required SKills Added</p>
                                     </div>
-                                    <div class="row row-cols-6 gap-2 text-center" style="padding-left: 7px !important;"
+                                    <div class="row mt-3" *ngIf="requiredListSkills.length">
+                                        <div class="col-md-12">
+                                          <ul class="skilllist">
+                                            <span *ngFor="let skill of requiredListSkills">
+                                              <li>
+                                                <strong>{{masterMapData['skills'][skill.skillID]}}</strong>&nbsp;
+                                                <span class="exp">({{skill.yearsOfExperience}}yrs)</span>
+                                                    <!-- <i class="pi pi-times-circle"
+                                                  (click)="openDeleteConfirmation(skill, 'reqSkills')"></i> -->
+                                                  <div pTooltip="Delete" tooltipPosition="bottom"
+                                                    (click)="openDeleteConfirmation('reqSkills',skill)"
+                                                    class="tooltip-proper-set d-flex flex-grow-1 justify-content-end">
+                                                    <i class="pi pi-times clear"></i>
+                                                  </div>
+                                              </li>
+                                            </span>
+                                          </ul>
+                                        </div>
+                                      </div>
+                                    <!-- <div class="row row-cols-6 gap-2 text-center" style="padding-left: 7px !important;"
                                         *ngIf="!!requiredListSkills.length">
                                         <ng-container *ngFor="let reqSkill of requiredListSkills">
                                             <div
@@ -261,7 +280,7 @@
                                                 </div>
                                             </div>
                                         </ng-container>
-                                    </div>
+                                    </div> -->
                                 </div>
                                 <div class="mt-3">
                                     <button class="btn btn-dark plus-add-btn" (click)="showReqSkillsModal = true;"><i
@@ -275,7 +294,26 @@
                                 <div *ngIf="!desiredListSKills.length">
                                     <p class="pl-1">No Desired SKills Added</p>
                                 </div>
-                                <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length"
+                                <div class="row mt-3" *ngIf="!!desiredListSKills.length">
+                                    <div class="col-md-12">
+                                      <ul class="skilllist">
+                                        <span *ngFor="let desSkill of desiredListSKills">
+                                          <li>
+                                            <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;                                                  &nbsp;
+                                            <span class="exp">({{desSkill.yearsOfExperience}}yrs)</span>
+                                                <!-- <i class="pi pi-times-circle"
+                                              (click)="openDeleteConfirmation(skill, 'reqSkills')"></i> -->
+                                              <div pTooltip="Delete" tooltipPosition="bottom"
+                                                (click)="openDeleteConfirmation('desSkills',desSkill)"
+                                                class="tooltip-proper-set d-flex flex-grow-1 justify-content-end">
+                                                <i class="pi pi-times clear"></i>
+                                              </div>
+                                          </li>
+                                        </span>
+                                      </ul>
+                                    </div>
+                                  </div>
+                                <!-- <div class="row row-cols-6 gap-2 text-center" *ngIf="!!desiredListSKills.length"
                                     style="padding-left: 17px !important;">
                                     <ng-container *ngFor="let desSkill of desiredListSKills">
                                         <div
@@ -292,7 +330,7 @@
                                             </div>
                                         </div>
                                     </ng-container>
-                                </div>
+                                </div> -->
                                 <div class="mt-3">
                                     <button class="btn btn-dark plus-add-btn" (click)="showDesSkillsModal = true;"><i
                                             class="pi pi-plus"></i><span>ADD</span></button>

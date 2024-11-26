@@ -44,6 +44,7 @@
   row-gap: 2px;
   word-break: break-word;
   hyphens: auto;
+
   .colon {
     margin-right: 12px;
   }
@@ -79,7 +80,7 @@
 
       li.p-highlight .p-tabview-nav-link {
         color: #18B50A;
-        font-weight: 500;        
+        font-weight: 500;
         font-size: 18px;
         box-shadow: none !important;
 
@@ -480,6 +481,7 @@ h3 {
 .skilllist li {
   display: inline-flex;
   margin-right: 10px;
+  margin-bottom: 3px;
   background: #effdef;
   padding: 4px 10px 6px 10px;
   border-radius: 20px;
@@ -491,6 +493,12 @@ h3 {
   margin-left: 5px;
   color: black;
   font-weight: 500;
+}
+
+.skilllist li i {
+  color: #ed4f45;
+  margin-top: 4px;
+  margin-left: 8px;
 }
 
 
@@ -514,7 +522,7 @@ h3 {
 .radio-row {
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 14px; 
+  column-gap: 14px;
   padding: 10px 10px 24px;
   gap: 10px;
   width: 100%;
@@ -528,7 +536,8 @@ h3 {
     gap: 2px;
   }
 }
-.rating-evaluation-criteria{
+
+.rating-evaluation-criteria {
   display: flex;
   flex-direction: row;
   column-gap: 14px;
@@ -672,8 +681,11 @@ input:checked+.slider .off {
   font-family: "inter", sans-serif;
 }
 
-.interview-rounds, .table{
-  td, th{
+.interview-rounds,
+.table {
+
+  td,
+  th {
     text-align: center;
   }
 }
@@ -738,7 +750,7 @@ input:checked+.slider .off {
 .table-bg {
   background: #627E9A;
   color: white;
-}  
+}
 
 .responsoveDiv {
   max-width: 100%;
