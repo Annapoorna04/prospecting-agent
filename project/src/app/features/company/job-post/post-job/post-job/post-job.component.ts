@@ -2021,8 +2021,27 @@ export class PostJobComponent implements OnInit {
         jobPostInterviewDetails: this.jobInterviewRounds,
       } as ICreateJobPostParams;
       const CompanyID = this.companyyID;
-      // console.log(params)
+      console.log(params.jobPostInterviewDetails, params.reqSkillSelectionList)
       // return
+      let missingSkills = false;
+
+      for (const x of params.jobPostInterviewDetails) {
+        if (x.interviewType === 1) {
+          const hasAllSkills = params.reqSkillSelectionList.every((skill: any) =>
+            x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          );
+      
+          if (!hasAllSkills) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        }
+      }
+      console.log(this.jobPostService.getCreateJobPostPayload(params, CompanyID))
       this.loadingService.showLoading();
       this.jobPostService
         .getCreateJobPostPayload(params, CompanyID)
@@ -2034,7 +2053,7 @@ export class PostJobComponent implements OnInit {
             if (response.statusCode === 200) {
               setTimeout(() => {
                 this.toastService.add({
-                  summary: 'Create JobPost',
+                  summary: 'Create Job',
                   severity: 'success',
                   detail: 'Job created successfully.',
                 });
@@ -2043,7 +2062,7 @@ export class PostJobComponent implements OnInit {
             } else {
               setTimeout(() => {
                 this.toastService.add({
-                  summary: 'Create JobPost',
+                  summary: 'Create Job',
                   severity: 'error',
                   detail: 'Job creation failed.',
                 });
