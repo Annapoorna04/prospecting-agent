@@ -40,6 +40,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   candidateList: any = []
   paginationArray: any[] = []
+  isSubmitting = false;
+  
   
   interviewForm!: FormGroup;
 
@@ -120,6 +122,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   visible: boolean = false;
   minDateTime: Date;
   filteredInterviewers: { label: string; value: string }[] = [];
+  date3: Date | null = null
   appliedCandidates = [
     { status: 'EmailSent' }, 
     { status: 'Shortlisted' },
@@ -160,6 +163,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
+        date3:[''],
         jobPostCode: [this.jobData.jobPostCode, Validators.required],
         startTime: ['', Validators.required],
         round: [1, [Validators.required, Validators.min(1)]],
@@ -168,19 +172,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
         
-      });
-      
-      this.interviewForm.get('interviewerType')?.valueChanges.subscribe(() => this.filterInterviewers());
-      this.interviewForm.get('interviewerType')?.valueChanges.subscribe((type) => {
-        const interviewerEmailControl = this.interviewForm.get('interviewerEmail');
-        if (type === 'internal') {
-          this.enableInterviewerEmail();
-          interviewerEmailControl?.enable();
-        } else if (type === 'external') {
-          interviewerEmailControl?.enable();
-        }
-      });
-      
+      });    
     }
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -258,12 +250,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       sortBy: ['AppliedDate_Asc']
     })
   }
-  postJob(indd:number){
+  rescheduleInterview(indd:number){
     this.interviewForm.patchValue({
       candidateEmail: this.candidateList[indd].email,
       round: this.candidateList[indd].currentRound
       
     })
+
+    if(this.interviewForm.get('interviewerType')?.value &&  this.filteredInterviewers?.length > 0){
+      this.interviewForm.get('interviewerEmail')?.enable();
+    } else {
+      this.interviewForm.get('interviewerEmail')?.disable();
+    }
     this.visible = true;
 
   }
@@ -688,24 +686,41 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   showExtraSkills = false
   showExtraDepartment = false
   showExtraInductry = false
+
   onReinitiateInterview() {
     const formData = this.interviewForm.value;
-    let startTime: string | null = null;
-    if (formData.startTime) {
-      const parsedDate = new Date(formData.startTime);
-      if (!isNaN(parsedDate.getTime())) {
-        startTime = parsedDate.toISOString(); 
-      } else {
-        console.error('Invalid start time');
-        return; 
-      }
+    let startTime: string | null = this.interviewForm.value.date3;
+    let startDate = this.interviewForm.value.startTime;
+    // formData.startDate= this.interviewForm.value
+
+    if (startDate && startTime) {
+      // Create a Date object from the startTime string and extract only the time portion
+      const timeOnly = new Date(startTime).toLocaleTimeString('en-GB'); 
+    
+      // Create a Date object from the startDate string
+      const dateObj = new Date(startDate);
+    
+      // Manually format the date as 'YYYY-MM-DD' to avoid timezone issues
+      const dateOnly = `${dateObj.getFullYear()}-${(dateObj.getMonth() + 1).toString().padStart(2, '0')}-${dateObj.getDate().toString().padStart(2, '0')}`;
+    
+      // Combine the date and the extracted time to create a complete ISO string
+      const combinedDateTime = dateOnly + 'T' + timeOnly + '.000Z'
+         formData.startTime = combinedDateTime; 
     }
+    formData.startDate
     const payload = {
       ...formData,
-      startTime,
     };
+    // if (!isNaN(parsedDate?.getTime())) {
+    //   startTime = parsedDate.toISOString(); 
+    // } else {
+    //   console.error('Invalid start time');
+    //   return; 
+    // }
     delete payload.interviewerType; 
-    this.loadingService.showLoading(); 
+    this.loadingService.showLoading();
+
+     
     this.companyService.updateInterviewDetails(payload).subscribe({
       next: (response) => {
         this.loadingService.hideLoading();
@@ -733,19 +748,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
     
   }
-  enableInterviewerEmail(): void {
-    const selectedType = this.interviewForm.get('interviewerType')?.value; // Get the selected type
-  if (selectedType) {
-    this.interviewForm.get('interviewerEmail')?.enable();
-    this.fetchInterviewers(selectedType); // Pass the required argument
-  } 
-  }
+
 
   disableInterviewerEmail(): void {
     this.interviewForm.get('interviewerEmail')?.disable();
     this.interviewForm.get('interviewerEmail')?.reset();
   }
   fetchInterviewers(type: string): void {
+    if (this.isSubmitting) {
+      return;
+    }
     const isInternal=this.isinternal;
     const email = null;
     console.log('hello',  localStorage.getItem('companyID'))
@@ -802,13 +814,45 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.interviewForm.get('interviewerEmail')?.reset(); // Reset the email field on type change
   }
   submitForm() {
+    if (this.isSubmitting) {
+      return;
+    }
+     this.isSubmitting = true; 
     if (this.interviewForm.valid) {
+      const formData = this.interviewForm.value;
       const emailValue= this.interviewForm.get('interviewerEmail')?.value || null
+      // const startTime = this.interviewForm.get('startTime')?.value || null;
+      const calendarDate = this.interviewForm.value.date3 || null
       const emailPayload = {
         interviewersEmail: emailValue,
 
       }
-      const payload = this.interviewForm.value;
+      let startTime: string | null = null;
+      if (formData.startTime) {
+        const parsedStartTime = new Date(formData.startTime);
+        if (!isNaN(parsedStartTime?.getTime())) {
+          startTime = parsedStartTime.toISOString();
+        } else {
+          console.error('Invalid start time');
+          return; // Exit if invalid start time
+        }
+      }
+     
+      const combinedDateTime = calendarDate
+      ? new Date(calendarDate).toISOString().split('T')[0] + '' + startTime
+  : startTime;
+     
+      console.log('Calendar Date:', calendarDate);
+      console.log('Start Time:', startTime);
+      console.log('Combined DateTime:', combinedDateTime);
+  
+      // Log the entire form payload
+      console.log('Full Form Data:', this.interviewForm.value);
+      
+      const payload = {
+        ...this.interviewForm.value,
+        combinedDateTime,
+      };
 
       console.log('Payload:', payload);
 
@@ -835,31 +879,36 @@ fetchAllInterviewers(event: any) {
   console.log(event);
   const isInternal = event.value === 'internal'; 
   const email = this.interviewForm.get('interviewerEmail')?.value;
+  this.loadingService.showLoading()
   this.companySerice.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
     next: (res: any) => {
-     
+      this.loadingService.hideLoading()
       this.filteredInterviewers = res.data.map((email: string) => ({
         label: email,   
         value: email,   
       }));
       this.interviewForm.get('interviewerEmail')?.enable();
-      if (this.filteredInterviewers.length > 0) {
-        this.interviewForm.get('interviewerEmail')?.setValue(this.filteredInterviewers[0].value);
-      }
     },
     error: (err: any) => {
+      this.loadingService.hideLoading
       console.error('Error fetching interviewers:', err);
       this.filteredInterviewers = [];
       this.interviewForm.get('interviewerEmail')?.disable();
     }
   });
-  // this.companySerice.getInterviewers(event.value == 'internal' ? true : false, this.interviewForm.get('interviewerEmail')?.value, this.loginData.companyID, ).subscribe({
-  //   next: (res: any) => {
+}
 
-  //   }, error: (err: Error) => { 
+cancelManualSchedule(){
+  this.visible = false;
+  this.resetManualInterviewForm();
+}
 
-  //   }
-  // })
+resetManualInterviewForm(){
+  this.filteredInterviewers = []
+  this.interviewForm.get('interviewerType')?.reset();
+  this.interviewForm.get('interviewerEmail')?.reset();
+  this.interviewForm.get('duration')?.reset();
+  this.interviewForm.get('startTime')?.reset();
 }
 
 }
