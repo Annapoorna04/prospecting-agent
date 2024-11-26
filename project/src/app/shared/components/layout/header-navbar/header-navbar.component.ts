@@ -407,25 +407,27 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    if (notificationData.CategoryId === 1) {
-      if (this.loggedInUser?.userType == 'CANDIDATE') {
-        if(notificationData.Message.toLowerCase().includes('shortlisted')){
-          this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+    if(notificationData?.RedirectID > 0){
+      if (notificationData.CategoryId === 1) {
+        if (this.loggedInUser?.userType == 'CANDIDATE') {
+          if(notificationData.Message.toLowerCase().includes('shortlisted')){
+            this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+          } else {
+            this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+          }
+        } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
+          this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
         } else {
-          this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+          this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
         }
-      } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
-        this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
-      } else {
-        this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
-      }
-    } else if (notificationData.CategoryId === 3) {
-      if (this.loggedInUser?.userType == 'CANDIDATE') {
-        this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
-      } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
-
-      } else {
-        this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
+      } else if (notificationData.CategoryId === 3) {
+        if (this.loggedInUser?.userType == 'CANDIDATE') {
+          this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+        } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
+  
+        } else {
+          this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
+        }
       }
     }
     this.openNotification = false;
