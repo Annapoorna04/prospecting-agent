@@ -14,7 +14,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription } from 'rxjs';
+import { Subscription, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 
 
@@ -41,7 +41,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   candidateList: any = []
   paginationArray: any[] = []
   isSubmitting = false;
-  
+  minSelectableTime: Date |null = new Date();
+  hourFormat: string = '12'
   
   interviewForm!: FormGroup;
 
@@ -159,7 +160,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.minDateTime = new Date();
   }
   ngOnInit(): void {
-   
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
@@ -263,6 +263,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.interviewForm.get('interviewerEmail')?.disable();
     }
     this.visible = true;
+    this.interviewForm.controls['startTime'].valueChanges.subscribe(val=>{
+      this.updateMinSelectableTime(val);
+   })
 
   }
  
@@ -691,19 +694,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const formData = this.interviewForm.value;
     let startTime: string | null = this.interviewForm.value.date3;
     let startDate = this.interviewForm.value.startTime;
-    // formData.startDate= this.interviewForm.value
+   
 
-    if (startDate && startTime) {
-      // Create a Date object from the startTime string and extract only the time portion
+    if (startDate && startTime) { 
       const timeOnly = new Date(startTime).toLocaleTimeString('en-GB'); 
-    
-      // Create a Date object from the startDate string
       const dateObj = new Date(startDate);
-    
-      // Manually format the date as 'YYYY-MM-DD' to avoid timezone issues
       const dateOnly = `${dateObj.getFullYear()}-${(dateObj.getMonth() + 1).toString().padStart(2, '0')}-${dateObj.getDate().toString().padStart(2, '0')}`;
-    
-      // Combine the date and the extracted time to create a complete ISO string
       const combinedDateTime = dateOnly + 'T' + timeOnly + '.000Z'
          formData.startTime = combinedDateTime; 
     }
@@ -711,12 +707,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const payload = {
       ...formData,
     };
-    // if (!isNaN(parsedDate?.getTime())) {
-    //   startTime = parsedDate.toISOString(); 
-    // } else {
-    //   console.error('Invalid start time');
-    //   return; 
-    // }
+    
     delete payload.interviewerType; 
     this.loadingService.showLoading();
 
@@ -909,6 +900,33 @@ resetManualInterviewForm(){
   this.interviewForm.get('interviewerEmail')?.reset();
   this.interviewForm.get('duration')?.reset();
   this.interviewForm.get('startTime')?.reset();
+}
+
+updateMinSelectableTime(selectedDate?: Date): void {
+  const now = new Date();
+  if (selectedDate) {
+    const isToday = this.isSameDay(now, selectedDate);
+    if (isToday) {
+      this.minSelectableTime = now;
+      this.interviewForm.controls['date3'].setValue(null);
+       // Allow the current day to be selected
+    } else if (selectedDate > now) {
+      this.minSelectableTime =  null ;
+      
+    } else {
+      this.minSelectableTime = now; // For past date, restrict to the current date
+    }
+  } else {
+    this.minSelectableTime = now; // Default to current time
+  }
+}
+
+isSameDay(date1: Date, date2: Date): boolean {
+  return (
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate()
+  );
 }
 
 }
