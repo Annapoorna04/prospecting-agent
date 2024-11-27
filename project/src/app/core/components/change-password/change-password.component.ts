@@ -55,7 +55,22 @@ export class ChangePasswordComponent {
     })
     const loggedEmail = this.userService.getLoginUser();
     this.changePasswordForm.get('email')?.setValue(loggedEmail);
+
+    this.changePasswordForm.get('confirmNewPassword')?.valueChanges.subscribe(() => {
+      this.checkPasswordMatch();
+    });
+
+    this.changePasswordForm.controls['newPassword'].valueChanges.subscribe((x: any) => {
+      this.changePasswordForm.get('newPassword')?.markAsTouched();
+    })
+
+    this.changePasswordForm.controls['confirmNewPassword'].valueChanges.subscribe((x: any) => {
+      this.changePasswordForm.get('confirmNewPassword')?.markAsTouched();
+    })
+    
   }
+  
+
 
   changePasswordForm = new FormGroup({
     email: new FormControl('', {
@@ -72,7 +87,7 @@ export class ChangePasswordComponent {
     }),
     confirmNewPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
+      validators: [Validators.required]
     })
   }, [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
 
@@ -87,8 +102,14 @@ export class ChangePasswordComponent {
   toggleConfirmPassword() {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
+  
 
   updatePassword() {
+    // this.changePasswordForm.markAllAsTouched();
+    if (this.changePasswordForm.invalid) {
+      this.changePasswordForm.markAllAsTouched(); // Marks all fields as touched to show errors
+      return;
+    }
     if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
@@ -140,5 +161,15 @@ export class ChangePasswordComponent {
 
   onCancel(){
     window.history.back();
+  }
+  checkPasswordMatch() {
+    const newPassword = this.changePasswordForm.get('newPassword')?.value;
+    const confirmPassword = this.changePasswordForm.get('confirmNewPassword')?.value;
+    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+      this.changePasswordForm.get('confirmNewPassword')?.setErrors({ noMatch: true });
+    } else {
+      this.changePasswordForm.get('confirmNewPassword')?.setErrors(null);
+    }
+  
   }
 }
