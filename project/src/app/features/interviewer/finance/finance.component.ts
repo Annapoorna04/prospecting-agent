@@ -111,7 +111,7 @@ export class FinanceComponent {
             x.startTime = utcStartTime.time
             let utcEndTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime })
             x.endTime = utcEndTime.time
-            x.interviewDate = utcEndTime.date
+            // x.interviewDate = utcEndTime.date
         })
       }, error: (err: Error) => {
         this.loadingService.hideLoading();

@@ -625,8 +625,8 @@
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="togBtn" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()"
-                    [ngModelOptions]="{standalone: true}">
-                  <div class="slider round">
+                    [ngModelOptions]="{standalone: true}" disabled>
+                  <div class="slider disabled round" pTooltip="Currently only automatic schedule is available" tooltipPosition="top">
                     <span class="on">YES</span>
                     <span class="off">NO</span>
                   </div>
