@@ -711,8 +711,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       payload.jobPostCode = this.jobData.jobPostCode
     }
     delete payload.interviewerType; 
-    console.log(payload)
-    return
     this.loadingService.showLoading();
 
      
