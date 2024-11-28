@@ -71,7 +71,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   isSufficientCreditJobModal = false;
   filterFormGroup: any;
   loginData: any = '';
-  selectDate: string = 'Last 12 months';
+  selectDate: string = '';
   jobStatus: any[] = [];
   isOtherReasons: boolean = false;
   jobType: any;
@@ -186,7 +186,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //     this.isSufficientCreditJobModal = true;
     //   }
     // }
-    this.currentDate = this.formatDate(this.formatDate(new Date()))
+    this.currentDate = this.formatDate(new Date())
 
     this.route.queryParams.subscribe((params: any) => {
       console.log(params);
@@ -308,8 +308,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   resetFilterParams() {
     this.filterParams = {
       searchParameter: '',
-      minDate: new Date(),
-      maxDate: new Date(),
+      minDate: '',
+      maxDate: '',
       status: [],
       jobTypeID: [],
       jobPostedby: [],
@@ -319,10 +319,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       companyID: this.loginData.companyID,
       jobPostedByEmail: ''
     };
-    this.filterParams.minDate.setFullYear(
-      this.filterParams.minDate.getFullYear() - 1
-    );
-    this.selectDate = 'Last 12 months';
+    // this.filterParams.minDate.setFullYear(
+    //   this.filterParams.minDate.getFullYear() - 1
+    // );
+    this.selectDate = '';
     this.searchPostedBy = '';
   }
 
@@ -336,9 +336,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.filterParams.minDate = this.filterParams.minDate ? this.formatDate(this.filterParams.minDate) : ''
-    if(this.filterParams.maxDate < this.currentDate){
+    // if(this.filterParams.maxDate < this.currentDate){
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
-    }
+    // }
 
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
