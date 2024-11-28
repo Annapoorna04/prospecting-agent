@@ -75,7 +75,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
         let payload: any = {
             userId: this.candidateService.getUserID(),
-            pageSize: 8,
+            pageSize: 10,
             pageNumber: this.pageOffSet,
             startDate: null,
             endDate: null
