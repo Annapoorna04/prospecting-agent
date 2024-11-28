@@ -711,6 +711,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       payload.jobPostCode = this.jobData.jobPostCode
     }
     delete payload.interviewerType; 
+    delete payload.date3; 
     this.loadingService.showLoading();
 
      
@@ -829,17 +830,6 @@ isSameDay(date1: Date, date2: Date): boolean {
 
   onChangeTime(event: any){
   // console.log(event)
-<<<<<<< HEAD
-    if(this.interviewForm.controls['date3'].value){
-      let selectedDate = this.interviewForm.get('startTime')?.value;
-        const isToday = this.isSameDay(new Date(), selectedDate);
-        if(isToday){
-          if(event < new Date()){
-            this.interviewForm.controls['date3'].setValue(null);
-          }
-        }
-    }
-=======
   if(this.interviewForm.controls['date3'].value){
     let selectedDate = this.interviewForm.get('startTime')?.value;
       const isToday = this.isSameDay(new Date(), selectedDate);
@@ -849,7 +839,6 @@ isSameDay(date1: Date, date2: Date): boolean {
         }
       }
   }
->>>>>>> QA
   }
 
 }
