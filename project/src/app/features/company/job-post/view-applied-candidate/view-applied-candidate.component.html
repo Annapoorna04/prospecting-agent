@@ -638,7 +638,8 @@
                                     appendTo="body"
                                     [minDate]="minSelectableTime"
                                     inputId="templatedisplay"
-                                    (ngModelChange)="onChangeTime($event)"
+                                    (onSelect)="onChangeTime($event)"
+                                    (onBlur)="onChangeTime($event)"
                                     [hourFormat]="hourFormat">
                                     <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack"
                                     >
@@ -659,7 +660,7 @@
                             </div>
                         </div>
                     <div class="w-100 mt-4" style="display: flex; gap: 4px; justify-content: end;">
-                        <button type="submit" pButton label="Submit" class="p-button-primary"></button>
+                        <button type="submit" pButton label="Submit" class="p-button-primary" [disabled]="this.interviewForm.invalid"></button>
                         <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
                             (click)="cancelManualSchedule()"></button>
                     </div>

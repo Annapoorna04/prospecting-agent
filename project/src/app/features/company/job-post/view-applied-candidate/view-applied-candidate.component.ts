@@ -749,34 +749,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.interviewForm.get('interviewerEmail')?.reset();
   }
 
-  submitForm() {
-    if (this.isSubmitting) {
-      return;
-    }
-     this.isSubmitting = true; 
-    if (this.interviewForm.valid) {
-      const formData = this.interviewForm.value;
-      // const startTime = this.interviewForm.get('startTime')?.value || null;
-      const calendarDate = this.interviewForm.value.date3 || null
-      let startTime: string | null = null;
-      if (formData.startTime) {
-        const parsedStartTime = new Date(formData.startTime);
-        if (!isNaN(parsedStartTime?.getTime())) {
-          startTime = parsedStartTime.toISOString();
-        } else {
-          console.error('Invalid start time');
-          return; // Exit if invalid start time
-        }
-      }
-     
-      const combinedDateTime = calendarDate ? new Date(calendarDate).toISOString().split('T')[0] + '' + startTime : startTime;
-      const payload = {
-        ...this.interviewForm.value,
-        combinedDateTime,
-      };
-    }
-}
-
 reinitiateBot(interviewID: number){
   this.loader.showLoading()
   this.companySerice.reschedulebot(interviewID).subscribe({
@@ -859,6 +831,17 @@ isSameDay(date1: Date, date2: Date): boolean {
 
   onChangeTime(event: any){
   // console.log(event)
+<<<<<<< HEAD
+    if(this.interviewForm.controls['date3'].value){
+      let selectedDate = this.interviewForm.get('startTime')?.value;
+        const isToday = this.isSameDay(new Date(), selectedDate);
+        if(isToday){
+          if(event < new Date()){
+            this.interviewForm.controls['date3'].setValue(null);
+          }
+        }
+    }
+=======
   if(this.interviewForm.controls['date3'].value){
     let selectedDate = this.interviewForm.get('startTime')?.value;
       const isToday = this.isSameDay(new Date(), selectedDate);
@@ -868,6 +851,7 @@ isSameDay(date1: Date, date2: Date): boolean {
         }
       }
   }
+>>>>>>> QA
   }
 
 }
