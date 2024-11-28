@@ -491,14 +491,14 @@
 
                         <div
                             style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                            <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
+                            <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
                                 <div *ngIf="appliedListData.status == 'Shortlisted' ">
                                     <button (click)="redirectToScheduler(appliedListData)"
                                         style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
                                         Schedule Interview
                                     </button>
                                 </div>
-                            </ng-container>
+                            </ng-container> -->
 
                             <ng-container *ngIf="appliedListData?.interviewType == 1 && appliedListData?.status?.toLowerCase() == 'interviewscheduled' && this.jobData?.status == 'ACTIVE' ">
                                 <button pButton class="p-button-primary" label="Reinitiate Bot Interview" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
