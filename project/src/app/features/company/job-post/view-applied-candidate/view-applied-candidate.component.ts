@@ -161,7 +161,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.loginData = this.userService.getLoginData();
+            this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
         date3:[''],
         jobPostCode: [this.jobData.jobPostCode, Validators.required],
@@ -851,6 +851,19 @@ isSameDay(date1: Date, date2: Date): boolean {
     date1.getDate() === date2.getDate()
   );
 }
+
+  onChangeTime(event: any){
+  // console.log(event)
+  if(this.interviewForm.controls['date3'].value){
+    let selectedDate = this.interviewForm.get('startTime')?.value;
+      const isToday = this.isSameDay(new Date(), selectedDate);
+      if(isToday){
+        if(event < new Date()){
+          this.interviewForm.controls['date3'].setValue(null);
+        }
+      }
+  }
+  }
 
 }
 

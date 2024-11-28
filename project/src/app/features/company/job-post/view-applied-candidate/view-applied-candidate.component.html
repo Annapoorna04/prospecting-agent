@@ -638,7 +638,7 @@
                                     appendTo="body"
                                     [minDate]="minSelectableTime"
                                     inputId="templatedisplay"
-                                    
+                                    (ngModelChange)="onChangeTime($event)"
                                     [hourFormat]="hourFormat">
                                     <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack"
                                     >
