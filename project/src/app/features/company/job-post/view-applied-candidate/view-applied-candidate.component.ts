@@ -707,8 +707,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const payload = {
       ...formData,
     };
-    
+    if(!payload.jobPostCode){
+      payload.jobPostCode = this.jobData.jobPostCode
+    }
     delete payload.interviewerType; 
+    console.log(payload)
+    return
     this.loadingService.showLoading();
 
      
@@ -818,11 +822,12 @@ cancelManualSchedule(){
 }
 
 resetManualInterviewForm(){
-  this.filteredInterviewers = []
+  this.filteredInterviewers = [];
   this.interviewForm.get('interviewerType')?.reset();
   this.interviewForm.get('interviewerEmail')?.reset();
   this.interviewForm.get('duration')?.reset();
   this.interviewForm.get('startTime')?.reset();
+  this.interviewForm.get('date3')?.reset();
 }
 
 updateMinSelectableTime(selectedDate?: Date): void {

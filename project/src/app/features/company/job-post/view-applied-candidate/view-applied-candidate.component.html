@@ -552,7 +552,7 @@
                                         <div id="jobPostCode" class="form-control-plaintext">
                                             <span
                                             class="colon">:</span>
-                                            {{ interviewForm.get('jobPostCode')?.value || 'Not Available' }}
+                                            {{ this.jobData.jobPostCode || 'Not Available' }}
                                         </div>
                                     </div>
                                 </div>
@@ -629,7 +629,7 @@
                                 </small>
                             </div>
                             <div class="col-md-4">
-                                <label for="templatedisplay" class="font-bold block mb-2">Start Time </label>
+                                <label for="templatedisplay">Start Time <span class="text-danger">*</span></label>
                                 <p-calendar 
                                     formControlName="date3" 
                                     [iconDisplay]="'input'" 
