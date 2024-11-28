@@ -403,11 +403,7 @@ export class CompanyService {
   }
   getInterviewers (isInternal:any, email: any, companyID:any){
     console.log('check')
-    if(email) {
-      return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&email=${email}&companyId=${companyID}`);
-    } else {
       return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
-    }
   }
   getJobsPostDetails (){
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)

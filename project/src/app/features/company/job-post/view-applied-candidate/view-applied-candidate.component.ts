@@ -740,70 +740,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     
   }
 
-
   disableInterviewerEmail(): void {
     this.interviewForm.get('interviewerEmail')?.disable();
     this.interviewForm.get('interviewerEmail')?.reset();
   }
-  fetchInterviewers(type: string): void {
-    if (this.isSubmitting) {
-      return;
-    }
-    const isInternal=this.isinternal;
-    const email = null;
-    console.log('hello',  localStorage.getItem('companyID'))
-    let comId : any = localStorage.getItem('companyID')
-    const companyID = this.loginData?.companyID;
-    this.companySerice.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
-      next: (res: any) => {
-       
-        this.filteredInterviewers = res.data.map((email: string) => ({
-          label: email,
-          value: email,
-        }));
-        this.interviewForm.get('interviewerEmail')?.enable();
-  
-        if (this.filteredInterviewers.length > 0) {
-          this.interviewForm.get('interviewerEmail')?.setValue(this.filteredInterviewers[0].value);
-        }
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Update Interview Details',
-          detail: res?.message || 'Interview details updated successfully!',
-          life: 3000,
-        });
-        this.visible = false;
-        this.interviewForm.reset();
-      },
-      error: (err: any) => {
-        console.error('Error fetching interviewers:', err);
-        this.filteredInterviewers = [];
-        this.interviewForm.get('interviewerEmail')?.disable();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Update Interview Details',
-          detail: err?.message || 'Failed to update interview details.',
-          life: 3000,
-        });
-        this.visible = false;
-        this.interviewForm.reset();
-        this.loadingService.hideLoading();
-      }
-    });
-  }
 
-  filterInterviewers(): void {
-    const selectedType = this.interviewForm.get('interviewerType')?.value;
-    if (selectedType) {
-      this.filteredInterviewers = this.interviewers.filter(interviewer => interviewer === selectedType);
-      this.interviewForm.get('interviewerEmail')?.enable();
-    } else {
-      this.filteredInterviewers = [];
-      this.interviewForm.get('interviewerEmail')?.disable();
-    }
-    this.interviewForm.get('interviewerEmail')?.reset(); // Reset the email field on type change
-  }
   submitForm() {
     if (this.isSubmitting) {
       return;
@@ -811,13 +752,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
      this.isSubmitting = true; 
     if (this.interviewForm.valid) {
       const formData = this.interviewForm.value;
-      const emailValue= this.interviewForm.get('interviewerEmail')?.value || null
       // const startTime = this.interviewForm.get('startTime')?.value || null;
       const calendarDate = this.interviewForm.value.date3 || null
-      const emailPayload = {
-        interviewersEmail: emailValue,
-
-      }
       let startTime: string | null = null;
       if (formData.startTime) {
         const parsedStartTime = new Date(formData.startTime);
@@ -829,26 +765,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         }
       }
      
-      const combinedDateTime = calendarDate
-      ? new Date(calendarDate).toISOString().split('T')[0] + '' + startTime
-  : startTime;
-     
-      console.log('Calendar Date:', calendarDate);
-      console.log('Start Time:', startTime);
-      console.log('Combined DateTime:', combinedDateTime);
-  
-      // Log the entire form payload
-      console.log('Full Form Data:', this.interviewForm.value);
-      
+      const combinedDateTime = calendarDate ? new Date(calendarDate).toISOString().split('T')[0] + '' + startTime : startTime;
       const payload = {
         ...this.interviewForm.value,
         combinedDateTime,
       };
-
-      console.log('Payload:', payload);
-
     }
 }
+
 reinitiateBot(interviewID: number){
   this.loader.showLoading()
   this.companySerice.reschedulebot(interviewID).subscribe({
@@ -867,22 +791,21 @@ reinitiateBot(interviewID: number){
 }
 
 fetchAllInterviewers(event: any) {
-  console.log(event);
   const isInternal = event.value === 'internal'; 
   const email = this.interviewForm.get('interviewerEmail')?.value;
-  this.loadingService.showLoading()
+  this.loadingService.showLoading();
   this.companySerice.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
     next: (res: any) => {
-      this.loadingService.hideLoading()
+      this.loadingService.hideLoading();
       this.filteredInterviewers = res.data.map((email: string) => ({
         label: email,   
         value: email,   
       }));
       this.interviewForm.get('interviewerEmail')?.enable();
+      this.interviewForm.get('interviewerEmail')?.reset();
     },
     error: (err: any) => {
-      this.loadingService.hideLoading
-      console.error('Error fetching interviewers:', err);
+      this.loadingService.hideLoading();
       this.filteredInterviewers = [];
       this.interviewForm.get('interviewerEmail')?.disable();
     }
