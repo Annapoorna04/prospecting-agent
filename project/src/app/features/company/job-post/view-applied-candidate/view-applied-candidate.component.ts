@@ -12,7 +12,7 @@ import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
 import { Subscription, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
@@ -154,7 +154,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
     private userService: UserService,
-
+    private confirmationService: ConfirmationService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
       this.minDateTime = new Date();
@@ -707,6 +707,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
          formData.startTime = combinedDateTime; 
     }
     formData.startDate
+    formData.isforceSchedule = false;
     const payload = {
       ...formData,
     };
@@ -732,17 +733,63 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.visible = false
       },
       error: (error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Update Interview Details',
-          detail: error?.message || 'Failed to update interview details.',
-          life: 3000
-        });
-        this.visible = false;
-        this.interviewForm.reset();
+        let errorMessage = error?.error?.message?.trim();
+        if(errorMessage.startsWith("Force")){
+          this.forceSchedule(payload, errorMessage);
+        } else {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Update Interview Details',
+            detail: error?.message || 'Failed to update interview details.',
+            life: 3000
+          });
+          this.visible = false;
+          this.interviewForm.reset();
+        }
         this.loadingService.hideLoading();
       },
     });
+    
+  }
+
+  forceSchedule(payload: any, message: string){
+    this.confirmationService.confirm({
+      message: message.slice(7),
+      header: 'Confirmation',
+      icon: 'pi pi-info-circle',
+      accept: () => {
+        this.loadingService.showLoading();
+        payload.isforceSchedule = true;
+        console.log(payload)
+        // return;
+        this.companyService.updateInterviewDetails(payload).subscribe({
+          next: (res) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Update Interview Details',
+              detail: res?.message || 'Interview details updated successfully!',
+              life: 3000
+            });
+            this.interviewForm.reset();
+            this.fetchAllCandidate();
+            this.visible = false
+          }, error: (err) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Update Interview Details',
+              detail: err?.message || 'Failed to update interview details.',
+              life: 3000
+            });
+            this.visible = false;
+            this.interviewForm.reset();
+          }
+        })
+      }, reject: () => {
+
+      }
+    })
     
   }
 
