@@ -697,10 +697,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
    
 
     if (startDate && startTime) { 
-      const timeOnly = new Date(startTime).toLocaleTimeString('en-GB'); 
+      const timeOnly: any = new Date(startTime).toTimeString(); 
+      const timeWithOffset = timeOnly.split(' ')[0] + ' ' + timeOnly.match(/GMT([+-]\d{4})/)[1];
       const dateObj = new Date(startDate);
       const dateOnly = `${dateObj.getFullYear()}-${(dateObj.getMonth() + 1).toString().padStart(2, '0')}-${dateObj.getDate().toString().padStart(2, '0')}`;
-      const combinedDateTime = dateOnly + 'T' + timeOnly + '.000Z'
+      // const dateOnly = dateObj.toDateString();
+      // const combinedDateTime = dateOnly + 'T' + timeOnly + '.000Z'
+      const combinedDateTime = dateOnly + 'T' + timeWithOffset
          formData.startTime = combinedDateTime; 
     }
     formData.startDate
