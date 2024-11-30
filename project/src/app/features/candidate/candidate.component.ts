@@ -20,7 +20,7 @@ export class CandidateComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const urls = ['/jobseeker/jobseeker-registration','/jobseeker/candidate-dashboard']
+    const urls = ['/jobseeker/jobseeker-registration','/jobseeker/candidate-dashboard', '/jobseeker/candidate-jobs']
     if (isPlatformBrowser(this.platformId)) {
       this.registrationRoute = this.router.url.startsWith('/jobseeker/jobseeker-registration')  ? true : false
       this.footerShow = urls.some((url)=>this.router.url.startsWith(url)) ? true : false

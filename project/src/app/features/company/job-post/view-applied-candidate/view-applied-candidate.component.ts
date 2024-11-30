@@ -253,8 +253,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   rescheduleInterview(indd:number){
     this.interviewForm.patchValue({
       candidateEmail: this.candidateList[indd].email,
-      round: this.candidateList[indd].currentRound
-      
+      round: this.candidateList[indd].currentRound,
+      jobPostCode: this.jobData.jobPostCode
     })
 
     if(this.interviewForm.get('interviewerType')?.value &&  this.filteredInterviewers?.length > 0){
