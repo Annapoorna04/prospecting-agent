@@ -2331,8 +2331,6 @@ export class EditJobsComponent implements OnInit {
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTO
     console.log("final payload",finalPayload);
 
-    return
-
     console.log('before error jobInterviewRounds', JSON.parse(JSON.stringify(this.jobInterviewRounds)));
     let tempJobinternRounds = JSON.parse(JSON.stringify(this.jobInterviewRounds))
     let temp = JSON.parse(JSON.stringify(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails))
