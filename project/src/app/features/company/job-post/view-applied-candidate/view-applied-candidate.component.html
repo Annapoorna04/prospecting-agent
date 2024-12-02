@@ -511,7 +511,7 @@
                         label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
                         (click)="postJob()"></button>  -->
                         <!-- view-applied-candidate.component.html -->
-                        <button *ngIf="['shortlisted', 'emailsent'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
+                        <button *ngIf="['shortlisted', 'emailsent', 'applied'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
                             label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="rescheduleInterview(indd)">
                         </button>
 

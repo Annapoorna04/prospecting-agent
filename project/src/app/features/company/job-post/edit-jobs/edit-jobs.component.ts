@@ -2288,6 +2288,39 @@ export class EditJobsComponent implements OnInit {
       }
     }
 
+    console.log({interviews: this.jobInterviewRounds, req: this.requiredListSkills })
+    // let missingSkills = false;
+
+      for (const x of this.jobInterviewRounds) {
+        if (x.interviewType === 1) {
+          const hasAllSkills = this.requiredListSkills.every((skill: any) =>
+            x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          );
+      
+          if (!hasAllSkills) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        } else if(x.interviewType == 2 && x.interviewingType == "Technical"){
+          const hasAllSkills = this.requiredListSkills.every((skill: any) =>
+            x.jobPostInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          );
+      
+          if (!hasAllSkills) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        }
+      }
+
     let finalPayload: any = this.preparePayload(
       this.updatedBasicDetailParts,
       this.updatedHeaderParts,
@@ -2296,7 +2329,9 @@ export class EditJobsComponent implements OnInit {
     );
     finalPayload.jobPostBasicDetails.POCIDs =  this.pocIdPayload;
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTO
-    console.log(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails);
+    console.log("final payload",finalPayload);
+
+    return
 
     console.log('before error jobInterviewRounds', JSON.parse(JSON.stringify(this.jobInterviewRounds)));
     let tempJobinternRounds = JSON.parse(JSON.stringify(this.jobInterviewRounds))
