@@ -725,7 +725,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.toastService.add({
           severity: 'success',
           summary: 'Update Interview Details',
-          detail: response?.message || 'Interview details updated successfully!',
+          detail: 'Interview scheduled successfully.',
           life: 3000
         });
         this.interviewForm.reset();
@@ -740,7 +740,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           this.toastService.add({
             severity: 'error',
             summary: 'Update Interview Details',
-            detail: error?.message || 'Failed to update interview details.',
+            detail: this.userService.getErrorMassage(),
             life: 3000
           });
           this.visible = false;
@@ -768,7 +768,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             this.toastService.add({
               severity: 'success',
               summary: 'Update Interview Details',
-              detail: res?.message || 'Interview details updated successfully!',
+              detail: 'Interview scheduled successfully.',
               life: 3000
             });
             this.interviewForm.reset();
@@ -779,7 +779,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             this.toastService.add({
               severity: 'error',
               summary: 'Update Interview Details',
-              detail: err?.message || 'Failed to update interview details.',
+              detail: this.userService.getErrorMassage(),
               life: 3000
             });
             this.visible = false;
