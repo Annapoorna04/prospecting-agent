@@ -257,6 +257,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       jobPostCode: this.jobData.jobPostCode
     })
 
+    if(this.candidateList[indd].interviewType != 1 && !this.candidateList[indd].currentRound){
+      this.interviewForm.patchValue({
+        round: 1
+      })
+    }
+
     if(this.interviewForm.get('interviewerType')?.value &&  this.filteredInterviewers?.length > 0){
       this.interviewForm.get('interviewerEmail')?.enable();
     } else {

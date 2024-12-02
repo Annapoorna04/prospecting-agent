@@ -2299,7 +2299,7 @@ export class EditJobsComponent implements OnInit {
       
           if (!hasAllSkills) {
             this.toastService.add({
-              summary: 'Create Job',
+              summary: 'Edit Job',
               severity: 'error',
               detail: 'Required skill data missing in interview rounds!',
             });
@@ -2312,7 +2312,7 @@ export class EditJobsComponent implements OnInit {
       
           if (!hasAllSkills) {
             this.toastService.add({
-              summary: 'Create Job',
+              summary: 'Edit Job',
               severity: 'error',
               detail: 'Required skill data missing in interview rounds!',
             });

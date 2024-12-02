@@ -1983,6 +1983,17 @@ export class PostJobComponent implements OnInit {
     return false;
   }
 
+  isSkillMissing(reqSkills: any, jobInterviewRounds: any) {
+    return reqSkills.some((reqSkill: any) => {
+        // Find the corresponding skill in jobInterviewRounds
+        const roundSkill = jobInterviewRounds.find(
+            (round: any) => round.skillID === reqSkill.skillID && "intRelExp" in round
+        );
+        // Return true if no matching skill is found with intRelExp
+        return !roundSkill;
+    });
+}
+
   save(): void {
     //console.log('Save Post Job:', this.jobPostFormGroup);
     // if (this.companyLocations?.length == 0) {
@@ -2032,6 +2043,16 @@ export class PostJobComponent implements OnInit {
           );
       
           if (!hasAllSkills) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        } else if(x.interviewType == 2 && x.interviewingType == "Technical") {
+      
+          if (this.isSkillMissing(params.reqSkillSelectionList,x.interviewRoundSkills)) {
             this.toastService.add({
               summary: 'Create Job',
               severity: 'error',
