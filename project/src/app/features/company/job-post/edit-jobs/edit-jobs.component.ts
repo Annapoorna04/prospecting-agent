@@ -3439,7 +3439,7 @@ export class EditJobsComponent implements OnInit {
     return true;
   }
 
-  onSubmit() {
+    onSubmit() {
     this.setJobDataObtained();
     let err = '';
     if (
@@ -3523,6 +3523,36 @@ export class EditJobsComponent implements OnInit {
         detail: `Job description is missing!`,
       });
       return;
+    }
+
+    for (const x of this.jobInterviewRounds) {
+      if (x.interviewType === 1) {
+        const hasAllSkills = this.requiredListSkills.every((skill: any) =>
+          x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+        );
+    
+        if (!hasAllSkills) {
+          this.toastService.add({
+            summary: 'Edit Job',
+            severity: 'error',
+            detail: 'Required skill data missing in interview rounds!',
+          });
+          return; // Exit the function entirely
+        }
+      } else if(x.interviewType == 2 && x.interviewingType == "Technical"){
+        const hasAllSkills = this.requiredListSkills.every((skill: any) =>
+          x.jobPostInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+        );
+    
+        if (!hasAllSkills) {
+          this.toastService.add({
+            summary: 'Edit Job',
+            severity: 'error',
+            detail: 'Required skill data missing in interview rounds!',
+          });
+          return; // Exit the function entirely
+        }
+      }
     }
 
     this.jobPostFormGroup.patchValue({
