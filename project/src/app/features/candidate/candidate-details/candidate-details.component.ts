@@ -1096,6 +1096,8 @@ export class CandidateDetailsComponent implements OnInit {
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+
+    this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
 
   setCities(stateId: any): void {

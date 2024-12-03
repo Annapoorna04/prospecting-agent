@@ -2470,6 +2470,7 @@ export class EditJobsComponent implements OnInit {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
+      this.locationFormGroup.controls.zipCode.setValue('')
   }
 
   setCities(stateId: number): void {

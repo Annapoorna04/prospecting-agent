@@ -1671,7 +1671,7 @@
             <div class="col-lg-4">
               <label for="country">Country</label>
               <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
-                placeholder="select country" [control]="candidateFormGroup.controls.countryID"
+                placeholder="select country" [control]="candidateFormGroup.controls.countryID" appendTo="body"
                 [options]="masterData.countries" [showClear]="false" [disabled]="true" [filter]="filter"
                 (onChange)="setStates($event.value)">
                 <ng-container errorMessages>
@@ -1686,7 +1686,7 @@
               <label for="state" class="block">State<span class="mandatory">*</span></label>
               <p-dropdown [options]="states ?? []"
                 [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched }"
-                formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'"
+                formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'" appendTo="body"
                 [placeholder]="'Select a state'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
                 (onChange)="setCities($event.value)">
                 <ng-content></ng-content>
@@ -1699,7 +1699,7 @@
 
             <div class="col-lg-4">
               <label for="city" class="block">City<span class="mandatory">*</span></label>
-              <p-dropdown [options]="cities ?? []"
+              <p-dropdown [options]="cities ?? []" appendTo="body"
                 [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched }"
                 formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
                 [placeholder]="'Select a city'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">

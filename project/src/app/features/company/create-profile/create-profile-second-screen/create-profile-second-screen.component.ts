@@ -338,6 +338,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.createCompanyUserForm.controls.stateID.value);
+    this.createCompanyUserForm.controls.postalCode.setValue('')
   }
 
   setCities(stateId: number | null): void {

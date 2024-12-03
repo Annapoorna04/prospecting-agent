@@ -671,6 +671,8 @@ export class InterviewerProfileComponent implements OnInit {
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+
+    this.interviewerFormGroup.controls.postalCode?.setValue('')
     
   }
 

@@ -720,8 +720,11 @@ export class CandidateProfileComponent implements OnInit {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states?.length)
+    if (this.states?.length){
       this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
+    }
+
+    this.candidateFormGroup.controls.postalCode.setValue('')
   }
 
   setCities(stateId: any): void {

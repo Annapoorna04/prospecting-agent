@@ -138,7 +138,7 @@
                                         <hb-dropdown optionLabel="countryName"
                                             class="select-company-location disabled-dropdown" optionValue="countryID"
                                             placeholder="select country"
-                                            [control]="candidateFormGroup.controls.countryID"
+                                            [control]="candidateFormGroup.controls.countryID" appendTo="body"
                                             [options]="masterData.countries" [showClear]="false" [disabled]="true"
                                             [readonly]="true" [filter]="filter" (onChange)="setStates($event.value)">
                                             <ng-container errorMessages>
@@ -162,7 +162,7 @@
                                             formControlName="stateID" [optionLabel]="'stateName'"
                                             [optionValue]="'stateID'" [placeholder]="'Select a state'"
                                             [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
-                                            (onChange)="setCities($event.value)">
+                                            (onChange)="setCities($event.value)" appendTo="body">
                                             <ng-content></ng-content>
                                         </p-dropdown>
                                         <ng-container
@@ -181,7 +181,7 @@
                                             [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched }"
                                             formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
                                             [placeholder]="'Select a city'" [showClear]="true"
-                                            [resetFilterOnHide]="true" [filter]="filter">
+                                            [resetFilterOnHide]="true" [filter]="filter" appendTo="body">
                                             <ng-content></ng-content>
                                         </p-dropdown>
                                         <ng-container

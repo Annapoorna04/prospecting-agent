@@ -503,6 +503,7 @@ export class ViewUserProfileComponent {
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.basicDetailsFormGroup.controls.stateID.value);
+    this.basicDetailsFormGroup.controls.zipCode.setValue('')
   }
 
   setCities(stateId: number | null): void {

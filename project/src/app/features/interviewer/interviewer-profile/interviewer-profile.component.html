@@ -1516,7 +1516,7 @@
                         <div>
                             <label for="country">Country</label>
                             <hb-dropdown optionLabel="countryName" class="select-company-location "
-                                optionValue="countryID" placeholder="select country"
+                                optionValue="countryID" placeholder="select country" appendTo="body"
                                 [control]="interviewerFormGroup.controls.countryID" [options]="masterData.countries"
                                 [showClear]="false" [filter]="filter" (onChange)="setStates($event.value)">
                                 <ng-container errorMessages>
@@ -1535,7 +1535,7 @@
                             <label class="block" for="state">State<span class="mandatory">*</span></label>
                             <p-dropdown [options]="states ?? []"
                                 [ngClass]="{ 'ng-dirty ng-invalid': interviewerFormGroup.get('stateID')?.errors?.['required'] && interviewerFormGroup.controls.stateID.touched }"
-                                formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'"
+                                formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'" appendTo="body"
                                 [placeholder]="'Select a state'" [showClear]="true" [resetFilterOnHide]="true"
                                 [filter]="filter" (onChange)="setCities($event.value)">
                                 <ng-content></ng-content>
@@ -1554,7 +1554,7 @@
                             <label class="block" for="city">City<span class="mandatory">*</span></label>
                             <p-dropdown [options]="cities ?? []"
                                 [ngClass]="{ 'ng-dirty ng-invalid': interviewerFormGroup.get('cityID')?.errors?.['required'] && interviewerFormGroup.controls.cityID.touched }"
-                                formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
+                                formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'" appendTo="body"
                                 [placeholder]="'Select a city'" [showClear]="true" [resetFilterOnHide]="true"
                                 [filter]="filter">
                                 <ng-content></ng-content>
