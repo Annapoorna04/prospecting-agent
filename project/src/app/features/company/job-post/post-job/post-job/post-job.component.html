@@ -307,7 +307,7 @@
                       <label for="country">Country</label>
                       <hb-dropdown optionLabel="countryName" optionValue="countryID" placeholder="select country"
                         [control]="locationFormGroup.controls.countryID" [options]="masterData?.countries ?? []"
-                        [showClear]="false" [filter]="true" (onChange)="setStates($event.value)"
+                        [showClear]="false" [filter]="true" (onChange)="setStates($event.value); onCountryChange()"
                         requiredErrorMessage="Please select country.">
                       </hb-dropdown>
                     </div>

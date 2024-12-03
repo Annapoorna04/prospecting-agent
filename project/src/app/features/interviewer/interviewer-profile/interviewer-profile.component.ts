@@ -676,6 +676,10 @@ export class InterviewerProfileComponent implements OnInit {
     
   }
 
+  onCountryChange(){
+    this.interviewerFormGroup.controls.postalCode?.setValue('')
+  }
+
   setCities(stateId: any): void {
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === stateId)

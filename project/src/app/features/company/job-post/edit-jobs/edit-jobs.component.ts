@@ -2470,7 +2470,13 @@ export class EditJobsComponent implements OnInit {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-      this.locationFormGroup.controls.zipCode.setValue('')
+      
+  }
+
+  onCountryChange(){
+    this.cities = []
+    this.locationFormGroup.controls.zipCode.setValue('')
+    this.locationFormGroup.controls.cityID.setValue(null)
   }
 
   setCities(stateId: number): void {
@@ -3256,6 +3262,8 @@ export class EditJobsComponent implements OnInit {
     this.recentlyOpened = false;
     this.locationDisplay = true;
     this.filter = true;
+    this.onCountryChange();
+    this.states = []
   }
   ngOnDestroy() {
     this.destroy$.next();

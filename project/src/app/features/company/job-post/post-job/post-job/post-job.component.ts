@@ -1447,6 +1447,12 @@ export class PostJobComponent implements OnInit {
     // this.companyProfileForm.controls.additionalDetails.
   }
 
+  onCountryChange(){
+    this.cities = []
+    this.locationFormGroup.controls.zipCode.setValue('')
+    this.locationFormGroup.controls.cityID.setValue(null)
+  }
+
   setCities(stateId: number): void {
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === stateId)
@@ -2473,6 +2479,8 @@ export class PostJobComponent implements OnInit {
     this.locationDisplay = true;
     this.filter = true;
     this.editable = true;
+    this.onCountryChange();
+    this.states = []
   }
 
   states: any = [];

@@ -387,7 +387,7 @@
                                                 placeholder="Select Country"
                                                 [control]="locationFormGroup.controls.countryID"
                                                 [options]="masterData.countries || []" [showClear]="false"
-                                                [filter]="true" (onChange)="setStates($event.value)"
+                                                [filter]="true" (onChange)="setStates($event.value); onCountryChange()"
                                                 requiredErrorMessage="Please select country.">
                                             </hb-dropdown>
                                         </div>
@@ -396,7 +396,7 @@
                                             <hb-dropdown optionLabel="stateName" optionValue="stateID"
                                                 placeholder="Select a State"
                                                 [control]="locationFormGroup.controls.stateID"
-                                                [options]="masterData.states || []" [showClear]="false"
+                                                [options]="this.states || []" [showClear]="false"
                                                 [filter]="true" (onChange)="setCities($event.value)"
                                                 requiredErrorMessage="Please select state.">
                                             </hb-dropdown>

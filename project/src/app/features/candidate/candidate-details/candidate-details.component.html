@@ -140,7 +140,7 @@
                                             placeholder="select country"
                                             [control]="candidateFormGroup.controls.countryID" appendTo="body"
                                             [options]="masterData.countries" [showClear]="false" [disabled]="true"
-                                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value)">
+                                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value); clearPostalCode()">
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please
@@ -1814,7 +1814,7 @@
                             placeholder="select country"
                             [control]="candidateFormGroup.controls.countryID"
                             [options]="masterData.countries" [showClear]="false" [disabled]="true"
-                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value)">
+                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value); clearPostalCode()">
                             <ng-container errorMessages>
                                 <small class="block text-danger"
                                     *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please

@@ -723,7 +723,9 @@ export class CandidateProfileComponent implements OnInit {
     if (this.states?.length){
       this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
     }
+  }
 
+  onCountryChange(){
     this.candidateFormGroup.controls.postalCode.setValue('')
   }
 

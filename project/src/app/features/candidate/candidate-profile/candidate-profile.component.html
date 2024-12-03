@@ -1673,7 +1673,7 @@
               <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
                 placeholder="select country" [control]="candidateFormGroup.controls.countryID" appendTo="body"
                 [options]="masterData.countries" [showClear]="false" [disabled]="true" [filter]="filter"
-                (onChange)="setStates($event.value)">
+                (onChange)="setStates($event.value); onCountryChange()">
                 <ng-container errorMessages>
                   <small class="block text-danger"
                     *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please select country.

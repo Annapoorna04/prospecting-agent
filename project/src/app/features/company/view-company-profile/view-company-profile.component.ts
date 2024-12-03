@@ -410,6 +410,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.locationFormGroup.controls.zipCode.setValue('')
   }
 
+  clearPostalCode(){
+    this.locationFormGroup.controls.zipCode.setValue('')
+    this.locationFormGroup.controls.cityID.setValue(null)
+    this.cities = []
+  }
+
   setCities(stateId: number | null): void {
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === stateId)

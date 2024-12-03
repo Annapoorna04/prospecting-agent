@@ -446,7 +446,7 @@
                   <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter" placeholder="Select"
                      [control]="basicDetailsFormGroup.controls['countryID']" [showClear]="false" [required]="true"
                      [options]="masterData?.countries ?? []" requiredErrorMessage="Please select Country."
-                     (onChange)="setStates($event.value)">
+                     (onChange)="setStates($event.value); onCountryChange()">
                   </hb-dropdown>
                </div>
                <div class="col-lg-4 col-md-6">
