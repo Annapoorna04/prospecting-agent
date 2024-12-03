@@ -15,5 +15,25 @@
         font-weight: 600;
       }
     }
+    .lower-info{
+      display: flex;
+      gap: 5px;
+     
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px;
+      gap: 14px;
+      align-items: flex-start;
+      flex: 1 0 0;
+    }
+    .divider {
+      width: 1px;
+      height: 50px;
+      background-color: #ddd;
+      margin: 0 1rem;
+    }
+    
   }
   

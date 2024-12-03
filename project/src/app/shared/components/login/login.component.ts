@@ -88,6 +88,7 @@ export class LoginComponent {
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
+      console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')  
       const loginPayload: ILoginRequestPayload = { email, password, userType, fCMToken };

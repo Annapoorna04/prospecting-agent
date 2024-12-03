@@ -192,6 +192,11 @@ export class AppComponent implements OnInit {
                 break;
             }
             break;
+            case loginData && loginData?.userType[0] === 'SUPER_ADMIN':
+
+              this.navigateTo('/superAdmin/dashboard');
+              break;
+        
 
           case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
             let interviewerRestrictedRoutes = [

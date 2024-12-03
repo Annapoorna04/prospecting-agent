@@ -345,6 +345,7 @@ export class UserService {
         break;
       case 'superAdmin':
         url += 'superAdminLogin';
+        payload.userType = loginType;
         break;
     }
 

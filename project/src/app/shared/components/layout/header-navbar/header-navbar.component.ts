@@ -94,7 +94,9 @@ export class HeaderNavbarComponent implements OnInit {
     private elRef: ElementRef, private renderer: Renderer2
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    this.store.select(selectLoggedInUser).subscribe(user => {
+      this.loggedInUser = user
+  });
     this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
 
     if (!this.loggedInUser) {
@@ -164,7 +166,8 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'INTERVIEWS', route: '/interviewer/interviews' },
       { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
       { name: 'FINANCE', route: '/interviewer/finance' },
-    ]
+    ],
+    SUPER_ADMIN:[]
   }
 
 
@@ -309,9 +312,14 @@ export class HeaderNavbarComponent implements OnInit {
         return this.RoleBasedMenu.INTERVIEWER_INTERNAL;
       case 'EXTERNAL_INTERVIEWER':
         return this.RoleBasedMenu.EXTERNAL_INTERVIEWER;
+      case 'SUPER_ADMIN':
+        return this.RoleBasedMenu.SUPER_ADMIN;
       default:
         return this.RoleBasedMenu.COMPANY;
     }
+  }
+  toggleNotification(): void {
+    this.openNotification = !this.openNotification;
   }
 
 
