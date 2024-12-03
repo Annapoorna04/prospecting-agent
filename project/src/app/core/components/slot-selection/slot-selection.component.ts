@@ -326,6 +326,7 @@ export class SlotSelectionComponent {
   isRescheduled: boolean = false;
   paramsBody: any = {};
   isBrowser: boolean = false;
+  soNoData: boolean = false;
 
   constructor(
     private router: Router,
@@ -364,7 +365,7 @@ export class SlotSelectionComponent {
             if (data.success) {
               this.spinnerService.hideLoading();
 
-
+              this.soNoData = true;
               this.originalData = data.data
               this.originalData.forEach((e: any) => {
                 e['id'] = this.commonService.getRand()
@@ -410,7 +411,7 @@ export class SlotSelectionComponent {
           next: (data: any) => {
             if (data.success) {
               this.spinnerService.hideLoading();
-
+              this.soNoData = true;
               this.originalData = data.data
               this.originalData.forEach((e: any) => {
                 e['id'] = this.commonService.getRand()

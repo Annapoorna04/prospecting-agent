@@ -18,7 +18,7 @@
          <hr *ngIf="!isGroupedByDateEmpty()">
          <div class="main_slots">
             <ng-container *ngIf="isGroupedByDateEmpty()">
-               <div class="no-slots">
+               <div class="no-slots" *ngIf="soNoData">
                   <div class="containers mt-5 pt-3">
                      <h1>Interview Scheduling - No Available Slots</h1>
                      <p>Thank you for clicking the link!</p>
