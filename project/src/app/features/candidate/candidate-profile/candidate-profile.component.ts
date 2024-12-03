@@ -212,12 +212,12 @@ export class CandidateProfileComponent implements OnInit {
   items = [
     {
       label: 'Add' + this.modalType,
-      command: () => {},
+      command: () => { },
       disabled: false,
     },
     {
       label: 'Update' + this.modalType,
-      command: () => {},
+      command: () => { },
       disabled: false,
     },
   ];
@@ -237,9 +237,10 @@ export class CandidateProfileComponent implements OnInit {
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
     private commonService: CommonService,
-  ) {}
+  ) { }
 
   openBasicUpdateModal() {
+    this.ngOnInit();
     this.showBasicUpdateData = true;
     this.modalType = 'Basic Details';
     if (!!this.loginData?.user?.mobile) {
@@ -253,7 +254,7 @@ export class CandidateProfileComponent implements OnInit {
         mobile: mblno,
         phoneISDCode: isdcode,
       });
-      if(this.candidateFormGroup.value.isFresher)  //fresher
+      if (this.candidateFormGroup.value.isFresher)  //fresher
       {
         this.candidateFormGroup.get('overallExperience').clearValidators();
       }
@@ -292,7 +293,7 @@ export class CandidateProfileComponent implements OnInit {
         this.telephoneNumber = candidatePayload.data.user.phone;
         this.userProfile = candidatePayload.data.user.profilePhoto;
         this.containerName = candidatePayload.data.user.containerName;
-        if(candidatePayload.data.user.profilePhoto){
+        if (candidatePayload.data.user.profilePhoto) {
           this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
             next: (res: Blob) => {
               const url = URL.createObjectURL(res);
@@ -304,7 +305,7 @@ export class CandidateProfileComponent implements OnInit {
               this.validImage = true;
               img.onerror = () => {
                 this.validImage = false;
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
               };
             },
             error: (err) => {
@@ -314,7 +315,7 @@ export class CandidateProfileComponent implements OnInit {
           });
         } else {
           this.validImage = false;
-        } 
+        }
 
         this.pdfUrl = candidatePayload.data?.user?.resume
         this.candidatePayload = candidatePayload;
@@ -384,9 +385,8 @@ export class CandidateProfileComponent implements OnInit {
       this.candidateFormGroup?.get('mobile').value &&
       (this.candidateFormGroup?.get('mobile').value || '').length > 3
     ) {
-      const phoneno = `+${this.selectedCountry}-${
-        this.candidateFormGroup?.get('mobile')?.value
-      }`;
+      const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value
+        }`;
       const phoneNumber = encodeURIComponent(phoneno);
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(
         (res) => {
@@ -414,8 +414,7 @@ export class CandidateProfileComponent implements OnInit {
       this.spinnerService.showLoading();
       this.otpVerificationService
         .sendotp(
-          `+${this.candidateFormGroup?.get('phoneISDCode').value}-${
-            this.candidateFormGroup?.get('mobile').value
+          `+${this.candidateFormGroup?.get('phoneISDCode').value}-${this.candidateFormGroup?.get('mobile').value
           }`
         )
         .subscribe(
@@ -579,7 +578,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.email
           ? this.userDetails?.email
           : this.loginData?.user?.email,
-          { nonNullable: true, validators: [Validators.required] }
+        { nonNullable: true, validators: [Validators.required] }
       ),
       countryID: new FormControl(
         this.userDetails?.countryID
@@ -592,7 +591,7 @@ export class CandidateProfileComponent implements OnInit {
             ? this.user.mobile.split('-')[1]
             : this.user.mobile
           : ''
-          ,{ nonNullable: true, validators: [Validators.required] }
+        , { nonNullable: true, validators: [Validators.required] }
       ),
       phone: new FormControl(
         this.telephoneNumber
@@ -616,17 +615,17 @@ export class CandidateProfileComponent implements OnInit {
       ),
     });
 
-    if(this.candidateFormGroup.value.isFresher) {
-        this.candidateFormGroup.get('overallExperience').clearValidators();
-      } else {
-        this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
-      }
+    if (this.candidateFormGroup.value.isFresher) {
+      this.candidateFormGroup.get('overallExperience').clearValidators();
+    } else {
+      this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+    }
 
     this.setStates(this.candidateFormGroup.value.countryID);
 
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === this.candidateFormGroup.value.stateID)
-      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));    
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
     mobileisd = this.user.mobile.split('-')[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
@@ -720,7 +719,7 @@ export class CandidateProfileComponent implements OnInit {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    if (this.states?.length){
+    if (this.states?.length) {
       this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
     }
   }
@@ -737,7 +736,7 @@ export class CandidateProfileComponent implements OnInit {
 
   toggleFresher(e: any) {
     this.candidateFormGroup.get('overallExperience')?.setValue(null)
-    if(e.checked){
+    if (e.checked) {
       this.candidateFormGroup.get('overallExperience').clearValidators();
       this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
     } else {
@@ -1190,14 +1189,14 @@ export class CandidateProfileComponent implements OnInit {
           .subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'Skills update',
-                  detail: data.message,
-                  life: 2500,
-                });
-                this.showModal = false;
-                this.ngOnInit();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Skills update',
+                detail: data.message,
+                life: 2500,
+              });
+              this.showModal = false;
+              this.ngOnInit();
               // if (createObject.length > 0) {
               //   this.candidateService
               //     .postCandidateSkills(createObject)
@@ -1326,7 +1325,7 @@ export class CandidateProfileComponent implements OnInit {
             } else {
               this.spinnerService.hideLoading();
               this.showModal = false;
-                    this.ngOnInit();
+              this.ngOnInit();
               this.toastService.add({
                 severity: 'success',
                 summary: 'Employment update',
@@ -1373,7 +1372,7 @@ export class CandidateProfileComponent implements OnInit {
           next: (data: any) => {
             this.spinnerService.hideLoading();
             this.showModal = false;
-                    this.ngOnInit();
+            this.ngOnInit();
             this.toastService.add({
               severity: 'success',
               summary: 'Education added',
@@ -1566,7 +1565,7 @@ export class CandidateProfileComponent implements OnInit {
                 life: 2500,
               });
               this.showModal = false;
-                    this.ngOnInit();
+              this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1591,7 +1590,7 @@ export class CandidateProfileComponent implements OnInit {
                 life: 2500,
               });
               this.showModal = false;
-                    this.ngOnInit();
+              this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1923,11 +1922,11 @@ export class CandidateProfileComponent implements OnInit {
 
     let formObject = {
       ...this.candidateFormGroup.value,
-      mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
       phone: this.candidateFormGroup.value.phone
-    ? `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`
-    : '',
-    ...this.professionalDetailsFormGroup.value,
+        ? `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`
+        : '',
+      ...this.professionalDetailsFormGroup.value,
     };
     formObject.language = formObject?.language?.toString();
     if (this.imageData) {
@@ -2062,80 +2061,80 @@ export class CandidateProfileComponent implements OnInit {
           this.currentSelectedLocation.place_id
         )
       );
-    this.showSuggestionDropdown = false;
-    this.currentSelectedLocation = result?.result;
-    this.candidateFormGroup.get('address')?.setValue(result?.result?.name);
+      this.showSuggestionDropdown = false;
+      this.currentSelectedLocation = result?.result;
+      this.candidateFormGroup.get('address')?.setValue(result?.result?.name);
 
-    let temp = result?.result;
-    let countryListTemp: any = this.masterData?.countries;
-    let selectedCountry: any;
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('country')) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCountry.length > 0) {
-          this.candidateFormGroup
-            .get('countryID')
-            ?.setValue(selectedCountry[0]?.countryID);
-          this.setStates(selectedCountry[0]?.countryID);
+      let temp = result?.result;
+      let countryListTemp: any = this.masterData?.countries;
+      let selectedCountry: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('country')) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCountry.length > 0) {
+            this.candidateFormGroup
+              .get('countryID')
+              ?.setValue(selectedCountry[0]?.countryID);
+            this.setStates(selectedCountry[0]?.countryID);
+          }
+        }
+      });
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID;
+      });
+
+      let selectedState: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('administrative_area_level_1')) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+
+          if (selectedState.length > 0) {
+            this.candidateFormGroup
+              .get('stateID')
+              ?.setValue(selectedState[0].stateID);
+            this.setCities(selectedState[0].stateID);
+          }
+        }
+      });
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID;
+      });
+
+      let selectedCity: any;
+      for (const e of temp.address_components) {
+        if (
+          e?.types &&
+          (e?.types?.includes('administrative_area_level_2') ||
+            e?.types?.includes('administrative_area_level_3') ||
+            e?.types?.includes('locality'))
+        ) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCity.length > 0) {
+            this.candidateFormGroup
+              .get('cityID')
+              ?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
         }
       }
-    });
 
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID;
-    });
-
-    let selectedState: any;
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('administrative_area_level_1')) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-
-        if (selectedState.length > 0) {
-          this.candidateFormGroup
-            .get('stateID')
-            ?.setValue(selectedState[0].stateID);
-          this.setCities(selectedState[0].stateID);
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('postal_code')) {
+          this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name);
         }
-      }
-    });
-
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID;
-    });
-
-    let selectedCity: any;
-    for (const e of temp.address_components) {
-      if (
-        e?.types &&
-        (e?.types?.includes('administrative_area_level_2') ||
-          e?.types?.includes('administrative_area_level_3') ||
-          e?.types?.includes('locality'))
-      ) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCity.length > 0) {
-          this.candidateFormGroup
-            .get('cityID')
-            ?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+      });
+    } catch { }
+    finally {
+      this.spinnerService.hideLoading();
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('postal_code')) {
-        this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name);
-      }
-    });
-  } catch {}
-  finally {
-    this.spinnerService.hideLoading();
-  }
   }
 
   async serachLocations(data: any) {
@@ -2173,7 +2172,7 @@ export class CandidateProfileComponent implements OnInit {
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     const totalSkills = [...new Set([...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID)])];
     let uniqueSkills: any;
-    if(this.modalFunctionality == 'add'){
+    if (this.modalFunctionality == 'add') {
       uniqueSkills = totalSkills
     } else {
       uniqueSkills = selectedSkills
