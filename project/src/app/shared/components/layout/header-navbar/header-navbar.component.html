@@ -13,7 +13,7 @@
                 </div>
                 <div *ngIf="temporaryPass !== 'true'">
                     <div class="d-flex">
-                        <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar || feature === 'SUPER_ADMIN'; "
+                        <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar || feature === 'SUPER_ADMIN' ; else nonCompany "
                             (click)="sidebarCollapse()">
                             <i class="pi pi-align-right" *ngIf="page !=='/home'"></i>
                         </div>

@@ -140,7 +140,7 @@ export class HeaderNavbarComponent implements OnInit {
     this.openNotification = !this.openNotification
   }
 
-  RoleBasedMenu: any = {
+   RoleBasedMenu: any = {
     COMPANY: [
       { name: 'HOME', route: '/company/dashboard' },
       // , featureId: 2 
@@ -264,6 +264,7 @@ export class HeaderNavbarComponent implements OnInit {
           let data = change.doc.data();
           data.id = change.doc.id;
           this.allNotification.push(data)
+          // console.log('notifatcation',this.allNotification)
           // console.log('notifatcation',this.allNotification)
         }
       });
@@ -414,6 +415,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   onNotificationClick(notificationData: any) {
     // console.log('data',notificationData)
+    // console.log('data',notificationData)
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
@@ -436,11 +438,12 @@ export class HeaderNavbarComponent implements OnInit {
         } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
   
         } else {
-          if(notificationData.Message.toLowerCase().includes('applied')){
+          if(notificationData.Message === 'A candidate has applied for the job.'){
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1`)
-          } else {
-            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=0`)
+          }else{
+            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
           }
+
         }
       }
     }

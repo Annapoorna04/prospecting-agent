@@ -266,6 +266,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData)?.subscribe((masterData) => {
@@ -1170,6 +1171,7 @@ export class CandidateProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500,
               });
+              this.showModal = false;
               this.ngOnInit()
               // window.location.reload();
             },
