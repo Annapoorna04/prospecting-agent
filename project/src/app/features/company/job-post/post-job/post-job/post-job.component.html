@@ -442,7 +442,7 @@
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.requiredExperience"
-                  [value]="0" [maxValue]="100"></hb-numeric>
+                  [minValue]="1" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -486,7 +486,7 @@
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.desiredExperience"
-                  [minValue]="0" [maxValue]="100"></hb-numeric>
+                  [minValue]="1" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"

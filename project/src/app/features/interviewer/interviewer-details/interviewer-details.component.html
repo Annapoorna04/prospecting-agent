@@ -131,7 +131,7 @@
                                             placeholder="select country"
                                             [control]="interviewerFormGroup.controls.countryID"
                                             [options]="masterData.countries" [showClear]="false" [disabled]="true"
-                                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value)">
+                                            [readonly]="true" [filter]="filter" (onChange)="setStates($event.value); onChangeCountry()">
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
                                                     *ngIf="interviewerFormGroup.get('countryID')?.errors?.['required']">Please

@@ -406,8 +406,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentCompany?.stateID ?? this.states?.[0]?.stateID
         );
     }
-
-    this.locationFormGroup.controls.zipCode.setValue('')
   }
 
   clearPostalCode(){
