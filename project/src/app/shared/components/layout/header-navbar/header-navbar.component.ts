@@ -436,12 +436,11 @@ export class HeaderNavbarComponent implements OnInit {
         } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
   
         } else {
-          if(notificationData.Message === 'A candidate has applied for the job.'){
+          if(notificationData.Message.toLowerCase().includes('applied')){
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1`)
-          }else{
-            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
+          } else {
+            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=0`)
           }
-
         }
       }
     }
