@@ -372,6 +372,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   scheduleInterview(){
     this.router.navigate(['/jobseeker/interviews'], {
       queryParams: {
+        status: 'scheduled',
         from: this.startDate as Date,
         to: this.endDate as Date
       }

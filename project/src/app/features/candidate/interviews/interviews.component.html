@@ -229,6 +229,10 @@
 
                </div>
                <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
+                  <div *ngIf="!interviewList?.length" class="mb-3 mt-3 nodata">
+                     No Data Found.
+                  </div>
+
                   <div *ngFor="let interviewData of interviewList" class="tile tab-tile d-flex flex-row w-full gap-2">
                      <div class="w-100">
                         <div class="applied-jobs-head-group">

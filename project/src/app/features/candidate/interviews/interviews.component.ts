@@ -248,6 +248,11 @@ export class JobSeekerInterviewsComponent implements OnInit {
           maxDate: new Date(params.to),
         })
       }
+      if(params?.status == 'scheduled'){
+        this.filterForm.patchValue({
+          interviewStatus: ['pending', 'interviewscheduled']
+        })
+      }
     });
     this.fetchAllInterviews()
   }

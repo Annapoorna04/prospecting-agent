@@ -3512,6 +3512,14 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
       err += 'Payscale Period, ';
     }
+
+    if(!this.jobPostFormGroup.controls.jobTitle.value){
+      err += 'Job title, ';
+    }
+
+    if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
+      err += 'Payscale Period, ';
+    }
     // if (!this.jobPostFormGroup.controls.joiningPeriod.value) {
     //   err += 'Joining Period, ';
     // }
@@ -3532,7 +3540,7 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
-
+    
     for (const x of this.jobInterviewRounds) {
       if (x.interviewType === 1) {
         const hasAllSkills = this.requiredListSkills.every((skill: any) =>
