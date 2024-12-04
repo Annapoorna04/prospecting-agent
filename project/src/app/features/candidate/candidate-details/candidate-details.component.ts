@@ -1584,9 +1584,10 @@ export class CandidateDetailsComponent implements OnInit {
     if(this.parserDetails?.basicDetails){
       let cityID : any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID; 
       let stateID : any = this.masterData?.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID; 
+      let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
       this.candidateFormGroup.patchValue({
         professionalSummary: this.parserDetails.basicDetails.professionalSummary,
-        overallExperience: this.parserDetails.basicDetails.overallExperience || '',
+        overallExperience: overAllExp || '',
         isFresher: this.parserDetails.basicDetails.isFresher || false,
         address: this.parserDetails.basicDetails.streetAddress || '',
         postalCode: this.parserDetails.basicDetails.postalCode || '',
@@ -1604,10 +1605,16 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
     if(this.parserDetails?.personalDetails){
+      if(this.parserDetails?.personalDetails?.dateOfBirth){
+        const [day, month, year] = this.parserDetails?.personalDetails?.dateOfBirth?.split('/')?.map(Number);
+        const dob = new Date(year, month - 1, day);
+        this.professionalDetailsFormGroup.controls.dateOfBirth.setValue(dob || [])
+      }
+
       this.professionalDetailsFormGroup.patchValue({
         gender: this.parserDetails?.personalDetails?.gender?.toLowerCase() || '',
         maritalStatus: this.parserDetails?.personalDetails?.maritalStatus?.toLowerCase() || '',
-        language: this.parserDetails?.personalDetails?.language || []
+        language: this.parserDetails?.personalDetails?.language || [],
       })
     }
   }
@@ -1620,14 +1627,23 @@ export class CandidateDetailsComponent implements OnInit {
       this.parserDetails.education.forEach((edu: any) => {
         const newFormGroup = this.createEducationalQualificationArray();
         const degree: any = this.masterData?.degrees?.find(degreeItem => 
-          edu?.degree?.toLowerCase()?.split(" ")?.some((word: any) => 
-              degreeItem?.degreeName?.toLowerCase()?.includes(word)
-          ))
+          edu?.degree
+              ?.toLowerCase()
+              ?.replace(/['’]/g, '') // Remove any type of apostrophes
+              ?.split(" ")
+              ?.some((word: any) => 
+                  degreeItem?.degreeName
+                      ?.toLowerCase()
+                      ?.replace(/['’]/g, '') // Remove any type of apostrophes
+                      ?.includes(word)
+              )
+      );
+      const numericValue = typeof edu?.grade === "number" ? edu?.grade : parseInt(edu?.grade?.match(/\d+/)?.[0] || "0", 10);
         newFormGroup.patchValue({
           school: edu?.institute,
           degreeID: degree?.degreeID, // Assuming you set degree name here; replace with actual degree ID if applicable
-          fieldOfStudy: edu?.fieldOfStudy
-         
+          fieldOfStudy: edu?.fieldOfStudy,
+          gradingsystemID: numericValue || ''
         });
         educationalArrayData.push(newFormGroup);
       })
@@ -1653,13 +1669,16 @@ export class CandidateDetailsComponent implements OnInit {
           projectsArrayData.clear();
           exp.userProjects.forEach((proj: any) => {
             const newUserProjectsFormGroup = this.createProjectArray()
+            if(proj.skills){
+              const validSkills: any = this.filterValidSkills(proj?.skills);
+              newUserProjectsFormGroup.patchValue({ skills: validSkills });
+            }
             newUserProjectsFormGroup.patchValue({
               userProfileID: this.loginData?.userDetail?.userProfileID,
               projectTitle: proj?.projectTitle,
               description: proj?.description,
               duration: proj?.duration ? proj?.duration : '',
               teamSize: proj?.teamSize ? proj?.teamSize : '',
-              skills: proj?.teamSize ? proj?.teamSize : '',
             })
             projectFormGroup.push(newUserProjectsFormGroup);
           })
@@ -1672,8 +1691,15 @@ export class CandidateDetailsComponent implements OnInit {
       const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray
       keySkillsArrayData.clear();
 
+      // const flattenedUserSkills = this.parserDetails?.skills.flatMap((userSkill: any) =>
+      //   userSkill.skill.split(/[\s,]+/).map((skill: any) => skill.trim().toLowerCase())
+      // );
+
       const flattenedUserSkills = this.parserDetails?.skills.flatMap((userSkill: any) =>
-        userSkill.skill.split(/[\s,]+/).map((skill: any) => skill.trim().toLowerCase())
+        userSkill.skill
+          .replace(/[\(\)]/g, '') // Remove parentheses
+          .split(/[\s,]+/) // Split by spaces or commas
+          .map((skill: any) => skill.trim().toLowerCase()) // Normalize case
       );
       
       // Filter skillsList to find matches, ensuring no duplicate skillIDs
@@ -1836,6 +1862,20 @@ export class CandidateDetailsComponent implements OnInit {
     this.buildFristPageData();
     this.addressDropdown();
 
+  }
+
+  private filterValidSkills(inputSkills: string): string[]  {
+    // Normalize the input skills and master data for comparison
+    const skillsArray = inputSkills.split(',').map(skill => skill.trim().toLowerCase());
+
+    // Filter and map to the correct casing
+    return skillsArray.map(inputSkill => {
+      // Find the first matching skill in masterData.skills (partial, case-insensitive)
+      const match = this.masterData.skills.find(s =>
+        s.skillName.toLowerCase().includes(inputSkill)
+      );
+      return match ? match.skillName : null; // Return correctly cased match or null
+    }).filter(skill => skill !== null) as any; // Remove nulls
   }
 
 }
