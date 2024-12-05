@@ -139,6 +139,23 @@ export class JobSeekerInterviewsComponent implements OnInit {
     }
   }
 
+  interviewStatusForBulkActions = [
+    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'Not Shortlisted', value: 'NotShortlisted' },
+    { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
+    { name: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
+    { name: 'Cancelled By Company', value: 'CancelledByCompany' },
+    { name: 'Interview Scheduled', value: 'InterviewScheduled' },
+    { name: 'Interview Completed', value: 'InterviewCompleted' },
+    { name: 'Feedback Remaining', value: 'FeedbackRemaining' },
+    { name: 'Rescheduled', value: 'Rescheduled' },
+    { name: 'Pending', value: 'Pending' },
+    { name: 'Email Sent', value: 'EmailSent' },
+    { name: 'Selected', value: 'Selected' },
+    { name: 'Rejected', value: 'Rejected' },
+    { name: 'OnHold', value: 'OnHold' },
+  ]
+
 
 
   interviewTypesListMaster: any = []
@@ -343,6 +360,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
+    this.filterForm.get('bulkAction')?.setValue('')
     this.fetchAllInterviews()
   }
 
@@ -374,8 +392,15 @@ export class JobSeekerInterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
+  onBulkAction(){
+    this.filterForm.get('interviewStatus')?.setValue([this.filterForm.get('bulkAction')?.value?.toLowerCase()]);
+    this.fetchAllInterviews();
+  }
+
   fetchAllInterviews() {
     this.loader.showLoading()
+    let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
+    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {

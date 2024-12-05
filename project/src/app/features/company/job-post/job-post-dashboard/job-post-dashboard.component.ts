@@ -340,6 +340,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
     // }
 
+    this.filterParams.searchParameter = this.filterParams?.searchParameter?.trim();
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
         //console.log('job dashboard', response);

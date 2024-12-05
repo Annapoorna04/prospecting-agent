@@ -100,6 +100,8 @@ export class FinanceComponent {
 
   fetchAllData(){
     this.loadingService.showLoading();
+    let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
+    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     this.interviewerService.getcompletedinterviews(this.filterForm.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading()

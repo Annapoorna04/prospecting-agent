@@ -548,7 +548,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.modifiedDate = new Date(Date.now())
 
     formObject.isActive = true
-    formObject.isDeleted = true
+    formObject.isDeleted = false
 
     
     // return

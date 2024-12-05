@@ -203,9 +203,9 @@
                               <span>
                                  Bulk Actions
                               </span>
-                              <span><p-dropdown [options]="bulkActionList" optionLabel="name"
-                                    formControlName="bulkAction" optionValue="value"
-                                    (onChange)="fetchAllInterviews()"></p-dropdown></span>
+                              <span><p-dropdown [options]="interviewStatusForBulkActions" optionLabel="name"
+                                    formControlName="bulkAction" optionValue="value" placeholder="Select"
+                                    (onChange)="onBulkAction()"></p-dropdown></span>
                            </span>
                         </div>
 
