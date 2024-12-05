@@ -60,8 +60,6 @@ export class AppComponent implements OnInit {
       const loginData: any = this.userService.getLoginData();
       if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
         sessionStorage.setItem('auth-token', loginData.token);
-      } else {
-        sessionStorage.removeItem('auth-token');
       }
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
