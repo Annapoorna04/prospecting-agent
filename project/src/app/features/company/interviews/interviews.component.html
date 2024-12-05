@@ -106,7 +106,7 @@
                               </div>
                               <ng-container *ngFor="let data of interviewRoundList;let i = index">
                                  <ng-container *ngIf="!showExtraRounds ? i <= 4 : true">
-                                    <ng-container *ngIf="data.display">
+                                    <ng-container *ngIf="data.display && data.count > 0">
                                        <li class="d-flex align-items-center mb-1">
                                           <input type="checkbox" class="me-2 checkbox"
                                              [checked]="getCheckedRound(data.interviewRound)"
