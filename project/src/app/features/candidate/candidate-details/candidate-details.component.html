@@ -1703,7 +1703,7 @@
 }
 
 @if(filledFormPopup){
-    <p-dialog [visible]="filledFormPopup"  header="Upload your resume" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}" (visibleChange)="onClose()">
+    <p-dialog [visible]="filledFormPopup" [modal]="true"  header="Upload your resume" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}" (visibleChange)="onClose()">
 
         <div [formGroup]="candidateFormGroup">
             <div class="tile mt-3">
@@ -2191,7 +2191,7 @@
                                 </td>
                                 <td style="padding: 10px;">
                                     <div style="display:flex; justify-content: center; align-items: center;height: 40px;"
-                                        *ngIf="(loginData?.userDetail?.overallExperience == 0) || ( loginData?.userDetail?.overallExperience > 0 &&keySkillsFormArray.length >1  )">
+                                        *ngIf="(keySkillsFormArray.length >1  )">
 
                                         <svg pTooltip="Remove key skill" style="cursor:pointer"
                                             (click)="removekeySkillData(pointIndex)" width="25"
