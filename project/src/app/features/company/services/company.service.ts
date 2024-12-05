@@ -630,11 +630,14 @@ export class CompanyService {
 
 
   setAvailabilityRedirect(payload: ISetAvailability) {
-    let originalTemp = JSON.parse(JSON.stringify(payload))
-    let temp: any = this.ChangeToUTC(payload)
-    temp = { ...originalTemp, ...temp }
+    let temp: any
+    if (!payload?.dataChangedToUtc) {
+      let originalTemp = JSON.parse(JSON.stringify(payload))
+      let temp: any = this.ChangeToUTC(payload)
+      temp = { ...originalTemp, ...temp }
+    }
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-    return this.http.post<any>(url, temp);
+    return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
 
