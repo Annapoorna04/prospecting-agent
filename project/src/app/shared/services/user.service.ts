@@ -374,6 +374,13 @@ export class UserService {
     }
   }
 
+  public saveRefreshTokenOnSession(token: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.removeItem("refresh-token");
+      sessionStorage.setItem("refresh-token", token);
+    }
+  }
+
   public getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem(tokenKey);
@@ -382,7 +389,12 @@ export class UserService {
 
   public getRefreshToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
-      return localStorage.getItem('refresh-token');
+      const rememberMe = localStorage.getItem('rememberMe') === 'true';
+      if(rememberMe){
+        return localStorage.getItem('refresh-token');
+      } else {
+        return sessionStorage.getItem('refresh-token');
+      }
     } else return null;
   }
 

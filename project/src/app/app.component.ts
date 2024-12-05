@@ -58,7 +58,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
-      if (loginData.token) {
+      if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
         sessionStorage.setItem('auth-token', loginData.token);
       } else {
         sessionStorage.removeItem('auth-token');

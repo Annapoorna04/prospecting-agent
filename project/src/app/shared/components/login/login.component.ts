@@ -97,7 +97,7 @@ export class LoginComponent {
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: async (response) => {
           this.loadingService.hideLoading();
-
+          localStorage.setItem('rememberMe', JSON.stringify(this.loginForm.controls.rememberMe.value))
           if (response?.success && response.statusCode === 200) {
             if (this.pageType.toUpperCase().includes('COMPANY')) {
 
@@ -108,7 +108,11 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.usersData?.token);
-              this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+              if(this.loginForm.controls.rememberMe.value){
+                this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+              } else {
+                this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+              }
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
@@ -156,7 +160,11 @@ export class LoginComponent {
               }
               localStorage.setItem('loginData', JSON.stringify(response.data));
               this.userService.saveToken(response?.data?.token);
-              this.userService.saveRefreshToken(response?.data?.refreshToken);
+              if(this.loginForm.controls.rememberMe.value){
+                this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+              } else {
+                this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+              }
               this.userService.setLoginUser(email);
               const currentCandidate = {
                 ...response.data.userDetail,
@@ -183,7 +191,11 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.token);
-              this.userService.saveRefreshToken(response?.data?.refreshToken);
+                if(this.loginForm.controls.rememberMe.value){
+                  this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+                } else {
+                  this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+                }
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
@@ -208,7 +220,11 @@ export class LoginComponent {
               console.log('superadmin')
               if (response?.data) {
                 this.userService.saveToken(response.data.token);
-                this.userService.saveRefreshToken(response.data.refreshToken);
+                if(this.loginForm.controls.rememberMe.value){
+                  this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+                } else {
+                  this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+                }
                 this.userService.setLoginUser(email);
                 if (response.data.usersData?.isTemporaryPassword === true) {
                   localStorage.setItem('TempPassword', JSON.stringify(true));
