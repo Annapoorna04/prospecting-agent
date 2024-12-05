@@ -558,7 +558,7 @@ export class PostJobComponent implements OnInit {
             interviewRound: data?.rounds || 0,
             departmentID: data?.departmentID,
             compensation: data?.maxPay ? data?.maxPay : 0.0,
-            expiryDate: new Date(data?.expiryDate),
+            // expiryDate: new Date(data?.expiryDate),
             isDraftJob: data?.isDraftJob,
             // isAutomatic: data?.isAutomatic,
             requirement: data?.requirement,
@@ -571,6 +571,7 @@ export class PostJobComponent implements OnInit {
             // desiredExperience:
             // desiredSkills:
           });
+          this.jobPostFormGroup.controls.expiryDate.markAsTouched()
           const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
           this.pocIdPayload = selectedPOCIDs;
           this.jobPostData.jobPostPOCDTOs = selectedPOCIDs?.map((pocID: any) => {

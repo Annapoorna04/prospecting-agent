@@ -609,7 +609,7 @@
                                             <div>
                                                 <label class="block" for="valid-till">Valid Till<span class="mandatory">*</span></label>
                                                 <p-calendar appendTo="body" [required]="true" [(ngModel)]="testDate"
-                                                    view="date" dateFormat="dd/mm/yy" [readonlyInput]="true"
+                                                    view="date" dateFormat="dd/mm/yy" [readonlyInput]="true" [minDate]="currentDate"
                                                     [showIcon]="true" inputId="icon" [placeholder]="'Select Valid Till'"
                                                     (ngModelChange)="patchDate()"
                                                     [ngModelOptions]="{standalone: true}"></p-calendar>

@@ -290,6 +290,8 @@ export class EditJobsComponent implements OnInit {
     expertTimeDuration: 0,
   };
 
+  currentDate: Date = new Date()
+
   constructor(
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
