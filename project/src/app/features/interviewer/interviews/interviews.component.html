@@ -104,12 +104,12 @@
 
                                 </ng-template>
                                 <div class="d-flex flex-column">
-                                    <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
+                                    <!-- <div class="p-input-icon-right w-100" style="margin: 10px 0px;">
                                         <i class="pi pi-search"></i>
                                         <input pInputText type="text" placeholder="Search round number"
                                             [(ngModel)]="roundTemp" [ngModelOptions]="{standalone: true}"
                                             style="padding-right: 35px;" (keyup)="searchRound($event)" />
-                                    </div>
+                                    </div> -->
                                     <ng-container *ngFor="let data of interviewRoundList;let i = index">
                                         <ng-container *ngIf="!showExtraRounds ? i <= 4 : true">
                                             <ng-container *ngIf="data.display && data.count > 0">
