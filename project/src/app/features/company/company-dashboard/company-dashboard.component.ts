@@ -549,7 +549,11 @@ export class CompanyDashboardComponent implements OnInit {
 
     // Finding the maximum value among BotInterview, Virtual, and InPerson
     let max = Math.max(...botInterviewData, ...virtualData, ...inPersonData);
-    max = max + 3
+    if (max !== 0) {
+      max = Math.ceil(max / 5) * 5;
+    } else {
+      max = max + 3;
+    }
 
     // Constructing the chart options
     this.stackedLineBarOption = {
