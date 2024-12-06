@@ -74,6 +74,22 @@
                     <span class="nav-link-text">Role Management</span>
                 </a>
             </li>
+            <li *ngIf="!companySerice.getRoleManagementPrivilege(7, 'No Access')" class="nav-item">
+                <a 
+                  class="nav-link" 
+                  routerLink="/superAdmin/company" 
+                  routerLinkActive="active" 
+                  [routerLinkActiveOptions]="{exact: true}" 
+                  (click)="sidebarCollapse()">
+                  <span class="nav-link-icon">
+                    <i 
+                      [pTooltip]="(toggleSidebar$ | async) ? '' : 'Company'" 
+                      class="pi pi-building"></i>
+                  </span>
+                  <span class="nav-link-text">Company</span>
+                </a>
+              </li>
+              
         </ul>
     </div>
 </div>

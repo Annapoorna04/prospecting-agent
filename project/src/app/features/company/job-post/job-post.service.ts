@@ -587,7 +587,7 @@ export class JobPostService {
     return this.http.get<TJobPostNewResponse[]>(url);
   }
 
-  getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
+   getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
     return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
   }

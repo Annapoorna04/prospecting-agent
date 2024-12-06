@@ -18,11 +18,12 @@
             </div>
         
             <div class="col-12 col-sm-6 col-lg-3">
-              <div class="tile text-center">
+              <div class="tile text-center" (click)="navigateToCompanies()">
                 <div>
                   <img src="../../../../assets/icons/Companies.svg" alt="Companies" class="img-fluid">
                 </div>
-                <div class="d-flex justify-content-between gap-3 mt-2 align-items-center" style="width: 100%;">
+                <div class="d-flex justify-content-between gap-3 mt-2 align-items-center" style="width: 100%;"  
+                [routerLink]="'/superAdmin/company'" >
                   <span class="title">Companies</span>
                   <span class="count" style="color: #FF3B30;">200</span>
                 </div>

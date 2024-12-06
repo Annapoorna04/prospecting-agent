@@ -24,6 +24,7 @@ export class SidebarComponent {
   temporaryPass: string | null = null;
   Temppage?: string;
   loggedUser:any
+  userRole: string = 'SUPER_ADMIN';
   constructor(private store: Store<IAppState>, private rotuer: Router, public companySerice: CompanyService, @Inject(PLATFORM_ID) private platformId: Object) {
 
   }
@@ -54,4 +55,5 @@ export class SidebarComponent {
     this.store.dispatch(coreActions.showSidebar());
   }
 
+ 
 }

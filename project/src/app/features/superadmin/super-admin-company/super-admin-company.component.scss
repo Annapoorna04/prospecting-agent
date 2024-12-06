@@ -77,6 +77,15 @@ h5 {
     top: -300px;
     z-index: 1001;
   }
+  .job-title-portion {
+    max-width: max-content;
+    font-size: 18px;
+    font-weight: 600; 
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   
   @media screen and (max-width: 765px) {
     .home-icon {

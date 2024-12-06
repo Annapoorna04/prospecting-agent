@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-dashboard',
@@ -8,7 +9,9 @@ import { CommonModule } from '@angular/common';
 })
 export class DashboardComponent {
 
-  constructor(){
+  constructor(
+    private router: Router
+  ){
 
   }
 
@@ -19,5 +22,9 @@ export class DashboardComponent {
   onCardClick(){
 
   }
+  navigateToCompanies() {
+    this.router.navigateByUrl('/superAdmin/company');
+  }
+ 
 
 }

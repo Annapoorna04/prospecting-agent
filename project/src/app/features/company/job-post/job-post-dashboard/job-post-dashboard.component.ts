@@ -562,6 +562,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //console.log('filter', this.filterParams);
   }
 
+  
   onJobTitleClick(data: any) {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=0`)

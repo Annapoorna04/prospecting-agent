@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { SuperAdminServiceService } from '../super-admin-service.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { CompanyService } from '../../company/services/company.service';
 
 interface SuperAdminCompany {
   company: string;
@@ -90,6 +93,9 @@ export class SuperAdminCompanyComponent implements OnInit {
   constructor(
     private superAdminServiceService: SuperAdminServiceService,
     private loader: LoadingSpinnerService,
+    private router: Router,
+    private route: ActivatedRoute,
+    public companySerice: CompanyService,
   ) { }
 
   ngOnInit(): void {
@@ -173,6 +179,12 @@ export class SuperAdminCompanyComponent implements OnInit {
         console.error('Error fetching company profiles:', err);
       },
     });
+  }
+  onCompanyNameClick(data:any):void{
+    // sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    console.log('Data received:', data); 
+    console.log('Company ID:', data?.id); 
+    this.router.navigateByUrl(`superAdmin/company/view-superadmin-company?companyID=${data.id}`)
   }
   fetchRegisterPendingCompanyProfiles(): void {
     this.loader.showLoading();

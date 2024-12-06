@@ -180,7 +180,12 @@
                                            <div class="d-flex align-items-center me-auto">
                                              <img [src]="data.logo" alt="Company Logo" class="company-logo rounded me-3" />
                                              <div>
-                                               <h5 class="mb-1">{{ data.name }}</h5>
+                                               <h5 class="job-title-portion" 
+                                               [pTooltip]="data?.name" 
+                                               tooltipPosition="top" 
+                                               (click)="onCompanyNameClick(data)">
+                                               {{ data.name }}
+                                             </h5>
                                                <p class="mb-0 text-muted">Registration date: {{ data.registrationDate | date: 'dd MMM, yyyy' }}</p>
                                                <div class="d-flex justify-content-between align-items-center mt-1">
                                                  <p class="mb-0 text-muted">
@@ -221,7 +226,13 @@
                                                  class="company-logo rounded me-3"
                                                />
                                                <div>
-                                                 <h5 class="mb-1">{{ data.name }}</h5>
+                                                <h5 
+                                                class="job-title-portion" 
+                                                [pTooltip]="data?.name" 
+                                                tooltipPosition="top" 
+                                                (click)="onCompanyNameClick(data)">
+                                                {{ data.name }}
+                                              </h5>
                                                  <p class="mb-0 text-muted">
                                                    Registration date: {{ data.registrationDate | date: 'dd MMM, yyyy' }}
                                                  </p>
