@@ -1773,10 +1773,10 @@ export class PostJobComponent implements OnInit {
     }
 
     this.jobPostFormGroup.controls.requiredSkills.setValue(null);
-    this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+    this.jobPostFormGroup.controls.requiredExperience.setValue(1);
 
     this.jobPostFormGroup.controls.desiredSkills.setValue(null);
-    this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+    this.jobPostFormGroup.controls.desiredExperience.setValue(1);
 
     this.updateFiterSkill();
   }
