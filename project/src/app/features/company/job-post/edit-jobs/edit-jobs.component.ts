@@ -3493,9 +3493,9 @@ export class EditJobsComponent implements OnInit {
     ) {
       err += 'Open Positions, ';
     }
-    // if (!this.jobPostData.expiryDate) {
-    //   err += 'Expiry Date, ';
-    // }
+    if (!this.jobPostData.expiryDate) {
+      err += 'Expiry Date, ';
+    }
     if (!this.jobPostFormGroup.controls.departmentID.value) {
       err += 'Department, ';
     }
