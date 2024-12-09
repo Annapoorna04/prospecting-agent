@@ -133,7 +133,7 @@ export class ViewUserProfileComponent {
     this.userImageUrl = this.images.dummy;
 
     this.route.queryParams.subscribe((params: any) => {
-      
+
       if (params?.userId) {
         this.fethedUser = params?.userId
         this.previewMode = true
@@ -153,8 +153,8 @@ export class ViewUserProfileComponent {
     this.obs = this.basicDetailsFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        
-        
+
+
 
         // if (this.isEditing && this.idEditLoadedFirst) {
         //   this.idEditLoadedFirst = false
@@ -188,7 +188,7 @@ export class ViewUserProfileComponent {
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
         // Handle navigation start event
-        
+
         if (!this.disableSaveButton()) {
           alert('Unsaved changes detected! Please save changes before proceeding.');
           const extras: NavigationExtras = {
@@ -248,7 +248,7 @@ export class ViewUserProfileComponent {
     if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value) {
       this.loadingService.showLoading();
       this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`).subscribe(res => {
-        
+
         this.otpPopup = true;
         // this.toastService.add({
         //   severity: 'success',
@@ -278,8 +278,8 @@ export class ViewUserProfileComponent {
   fetchUserData(userId?: any) {
     this.loadingService.showLoading();
     this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
-      next: (data: any) => { 
-        
+      next: (data: any) => {
+
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
 
@@ -291,14 +291,14 @@ export class ViewUserProfileComponent {
           });
         }
 
-        if(data.data.dateOfBirth){
+        if (data.data.dateOfBirth) {
           this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
         }
         this.clonedFetchedData = JSON.parse(JSON.stringify(this.fetchedData))
         this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
 
         this.userProfile = this.fetchedData.profilePhoto
-        if(this.fetchedData?.profilePhoto){
+        if (this.fetchedData?.profilePhoto) {
           this.CommonService.getFiles(this.fetchedData?.profilePhoto).subscribe({
             next: (res: Blob) => {
               const url = URL.createObjectURL(res);
@@ -310,7 +310,7 @@ export class ViewUserProfileComponent {
               this.validImage = true;
               img.onerror = () => {
                 this.validImage = false;
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
               };
             }, error: (err: Error) => {
               this.validImage = false;
@@ -348,6 +348,7 @@ export class ViewUserProfileComponent {
   }
 
   showDialog() {
+    this.ngOnInit()
     this.visible = true;
     this.setPhoneNumber();
     if (!!this.loginData?.mobile) {
@@ -410,8 +411,8 @@ export class ViewUserProfileComponent {
       this.service.updateCompanyUserProfile(this.imageData, this.fetchedData.userID).subscribe((data: any) => {
         temp.profilePhoto = data.data
         let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
-         userData.profilePhoto = data.data;
-         localStorage.setItem('loginData', JSON.stringify(userData));
+        userData.profilePhoto = data.data;
+        localStorage.setItem('loginData', JSON.stringify(userData));
         this.headerCompnent.setUserImage();
         this.isImageChanged = false;
         this.service.updateCompanyUserNew(temp).subscribe({
@@ -503,11 +504,14 @@ export class ViewUserProfileComponent {
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.basicDetailsFormGroup.controls.stateID.value);
-    
+
   }
 
-  onCountryChange(){
-    this.basicDetailsFormGroup.controls.zipCode.setValue('')
+  onCountryChange() {
+    this.basicDetailsFormGroup.controls.zipCode.setValue('');
+    this.basicDetailsFormGroup.controls.postalCode.setValue('');
+    this.basicDetailsFormGroup.controls.cityID.setValue(null);
+    this.cities = [];
   }
 
   setCities(stateId: number | null): void {
@@ -540,7 +544,7 @@ export class ViewUserProfileComponent {
       this.userSkills.push(skills);
 
     }
-    
+
 
     this.basicDetailsFormGroup.controls.userSkills.reset();
     this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
@@ -570,8 +574,8 @@ export class ViewUserProfileComponent {
   }
 
   preparePayload() {
-    
-    
+
+
     let formObject = {
       ...this.fetchedData,
       ...{
@@ -647,7 +651,7 @@ export class ViewUserProfileComponent {
     }
   }
   handleFileUpload(event: any) {
-    
+
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -667,7 +671,7 @@ export class ViewUserProfileComponent {
           userProfile: this.userImageUrl.split(',')[1],
           userProfileFileType: mime.split('/')[1],
         }
-        
+
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -738,7 +742,7 @@ export class ViewUserProfileComponent {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
-        
+
 
         this.loadingService.hideLoading()
       },
@@ -787,7 +791,7 @@ export class ViewUserProfileComponent {
   currentSelectedLocation: any
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    
+
     this.basicDetailsFormGroup.get('countryID')?.setValue(this.loginData?.countryID)
     this.basicDetailsFormGroup.get('stateID')?.setValue(null)
     this.basicDetailsFormGroup.get('cityID')?.setValue(null)
@@ -795,72 +799,72 @@ export class ViewUserProfileComponent {
     this.loadingService.showLoading();
     try {
       let result = await lastValueFrom(this.service.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
-    this.showSuggestionDropdown = false
-    this.currentSelectedLocation = result?.result
-    this.basicDetailsFormGroup.get('address')?.setValue(result?.result?.name)
-    
-    let temp = result?.result
-    let countryListTemp: any = this.masterData?.countries
-    let selectedCountry: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types?.includes("country")) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        if (selectedCountry.length > 0) {
-          this.basicDetailsFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
-          this.setStates(selectedCountry[0]?.countryID)
+      this.showSuggestionDropdown = false
+      this.currentSelectedLocation = result?.result
+      this.basicDetailsFormGroup.get('address')?.setValue(result?.result?.name)
+
+      let temp = result?.result
+      let countryListTemp: any = this.masterData?.countries
+      let selectedCountry: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types?.includes("country")) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedCountry.length > 0) {
+            this.basicDetailsFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+            this.setStates(selectedCountry[0]?.countryID)
+          }
+        }
+      })
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID
+      })
+
+      let selectedState: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+
+
+          if (selectedState.length > 0) {
+            this.basicDetailsFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+            this.setCities(selectedState[0].stateID)
+          }
+        }
+      })
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID
+      })
+
+      let selectedCity: any
+      for (const e of temp.address_components) {
+        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+
+          if (selectedCity.length > 0) {
+            this.basicDetailsFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
         }
       }
-    })
 
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID
-    })
-
-    let selectedState: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        
-
-        if (selectedState.length > 0) {
-          this.basicDetailsFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
-          this.setCities(selectedState[0].stateID)
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("postal_code")) {
+          this.basicDetailsFormGroup.get('postalCode')?.setValue(e?.long_name)
         }
-      }
-    })
-
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID
-    })
-
-    let selectedCity: any
-    for (const e of temp.address_components) {
-      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        
-        if (selectedCity.length > 0) {
-          this.basicDetailsFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+      })
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("postal_code")) {
-        this.basicDetailsFormGroup.get('postalCode')?.setValue(e?.long_name)
-      }
-    })
-  }
-  catch {
-  } finally {
-    this.loadingService.hideLoading()
-  }
+    catch {
+    } finally {
+      this.loadingService.hideLoading()
+    }
   }
 
   async serachLocations(data: any) {
@@ -882,7 +886,7 @@ export class ViewUserProfileComponent {
 
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.service.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    
+
   }
 
 }
