@@ -473,9 +473,16 @@ export class BotInterviewComponent {
 
   onInterviewCompleted(){
     this.interviewCompleted = false;
+    this.stopCamera();
     this.rotuer.navigateByUrl('/home')
-    if (isPlatformBrowser(this.platformId)) {
-      window.location.reload();
+  }
+
+  stopCamera() {
+    if (this.stream) {
+      this.stream.getTracks().forEach(track => track.stop());
+      this.videoElement.nativeElement.srcObject = null;
+      this.stream = null;
+      this.isCameraOn = false;
     }
   }
 
