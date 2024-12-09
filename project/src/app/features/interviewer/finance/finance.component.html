@@ -30,7 +30,7 @@
                                     <div class="p-input-icon-right w-100">
                                         <i class="pi pi-search"></i>
                                         <input pInputText type="text" formControlName="searchParameter"
-                                            placeholder="Search by Interviewer name / Job Code" style="padding-right: 35px;" />
+                                            placeholder="Search by Job name / Job Code" style="padding-right: 35px;" />
                                     </div>
                                     <hr>
         
@@ -51,7 +51,6 @@
                                             </div>
                                         </div>
                                     </p-panel>
-                                    <hr>
                                     <hr>
                                     <div class="mt-auto apply-clear-filter">
                                         <button (click)="onApplyFilterClick()" pButton pRipple type="button"
@@ -117,7 +116,12 @@
                                         <div class="row">
                                             <div class="col-12 col-sm-12 col-md-12">
                                                 <div style="color: #1BA80F; font-weight: 500;">{{data.companyName}}</div>
-                                                <div style="font-weight: 500;" class="mt-1">{{data.jobTitle}}</div>
+                                                <div class="d-flex align-items-baseline">
+                                                    <div style="font-weight: 500;" class="mt-1 me-2">{{data.jobTitle}}</div>
+                                                        <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
+                                                        class="job-code fs-14">(Job Code:
+                                                        {{data?.jobPostCode}})</div>
+                                                    </div>
                                             </div>
                                             <div class="col-12 col-sm-6 col-md-4">
                                                 <div>Interview Date: <span class="fw-500">{{data.interviewDate | date: 'mediumDate'}}</span></div>
