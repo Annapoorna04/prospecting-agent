@@ -209,6 +209,7 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   openBasicUpdateModal() {
+    this.ngOnInit();
     this.showBasicUpdateData = true;
     this.modalType = 'Basic Details';
     if (!!this.loginData?.user?.mobile) {
@@ -247,7 +248,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.userProfile = interviewerDetails.data.user.profilePhoto
         this.containerName = interviewerDetails.data.user.containerName
 
-        if(interviewerDetails.data.user.profilePhoto){
+        if (interviewerDetails.data.user.profilePhoto) {
           this.commonService.getFiles(interviewerDetails.data.user.profilePhoto).subscribe({
             next: (res: Blob) => {
               const url = URL.createObjectURL(res);
@@ -259,7 +260,7 @@ export class InterviewerProfileComponent implements OnInit {
               this.validImage = true;
               img.onerror = () => {
                 this.validImage = false;
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
               };
             },
             error: (err) => {
@@ -267,7 +268,7 @@ export class InterviewerProfileComponent implements OnInit {
               console.error('Error loading image', err);
             }
           });
-        } 
+        }
 
         this.pdfUrl = interviewerDetails.data?.user?.resume
         this.interviewerDetails = interviewerDetails
@@ -340,76 +341,76 @@ export class InterviewerProfileComponent implements OnInit {
     this.interviewerFormGroup.get('postalCode')?.setValue(null)
     this.spinnerService.showLoading();
     try {
-    let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
-    this.showSuggestionDropdown = false
-    this.currentSelectedLocation = result?.result
-    this.interviewerFormGroup.get('address')?.setValue(result?.result?.name)
+      let result = await lastValueFrom(this.companyService.getPlaceDetailLocal(this.currentSelectedLocation.place_id))
+      this.showSuggestionDropdown = false
+      this.currentSelectedLocation = result?.result
+      this.interviewerFormGroup.get('address')?.setValue(result?.result?.name)
 
-    let temp = result?.result
+      let temp = result?.result
 
 
-    let countryListTemp: any = this.masterData?.countries
-    let selectedCountry: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types?.includes("country")) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        if (selectedCountry.length > 0) {
-          this.interviewerFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
-          this.setStates(selectedCountry[0]?.countryID)
+      let countryListTemp: any = this.masterData?.countries
+      let selectedCountry: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types?.includes("country")) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedCountry.length > 0) {
+            this.interviewerFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+            this.setStates(selectedCountry[0]?.countryID)
+          }
+        }
+      })
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID
+      })
+
+      let selectedState: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+
+          if (selectedState.length > 0) {
+            this.interviewerFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+            this.setCities(selectedState[0].stateID)
+          }
+        }
+      })
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID
+      })
+
+      let selectedCity: any
+      for (const e of temp.address_components) {
+        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCity.length > 0) {
+            this.interviewerFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
         }
       }
-    })
 
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID
-    })
-
-    let selectedState: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-
-        if (selectedState.length > 0) {
-          this.interviewerFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
-          this.setCities(selectedState[0].stateID)
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("postal_code")) {
+          this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
         }
-      }
-    })
-
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID
-    })
-
-    let selectedCity: any
-    for (const e of temp.address_components) {
-      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCity.length > 0) {
-          this.interviewerFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+      })
+    } catch { }
+    finally {
+      this.spinnerService.hideLoading()
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("postal_code")) {
-        this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
-      }
-    })
-  }catch {}
-  finally {
-    this.spinnerService.hideLoading()
-  }
   }
 
   async serachLocations(data: any) {
-    if(!data) return
+    if (!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
@@ -672,10 +673,10 @@ export class InterviewerProfileComponent implements OnInit {
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
 
-    
+
   }
 
-  onCountryChange(){
+  onCountryChange() {
     this.interviewerFormGroup.controls.postalCode?.setValue('')
   }
 
@@ -976,7 +977,7 @@ export class InterviewerProfileComponent implements OnInit {
               detail: error.error.message,
               life: 2500
             });
-            this.deleteModal= false;
+            this.deleteModal = false;
             this.ngOnInit();
           }
         })
@@ -1009,15 +1010,15 @@ export class InterviewerProfileComponent implements OnInit {
             //     }
             //   })
             // } 
-              this.spinnerService.hideLoading();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Skills update',
-                detail: data.message,
-                life: 2500
-              });
-              this.ngOnInit();
-              this.showModal = false;
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Skills update',
+              detail: data.message,
+              life: 2500
+            });
+            this.ngOnInit();
+            this.showModal = false;
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1058,8 +1059,8 @@ export class InterviewerProfileComponent implements OnInit {
               summary: 'Employment added',
               detail: 'Employment added successfully.',
               life: 2500
-            }); 
-            this.showModal=false
+            });
+            this.showModal = false
             this.ngOnInit();
           },
           error: (error: any) => {
@@ -1085,10 +1086,10 @@ export class InterviewerProfileComponent implements OnInit {
                     summary: 'Employment added',
                     detail: data.message,
                     life: 2500
-                  }); 
-                  this.showModal=false
+                  });
+                  this.showModal = false
                   this.ngOnInit();
-                  
+
                 },
                 error: (error: any) => {
                   this.spinnerService.hideLoading();
@@ -1108,8 +1109,8 @@ export class InterviewerProfileComponent implements OnInit {
                 detail: data.message,
                 life: 2500
               });
-              this.showModal=false
-                  this.ngOnInit();
+              this.showModal = false
+              this.ngOnInit();
             }
 
           },
@@ -1565,18 +1566,20 @@ export class InterviewerProfileComponent implements OnInit {
     // }
     this.spinnerService.showLoading()
 
-    let formObject = { ...this.interviewerFormGroup.value,
-      mobile:  `+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`,
-      phone:  `+${this.selectedCountry}-${this.interviewerFormGroup.value.phone}`,
-       ...this.professionalDetailsFormGroup.value }
+    let formObject = {
+      ...this.interviewerFormGroup.value,
+      mobile: `+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`,
+      phone: `+${this.selectedCountry}-${this.interviewerFormGroup.value.phone}`,
+      ...this.professionalDetailsFormGroup.value
+    }
     formObject.language = formObject?.language?.toString()
 
     if (this.imageData) {
       this.candidateService.updateCompanyUserProfile(this.imageData, formObject.userID).subscribe((data: any) => {
         formObject.profilePhoto = data.data
         let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
-         userData.user.profilePhoto = data.data;
-         localStorage.setItem('loginData', JSON.stringify(userData));
+        userData.user.profilePhoto = data.data;
+        localStorage.setItem('loginData', JSON.stringify(userData));
         this.headerCompnent.setUserImage();
         this.candidateService.putInterviewerbasicDetails(formObject).subscribe({
           next: (data: any) => {
@@ -1610,7 +1613,7 @@ export class InterviewerProfileComponent implements OnInit {
           this.toastService.add({
             severity: 'success',
             summary: 'Basic details update',
-            detail: data.message|| 'Your basic details were updated successfully.',
+            detail: data.message || 'Your basic details were updated successfully.',
             life: 2500
           });
           setTimeout(() => {
@@ -1685,7 +1688,7 @@ export class InterviewerProfileComponent implements OnInit {
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     const totalSkills = [...new Set([...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID)])];
     let uniqueSkills: any;
-    if(this.modalFunctionality == 'add'){
+    if (this.modalFunctionality == 'add') {
       uniqueSkills = totalSkills
     } else {
       uniqueSkills = selectedSkills
