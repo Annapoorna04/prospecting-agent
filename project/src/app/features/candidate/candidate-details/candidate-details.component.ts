@@ -239,7 +239,7 @@ export class CandidateDetailsComponent implements OnInit {
           this.imageUpload.nativeElement.click();
           if (this.mymenu) {
             let temp: any
-            this.mymenu.toggle(temp);
+            this.mymenu?.toggle(temp);
           }
         }
       }
@@ -1261,7 +1261,7 @@ export class CandidateDetailsComponent implements OnInit {
   async initiateIdCamera() {
     if (this.mymenu) {
       let temp: any
-      this.mymenu.toggle(temp);
+      this.mymenu?.toggle(temp);
     }
     await this.setupDevicesid();
     this.idCameraInitialized = true
