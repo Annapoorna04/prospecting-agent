@@ -1,5 +1,5 @@
 import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
@@ -1573,6 +1573,21 @@ export class InterviewerDetailsComponent implements OnInit {
     const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+  }
+
+  twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value as string;
+    const regex = /^\d{12}$/; // Only digits and exactly 12 characters
+    return value && !regex.test(value) ? { twelveDigits: true } : null;
+  }
+
+  onIDcardChange(event: any){
+    if(event.value == 'Aadhar Card'){
+      this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
+    } else {
+      this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
+    }
+    this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
   }
 
 }

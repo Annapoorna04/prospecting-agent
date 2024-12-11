@@ -810,7 +810,7 @@
                                                     <label style="margin: 0px !important;" for="id-type">ID Type<span
                                                             class="mandatory">*</span></label>
                                                     <p-dropdown [options]="IdType"
-                                                        [ngClass]="{ 'ng-dirty ng-invalid': verificationFromGroup.get('documentType')?.invalid && verificationFromGroup.get('documentType')?.touched }"
+                                                        [ngClass]="{ 'ng-dirty ng-invalid': verificationFromGroup.get('documentType')?.invalid && verificationFromGroup.get('documentType')?.touched }" (onChange)="onIDcardChange($event)"
                                                         formControlName="documentType" [optionLabel]="'name'"
                                                         [optionValue]="'value'" [placeholder]="'Id type'"
                                                         [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
@@ -837,10 +837,17 @@
                                                             </small>
                                                         </ng-container>
                                                         <ng-container errorMessages>
-                                                            <small class="block text-danger"
+                                                            @if(verificationFromGroup.get('documentNumber')?.errors?.['pattern']){
+                                                                <small class="block text-danger"
                                                                 *ngIf="verificationFromGroup.get('documentNumber')?.errors?.['pattern']">Please
                                                                 enter valid id number.
                                                             </small>
+                                                            } @else{
+                                                                <small class="block text-danger"
+                                                                *ngIf="verificationFromGroup.get('documentNumber')?.errors?.['twelveDigits']">Please
+                                                                enter valid id number.
+                                                            </small>
+                                                            } 
                                                         </ng-container>
                                                     </hb-textinput>
                                                 </div>
