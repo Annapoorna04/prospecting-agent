@@ -19,6 +19,7 @@ import { InterviewerService } from "../../interviewer/interviewer.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
 import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
+import { CandidateService } from "../../candidate/candidate.service";
 
 @Component({
   selector: 'hb-interviews',
@@ -215,7 +216,8 @@ export class InterviewsComponent implements OnInit {
     private toastService: MessageService,
     private availabilityService: AvailabilityService,
     private interviewService: InterviewerService,
-    private commonService: CommonService) {
+    private commonService: CommonService,
+    private candidateService: CandidateService) {
     this.route.queryParams.subscribe((params: any) => {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
@@ -729,7 +731,7 @@ export class InterviewsComponent implements OnInit {
           interviewerUserID: interviewData.interviewerID,
           jobPostID: interviewData.jobPostID
         }
-        this.interviewService.cancelbyinterviewer(payload).subscribe({
+        this.candidateService.cancelinterviewbycandidate(payload).subscribe({
           next: (res: any) => {
             if (res.success) {
               this.loader.hideLoading();
