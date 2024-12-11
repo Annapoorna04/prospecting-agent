@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
 import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -1876,6 +1876,22 @@ export class CandidateDetailsComponent implements OnInit {
       );
       return match ? match.skillName : null; // Return correctly cased match or null
     }).filter(skill => skill !== null) as any; // Remove nulls
+  }
+
+   twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value as string;
+    const regex = /^\d{12}$/; // Only digits and exactly 12 characters
+    return value && !regex.test(value) ? { twelveDigits: true } : null;
+  }
+
+  onIDcardChange(event: any){
+    const documentNumberControl = this.verificationFromGroup.get('documentNumber');
+    if(event.value == 'Aadhar Card'){
+      this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
+    } else {
+      this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
+    }
+    this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
   }
 
 }
