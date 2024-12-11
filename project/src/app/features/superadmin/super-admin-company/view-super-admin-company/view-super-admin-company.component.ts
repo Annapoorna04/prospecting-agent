@@ -70,6 +70,7 @@ export class ViewSuperAdminCompanyComponent {
   locationToDelete: any;
   selectedCountry: any;
   mode: string = '';
+  fetchedData:any;
   imageEdited: boolean = false
   cities?: ICity[] = [];
   showCompanyBenefitsModal: boolean = false;
@@ -277,8 +278,37 @@ export class ViewSuperAdminCompanyComponent {
     const companyIDNumber = Number(companyID);
     this.companyService.getcompany(companyIDNumber).subscribe({next:(response:any)=>{
       this.currentCompany = response.data;
+      this.fetchedData = response.data.companyLogo
+      console.log("res",response)
+      
+      if(this.currentCompany?.companyLogo){
+        // this.currentCompany = this.mapResponseToSubCompanyList(data);
+        this.CommonService.getFiles(this.fetchedData).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.companyLogoUrl = url;
+              console.log(" this.userImageUrl", this.companyLogoUrl)
+            };
+            this.validImage = true;
+            img.onerror = () => {
+              this.validImage = false;
+              URL.revokeObjectURL(url); 
+            };
+          }, error: (err: Error) => {
+            this.validImage = false;
+          }
+        })
+      }
     }})
   }
+  // getRegistercomapny(){
+  //   this.companyService.getRegisterAdminProfile().subscribe({next:(response:any)=>{
+  //     this.currentCompany = response.data
+  //   }})
+  // }
   loadCompanyData(companyID: string): void {
     console.log(`Loading data for company ID: ${companyID}`);
     // API call to fetch company data goes here
@@ -669,8 +699,8 @@ export class ViewSuperAdminCompanyComponent {
     const companyProfiles = res?.data?.companyProfiles || [];
     return companyProfiles.map((profile: any) => ({
       id: profile.companyID || 0,
-      logo: profile.companyLogoPath
-        ? `path-to-your-base-url/${profile.companyLogoPath}`
+      logo: profile.companyLogo
+        ? `path-to-your-base-url/${profile.companyLogo}`
         : '../../../../assets/icons/logo-1 1.svg',
       name: profile.companyName || 'Unknown Company',
       email: profile.email || 'Email Not Available',
@@ -680,6 +710,31 @@ export class ViewSuperAdminCompanyComponent {
       status: profile.status || 'Unknown Status',
       location: profile.address || 'Location Not Available',
     }));
+  }
+  mapResponseToRegisterCompanyList(res: any): any[] {
+    const companyProfiles = res?.data?.companyProfiles || [];
+    return companyProfiles.map((profile: any) => ({
+      id: profile.companyID || 0,
+      logo: profile.companyLogo || '../../../../assets/icons/logo-1 1.svg',
+      name: profile.companyName || 'Unknown Company',
+      registrationDate: profile.registeredDate
+        ? this.formatDate(profile.registeredDate)
+        : 'N/A',
+      plan: profile.currentPlan || 'N/A',
+      location: profile.address || 'Location Not Available',
+    }));
+  }
+  private formatDate(dateString: string): string {
+    if (!dateString) {
+      return 'Date Not Available'; // Handle missing dates gracefully
+    }
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  
   }
   back(){
     window.history.back();

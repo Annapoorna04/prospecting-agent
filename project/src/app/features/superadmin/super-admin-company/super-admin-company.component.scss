@@ -41,7 +41,11 @@ h5 {
   
   /* Custom alignment for the rows */
   .d-flex.align-items-center {
-    gap: 50px; /* Add a small gap between elements for better spacing */
+    gap: 31px; /* Add a small gap between elements for better spacing */
+  }
+  .filter{
+    display: flex;
+    
   }
   
   
@@ -100,6 +104,17 @@ h5 {
   }  
   ::ng-deep .p-paginator  {
     background-color: unset;
+  }
+  .mbsc-button-icon > *,
+  .mbsc-button-icon > * > * {
+    // For custom icon markup
+    height: 100%;
+  }
+  .apply-clear-filter{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   
