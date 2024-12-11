@@ -1281,8 +1281,8 @@ export class CandidateProfileComponent implements OnInit {
             this.spinnerService.hideLoading();
             this.toastService.add({
               severity: 'success',
-              summary: 'Employment added',
-              detail: data.message,
+              summary: 'Employment',
+              detail: 'Employment added successfully.',
               life: 2500,
             });
           },
@@ -1309,8 +1309,8 @@ export class CandidateProfileComponent implements OnInit {
                     this.ngOnInit();
                     this.toastService.add({
                       severity: 'success',
-                      summary: 'Employment added',
-                      detail: data.message,
+                      summary: 'Employment',
+                      detail: 'Employment added successfully.',
                       life: 2500,
                     });
                   },
@@ -1330,8 +1330,8 @@ export class CandidateProfileComponent implements OnInit {
               this.ngOnInit();
               this.toastService.add({
                 severity: 'success',
-                summary: 'Employment update',
-                detail: data.message,
+                summary: 'Employment',
+                detail: 'Employment updated successfully.',
                 life: 2500,
               });
             }
@@ -1377,8 +1377,8 @@ export class CandidateProfileComponent implements OnInit {
             this.ngOnInit();
             this.toastService.add({
               severity: 'success',
-              summary: 'Education added',
-              detail: data.message,
+              summary: 'Education',
+              detail: 'Education added successfully.',
               life: 2500,
             });
             // window.location.reload();
@@ -1406,8 +1406,8 @@ export class CandidateProfileComponent implements OnInit {
                     this.spinnerService.hideLoading();
                     this.toastService.add({
                       severity: 'success',
-                      summary: 'Education added',
-                      detail: data.message,
+                      summary: 'Education',
+                      detail: 'Education added successfully.',
                       life: 2500,
                     });
                   },
@@ -1425,13 +1425,11 @@ export class CandidateProfileComponent implements OnInit {
               this.spinnerService.hideLoading();
               this.toastService.add({
                 severity: 'success',
-                summary: 'Education update',
-                detail: data.message,
+                summary: 'Education',
+                detail: 'Education updated successfully.',
                 life: 2500,
               });
             }
-
-            window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1468,8 +1466,8 @@ export class CandidateProfileComponent implements OnInit {
               this.spinnerService.hideLoading();
               this.toastService.add({
                 severity: 'success',
-                summary: 'Permit added',
-                detail: data.message,
+                summary: 'Work Permit',
+                detail: 'Work permit added successfully',
                 life: 2500,
               });
               this.showModal = false;
@@ -1496,8 +1494,8 @@ export class CandidateProfileComponent implements OnInit {
                     this.spinnerService.hideLoading();
                     this.toastService.add({
                       severity: 'success',
-                      summary: 'Permit added',
-                      detail: data.message,
+                      summary: 'Work Permit',
+                      detail: 'Work permit updated successfully',
                       life: 2500,
                     });
                     this.showModal = false;
@@ -1517,13 +1515,13 @@ export class CandidateProfileComponent implements OnInit {
               this.spinnerService.hideLoading();
               this.toastService.add({
                 severity: 'success',
-                summary: 'Permit update',
-                detail: data.message,
+                summary: 'Work Permit',
+                detail: 'Work permit updated successfully.',
                 life: 2500,
               });
+              this.showModal = false;
+              this.ngOnInit();
             }
-
-            window.location.reload();
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1623,7 +1621,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            window.location.reload();
+            this.ngOnInit()
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1649,7 +1647,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            window.location.reload();
+            this.ngOnInit()
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1675,7 +1673,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            window.location.reload();
+            this.ngOnInit()
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1701,7 +1699,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            window.location.reload();
+            this.ngOnInit()
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1727,7 +1725,7 @@ export class CandidateProfileComponent implements OnInit {
               detail: data.message,
               life: 2500,
             });
-            window.location.reload();
+            this.ngOnInit()
           },
           error: (error: any) => {
             this.spinnerService.hideLoading();
@@ -1740,6 +1738,7 @@ export class CandidateProfileComponent implements OnInit {
           },
         });
     }
+    this.deleteModal = false;
   }
 
   updateMenuItems() {
@@ -1949,10 +1948,10 @@ export class CandidateProfileComponent implements OnInit {
                 life: 2500,
               });
               // setTimeout(() => {
-              //   this.showBasicUpdateData = false
-              //   this.ngOnInit();
-              // })
-              window.location.reload();
+                //   this.ngOnInit();
+                // })
+              this.showBasicUpdateData = false
+              this.ngOnInit();
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
