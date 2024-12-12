@@ -2292,7 +2292,7 @@ export class EditJobsComponent implements OnInit {
 
     console.log({interviews: this.jobInterviewRounds, req: this.requiredListSkills })
     // let missingSkills = false;
-
+    this.jobInterviewRounds = this.jobInterviewRounds.filter((x: any) => !x.isDeleted);
       for (const x of this.jobInterviewRounds) {
         if (x.interviewType === 1) {
           const hasAllSkills = this.requiredListSkills.every((skill: any) =>
@@ -3542,6 +3542,8 @@ export class EditJobsComponent implements OnInit {
       });
       return;
     }
+
+    this.jobInterviewRounds = this.jobInterviewRounds.filter((x: any) => !x.isDeleted);
     
     for (const x of this.jobInterviewRounds) {
       if (x.interviewType === 1) {
