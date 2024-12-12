@@ -78,6 +78,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { name: 'Interview Round Is Complete', value: 'Selected' },
     { name: 'Interview Completed', value: 'InterviewCompleted' },
     { name: 'Rescheduled', value: 'Rescheduled' },
+    { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
   ]
 
   interviewStatus = [
@@ -658,7 +659,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   getStatus(statusName: string) {
-    return this.jobStatus.find((status: any) => status?.value == statusName)?.name;
+    return this.jobStatus.find((status: any) => status?.value == statusName)?.name || statusName;
   }
 
   handleNavigation(targetUrl: string): void {
