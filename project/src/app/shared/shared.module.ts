@@ -73,6 +73,7 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
 import { SlotSelectionPopupComponent } from './components/slot-selection-popup/slot-selection-popup.component';
 import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
 import { TitlecasePipe } from './pipes/titlecase.pipe';
+import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes.directive';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -129,7 +130,8 @@ import { TitlecasePipe } from './pipes/titlecase.pipe';
     MfAuthenticatorComponent,
     SlotSelectionPopupComponent,
     TrimDialCodeDirective,
-    TitlecasePipe
+    TitlecasePipe,
+    NoConsecutiveDashesDirective 
   ],
   imports: [
     FullCalendarModule,
@@ -221,7 +223,8 @@ import { TitlecasePipe } from './pipes/titlecase.pipe';
     MfAuthenticatorComponent,
     AutoCompleteModule,
     SlotSelectionPopupComponent,
-    TitlecasePipe
+    TitlecasePipe,
+    NoConsecutiveDashesDirective
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
 })
