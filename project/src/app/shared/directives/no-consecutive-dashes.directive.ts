@@ -37,17 +37,10 @@ export class NoConsecutiveDashesDirective {
       event.preventDefault();
       return;
     }
-  }
 
-  // Listen to the 'blur' event to remove a trailing dash when the input loses focus
-  @HostListener('blur')
-  onBlur(): void {
-    const input = this.el.nativeElement as HTMLInputElement;
-    const value = input.value.trim();
-
-    // Remove trailing dash if present
-    if (value.endsWith('-')) {
-      input.value = value.slice(0, -1);
+    if (currentValue[cursorPosition] === '-') {
+      event.preventDefault();
+      return;
     }
   }
 

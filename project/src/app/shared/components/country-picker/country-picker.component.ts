@@ -1728,6 +1728,13 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   handleBlur(event: any) {
     this.elementBlurred = true;
+
+    const value = this.fb.get('searchControl')?.value.trim()
+    setTimeout(() => {
+      if (value.endsWith('-')) {
+        this.fb.get('searchControl')?.setValue(value.slice(0, -1))
+      }
+    }, 100)
   }
 
   ngOnChanges(changes: SimpleChanges): void {
