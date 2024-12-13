@@ -7,6 +7,7 @@ export interface IJobPostFormGroup {
     joiningPeriod: FormControl<number | null>;
     industry: FormControl<number | null>;
     jobType: FormControl<number | null>;
+    currency: FormControl<string>;
     status: FormControl<string | null>;
     aboutCompany: FormControl<string | null>;
     jobTitle: FormControl<string | null>;
@@ -78,6 +79,7 @@ export interface IJobPost {
     industryID: number
     jobTypeID: number
     status: string
+    currency: string
     aboutCompany: string
     title: string
     userID: number

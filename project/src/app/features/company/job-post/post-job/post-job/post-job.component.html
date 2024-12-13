@@ -39,8 +39,19 @@
                   </ng-container>
                 </hb-dropdown>
               </div>
-              <!--  -->
-              <div class="col-lg-4 col-md-6 mt-2">
+              <div class="col-lg-2 mt-2">
+                <hb-dropdown [label]="'Currency'" [required]="true" optionValue="value"
+                  [control]="jobPostFormGroup.controls.currency" optionLabel="name"
+                  [options]="currencyList" placeholder="Select Currency" [filter]="true"
+                  requiredErrorMessage="This field cannot be left blank.">
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostFormGroup.controls.currency?.errors?.['required']">This
+                      field cannot be left blank.</small>
+                  </ng-container>
+                </hb-dropdown>
+            </div>
+              <div class="col-lg-2 col-md-6 mt-2">
                 <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true"
                   [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"
                   [placeholder]="'Enter compensation'"></hb-numeric>

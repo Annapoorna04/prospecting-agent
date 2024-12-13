@@ -184,7 +184,11 @@ export class PostJobComponent implements OnInit {
       ],
     },
   };
-
+  currencyList: any[] = [
+    { name: '$ Dollar', symbol: '$', value: "1" },
+    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+  ];
+  currencyFilter = true;
   numberOfQuestions = [
     {
       label: 10,
@@ -2136,11 +2140,6 @@ export class PostJobComponent implements OnInit {
 
   //Saving as Draft Job Post
   saveDraft(): void {
-    //console.log('Save Post Job:', this.jobPostFormGroup);
-    //console.log(
-    //   'Job Benefits:',
-    //   this.jobPostFormGroup.controls.jobBenefits.value
-    // );
     this.isDraftJob = true;
     const draft = this.isDraftJob;
     this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);

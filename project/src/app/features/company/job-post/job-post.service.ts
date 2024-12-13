@@ -52,7 +52,7 @@ import { CandidatePayload } from '../../candidate/candidate';
   providedIn: 'root',
 })
 export class JobPostService {
-  constructor(private store: Store<IAppState>, private http: HttpClient) { }
+  constructor(private store: Store<IAppState>, private http: HttpClient) {}
 
   getJobPostFormGroup(
     jobPostData: IJobPostDetailView | null = null
@@ -74,6 +74,10 @@ export class JobPostService {
 
       compensation: new FormControl(
         { value: jobPostData ? jobPostData.maxPay : null, disabled: false },
+        { nonNullable: true }
+      ),
+      currency: new FormControl(
+        { value: jobPostData ? jobPostData.currency || '1' : '1', disabled: false },
         { nonNullable: true }
       ),
       interviewRound: new FormControl(
@@ -169,13 +173,13 @@ export class JobPostService {
           params.formGroup.controls.workPlace.value === RemoteLocationId
             ? []
             : params.locations.map((l) => {
-              return {
-                jobPostID: 0,
-                countryID: l.country.value,
-                stateID: l.state.value,
-                cityID: l.city.value,
-              } as IJobPostLocation;
-            });
+                return {
+                  jobPostID: 0,
+                  countryID: l.country.value,
+                  stateID: l.state.value,
+                  cityID: l.city.value,
+                } as IJobPostLocation;
+              });
 
         const jobPostQualifications: IJobPostQualification[] =
           this.getQulaificationsPayload(params.qualifications);
@@ -200,6 +204,7 @@ export class JobPostService {
             params.formGroup.controls.joiningPeriod.value ?? 0
           ),
           maxPay: Number(params.formGroup.controls.compensation.value),
+          currency: params.formGroup.controls.currency.value || '1',
           minPay: 0,
           modeOfWork: Number(params.formGroup.controls.workPlace.value),
           modifiedBy: createdBy,
@@ -316,9 +321,9 @@ export class JobPostService {
               params.jobPostData.jobPostQualifications.find(
                 (f) =>
                   f.qualificationID ===
-                  params.qualificationControls.qualification.value &&
+                    params.qualificationControls.qualification.value &&
                   f.specializationID ===
-                  params.qualificationControls.specialization.value
+                    params.qualificationControls.specialization.value
               )?.jobPostQualificationID ?? 0;
 
             if (jobPostQualificationID === 0 && params.currentUpdateData) {
@@ -577,8 +582,7 @@ export class JobPostService {
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');
-    if (loginData)
-      loginData = JSON.parse(loginData);
+    if (loginData) loginData = JSON.parse(loginData);
     return loginData?.companyID || null;
   }
 
@@ -587,20 +591,21 @@ export class JobPostService {
     return this.http.get<TJobPostNewResponse[]>(url);
   }
 
-   getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
+  getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
     return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
   }
 
-  getJobPostByJobPostIdClient(jobPostID: number): Observable<TJobPostDetailView> {
+  getJobPostByJobPostIdClient(
+    jobPostID: number
+  ): Observable<TJobPostDetailView> {
     const url = `${environment.aggBaseUrl}/JobPosting/getByPublicPostingId`;
     return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
-
   }
 
   getCurrentCompany() {
     let localData: any = localStorage.getItem('hiperbrains-state');
-    localData = JSON.parse(localData)
+    localData = JSON.parse(localData);
     return localData?.core?.companies.currentCompany;
   }
 
@@ -609,12 +614,10 @@ export class JobPostService {
     return this.http.get<CandidatePayload>(url);
   }
 
-
   scheduleInterview(payload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/createV2`;
     return this.http.post<CandidatePayload>(url, payload);
   }
-
 
   deleteLocation(jobPostLocationID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;
@@ -641,27 +644,37 @@ export class JobPostService {
     return this.http.delete<any>(url);
   }
 
-  checkCreditSufficient(companyCode: string, featureCode: string = 'CREATEJOB') {
+  checkCreditSufficient(
+    companyCode: string,
+    featureCode: string = 'CREATEJOB'
+  ) {
     const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
     return this.http.get<any>(url);
   }
 
   getjobsdashboard(filterParams: any) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsdashboard`, filterParams);
+    return this.http.post<any>(
+      `${environment.aggBaseUrl}/JobPosting/getjobsdashboard`,
+      filterParams
+    );
   }
 
   getjobsummary(filterParams: any) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsummary`, filterParams);
+    return this.http.post<any>(
+      `${environment.aggBaseUrl}/JobPosting/getjobsummary`,
+      filterParams
+    );
   }
 
-  getinterviewsforjobpost(jobPostID: number){
-    return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewsforjobpost?jobPostID=${jobPostID}`);
+  getinterviewsforjobpost(jobPostID: number) {
+    return this.http.get<any>(
+      `${environment.aggBaseUrl}/JobPosting/getinterviewsforjobpost?jobPostID=${jobPostID}`
+    );
   }
-
 }
 
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;
 export type TJobPostDetailView = Prettier<DataResponseType<IJobPostDetailView>>;
-export type TJobPostNewResponse = Prettier<DataResponseType<IJobPostNewResponse>>;
-
-
+export type TJobPostNewResponse = Prettier<
+  DataResponseType<IJobPostNewResponse>
+>;

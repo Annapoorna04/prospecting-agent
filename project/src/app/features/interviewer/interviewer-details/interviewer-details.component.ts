@@ -107,11 +107,10 @@ export class InterviewerDetailsComponent implements OnInit {
     { name: 'Diploma', value: 'Diploma' }
   ]
   currencyList: any[] = [
-    { name: '$ Dollar', value: '1' },
-    // { name: 'Indian Rupees (IRs.)', value: '2' },
-    // { name: '€ Euro', value: '3' }
-  ]
-
+    { name: '$ Dollar', symbol: '$', value: "1" },
+    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+  ];
+// { name: '€ Euro', value: '3' }
   months = [
     { name: "January", number: 1, value: "January" },
     { name: "February", number: 2, value: "February" },

@@ -11,6 +11,7 @@ export interface IJobPostFormGroup {
   industry: FormControl<number | null>;
   jobTitle: FormControl<string>;
   jobType: FormControl<number | null>;
+  currency: FormControl<string>;
   compensation: FormControl<number | null>;
   interviewRound: FormControl<number>;
   payScalePeriod: FormControl<number | null>;
@@ -83,6 +84,7 @@ export interface IJobPost {
   joiningPeriod: number;
   maxPay: number;
   minPay: number;
+  currency?: string;
   modeOfWork: number;
   modifiedBy: string;
   modifiedDate: Date;
@@ -147,6 +149,7 @@ export interface IJobPostDetailView {
     rounds: number
     departmentID: number
     compensation: number
+    currency: string
     expiryDate: Date | null
     isDraftJob: boolean
     isAutomatic: boolean

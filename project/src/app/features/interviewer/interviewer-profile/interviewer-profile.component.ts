@@ -91,7 +91,8 @@ export class InterviewerProfileComponent implements OnInit {
 
   currencyList: any[] = [
     { name: '$ Dollar', symbol: '$', value: "1" },
-  ]
+    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+  ];
 
   noticePeriod: any[] = [
     { name: '1 Month', value: 1 },
