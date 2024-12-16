@@ -25,6 +25,7 @@ export class SidebarComponent {
   Temppage?: string;
   loggedUser:any
   userRole: string = 'SUPER_ADMIN';
+  userType: string = '';
   constructor(private store: Store<IAppState>, private rotuer: Router, public companySerice: CompanyService, @Inject(PLATFORM_ID) private platformId: Object) {
 
   }

@@ -16,7 +16,7 @@
         <ul *ngIf="loggedInUser?.userType !=='CANDIDATE'" class="nav flex-column sidebar-nav">
             <li class="nav-item">
                 <a class="nav-link" 
-                   routerLink="/company/dashboard" 
+                [routerLink]="userType === 'CANDIDATE'? '/company/dashboard' : '/superAdmin/dashboard'"
                    routerLinkActive="active"
                    [routerLinkActiveOptions]="{exact: true}" 
                    (click)="sidebarCollapse()">

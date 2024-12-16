@@ -80,6 +80,7 @@ export class AuthenticateComponent implements AfterViewInit {
 
   changeTab(event: any) {
     event.index === 0 ? this.router.navigate(['login', this.pageType]) : this.router.navigate(['signup', this.pageType]);
+    
   }
   images = {
     compbg: `${environment.imageSrc}/compnay-log-bg.png`,

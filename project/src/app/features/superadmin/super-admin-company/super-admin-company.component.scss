@@ -116,5 +116,19 @@ h5 {
     flex-wrap: wrap;
     justify-content: center;
   }
+  .filter-panel {
+    ::ng-deep .p-panel-toggler {
+      width: inherit;
+      height: inherit;
+    }
+  
+    ::ng-deep .p-panel-header {
+      margin-bottom: 6px;
+    }
+  }
+  .info-detail{
+    width: 100%;
+  }
+
 
   

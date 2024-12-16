@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Payload } from 'echarts';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { RegisterCompany, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse } from './super-admin-company/super-admin-company.component';
+import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse } from './super-admin-company/super-admin-company.component';
 
 @Injectable({
   providedIn: 'root'
@@ -23,5 +23,10 @@ export class SuperAdminServiceService {
     const aggeBaseUrl =`${environment.aggBaseUrl}/Company/getRegisterPendingCompanyProfileForSuperAdmin`
     return this.httpClient.post<RegisterCompany>(aggeBaseUrl, registercomapany)
   }
+  getStatisticsData(companyId:string | undefined):Observable<any>{
+    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics??companyID=${companyId}`;
+    return this.httpClient.get<StatisticData>(aggeBaseUrl)
+  }
 
-}
+  }
+  

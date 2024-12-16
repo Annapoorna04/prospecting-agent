@@ -22,8 +22,23 @@
                      <hr>
                      <div class="p-input-icon-right w-100">
                         <i class="pi pi-search"></i>
-                        <input pInputText type="text" [(ngModel)]="filterPayload.searchParameter"
-                           placeholder="Search by Company Name/Location" style="padding-right: 35px;" />
+                        <ng-container *ngIf="activeIndex === 0; else registeredSearch">
+                           <input 
+                             pInputText 
+                             type="text" 
+                             [(ngModel)]="filterPayload.searchParameter"
+                             placeholder="Search by Company Name/Location" 
+                             style="padding-right: 35px;" />
+                         </ng-container>
+                         
+                         <ng-template #registeredSearch>
+                           <input 
+                             pInputText 
+                             type="text" 
+                             [(ngModel)]="filterRegisteredPayload.searchParameter"
+                             placeholder="Search by Company Name/Location" 
+                             style="padding-right: 35px;" />
+                         </ng-template>
                      </div>
                      <hr>
                      <p-panel #toggleablePanel [toggleable]="false">
@@ -46,24 +61,28 @@
                            <span class="mb-2">Company Status</span>
                         </ng-template>
                         <ul>
+                         
                            <ng-container *ngFor="let companyStatus of companyStatusCount; let i = index;">
                               <li class="filter mb-1">
-                                 <input [id]="'-companystatus' + i" type="checkbox"
-
-                                 [checked]="checkedCompanyStatus[companyStatus.companyStatus]"
-                                    class="me-2 mb-2 checkbox" (change)="onChangeCompanyStatus(companyStatus, $event)">
-                                 <div class="filter-fields d-flex justify-content-between w-100">
-                                    <span>
-                                       <label [for]="'-companystatus' + i">
-                                          {{ companyStatus?.companyStatus }}
-                                       </label>
-                                    </span>
-                                    <span>
-                                       {{ companyStatus?.count }} 
-                                    </span>
-                                 </div>
+                                <input 
+                                  [id]="'-companystatus' + i" 
+                                  type="checkbox"
+                                  [checked]="checkedCompanyStatus[companyStatus.companyStatus] "
+                                  class="me-2 mb-2 checkbox" 
+                                  (change)="onChangeCompanyStatus(companyStatus, $event)">
+                                <div class="filter-fields d-flex justify-content-between w-100">
+                                  <span>
+                                    <label [for]="'-companystatus' + i">
+                                      {{ companyStatus?.companyStatus }}
+                                    </label>
+                                  </span>
+                                  <span>
+                                    {{ companyStatus?.count }} 
+                                  </span>
+                                </div>
                               </li>
-                           </ng-container>
+                            </ng-container>
+                            
                         </ul>
                      </p-panel>
                      <hr>
@@ -75,7 +94,7 @@
                            <ng-container *ngFor="let planType of planTypeCount; let i = index;">
                               <li class="filter mb-1">
                                  <input [id]="'-plantype' + i" type="checkbox"
-                                    [checked]="checkedPlanType[planType.planType]" class="me-2 mb-2 checkbox"
+                                    [checked]="checkedPlanType[planType.currentPlan]" class="me-2 mb-2 checkbox"
                                     (change)="onChangePlanType(planType, $event)">
                                  <div class="filter-fields d-flex justify-content-between w-100">
                                     <span>
@@ -116,140 +135,246 @@
                      <div style="gap: 20px;">
                         <div class="title company-tile">
                            <div>
+                             
                               <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
                                  <div class="tile dashboard mt-2">
-                                    <div class="d-flex justify-content-between align-items-center  flex-wrap"
-                                       style="gap: 20px;">
-                                       <div class="d-flex flex-row flex-wrap" style="gap: 4px;">
-                                          <!-- <input id="-selectall" type="checkbox" style="width: 16px; height: 16px;" />
-                                           <label for="-selectall"><span style="white-space: nowrap;">Select All</span></label> -->
-                                       </div>
-                                       <div class="d-flex align-items-center flex-wrap" style="gap: 20px;">
-                                          
-                                          <div class="d-flex flex-row  align-items-center  flex-wrap"
-                                             style="gap: 10px;">
-                                             <span>Show</span>
-                                             <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'"
-                                                [control]="filterFormGroup.controls.pageSize" [optionValue]="'value'"
-                                                [showClear]="false" style="width: 100px;"
-                                                (onChange)="filterPayload.pageOffSet = 1"
-                                                (onChange)="onPageSizeChange($event)">
-                                             </hb-dropdown>
-                                             <!-- <hb-dropdown [optionLabel]="'name'"
-                                                 [optionValue]="'value'" [showClear]="false"
-                                                 style="width: 100px;"></hb-dropdown> -->
-                                          </div>
-                                          <div class="d-flex flex-row  align-items-center  flex-wrap"
-                                             style="gap: 10px;">
-                                             <span>Sort by</span>
-                                             <span>
-                                                <hb-dropdown [options]="sortByOption" [optionLabel]="'name'"
-                                                   [showClear]="false" [control]="filterFormGroup.controls.sortBy"
-                                                   [optionValue]="'value'"
-                                                   (onChange)="onChangeSortBy($event,activeIndex)"></hb-dropdown>
-                                                <!-- <hb-dropdown [optionLabel]="'name'" [showClear]="false" [optionValue]="'value'"></hb-dropdown> -->
-                                             </span>
-                                          </div>
-                                       </div>
+                                    <!-- Header Row -->
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                                      <!-- Select All Checkbox and Bulk Action -->
+                                      <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
+                                        <!-- Select All Checkbox -->
+                                        <div class="d-flex align-items-center" style="gap: 4px;">
+                                          <p-checkbox 
+                                            [(ngModel)]="selectAllState" 
+                                            [ngModelOptions]="{standalone: true}" 
+                                            [binary]="true"
+                                            inputId="selectAllCheckbox" 
+                                            (onChange)="onSelectAll($event)">
+                                          </p-checkbox>
+                                          <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
+                                        </div>
+                                        
+                                        <!-- Bulk Action Dropdown -->
+                                        <!-- <div>
+                                          <hb-dropdown 
+                                            [options]="bulkActionOptions" 
+                                            [optionLabel]="'name'" 
+                                            [optionValue]="'value'" 
+                                            [control]="filterFormGroup.controls.bulkAction" 
+                                            [showClear]="false" 
+                                            style="width: 150px;" 
+                                            placeholder="Bulk action">
+                                          </hb-dropdown>
+                                        </div> -->
+                                      </div>
+                                  
+                                      <!-- Show and Sort By Options -->
+                                      <div class="d-flex align-items-center flex-wrap" style="gap: 20px;">
+                                        <!-- Show Dropdown -->
+                                        <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                          <span>Show</span>
+                                          <hb-dropdown 
+                                            [options]="pageSizeOption" 
+                                            [optionLabel]="'name'" 
+                                            [optionValue]="'value'" 
+                                            [control]="filterFormGroup.controls.pageSize" 
+                                            [showClear]="false" 
+                                            style="width: 100px;" 
+                                            (onChange)="onPageSizeChange($event)">
+                                          </hb-dropdown>
+                                        </div>
+                                  
+                                        <!-- Sort By Dropdown -->
+                                        <div class="d-flex flex-row align-items-center" style="gap: 10px;">
+                                          <span>Sort by</span>
+                                          <hb-dropdown 
+                                            [options]="sortByOption" 
+                                            [optionLabel]="'name'" 
+                                            [optionValue]="'value'" 
+                                            [control]="filterFormGroup.controls.sortBy" 
+                                            [showClear]="false" 
+                                            style="width: 150px;" 
+                                            (onChange)="onChangeSortBy($event,activeIndex)">
+                                          </hb-dropdown>
+                                        </div>
+                                      </div>
                                     </div>
-                                 </div>
-                                 <p-tabPanel header="Subscribed">
+                                  </div>
+                                  
+                                  <p-tabPanel header="Subscribed">
                                     <div *ngIf="!subCompanyList?.length" class="mb-3 mt-3 nodata">
-                                       No Data Found.
+                                      No Data Found.
                                     </div>
-
-                                    <div *ngFor="let data of subCompanyList" class="tile"
-                                       style="position:relative;margin: 10px 0px;">
-                                       <div class="company-card ">
-                                          <!-- Checkbox, logo, and company information -->
-                                          <div class="d-flex align-items-center me-auto">
-                                             <img [src]="data.logo" alt="Company Logo"
-                                                class="company-logo rounded me-3" />
-                                             <div>
-                                                <h5 class="job-title-portion" [pTooltip]="data?.name"
-                                                   tooltipPosition="top" (click)="onCompanyNameClick(data)">
-                                                   {{ data.name }}
-                                                </h5>
-                                                <p class="mb-0 text-muted">Registration date: {{ data.registrationDate |
-                                                   date: 'dd MMM, yyyy' }}</p>
-                                                <div class="d-flex justify-content-between align-items-center mt-1">
-                                                   <p class="mb-0 text-muted">
-                                                      Payment date: {{ data.paymentDate | date: 'dd-MM-yyyy' }}
-                                                   </p>
-                                                   <p class="mb-0 text-muted d-flex align-items-center">
-                                                      <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
-                                                   </p>
-                                                </div>
-                                             </div>
-                                             <div class="d-flex justify-content-between align-items-center mt-2">
-                                                <p class="mb-0 ">
-                                                   <strong>Current plan:</strong> <span class="text-primary">{{
-                                                      data.plan }}</span>
-                                                </p>
-                                                <p class="mb-0">
-                                                   <strong>Status:</strong>
-                                                   <span
-                                                      [ngClass]="{'text-success': data.status === 'Active', 'text-danger': data.status === 'Inactive'}">
-                                                      {{ data.status }}
-                                                   </span>
-                                                </p>
-                                             </div>
-
-
+                                  
+                                    <div *ngFor="let data of subCompanyList" class="tile" style="position:relative;margin: 10px 0px;">
+                                      <div class="company-card">
+                                        <!-- Checkbox, logo, and company information -->
+                                        <div class="d-flex align-items-center me-auto info-detail">
+                                          <!-- Checkbox -->
+                                          <div class="me-3">
+                                            <p-checkbox
+                                              [inputId]="'checkbox-' + data.selected"
+                                              name="pizza"
+                                              value="Cheese"
+                                              [(ngModel)]="data.selected"
+                                              [ngModelOptions]="{ standalone: true }"
+                                              (onChange)="onCheckboxChange(data)"
+                                              [binary]="true"
+                                            ></p-checkbox>
                                           </div>
-                                       </div>
-
-                                    </div>
-
-                                 </p-tabPanel>
-                                 <p-tabPanel header="Registration Pending">
-                                    <!-- Checkbox, logo, and company information -->
-                                    <div *ngIf="!registerPendingCompanyList?.length" class="mb-3 mt-3 nodata">
-                                       No Data Found.
-                                    </div>
-                                    <div *ngFor="let data of registerPendingCompanyList" class="tile"
-                                       style="position:relative;margin: 10px 0px;">
-                                       <div class="company-card ">
-                                          <!-- Checkbox, logo, and company information -->
-                                          <div class="d-flex align-items-center me-auto">
-                                             <img [src]="data.logo" alt="Company Logo"
-                                                class="company-logo rounded me-3" />
-                                             <div>
-                                                <h5 class="job-title-portion" [pTooltip]="data?.name"
-                                                   tooltipPosition="top" (click)="onCompanyNameClick(data)">
-                                                   {{ data.name }}
-                                                </h5>
+                                  
+                                          <!-- Logo -->
+                                          <img
+                                            [src]="data.logo ? data.logo : images.dummy"
+                                            alt="Company Logo"
+                                            class="company-logo rounded me-3"
+                                          />
+                                  
+                                          <!-- Company Details -->
+                                          <div class="w-100">
+                                            <h5
+                                              class="job-title-portion"
+                                              [pTooltip]="data?.name"
+                                              tooltipPosition="top"
+                                              (click)="onCompanyNameClick(data)"
+                                            >
+                                              {{ data.name }}
+                                            </h5>
+                                  
+                                            <!-- Bootstrap Grid for Layout -->
+                                            <div class="row mt-2">
+                                              <!-- First Row -->
+                                              <div class="col-md-4">
                                                 <p class="mb-0 text-muted">
-                                                   Registration date: {{ data.registrationDate | date: 'dd MMM, yyyy' }}
+                                                  <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM, yyyy' }}
                                                 </p>
-                                                <div class="d-flex justify-content-between align-items-start mt-1">
-                                                   <!-- <p class="mb-0 text-muted">
-                                                      Payment date: {{ data.paymentDate | date: 'dd MMM, yyyy' }}
-                                                   </p> -->
-                                                   <p class="mb-0 text-muted d-flex align-items-start">
-                                                      <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
-                                                   </p>
-                                                </div>
-                                             </div>
-                                             <div class="d-flex justify-content-between align-items-center mt-2">
+                                              </div>
+                                              <div class="col-md-4">
+                                                <p class="mb-0 text-muted">
+                                                  <strong>Current plan:</strong> <span class="text-primary">{{ data.plan }}</span>
+                                                </p>
+                                              </div>
+                                              <div class="col-md-4">
                                                 <p class="mb-0">
-                                                   <strong>Current plan:</strong>
-                                                   <span class="text-primary">{{ data.plan }}</span>
+                                                  <strong>Status:</strong>
+                                                  <span
+                                                    [ngClass]="{
+                                                      'text-success': data.status === 'Active',
+                                                      'text-danger': data.status === 'Inactive'
+                                                    }"
+                                                  >
+                                                    {{ data.status }}
+                                                  </span>
                                                 </p>
-                                                <p class="mb-0">
-                                                   <strong>Status:</strong>
-                                                   <span [ngClass]="{
-                                                       'text-success': data.status === 'Active',
-                                                       'text-danger': data.status === 'Pending'
-                                                     }">
-                                                      {{ data.status }}
-                                                   </span>
+                                              </div>
+                                            </div>
+                                  
+                                            <!-- Second Row -->
+                                            <div class="row mt-2">
+                                              <div class="col-md-6">
+                                                <p class="mb-0 text-muted">
+                                                  <strong>Payment date:</strong> {{ data.paymentDate | date: 'dd-MM-yyyy' }}
                                                 </p>
-                                             </div>
+                                              </div>
+                                              <div class="col-md-6">
+                                                <p class="mb-0 text-muted d-flex align-items-center">
+                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
+                                                </p>
+                                              </div>
+                                            </div>
                                           </div>
-                                       </div>
+                                        </div>
+                                      </div>
                                     </div>
-                                 </p-tabPanel>
+                                  </p-tabPanel>
+                                  
+                                  
+                                  <p-tabPanel header="Registration Pending">
+                                    <div *ngIf="!registerPendingCompanyList?.length" class="mb-3 mt-3 nodata">
+                                      No Data Found.
+                                    </div>
+                                  
+                                    <div *ngFor="let data of registerPendingCompanyList" class="tile" style="position:relative;margin: 10px 0px;">
+                                      <div class="company-card">
+                                        <!-- Checkbox, logo, and company information -->
+                                        <div class="d-flex align-items-center me-auto info-detail">
+                                          <!-- Checkbox -->
+                                          <div class="me-3">
+                                            <p-checkbox 
+                                              [inputId]="'checkbox-' + data.selected"
+                                              [(ngModel)]="data.selected" 
+                                              [ngModelOptions]="{standalone: true}" 
+                                              (onChange)="onCheckboxChange(data)"
+                                              [binary]="true">
+                                            </p-checkbox>
+                                          </div>
+                                          
+                                          <!-- Logo -->
+                                          <img 
+                                            [src]="data.logo ? data.logo : images.dummy" 
+                                            alt="Company Logo"
+                                            class="company-logo rounded me-3" 
+                                          />
+                                  
+                                          <!-- Company Details -->
+                                          <div class="w-100">
+                                            <h5 
+                                              class="job-title-portion" 
+                                              [pTooltip]="data?.name"
+                                              tooltipPosition="top" 
+                                              (click)="onCompanyNameClick(data)"
+                                            >
+                                              {{ data.name }}
+                                            </h5>
+                                  
+                                            <!-- Bootstrap Grid for Layout -->
+                                            <div class="row mt-2">
+                                              <!-- First Row -->
+                                              <div class="col-md-4">
+                                                <p class="mb-0 text-muted">
+                                                  <strong>Registration date:</strong> {{ data.registrationDate | date: 'dd MMM, yyyy' }}
+                                                </p>
+                                              </div>
+                                              <div class="col-md-4">
+                                                <p class="mb-0 text-muted">
+                                                  <strong>Current plan:</strong> <span class="text-primary">{{ data.plan }}</span>
+                                                </p>
+                                              </div>
+                                              <div class="col-md-4">
+                                                <p class="mb-0">
+                                                  <strong>Status:</strong>
+                                                  <span
+                                                    [ngClass]="{
+                                                      'text-success': data.status === 'Active',
+                                                      'text-danger': data.status === 'Pending'
+                                                    }"
+                                                  >
+                                                    {{ data.status }}
+                                                  </span>
+                                                </p>
+                                              </div>
+                                            </div>
+                                  
+                                            <!-- Second Row -->
+                                            <div class="row mt-2">
+                                              <!--  
+                                                <p class="mb-0 text-muted d-flex align-items-center">
+                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
+                                                </p>
+                                              </div> -->
+                                              <div class="col-md-6">
+                                                <p class="mb-0 text-muted">
+                                                  <strong>Payment date:</strong> {{ data.paymentDate | date: 'dd-MM-yyyy' }}
+                                                </p>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </p-tabPanel>
+                                  
+                                  
                               </p-tabView>
                            </div>
                         </div>
@@ -259,17 +384,10 @@
                </div>
 
                <div style="position: absolute; top: 10%; right: 2%;">
-
-
-
-
-
-
                </div>
                <div class="d-flex justify-content-center mb-2">
                   <p-paginator (onPageChange)="onPageSubChange($event)" [first]="first" [rows]="rows"
-                     [totalRecords]="subscribeResponse?.totalRecords"
-                      [rowsPerPageOptions]="[10, 20, 30]" />
+                     [totalRecords]="subscribeResponse?.totalRecords" [rowsPerPageOptions]="[10, 20, 30]" />
 
 
                </div>
