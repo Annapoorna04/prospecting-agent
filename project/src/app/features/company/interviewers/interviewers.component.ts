@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../job-post/post-job.service';
@@ -9,13 +9,15 @@ import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { environment } from '../../../../environments/environment';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
+import { isPlatformBrowser } from "@angular/common";
+import { Subscription } from 'rxjs'; 
 
 @Component({
   selector: 'hb-interviewers',
   templateUrl: './interviewers.component.html',
-  styleUrl: './interviewers.component.scss'
+  styleUrl: './interviewers.component.scss',
 })
 export class InterviewersComponent implements OnInit {
 
@@ -126,12 +128,16 @@ export class InterviewersComponent implements OnInit {
   interviewerType: any = []
   interviewerTypeMaster: any = []
   experienceRange: any
+  currentPage: number = 1;
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private renderer: Renderer2, private el: ElementRef) {
   }
 
   ngOnInit(): void {
@@ -183,7 +189,37 @@ export class InterviewersComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("interviewers-filter");
+      if (filterForm) {
+        this.filterForm.setValue(JSON.parse(filterForm))
+        if(this.filterForm.value.minDate) {
+          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        }
+        if(this.filterForm.value.maxDate){
+          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        }
+        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({minDate: null});
+        }
+        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({maxDate: null});
+        }
+        this.experienceRange = [];
+        this.experienceRange.push(this.filterForm.value.minExp)
+        this.experienceRange.push(this.filterForm.value.maxExp)
+        this.displayMinExperience = this.filterForm.value.minExp;
+        this.displayMaxExperience = this.filterForm.value.maxExp;
+        this.first = this.filterForm.value.pageOffSet;
+      }
+    }
     this.fetchAllInterviewers()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.handleNavigation(event.url);
+      }
+    });
   }
 
   buildForm() {
@@ -200,7 +236,7 @@ export class InterviewersComponent implements OnInit {
       companyID: [this.loginData.companyID]
     })
   }
-
+ vel = 1;
   ngAfterViewInit(): void {
     this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
@@ -231,6 +267,9 @@ export class InterviewersComponent implements OnInit {
 
   fetchAllInterviewers() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("interviewers-filter",JSON.stringify(this.filterForm.value));
+    }
     this.service.getAllInterviewers(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -447,4 +486,22 @@ export class InterviewersComponent implements OnInit {
     }
 
   }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/interviewers',
+      '/company/interviewer-profile',
+      '/company/job-seeker-profile',
+      '/company/jobs/view-jobs',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('interviewers-filter');
+    }
+  }
+
 }

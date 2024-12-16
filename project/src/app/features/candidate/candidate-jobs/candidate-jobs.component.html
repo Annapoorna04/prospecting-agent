@@ -89,28 +89,28 @@
                      <span class="bold">Workplace</span>
                      <div class="mt-2 form-check">
                         <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck1">
+                           id="defaultCheck1" [checked]="getCheckedStatus('defaultCheck1')">
                         <label class="mt-1 form-check-label" for="defaultCheck1">
                            Onsite
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="workPlaceChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck2">
+                           id="defaultCheck2" [checked]="getCheckedStatus('defaultCheck2')">
                         <label class="form-check-label" for="defaultCheck2">
                            Remote
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="workPlaceChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck3">
+                           id="defaultCheck3" [checked]="getCheckedStatus('defaultCheck3')">
                         <label class="form-check-label" for="defaultCheck3">
                            Hybrid
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="workPlaceChanged(4,$event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck4">
+                           id="defaultCheck4" [checked]="getCheckedStatus('defaultCheck4')">
                         <label class="form-check-label" for="defaultCheck4">
                            Others
                         </label>
@@ -120,35 +120,35 @@
                      <span class="bold">Job Type</span>
                      <div class="mt-2 form-check">
                         <input (change)="jobTypeChanged(1, $event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck5">
+                           id="defaultCheck5" [checked]="getCheckedStatus('defaultCheck5')">
                         <label class="form-check-label" for="defaultCheck5">
                            Full Time
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="jobTypeChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck6">
+                           id="defaultCheck6" [checked]="getCheckedStatus('defaultCheck6')">
                         <label class="form-check-label" for="defaultCheck6">
                            Contractor
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="jobTypeChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck7">
+                           id="defaultCheck7" [checked]="getCheckedStatus('defaultCheck7')">
                         <label class="form-check-label" for="defaultCheck7">
                            Contract to Hire
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="jobTypeChanged(4, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck8">
+                           id="defaultCheck8" [checked]="getCheckedStatus('defaultCheck8')">
                         <label class="form-check-label" for="defaultCheck8">
                            Freelancing
                         </label>
                      </div>
                      <div class="form-check">
                         <input (change)="jobTypeChanged(5, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck9">
+                           id="defaultCheck9" [checked]="getCheckedStatus('defaultCheck9')">
                         <label class="form-check-label" for="defaultCheck9">
                            Others
                         </label>

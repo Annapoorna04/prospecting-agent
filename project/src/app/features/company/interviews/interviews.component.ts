@@ -10,7 +10,7 @@ import { getDefaultMasterData } from "../../../core/store/master-data/master-dat
 import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
 import { PostJobService } from "../job-post/post-job.service";
-import { ActivatedRoute, Route, Router } from "@angular/router";
+import { ActivatedRoute, NavigationStart, Route, Router } from "@angular/router";
 import { InterviewSchedule } from "../models/company.model";
 import { ConfirmationService, MessageService } from "primeng/api";
 import { CompanyService } from "../services/company.service";
@@ -20,6 +20,7 @@ import { AvailabilityService } from "../../../shared/components/weekly-hours/wee
 import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
+import { Subscription } from "rxjs";
 
 @Component({
   selector: 'hb-interviews',
@@ -203,6 +204,7 @@ export class InterviewsComponent implements OnInit {
   fethedInterviewStatus: any
   startDate: any;
   endDate: any;
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -279,7 +281,32 @@ export class InterviewsComponent implements OnInit {
         maxDate: new Date(this.endDate)
       })
     }
+    if (isPlatformBrowser(this.platformId)) {
+      let filterData = localStorage.getItem("job-interviews-filter");
+      if (filterData) {
+        this.filterForm.setValue(JSON.parse(filterData));
+        if(this.filterForm.value.minDate) {
+          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        }
+        if(this.filterForm.value.maxDate){
+          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        }
+        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({minDate: null});
+        }
+        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({maxDate: null});
+        }
+      }
+    }
     this.fetchAllInterviews()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.handleNavigation(event.url);
+      }
+    });
+
   }
 
 
@@ -356,6 +383,9 @@ export class InterviewsComponent implements OnInit {
     this.loader.showLoading()
     let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
     this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-interviews-filter",JSON.stringify(this.filterForm.value));
+    }
     this.service.getinterviewsforcompany(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -873,6 +903,26 @@ export class InterviewsComponent implements OnInit {
       this.fetchAllInterviews()
     }
 
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/interviews',
+      '/company/job-seeker-profile',
+      '/company/view-interview',
+      '/company/jobs/',
+      '/company/interviewer-profile/',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('job-interviews-filter');
+      localStorage.removeItem('job-summary-filter');
+      localStorage.removeItem('job-seekers-applied-filter');
+    }
   }
 
 }

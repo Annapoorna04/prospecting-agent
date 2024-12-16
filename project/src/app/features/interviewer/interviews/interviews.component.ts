@@ -10,13 +10,14 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { InterviewSchedule } from '../../company/models/company.model';
 import { InterviewerService } from '../interviewer.service';
 import { UserService } from '../../../shared/services/user.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-interviews',
@@ -188,6 +189,7 @@ export class InterviewsComponent implements OnInit {
   };
   loginData: any
   fethedInterviewStatus: any
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -262,7 +264,31 @@ export class InterviewsComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("interviews-filter");
+      if(filterForm){
+        this.filterForm.setValue(JSON.parse(filterForm))
+        if(this.filterForm.value.minDate) {
+          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        }
+        if(this.filterForm.value.maxDate){
+          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        }
+        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({minDate: null});
+        }
+        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({maxDate: null});
+        }
+      }
+    }
     this.fetchAllInterviews()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
 
 
@@ -382,6 +408,9 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("interviews-filter",JSON.stringify(this.filterForm.value));
+    }
     let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
     this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     this.service.getInterviews(this.filterForm.value).subscribe({
@@ -833,5 +862,21 @@ export class InterviewsComponent implements OnInit {
 
   }
 
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/interviewer/interviews',
+      '/interviewer/view-interview',
+      '/interviewer/view-interviewer-feedback',
+      '/interviewer/interviewer-feedback',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('interviews-filter');
+    }
+  }
 
 }

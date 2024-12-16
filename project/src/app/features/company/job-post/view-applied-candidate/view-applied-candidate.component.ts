@@ -184,6 +184,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
+      this.departmentFilterListMaster= JSON.parse(JSON.stringify(this.departmentFilterList))
 
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
@@ -192,6 +193,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
+      this.IndustryFilterListMaster= JSON.parse(JSON.stringify(this.IndustryFilterList))
       
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
@@ -200,6 +202,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
+      this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
 
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
@@ -213,7 +216,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     })
 
     this.buildForm()
-    this.filterForm.patchValue(JSON.parse(localStorage.getItem('filterData') || '{}'));
+    if (isPlatformBrowser(this.platformId)) {
+      const savedForm = localStorage.getItem('job-seekers-applied-filter');
+      if (savedForm) {
+        this.filterForm.setValue(JSON.parse(savedForm));
+        this.setFilterLocation();
+      }
+    }
     this.fetchAllCandidate()
     this.sortCheckedSkillsToTop();
 
@@ -306,6 +315,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   onClearFilterClick() {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("job-seekers-applied-filter");
+    }
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
@@ -313,6 +325,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   fetchAllCandidate() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-seekers-applied-filter",  JSON.stringify(this.filterForm.value));
+    }
     this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -454,6 +469,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchLocation(e: any) {
     let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
+    if(temp.length == 0){
+      temp = JSON.parse(JSON.stringify(this.locationFilterList))
+    }
     if (e.target.value.length >= 1) {
       temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -493,12 +511,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   DepartmentClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.departmentAndRole
     if (e.target.checked) {
-      temp.push(data.departmentName)
+      temp.push(data.departmentID)
       this.filterForm.get('departmentAndRole')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) => element === data.departmentName)
+      ind = temp.findIndex((element: any) => element === data.departmentID)
       temp.splice(ind, 1)
       this.filterForm.get('departmentAndRole')?.setValue(temp)
     }
@@ -506,6 +524,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchDepartment(e: any) {
     let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
+    if(temp.length == 0){
+      temp = JSON.parse(JSON.stringify(this.departmentFilterList))
+    }
     if (e.target.value.length >= 1) {
       temp = temp.filter((item: any) => item.departmentName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -558,6 +579,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
+    console.log("IndustryFilterListMaster::: "+ JSON.stringify(this.IndustryFilterListMaster))
+    console.log("IndustryFilterList::: "+ JSON.stringify(this.IndustryFilterList))
+    if(temp.length == 0){
+      temp = JSON.parse(JSON.stringify(this.IndustryFilterList))
+    }
     if (e.target.value.length >= 1) {
       temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -601,6 +627,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchSkills(e: any) {
     let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
+    if(temp.length == 0){
+      temp = JSON.parse(JSON.stringify(this.skillsFilterList))
+    }
     if (e.target.value.length >= 1) {
       temp = temp.filter((item: any) => item.skillName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -896,6 +925,47 @@ isSameDay(date1: Date, date2: Date): boolean {
         }
       }
   }
+  }
+  setFilterLocation() {
+    let locations = this.filterForm.value.location;
+    if (locations && Array.isArray(locations)) {
+      this.locationFilterList.forEach((item: any) => {
+        if (locations.includes(item.cityID)) {
+          item.display = true;
+        }
+      });
+      this.locationFilterList = this.locationFilterList.filter((item: any) => item.display === true);
+    }else{
+      this.locationFilterList = this.locationFilterListMaster;
+    }
+  }
+
+  setFilterIndustry() {
+    let industries = this.filterForm.value.industry;
+    if (industries && Array.isArray(industries)) {
+      this.IndustryFilterList.forEach((item: any) => {
+        if (industries.includes(item.industryID)) {
+          item.display = true;
+        }
+      });
+      this.IndustryFilterList = this.IndustryFilterList.filter((item: any) => item.display === true);
+    }else{
+      this.IndustryFilterList = this.IndustryFilterListMaster;
+    }
+  }
+
+  setFilterDepartment() {
+    let departments = this.filterForm.value.departmentAndRole;
+    if (departments && Array.isArray(departments)) {
+      this.departmentFilterList.forEach((item: any) => {
+        if (departments.includes(item.departmentID)) {
+          item.display = true;
+        }
+      });
+      this.departmentFilterList = this.departmentFilterList.filter((item: any) => item.display === true);
+    }else{
+      this.departmentFilterList = this.departmentFilterListMaster;
+    }
   }
 
 }

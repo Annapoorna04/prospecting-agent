@@ -11,13 +11,13 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { JobPostService } from '../job-post.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../../shared/services/user.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
 
 interface FilterParametersJobDashboard {
@@ -169,6 +169,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   fethedJobStatus: any
   startDate: any;
   endDate: any;
+  public routerSubscription: Subscription | undefined;
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
@@ -251,6 +252,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    
+
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
       this.jobType.forEach((job: any) => {
@@ -269,8 +272,17 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.loginData = JSON.parse(data);
       }
     }
-
+    let filterData;
+    if (isPlatformBrowser(this.platformId)) {
+      filterData = localStorage.getItem("job-filter");
+    }
+    if(filterData){
+      this.filterParams = JSON.parse(filterData);
+      this.currentDate;
+      this.getJobs();
+    }else{
     this.resetFilterParams();
+    }
     if (this.fethedJobStatus) {
       this.filterParams.status.push(this.fethedJobStatus)
     }
@@ -295,6 +307,12 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.closeJobForm.controls.reason.setValue('Positions fulfilled');
       } else if (x === '2') {
         this.closeJobForm.controls.reason.setValue('Job no longer needed - cancelling');
+      }
+    });
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
       }
     });
   }
@@ -331,16 +349,45 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
 
-    if (ind != -1) {
+    console.log("ind::::"+ind);
+
+    if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
       this.filterParams.status[ind] = 'ACTIVE'
     }
+    let filterData;
+    let isMinDateFromLocalStorage: boolean = false;
+    let isMaxDateFromLocalStorage: boolean = false;
+    if (isPlatformBrowser(this.platformId)) {
+      filterData = localStorage.getItem("job-filter");
+    }
+    if(filterData){
+      const filterParams = JSON.parse(filterData);
+      if(filterParams.minDate){
+        isMinDateFromLocalStorage = true;
+      }
+      if(filterParams.minDate){
+        isMaxDateFromLocalStorage = true;
+      }
+    }
 
-    this.filterParams.minDate = this.filterParams.minDate ? this.formatDate(this.filterParams.minDate) : ''
-    // if(this.filterParams.maxDate < this.currentDate){
+    if(isMinDateFromLocalStorage){
+      this.filterParams.minDate = new Date(this.filterParams.minDate);
+    }else{
+      this.filterParams.minDate = this.filterParams.minDate ? this.formatDate(this.filterParams.minDate) : ''
+    }
+    if(isMaxDateFromLocalStorage){
+      this.filterParams.maxDate = new Date(this.filterParams.maxDate);
+    }else{
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
-    // }
+    }
 
     this.filterParams.searchParameter = this.filterParams?.searchParameter?.trim();
+    
+    this.setFilterValue();
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-filter",JSON.stringify(this.filterParams));
+    }
+
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
         //console.log('job dashboard', response);
@@ -448,6 +495,28 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  setFilterValue(): void {
+    //for Job Status
+    this.filterParams.status.forEach((jobStaus) => {
+      if(jobStaus == 'ACTIVE'){
+        jobStaus = 'OPEN';
+      }
+      this.checkedJobStatus[jobStaus]  = true;
+    });
+
+    //for Job Type
+    this.filterParams.jobTypeID.forEach((jobType) => {
+      this.checkedJobType[jobType] = true;
+    });
+
+    //for Job posted by
+    this.filterParams.jobPostedby.forEach((jobPosted) => {
+      this.checkedJobPosted[jobPosted] = true;
+    });
+
+    console.log("this.filterParams.maxDate:::"+this.filterParams.maxDate)
+  }
+
   ngAfterViewInit(): void {
     this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
@@ -530,12 +599,36 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   onChangeJobStatus(jobStatus: any, event: Event) {
     this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
+    if(jobStatus.jobStatus === 'OPEN'){
+      this.checkedJobStatus['ACTIVE'] = (event.target as HTMLInputElement).checked;
+    }
     if ((event.target as HTMLInputElement).checked) {
       this.filterParams.status.push(jobStatus.jobStatus);
     } else {
       this.filterParams.status = this.filterParams.status.filter(
         (status) => status !== jobStatus.jobStatus
       );
+      this.removeStatus(jobStatus.jobStatus);
+    }
+  }
+
+  removeStatus(paramStatus: string): void {
+    let tempStack: string[] = [];
+    if(paramStatus === 'OPEN'){
+      paramStatus = 'ACTIVE';
+    }
+    while (this.filterParams.status.length > 0) {
+      const item = this.filterParams.status.pop();
+      if (item === paramStatus) {
+        break;
+      }
+      if (item !== undefined) {
+        tempStack.push(item);
+      }
+    }
+
+    while (tempStack.length > 0) {
+      this.filterParams.status.push(tempStack.pop()!);
     }
   }
 
@@ -547,6 +640,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams.jobTypeID = this.filterParams.jobTypeID.filter(
         (type) => type !== jobType.jobTypeID
       );
+      this.removeStatus(jobType.jobTypeID);
     }
   }
 
@@ -558,6 +652,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams.jobPostedby = this.filterParams.jobPostedby.filter(
         (postedBy) => postedBy !== jobPostedBy.createdBy
       );
+      this.removeStatus(jobPostedBy.createdBy);
     }
     //console.log('filter', this.filterParams);
   }
@@ -754,5 +849,24 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     new Date(date).getTimezoneOffset() * 60000
 )
   }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/job-seeker-profile',
+      '/company/jobs/view-jobs',
+      '/company/jobs',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('job-filter');
+      localStorage.removeItem('job-seekers-applied-filter');
+      localStorage.removeItem('job-summary-filter');
+    }
+  }
+
 
 }

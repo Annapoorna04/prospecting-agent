@@ -9,7 +9,7 @@ import { selectMasterData } from "../../../core/store/master-data/master-data.se
 import { getDefaultMasterData } from "../../../core/store/master-data/master-data.state";
 import { IMasterData } from "../../../shared/models/master-data.model";
 import { LoadingSpinnerService } from "../../../shared/services/loading-spinner.service";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, NavigationStart, Router } from "@angular/router";
 import { PostJobService } from "../../company/job-post/post-job.service";
 import { InterviewSchedule } from "../../company/models/company.model";
 import { ConfirmationService, MessageService } from "primeng/api";
@@ -17,6 +17,7 @@ import { CandidateService } from "../candidate.service";
 import { UserService } from "../../../shared/services/user.service";
 import { AvailabilityService } from "../../../shared/components/weekly-hours/weekly-hour.service";
 import { CommonService } from "../../../shared/services/common.service";
+import { Subscription } from "rxjs";
 
 @Component({
   selector: 'hb-interviews-jobseeker',
@@ -196,6 +197,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   loginData: any
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -258,6 +260,24 @@ export class JobSeekerInterviewsComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("interviews-filter");
+      if(filterForm){
+        this.filterForm.setValue(JSON.parse(filterForm))
+        if(this.filterForm.value.minDate) {
+          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        }
+        if(this.filterForm.value.maxDate){
+          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        }
+        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({minDate: null});
+        }
+        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({maxDate: null});
+        }
+      }
+    }
     this.activatedRoute.queryParams.subscribe((params: any) => {
       if(params.from || params.to) {
         this.filterForm.patchValue({
@@ -272,6 +292,11 @@ export class JobSeekerInterviewsComponent implements OnInit {
       }
     });
     this.fetchAllInterviews()
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.handleNavigation(event.url);
+      }
+    });
   }
 
   onChangeDate() {
@@ -399,6 +424,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("interviews-filter",JSON.stringify(this.filterForm.value));
+    }
     let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
     this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     this.service.getInterviews(this.filterForm.value).subscribe({
@@ -863,6 +891,23 @@ export class JobSeekerInterviewsComponent implements OnInit {
       this.fetchAllInterviews()
     }
 
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/jobseeker/interviews',
+      '/jobseeker/view-interview',
+      '/jobseeker/view-feedback',
+      '/jobseeker/add-feedback',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('interviews-filter');
+    }
   }
 
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -11,8 +11,10 @@ import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { environment } from '../../../../environments/environment';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
+import { isPlatformBrowser } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-job-seeker-list',
@@ -97,12 +99,14 @@ export class JobSeekerListComponent implements OnInit {
     dummy: `${environment.imageSrc}/dummy-user.png`
   };
   totalRecords: number = 0;
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
     private commonService: CommonService,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    @Inject(PLATFORM_ID) private platformId: Object) {
   }
 
   ngOnInit(): void {
@@ -145,7 +149,19 @@ export class JobSeekerListComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("job-seeker-filter");
+      if(filterForm){
+        this.filterForm.setValue(JSON.parse(filterForm))
+      }
+    }
     this.fetchAllCandidate()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
 
   buildForm() {
@@ -218,6 +234,9 @@ export class JobSeekerListComponent implements OnInit {
 
   fetchAllCandidate() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-seeker-filter",JSON.stringify(this.filterForm.value));
+    }
     this.service.getJobSeeker(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -565,6 +584,21 @@ export class JobSeekerListComponent implements OnInit {
   mailTo(email: string) {
     if (email) {
       window.location.href = `mailto:${email}`;
+    }
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/job-seeker',
+      '/company/job-seeker-profile',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('job-seeker-filter');
     }
   }
 }

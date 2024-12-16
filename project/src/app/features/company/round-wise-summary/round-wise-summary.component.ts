@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Inject, Input, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
 import { JobPostService } from '../job-post/job-post.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-round-wise-summary',
@@ -103,6 +104,7 @@ export class RoundWiseSummaryComponent {
     private store: Store<IAppState>,
     private jobPostService: JobPostService,
     private availabilityService: AvailabilityService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ){
 
   }
@@ -149,10 +151,19 @@ export class RoundWiseSummaryComponent {
     })
 
     this.buildForm();
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("job-summary-filter");
+      if(filterForm){
+        this.filterForm.setValue(JSON.parse(filterForm))
+      }
+    }
     this.fetchAllRounds();
   }
 
   fetchAllRounds(){
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-summary-filter",JSON.stringify(this.filterForm.value));
+    }
     this.jobPostService.getjobsummary(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {

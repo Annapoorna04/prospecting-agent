@@ -1,15 +1,16 @@
-import { Component, ElementRef, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { JobSearcher, SearchJobResponse } from '../candidate';
 import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../shared/services/common.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-candidate-jobs',
@@ -58,6 +59,7 @@ export class CandidateJobsComponent {
   params: any
   searchValue: any = ''
   suggestions: any[] = []
+  public routerSubscription: Subscription | undefined;
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
@@ -123,7 +125,23 @@ export class CandidateJobsComponent {
     this.cities = this.candidateService.getCities();
 
     this.configureExperienceRange();
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("candidate-jobs-filter");
+      if(filterForm){
+        this.jobSearcherPayload = JSON.parse(filterForm);
+        this.displayMaxExperience = this.jobSearcherPayload.maxExp;
+        this.displayMinExperience = this.jobSearcherPayload.minExp;
+        this.searchValue = this.jobSearcherPayload.searchParam;
+        this.selectedCountry = this.jobSearcherPayload.countryID;
+      }
+    }
     this.onSearch(false);
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
   increaseAppliedJobCount(count: number) {
     this.searchJobResponse.data.totalApplied = count;
@@ -205,6 +223,9 @@ export class CandidateJobsComponent {
       sortByNew: this.isSortByNew,
       searchParam: this.searchValue ? this.searchValue : ''
     };
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("candidate-jobs-filter",JSON.stringify(this.jobSearcherPayload));
+    }
     this.clonedSalaryRange = JSON.parse(JSON.stringify(this.salaryRange));
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
@@ -305,10 +326,84 @@ export class CandidateJobsComponent {
     this.candidateService.jobsuggestions(event.query).subscribe({
       next: (res: any) => {
         this.suggestions = res.data;
+        console.log("this.suggestions:::"+this.suggestions);
       }, error: (err: Error) => {
 
       }
     })
   }
+
+  getCheckedStatus(checkboxId: string) {
+    this.jobSearcherPayload.modeOfWork = this.jobSearcherPayload.modeOfWork.map(item => item.toString());
+    this.jobSearcherPayload.jobTypeID = this.jobSearcherPayload.jobTypeID.map(item => item.toString());
+    switch (checkboxId) {
+      case 'defaultCheck1':
+        if (this.jobSearcherPayload.modeOfWork.includes('1')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck2':
+        if (this.jobSearcherPayload.modeOfWork.includes('2')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck3':
+        if (this.jobSearcherPayload.modeOfWork.includes('3')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck4':
+        if (this.jobSearcherPayload.modeOfWork.includes('4')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck5':
+        if (this.jobSearcherPayload.jobTypeID.includes('1')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck6':
+        if (this.jobSearcherPayload.jobTypeID.includes('2')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck7':
+        if (this.jobSearcherPayload.jobTypeID.includes('3')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck8':
+        if (this.jobSearcherPayload.jobTypeID.includes('4')) {
+          return true;
+        }
+        break;
+      case 'defaultCheck9':
+        if (this.jobSearcherPayload.jobTypeID.includes('5')) {
+          return true;
+        }
+        break;
+      default:
+        return false;
+        break;
+    }
+    return false;
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/jobseeker/candidate-jobs',
+      '/jobseeker/view-job-details',
+      '/jobseeker/applied-jobs',
+      '/jobseeker/saved-jobs',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('candidate-jobs-filter');
+    }
+}
 }
 

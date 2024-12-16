@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
@@ -10,13 +10,14 @@ import { roles, userRoles, userRoleConstants } from '../../../shared/constants/s
 import { ICountry } from '../../../shared/models/master-data.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import { environment } from '../../../../environments/environment';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
+import { isPlatformBrowser } from "@angular/common";
 
 @Component({
   selector: 'hb-company-users',
@@ -29,7 +30,7 @@ export class CompanyUsersComponent {
   userUploadTemplate: string = '';
 
   userListForm: FormGroup = new FormGroup({})
-
+  public routerSubscription: Subscription | undefined;
   constructor(
     public companyService: CompanyService,
     private toastService: MessageService,
@@ -37,7 +38,8 @@ export class CompanyUsersComponent {
     private router: Router,
     private fb: FormBuilder,
     private confirmationService: ConfirmationService,
-    private userService: UserService
+    private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (this.loginData)
       this.loginData = JSON.parse(this.loginData);
@@ -127,6 +129,13 @@ export class CompanyUsersComponent {
       action: [null],
       companyID: [this.loginData?.companyID],
     })
+
+    if (isPlatformBrowser(this.platformId)) {
+      const searchForm = localStorage.getItem("company-users-filter");
+      if(searchForm){
+      this.searchForm.setValue(JSON.parse(searchForm))
+      }
+    }
     this.getCompanyUsers()
 
     this.obs = this.searchForm.controls['searchStr'].valueChanges
@@ -146,7 +155,11 @@ export class CompanyUsersComponent {
         });
       }
     })
-
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
   allRoles: any
 
@@ -168,6 +181,9 @@ export class CompanyUsersComponent {
 
   getCompanyUsers() {  
     this.loadingService.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("company-users-filter",JSON.stringify(this.searchForm.value));
+    }
 
     let formObject = <any>{}
     formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
@@ -750,4 +766,18 @@ export class CompanyUsersComponent {
     })
     return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
   }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/users',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('company-users-filter');
+    }
+}
 }
