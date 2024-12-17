@@ -64,6 +64,7 @@
     "ng2-pdfjs-viewer": "^17.0.3",
     "ngx-doc-viewer": "^15.0.1",
     "ngx-echarts": "^17.1.0",
+    "ngx-mask": "^19.0.4",
     "ngx-quill": "^24.0.4",
     "ngx-toastr": "^18.0.0",
     "primeflex": "^3.3.1",

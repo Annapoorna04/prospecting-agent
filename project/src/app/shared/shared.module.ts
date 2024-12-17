@@ -74,6 +74,7 @@ import { SlotSelectionPopupComponent } from './components/slot-selection-popup/s
 import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
 import { TitlecasePipe } from './pipes/titlecase.pipe';
 import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes.directive';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -150,7 +151,8 @@ import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes
     PdfJsViewerModule,
     NgxDocViewerModule,
     NgOtpInputModule,
-    AutoCompleteModule
+    AutoCompleteModule,
+    NgxMaskDirective
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
@@ -224,8 +226,9 @@ import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes
     AutoCompleteModule,
     SlotSelectionPopupComponent,
     TitlecasePipe,
-    NoConsecutiveDashesDirective
+    NoConsecutiveDashesDirective,
+    NgxMaskDirective
   ],
-  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
+  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })
 export class SharedModule { }

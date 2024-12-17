@@ -17,6 +17,7 @@ import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 import { demoInterceptor } from './core/helpers/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { domainUrlInterceptor } from './core/helpers/domain-url.interceptor';
+import {provideEnvironmentNgxMask} from 'ngx-mask'
 
 export default class CustomUrlSerializer implements UrlSerializer {
   private _defaultUrlSerializer: DefaultUrlSerializer = new DefaultUrlSerializer();
@@ -44,6 +45,7 @@ const inMemoryScrollingFeature: InMemoryScrollingFeature =
 export const appConfig: ApplicationConfig = {
   providers: [
     provideToastr(),
+    provideEnvironmentNgxMask(),
     provideRouter(routes, inMemoryScrollingFeature),
     provideClientHydration(withHttpTransferCacheOptions({ includePostRequests: true })),
     provideHttpClient(withInterceptors([demoInterceptor])),
