@@ -6,6 +6,7 @@ import { DashboardComponent } from "./dashboard/dashboard.component";
 import { SuperAdminCompanyComponent } from "./super-admin-company/super-admin-company.component";
 import { PrimeNgModule } from "../../shared/primeng.module";
 import { ViewSuperAdminCompanyComponent } from "./super-admin-company/view-super-admin-company/view-super-admin-company.component";
+import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-admin-jobseekers.component";
 
 @NgModule({
     declarations: [
@@ -13,6 +14,7 @@ import { ViewSuperAdminCompanyComponent } from "./super-admin-company/view-super
         DashboardComponent,
         SuperAdminCompanyComponent,
         ViewSuperAdminCompanyComponent,
+        SuperAdminJobseekersComponent
         
         
     ],

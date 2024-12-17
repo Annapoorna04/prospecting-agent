@@ -150,7 +150,11 @@ export class ViewSuperAdminCompanyComponent {
     this.loadingService.showLoading();
     this.companyService.getcompany(companyIDNumber).subscribe({
       next: (response: any) => {
+        this.loadingService.hideLoading();
         this.currentCompany = response.data;
+        this.locations = response.companyLocations
+        this.companyBenefits =  [...response.data.companyBenefits];
+        this.updateLocation();
         this.fetchedData = response.data.companyLogo
         console.log("res", response)
 
@@ -177,9 +181,14 @@ export class ViewSuperAdminCompanyComponent {
             }
           })
         }
+        
 
       }
     })
+  }
+  updateLocation() {
+    let temp = [...this.currentCompany.companyLocations];
+    this.locations = temp.filter((e: any) => !e?.isDeleted);
   }
   getStatistic(companyId: string | undefined): void {
     this.superAdminServiceService.getStatisticsData(companyId).subscribe({

@@ -44,7 +44,7 @@
                               <span class="material-symbols-outlined yellow me-2">
                                 location_on </span
                               ><span>{{
-                                currentUser?.countryID
+                                currentCompany?.countryID
                                   | idToNamePipe : "countryID"
                                   | async
                               }}</span>
@@ -262,13 +262,11 @@
                                             location.streetAddress
                                         }},{{
                                           location.cityID
-                                            | idToNamePipe : "cityID"
-                                            | async
+                                            
                                         }},
                                         {{
                                           location.stateID
-                                            | idToNamePipe : "stateID"
-                                            | async
+                                            
                                         }},
                                         {{
                                           location.countryID
