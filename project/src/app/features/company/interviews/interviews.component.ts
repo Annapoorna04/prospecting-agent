@@ -324,7 +324,7 @@ export class InterviewsComponent implements OnInit {
       pageOffSet: [1],
       pageSize: [10],
       jobPostID: [Number(this.jobPostID)],
-      sortBy: [true],
+      sortBy: [false],
       bulkAction: ['Reschedule'],
       interviewType: [[]],
       interviewStatus: [this.fethedInterviewStatus ? [...this.fethedInterviewStatus] : []],
