@@ -227,15 +227,15 @@ export class CreateProfileSecondScreenComponent implements OnInit {
 
   onSave() {
     //uncomment
-    // if (this.isVerified !== 'verified') {
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Verification',
-    //     detail: 'Please verify your Mobile number before proceeding further.',
-    //     life: 3000
-    //   });
-    //   return
-    // }
+    if (this.isVerified == 'notverified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.loadingService.showLoading();
     this.companyService
       .uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile)
@@ -356,10 +356,14 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
+    if(e.countryCode == '+91'){
+      this.isVerified = ''
+    } else {
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
       //uncomment
-      // this.checkMobileVerified();
+      this.checkMobileVerified();
     }
+  }
   }
 
   handleFileUpload(event: any) {

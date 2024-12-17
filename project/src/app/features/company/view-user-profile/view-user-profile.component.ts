@@ -365,15 +365,15 @@ export class ViewUserProfileComponent {
   onUpdate() {
     // this.visible = false;
     //uncomment
-    // if (this.isVerified !== 'verified') {
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Verification',
-    //     detail: 'Please verify your Mobile number before proceeding further.',
-    //     life: 3000
-    //   });
-    //   return
-    // }  
+    if (this.isVerified == 'notverified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }  
     this.basicDetailsFormGroup.markAllAsTouched()
     if (this.basicDetailsFormGroup.invalid) {
       return
@@ -567,10 +567,14 @@ export class ViewUserProfileComponent {
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
+    if(e.countryCode == '+91'){
+      this.isVerified = ''
+    } else {
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
       //uncomment
-      // this.checkMobileVerified();
+      this.checkMobileVerified();
     }
+  }
   }
 
   preparePayload() {

@@ -1685,6 +1685,6 @@
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
     [resizable]="false" [modal]="true">
     <hb-otp-verification [phone]="this.interviewerFormGroup?.value?.mobile"
-        [countryCode]="interviewerFormGroup?.get('phoneISDCode').value"
+        [countryCode]="interviewerFormGroup?.get('mobileISDCode').value"
         (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
 </p-dialog>

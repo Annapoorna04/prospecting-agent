@@ -518,9 +518,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       ?.setValue(e.countryCode.substring(1));
     this.selectedCountry = e.countryCode.substring(1);
     this.isPhoneValid = e.validNumber;
+    if(e.countryCode == '+91'){
+      this.isVerified = ''
+    } else {
     if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
     }
-
+  }
     console.log(this.companyProfileForm);
   }
 
@@ -608,19 +612,19 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   onSave() {
     //uncomment
-    // if (this.isVerified !== 'verified') {
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Verification',
-    //     detail: 'Please verify your Mobile number before proceeding further.',
-    //     life: 3000,
-    //   });
-    //   return;
-    // }
+    if (this.isVerified == 'notverified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000,
+      });
+      return;
+    }
     this.companyProfileForm.markAllAsTouched();
 
     //uncomment
-    // if (this.companyProfileForm.invalid || !this.isPhoneValid) return;
+    if (this.companyProfileForm.invalid || !this.isPhoneValid) return;
 
     if (this.companyProfileForm.invalid) return;
     if (this.companyProfileForm.valid) {

@@ -18,8 +18,8 @@ export class InterviewerService {
 
 trimDialCode(value: string, dialCode: string | undefined): string {
   if (dialCode) {
-    const cleanedDialCode = dialCode.replace('+', '');
-    if (value.startsWith(cleanedDialCode)) {
+    const cleanedDialCode = dialCode?.replace('+', '');
+    if (value?.startsWith(cleanedDialCode)) {
       return value.substring(cleanedDialCode.length);
     }
   }

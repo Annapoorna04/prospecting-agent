@@ -774,15 +774,15 @@ export class InterviewerDetailsComponent implements OnInit {
   async submitinterviewerDetails() {
     if (this.activeSection == 1) {
       //uncomment
-      // if (this.isVerified !== 'verified') {
-      //   this.toastService.add({
-      //     severity: 'error',
-      //     summary: 'Verification',
-      //     detail: 'Please verify your Mobile number before proceeding further.',
-      //     life: 3000
-      //   });
-      //   return
-      // }
+      if (this.isVerified == 'notverified') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Verification',
+          detail: 'Please verify your Mobile number before proceeding further.',
+          life: 3000
+        });
+        return
+      }
       // this.markAllAsTouched(this.interviewerFormGroup)
       // this.markAllAsTouched(this.professionalDetailsFormGroup)
 
@@ -991,16 +991,22 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   updateMobileValue(e: any) {
-    if(!e.validNumber)
+    if(e.countryDetail.fifa !== 'CAN'){
+      this.isCanada = false
+    }
+
+    if(!e.validNumber || e.countryCode == '+91' ){
       this.isVerified = '';
+    } else {
+      this.isVerified = 'notverified'
+    }
     const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
-    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode.slice(1));
+    this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
-    if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      //uncomment
-      // this.checkMobileVerified();
+    if (this.isMobileValid && checkPrevSetMobile !== e.number && this.isVerified != '') {
+      this.checkMobileVerified();
     }
   }
 
@@ -1019,10 +1025,10 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   onVerifyClick() {
-    const interviewerMbl = this.interviewerFormGroup?.get('mobile');
+    const interviewerMbl = this.interviewerFormGroup?.get('mobile')?.value?.trim();
     if (interviewerMbl) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl.value}`).subscribe(res => {
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl}`).subscribe(res => {
         
         this.otpPopup = true;
         // this.toastService.add({
@@ -1037,7 +1043,7 @@ export class InterviewerDetailsComponent implements OnInit {
         this.toastService.add({
           summary: 'Send OTP',
           severity: 'error',
-          detail: `Error ${error.message}`,
+          detail: this.userService.getErrorMassage(),
         })
       })
     }
@@ -1445,15 +1451,15 @@ export class InterviewerDetailsComponent implements OnInit {
 
   submitBasicDetails() {
     //uncomment
-    // if(this.isVerified !== 'verified') {
-    //   this.toastService.add({
-    //     severity: 'error',
-    //     summary: 'Verification',
-    //     detail: 'Please verify your Mobile number before proceeding further.',
-    //     life: 3000
-    //   });
-    //   return
-    // }
+    if(this.isVerified == 'notverified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000
+      });
+      return
+    }
     this.interviewerFormGroup.markAllAsTouched()
     this.professionalDetailsFormGroup.markAllAsTouched()
     if (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return

@@ -512,6 +512,12 @@ export class CandidateDetailsComponent implements OnInit {
       language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
 
     })
+
+    if(this.selectedCountry == '91'){
+      this.isVerified = ''
+    } else {
+      this.checkMobileVerified();
+    }
   }
 
   buildSecondPageData() {
@@ -861,7 +867,15 @@ export class CandidateDetailsComponent implements OnInit {
 
   async submitCandidateDetails() {
     if (this.activeSection == 1) {
-
+      if (this.isVerified == 'notverified') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Verification',
+          detail: 'Please verify your Mobile number before proceeding further.',
+          life: 3000,
+        });
+        return;
+      }
       this.markAllAsTouched(this.candidateFormGroup)
       this.markAllAsTouched(this.professionalDetailsFormGroup)
 
@@ -1076,6 +1090,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
     this.isMobileValid = e.validNumber
     if (this.isMobileValid && checkPrevSetMobile !== e.number) {
+      this.checkMobileVerified();
     }
   }
 
@@ -1760,6 +1775,15 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   submitFullCandidateDetails(){
+    if (this.isVerified == 'notverified') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Verification',
+        detail: 'Please verify your Mobile number before proceeding further.',
+        life: 3000,
+      });
+      return;
+    }
     console.log(this.candidateFormGroup.invalid || this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid)
     let formObject = { ...this.candidateFormGroup.value,mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
       phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value }
