@@ -415,7 +415,7 @@ export class CandidateProfileComponent implements OnInit {
       this.spinnerService.showLoading();
       this.otpVerificationService
         .sendotp(
-          `+${this.candidateFormGroup?.get('phoneISDCode').value}-${this.candidateFormGroup?.get('mobile').value
+          `${this.candidateFormGroup?.get('mobileISDCode').value}-${this.candidateFormGroup?.get('mobile').value
           }`
         )
         .subscribe(
@@ -444,10 +444,8 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   updateValue(e: any) {
-    if(!e.validNumber || e.countryCode == '+91' ){
+    if(!e.validNumber){
       this.isVerified = '';
-    } else {
-      this.isVerified = 'notverified'
     }
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
@@ -457,10 +455,14 @@ export class CandidateProfileComponent implements OnInit {
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if (this.isPhoneValid && checkPrevSetMobile !== e.number && this.isVerified != '') {
+    if(e.countryCode == '+91'){
+      this.isVerified = ''
+    } else {
+    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
       // uncomment
       this.checkMobileVerified();
     }
+  }
   }
 
   @HostListener('window:resize', ['$event'])

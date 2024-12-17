@@ -995,19 +995,21 @@ export class InterviewerDetailsComponent implements OnInit {
       this.isCanada = false
     }
 
-    if(!e.validNumber || e.countryCode == '+91' ){
+    if(!e.validNumber ){
       this.isVerified = '';
-    } else {
-      this.isVerified = 'notverified'
     }
     const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
-    if (this.isMobileValid && checkPrevSetMobile !== e.number && this.isVerified != '') {
+    if(e.countryCode == '+91'){
+      this.isVerified = ''
+    } else {
+    if (this.isMobileValid && checkPrevSetMobile !== e.number) {
       this.checkMobileVerified();
     }
+  }
   }
 
   updateRefrenceValue(e: any, index: any) {
