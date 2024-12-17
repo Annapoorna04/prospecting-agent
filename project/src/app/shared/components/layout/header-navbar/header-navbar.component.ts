@@ -611,5 +611,7 @@ export class HeaderNavbarComponent implements OnInit {
       }
     }
   }
-
+  toggleNotoficationOff(){
+    this.openNotification = false;
+  }
 }
