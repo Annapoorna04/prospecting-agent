@@ -127,12 +127,16 @@ export class CandidateJobsComponent {
     this.configureExperienceRange();
     if (isPlatformBrowser(this.platformId)) {
       const filterForm = localStorage.getItem("candidate-jobs-filter");
+      const salaryRange = localStorage.getItem("candidate-jobs-salaryRange-filter");
       if(filterForm){
         this.jobSearcherPayload = JSON.parse(filterForm);
         this.displayMaxExperience = this.jobSearcherPayload.maxExp;
         this.displayMinExperience = this.jobSearcherPayload.minExp;
         this.searchValue = this.jobSearcherPayload.searchParam;
         this.selectedCountry = this.jobSearcherPayload.countryID;
+      }
+      if(salaryRange){
+        this.salaryRange = JSON.parse(salaryRange);
       }
     }
     this.onSearch(false);
@@ -225,6 +229,7 @@ export class CandidateJobsComponent {
     };
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("candidate-jobs-filter",JSON.stringify(this.jobSearcherPayload));
+      localStorage.setItem("candidate-jobs-salaryRange-filter",JSON.stringify(this.salaryRange));
     }
     this.clonedSalaryRange = JSON.parse(JSON.stringify(this.salaryRange));
     if (this.clientPage) {
@@ -307,6 +312,12 @@ export class CandidateJobsComponent {
       checkbox.checked = false;
     });
     this.searchValue = ''
+    this.jobSearcherPayload.modeOfWork = [];
+    this.jobSearcherPayload.jobTypeID = [];
+    this.selectedCountry = this.clientPage ? null : this.candidateService.getCountryID();
+    this.salaryRange = [0, 100];
+    localStorage.removeItem('candidate-jobs-filter');
+    localStorage.removeItem('candidate-jobs-salaryRange-filter');
     this.ngOnInit();
     this.toastService.add({
       severity: 'success',
@@ -326,7 +337,6 @@ export class CandidateJobsComponent {
     this.candidateService.jobsuggestions(event.query).subscribe({
       next: (res: any) => {
         this.suggestions = res.data;
-        console.log("this.suggestions:::"+this.suggestions);
       }, error: (err: Error) => {
 
       }
@@ -403,6 +413,7 @@ export class CandidateJobsComponent {
 
     if (!isAllowed) {
       localStorage.removeItem('candidate-jobs-filter');
+      localStorage.removeItem('candidate-jobs-salaryRange-filter');
     }
 }
 }
