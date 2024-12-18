@@ -1546,40 +1546,58 @@ export class CandidateDetailsComponent implements OnInit {
   onFileUpload(){
     console.log("uploaded file", this.file)
     this.loadingService.showLoading()
-    this.candidateservice.parseResume(this.file).subscribe({
-      next: (res: any) => {
-        this.loadingService.hideLoading();
-        this.parserDetails = res;
-        if (!this.loginData.userDetail) {
-          this.loginData.userDetail = {};
-        }
-        this.loginData.userDetail.userProfileID = 0
-        this.setPageOneValuesFromParser();
-        this.buildSecondPageData();
-        this.setPageTwoValuesFromParser()
-        this.resumeParserPopup = false;
-        this.filledFormPopup = true;
-        this.clearValidatorsForResumeParser()
-        this.hideManualEntry = true;
-        setTimeout(() => {
+    const fileSize = this.file?.size;
+    const mime = this.file?.type;
+    if (fileSize && fileSize > 5 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Resume file size should be less than 5MB.',
+      });
+      this.loadingService.hideLoading()
+    } else if (mime !== 'application/pdf') {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Only PDF files are allowed.',
+      });
+      this.loadingService.hideLoading()
+    } else {
+      this.candidateservice.parseResume(this.file).subscribe({
+        next: (res: any) => {
+          this.loadingService.hideLoading();
+          this.parserDetails = res;
+          if (!this.loginData.userDetail) {
+            this.loginData.userDetail = {};
+          }
+          this.loginData.userDetail.userProfileID = 0
+          this.setPageOneValuesFromParser();
+          this.buildSecondPageData();
+          this.setPageTwoValuesFromParser()
+          this.resumeParserPopup = false;
+          this.filledFormPopup = true;
+          this.clearValidatorsForResumeParser()
+          this.hideManualEntry = true;
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Resume uploaded successfully!'
+            });
+          })
+          // this.setPageTwoValuesFromParser();
+          console.log(res)
+        }, error: (err: Error) => {
           this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Resume uploaded successfully!'
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
           });
-        })
-        // this.setPageTwoValuesFromParser();
-        console.log(res)
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: this.userService.getErrorMassage()
-        });
-        this.loadingService.hideLoading();
+          this.loadingService.hideLoading();
 
-      }
-    })
+        }
+      })
+    }
   }
   accept: any;
   removeFile() {

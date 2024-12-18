@@ -1695,13 +1695,16 @@
             <div style="margin-right: 45px;">
                 <input type="file" hidden #userResume accept=".pdf" (change)="onFileSelected($event)">
                 <div class="w-full d-flex align-items-center flex-column">
-                    <button pButton class=" p-button-outlined mx-2" type="submit" 
-                    style="display: flex;flex-direction: row;gap: 10px;height: 60px; width: 200px; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
-                    (click)="userResume.click()">
-                    <span class="material-symbols-outlined" style="color: #1BA80F;">
-                        upload_file
-                    </span>
-                    Upload Resume</button>
+                    <button pButton class="p-button-outlined mx-2" type="submit" 
+                        style="display: flex; flex-direction: column; align-items: center; gap: .5px; height: auto; width: 200px; border-color: #1BA80F !important; color: #1BA80F !important; border-radius: 100px; padding: 10px;" (click)="userResume.click()">
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span class="material-symbols-outlined" style="color: #1BA80F;">
+                                upload_file
+                            </span>
+                            <span>Upload Resume</span>
+                        </div>
+                        <span style="font-size: 11px; color: #1BA80F; margin-top: .5px;">Accepted file type: PDF</span>
+                    </button>
                 </div>
             </div>
                 <button icon="pi pi-pencil" style="height: 60px; width: 200px; border-radius: 100px !important;" pButton class="p-button-primary" label="Manual Entry"  (click)="resumeParserPopup = false; hideManualEntry = false"></button>
