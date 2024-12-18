@@ -722,9 +722,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (status === 'CLOSED') {
       payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
-      if (this.closeJobForm.controls.radio.value == 2) {
-        payload.status = 'CANCELLED';
-      }
+      // if (this.closeJobForm.controls.radio.value == 2) {
+      //   payload.status = 'CANCELLED';
+      // }
       detail = ['closed', 'closing'];
     } else if (status === 'ONHOLD') {
       summary = 'Onhold';
