@@ -263,7 +263,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     this.filterFormGroup = new FormGroup({
       pageSize: new FormControl(10),
-      sortBy: new FormControl('asc'),
+      sortBy: new FormControl('desc'),
     });
 
     if (isPlatformBrowser(this.platformId)) {
@@ -787,7 +787,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   onChangeSortBy(event: any) {
-    this.filterParams.sortByNew = event.value == 'asc' ? false : true;
+    this.filterParams.sortByNew = event.value == 'asc' ? true : false;
     this.getJobs();
   }
   ngOnDestroy() {
