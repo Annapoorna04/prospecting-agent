@@ -423,3 +423,15 @@ tr:last-child {
       padding: 0px !important;
   }
 }
+
+.select-all-container {
+  p-checkbox {
+    padding: 10px;
+  }
+  label {
+    color: #000;
+  }
+}
+.selectAll {
+  cursor: pointer;
+}

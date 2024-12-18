@@ -56,6 +56,7 @@ export class HeaderNavbarComponent implements OnInit {
   markAs = [{ name: 'Read' }, { name: 'Unread' }]
   selectedMaskasAction: string = '';
   private clickListener: () => void;
+  isAllNotificationsSelected: boolean = false;
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
@@ -416,8 +417,6 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   onNotificationClick(notificationData: any) {
-    // console.log('data',notificationData)
-    // console.log('data',notificationData)
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
@@ -478,8 +477,17 @@ export class HeaderNavbarComponent implements OnInit {
         this.handleNotificationClick(notification.id, notification, isSeen);
       })
       this.selectedNotifications = null;
+      this.isAllNotificationsSelected = false;
     }
 
+  }
+
+
+  selectAllNotifications() {
+    if(this.isAllNotificationsSelected)
+      this.selectedNotifications = this.notificationData[this.notificationCategory];
+    else
+      this.selectedNotifications = [];
   }
 
   getNotificationCount(category: number) {

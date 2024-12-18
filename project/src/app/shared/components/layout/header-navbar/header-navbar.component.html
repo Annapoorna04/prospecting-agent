@@ -267,7 +267,10 @@
             </div>
         </div>
     </div>
-
+    <div class="select-all-container">
+        <p-checkbox inputId="selectAllNot" [(ngModel)]="isAllNotificationsSelected" [binary]="true" (onChange)="selectAllNotifications()"/>
+        <label class="selectAll" for="selectAllNot">Select All</label>
+    </div>
     <div class="noti-popup-body mt-3">
         <p-table [value]="this.notificationData[notificationCategory]" [paginator]="true" [rows]="10" [styleClass]="'p-datatable-sm'" [(selection)]="selectedNotifications"
             [rowsPerPageOptions]="[5, 10, 15, 20]">
