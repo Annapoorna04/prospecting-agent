@@ -148,18 +148,11 @@ export class ViewUserProfileComponent {
 
   }
 
-  ngOnInit() {
-
+  focusStreet(){
     this.obs = this.basicDetailsFormGroup?.controls['address']?.valueChanges
-      .pipe(debounceTime(500))
+      .pipe( 
+        debounceTime(500))
       .subscribe((data: any) => {
-
-
-
-        // if (this.isEditing && this.idEditLoadedFirst) {
-        //   this.idEditLoadedFirst = false
-        //   return
-        // }
 
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false
@@ -168,8 +161,9 @@ export class ViewUserProfileComponent {
         let temp = data
         this.serachLocations(temp)
       });
+  }
 
-
+  ngOnInit() {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
@@ -885,6 +879,7 @@ export class ViewUserProfileComponent {
   hideDropdown() {
     setTimeout(() => {
       this.showSuggestionDropdown = false
+      this.obs?.unsubscribe();
     }, 200)
   }
 

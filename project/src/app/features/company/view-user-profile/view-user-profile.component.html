@@ -414,7 +414,7 @@
                <div class="col-lg-8 col-md-6" style=" position: relative;">
                   <label for="street-address">Street Address<span class="mandatory">*</span></label>
                   <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
-                     <input class="w-100" pInputText formControlName="address" (focus)="showSuggestionDropdown = true"
+                     <input class="w-100" pInputText formControlName="address" (focus)="showSuggestionDropdown = true; focusStreet()"
                         (blur)="hideDropdown()" />
                      <div style="height: 20px; display: flex;align-items: center;">
                         <small class="block text-danger"
