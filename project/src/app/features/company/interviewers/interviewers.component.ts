@@ -263,6 +263,7 @@ export class InterviewersComponent implements OnInit {
     this.statusTemp = ''
     this.searchStatus('')
     this.fetchAllInterviewers()
+    this.experienceRange = [0, 100];
   }
 
   fetchAllInterviewers() {
