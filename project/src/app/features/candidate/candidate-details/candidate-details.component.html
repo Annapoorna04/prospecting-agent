@@ -1681,7 +1681,7 @@
     (change)="handleFileUpload($event)" />
 
 @if(activeSection == 1){
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false"
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }" [draggable]="false"
     [resizable]="false" [modal]="true">
     <hb-otp-verification [phone]="candidateFormGroup?.value?.mobile" [countryCode]="selectedCountry"
         (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
