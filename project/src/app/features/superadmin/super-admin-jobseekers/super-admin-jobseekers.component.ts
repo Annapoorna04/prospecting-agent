@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { CoreModule } from "../../../core/core.module";
 import { SharedModule } from "../../../shared/shared.module";
-import { FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 
 @Component({
@@ -19,6 +19,7 @@ export class SuperAdminJobseekersComponent {
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
   filterForm: FormGroup = new FormGroup({})// For search input
+  // isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   candidateList: any[] = [
     {
       name: 'John Doe',
@@ -33,7 +34,10 @@ export class SuperAdminJobseekersComponent {
       skills: [{ skillName: 'Angular' }, { skillName: 'TypeScript' }, { skillName: 'Node.js' }],
       number: '+1-123-456-7890',
       email: 'john.doe@example.com',
-      checked: false
+      checked: false,
+      educations: [
+        { degreeID: 1, school: 'University of Technology' }
+      ]
     },
     {
       name: 'Jane Smith',
@@ -48,7 +52,11 @@ export class SuperAdminJobseekersComponent {
       skills: [{ skillName: 'React' }, { skillName: 'Redux' }, { skillName: 'CSS' }],
       number: '+1-987-654-3210',
       email: 'jane.smith@example.com',
-      checked: false
+      checked: false,
+      educations: [
+        { degreeID: 2, school: 'Creative Design Academy' }
+      ]
+  
     },
     {
       name: 'Michael Johnson',
@@ -63,7 +71,10 @@ export class SuperAdminJobseekersComponent {
       skills: [{ skillName: 'AWS' }, { skillName: 'DevOps' }, { skillName: 'Python' }],
       number: '+1-555-666-7777',
       email: 'michael.johnson@example.com',
-      checked: false
+      checked: false,
+      educations: [
+        { degreeID: 3, school: 'Global IT University' }
+      ]
     },
     {
       name: 'Emily Davis',
@@ -78,8 +89,26 @@ export class SuperAdminJobseekersComponent {
       skills: [{ skillName: 'HTML' }, { skillName: 'CSS' }, { skillName: 'JavaScript' }],
       number: '+1-222-333-4444',
       email: 'emily.davis@example.com',
-      checked: false
-    }
+      checked: false,
+      educations: []
+    },
+    {
+      name: 'Emily Davis',
+      experience: 2,
+      expectedSalary: 70000,
+      currentLocationCityID: 104,
+      profilePhoto: 'https://via.placeholder.com/80',
+      employments: [
+        { companyName: 'NextGen Systems', jobTitle: 'Junior Developer' }
+      ],
+      preferedLocationCityID: [101, 103],
+      skills: [{ skillName: 'HTML' }, { skillName: 'CSS' }, { skillName: 'JavaScript' }],
+      number: '+1-222-333-4444',
+      email: 'emily.davis@example.com',
+      checked: false,
+      educations: []
+    },
+    
   ];
   pageSizeList = [{ value: 10 }, { value: 20 }, { value: 50 }];
   sortByList = [{ name: 'Name', value: 'name' }, { name: 'Experience', value: 'experience' }];
@@ -89,11 +118,13 @@ export class SuperAdminJobseekersComponent {
   locationTemp: any
   totalRecords: number = 0;
   seletedNumber: any
+  isBlocked: boolean = false;
   paginationArray: any[] = []
   departmentTemp: string = ''; // Search term for filtering departments
   showExtraDepartment: boolean = false;
   industryTemp: string = ''; // Search term for filtering industries
   showExtraInductry: boolean = false;
+  selectAllState: boolean = false;
   first: number = 1;
   rows: number = 10;
   locationFilterList = [
@@ -127,9 +158,18 @@ export class SuperAdminJobseekersComponent {
     { industryID: 7, industryName: 'Transportation', count: 70, display: true, checked: false },
     { industryID: 8, industryName: 'Construction', count: 50, display: true, checked: false }
   ];
-  fb: any;
-  constructor() {
-
+  jobPostInterviewFormGroup: any;
+  constructor(
+    private fb: FormBuilder,
+  ) {
+    this.jobPostInterviewFormGroup = this.fb.group({
+      jobPostCode: [''],
+      startTime: [''],
+      round: [''],
+      candidateEmail: [''],
+      interviewerEmail: [''],
+      duration: ['']
+    });
   }
   ngOnInit() {
     this.buildForm();
@@ -244,11 +284,36 @@ export class SuperAdminJobseekersComponent {
     this.searchDepartment('')
     this.searchIndustry('')
   }
+  onSelectAll(event: any): void {
+    this.candidateList.forEach(data => {
+      data.selected = this.selectAllState; 
+    });
+
+  }
+  onCheckboxChange(data: any) {
+    console.log(`${data.name} selection state:`, data.selected);
+  
+    // Check if "Select All" should be updated
+    const allSelected = this.candidateList.every(item => item.selected);
+    const noneSelected = this.candidateList.every(item => !item.selected);
+  
+    if (allSelected) {
+      this.selectAllState = true; // All checkboxes are selected
+    } else if (noneSelected) {
+      this.selectAllState = false; // None of the checkboxes are selected
+    } else {
+      this.selectAllState = false; // Partial selection
+    }
+  }
 
   fetchAllCandidate() {
     // Call API to fetch candidates
     console.log('Fetching candidates...');
   }
+  
+toggleBlockStatus(): void {
+  console.log('Current Status:', this.isBlocked ? 'Blocked' : 'Unblocked');
+}
 
   onPageSizeChange() {
     // Handle page size change
@@ -267,12 +332,9 @@ export class SuperAdminJobseekersComponent {
     console.log('Contact Details:', candidate?.number || 'N/A', candidate?.email || 'N/A');
   }
   onPageChange(event: any) {
-    console.log(event)
-    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.value.pageOffSet = event.page + 1;
-      this.filterForm.value.pageSize = event.rows;
-      this.fetchAllCandidate()
-    }
+    console.log(event) 
+    this.first = event.first;
+    this.rows = event.rows;
 
   }
 }

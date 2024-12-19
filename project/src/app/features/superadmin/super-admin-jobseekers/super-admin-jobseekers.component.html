@@ -233,8 +233,35 @@
                     </div>
                 </div>
                 <div class="col-lg-9">
+                    
                     <div class="d-flex flex-wrap flex-row w-full tile tab-tile justify-content-between"
                         style="gap: 20px;">
+                        <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
+                            <!-- Select All Checkbox -->
+                            <div class="d-flex align-items-center" style="gap: 4px;">
+                              <p-checkbox 
+                                [(ngModel)]="selectAllState" 
+                                [ngModelOptions]="{standalone: true}" 
+                                [binary]="true"
+                                inputId="selectAllCheckbox" 
+                                (onChange)="onSelectAll($event)">
+                              </p-checkbox>
+                              <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
+                            </div>
+                            
+                            <!-- Bulk Action Dropdown -->
+                            <!-- <div>
+                              <hb-dropdown 
+                                [options]="bulkActionOptions" 
+                                [optionLabel]="'name'" 
+                                [optionValue]="'value'" 
+                                [control]="filterFormGroup.controls.bulkAction" 
+                                [showClear]="false" 
+                                style="width: 150px;" 
+                                placeholder="Bulk action">
+                              </hb-dropdown>
+                            </div> -->
+                          </div>
 
                         <div class="center-text" style="gap:10px">
                              <!-- <p-checkbox name="pizza" value="Cheese"
@@ -242,9 +269,16 @@
                             <span>Select All</span> -->
                         </div>
 
-                        <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
 
+                        
+                        <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
                             <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                                    <!-- Select All Checkbox and Bulk Action -->
+                                
+                                    <!-- Show and Sort By Options -->
+                                   
+                                  </div>
                                 <span class="applied-jobs-body center-text">
                                     <span>
                                         Show
@@ -282,6 +316,15 @@
                             <div class="">
                                 <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                                     [ngModelOptions]="{standalone: true}"></p-checkbox> -->
+                                    <div class="me-3">
+                                        <p-checkbox 
+                                          [inputId]="'checkbox-' + appliedListData.selected"
+                                          [(ngModel)]="appliedListData.selected" 
+                                          [ngModelOptions]="{standalone: true}" 
+                                          (onChange)="onCheckboxChange(appliedListData)"
+                                          [binary]="true">
+                                        </p-checkbox>
+                                      </div>
                             </div>
                             <div class="w-100">
                                 <div class="w-100 applied-jobs-head-details">
@@ -293,7 +336,47 @@
                                                     style="font-weight: 600;font-size: 24px;cursor: pointer;overflow-wrap: anywhere;"
                                                     (click)="redirectTo(appliedListData)">
                                                     {{appliedListData?.name | titlecase}}</span>
-                                            </div>
+                                                     <!-- <span *ngIf="isScreenSizeGreaterThan500"
+                                            [ngStyle]="{'font-weight': '600', 'color': user.isVerified ? '' : 'white'}">
+                                            {{user.isVerified ? 'Verified' : 'Not Verified'}}
+                                        </span> -->
+                                                    <div class="col-lg-4 col-md-6">
+                                                        <div class="d-flex align-items-center">
+                                                          <!-- Left Label -->
+                                                          <label   [ngClass]="{'text-success': isBlocked,}"for="jobseeker-toggle" class="me-2 mb-0" style ="color: #28a745;">Unblock</label>
+                                                      
+                                                          <!-- Toggle Switch -->
+                                                          <label class="switch">
+                                                            <input 
+                                                              type="checkbox" 
+                                                              id="jobseeker-toggle" 
+                                                              [required]="true" 
+                                                              [(ngModel)]="isBlocked" 
+                                                              (ngModelChange)="toggleBlockStatus()" 
+                                                              [ngModelOptions]="{standalone: true}">
+                                                            <div class="slider round"></div>
+                                                          </label>
+                                                      
+                                                          <!-- Right Label -->
+                                                          <span 
+                                                            class="ms-2 mb-0 text-danger" 
+                                                            [ngClass]="{'text-danger': isBlocked, }">
+                                                            {{ isBlocked ? 'Block' : 'blocked' }}
+                                                          </span>
+                                                        </div>
+                                                        
+                                                        <!-- Error Message -->
+                                                        <ng-container errorMessages>
+                                                          <small 
+                                                            class="block text-danger"
+                                                            *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">
+                                                            This field cannot be left blank.
+                                                          </small>
+                                                        </ng-container>
+                                                      </div>
+                                            </div> 
+                                            
+                                              
                                             <div class="d-flex flex-row gap-4 flex-wrap" style="margin-top: 10px;">
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
@@ -364,24 +447,24 @@
 
 
                                             <div class="applied-jobs-body-head"> Key Skills</div>
-                                            <div class="applied-jobs-body-value" style="gap: 10px;">
+                                                <div class="applied-jobs-body-value" style="gap: 10px;">
 
-                                                <div *ngIf="appliedListData.skills.length == 0;">
-                                                    N/A
-                                                </div>
-
-                                                <ng-container *ngIf="appliedListData.skills.length > 0;">
-                                                    <div style="display: flex;flex-wrap: wrap;">
-                                                        <span
-                                                            *ngFor="let skillData of appliedListData.skills;let last = last"
-                                                            style="white-space: nowrap;overflow-wrap: anywhere;">
-                                                            {{skillData?.skillName}} <ng-container
-                                                                *ngIf="!last">|</ng-container>
-                                                        </span>
+                                                    <div *ngIf="appliedListData.skills.length == 0;">
+                                                        N/A
                                                     </div>
-                                                </ng-container>
 
-                                            </div>
+                                                    <ng-container *ngIf="appliedListData.skills.length > 0;">
+                                                        <div style="display: flex;flex-wrap: wrap;">
+                                                            <span
+                                                                *ngFor="let skillData of appliedListData.skills;let last = last"
+                                                                style="white-space: nowrap;overflow-wrap: anywhere;">
+                                                                {{skillData?.skillName}} <ng-container
+                                                                    *ngIf="!last">|</ng-container>
+                                                            </span>
+                                                        </div>
+                                                    </ng-container>
+
+                                                </div>
 
 
 
@@ -487,7 +570,7 @@
                                 (onPageChange)="onPageChange($event)" 
                                 [first]="first"
                                 [rows]="rows" 
-                                [totalRecords]="this.totalRecords" 
+                                [totalRecords]="paginationArray.length" 
                                 [rowsPerPageOptions]="[10, 20, 30]" />
                         </div>
                     </ng-container>
@@ -502,3 +585,5 @@
 
     </div>
 </div>
+<hb-spinner></hb-spinner>
+<hb-email-footer></hb-email-footer>
