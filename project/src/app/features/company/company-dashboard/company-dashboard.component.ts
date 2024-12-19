@@ -435,7 +435,7 @@ export class CompanyDashboardComponent implements OnInit {
       ],
       xAxis: {
         type: 'category',
-        axisLabel: { interval: 0, rotate: 55 }
+        axisLabel: { interval: 0, rotate: 75, fontSize: 12, fontStyle: 'italic', fontWeight: 'bold'}
       },
       yAxis: {
         show: false
@@ -453,7 +453,7 @@ export class CompanyDashboardComponent implements OnInit {
           formatter: (params: any) => {
             return params.value[this.totalApplicantData ? 1 : 3].toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
           },
-          fontSize: 14, // Adjust the font size as needed
+          fontSize: 10, // Adjust the font size as needed
           color: '#FFFFFF' // Optional: Set the text color for better visibility
         }
       }
