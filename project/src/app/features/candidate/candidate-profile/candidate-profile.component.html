@@ -29,8 +29,8 @@
             <div class="d-flex flex-column justify-content-center gap-2">
               <div class="d-flex">
                 <div class="yellow me-2" style="font-size: 24px; margin-top: 8px">
-                  {{ user.firstName | titlecase }}&nbsp;&nbsp;{{
-                  user.lastname | titlecase
+                  {{ user.firstName | customtitlecase }}&nbsp;&nbsp;{{
+                  user.lastname | customtitlecase
                   }}
                 </div>
                 <div style="
@@ -549,7 +549,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showModal" [style]="{ width: '95vw' }" [modal]="true"
   (onHide)="closeModal()" [contentStyle]="{ overflow: 'visible' }">
   <ng-template pTemplate="header">
-    <h2>{{ modalFunctionality | titlecase }} {{ modalType | titlecase }}</h2>
+    <h2>{{ modalFunctionality | customtitlecase }} {{ modalType | customtitlecase }}</h2>
   </ng-template>
   <div style="width: 100%" class="dialog-content">
     <div class="mt-3 p-4" *ngIf="modalType == 'skills'">

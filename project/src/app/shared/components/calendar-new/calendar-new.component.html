@@ -34,7 +34,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showDateAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div *ngIf="showDateAvailability" class=" flex justify-content-center p-2">
@@ -105,7 +105,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showWeekAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div class="d-flex flex-row gap-4" [formGroup]="weeklyHoursFormGroup">

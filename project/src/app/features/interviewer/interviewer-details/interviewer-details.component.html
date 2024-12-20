@@ -3,8 +3,8 @@
 
 <div class="page-container" style="padding: 16px;display: flex;flex-direction: column;">
     <div *ngIf="activeSection != 3 " style="display: flex;flex-direction: column;gap: 10px;padding-left: 16px;">
-        <span style="font-size: 24px;font-weight:600;">Hi, {{loginData?.user?.firstName |titlecase }}
-            {{loginData?.user?.lastname | titlecase}}</span>
+        <span style="font-size: 24px;font-weight:600;">Hi, {{loginData?.user?.firstName | customtitlecase }}
+            {{loginData?.user?.lastname | customtitlecase}}</span>
         <span style="font-size: 16px;">Create your profile</span>
     </div>
     <div class="page-container">

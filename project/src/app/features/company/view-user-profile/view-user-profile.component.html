@@ -50,8 +50,8 @@
                      <div class="col-lg-10">
                         <div class="row">
                            <div class="col-lg-12">
-                              <h5 class="inner-subtitle can-name">{{fetchedData?.firstName | titlecase}}
-                                 {{fetchedData?.lastname | titlecase}}</h5>
+                              <h5 class="inner-subtitle can-name">{{fetchedData?.firstName | customtitlecase}}
+                                 {{fetchedData?.lastname | customtitlecase}}</h5>
                               <div class="profile-detail">
                                  <p class="d-flex align-items-center"><span style="color: #eed515;"
                                        class="material-symbols-outlined me-2">
@@ -306,7 +306,7 @@
                                        Status:</span>
                                     <span [style.color]="getColor(appliedListData?.status)">{{appliedListData?.status
                                        |
-                                       titlecase}}</span>
+                                       customtitlecase}}</span>
                                  </div>
 
                                  <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current

@@ -6,8 +6,8 @@
             <div class="col-md-12 d-flex justify-content-between align-items-center mt-3" *ngIf="loginData?.user">
                <div class="d-flex flex-column">
                   <span class="inner-title mb-0" style="font-weight: 600 !important;font-size: 30px !important;">
-                     Welcome, {{ loginData.user.firstName | titlecase}} {{
-                     loginData.user.lastname | titlecase}}
+                     Welcome, {{ loginData.user.firstName | customtitlecase}} {{
+                     loginData.user.lastname | customtitlecase}}
                   </span>
                   <label for="summary-exp">Here is summary of your experience.</label>
                </div>

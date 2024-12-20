@@ -5,7 +5,7 @@
         <div class="container-fluid" style="display: flex;flex-direction: column;gap: 12px;">
             <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
                 <div  *ngIf="currentUser$ | async as user">
-                    <span class="inner-title mb-0">Welcome, {{ user.firstName }} {{ user.lastname }}</span>
+                    <span class="inner-title mb-0">Welcome, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}</span>
                     <p>Explore seamless screening & hiring process</p>
                 </div>
                 <div class="d-flex justify-content-end" style="position: relative !important; flex-direction: column;">
@@ -177,7 +177,7 @@
                                         <img [src]="data?.profilePhoto"
                                             style="height: 70px;width: 70px;border-radius: 100%; " alt="user"/>
                                     </div>
-                                    <div style="text-align:center;">{{data.firstName}}</div>
+                                    <div style="text-align:center;">{{data.firstName | customtitlecase}}</div>
                                 </div>
                             </div>
                         </div>

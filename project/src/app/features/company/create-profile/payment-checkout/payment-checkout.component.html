@@ -17,8 +17,7 @@
                 <div class="payment-body-desc">
                     You have choosen {{getPackageName(selectedSubscription?.name)}} plan - <span
                         style="font-size: 12px;color:black">Your Credit Card will charge on
-                        {{this.planType|
-                        titlecase}} Basis</span>
+                        {{this.planType| customtitlecase}} Basis</span>
                 </div>
                 <div class="payment-body-sub-body">
                     <div>
@@ -119,7 +118,7 @@
                             Payment&nbsp;Mode&nbsp;:
                         </div>
                         <div class="col-lg-6 col-md-6">
-                            {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | titlecase}}
+                            {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | customtitlecase}}
                         </div>
 
                         <div class="col-lg-6 col-md-6" style="text-align: end;width: 100%;font-weight: 600;">
@@ -233,7 +232,7 @@
                     Payment&nbsp;Mode&nbsp;:
                 </div>
                 <div class="col-lg-6 col-md-6">
-                    {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | titlecase}}
+                    {{fetchedPaymentDetails?.paymentIntent?.payment_method_types[0] | customtitlecase}}
                     <!-- {{'Card'}} -->
                 </div>
 

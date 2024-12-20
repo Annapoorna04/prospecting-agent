@@ -180,7 +180,7 @@
                                     <div class="text-lg"
                                         style="font-weight: 600;font-size: 24px;cursor: pointer; overflow-wrap: anywhere;"
                                         (click)="redirectTo(appliedListData)">
-                                        {{appliedListData?.name | titlecase}}
+                                        {{appliedListData?.name | customtitlecase}}
                                     </div>
 
                                     <div class="grid gap-2"
@@ -188,7 +188,7 @@
                                         <div class="flex flex-row gap-2">
                                             <div>Designation:</div>
                                             <div style="color: #71C969; font-style: italic;">
-                                                {{appliedListData?.designation | titlecase}}</div>
+                                                {{appliedListData?.designation | customtitlecase}}</div>
                                         </div>
 
                                         <div class="flex flex-row gap-2">
@@ -212,7 +212,7 @@
                                                 <div style="white-space: nowrap;">Interviewer Type:</div>
                                                 <div>{{appliedListData?.type == 'external' ? 'Freelancer' :
                                                     appliedListData?.type|
-                                                    titlecase}}</div>
+                                                    customtitlecase}}</div>
                                             </div>
                                             <div>
                                                 |
@@ -225,7 +225,7 @@
                                                 <div> <span class="material-symbols-outlined">
                                                         location_on
                                                     </span></div>
-                                                <div>{{appliedListData?.location | titlecase}}</div>
+                                                <div>{{appliedListData?.location | customtitlecase}}</div>
                                             </div>
                                             <div>
                                                 |

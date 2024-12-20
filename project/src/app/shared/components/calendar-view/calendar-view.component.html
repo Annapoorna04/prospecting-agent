@@ -19,7 +19,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: '40vw'}" [modal]="true"
   [contentStyle]="{'overflow':'auto'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div *ngIf="showCalendar" class=" flex justify-content-center p-2">
@@ -87,7 +87,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showWeeklyHours" [style]="{width: '40vw'}" [modal]="true"
   [contentStyle]="{'overflow':'auto'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Set weekly availability' | titlecase}}</h2>
+    <h2>{{'Set weekly availability' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div *ngFor="let data of weekDays; let pointIndex = index">

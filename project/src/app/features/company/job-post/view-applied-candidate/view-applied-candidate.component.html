@@ -345,7 +345,7 @@
                             <div class="applied-jobs-head">
                                 <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
                                     (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
-                                    titlecase}}</span>
+                                        customtitlecase}}</span>
                                 <div class="d-flex flex-wrap" style="gap: 10px;">
                                     <span class="center-text"><span class="material-symbols-outlined">
                                             business_center
@@ -379,19 +379,19 @@
                             <div class="jobs-apply-post-detail">
                                 <span class="applied-jobs-body-head">Current Designation</span>
                                 <span class="applied-jobs-body-value">{{ !appliedListData?.employments[0]?.jobTitle ?
-                                    'Fresher' : appliedListData?.employments[0]?.jobTitle | titlecase}}
+                                    'Fresher' : appliedListData?.employments[0]?.jobTitle | customtitlecase}}
                                 </span>
                                 <span class="applied-jobs-body-head">Current Company</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[0]?.companyName ?
-                                    'N/A' : appliedListData?.employments[0]?.companyName | titlecase}}
+                                    'N/A' : appliedListData?.employments[0]?.companyName | customtitlecase}}
                                 </span>
                                 <span class="applied-jobs-body-head">Previous Designation</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.jobTitle ?
-                                    'N/A' : appliedListData?.employments[1]?.jobTitle | titlecase }}
+                                    'N/A' : appliedListData?.employments[1]?.jobTitle | customtitlecase }}
                                 </span>
                                 <span class="applied-jobs-body-head">Previous Company</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.employments[1]?.companyName ?
-                                    'N/A' : appliedListData?.employments[1]?.companyName | titlecase}}
+                                    'N/A' : appliedListData?.employments[1]?.companyName | customtitlecase}}
                                 </span>
                                 <span class="applied-jobs-body-head">Industry</span>
                                 <span class="applied-jobs-body-value">{{!appliedListData?.industryRoleID ? 'N/A':

@@ -24,7 +24,7 @@
                             <div class="d-flex flex-column justify-content-center">
                                 <div class="mb-3 d-flex">
                                     <div class="yellow me-2" style="font-size: 24px;margin-top: 8px;">
-                                        {{user.firstName | titlecase}}&nbsp;&nbsp;{{user.lastname | titlecase}}
+                                        {{user.firstName | customtitlecase}}&nbsp;&nbsp;{{user.lastname | customtitlecase}}
                                     </div>
                                     <div style="width: fit-content;padding:6px 6px; border-radius: 20px;"
                                         [style.background-color]="user.isVerified ? '#28FF14' : 'red'" class="verified">
@@ -111,7 +111,7 @@
 
                             <div class="grid-title">Gender</div>
                             <div class="grid-desc">
-                                <span class="colon">:</span> {{userDetails?.gender | titlecase}}
+                                <span class="colon">:</span> {{userDetails?.gender | customtitlecase}}
                             </div>
 
                             <div class="grid-title">DOB</div>
@@ -257,9 +257,7 @@
                                                             style="color: black;">
                                                             Status:</span>
                                                         <span
-                                                            [style.color]="getColor(appliedListData?.status)">{{appliedListData?.status
-                                                            |
-                                                            titlecase}}</span>
+                                                            [style.color]="getColor(appliedListData?.status)">{{appliedListData?.status | customtitlecase}}</span>
                                                     </div>
 
                                                     <div style="font-size: 14px;color: #1BA80F;"><span

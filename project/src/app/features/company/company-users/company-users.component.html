@@ -120,8 +120,8 @@
                                 <td style="text-align: center;">
                                     <p-checkbox name="groupname" value="a"></p-checkbox>
                                 </td>
-                                <td>{{user?.firstName}}</td>
-                                <td>{{user?.lastName}}</td>
+                                <td>{{user?.firstName | customtitlecase}}</td>
+                                <td>{{user?.lastName | customtitlecase}}</td>
                                 <td>{{user?.email}}</td>
                                 <td style="cursor: pointer;">
                                     @if(user?.userID > 0){

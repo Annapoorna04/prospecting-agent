@@ -1,7 +1,7 @@
 <div class="main-jobseeker-section">
    <div class="jobseeker-header">
       <div class="welcome-head">
-         <div class="head-bold">Welcome, {{ user.firstName }} {{ user.lastname }}</div>
+         <div class="head-bold">Welcome, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}</div>
          <label for="summary">Here is a summary of your experience.</label>
       </div>
       

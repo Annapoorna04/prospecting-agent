@@ -170,7 +170,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showCalendar" [style]="{width: 'clamp(40vw,80%,700px)'}"
     [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
     <ng-template pTemplate="header">
-        <h2>{{'Add date specifc hours' | titlecase}}</h2>
+        <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
     </ng-template>
     <div style="width: 100%;" class="dialog-content">
         <div *ngIf="showCalendar" class=" flex justify-content-center p-2">
