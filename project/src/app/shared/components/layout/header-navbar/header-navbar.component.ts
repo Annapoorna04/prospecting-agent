@@ -546,7 +546,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   public setUserImage(update?: boolean){
     let loginData: any = this.userService.getLoginData()
-    if(loginData.companyID){
+    if(loginData?.companyID){
       if(loginData.userType[0] == 'COMPANY_USER'){
         if(loginData.profilePhoto){
           this.commonService.getFiles(loginData.profilePhoto).subscribe({
@@ -595,7 +595,7 @@ export class HeaderNavbarComponent implements OnInit {
         }
       }
     } else {
-      if(loginData.user.profilePhoto){
+      if(loginData?.user?.profilePhoto){
         this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
           next: (res: Blob) => {
             const url = URL.createObjectURL(res);

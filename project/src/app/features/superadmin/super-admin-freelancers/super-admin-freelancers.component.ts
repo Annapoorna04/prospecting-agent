@@ -1,12 +1,226 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { Panel } from 'primeng/panel';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-super-admin-freelancers',
-  standalone: true,
-  imports: [],
   templateUrl: './super-admin-freelancers.component.html',
   styleUrl: './super-admin-freelancers.component.scss'
 })
 export class SuperAdminFreelancersComponent {
+
+  @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
+  @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+
+  user: any
+  isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
+  selectedDate: { label: string}[] = [
+    { label: 'Last 7 days' },
+    { label: 'Last 30 days' },
+    { label: 'Last 3 months' },
+    { label: 'Last 6 months' },
+    { label: 'Last 12 months' },
+    { label: 'Next 6 months' },
+    { label: 'Next 12 months' },
+  ];
+
+  deactiveConfirmation: boolean = false;
+  associateCompaniesPopup: boolean = false;
+
+  items: any[] = [
+    {
+      label: 'De-activate',
+      svg: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g clip-path="url(#clip0_14333_40553)">
+      <path d="M5.13341 3.66663C5.5224 3.66663 5.89545 3.82115 6.1705 4.0962C6.44556 4.37126 6.60008 4.74431 6.60008 5.13329C6.60008 5.52228 6.44556 5.89533 6.1705 6.17038C5.89545 6.44544 5.5224 6.59996 5.13341 6.59996C4.74443 6.59996 4.37138 6.44544 4.09632 6.17038C3.82127 5.89533 3.66675 5.52228 3.66675 5.13329C3.66675 4.74431 3.82127 4.37126 4.09632 4.0962C4.37138 3.82115 4.74443 3.66663 5.13341 3.66663Z" stroke="#1BA80F" stroke-width="1.46667"/>
+      <path d="M16.8667 0.733276H5.1334C3.96645 0.733276 2.84729 1.19685 2.02213 2.02201C1.19697 2.84717 0.733398 3.96632 0.733398 5.13328C0.733398 6.30023 1.19697 7.41939 2.02213 8.24455C2.84729 9.06971 3.96645 9.53328 5.1334 9.53328H16.8667C17.4445 9.53328 18.0167 9.41947 18.5505 9.19835C19.0844 8.97722 19.5694 8.65312 19.978 8.24455C20.3866 7.83597 20.7107 7.35092 20.9318 6.81708C21.1529 6.28325 21.2667 5.71109 21.2667 5.13328C21.2667 4.55546 21.1529 3.9833 20.9318 3.44947C20.7107 2.91564 20.3866 2.43058 19.978 2.02201C19.5694 1.61343 19.0844 1.28933 18.5505 1.06821C18.0167 0.847086 17.4445 0.733276 16.8667 0.733276ZM16.8667 18.3333C16.4777 18.3333 16.1047 18.1788 15.8296 17.9037C15.5546 17.6286 15.4001 17.2556 15.4001 16.8666C15.4001 16.4776 15.5546 16.1046 15.8296 15.8295C16.1047 15.5545 16.4777 15.3999 16.8667 15.3999C17.2557 15.3999 17.6288 15.5545 17.9038 15.8295C18.1789 16.1046 18.3334 16.4776 18.3334 16.8666C18.3334 17.2556 18.1789 17.6286 17.9038 17.9037C17.6288 18.1788 17.2557 18.3333 16.8667 18.3333Z" stroke="#1BA80F" stroke-width="1.46667"/>
+      <path d="M5.1334 21.2666H16.8667C18.0337 21.2666 19.1528 20.803 19.978 19.9778C20.8032 19.1527 21.2667 18.0335 21.2667 16.8666C21.2667 15.6996 20.8032 14.5804 19.978 13.7553C19.1528 12.9301 18.0337 12.4666 16.8667 12.4666H5.1334C3.96645 12.4666 2.84729 12.9301 2.02213 13.7553C1.19697 14.5804 0.733398 15.6996 0.733398 16.8666C0.733398 18.0335 1.19697 19.1527 2.02213 19.9778C2.84729 20.803 3.96645 21.2666 5.1334 21.2666Z" stroke="#1BA80F" stroke-width="1.46667"/>
+      </g>
+      <defs>
+      <clipPath id="clip0_14333_40553">
+      <rect width="22" height="22" fill="white"/>
+      </clipPath>
+      </defs>
+      </svg>
+      `,
+      command: () => {
+        this.deactive();
+      },
+    },
+    {
+      label: 'Payment History',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.5491 12C14.5491 12.663 14.2857 13.2989 13.8168 13.7678C13.348 14.2366 12.7121 14.5 12.0491 14.5C11.386 14.5 10.7501 14.2366 10.2813 13.7678C9.81246 13.2989 9.54907 12.663 9.54907 12C9.54907 11.337 9.81246 10.7011 10.2813 10.2322C10.7501 9.76339 11.386 9.5 12.0491 9.5C12.7121 9.5 13.348 9.76339 13.8168 10.2322C14.2857 10.7011 14.5491 11.337 14.5491 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.51 12H18.5M5.5 12H5.491M2 12C2 8.463 2 6.694 3.053 5.513C3.22167 5.32367 3.40633 5.14967 3.607 4.991C4.862 4 6.741 4 10.5 4H13.5C17.259 4 19.138 4 20.392 4.99C20.5933 5.15 20.7783 5.32433 20.947 5.513C22 6.693 22 8.463 22 12C22 15.537 22 17.306 20.947 18.487C20.7774 18.6767 20.5917 18.8514 20.392 19.009C19.138 20 17.26 20 13.5 20H10.5C6.741 20 4.862 20 3.607 19.01C3.40756 18.852 3.2222 18.677 3.053 18.487C2 17.307 2 15.537 2 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+      `,
+      command: () => {},
+    },
+    {
+      label: 'Pay Now',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M3.795 13.611L4.4955 14.991C4.0155 15.4635 3.75 15.978 3.75 16.5C3.75 18.429 7.3905 20.25 12 20.25C16.6095 20.25 20.25 18.429 20.25 16.5C20.25 15.978 19.983 15.465 19.5045 14.9925L20.2185 13.623C21.186 14.433 21.75 15.414 21.75 16.5C21.75 19.5405 17.331 21.75 12 21.75C6.669 21.75 2.25 19.5405 2.25 16.5C2.25 15.408 2.82 14.424 3.795 13.611Z" fill="#0465CB"/>
+<path d="M3.795 9.11096L4.4955 10.491C4.0155 10.965 3.75 11.4795 3.75 12C3.75 13.929 7.3905 15.75 12 15.75C16.6095 15.75 20.25 13.929 20.25 12C20.25 11.478 19.983 10.965 19.5045 10.4925L20.2185 9.12296C21.186 9.93296 21.75 10.914 21.75 12C21.75 15.0405 17.331 17.25 12 17.25C6.669 17.25 2.25 15.0405 2.25 12C2.25 10.908 2.82 9.92396 3.795 9.11096Z" fill="#0465CB"/>
+<path d="M12 12.75C6.669 12.75 2.25 10.5405 2.25 7.5C2.25 4.4595 6.669 2.25 12 2.25C17.331 2.25 21.75 4.4595 21.75 7.5C21.75 10.5405 17.331 12.75 12 12.75ZM12 11.25C16.6095 11.25 20.25 9.429 20.25 7.5C20.25 5.571 16.6095 3.75 12 3.75C7.3905 3.75 3.75 5.571 3.75 7.5C3.75 9.429 7.3905 11.25 12 11.25Z" fill="#0465CB"/>
+</svg>
+
+      `,
+      command: () => {
+      },
+    },
+    {
+      label: 'Assosiated Companies',
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18.75 21.75H5.25C4.65326 21.75 4.08097 21.5129 3.65901 21.091C3.23705 20.669 3 20.0967 3 19.5V13.5C3 13.3011 3.07902 13.1103 3.21967 12.9697C3.36032 12.829 3.55109 12.75 3.75 12.75H10.5C10.6989 12.75 10.8897 12.829 11.0303 12.9697C11.171 13.1103 11.25 13.3011 11.25 13.5C11.25 13.6989 11.171 13.8897 11.0303 14.0303C10.8897 14.171 10.6989 14.25 10.5 14.25H4.5V19.5C4.5 19.6989 4.57902 19.8897 4.71967 20.0303C4.86032 20.171 5.05109 20.25 5.25 20.25H18.75C18.9489 20.25 19.1397 20.171 19.2803 20.0303C19.421 19.8897 19.5 19.6989 19.5 19.5V14.25H13.5C13.3011 14.25 13.1103 14.171 12.9697 14.0303C12.829 13.8897 12.75 13.6989 12.75 13.5C12.75 13.3011 12.829 13.1103 12.9697 12.9697C13.1103 12.829 13.3011 12.75 13.5 12.75H20.25C20.4489 12.75 20.6397 12.829 20.7803 12.9697C20.921 13.1103 21 13.3011 21 13.5V19.5C21 20.0967 20.7629 20.669 20.341 21.091C19.919 21.5129 19.3467 21.75 18.75 21.75Z" fill="#AF52DE"/>
+      <path d="M19.5 14.25H13.5C13.3011 14.25 13.1103 14.171 12.9697 14.0303C12.829 13.8897 12.75 13.6989 12.75 13.5C12.75 13.3011 12.829 13.1103 12.9697 12.9697C13.1103 12.829 13.3011 12.75 13.5 12.75H19.5C19.6989 12.75 19.8897 12.671 20.0303 12.5303C20.171 12.3897 20.25 12.1989 20.25 12V7.5C20.25 7.30109 20.171 7.11032 20.0303 6.96967C19.8897 6.82902 19.6989 6.75 19.5 6.75H4.5C4.30109 6.75 4.11032 6.82902 3.96967 6.96967C3.82902 7.11032 3.75 7.30109 3.75 7.5V12C3.75 12.1989 3.82902 12.3897 3.96967 12.5303C4.11032 12.671 4.30109 12.75 4.5 12.75H10.5C10.6989 12.75 10.8897 12.829 11.0303 12.9697C11.171 13.1103 11.25 13.3011 11.25 13.5C11.25 13.6989 11.171 13.8897 11.0303 14.0303C10.8897 14.171 10.6989 14.25 10.5 14.25H4.5C3.90326 14.25 3.33097 14.0129 2.90901 13.591C2.48705 13.169 2.25 12.5967 2.25 12V7.5C2.25 6.90326 2.48705 6.33097 2.90901 5.90901C3.33097 5.48705 3.90326 5.25 4.5 5.25H19.5C20.0967 5.25 20.669 5.48705 21.091 5.90901C21.5129 6.33097 21.75 6.90326 21.75 7.5V12C21.75 12.5967 21.5129 13.169 21.091 13.591C20.669 14.0129 20.0967 14.25 19.5 14.25Z" fill="#AF52DE"/>
+      <path d="M16.5 6.75H7.5C7.30109 6.75 7.11032 6.67098 6.96967 6.53033C6.82902 6.38968 6.75 6.19891 6.75 6V4.5C6.75 3.90326 6.98705 3.33097 7.40901 2.90901C7.83097 2.48705 8.40326 2.25 9 2.25H15C15.5967 2.25 16.169 2.48705 16.591 2.90901C17.0129 3.33097 17.25 3.90326 17.25 4.5V6C17.25 6.19891 17.171 6.38968 17.0303 6.53033C16.8897 6.67098 16.6989 6.75 16.5 6.75ZM8.25 5.25H15.75V4.5C15.75 4.30109 15.671 4.11032 15.5303 3.96967C15.3897 3.82902 15.1989 3.75 15 3.75H9C8.80109 3.75 8.61032 3.82902 8.46967 3.96967C8.32902 4.11032 8.25 4.30109 8.25 4.5V5.25Z" fill="#AF52DE"/>
+      <path d="M12 16.5C11.4033 16.5 10.831 16.2629 10.409 15.841C9.98705 15.419 9.75 14.8467 9.75 14.25V12.75C9.75 12.1533 9.98705 11.581 10.409 11.159C10.831 10.7371 11.4033 10.5 12 10.5C12.5967 10.5 13.169 10.7371 13.591 11.159C14.0129 11.581 14.25 12.1533 14.25 12.75V14.25C14.25 14.8467 14.0129 15.419 13.591 15.841C13.169 16.2629 12.5967 16.5 12 16.5ZM12 12C11.8011 12 11.6103 12.079 11.4697 12.2197C11.329 12.3603 11.25 12.5511 11.25 12.75V14.25C11.25 14.4489 11.329 14.6397 11.4697 14.7803C11.6103 14.921 11.8011 15 12 15C12.1989 15 12.3897 14.921 12.5303 14.7803C12.671 14.6397 12.75 14.4489 12.75 14.25V12.75C12.75 12.5511 12.671 12.3603 12.5303 12.2197C12.3897 12.079 12.1989 12 12 12Z" fill="#AF52DE"/>
+      </svg>`,
+      command: () => {
+        this.associated()
+      },
+    },
+  ];
+
+  selectDate: string = '';
+
+  filterForm: FormGroup = new FormGroup({})
+
+  displayMinExperience!: number;
+  displayMaxExperience!: number;
+  experienceRange: number[] = [];
+  
+  pageSize: number = 10
+  pageSizeList: {value: number}[] = [
+    { value: 10 },
+    { value: 20 },
+    { value: 30 },
+    { value: 40 }
+  ]
+
+  sortByList: {name: string, value: string}[] = [
+    { name: 'Total experience asc', value: 'Experience_Asc' },
+    { name: 'Total experience desc', value: 'Experience_Dsc' }
+  ]
+
+  constructor(
+    private fb: FormBuilder,
+    private sanitizer: DomSanitizer,
+    private confirmationService: ConfirmationService,
+    private loadingService: LoadingSpinnerService,
+    private userService: UserService,
+    private toastService: MessageService,
+    private cdRef: ChangeDetectorRef
+  ){
+    this.user = {
+      isVerified : true
+    }
+  }
+
+  ngOnInit(){
+    this.experienceRange = [0, 100];
+    this.buildForm();
+  }
+
+  buildForm() {
+    this.filterForm = this.fb.group({
+      searchParameter: [''],
+      minExp: [0],
+      maxExp: [30],
+      pageOffSet: [1],
+      pageSize: [10],
+      interviewerStatus: ['all'],
+      minDate: [],
+      maxDate: [],
+      sortBy: ['Experience_Asc'],
+      companyID: []
+    })
+  }
+
+  fetchAllFreelancers(){
+
+  }
+
+  getSvg(item: any): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(item);
+  }
+
+  configureExperienceRange() {
+    const maxExperience = 30;
+    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
+    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
+    if (this.experienceRange[1] === 100) {
+      this.filterForm.get('maxExp')?.setValue(null)
+    } else {
+      this.filterForm.get('maxExp')?.setValue(this.displayMaxExperience)
+    }
+    this.filterForm.get('minExp')?.setValue(this.displayMinExperience)
+  }
+
+  ngAfterViewInit(): void {
+    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+  }
+
+  onChangeDate() {
+    this.selectDate = '';
+  }
+
+  onChangeSelectDate(event: any) {
+    if (event.value === 'Last 7 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 30 days') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 3 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 6 months') {
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    } else if (event.value === 'Last 12 months') {
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+    }
+    else if (event.value === 'Next 6 months') {
+      const maxDate = new Date();
+      maxDate.setMonth(new Date().getMonth() + 6);
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+    else if (event.value === 'Next 12 months') {
+      const maxDate = new Date();
+      maxDate.setFullYear(new Date().getFullYear() + 1);
+      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+    }
+  }
+
+  onApplyFilterClick(){
+
+  }
+
+  onClearFilterClick(){
+
+  }
+
+  deactive() {
+    this.deactiveConfirmation = true;
+  }
+
+  associated(){
+    this.associateCompaniesPopup = true;
+  }
 
 }

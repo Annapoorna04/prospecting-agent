@@ -4,7 +4,7 @@ import { SuperadminComponent } from "./superadmin.component";
 import { SuperadminRoutingModule } from "./superadmin.routes";
 import { DashboardComponent } from "./dashboard/dashboard.component";
 import { SuperAdminCompanyComponent } from "./super-admin-company/super-admin-company.component";
-import { PrimeNgModule } from "../../shared/primeng.module";
+import { SuperAdminFreelancersComponent } from "./super-admin-freelancers/super-admin-freelancers.component";
 import { ViewSuperAdminCompanyComponent } from "./super-admin-company/view-super-admin-company/view-super-admin-company.component";
 import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-admin-jobseekers.component";
 
@@ -13,6 +13,7 @@ import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-ad
         SuperadminComponent,
         DashboardComponent,
         SuperAdminCompanyComponent,
+        SuperAdminFreelancersComponent,
         ViewSuperAdminCompanyComponent,
         SuperAdminJobseekersComponent
         
@@ -21,8 +22,6 @@ import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-ad
     imports: [
         SharedModule,
         SuperadminRoutingModule,
-        
-
     ]
 })
 export class SuperAdminModule { }
