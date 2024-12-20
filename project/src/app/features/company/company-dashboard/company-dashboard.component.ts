@@ -449,12 +449,17 @@ export class CompanyDashboardComponent implements OnInit {
         },
         label: {
           show: true,
-          position: 'insideTop',
+          position: 'top',
           formatter: (params: any) => {
-            return params.value[this.totalApplicantData ? 1 : 3].toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            if(params.value[this.totalApplicantData ? 1 : 3] && params.value[this.totalApplicantData ? 1 : 3] !== 0){
+              return params.value[this.totalApplicantData ? 1 : 3].toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            }else{
+              return ''
+            }
           },
           fontSize: 10, // Adjust the font size as needed
-          color: '#FFFFFF' // Optional: Set the text color for better visibility
+          color: '#02C545', // Optional: Set the text color for better visibility
+          fontWeight: 'bold'
         }
       }
     };
@@ -532,7 +537,7 @@ export class CompanyDashboardComponent implements OnInit {
   transformDataToArray(data: any) {
     const transformedArray: any = [];
     data.forEach((item: any) => {
-      const formattedDate = `${item.monthName} ${item.year}`;
+      const formattedDate = `${item.monthName} ${item.year} `;
       transformedArray.push([formattedDate, item.count]);
     });
 
