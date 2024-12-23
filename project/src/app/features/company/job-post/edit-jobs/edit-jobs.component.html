@@ -249,7 +249,7 @@
                                             <span *ngFor="let skill of requiredListSkills">
                                               <li>
                                                 <strong>{{masterMapData['skills'][skill.skillID]}}</strong>&nbsp;
-                                                <span class="exp">({{skill.yearsOfExperience}}yrs)</span>
+                                                <span class="exp">({{ applyMonthsToYearAndMonths(skill.yearsOfExperience) }})</span>
                                                     <!-- <i class="pi pi-times-circle"
                                                   (click)="openDeleteConfirmation(skill, 'reqSkills')"></i> -->
                                                   <div pTooltip="Delete" tooltipPosition="bottom"
@@ -300,7 +300,7 @@
                                         <span *ngFor="let desSkill of desiredListSKills">
                                           <li>
                                             <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;                                                  &nbsp;
-                                            <span class="exp">({{desSkill.yearsOfExperience}}yrs)</span>
+                                            <span class="exp">({{ applyMonthsToYearAndMonths(desSkill.yearsOfExperience) }})</span>
                                                 <!-- <i class="pi pi-times-circle"
                                               (click)="openDeleteConfirmation(skill, 'reqSkills')"></i> -->
                                               <div pTooltip="Delete" tooltipPosition="bottom"
@@ -785,7 +785,12 @@
                                         <div>
                                             <hb-numeric [label]="'Experience(Yrs)'"
                                                 [control]="jobPostFormGroup.controls.requiredExperience"
-                                                [minValue]="1" [maxValue]="100"></hb-numeric>
+                                                [minValue]="0" [maxValue]="100"></hb-numeric>
+                                        </div>
+                                        <div>
+                                            <hb-numeric [label]="'Experience(Months)'"
+                                                [control]="jobPostFormGroup.controls.requiredExperienceMonths"
+                                                [minValue]="0" [maxValue]="11" [value]="requiredExperienceMonths"></hb-numeric>
                                         </div>
 
                                         <div class="col-12 d-flex justify-content-between flex-wrap">
@@ -822,7 +827,12 @@
                                         <div class="col-lg-6 col-md-6">
                                             <hb-numeric [label]="'Experience(Yrs)'"
                                                 [control]="jobPostFormGroup.controls.desiredExperience"
-                                                [minValue]="1" [maxValue]="100"></hb-numeric>
+                                                [minValue]="0" [maxValue]="100" [value]="desiredExperienceMonths"></hb-numeric>
+                                        </div>
+                                        <div class="col-lg-6 col-md-6">
+                                            <hb-numeric [label]="'Experience(Months)'"
+                                                [control]="jobPostFormGroup.controls.desiredExperienceMonths"
+                                                [minValue]="0" [maxValue]="11"></hb-numeric>
                                         </div>
                                         <div class="col-12 d-flex justify-content-between flex-wrap">
                                             <div class=" d-flex gap-2">

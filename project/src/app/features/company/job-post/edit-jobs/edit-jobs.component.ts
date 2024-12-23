@@ -87,6 +87,8 @@ export class EditJobsComponent implements OnInit {
     requiredSkills: new FormControl(0, []),
     requiredExperience: new FormControl(0, []),
     desiredExperience: new FormControl(0, []),
+    requiredExperienceMonths: new FormControl(0, []),
+    desiredExperienceMonths: new FormControl(0, []),
     desiredSkills: new FormControl(0, []),
     jobBenefits: new FormControl([], []),
     aboutCompany: new FormControl('', []),
@@ -291,7 +293,8 @@ export class EditJobsComponent implements OnInit {
   };
 
   currentDate: Date = new Date()
-
+  requiredExperienceMonths: number = 0;
+  desiredExperienceMonths: number = 0;
   constructor(
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
@@ -2006,7 +2009,7 @@ export class EditJobsComponent implements OnInit {
             //if already present -> update
 
             this.requiredListSkills[index].yearsOfExperience =
-              this.jobPostFormGroup.controls.requiredExperience.value;
+              (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) ;
             let setIndexCloneUPdateOneForPayloadToo =
               this.clonedjobDetailsUpdatingForPayload.jobPostSkills.findIndex(
                 (item: any) =>
@@ -2019,7 +2022,7 @@ export class EditJobsComponent implements OnInit {
               setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
-                this.jobPostFormGroup.controls.requiredExperience.value,
+              (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) ,
             };
             //console.log('already present')
             //console.log(this.requiredListSkills[index])
@@ -2032,7 +2035,7 @@ export class EditJobsComponent implements OnInit {
               skillID: this.jobPostFormGroup.controls.requiredSkills.value || 0,
               jobPostID: this.jobPostID,
               yearsOfExperience:
-                this.jobPostFormGroup.controls.requiredExperience.value ?? 0,
+                (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) ,
               isRequired: true,
               jobSkillID: 0,
               isActive: true,
@@ -2043,6 +2046,7 @@ export class EditJobsComponent implements OnInit {
           }
           this.showReqSkillsModal = !closeModal;
           this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+          this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
           this.jobPostFormGroup.controls.requiredSkills.setValue(null);
           this.toastService.add({
             summary: 'Required skills',
@@ -2070,6 +2074,7 @@ export class EditJobsComponent implements OnInit {
           this.updateInterviewRoundArray(formObject, 'required');
           this.jobPostFormGroup.controls.requiredSkills.setValue(null);
           this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+          this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
         } else {
           const index = this.desiredListSKills.findIndex(
             (skill) =>
@@ -2084,7 +2089,7 @@ export class EditJobsComponent implements OnInit {
                   item.jobSkillID === this.desiredListSKills[index].jobSkillID
               );
             this.desiredListSKills[index].yearsOfExperience =
-              this.jobPostFormGroup.controls.desiredExperience.value;
+              (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) ;
             this.clonedjobDetailsUpdatingForPayload.jobPostSkills[
               setIndexCloneUPdateOneForPayloadToo
             ] = {
@@ -2092,14 +2097,14 @@ export class EditJobsComponent implements OnInit {
               setIndexCloneUPdateOneForPayloadToo
               ],
               yearsOfExperience:
-                this.jobPostFormGroup.controls.desiredExperience.value,
+                (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) ,
             };
           } else {
             skills = {
               skillID: this.jobPostFormGroup.controls.desiredSkills.value || 0,
               jobPostID: this.jobPostID,
               yearsOfExperience:
-                this.jobPostFormGroup.controls.desiredExperience.value ?? 0,
+                (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) ,
               isRequired: false,
               jobSkillID: 0,
               isActive: true,
@@ -2125,9 +2130,11 @@ export class EditJobsComponent implements OnInit {
           this.updateInterviewRoundArray(formObject, '');
           this.jobPostFormGroup.controls.desiredSkills.setValue(null);
           this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+          this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
 
           this.showDesSkillsModal = !closeModal;
           this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+          this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(1);
           this.jobPostFormGroup.controls.desiredSkills.setValue(null);
           this.toastService.add({
             summary: 'Desired skills',
@@ -2884,8 +2891,10 @@ export class EditJobsComponent implements OnInit {
 
     this.jobPostFormGroup.controls.requiredSkills.setValue(null);
     this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
     this.jobPostFormGroup.controls.desiredSkills.setValue(null);
     this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
     this.qualificationControls.qualification.setValue(null);
     this.qualificationControls.specialization.setValue(null);
     // this.jobPostFormGroup.controls.jobBenefits.setValue(null); //It shouldnot be reset since it is dropdown selected list
@@ -3214,11 +3223,14 @@ export class EditJobsComponent implements OnInit {
   }
 
   isRequiredSkillsValid() {
+    console.log("requiredExperienceMonths::::"+this.jobPostFormGroup.get('requiredExperienceMonths')?.value);
     if (
-      this.jobPostFormGroup.get('requiredSkills')?.value === null ||
-      this.jobPostFormGroup.get('requiredSkills')?.value === 0 ||
-      this.jobPostFormGroup.get('requiredExperience')?.value === null ||
-      this.jobPostFormGroup.get('requiredExperience')?.value === 0
+      (this.jobPostFormGroup.get('requiredSkills')?.value === null ||
+      this.jobPostFormGroup.get('requiredSkills')?.value === 0) ||
+      ((this.jobPostFormGroup.get('requiredExperience')?.value === null ||
+      this.jobPostFormGroup.get('requiredExperience')?.value === 0) &&
+      (this.jobPostFormGroup.get('requiredExperienceMonths')?.value === null ||
+      this.jobPostFormGroup.get('requiredExperienceMonths')?.value === 0))
     ) {
       return true;
     }
@@ -3227,10 +3239,12 @@ export class EditJobsComponent implements OnInit {
 
   isDesiredSkillsValid() {
     if (
-      this.jobPostFormGroup.get('desiredSkills')?.value === null ||
-      this.jobPostFormGroup.get('desiredSkills')?.value === 0 ||
-      this.jobPostFormGroup.get('desiredExperience')?.value === null ||
-      this.jobPostFormGroup.get('desiredExperience')?.value === 0
+      (this.jobPostFormGroup.get('desiredSkills')?.value === null ||
+      this.jobPostFormGroup.get('desiredSkills')?.value === 0) ||
+      ((this.jobPostFormGroup.get('desiredExperience')?.value === null ||
+      this.jobPostFormGroup.get('desiredExperience')?.value === 0) &&
+      (this.jobPostFormGroup.get('desiredExperienceMonths')?.value === null ||
+      this.jobPostFormGroup.get('desiredExperienceMonths')?.value === 0))
     ) {
       return true;
     }
@@ -3303,7 +3317,7 @@ export class EditJobsComponent implements OnInit {
       ),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
-      yearsOfExperience: new FormControl(data.yearsOfExperience ?? null),
+      yearsOfExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? null)),
       intRelExp: new FormControl(null),
       isMandatory: new FormControl(isRequired == 'required' ? true : false),
       // isRequired: new FormControl(false),
@@ -3913,7 +3927,7 @@ export class EditJobsComponent implements OnInit {
       expertTimeDuration: new FormControl(null),
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
-      candRelExperience: new FormControl(data.yearsOfExperience ?? null),
+      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? null)),
       checked: new FormControl(data?.checked ? data.checked : true),
     });
 
@@ -4197,5 +4211,24 @@ export class EditJobsComponent implements OnInit {
         return false
       }
     }
+  }
+
+  applyMonthsToYearAndMonths(year: number): string {
+    if (year !== null) {
+      const months = year;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      return result || '0 yrs 0 months';
+    }
+    return '0 yrs 0 months';
+    //return year > 1 ? '(Yrs)' : '(Yr)';
   }
 }

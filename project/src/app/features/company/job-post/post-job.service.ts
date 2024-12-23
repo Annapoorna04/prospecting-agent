@@ -49,9 +49,10 @@ export class PostJobService {
       isDraftJob: new FormControl({ value: jobPostData ? jobPostData.isDraftJob : false, disabled: false }, { nonNullable: true }),
       requiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
       requiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
+      requiredExperienceMonths: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
       desiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
       desiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
-
+      desiredExperienceMonths: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
       jobBenefits: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
     });
   }

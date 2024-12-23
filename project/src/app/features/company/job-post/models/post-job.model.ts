@@ -27,6 +27,8 @@ export interface IJobPostFormGroup {
     requiredSkills: FormControl<number | null>;
     requiredExperience: FormControl<number | null>;
     desiredExperience: FormControl<number | null>;
+    requiredExperienceMonths: FormControl<number | null>;
+    desiredExperienceMonths: FormControl<number | null>;
     desiredSkills: FormControl<number | null>;
 }
 

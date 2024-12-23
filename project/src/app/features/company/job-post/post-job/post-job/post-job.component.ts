@@ -211,6 +211,8 @@ export class PostJobComponent implements OnInit {
     intermediateTimeDuration: 0,
     expertTimeDuration: 0,
   };
+  requiredExperienceInMonths: number = 0;
+  desiredExperienceInMonths: number = 0;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -917,7 +919,7 @@ export class PostJobComponent implements OnInit {
       jobPostInterviewDetailID: new FormControl(null),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
-      candRelExperience: new FormControl(data.experience ?? null),
+      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.experience ?? 0)),
       intRelExp: new FormControl(null),
       isMandatory: new FormControl(isRequired == 'required' ? true : false),
     });
@@ -1679,12 +1681,12 @@ export class PostJobComponent implements OnInit {
     if (isRequiredSkillType) {
       skillID = this.jobPostFormGroup.controls.requiredSkills.value;
       experience = Number(
-        this.jobPostFormGroup.controls.requiredExperience.value
+        (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) 
       );
     } else {
       skillID = this.jobPostFormGroup.controls.desiredSkills.value;
       experience = Number(
-        this.jobPostFormGroup.controls.desiredExperience.value
+        (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
       );
     }
 
@@ -1755,8 +1757,8 @@ export class PostJobComponent implements OnInit {
     let formObject: any = {
       experience: Number(
         skillType === 'required'
-          ? this.jobPostFormGroup.controls.requiredExperience.value
-          : this.jobPostFormGroup.controls.desiredExperience.value
+          ? (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) 
+          : (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
       ),
       skillID:
         skillType === 'required'
@@ -1778,9 +1780,11 @@ export class PostJobComponent implements OnInit {
 
     this.jobPostFormGroup.controls.requiredSkills.setValue(null);
     this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
 
     this.jobPostFormGroup.controls.desiredSkills.setValue(null);
     this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
 
     this.updateFiterSkill();
   }
@@ -1906,8 +1910,21 @@ export class PostJobComponent implements OnInit {
     return res;
   }
 
-  applyYrOrYrs(year: number): string {
-    return year > 1 ? '(Yrs)' : '(Yr)';
+  applyMonthsToYearAndMonths(year: number): string {
+    console.log("year::"+year);
+    const months = year;
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+
+    let result = '';
+    if (years > 0) {
+      result += `${years} yr${years !== 1 ? 's' : ''}`;
+    }
+    if (remainingMonths > 0) {
+      result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+    }
+    return result || '0 yrs 0 months';
+    //return year > 1 ? '(Yrs)' : '(Yr)';
   }
 
   setValidators(): void {

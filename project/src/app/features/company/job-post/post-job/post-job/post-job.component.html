@@ -436,8 +436,8 @@
                   <span *ngFor="let skill of reqSkillSelectionList">
                     <li>
                       {{ skill.skillName
-                      }}<span>{{ skill.experience }}
-                        {{ applyYrOrYrs(skill.experience) }}</span><i class="pi pi-times-circle"
+                      }}<span>
+                        {{ applyMonthsToYearAndMonths(skill.experience) }}</span><i class="pi pi-times-circle"
                         (click)="removeSkill(skill, 'required')"></i>
                     </li>
                   </span>
@@ -453,7 +453,11 @@
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.requiredExperience"
-                  [minValue]="1" [maxValue]="100"></hb-numeric>
+                  [minValue]="0" [maxValue]="100"></hb-numeric>
+              </div>
+              <div class="col-lg-2">
+                <hb-numeric [label]="'Experience(Months)'" [control]="jobPostFormGroup.controls.requiredExperienceMonths"
+                  [minValue]="0" [maxValue]="11" [value]="requiredExperienceInMonths"></hb-numeric>
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -480,8 +484,8 @@
                   <span *ngFor="let skill of desSkillSelectionList">
                     <li>
                       {{ skill.skillName
-                      }}<span>{{ skill.experience }}
-                        {{ applyYrOrYrs(skill.experience) }}</span><i class="pi pi-times-circle"
+                      }}<span>
+                        {{ applyMonthsToYearAndMonths(skill.experience) }}</span><i class="pi pi-times-circle"
                         (click)="removeSkill(skill, 'desired')"></i>
                     </li>
                   </span>
@@ -497,7 +501,11 @@
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.desiredExperience"
-                  [minValue]="1" [maxValue]="100"></hb-numeric>
+                  [minValue]="0" [maxValue]="100"></hb-numeric>
+              </div>
+              <div class="col-lg-2">
+                <hb-numeric [label]="'Experience(Months)'" [control]="jobPostFormGroup.controls.desiredExperienceMonths"
+                  [minValue]="0" [maxValue]="11" [value]="desiredExperienceInMonths"></hb-numeric>
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
@@ -666,7 +674,7 @@
                       <thead>
                         <tr>
                           <th scope="col" style="padding: 10px;">Skill</th>
-                          <th scope="col" style="padding: 10px;">Candidate&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
+                          <th scope="col" style="padding: 10px;">Candidate&nbsp;Relevant&nbsp;Experience</th>
                           <th scope="col" style="padding: 10px;text-align: center;">
                             Interviewer&nbsp;Relevant&nbsp;Experience&nbsp;(Yr)</th>
                           <th scope="col" style="padding: 10px;text-align: center;">Required</th>

@@ -247,7 +247,7 @@
                                                         <strong>{{masterMapData['skills'][reqSkill.skillID]}}</strong>
                                                         &nbsp;
                                                         <span class="exp"
-                                                            style="color: green;">({{reqSkill.yearsOfExperience}}yrs)</span>
+                                                            style="color: green;">({{ applyMonthsToYearAndMonths(reqSkill.yearsOfExperience) }}yrs)</span>
                                                     </div>
                                                 </div>
                                             </ng-container>
@@ -267,7 +267,7 @@
                                                     <div class="d-flex flex-grow-4 justify-content-center">
                                                         <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;
                                                         <span class="exp"
-                                                            style="color: green;">({{desSkill.yearsOfExperience}}yrs)</span>
+                                                            style="color: green;">({{ applyMonthsToYearAndMonths(desSkill.yearsOfExperience) }})</span>
                                                     </div>
                                                 </div>
                                             </ng-container>

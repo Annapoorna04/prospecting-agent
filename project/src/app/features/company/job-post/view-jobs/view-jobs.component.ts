@@ -571,4 +571,20 @@ export class ViewJobsComponent implements OnInit {
       return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
   }
+
+  applyMonthsToYearAndMonths(year: any): string {
+    const months = year;
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+
+    let result = '';
+    if (years > 0) {
+      result += `${years} yr${years !== 1 ? 's' : ''}`;
+    }
+    if (remainingMonths > 0) {
+      result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+    }
+    return result || '0 yrs 0 months';
+  }
+
 }
