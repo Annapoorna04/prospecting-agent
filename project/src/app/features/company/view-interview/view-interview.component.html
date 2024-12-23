@@ -322,7 +322,7 @@
 </div>
 
 @if(videoPopup){
-<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }"
+<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }" [contentStyle]="{'overflow':'auto'}"
    [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false" cl>
    @if( !this.videoLink){
    <div class="gap-4" style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
