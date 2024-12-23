@@ -249,7 +249,7 @@
                                        <div style="font-size: 16px;font-weight: 600;"><span
                                              style="font-size: 14px;font-weight: 400;">Job Seeker:</span>
                                           <span style="cursor: pointer;" (click)="redirectToCandidate(interviewData)">
-                                             {{interviewData?.candidate}}
+                                             {{ interviewData?.candidate || 'N/A' | customtitlecase }}
                                           </span>
                                        </div>
                                     </div>
@@ -257,7 +257,7 @@
                                        <div style="font-size: 16px;font-weight: 600;"><span
                                              style="font-size: 14px;font-weight: 400;">Interviewer:</span>
                                           <span style="cursor: pointer;" (click)="redirectToInterviewer(interviewData)">
-                                             {{interviewData?.interviewer}}
+                                             {{interviewData?.interviewer || 'N/A' | customtitlecase}}
                                           </span>
                                        </div>
                                     </div>
