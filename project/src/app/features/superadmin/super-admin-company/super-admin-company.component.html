@@ -206,7 +206,7 @@
                                       No Data Found.
                                     </div>
                                   
-                                    <div *ngFor="let data of subCompanyList" class="tile" style="position:relative;margin: 10px 0px;">
+                                    <div *ngFor="let data of subCompanyList" class="tile" style="position: relative; margin: 10px 0px;">
                                       <div class="company-card">
                                         <!-- Checkbox, logo, and company information -->
                                         <div class="d-flex align-items-center me-auto info-detail">
@@ -222,14 +222,14 @@
                                               [binary]="true"
                                             ></p-checkbox>
                                           </div>
-                                  
+                                    
                                           <!-- Logo -->
                                           <img
                                             [src]="data.logo ? data.logo : images.dummy"
                                             alt="Company Logo"
                                             class="company-logo rounded me-3"
                                           />
-                                  
+                                    
                                           <!-- Company Details -->
                                           <div class="w-100">
                                             <h5
@@ -240,7 +240,7 @@
                                             >
                                               {{ data.name }}
                                             </h5>
-                                  
+                                    
                                             <!-- Bootstrap Grid for Layout -->
                                             <div class="row mt-2">
                                               <!-- First Row -->
@@ -268,7 +268,7 @@
                                                 </p>
                                               </div>
                                             </div>
-                                  
+                                    
                                             <!-- Second Row -->
                                             <div class="row mt-2">
                                               <div class="col-md-6">
@@ -283,9 +283,43 @@
                                               </div>
                                             </div>
                                           </div>
+                                    
+                                          <!-- Triple-dot Menu -->
+                                          <div class="ms-auto" style="position: relative; top:-40px">
+                                            <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
+
+                                              <ng-template pTemplate="items" let-item>
+                                                <div class="options" style="cursor: pointer;">
+                                                  <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                                                  <div>
+                                                    {{item.label}}
+                                                  </div>
+                                                </div>
+                                              </ng-template>
+                                            </p-menu>
+                                            <span
+                                              class="material-symbols-outlined"
+                                              style="cursor: pointer;"
+                                              (click)="menu.toggle($event)"
+                                            >
+                                              more_vert
+                                            </span>
+                                          
+                                          </div> 
+                                          <!-- <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
+                                            <ng-template pTemplate="item" let-item>
+                                              <div class="d-flex p-2 align-items-center" style="cursor: pointer;">
+                                                <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                                                <div>
+                                                  {{item.label}}
+                                                </div>
+                                              </div>
+                                            </ng-template>
+                                          </p-menu> -->
                                         </div>
                                       </div>
                                     </div>
+                                    
                                   </p-tabPanel>
                                   
                                   
@@ -294,7 +328,7 @@
                                       No Data Found.
                                     </div>
                                   
-                                    <div *ngFor="let data of registerPendingCompanyList" class="tile" style="position:relative;margin: 10px 0px;">
+                                    <div *ngFor="let data of registerPendingCompanyList" class="tile" style="position:relative; margin: 10px 0px;">
                                       <div class="company-card">
                                         <!-- Checkbox, logo, and company information -->
                                         <div class="d-flex align-items-center me-auto info-detail">
@@ -308,7 +342,7 @@
                                               [binary]="true">
                                             </p-checkbox>
                                           </div>
-                                          
+                                  
                                           <!-- Logo -->
                                           <img 
                                             [src]="data.logo ? data.logo : images.dummy" 
@@ -357,22 +391,44 @@
                                   
                                             <!-- Second Row -->
                                             <div class="row mt-2">
-                                              <!--  
-                                                <p class="mb-0 text-muted d-flex align-items-center">
-                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
-                                                </p>
-                                              </div> -->
                                               <div class="col-md-6">
                                                 <p class="mb-0 text-muted">
                                                   <strong>Payment date:</strong> {{ data.paymentDate | date: 'dd-MM-yyyy' }}
                                                 </p>
                                               </div>
+                                              <div class="col-md-6">
+                                                <p class="mb-0 text-muted d-flex align-items-center">
+                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
+                                                </p>
+                                              </div>
                                             </div>
+                                          </div>
+                                  
+                                          <!-- Triple-dot Menu -->
+                                          <div class="ms-auto" style="position: relative; top:-40px">
+                                            <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
+                                              <ng-template pTemplate="items" let-item>
+                                                <div class="options" style="cursor: pointer;">
+                                                  <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                                                  <div>
+                                                    {{item.label}}
+                                                  </div>
+                                                </div>
+                                              </ng-template>
+                                            </p-menu>
+                                            <span
+                                              class="material-symbols-outlined"
+                                              style="cursor: pointer;"
+                                              (click)="menu.toggle($event)"
+                                            >
+                                              more_vert
+                                            </span>
                                           </div>
                                         </div>
                                       </div>
                                     </div>
                                   </p-tabPanel>
+                                  
                                   
                                   
                               </p-tabView>
@@ -397,5 +453,15 @@
       </div>
    </div>
 </div>
+<p-dialog header="Confirmation" [(visible)]="dialogVisible" [closable]="true" [modal]="true" [style]="{ width: '737px' }">
+  <div class="mt-2">
+    <img src="assets/icons/questionmark.svg" alt="Confirmation Icon" style="width: 186px; height: 186px; margin-bottom: 20px;">
+  </div>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">Are you sure you want to deactivate?</span>
+  <p-footer class="dialog-footer">
+    <button class="button-cancel" type="button" pButton label="Cancel"(click)="onCancel()"></button>
+    <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
+  </p-footer>
+</p-dialog>
 
 <hb-spinner></hb-spinner>

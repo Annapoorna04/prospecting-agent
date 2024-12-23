@@ -6,6 +6,7 @@ import { SuperAdminCompanyComponent } from './super-admin-company/super-admin-co
 import { SuperAdminJobseekersComponent } from './super-admin-jobseekers/super-admin-jobseekers.component';
 import { SuperAdminFreelancersComponent } from './super-admin-freelancers/super-admin-freelancers.component';
 import { ViewSuperAdminCompanyComponent } from './super-admin-company/view-super-admin-company/view-super-admin-company.component';
+import { TransactionHistoryComponent } from './super-admin-company/transaction-history/transaction-history.component';
 
 
 export const routes: Routes = [
@@ -18,6 +19,7 @@ export const routes: Routes = [
       { path: 'jobseekers', component: SuperAdminJobseekersComponent },
       { path: 'freelancers', component: SuperAdminFreelancersComponent },
       { path: 'company/view-superadmin-company', component :ViewSuperAdminCompanyComponent},
+      {path :'company/transaction-history', component: TransactionHistoryComponent},
     ],
   },
 ];

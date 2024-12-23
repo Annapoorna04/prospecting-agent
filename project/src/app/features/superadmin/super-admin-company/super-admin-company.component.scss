@@ -1,134 +1,206 @@
 .company-card {
-    display: flex;
-    align-items: center;
-    background-color: #ffffff;
-    padding: 16px;
-    
-  }
-  
-  .company-logo {
-    width: 50px;
-    height: 50px;
-  }
-  
-  .text-primary {
-    font-weight: bold;
-  }
-  /* Adjust font size and spacing */
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  padding: 16px;
+
+}
+
+.company-logo {
+  width: 50px;
+  height: 50px;
+}
+
+.text-primary {
+  font-weight: bold;
+}
+
+/* Adjust font size and spacing */
 h5 {
-    font-size: 1rem; /* Adjust font size to match the image */
-    font-weight: 600;
-  }
-  
-  p {
-    font-size: 0.875rem; /* Adjust to match the text size */
-    color: #666;
-  }
-  
-  .text-primary {
-    font-weight: 600;
-  }
-  
-  .text-muted {
-    color: #999;
-  }
-  
-  /* Adjust the icon size and spacing */
-  .bi-geo-alt {
-    font-size: 1rem;
-    vertical-align: middle;
-  }
-  
-  /* Custom alignment for the rows */
-  .d-flex.align-items-center {
-    gap: 31px; /* Add a small gap between elements for better spacing */
-  }
-  .filter{
-    display: flex;
-    
-  }
-  
-  
-  .mt-1 {
-    margin-top: 0.25rem !important;
-  }
-  
-  .mt-2 {
-    margin-top: 0.5rem !important;
-  }
-  :host::ng-deep p-tabview li a{
-    color: #627E9A;
-    width: 304px;
-    display: flex;
-    justify-content: center;
-  }
-  ::ng-deep .p-tabview-nav-content ul{
-    display: flex;
-    align-items: center;
-    padding: 18px 42px 0px 42px;
-    gap: 22px;
-    justify-content: space-around;
+  font-size: 1rem;
+  /* Adjust font size to match the image */
+  font-weight: 600;
+}
+
+p {
+  font-size: 0.875rem;
+  /* Adjust to match the text size */
+  color: #666;
+}
+
+.text-primary {
+  font-weight: 600;
+}
+
+.hover-div:hover {
+  color: #fff;
+  background-color: #aaa;
+}
+
+.text-muted {
+  color: #999;
+}
+
+/* Adjust the icon size and spacing */
+.bi-geo-alt {
+  font-size: 1rem;
+  vertical-align: middle;
+}
+
+/* Custom alignment for the rows */
+.d-flex.align-items-center {
+  gap: 31px;
+  /* Add a small gap between elements for better spacing */
+}
+
+.filter {
+  display: flex;
+
+}
+
+
+.mt-1 {
+  margin-top: 0.25rem !important;
+}
+
+.mt-2 {
+  margin-top: 0.5rem !important;
+}
+
+:host::ng-deep p-tabview li a {
+  color: #627E9A;
+  width: 304px;
+  display: flex;
+  justify-content: center;
+}
+
+::ng-deep .p-tabview-nav-content ul {
+  display: flex;
+  align-items: center;
+  padding: 18px 42px 0px 42px;
+  gap: 22px;
+  justify-content: space-around;
+}
+
+.page-content .sticky-filter {
+  position: sticky;
+  top: -300px;
+  z-index: 1001;
+}
+
+.page-content .sticky-filter {
+  position: sticky;
+  top: -300px;
+  z-index: 1001;
+}
+
+.job-title-portion {
+  max-width: max-content;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media screen and (max-width: 765px) {
+  .home-icon {
+    display: none;
   }
 
   .page-content .sticky-filter {
-    position: sticky; 
-    top: -300px;
-    z-index: 1001;
+    position: unset;
   }
 
-   .page-content .sticky-filter {
-    position: sticky; 
-    top: -300px;
-    z-index: 1001;
+  .page-content {
+    overflow: auto !important;
   }
-  .job-title-portion {
-    max-width: max-content;
-    font-size: 18px;
-    font-weight: 600; 
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  @media screen and (max-width: 765px) {
-    .home-icon {
-      display: none;
-    }
-    .page-content .sticky-filter {
-      position: unset;
-    }
-    .page-content {
-      overflow: auto !important;
-    }
-  }  
-  ::ng-deep .p-paginator  {
-    background-color: unset;
-  }
-  .mbsc-button-icon > *,
-  .mbsc-button-icon > * > * {
-    // For custom icon markup
-    height: 100%;
-  }
-  .apply-clear-filter{
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .filter-panel {
-    ::ng-deep .p-panel-toggler {
-      width: inherit;
-      height: inherit;
-    }
-  
-    ::ng-deep .p-panel-header {
-      margin-bottom: 6px;
-    }
-  }
-  .info-detail{
-    width: 100%;
+}
+
+::ng-deep .p-paginator {
+  background-color: unset;
+}
+
+.mbsc-button-icon>*,
+.mbsc-button-icon>*>* {
+  // For custom icon markup
+  height: 100%;
+}
+
+.apply-clear-filter {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.filter-panel {
+  ::ng-deep .p-panel-toggler {
+    width: inherit;
+    height: inherit;
   }
 
+  ::ng-deep .p-panel-header {
+    margin-bottom: 6px;
+  }
+}
 
-  
+.info-detail {
+  width: 100%;
+}
+
+::ng-deep .p-menuitem-content .p-menuitem-link {
+  width: fit-content;
+}
+
+::ng-deep .p-menu .p-submenu-header {
+  padding: unset;
+}
+
+:host ::ng-deep .p-dialog .p-footer button {
+  margin: 0 10px;
+}
+
+:host ::ng-deep .p-dialog {
+  text-align: center;
+}
+
+.dialog-text {
+  color: #000;
+  text-align: center;
+  font-family: Inter;
+  font-size: 26px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.dialog-footer {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+.button-save {
+  border-radius: 5px;
+  background: #1BA80F;
+}
+
+.button-cancel {
+  color: #1BA80F;
+  background-color: unset;
+
+}
+
+::ng-deep .p-menu-overlay {
+  width: 213px;
+  height: 111px;
+
+}
+.options{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px;
+}

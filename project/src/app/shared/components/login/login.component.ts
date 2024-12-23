@@ -220,6 +220,10 @@ export class LoginComponent {
               console.log('superadmin')
               if (response?.data) {
                 this.userService.saveToken(response.data.token);
+                if (response.data?.userID > 0) {
+                  console.log('hello ji', response)
+                  this.router?.navigate(['/superAdmin/dashboard']);
+                }
                 if(this.loginForm.controls.rememberMe.value){
                   this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
                 } else {
@@ -228,7 +232,7 @@ export class LoginComponent {
                 this.userService.setLoginUser(email);
                 if (response.data.usersData?.isTemporaryPassword === true) {
                   localStorage.setItem('TempPassword', JSON.stringify(true));
-                  this.router.navigate(['/changetemppassword']);
+
                   return;
                 }
                 localStorage.setItem(
@@ -238,9 +242,6 @@ export class LoginComponent {
                 this.store.dispatch(
                   setCurrentSessionAction({ session: 'user' })  
                 )   
-                if (response.data?.userID > 0) {
-                  this.router.navigate(['/superAdmin/dashboard']); 
-                }
               }
               
             }
