@@ -91,9 +91,9 @@
       *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
       <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
          <div class="d-flex flex-column" style="gap: 10px;">
-            <div class="bold green">{{searchJobData.companyName}}</div>
+            <div class="bold green">{{searchJobData.companyName | customtitlecase}}</div>
             <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
-               <span class="job-title">{{searchJobData.title}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
+               <span class="job-title">{{searchJobData.title | customtitlecase}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
                class="job-code fs-14 ms-2">(Job Code:
                {{searchJobData?.jobPostCode}})</div>
             </a>
@@ -156,8 +156,7 @@
          </ng-container>
          <ng-container *ngIf="isOnCandidateJobsPage()">
             <span style="color: black;"> Status: <span
-                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{(searchJobData?.status |
-                        titlecase) || 'N/A'}}</b></i></span>
+                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{(searchJobData?.status) || 'N/A'}}</b></i></span>
             </span>
          </ng-container>
       </div>

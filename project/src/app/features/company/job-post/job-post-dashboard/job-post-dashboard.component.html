@@ -231,7 +231,7 @@
 
                            <div class="job-title-portion" [pTooltip]="data?.title" tooltipPosition="top"
                               (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : showUnauthorized()">
-                              {{data?.title}}</div>
+                              {{data?.title | customtitlecase }}</div>
                         </div>
                         <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
                            class="job-code fs-14">(Job Code:
