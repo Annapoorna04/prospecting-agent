@@ -276,6 +276,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.user = this.interviewerDetails.data.user;
         this.userDetails = this.interviewerDetails.data.userDetails;
         this.userSkills = this.interviewerDetails.data.userSkills;
+        this.updateExperience();
         this.userEmployments = this.interviewerDetails.data.userEmployments;
         this.userJobPreferences = this.interviewerDetails.data?.interviewPreferences ? [this.interviewerDetails.data?.interviewPreferences] : []
         this.userEducations = this.interviewerDetails.data.userEducations;
@@ -1699,6 +1700,23 @@ export class InterviewerProfileComponent implements OnInit {
       uniqueSkills = selectedSkills
     }
     return this.masterData.skills.filter(skill => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+  }
+
+  updateExperience() {
+    this.userSkills.forEach((skill: any) => {
+        const months = skill.yearsOfExperience; 
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        
+        let result = '';
+        if (years > 0) {
+          result += `${years} yr${years !== 1 ? 's' : ''}`;
+        }
+        if (remainingMonths > 0) {
+          result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+        }
+        skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
+    });
   }
 
 }

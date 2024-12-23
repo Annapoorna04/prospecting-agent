@@ -167,7 +167,7 @@
 .grid-comp-resp {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-    gap: 1rem;
+    //gap: .2rem;
 }
 
 .grid-title {
@@ -219,4 +219,9 @@
         line-height: unset;
         font-weight: unset;
     }
+  }
+
+  .fw-medium{
+    font-weight: 400 !important;
+    font-size: 18px !important;
   }

@@ -325,6 +325,7 @@ export class CandidateProfileComponent implements OnInit {
 
         this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
+        this.updateExperience();
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(
           (employment: any) => employment.isWorkingCurrently
@@ -2186,4 +2187,22 @@ export class CandidateProfileComponent implements OnInit {
     }
     return this.masterData?.skills?.filter(skill => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
   }
+
+  updateExperience() {
+    this.userSkills.forEach(skill => {
+        const months = skill.yearsOfExperience; 
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        
+        let result = '';
+        if (years > 0) {
+          result += `${years} yr${years !== 1 ? 's' : ''}`;
+        }
+        if (remainingMonths > 0) {
+          result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+        }
+        skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
+    });
+  }
+
 }
