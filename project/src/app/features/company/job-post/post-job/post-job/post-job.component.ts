@@ -919,7 +919,7 @@ export class PostJobComponent implements OnInit {
       jobPostInterviewDetailID: new FormControl(null),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
-      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.experience ?? 0)),
+      candRelExperience: new FormControl(data.experience ?? 0),
       intRelExp: new FormControl(null),
       isMandatory: new FormControl(isRequired == 'required' ? true : false),
     });
