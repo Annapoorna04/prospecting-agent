@@ -156,7 +156,7 @@
                                             [checked]="getCheckedType(data.interviewTypeID)"
                                             (change)="TypeClicked($event,data)">
                                         <div class="filter-fields d-flex justify-content-between w-100">
-                                            <span>{{data?.interviewTypeName}}</span>
+                                            <span>{{data?.interviewTypeName | customtitlecase}}</span>
                                             <span>{{data?.count}}</span>
                                         </div>
                                     </li>
@@ -242,7 +242,7 @@
                                     <div style="font-size: 16px;font-weight: 600;"><span
                                           style="font-size: 14px;font-weight: 400;">Job Seeker:</span>
                                        <span style="cursor: pointer;" (click)="redirectToCandidate(interviewData)">
-                                          {{interviewData?.candidate}}
+                                          {{interviewData?.candidate | customtitlecase}}
                                        </span>
                                     </div>
                                  </div>
@@ -250,7 +250,7 @@
                                     <div style="font-size: 16px;font-weight: 600;"><span
                                           style="font-size: 14px;font-weight: 400;">Interviewer:</span>
                                        <span style="cursor: pointer;" (click)="redirectToInterviewer(interviewData)">
-                                          {{interviewData?.interviewer}}
+                                          {{interviewData?.interviewer | customtitlecase}}
                                        </span>
                                     </div>
                                  </div>

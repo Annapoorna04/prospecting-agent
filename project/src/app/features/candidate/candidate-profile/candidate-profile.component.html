@@ -62,7 +62,7 @@
                       business_center
                     </span>
                   </div>
-                  <div>{{ userEmployments[0]?.jobTitle || "" }}</div>
+                  <div>{{ userEmployments[0]?.jobTitle || "" | customtitlecase}}</div>
                 </div>
                 <div class="mt-2 d-flex gap-2" style="width: 300px">
                   <div>
@@ -248,11 +248,11 @@
               <div class="mt-3 basic-details-part">
                 <div class="grid-title">Current company name</div>
                 <div class="grid-desc">
-                  <span class="colon">:</span> {{ currentCompany.companyName }}
+                  <span class="colon">:</span> {{ currentCompany.companyName | customtitlecase }}
                 </div>
                 <div class="grid-title">Title</div>
                 <div class="grid-desc">
-                  <span class="colon">:</span>{{ currentCompany.jobTitle }}
+                  <span class="colon">:</span>{{ currentCompany.jobTitle | customtitlecase}}
                 </div>
                 <div class="grid-title">Employment Type</div>
                 <div class="grid-desc">
@@ -306,7 +306,7 @@
                     <div class="grid-title">Project title</div>
                     <div class="grid-desc">
                       <span class="colon">:</span>
-                      {{ projectData.projectTitle }}
+                      {{ projectData.projectTitle | customtitlecase}}
                     </div>
 
                     <div class="grid-title">Project description</div>
@@ -315,7 +315,7 @@
                     </div>
                     <div class="grid-title">Project role</div>
                     <div class="grid-desc">
-                      <span class="colon">:</span> {{ projectData.role }}
+                      <span class="colon">:</span> {{ projectData.role | customtitlecase}}
                     </div>
                   </div>
                 </div>
@@ -359,7 +359,7 @@
                   <div class="grid-title">Preferred Employment Type</div>
                   <div class="grid-desc">
                     <span class="colon">:</span>
-                    {{ jobPreferance?.preferredEmploymentType }}
+                    {{ jobPreferance?.preferredEmploymentType | customtitlecase}}
                   </div>
                   <div class="grid-title">Preferred Location</div>
                   <div class="grid-desc">
@@ -418,7 +418,7 @@
               <div class="mt-3 basic-details-part">
                 <div class="grid-title">School</div>
                 <div class="grid-desc">
-                  <span class="colon">:</span> {{ userEducation.school }}
+                  <span class="colon">:</span> {{ userEducation.school | customtitlecase}}
                 </div>
                 <div class="grid-title">Degree</div>
                 <div class="grid-desc">
@@ -428,7 +428,7 @@
                 </div>
                 <div class="grid-title">Field of study</div>
                 <div class="grid-desc">
-                  <span class="colon">:</span> {{ userEducation.fieldofStudy }}
+                  <span class="colon">:</span> {{ userEducation.fieldofStudy | customtitlecase}}
                 </div>
                 <div class="grid-title">Start date</div>
                 <div class="grid-desc">
