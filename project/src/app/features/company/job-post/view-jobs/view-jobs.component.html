@@ -358,7 +358,7 @@
                     <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
                         header="Job Seekers Applied">
                         <div *ngIf="activeTabIndex == 1">
-                            <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData"></hb-view-applied-candidate>
+                            <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter"></hb-view-applied-candidate>
                         </div>
                     </p-tabPanel>
                     <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"

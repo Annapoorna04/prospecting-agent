@@ -420,6 +420,7 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
+    console.log("notificationData.CategoryId::"+notificationData.CategoryId);
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
@@ -434,14 +435,16 @@ export class HeaderNavbarComponent implements OnInit {
           this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
         }
       } else if (notificationData.CategoryId === 3) {
-        if (this.loggedInUser?.userType == 'CANDIDATE') {
+        if (notificationData.Message.toLowerCase().includes('shortlisted')) {
+          this.redirectToJobseeker(notificationData);
+        } else if (this.loggedInUser?.userType == 'CANDIDATE') {
           this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
         } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
   
-        } else {
+        } else{
           if(notificationData.Message === 'A candidate has applied for the job.'){
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1`)
-          }else{
+          } else {
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
           }
 
@@ -621,5 +624,24 @@ export class HeaderNavbarComponent implements OnInit {
   }
   toggleNotoficationOff(){
     this.openNotification = false;
+  }
+
+  redirectToJobseeker(notificationData: any) {
+    const message = notificationData.Message;
+    const candidateStart = message.indexOf("Candidate ") + "Candidate ".length;
+    const candidateEnd = message.indexOf(" has been shortlisted");
+    const jobCodeStart = message.indexOf("Job Code:") + "Job Code:".length;
+    const jobCodeEnd = message.indexOf(".", jobCodeStart);
+    const jobCode = message.substring(jobCodeStart, jobCodeEnd).trim();
+    const candidateNameWithEmail = message.substring(candidateStart, candidateEnd).trim();
+    const startIndex = candidateNameWithEmail.indexOf('(');
+    const endIndex = candidateNameWithEmail.indexOf(')');
+    let candicateEmail = '';
+    if (startIndex !== -1 && endIndex !== -1) {
+      candicateEmail = candidateNameWithEmail.substring(startIndex + 1, endIndex).trim();
+    }
+    // console.log("Candidate email:", candicateEmail);
+    // console.log("Job Code:", jobCode);
+    this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1&jobPosCode=${jobCode}&searchParameter=${candicateEmail}`)
   }
 }

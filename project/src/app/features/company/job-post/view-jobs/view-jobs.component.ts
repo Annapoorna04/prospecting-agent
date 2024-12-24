@@ -41,6 +41,7 @@ export class ViewJobsComponent implements OnInit {
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
+  searchParameter!: string;
   masterMapData: any = {};
   masterData!: IMasterData;
   isAutomatic: boolean = true
@@ -211,6 +212,10 @@ export class ViewJobsComponent implements OnInit {
       console.log('candidate',params)
 
     })
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      this.searchParameter = params.searchParameter
+    })
+    
 
     this.activatedRoute.params
       .pipe(

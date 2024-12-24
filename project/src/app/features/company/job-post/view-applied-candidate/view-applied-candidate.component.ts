@@ -28,6 +28,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   @Input() jobId!: any;
   @Input() jobData!: any;
   @Input() jobPostCode!: any;
+  @Input() candidateName!: any;
 
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
@@ -243,7 +244,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 // }
   buildForm() {
     this.filterForm = this.fb.group({
-      searchParameter: [''],
+      searchParameter: [this.candidateName],
       location: [[]],
       skills: [[]],
       minExp: [0],
@@ -318,6 +319,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-seekers-applied-filter");
     }
+    this.candidateName = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
