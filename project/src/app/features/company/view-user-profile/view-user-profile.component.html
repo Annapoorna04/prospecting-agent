@@ -498,7 +498,7 @@
                            <div class="me-1">
                               {{skill.skillID | idToNamePipe : "skillID" | async}}
                               <span class="experience">
-                                 ({{skill.yearsOfExperience + 'Yrs'}})
+                                 ({{ applyMonthsToYearAndMonths(skill.yearsOfExperience) }})
                               </span>
                            </div>
                            <div pTooltip="Delete" tooltipPosition="bottom"
@@ -519,8 +519,12 @@
                      </hb-dropdown>
                   </div>
                   <div class="col-lg-5">
-                     <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1" [required]="true"
-                        [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [maxValue]="100"></hb-numeric>
+                     <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
+                        [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [maxValue]="100" [value]="initialYearsOfExperience"></hb-numeric>
+                  </div>
+                  <div class="col-lg-5">
+                     <hb-numeric [label]="'Overall Experience(In Months)'" [minValue]="0" [required]="true"
+                        [control]="basicDetailsFormGroup.controls['monthsOfExperience']" [maxValue]="11" [value]="initialMonthsOfExperience"></hb-numeric>
                   </div>
                   <div class="col-lg-1 d-flex align-items-center justify-content-center">
                      <p-checkbox formControlName="isPrimary" [binary]="true" inputId="binary"></p-checkbox>
@@ -528,7 +532,7 @@
                   <div class="col-lg-2 d-flex align-items-center">
                      <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
                         (click)="addSkills()"
-                        [disabled]="basicDetailsFormGroup.controls['userSkills'].value == '' || basicDetailsFormGroup.controls['yearsOfExperience'].value == 0 ">
+                        [disabled]="basicDetailsFormGroup.controls['userSkills'].value == '' || (basicDetailsFormGroup.controls['yearsOfExperience'].value == 0 && basicDetailsFormGroup.controls['monthsOfExperience'].value == 0) ">
                      </button>
                   </div>
                </div>

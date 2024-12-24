@@ -57,6 +57,7 @@ import { PostJobService } from '../post-job.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ICompanyUser } from '../../models/company.model';
 import { RemoteLocationId } from '../job-post-constants';
+import { json } from 'node:stream/consumers';
 
 @Component({
   selector: 'hb-edit-jobs',
@@ -412,7 +413,7 @@ export class EditJobsComponent implements OnInit {
               if (this.jobPostData?.jobPostSkills?.length) {
                 let skillSet = this.jobPostData?.jobPostSkills.map(
                   (skill: any) => {
-                    skill.experience = skill.yearsOfExperience;
+                    skill.experience = this.applyMonthsToYearAndMonths(skill.yearsOfExperience);
                     return skill;
                   }
                 );
@@ -450,8 +451,7 @@ export class EditJobsComponent implements OnInit {
                 jobInterviewRounds.interviewerRelevantExperience =
                   jobInterviewRounds.interviewRoundSkills.map(
                     (val: any) =>
-                      val.interviewerRelativeExperience +
-                      (val.interviewerRelativeExperience == 1 ? ' yr' : ' yrs')
+                      this.applyMonthsToYearAndMonths(val.interviewerRelativeExperience*12)
                   );
                 jobInterviewRounds.skills =
                   jobInterviewRounds.interviewRoundSkills.map(
@@ -495,13 +495,14 @@ export class EditJobsComponent implements OnInit {
                       } else if (desInd == -1) {
                         jobInterviewRounds.Mandatory.push(true);
                         jobInterviewRounds.interviewerRelevantExperience.push(
-                          `${this.requiredListSkills[reqInd].experience} yrs`
+                          this.requiredListSkills[reqInd].experience
                         );
+                        console.log("1. jobInterviewRounds.interviewerRelevantExperience"+jobInterviewRounds.interviewerRelevantExperience);
                         mappingData.isRequired = true;
                         mappingData.experience =
                           this.requiredListSkills[reqInd].experience;
                         mappingData.yearsOfExperience =
-                          this.requiredListSkills[reqInd].experience;
+                         this.requiredListSkills[reqInd].experience;
                       } else if (reqInd == -1) {
                         jobInterviewRounds.Mandatory.push(false);
                         mappingData.isRequired = false;
@@ -510,8 +511,9 @@ export class EditJobsComponent implements OnInit {
                         mappingData.yearsOfExperience =
                           this.desiredListSKills[desInd].experience;
                         jobInterviewRounds.interviewerRelevantExperience.push(
-                          `${this.desiredListSKills[desInd].experience} yrs`
+                          this.desiredListSKills[desInd].experience
                         );
+                        console.log("2. jobInterviewRounds.interviewerRelevantExperience"+jobInterviewRounds.interviewerRelevantExperience);
                       }
                     }
                   );
@@ -528,6 +530,7 @@ export class EditJobsComponent implements OnInit {
                             .jobPostBotInterviewRoundSkillDetails[index],
                       })
                     );
+                    
 
                   // Sort the array based on the "experience" value, moving "null yrs" to the end
                   pairedArray.sort((a: any, b: any) => {
@@ -1140,8 +1143,8 @@ export class EditJobsComponent implements OnInit {
       );
       data.interviewerRelevantExperience = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => {
-          const experience = val?.candRelExperience ? val?.candRelExperience : val.experience ? val.experience : 'null';
-          return experience == 'null' ? 'null yrs' : experience + (experience === 1 ? ' yr' : ' yrs');
+          const experience = val?.candRelExperience !==null ? val?.candRelExperience : val.experience ? val.experience : 'null';
+          return experience;
         }
       );
       data.Mandatory = data.jobPostBotInterviewRoundSkillDetails.map(
@@ -1175,7 +1178,7 @@ export class EditJobsComponent implements OnInit {
         ));
 
       data.interviewerRelevantExperience = data.interviewRoundSkills.map(
-        (val: any) => val.intRelExp + (val.intRelExp == 1 ? ' yr' : ' yrs')
+        (val: any) => val.intRelExp
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
     }
@@ -1226,7 +1229,7 @@ export class EditJobsComponent implements OnInit {
         );
         formObject.interviewerRelevantExperience =
           formObject.interviewRoundSkills.map(
-            (val: any) => val.intRelExp + (val.intRelExp == 1 ? ' yr' : ' yrs')
+            (val: any) => this.applyMonthsToYearAndMonths(val.intRelExp*12)
           );
         formObject.includeExternalInterviewer = this.ExternalInterviewer;
 
@@ -2169,7 +2172,6 @@ export class EditJobsComponent implements OnInit {
       this.interviewRoundFromArray.controls[index]
         .get('yearsOfExperience')
         ?.setValue(data.yearsOfExperience);
-        console.log("jobInterviewRounds", this.jobInterviewRounds)
         this.jobInterviewRounds.forEach((rounds: any) => {
           if(rounds.interviewType == 1){
             rounds.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
@@ -2572,7 +2574,7 @@ export class EditJobsComponent implements OnInit {
             mandatoryArray.push(item?.isRequired);
             skills.push(item?.skillID);
             interviewerRelevantExperience.push(
-              item?.experience ? `${item?.experience} yrs` : 'null yrs'
+              this.applyMonthsToYearAndMonths(item?.experience*12)
             );
           });
           x.Mandatory = mandatoryArray;
@@ -2973,6 +2975,7 @@ export class EditJobsComponent implements OnInit {
       selectedData =
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing];
     }
+    console.log("selectedData.interviewType::"+ selectedData.interviewType);
     if (selectedData.interviewType == 1) {
       this.botInterviewRoundFromArray.clear();
 
@@ -2991,8 +2994,8 @@ export class EditJobsComponent implements OnInit {
           fo.beginnerTimeDuration = null;
           fo.beginnerWeightage = null;
           fo.expert = null;
-          fo.experience = reqSkil.yearsOfExperience;
-          fo.yearsOfExperience = reqSkil.yearsOfExperience;
+          fo.experience = this.applyMonthsToYearAndMonths(reqSkil.yearsOfExperience);
+          fo.yearsOfExperience = this.applyMonthsToYearAndMonths(reqSkil.yearsOfExperience);
           fo.expertTimeDuration = null;
           fo.expertWeightage = null;
           fo.intermediate = null;
@@ -3017,8 +3020,8 @@ export class EditJobsComponent implements OnInit {
           fo.beginnerTimeDuration = null;
           fo.beginnerWeightage = null;
           fo.expert = null;
-          fo.experience = desired.yearsOfExperience;
-          fo.yearsOfExperience = desired.yearsOfExperience;
+          fo.experience = this.applyMonthsToYearAndMonths(desired.yearsOfExperience);
+          fo.yearsOfExperience = this.applyMonthsToYearAndMonths(desired.yearsOfExperience);
           fo.expertTimeDuration = null;
           fo.expertWeightage = null;
           fo.intermediate = null;
@@ -3223,7 +3226,6 @@ export class EditJobsComponent implements OnInit {
   }
 
   isRequiredSkillsValid() {
-    console.log("requiredExperienceMonths::::"+this.jobPostFormGroup.get('requiredExperienceMonths')?.value);
     if (
       (this.jobPostFormGroup.get('requiredSkills')?.value === null ||
       this.jobPostFormGroup.get('requiredSkills')?.value === 0) ||
@@ -3927,7 +3929,7 @@ export class EditJobsComponent implements OnInit {
       expertTimeDuration: new FormControl(null),
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
-      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? null)),
+      candRelExperience: new FormControl(data.yearsOfExperience ?? null),
       checked: new FormControl(data?.checked ? data.checked : true),
     });
 
@@ -4213,7 +4215,7 @@ export class EditJobsComponent implements OnInit {
     }
   }
 
-  applyMonthsToYearAndMonths(year: number): string {
+  applyMonthsToYearAndMonths(year: any): string {
     if (year !== null) {
       const months = year;
       const years = Math.floor(months / 12);
@@ -4228,7 +4230,6 @@ export class EditJobsComponent implements OnInit {
       }
       return result || '0 yrs 0 months';
     }
-    return '0 yrs 0 months';
-    //return year > 1 ? '(Yrs)' : '(Yr)';
+    return year;
   }
 }

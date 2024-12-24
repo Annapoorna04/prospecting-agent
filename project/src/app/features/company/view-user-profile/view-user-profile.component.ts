@@ -55,6 +55,7 @@ export class ViewUserProfileComponent {
     ]),
     userSkills: new FormControl(''),
     yearsOfExperience: new FormControl(0, [Validators.required]),
+    monthsOfExperience: new FormControl(0, [Validators.required]),
     isPrimary: new FormControl(false, [Validators.required]),
     phoneNumber: new FormControl(''),
     phoneISDCode: new FormControl(''),
@@ -117,6 +118,8 @@ export class ViewUserProfileComponent {
 
   fethedUser: any
   previewMode = false
+  initialMonthsOfExperience: number = 0;
+  initialYearsOfExperience: number = 1;
   constructor(
     private store: Store<IAppState>,
     private service: CompanyService,
@@ -474,7 +477,8 @@ export class ViewUserProfileComponent {
         let transformedValue =
           this.masterData?.skills?.find((c: any) => c.skillID === dat.skillID)
             ?.skillName ?? '';
-        temp.push(` ${transformedValue} [${dat.yearsOfExperience} Yrs]`);
+        let yearsAndMonths = this.applyMonthsToYearAndMonths(dat.yearsOfExperience);
+        temp.push(` ${transformedValue} [${yearsAndMonths}]`);
       });
     }
     return temp.toString();
@@ -522,7 +526,7 @@ export class ViewUserProfileComponent {
     );
     if (index !== -1) {
       this.userSkills[index].yearsOfExperience =
-        this.basicDetailsFormGroup.controls.yearsOfExperience.value;
+      (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ?  (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0);
     } else {
       skills = {
         userProfileID: this.fetchedData.userprofileID,
@@ -530,7 +534,7 @@ export class ViewUserProfileComponent {
         isPrimary: this.basicDetailsFormGroup.controls.isPrimary.value,
         skillID: this.basicDetailsFormGroup.controls.userSkills.value,
         yearsOfExperience:
-          this.basicDetailsFormGroup.controls.yearsOfExperience.value,
+        (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ?  (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0),
         modifiedBy: null,
         modifiedDate: null,
         isActive: true,
@@ -542,6 +546,7 @@ export class ViewUserProfileComponent {
 
     this.basicDetailsFormGroup.controls.userSkills.reset();
     this.basicDetailsFormGroup.controls.yearsOfExperience.setValue(0);
+    this.basicDetailsFormGroup.controls.monthsOfExperience.setValue(0);
   }
 
   removeSkill(skill: any) {
@@ -886,6 +891,24 @@ export class ViewUserProfileComponent {
   async validateLocal(data: any) {
     let result = await lastValueFrom(this.service.validateAddressLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
 
+  }
+
+  applyMonthsToYearAndMonths(year: number): string {
+    if (year !== null) {
+      const months = year;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      return result || '0 yrs 0 months';
+    }
+    return '0 yrs 0 months';
   }
 
 }
