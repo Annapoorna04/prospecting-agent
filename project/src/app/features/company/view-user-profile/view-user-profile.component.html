@@ -89,9 +89,10 @@
                                     </div>
                                     <div class="col-lg-9 col-md-6">
                                        <div class="grid-item">
-                                          : {{ !fetchedData?.industryRoleID || fetchedData?.industryRoleID == 0 ? "N/A":
+                                          <!-- : {{ !fetchedData?.industryRoleID || fetchedData?.industryRoleID == 0 ? "N/A":
                                           fetchedData?.industryRoleID |
-                                          idToNamePipe :'industryRoleID' | async}}
+                                          idToNamePipe :'industryRoleID' | async}} -->
+                                          : {{fetchedData?.userRoles.join(', ') || 'N/A'}}
                                        </div>
                                     </div>
                                  </div>
