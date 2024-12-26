@@ -115,11 +115,11 @@
 
                     <div *ngIf="userQualifications" class="p-2 mt-4" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="mr-auto d-flex flex-row">
+                            <div class="mr-auto d-flex flex-row left-padding-margin">
                                 <img class="mt-1" height="45%" src="assets/images/skills.png" alt="skill">
                                 <h2 style="color: #1BA80F;">&nbsp;Key Skills</h2>
                             </div>
-                            <div>
+                            <!-- <div>
                                 <button pButton pRipple style="border-radius: 30px;" type="button"
                                     class="mt-1 me-4 p-button-outlined p-button-success">
                                     <svg width="25" height="31" viewBox="0 0 25 31" fill="none"
@@ -130,10 +130,10 @@
                                     </svg><i>Badges earned</i>
                                     <b class="ms-1">- {{userQualifications.length}}</b>
                                 </button>
-                            </div>
+                            </div> -->
 
                         </div>
-                        <div class="pt-3 grid-title">
+                        <div class="pt-3 grid-title margin-botton">
                             Skill sets with experience
                         </div>
                         <div *ngIf="userSkills" class="grid-comp-resp mt-2">
@@ -144,11 +144,14 @@
                                             <button pButton type="button" icon="pi pi-check" iconPos="left"
                                                 class="p-button-primary p-button-rounded skills-btn-check">
                                             </button>
-                                            <p class="fw-medium" style="margin: 0; display: flex; flex-direction: column;"><span style="color:black;">
+                                            <p class="fw-medium" style="margin: 0; display: flex; flex-direction: column;">
+                                                <span style="color:black;">
                                                     {{userSkill.skillID | idToNamePipe : "skillID" | async
-                                                    }}</span><i
+                                                    }}
+                                                    <i
                                                     class="fw-small">({{userSkill.formatedYearsOfExperience}}&nbsp;of
                                                     Experience)</i>
+                                                </span>
                                             </p>
                                         </span>
                                     </div>
@@ -159,7 +162,7 @@
 
                     <div *ngIf="currentCompanies" class="mt-4 p-2" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
+                            <div class="d-flex flex-row left-padding-margin">
                                 <img class="mt-1" height="45%" src="assets/images/employment.png" alt="employment">
                                 <h2 style="color: #1BA80F;">&nbsp;Employment</h2>
                             </div>
@@ -198,7 +201,7 @@
 
                     <div *ngIf="userJobPreferences" class="mt-4 p-2" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
+                            <div class="d-flex flex-row left-padding-margin">
                                 <img class="mt-1" height="45%" src="assets/images/employment.png" alt="eployment">
                                 <h2 style="color: #1BA80F;">&nbsp;Job preference</h2>
                             </div>
@@ -229,7 +232,7 @@
 
                     <div *ngIf="userEducations" class="mt-4 p-2" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
+                            <div class="d-flex flex-row left-padding-margin">
                                 <img height="70%" src="assets/images/qualificationicon.png" alt="qualification">
                                 <h2 style="color: #1BA80F;">&nbsp;Education</h2>
                             </div>
@@ -276,7 +279,7 @@
 
                     <div *ngIf="userDetails" class="mt-4 p-2" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
+                            <div class="d-flex flex-row left-padding-margin">
                                 <img class="mt-1" height="45%" src="assets/images/person.png" alt="person">
                                 <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
                             </div>
@@ -304,7 +307,7 @@
 
                     <div *ngIf="userWorkPermits" class="mt-4 p-2 mb-4" style="background: white;">
                         <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row">
+                            <div class="d-flex flex-row left-padding-margin">
                                 <img class="mt-1" height="45%" src="assets/images/person.png" alt="person">
                                 <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
                             </div>

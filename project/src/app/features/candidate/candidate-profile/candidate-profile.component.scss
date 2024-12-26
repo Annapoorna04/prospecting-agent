@@ -119,7 +119,7 @@
     height: 30px !important;
     border-radius: 50% !important;
     min-width: 30px !important;
-    padding: 15px !important;
+    padding-right: 10px !important;
 }
 
 ::ng-container {
@@ -224,4 +224,13 @@
   .fw-medium{
     font-weight: 400 !important;
     font-size: 18px !important;
+  }
+
+  .left-padding-margin{
+    margin: 10px 0 -6px 0 !important; 
+    padding-left: 10px;
+  }
+
+  .right-margin {
+      margin: 10px 10px !important;
   }
