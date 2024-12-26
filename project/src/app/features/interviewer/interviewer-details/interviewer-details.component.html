@@ -827,7 +827,7 @@
                                                 <div class="col-lg-4 ">
 
                                                     <label for="id-number">ID Number<span class="mandatory">*</span></label>
-                                                    <hb-textinput ngDefaultControl
+                                                    <hb-textinput ngDefaultControl  [mask]="maskValue"
                                                         [control]="verificationFromGroup.controls.documentNumber"
                                                         requiredErrorMessage="Please enter id number">
                                                         <ng-container errorMessages>

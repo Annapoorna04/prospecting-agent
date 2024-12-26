@@ -25,6 +25,7 @@ export class TextinputComponent {
   @Input() zipCodeValidator: boolean = false;
   @Input() disabled: boolean = false;
   @Input() readonly: boolean = false;
+  @Input() mask: string = ''
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   @Output() onBlur: EventEmitter<any> = new EventEmitter();
   @Output() onKeyDown = new EventEmitter<boolean>();

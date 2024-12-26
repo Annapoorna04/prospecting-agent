@@ -17,6 +17,7 @@
             [readonly]="readonly"
             [disabled]="disabled"
             (onkeydown)="handleKeyDown($event)"
+            [mask]="mask"
         />
         <ng-content select="[rightIcon]"></ng-content>
     </div>
@@ -35,6 +36,7 @@
             [readonly]="readonly"
             [disabled]="disabled"
             [zipCodeValidator]="zipCodeValidator"
+            [mask]="mask"
         />
 
         <input *ngIf="inputType == 'dateMonth' "

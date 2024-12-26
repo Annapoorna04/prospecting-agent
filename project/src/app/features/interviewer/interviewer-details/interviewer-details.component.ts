@@ -77,7 +77,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   faceProgressBar = 60
   idProgressBar = 60
-
+  maskValue: any = ''
   isMobileValid = false
   isTelValid = false
   loginData: any
@@ -1584,14 +1584,17 @@ export class InterviewerDetailsComponent implements OnInit {
 
   twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value as string;
-    const regex = /^\d{12}$/; // Only digits and exactly 12 characters
+    const regex = /^[2-9]\d{11}$/; // Starts with 2-9, followed by 11 digits
     return value && !regex.test(value) ? { twelveDigits: true } : null;
   }
 
   onIDcardChange(event: any){
+    this.verificationFromGroup.get('documentNumber')?.reset();
     if(event.value == 'Aadhar Card'){
       this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
+      this.maskValue = '0000 0000 0000'
     } else {
+      this.maskValue = ''
       this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
     }
     this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()

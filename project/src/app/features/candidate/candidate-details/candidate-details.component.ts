@@ -51,7 +51,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   otpPopup: boolean = false;
   isOtpSuccess: boolean = false;
-
+  maskValue: any = ''
   isVerified: string = ''
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
@@ -1920,18 +1920,21 @@ export class CandidateDetailsComponent implements OnInit {
     }).filter(skill => skill !== null) as any; // Remove nulls
   }
 
-   twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
+  twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value as string;
-    const regex = /^\d{12}$/; // Only digits and exactly 12 characters
+    const regex = /^[2-9]\d{11}$/; // Starts with 2-9, followed by 11 digits
     return value && !regex.test(value) ? { twelveDigits: true } : null;
   }
 
   onIDcardChange(event: any){
     const documentNumberControl = this.verificationFromGroup.get('documentNumber');
+    this.verificationFromGroup.get('documentNumber')?.reset();
     if(event.value == 'Aadhar Card'){
       this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
+      this.maskValue = '0000 0000 0000'
     } else {
       this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
+      this.maskValue = '';
     }
     this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
   }
