@@ -155,7 +155,7 @@ export class RedirectedSetAvailability implements OnInit {
                     this.toastService.add({
                       severity: 'success',
                       summary: 'Success',
-                      detail: data.message,
+                      detail: data?.message,
                     });
                   }
                   setTimeout(() => {

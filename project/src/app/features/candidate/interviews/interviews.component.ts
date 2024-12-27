@@ -830,7 +830,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
                     this.toastService.add({
                       severity: 'success',
                       summary: 'Success - Reschedule Interview',
-                      detail: 'Rescheduling process is triggered. You will be posted on the updates. Please keep checking your email.'
+                      detail: res?.message
                     })
                   }
                 }, error: (err: any) => {
