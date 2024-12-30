@@ -27,4 +27,4 @@ jobs:
          echo "Starting New container!"
          docker run -d --name="hiperbrains-ui-${{ env.GIT_BRANCH }}" -p 8010:80 "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}"
          echo "System and image cleanup!"
-         docker system prune -a -f
+         docker system prune -a -f 
