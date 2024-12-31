@@ -1125,6 +1125,12 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
+  manualShortlist(interviewData: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/manualshortlist`;
+    return this.http.post(url, interviewData);
+  }
+
+
   reschedulebot(interviewID: number){
     const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulebot?interviewID=${interviewID}`;
     return this.http.get(url);

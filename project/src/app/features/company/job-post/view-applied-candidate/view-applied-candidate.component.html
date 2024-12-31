@@ -343,6 +343,12 @@
                 </div>
                 <div style="flex: 1;">
                     <div class="applied-jobs-head-group">
+                        
+                        <div class="applied-jobs-head-img">
+                            <img [src]="appliedListData?.profilePhoto" alt="profile"
+                                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
+                        </div>
+                        
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
                                 <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
@@ -368,12 +374,28 @@
                             
                         </div>
 
-                        
-                        <div class="applied-jobs-head-img">
-                            <img [src]="appliedListData?.profilePhoto" alt="profile"
-                                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
+                        <div   #block style="position: relative;">          
+                            <p-menu #menu [model]="candiateItems" [popup]="true" [appendTo]="block">
+                                <ng-template pTemplate="item" let-item>
+                                    <div style="padding: 10px; cursor: pointer; background-color: #fff;"
+                              (click)="onActionClick(item.label, appliedListData)">
+                              <div class="hover-div">
+                                 <span> {{ item?.label }}</span>
+                              </div>
+                           </div>
+                                </ng-template>
+                            </p-menu>
+                            <div (click)="menu.toggle($event)" 
+                                style="cursor: pointer;">
+                                <span class="material-symbols-outlined">
+                                    more_vert
+                                </span>
+                            </div>
+                            
                         </div>
+
                     </div>
+
                     <div class="w-100 divider"></div>
                     <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
                         <!-- border-right: 1px solid #cbcfcf; -->
@@ -709,3 +731,44 @@
           (click)="cd.accept()"></button>
     </ng-template>
  </p-confirmDialog>
+
+ <p-dialog header="Manual Shortlist" [(visible)]="descModal"
+ [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+ [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false"
+ [resizable]="false" [contentStyle]="{'overflow':'auto'}">
+ <ng-template pTemplate="body">
+    
+     <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
+         <div class="jobs-apply-post-detail">
+             <span class="applied-jobs-body-head">Candidate Name</span>
+             <span class="applied-jobs-body-value">{{manualScheduleData?.name |
+                 customtitlecase}}
+             </span>
+             <span class="applied-jobs-body-head">Email</span>
+             <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
+                 manualScheduleData?.email : 'N/A'}}
+             </span>
+             <span class="applied-jobs-body-head">Shortlisting round</span>
+             <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}
+             </span>
+
+         </div>
+         
+
+     </div>
+     
+     <div class="w-100 divider"></div>
+     <span class="applied-jobs-body-head">Reason</span>
+     <textarea placeholder="Please enter the reason here..."
+         [style]="{ width: '28vw', minHeight: '10vh' }" rows="3" [(ngModel)]="reason"
+         [ngModelOptions]="{standalone: true}">  </textarea>
+     <div class="w-100 divider"></div>
+     <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="Cancel"
+         (click)="descModal=false"></button>
+     <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Submit"
+         (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
+
+
+ </ng-template>
+
+</p-dialog>

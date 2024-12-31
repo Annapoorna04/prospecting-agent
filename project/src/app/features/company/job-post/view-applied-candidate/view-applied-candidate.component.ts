@@ -100,7 +100,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   selectedStatus: any
   checkboxValue: any
-
+  descModal = false
+  reason : any
+  manualScheduleData: any = {};  
   items = [
     {
       label: 'Send a job',
@@ -111,6 +113,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       command: (data: any) => { },
     },
 
+  ];
+  candiateItems = [
+    {
+      label: 'Push to next round',
+      command: (data: any) => {
+        this.descModal = true
+      },
+    },
   ];
 
   rescheduleBotPopup: boolean = false;
@@ -968,6 +978,56 @@ isSameDay(date1: Date, date2: Date): boolean {
     }else{
       this.departmentFilterList = this.departmentFilterListMaster;
     }
+  }
+   onManualShortlist(input: any) {
+    let request: any = { ...input }
+    request.reason = this.reason
+    request.round = input.currentRound
+    if (request.round > request.totalRounds) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid round error',
+        detail: `Current round is more than total round`,
+        life: 2500
+      });
+      return
+    }
+
+   this.loader.showLoading()
+    this.companyService.manualShortlist(request).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Update Interview Details',
+          detail: 'Interview details updated successfully.',
+          life: 3000
+        });
+        this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
+      },
+      error: (error) => {
+        let errorMessage = error?.error?.message?.trim();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Update Interview Details',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+
+      },
+    });
+  }
+
+  onActionClick(mode: string, data: any) {
+    this.manualScheduleData.userID = data.userID
+    this.manualScheduleData.name = data.name
+    this.manualScheduleData.email = data.email
+    this.manualScheduleData.currentRound= data.currentRound+1
+    this.manualScheduleData.totalRounds= data.totalRounds
+    this.manualScheduleData.reason= data.reason
+    this.manualScheduleData.jobPostID = this.jobData.jobPostID
   }
 
 }
