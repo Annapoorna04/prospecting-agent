@@ -239,8 +239,12 @@ export class LoginComponent {
                   'loginData',
                   JSON.stringify({ ...response.data, userID: response.data.user?.userID })
                 );
-                this.store.dispatch(
-                  setCurrentSessionAction({ session: 'user' })  
+                localStorage.setItem(
+                  'loginData',
+                  JSON.stringify(response.data)
+                );
+                this.store.dispatch( 
+                  setCurrentSessionAction({ session: 'superAdmin' })  
                 )   
               }
               

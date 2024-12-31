@@ -1,0 +1,83 @@
+.title-text {
+  color: #000;
+  text-align: center;
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.planConfig__title {
+  background: white;
+  box-shadow: 0px 0px 14px #bdd6f1;
+
+}
+
+.container-fluid {
+  padding: 0 30px;
+}
+
+.companyUser__content {
+  padding: 12px 20px;
+}
+
+.button {
+  // position: absolute;
+  // top: 119px;
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px;
+}
+
+.dialog-text {
+  color: #000;
+  text-align: center;
+  font-family: Inter;
+  font-size: 26px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.dialog-footer {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+.button-save {
+  border-radius: 5px;
+  background: #1BA80F;
+}
+
+.button-cancel {
+  color: #1BA80F;
+  background-color: unset;
+
+}
+
+.mt-2 {
+  display: flex;
+  justify-content: center;
+}
+
+::ng-deep .p-dialog .p-dialog-content {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+.add-plan{
+  width: 134px;
+  height: 37.623px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: #1BA80F;
+}
+:host ::ng-deep .sticky-top {
+  position: unset;
+}

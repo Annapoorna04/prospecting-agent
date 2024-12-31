@@ -8,6 +8,8 @@ import { SuperAdminFreelancersComponent } from "./super-admin-freelancers/super-
 import { ViewSuperAdminCompanyComponent } from "./super-admin-company/view-super-admin-company/view-super-admin-company.component";
 import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-admin-jobseekers.component";
 import { TransactionHistoryComponent } from "./super-admin-company/transaction-history/transaction-history.component";
+import { PlanConfigurationComponent } from "./plan-configuration/plan-configuration.component";
+import { AddPlanConfigComponent } from "./plan-configuration/add-plan-config/add-plan-config.component";
 
 @NgModule({
     declarations: [
@@ -17,7 +19,9 @@ import { TransactionHistoryComponent } from "./super-admin-company/transaction-h
         SuperAdminFreelancersComponent,
         ViewSuperAdminCompanyComponent,
         SuperAdminJobseekersComponent,
-        TransactionHistoryComponent
+        TransactionHistoryComponent,
+        PlanConfigurationComponent,
+        AddPlanConfigComponent
         
         
     ],

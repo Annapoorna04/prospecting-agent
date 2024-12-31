@@ -14,4 +14,5 @@ export class TextareaComponent {
   @Input() autoResize: boolean = false;
   @Input() rows?: string = '';
   @Input() cols?: string = '';
+  @Input() height?: string|undefined;
 }
