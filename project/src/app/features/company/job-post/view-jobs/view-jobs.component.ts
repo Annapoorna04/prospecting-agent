@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -26,6 +26,7 @@ import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
 import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -185,6 +186,7 @@ export class ViewJobsComponent implements OnInit {
     private companyService: CompanyService,
     private candidateService: CandidateService,
     public companySerice: CompanyService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) {
 
     this.companyID = this.clientPage ? null : this.userService.getLoginData()
@@ -577,6 +579,12 @@ export class ViewJobsComponent implements OnInit {
     } else return true;
   }
 
+  ngOnDestroy(){
+    if(isPlatformBrowser(this.platformId)){
+    localStorage.removeItem("job-seekers-applied-filter");
+    localStorage.removeItem("job-summary-filter");
+    }
+  }
   applyMonthsToYearAndMonths(year: any): string {
     const months = year;
     const years = Math.floor(months / 12);

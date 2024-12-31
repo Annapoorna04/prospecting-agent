@@ -217,15 +217,13 @@
 
         </div>
         <div class="tile mt-3">
-            <div>Job Title</div>
             <ng-container *ngFor="let round of rounds">
                 <div class="mt-2">
                     <p-accordion [activeIndex]="0">
                         <p-accordionTab>
                             <ng-template pTemplate="header">
-                                <div class="d-flex justify-content-between w-100 me-2">
+                                <div class="d-flex w-100 me-2">
                                     <div class="round-header">Round {{round.round}}</div>
-                                    <div class="round-status">Status: <span style="color: orange"><i>Ongoing</i></span></div>
                                 </div>
                             </ng-template>
                             <p-table

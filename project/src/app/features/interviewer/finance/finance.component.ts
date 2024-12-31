@@ -246,7 +246,7 @@ export class FinanceComponent {
   }
 
   payout(){
-    this.loadingService.showLoading();
+    
     if(this.amount < 1){
       this.toastService.add({
         severity: 'error',
@@ -254,6 +254,15 @@ export class FinanceComponent {
         detail: 'Please enter amount to proceed.'
       });
     } 
+    if((Number(this.amount) - 1) < 1){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Total receivable amount should be more than 0.'
+      });
+      return
+    } 
+    this.loadingService.showLoading();
     let payload = {
       amount: this.amount,
       currency: 'usd',
