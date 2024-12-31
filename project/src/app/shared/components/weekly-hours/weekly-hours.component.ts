@@ -39,6 +39,7 @@ export class WeeklyHoursComponent implements OnInit  {
   ]
   currentTiemZone: any
   isCompanyUser = false
+  currentDate: Date = new Date();
   constructor(public availabilitySrvc: AvailabilityService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
@@ -49,6 +50,7 @@ export class WeeklyHoursComponent implements OnInit  {
 
   ) {
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this.currentDate = new Date();
   }
   timeArray: any
   checked = false
