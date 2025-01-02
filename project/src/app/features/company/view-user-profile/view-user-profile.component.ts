@@ -3,7 +3,7 @@ import { environment } from '../../../../environments/environment';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -59,6 +59,7 @@ export class ViewUserProfileComponent {
     isPrimary: new FormControl(false, [Validators.required]),
     phoneNumber: new FormControl(''),
     phoneISDCode: new FormControl(''),
+    overallExperience: new FormControl(0, [Validators.required]),
   });
   number: string = '';
   isPhoneValid = false;
@@ -325,6 +326,7 @@ export class ViewUserProfileComponent {
           cityID: this.fetchedData?.cityID,
           address: this.fetchedData?.address,
           postalCode: this.fetchedData?.postalCode,
+          overallExperience: this.fetchedData?.overallExperience,
         });
         this.userSkills = this.fetchedData?.userSkills;
         this.setStates(this.fetchedData?.countryID);
@@ -384,6 +386,7 @@ export class ViewUserProfileComponent {
     this.fetchedData.stateID = this.basicDetailsFormGroup.get('stateID')?.value;
     this.fetchedData.countryID = this.basicDetailsFormGroup.get('countryID')?.value;
     this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
+    this.fetchedData.overallExperience = this.basicDetailsFormGroup.get('overallExperience')?.value;
     this.fetchedData.userSkills = this.userSkills;
     this.visible = false
 
@@ -607,6 +610,7 @@ export class ViewUserProfileComponent {
         isActive: true,
         detailID: this.fetchedData.detailID,
         userprofileID: this.fetchedData.userprofileID,
+        overallExperience: this.basicDetailsFormGroup.controls.overallExperience.value,
       }
     }
     return formObject
@@ -910,5 +914,11 @@ export class ViewUserProfileComponent {
     }
     return '0 yrs 0 months';
   }
+
+  setValue(e: any, formControl: AbstractControl | any, index?: any) {
+      setTimeout(() => {
+        formControl?.setValue(e.target.valueAsNumber)
+      }, 100)
+    }
 
 }
