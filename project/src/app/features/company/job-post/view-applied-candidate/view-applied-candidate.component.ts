@@ -96,6 +96,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
+    { name: 'No Show', value: 'NowShow' },
+    { name: 'Decision Pending', value: 'DecisionPending' },
   ]
 
   selectedStatus: any
