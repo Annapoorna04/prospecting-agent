@@ -83,6 +83,20 @@ export class AvailabilityService {
 
     }
 
+    convertToUTCTime(data: any) {
+        try {
+            const date = new Date(data);
+            const hours = date.getUTCHours();
+            const minutes = date.getUTCMinutes();
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            let formattedTime = hours + ':' + minutes  + ' ' + ampm;
+            return formattedTime
+        } catch (e) {
+            return { data }
+        }
+
+    }
+
     cleanAndMergeAvailability(data: any): any {
         let temp: any = JSON.parse(JSON.stringify(data));
 

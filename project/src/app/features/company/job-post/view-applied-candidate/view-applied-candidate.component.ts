@@ -103,7 +103,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   selectedStatus: any
   checkboxValue: any
   descModal = false
-  reason : any
+  reason : string = ''
   manualScheduleData: any = {};  
   items = [
     {
@@ -120,7 +120,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     {
       label: 'Push to next round',
       command: (data: any) => {
-        this.descModal = true
+       // this.descModal = true
       },
     },
     {
@@ -1012,17 +1012,18 @@ isSameDay(date1: Date, date2: Date): boolean {
     let request: any = { ...input }
     request.reason = this.reason
     request.round = input.currentRound
-    if (request.round > request.totalRounds) {
+    request.shortlistedBy = this.loginData.email
+    if (this.reason.length == 0) {
       this.toastService.add({
         severity: 'error',
-        summary: 'Invalid round error',
-        detail: `Current round is more than total round`,
+        summary: 'Empty reason',
+        detail: `Please enter reason to push candidate to next round`,
         life: 2500
       });
       return
     }
 
-   this.loader.showLoading()
+    this.loader.showLoading()
     this.companyService.manualShortlist(request).subscribe({
       next: (response) => {
         this.loadingService.hideLoading();
@@ -1053,7 +1054,10 @@ isSameDay(date1: Date, date2: Date): boolean {
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
-    this.manualScheduleData.currentRound= data.currentRound+1
+    this.descModal = data.currentRound === data.totalRounds ? false : true
+    if (this.descModal){
+      this.manualScheduleData.currentRound = data.currentRound+1;
+    }
     this.manualScheduleData.totalRounds= data.totalRounds
     this.manualScheduleData.reason= data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID

@@ -171,13 +171,56 @@
                               <div class="col-md-5 label">Status</div>
                               <div class="col-md-6 label-text">:
                                  {{this.interviewRoundDetails?.interviewDetails?.status
+                                 || 'N/A'}}
+                                 @if(this.interviewRoundDetails.manualShortListDetail.length != 0){
+                                    (Manually pushed to next round)
+                                 }
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
+               @if(this.interviewRoundDetails.manualShortListDetail.length != 0){
+               
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Manual Shortlist Details
+                     </ng-template>
+                     <div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Shortlisted By</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.manualShortListDetail?.shortListedByName || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-2">
+                              <div class="col-md-5 label">Shortlist Date</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.manualShortListDetail?.localDate | date:'mediumDate' ||
+                                 'N/A'}}</div>
+                           </div>
+
+                  
+                        </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Shortlist Reason</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.manualShortListDetail?.reason || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Shortlist time</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.manualShortListDetail?.localTime
                                  || 'N/A'}}</div>
                            </div>
                         </div>
                      </div>
                   </p-tabPanel>
                </p-tabView>
-
+            }
                @for(interviewerDetails of this.interviewRoundDetails?.interviewerDetails; track
                interviewerDetails.userID){
 
