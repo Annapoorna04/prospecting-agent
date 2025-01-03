@@ -10,27 +10,33 @@
             <div style="padding: 20px;">
                 <div class="flex flex-row gap-4">
 
-                    <div *ngIf="isSpecialRound; else elseRound">
+                    <div *ngIf="isSpecialRound; else manualOrElse">
                         <div class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'active-round'">
                             Special Round
                         </div>
                     </div>
-
+                    
+                    <ng-template #manualOrElse>
+                        <div *ngIf="isManualScheduleRound; else elseRound">
+                            <div class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'active-round'">
+                                Manual Round
+                            </div>
+                        </div>
+                    </ng-template>
+                    
                     <ng-template #elseRound>
                         <div *ngFor="let data of selectedJobDetails?.jobPostInterviewDetails"
                             class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'inactive-round '">
                             Round {{data?.round}}
                         </div>
-
-                        <div class="py-2 px-4 rounded-pill" style="cursor: pointer;border: 1px solid #D6363E;">
-                            <div class=" d-flex justify-content-center">
+                    
+                        <div class="py-2 px-4 rounded-pill" style="cursor: pointer; border: 1px solid #D6363E;">
+                            <div class="d-flex justify-content-center">
                                 <span class="exp" style="color: #D6363E;">Reject Round</span>
                             </div>
                         </div>
                     </ng-template>
-
                     
-
                 </div>
                     <div *ngIf="isSpecialRound" style="padding-top: 10px;">
                         <b> Reason: {{reasonForSpecialRound}} </b>
@@ -110,7 +116,7 @@
                         <input pInputText type="text" placeholder="Search Interviewer" style="padding-right: 35px;"
                             [(ngModel)]="filterParams.searchParameter" (ngModelChange)="searchStrChanged($event)" />
                     </div>
-                    <div *ngIf="isSpecialRound">
+                    <div *ngIf="isSpecialRound || isManualScheduleRound">
                         <button pButton type="button" class="p-button-primary me-2" (click)="addInterviewer()"
                             label="Add Interviewer"></button>
                     </div>

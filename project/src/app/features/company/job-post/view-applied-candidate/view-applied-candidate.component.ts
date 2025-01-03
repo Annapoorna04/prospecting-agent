@@ -715,6 +715,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     })
   }
 
+  redirectToManualScheduler(data: any) {
+    localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+    this.router.navigate([`/company/jobs/schedule-interview`], {
+      queryParams: {
+        userID: data.userID,
+        jobId: this.jobData.jobPostID,
+        jobPostCode: this.jobData.jobPostCode,
+        scheduleRound: 'manual',
+        currentRound: data.currentRound
+      },
+    })
+  }
+
   getStatus(statusName: string) {
     return this.jobStatus.find((status: any) => status?.value == statusName)?.name || statusName;
   }

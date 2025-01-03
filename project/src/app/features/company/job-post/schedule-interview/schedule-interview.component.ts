@@ -214,6 +214,7 @@ export class ScheduleInterviewComponent implements OnInit {
   selectedInteviewerEmail: string = '';
   jobPostCode: string = '';
   isNewInterviewer:boolean = false;
+  isManualScheduleRound:boolean = false;
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -250,11 +251,18 @@ export class ScheduleInterviewComponent implements OnInit {
           this.selectedJobId = params?.params?.jobId
           if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'special') {
               this.isSpecialRound = true;
-              //this.currentActiveRound = 2;
+              this.currentActiveRound = this.currentActiveRound+1
+          } else if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'manual') {
+            this.isManualScheduleRound = true;
+
+            this.currentActiveRound = +params?.params?.currentRound || 0;
+            console.log("this.currentActiveRound:::"+this.currentActiveRound);
           }
           this.jobPostCode = params?.params?.jobPostCode
-          const reasonForSpecial = localStorage.getItem('reasonForSpecialRound');
-          this.reasonForSpecialRound = reasonForSpecial ? JSON.parse(reasonForSpecial) : '';
+          if(this.isSpecialRound){
+            const reasonForSpecial = localStorage.getItem('reasonForSpecialRound');
+            this.reasonForSpecialRound = reasonForSpecial ? JSON.parse(reasonForSpecial) : '';
+          }
           this.fetchJobDetails()
         }
       })
@@ -603,7 +611,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.isActive = true
     formObject.isDeleted = false
 
-    if (this.isSpecialRound) {
+    if (this.isSpecialRound || this.isManualScheduleRound) {
       let duration = this.calculateDuration(formObject.startTime, formObject.endTime);
       let payload: any = {
         "jobPostCode": this.jobPostCode,
@@ -613,7 +621,7 @@ export class ScheduleInterviewComponent implements OnInit {
         "interviewerEmail": this.selectedInteviewerEmail,
         "duration": duration,
         "isforceSchedule": true,
-        "isSpecialRound": true,
+        "isSpecialRound": this.isSpecialRound,
         "specialRoundReason": this.reasonForSpecialRound,
         "createdBy": this.loginData?.email
       }
@@ -849,7 +857,7 @@ export class ScheduleInterviewComponent implements OnInit {
     //   formObject.skills.push(e.skillID)
     // })
     formObject.JobPostID = this.selectedJobId
-    formObject.Round = this.currentActiveRound + 1
+    formObject.Round = this.currentActiveRound
     formObject.PageOffSet = this.filterParams.pageOffSet
     formObject.PageSize = this.filterParams.pageSize
     
@@ -984,7 +992,9 @@ export class ScheduleInterviewComponent implements OnInit {
         })
         
         this.fetchCandidateAvailability()
-        this.addNewInterviewerIfExists()
+        if (this.isSpecialRound) {
+          this.addNewInterviewerIfExists()
+        }
       },
       error: (err: any) => {
         let errormessage: any = sessionStorage.getItem('errorMassage')
@@ -1623,7 +1633,6 @@ export class ScheduleInterviewComponent implements OnInit {
         this.availabilityServuce.setAvailabilityForNewInterviewer(payload).subscribe({
           next: (data: any) => {
             console.log("data",data);
-            //this.fetchInterviewerandAvailability()
             this.markMatchingSlotWithInterviewer()
             this.loader.hideLoading();
           },
@@ -2152,7 +2161,6 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   initializeInterviewerMenuItems() {
-   
     this.newInterviewAndAvailabilityModel.forEach((dat: any, index: any) => {
       if (index === 0 && this.newInterviewAndAvailabilityModel[0].selectedInterviewerDetails?.user?.isNewInterviewer) {
         if (this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime) {
