@@ -126,11 +126,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     {
       label: 'Special Round',
       command: (data: any) => {
-        if (this.appliedListData?.status !== 'SpecialInterviewScheduled') {
-          this.showReasonForSpecialRoundPopup = true;
-      } else {
-            this.showReasonForSpecialRoundPopup = false;
-        }
+        this.showReasonForSpecialRoundPopup = true
       },
     },
   ];
@@ -369,6 +365,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.candidateList = data.data.appliedCandidates
         console.log('hello 1', data);
         this.candidateList = this.candidateList.map((e: any) => {
+          const selectedInterviewType = this.masterData.interviewTypes.find(type => type.interviewTypeID === e.currentRound);
+          if (selectedInterviewType && selectedInterviewType.interviewTypeName === "Virtual") {
+            e.interviewType = selectedInterviewType.interviewTypeID;
+          }
           let formObject = { ...e }
           if (formObject?.profilePhoto) {
             this.commonService.getFiles(formObject.profilePhoto).subscribe({
@@ -607,8 +607,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
-    console.log("IndustryFilterListMaster::: "+ JSON.stringify(this.IndustryFilterListMaster))
-    console.log("IndustryFilterList::: "+ JSON.stringify(this.IndustryFilterList))
     if(temp.length == 0){
       temp = JSON.parse(JSON.stringify(this.IndustryFilterList))
     }
@@ -1046,16 +1044,11 @@ isSameDay(date1: Date, date2: Date): boolean {
     this.manualScheduleData.totalRounds= data.totalRounds
     this.manualScheduleData.reason= data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID
-    console.log("mode:::"+mode);
-    console.log("data?.status:::"+data?.status);
     if(mode === 'Special Round' && data?.status === 'SpecialInterviewScheduled'){
       this.showReasonForSpecialRoundPopup = false
     }
   }
 
-  avoidPopup(){
-    this.showReasonForSpecialRoundPopup = false
-  }
 
   validateInput() {
     this.isInvalid = !this.reasonForSpecialRound.trim();
