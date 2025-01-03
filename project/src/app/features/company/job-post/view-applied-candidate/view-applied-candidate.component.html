@@ -379,8 +379,11 @@
                                 <ng-template pTemplate="item" let-item>
                                     <div style="padding: 10px; cursor: pointer; background-color: #fff;"
                               (click)="onActionClick(item.label, appliedListData)">
-                              <div class="hover-div">
-                                 <span> {{ item?.label }}</span>
+                              <div class="hover-div" >
+                                 <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round'; else normalLabel"  style="opacity: 0.5;pointer-events: none;" > {{ item?.label }}</span>
+                                 <ng-template #normalLabel>
+                                    <span> {{ item?.label }}</span>
+                                </ng-template>
                               </div>
                            </div>
                                 </ng-template>
@@ -505,12 +508,20 @@
 
                     <div
                         style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
-                        <div
-                            style="display: flex;flex-direction: row;gap: 10px;align-items: center;flex-wrap:wrap;gap:10px;">
-                            <div> <span style=" font-weight: 600;color: #686b70;"> Total rounds :</span>
-                                {{appliedListData?.totalRounds }} | </div>
-                            <div> <span style=" font-weight: 600;color: #686b70;"> Current round :</span>
-                                {{appliedListData?.currentRound }} </div>
+                        <div style="display: flex; flex-direction: row; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <div>
+                                <span style="font-weight: 600; color: #686b70;">Total rounds:</span>
+                                {{ appliedListData?.totalRounds }} |
+                            </div>
+                            <div>
+                                <span style="font-weight: 600; color: #686b70;">Current round:</span>
+                                <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled'; else specialRound">
+                                    <span style="font-weight: 600; color: #686b70;"> Special</span>
+                                </span>
+                                <ng-template #specialRound>
+                                    <span style="font-weight: 600; color: #686b70;"> {{ appliedListData?.currentRound }}</span>
+                                </ng-template>
+                            </div>
                         </div>
 
                         <div
@@ -772,3 +783,17 @@
  </ng-template>
 
 </p-dialog>
+
+<div class="card flex text-center">
+    <p-dialog [(visible)]="showReasonForSpecialRoundPopup" [modal]="true" header="Reason For Special Round"
+        [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
+        (onHide)="closesReasonForSpecialRoundPopup()">
+        <div class="flex flex-col gap-4">
+                <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px" (ngModelChange)="validateInput()"></textarea>
+            <div class="flex justify-end">
+                <button  (click)="addReasonForSpecialRound()"
+                    pButton type="button" label="Add Reason" class="p-button-primary mb-3" [disabled]="isInvalid"></button>
+            </div>
+        </div>
+    </p-dialog>
+</div>

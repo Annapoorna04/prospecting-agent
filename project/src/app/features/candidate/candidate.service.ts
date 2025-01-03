@@ -1082,6 +1082,33 @@ export class CandidateService {
     jobsuggestions(searchParam: string){
         return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`)
     }
+
+    getInterviewerSlots(interviewerEmail: string, jobId: string, nextRound: number) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityforinterview?email=${interviewerEmail}&jobPostID=${jobId}&round=${nextRound}`;
+
+        return this.http.get(url).pipe(
+            mergeMap(async (response: any) => {
+                console.log("response:::"+ JSON.stringify(response.data));
+                let resolvedData = response.data
+                return resolvedData;
+                // let UpdatedData: any = []
+                // let userProfile = resolvedData.userProfiles
+                // let result: any = this.remove12Data({ data: resolvedData })
+                // let data12 = result.data12
+                // result = this.getCurrentTimezoneDateTime(result)
+                // let finalResult = { data: result }
+                // let daataaa = this.mergeSameDateData(finalResult)
+                // UpdatedData.push({
+                //     userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
+                //     userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
+                //     userProfiles: userProfile,
+                //     data12: data12,
+                //     score: resolvedData.score
+                // })
+                // return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
+            })
+        );
+    }
 }
 
 export type TUserDetail = {

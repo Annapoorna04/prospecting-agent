@@ -863,4 +863,9 @@ export class AvailabilityService {
         return dateToCheck >= today; // Return true if the date is today or in the future
     }
 
+    setAvailabilityForNewInterviewer(payload: any) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/adduseravailability`;
+        return this.http.post<any>(url, payload);
+    }
+
 }

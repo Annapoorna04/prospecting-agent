@@ -123,6 +123,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.descModal = true
       },
     },
+    {
+      label: 'Special Round',
+      command: (data: any) => {
+        if (this.appliedListData?.status !== 'SpecialInterviewScheduled') {
+          this.showReasonForSpecialRoundPopup = true;
+      } else {
+            this.showReasonForSpecialRoundPopup = false;
+        }
+      },
+    },
   ];
 
   rescheduleBotPopup: boolean = false;
@@ -158,6 +168,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   interviewers: { label: string; value: string }[] = []; 
   isinternal? : boolean = true;
   public routerSubscription: Subscription | undefined;
+  showReasonForSpecialRoundPopup: boolean = false;
+  appliedListData: any;
+  reasonForSpecialRound: string ='';
+  isInvalid: boolean = true;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -691,12 +705,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   
 
-  redirectToScheduler(data: any) {
-    console.log(data);
+  redirectToScheduler() {
+    localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     this.router.navigate([`/company/jobs/schedule-interview`], {
       queryParams: {
-        userID: data.userID,
-        jobId: this.jobId
+        userID: this.manualScheduleData.userID,
+        jobId: this.jobId,
+        jobPostCode: this.jobData.jobPostCode,
+        scheduleRound: 'special' 
       },
     })
   }
@@ -1030,6 +1046,35 @@ isSameDay(date1: Date, date2: Date): boolean {
     this.manualScheduleData.totalRounds= data.totalRounds
     this.manualScheduleData.reason= data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID
+    console.log("mode:::"+mode);
+    console.log("data?.status:::"+data?.status);
+    if(mode === 'Special Round' && data?.status === 'SpecialInterviewScheduled'){
+      this.showReasonForSpecialRoundPopup = false
+    }
+  }
+
+  avoidPopup(){
+    this.showReasonForSpecialRoundPopup = false
+  }
+
+  validateInput() {
+    this.isInvalid = !this.reasonForSpecialRound.trim();
+  }
+
+  addReasonForSpecialRound(){
+    if (!this.isInvalid) {
+      this.redirectToScheduler()
+      this.isInvalid = true; 
+    }
+  }
+
+  showReasonForSpecialRoundPopupPage(appliedListData: any) {
+    this.appliedListData = appliedListData;
+    this.showReasonForSpecialRoundPopup = true
+  }
+
+  closesReasonForSpecialRoundPopup() {
+    this.showReasonForSpecialRoundPopup = false
   }
 
 }

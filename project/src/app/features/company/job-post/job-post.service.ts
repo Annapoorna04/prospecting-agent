@@ -671,6 +671,11 @@ export class JobPostService {
       `${environment.aggBaseUrl}/JobPosting/getinterviewsforjobpost?jobPostID=${jobPostID}`
     );
   }
+
+  scheduleSpecialInterview(payload: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/scheduleinterviewv2`;
+    return this.http.post<CandidatePayload>(url, payload);
+  }
 }
 
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;
