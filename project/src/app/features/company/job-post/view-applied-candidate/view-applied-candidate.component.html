@@ -380,9 +380,16 @@
                                     <div style="padding: 10px; cursor: pointer; background-color: #fff;"
                               (click)="onActionClick(item.label, appliedListData)">
                               <div class="hover-div" >
-                                 <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round'; else normalLabel"  style="opacity: 0.5;pointer-events: none;" > {{ item?.label }}</span>
-                                 <ng-template #normalLabel>
-                                    <span> {{ item?.label }}</span>
+                                <span
+                                    *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
+                                        || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
+                                         && item?.label === 'Push to next round';
+                                        else normalLabel"
+                                    style="opacity: 0.5;pointer-events: none;"> {{ item?.label}}
+                                </span>
+                                 <ng-template #normalLabel  >
+                                    <span > {{ item?.label }}</span>
+
                                 </ng-template>
                               </div>
                            </div>

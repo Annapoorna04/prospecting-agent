@@ -172,7 +172,7 @@
                               <div class="col-md-6 label-text">:
                                  {{this.interviewRoundDetails?.interviewDetails?.status
                                  || 'N/A'}}
-                                 @if(this.interviewRoundDetails.manualShortListDetail.length != 0){
+                                 @if(this.interviewRoundDetails.manualShortListDetail != null){
                                     (Manually pushed to next round)
                                  }
                               </div>
@@ -181,12 +181,12 @@
                      </div>
                   </p-tabPanel>
                </p-tabView>
-               @if(this.interviewRoundDetails.manualShortListDetail.length != 0){
-               
+               @if(this.interviewRoundDetails.manualShortListDetail != null){         
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
-                        Manual Shortlist Details
+                        Other Details
+
                      </ng-template>
                      <div>
                         <div class="row">

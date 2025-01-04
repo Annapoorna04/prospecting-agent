@@ -121,7 +121,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       label: 'Push to next round',
       command: (data: any) => {
        // this.descModal = true
-      },
     },
     {
       label: 'Special Round',
@@ -1054,12 +1053,33 @@ isSameDay(date1: Date, date2: Date): boolean {
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
-    this.descModal = data.currentRound === data.totalRounds ? false : true
-    if (this.descModal){
-      this.manualScheduleData.currentRound = data.currentRound+1;
+    if (mode === 'Push to next round') {
+      if (['rejected', 'notshortlisted'].includes(data.status.toLowerCase())) {
+        if (data.currentRound === data.totalRounds) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Maximum round reached',
+            detail: `Current round is equal to toal round`,
+            life: 2500
+          });
+          return
+        }
+
+        this.descModal = true
+        this.manualScheduleData.currentRound = data.currentRound + 1;
+      } else {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid interview status',
+          detail: `Interview status should be in Rejected or Not Shortlisted for manual push to next round`,
+          life: 2500
+        });
+        return
+
+      }
     }
-    this.manualScheduleData.totalRounds= data.totalRounds
-    this.manualScheduleData.reason= data.reason
+    this.manualScheduleData.totalRounds = data.totalRounds
+    this.manualScheduleData.reason = data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID
     if(mode === 'Special Round' && data?.status === 'SpecialInterviewScheduled'){
       this.showReasonForSpecialRoundPopup = false
