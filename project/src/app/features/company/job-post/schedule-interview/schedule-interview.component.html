@@ -585,7 +585,7 @@
 </div>
 
 <p-dialog header="Add Interviewer" [(visible)]="showAddInterviewer" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
-    [style]="{ width: '65vw', minHeight: '50vh' }" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '65vw', minHeight: '30vh' }" [modal]="true" [draggable]="false" [resizable]="false"
     [contentStyle]="{'overflow':'auto'}">
     <div class="mt-2 p-4">
         <form [formGroup]="interviewForm" (submit)="onAddInterviewer()">
@@ -593,7 +593,7 @@
                 <div class="col-md-6">
                     <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
                     <p-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
-                        placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)">
+                        placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)" appendTo="body">
                     </p-dropdown>
                     <small
                         *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
