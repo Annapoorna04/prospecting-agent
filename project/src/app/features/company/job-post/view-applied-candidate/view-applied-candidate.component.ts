@@ -122,6 +122,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       command: (data: any) => {
        // this.descModal = true
     },
+  },
     {
       label: 'Special Round',
       command: (data: any) => {
