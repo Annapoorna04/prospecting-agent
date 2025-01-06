@@ -17,6 +17,27 @@ import { NewCalendarConversionService } from '../../../../shared/components/cale
 import { NewConversionService } from '../../../../shared/components/weekly-hours/new-timeConversion.service';
 import { CompanyService } from '../../services/company.service';
 
+interface AvailabilityTimeDTO {
+  startTime: string;
+  endTime: string;
+  isInterviewScheduled?: boolean; // Optional for day availability
+}
+
+interface UserAvailabilityDateTime {
+  date: string; // ISO date string
+  availabilityTimeDTO: AvailabilityTimeDTO[];
+}
+
+interface UserAvailabilityDayTime {
+  day: string; // Day name
+  availabilityTimeDTO: AvailabilityTimeDTO[];
+}
+
+interface UserAvailability {
+  userAvailabilityDateTime: UserAvailabilityDateTime[];
+  userAvailabilityDayTime: UserAvailabilityDayTime[];
+}
+
 interface FilterParametersJobDashboard {
   searchParameter: string;
   minDate: Date | any;
@@ -245,23 +266,28 @@ export class ScheduleInterviewComponent implements OnInit {
       }
 
       this.route.queryParamMap.subscribe((params: any) => {
-        
+
         if (params?.params) {
           this.selectedCandidateId = params?.params?.userID
           this.selectedJobId = params?.params?.jobId
           if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'special') {
-              this.isSpecialRound = true;
-              this.currentActiveRound = this.currentActiveRound+1
+            this.isSpecialRound = true;
+            let currentRound = +params?.params?.currentRound || 1
+            if (currentRound !== 0) {
+              this.currentActiveRound = currentRound;
+            } else if(currentRound === 0){
+              this.currentActiveRound = 1
+            }
           } else if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'manual') {
             this.isManualScheduleRound = true;
             this.isSpecialRound = true;
             let currentRound = +params?.params?.currentRound || 0
-            if(currentRound!==0){
-              this.currentActiveRound = currentRound-1;
+            if (currentRound !== 0) {
+              this.currentActiveRound = currentRound;
             }
           }
           this.jobPostCode = params?.params?.jobPostCode
-          if(this.isSpecialRound){
+          if (this.isSpecialRound) {
             const reasonForSpecial = localStorage.getItem('reasonForSpecialRound');
             this.reasonForSpecialRound = reasonForSpecial ? JSON.parse(reasonForSpecial) : '';
           }
@@ -612,6 +638,8 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.isActive = true
     formObject.isDeleted = false
 
+    let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${this.selectedCandidateAvailability.startTime} UTC`).toISOString();
+
     if (this.isSpecialRound || this.isManualScheduleRound) {
       if(this.isManualScheduleRound){
         this.isSpecialRound = false;
@@ -619,7 +647,7 @@ export class ScheduleInterviewComponent implements OnInit {
       let duration = this.calculateDuration(this.selectedCandidateAvailability.startTime, this.selectedCandidateAvailability.endTime);
       let payload: any = {
         "jobPostCode": this.jobPostCode,
-        "startTime": formObject.startTime,
+        "startTime": startTimeUTC,
         "round": this.currentActiveRound+1,
         "candidateEmail": this.selectedCandidateDetails?.user?.email,
         "interviewerEmail": this.selectedInteviewerEmail,
@@ -638,7 +666,9 @@ export class ScheduleInterviewComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.history.back();
+          setTimeout(() => {
+            window.history.back();
+          }, 2500); 
           this.loader.hideLoading()
         },
         error: (err: any) => {
@@ -662,7 +692,9 @@ export class ScheduleInterviewComponent implements OnInit {
             detail: data.message,
             life: 2500
           });
-          window.history.back();
+          setTimeout(() => {
+            window.history.back();
+          }, 2500); 
           this.loader.hideLoading()
         },
         error: (err: any) => {
@@ -998,6 +1030,7 @@ export class ScheduleInterviewComponent implements OnInit {
         this.fetchCandidateAvailability()
         if (this.isSpecialRound) {
           this.addNewInterviewerIfExists()
+          this.sliceSlotTime()
         }
       },
       error: (err: any) => {
@@ -2001,7 +2034,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   getInterviewerSlots(interviewerEmail: string) {
-    this.candidateService.getInterviewerSlots(interviewerEmail,this.selectedJobId,this.currentActiveRound+1).subscribe({
+    this.candidateService.getInterviewerSlots(interviewerEmail,this.selectedJobId,this.currentActiveRound).subscribe({
       next: (data: any) => {
         this.addInterviewerToList(data)
       },
@@ -2322,6 +2355,17 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       });
     });
+    this.sliceSlotTime()
+  }
+
+  sliceSlotTime() {
+    let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
+    this.newInterviewAndAvailabilityModel.forEach(entry => {
+      entry.selectedInterviewerAvailability = this.generateHourlyAvailability(entry.selectedInterviewerAvailability);
+      newInterviewAndAvailabilityModelTemp.push(entry);
+    })
+    this.newInterviewAndAvailabilityModel = [];
+    this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
   }
 
   formatDate(dateString: string): string {
@@ -2355,19 +2399,7 @@ export class ScheduleInterviewComponent implements OnInit {
     return totalMinutes;
   }
 
-  convertTo24Hour(time: string): string {
-    const [timePart, modifier] = time.split(' ');
-    let [hours, minutes] = timePart.split(':').map(Number);
-
-    if (modifier === 'PM' && hours < 12) {
-      hours += 12;
-    }
-    if (modifier === 'AM' && hours === 12) {
-      hours = 0;
-    }
-
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-  }
+  
 
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
@@ -2383,5 +2415,91 @@ export class ScheduleInterviewComponent implements OnInit {
       localStorage.removeItem('specialRound-newInterviewer');
     }
   }
+
+  convertTo12HourFormat(time: string): string {
+    const [hours, minutes] = time.split(':').map(Number);
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const adjustedHours = hours % 12 || 12;
+    return `${adjustedHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  }
+
+  convertTo24Hour(time: string): string {
+    const [timePart, modifier] = time.split(' ');
+    let [hours, minutes] = timePart.split(':').map(Number);
+
+    if (modifier === 'PM' && hours < 12) {
+      hours += 12;
+    }
+    if (modifier === 'AM' && hours === 12) {
+      hours = 0;
+    }
+
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  }
+
+  generateHourlyAvailability(input: UserAvailability): UserAvailability {
+    const updatedAvailability: UserAvailability = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
+    };
+  
+    const generateHourlyIntervals = (startTime: string, endTime: string): AvailabilityTimeDTO[] => {
+      const intervals: AvailabilityTimeDTO[] = [];
+      const start = new Date(`1970-01-01T${startTime}`);
+      const end = new Date(endTime === '00:00' ? `1970-01-02T${endTime}` : `1970-01-01T${endTime}`);
+  
+      while (start < end) {
+        const nextHour = new Date(start);
+        nextHour.setHours(start.getHours() + 1);
+  
+        intervals.push({
+          startTime: this.convertTo12HourFormat(start.toString().substring(16, 21)),
+          endTime: this.convertTo12HourFormat(nextHour.toString().substring(16, 21)),
+          isInterviewScheduled: false 
+        });
+  
+        start.setHours(start.getHours() + 1);
+      }
+  
+      return intervals;
+    };
+  
+    input.userAvailabilityDateTime.forEach((dateEntry: any) => {
+      const date = dateEntry.date;
+      dateEntry.availabilityTimeDTO.forEach((timeSlot: any) => {
+        const hourlySlots = generateHourlyIntervals(this.convertTo24Hour(timeSlot.startTime), this.convertTo24Hour(timeSlot.endTime));
+        if (hourlySlots.length > 0) {
+          updatedAvailability.userAvailabilityDateTime.push({
+            date: date,
+            availabilityTimeDTO: hourlySlots
+          });
+        }
+      });
+    });
+  
+    input.userAvailabilityDayTime.forEach((dayEntry: any) => {
+      const day = dayEntry.day;
+      const seenTimes = new Set(); // To avoid duplicates
+  
+      dayEntry.availabilityTimeDTO.forEach((timeSlot: any) => {
+        const hourlySlots = generateHourlyIntervals(this.convertTo24Hour(timeSlot.startTime), this.convertTo24Hour(timeSlot.endTime));
+        if (hourlySlots.length > 0) {
+          hourlySlots.forEach(slot => {
+            const timeKey = `${slot.startTime}-${slot.endTime}`;
+            if (!seenTimes.has(timeKey)) {
+              seenTimes.add(timeKey);
+              updatedAvailability.userAvailabilityDayTime.push({
+                day: day,
+                availabilityTimeDTO: [slot]
+              });
+            }
+          });
+        }
+      });
+    });
+  
+    return updatedAvailability;
+  }
+  
 
 }

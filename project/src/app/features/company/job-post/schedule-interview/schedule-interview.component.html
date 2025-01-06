@@ -39,18 +39,18 @@
                 <div class="flex flex-col gap-2" style="border-right: 1px solid #CACDD1;min-width: 350px;">
                     <div class="flex flex-row gap-4">
                         <div>Interview Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType |
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewType |
                             idToNamePipe : 'interviewTypeID' | async }}</div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Interview Round Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewingType}}
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
                         </div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Overall Interviewer Experience:</div>
                         <div>
-                            {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewerExperence}}
+                            {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewerExperence}}
                             Years</div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
 
                     <div class="grid grid-cols-3 gap-4">
                         <div
-                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.jobPostInterviewRoundSkillDetails">
+                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.jobPostInterviewRoundSkillDetails">
                             <div class="flex flex-row gap-2">
                                 <span class="material-symbols-outlined" style="color: #1BA80F;">
                                     check_circle
@@ -147,7 +147,7 @@
                                             <div class="flex flex-row gap-4" style="padding: 20px 0px;"
                                                 [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
 
-                                                <div class="flex items-center"
+                                                <div class="flex items-top"
                                                     style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
                                                     {{innerData.date | date:'mediumDate'}}
                                                 </div>
@@ -157,7 +157,12 @@
                                                         (click)="selectInterviewerAvailability(mainData,innerData,nestedInnerData)">
                                                         <div class="py-2 px-2 rounded-pill"
                                                             style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                            [ngStyle]="(
+                                                                selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
+                                                                selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
+                                                                selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
+                                                                seelctedInterviewerInterviewDate == innerData.date
+                                                            ) ? {'background-color': '#1BA80F', 'color': 'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#a3f7c0', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})">
                                                             <div class=" d-flex justify-content-center"
                                                                 style="min-width: 70px;">
                                                                 <span class="exp">{{nestedInnerData?.startTime}}</span>
@@ -168,14 +173,11 @@
                                                         </div>
                                                         <div class="py-2 px-2 rounded-pill"
                                                             style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#a3f7c0', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})">
                                                             <div class=" d-flex justify-content-center"
                                                                 style="min-width: 70px;">
                                                                 <span class="exp">{{nestedInnerData?.endTime}}</span>
                                                             </div>
-                                                        </div>
-                                                        <div *ngIf="nestedInnerData?.isMatchingDate" [ngStyle]="{ 'color': 'red' }">
-                                                            *
                                                         </div>
                                                     </div>
                                                 </div>
@@ -259,7 +261,7 @@
                                         <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
                                             [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
 
-                                            <div class="flex items-center"
+                                            <div class="flex items-top"
                                                 style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
                                                 {{data.date | date:'mediumDate'}}
                                             </div>
