@@ -3,7 +3,8 @@ import { Injectable } from '@angular/core';
 import { Payload } from 'echarts';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse } from './super-admin-company/super-admin-company.component';
+import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
+import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +28,18 @@ export class SuperAdminServiceService {
     const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics??companyID=${companyId}`;
     return this.httpClient.get<StatisticData>(aggeBaseUrl)
   }
-
+  getPaymentHistoryData(paymentHistoryPayload:paymentHistoryPayload|{}):Observable <any>{
+    const aggeBaseUrl =`${environment.aggBaseUrl}/Company/GetCompanyPaymentHistory`;
+    return this.httpClient.post<paymentHistoryPayload>(aggeBaseUrl, paymentHistoryPayload)
   }
+  getDeactivateData (companyId :string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
+
+  getActivateData (companyId:string | undefined): Observable <any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
+}
   

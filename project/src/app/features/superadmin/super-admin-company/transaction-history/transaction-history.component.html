@@ -11,34 +11,36 @@
          
         </span>
         <div class="creditBar">
-            <label for="credit-balance">Credit Balance</label>
-            <div style="position: relative;">
-          <!-- Progress Bar -->
-          <p-progressBar
-            [value]="currentPlanDetails.userPointsInPercentage"
-            [style]="{ height: '36px' }"
-            ></p-progressBar>
-            
-          <!-- Used Points -->
-          <div
-          class="used-points"
-          *ngIf="currentPlanDetails.usedPoints > 0"
-          pTooltip="Used Points"
-            tooltipPosition="top"
-          >
-            {{ currentPlanDetails.usedPoints }}
-        </div>
-        
-        <!-- Remaining Points -->
-        <div
-        class="remaining-points"
-        pTooltip="Remaining Points"
-        tooltipPosition="top"
-        >
-        {{ currentPlanDetails.remainingPoints }}
-    </div>
-    </div>
-    </div>
+            <label for="credit-balance" style="white-space: nowrap;">Credit Balance</label>
+            <div class="progress-container">
+              <!-- Progress Bar -->
+              <p-progressBar
+                [value]="currentPlanDetails.userPointsInPercentage"
+                [style]="{ height: '36px' }"
+                [styleClass]="'custom-progress-bar'"
+              ></p-progressBar>
+          
+              <!-- Used Points -->
+              <div
+                class="used-points"
+                *ngIf="currentPlanDetails.usedPoints > 0"
+                pTooltip="Used Points"
+                tooltipPosition="top"
+              >
+                {{ currentPlanDetails.usedPoints }}
+              </div>
+          
+              <!-- Remaining Points -->
+              <div
+                class="remaining-points"
+                pTooltip="Remaining Points"
+                tooltipPosition="top"
+              >
+                {{ currentPlanDetails.remainingPoints }}
+              </div>
+            </div>
+          </div>
+          
       </div>
 
       <div class="paymentHistory__title mt-3">
@@ -63,10 +65,11 @@
               </div>
       
               <!-- Export Button -->
-              <div class="d-flex justify-content-center">
-                  <button class="btn btn-success d-flex align-items-center gap-2">
+              <div class="d-flex justify-content-center export-button">
+                  <button class="btn d-flex align-items-center gap-2  ">
                       Export Excel
-                      <i class="pi pi-file-excel"></i>
+                      <img src="../../../../../assets/icons/150055-200 1.svg" alt="" srcset="">
+                      <!-- <i class="pi pi-file-excel"></i> -->
                   </button>
               </div>
           </div>

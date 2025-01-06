@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { SuperAdminServiceService } from '../super-admin-service.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
@@ -11,6 +11,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { environment } from '../../../../environments/environment';
 import { Panel } from 'primeng/panel';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { response } from 'express';
 
 interface FilterParametersComapnyDashboard {
   searchParameter: string;
@@ -104,12 +105,13 @@ export interface RegisterCompanySuperAdminPayload {
   searchParameter: string;
   startDate: any
   endDate: any
-  status: [true],
+  status: [],
   planType: [],
   sortByNew: boolean;
   pageOffSet: number;
   pageSize: number;
 }
+
 export interface StatisticData {
   jobCount: number;
   ebotCount: number;
@@ -125,6 +127,7 @@ export interface RegisterCompany {
   address: string;
   companyLogoPath: string;
 }
+
 export interface PaginatorEvent {
   first: number;
   rows: number;
@@ -143,6 +146,7 @@ interface PlanTypeItem {
 })
 
 export class SuperAdminCompanyComponent implements OnInit {
+  @Input() companyId!: string;
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
@@ -154,12 +158,14 @@ export class SuperAdminCompanyComponent implements OnInit {
   totalRecords: number = 0;
   companyStatusCount: any[] = [];
   dialogVisible: boolean = false;
+  reminderVisible : boolean = false;
   pageSizeOption: any[] = [
     { name: '10', value: 10 },
     { name: '20', value: 20 },
     { name: '30', value: 30 },
     { name: '40', value: 40 },
   ];
+  // companyId!: string
   sortByOption: any[] = [
     { name: 'Asc', value: 'asc' },
     { name: 'Desc', value: 'desc' },
@@ -169,10 +175,11 @@ export class SuperAdminCompanyComponent implements OnInit {
   selectAllState: boolean = false;
   first: number = 1;
   rows: number = 10;
-  block:any;
-  items =[
+  block: any;
+  selectedCompany: any
+  items = [
     {
-      label: 'De-activate',
+      label: 'status',
       svg: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="26" viewBox="0 0 25 26" fill="none">
           <g clip-path="url(#clip0_14329_39439)">
           <path d="M5.83341 4.66666C6.27544 4.66666 6.69937 4.84225 7.01193 5.15481C7.32449 5.46737 7.50008 5.8913 7.50008 6.33332C7.50008 6.77535 7.32449 7.19927 7.01193 7.51183C6.69937 7.82439 6.27544 7.99999 5.83341 7.99999C5.39139 7.99999 4.96746 7.82439 4.6549 7.51183C4.34234 7.19927 4.16675 6.77535 4.16675 6.33332C4.16675 5.8913 4.34234 5.46737 4.6549 5.15481C4.96746 4.84225 5.39139 4.66666 5.83341 4.66666Z" stroke="#1BA80F" stroke-width="1.66667"/>
@@ -185,22 +192,54 @@ export class SuperAdminCompanyComponent implements OnInit {
           </clipPath>
           </defs>
           </svg>`,
-      command: (event: any) => {
-        this.dialogVisible = true;
-      }
+
+
 
     },
     {
       label: 'Payment History',
-       svg:`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
         <path d="M14.5491 12C14.5491 12.663 14.2857 13.2989 13.8168 13.7678C13.348 14.2366 12.7121 14.5 12.0491 14.5C11.386 14.5 10.7501 14.2366 10.2813 13.7678C9.81246 13.2989 9.54907 12.663 9.54907 12C9.54907 11.337 9.81246 10.7011 10.2813 10.2322C10.7501 9.76339 11.386 9.5 12.0491 9.5C12.7121 9.5 13.348 9.76339 13.8168 10.2322C14.2857 10.7011 14.5491 11.337 14.5491 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M18.51 12H18.5M5.5 12H5.491M2 12C2 8.463 2 6.694 3.053 5.513C3.22167 5.32367 3.40633 5.14967 3.607 4.991C4.862 4 6.741 4 10.5 4H13.5C17.259 4 19.138 4 20.392 4.99C20.5933 5.15 20.7783 5.32433 20.947 5.513C22 6.693 22 8.463 22 12C22 15.537 22 17.306 20.947 18.487C20.7774 18.6767 20.5917 18.8514 20.392 19.009C19.138 20 17.26 20 13.5 20H10.5C6.741 20 4.862 20 3.607 19.01C3.40756 18.852 3.2222 18.677 3.053 18.487C2 17.307 2 15.537 2 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`,
-      command: (event: any) => {
-        this.router.navigate(['/superAdmin/company/transaction-history']);
-      }
     },
+
   ]
+  reminder = [
+    {
+      label: 'status',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="26" viewBox="0 0 25 26" fill="none">
+          <g clip-path="url(#clip0_14329_39439)">
+          <path d="M5.83341 4.66666C6.27544 4.66666 6.69937 4.84225 7.01193 5.15481C7.32449 5.46737 7.50008 5.8913 7.50008 6.33332C7.50008 6.77535 7.32449 7.19927 7.01193 7.51183C6.69937 7.82439 6.27544 7.99999 5.83341 7.99999C5.39139 7.99999 4.96746 7.82439 4.6549 7.51183C4.34234 7.19927 4.16675 6.77535 4.16675 6.33332C4.16675 5.8913 4.34234 5.46737 4.6549 5.15481C4.96746 4.84225 5.39139 4.66666 5.83341 4.66666Z" stroke="#1BA80F" stroke-width="1.66667"/>
+          <path d="M19.1666 1.33334H5.83325C4.50717 1.33334 3.2354 1.86013 2.29772 2.79781C1.36004 3.73549 0.833252 5.00726 0.833252 6.33334C0.833252 7.65943 1.36004 8.9312 2.29772 9.86888C3.2354 10.8066 4.50717 11.3333 5.83325 11.3333H19.1666C19.8232 11.3333 20.4734 11.204 21.08 10.9527C21.6866 10.7015 22.2378 10.3332 22.7021 9.86888C23.1664 9.40458 23.5347 8.85339 23.786 8.24676C24.0373 7.64013 24.1666 6.98995 24.1666 6.33334C24.1666 5.67673 24.0373 5.02655 23.786 4.41993C23.5347 3.8133 23.1664 3.2621 22.7021 2.79781C22.2378 2.33352 21.6866 1.96522 21.08 1.71395C20.4734 1.46267 19.8232 1.33334 19.1666 1.33334ZM19.1666 21.3333C18.7246 21.3333 18.3006 21.1577 17.9881 20.8452C17.6755 20.5326 17.4999 20.1087 17.4999 19.6667C17.4999 19.2246 17.6755 18.8007 17.9881 18.4882C18.3006 18.1756 18.7246 18 19.1666 18C19.6086 18 20.0325 18.1756 20.3451 18.4882C20.6577 18.8007 20.8333 19.2246 20.8333 19.6667C20.8333 20.1087 20.6577 20.5326 20.3451 20.8452C20.0325 21.1577 19.6086 21.3333 19.1666 21.3333Z" stroke="#1BA80F" stroke-width="1.66667"/>
+          <path d="M5.83325 24.6667H19.1666C20.4927 24.6667 21.7644 24.1399 22.7021 23.2022C23.6398 22.2645 24.1666 20.9927 24.1666 19.6667C24.1666 18.3406 23.6398 17.0688 22.7021 16.1311C21.7644 15.1934 20.4927 14.6667 19.1666 14.6667H5.83325C4.50717 14.6667 3.2354 15.1934 2.29772 16.1311C1.36004 17.0688 0.833252 18.3406 0.833252 19.6667C0.833252 20.9927 1.36004 22.2645 2.29772 23.2022C3.2354 24.1399 4.50717 24.6667 5.83325 24.6667Z" stroke="#1BA80F" stroke-width="1.66667"/>
+          </g>
+          <defs>
+          <clipPath id="clip0_14329_39439">
+          <rect width="25" height="25" fill="white" transform="translate(0 0.5)"/>
+          </clipPath>
+          </defs>
+          </svg>`,
+
+    },
+    {
+      label: 'Send Reminder',
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <g clip-path="url(#clip0_14374_39836)">
+      <path d="M21.6732 18.5533C21.0303 17.9802 20.4675 17.3232 19.9999 16.6C19.4894 15.6017 19.1834 14.5115 19.0999 13.3933V10.1C19.1043 8.34373 18.4672 6.6463 17.3084 5.32663C16.1495 4.00697 14.5486 3.15589 12.8065 2.93332V2.07332C12.8065 1.83728 12.7128 1.6109 12.5459 1.44399C12.379 1.27709 12.1526 1.18332 11.9165 1.18332C11.6805 1.18332 11.4541 1.27709 11.2872 1.44399C11.1203 1.6109 11.0265 1.83728 11.0265 2.07332V2.94665C9.30004 3.18527 7.71852 4.04149 6.57489 5.35672C5.43126 6.67196 4.80302 8.35708 4.80654 10.1V13.3933C4.72304 14.5115 4.41705 15.6017 3.90654 16.6C3.44712 17.3216 2.89333 17.9785 2.25987 18.5533C2.18876 18.6158 2.13176 18.6927 2.09268 18.7789C2.0536 18.8651 2.03332 18.9587 2.0332 19.0533V19.96C2.0332 20.1368 2.10344 20.3064 2.22847 20.4314C2.35349 20.5564 2.52306 20.6267 2.69987 20.6267H21.2332C21.41 20.6267 21.5796 20.5564 21.7046 20.4314C21.8296 20.3064 21.8999 20.1368 21.8999 19.96V19.0533C21.8997 18.9587 21.8795 18.8651 21.8404 18.7789C21.8013 18.6927 21.7443 18.6158 21.6732 18.5533ZM3.41987 19.2933C4.04014 18.6941 4.58627 18.0227 5.04654 17.2933C5.68961 16.0876 6.06482 14.7573 6.14654 13.3933V10.1C6.1201 9.31868 6.25115 8.54004 6.5319 7.81043C6.81265 7.08083 7.23734 6.41518 7.7807 5.85312C8.32406 5.29106 8.97496 4.8441 9.69466 4.53884C10.4143 4.23357 11.1881 4.07626 11.9699 4.07626C12.7516 4.07626 13.5254 4.23357 14.2451 4.53884C14.9648 4.8441 15.6157 5.29106 16.159 5.85312C16.7024 6.41518 17.1271 7.08083 17.4078 7.81043C17.6886 8.54004 17.8196 9.31868 17.7932 10.1V13.3933C17.8749 14.7573 18.2501 16.0876 18.8932 17.2933C19.3535 18.0227 19.8996 18.6941 20.5199 19.2933H3.41987Z" fill="#5856D6"/>
+      <path d="M11.9996 22.8533C12.4195 22.8437 12.8225 22.6858 13.1373 22.4076C13.4521 22.1295 13.6583 21.7489 13.7196 21.3333H10.2129C10.2759 21.7602 10.4918 22.1497 10.8204 22.4293C11.1491 22.7089 11.5681 22.8596 11.9996 22.8533Z" fill="#5856D6"/>
+      </g>
+      <defs>
+      <clipPath id="clip0_14374_39836">
+      <rect width="24" height="24" fill="white"/>
+      </clipPath>
+      </defs>
+      </svg>`
+    }
+
+  ]
+
+
   currentPage: any = 1
   pageOffSet: number = 1;
   pageSize: number = 10;
@@ -231,6 +270,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   fethedCompanyStatus: any;
   checkboxValue: any
   selectAll: boolean = false;
+  deactivate: any = null;
+  activate: any = null
 
   checkedCompanyStatus: { [key: string]: boolean } = {};
   checkedPlanType: { [key: string]: boolean } = {};
@@ -240,7 +281,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   subscribeResponse: any;
   startDate: any;
   endDate: any;
-
+  companyID?: number;
 
   paginationArray: any[] = []
   interviewList: any = []
@@ -261,10 +302,29 @@ export class SuperAdminCompanyComponent implements OnInit {
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     private CommonService: CommonService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private activatedRoute: ActivatedRoute,
   ) {
     this.userImageUrl = this.images.dummy;
   }
+
+  changeStatus(status: string, data: any) {
+    if (status == 'status') {
+      this.dialogVisible = true;
+      this.selectedCompany = data;
+    } else {
+      this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
+    }
+  }
+  changeStatusRegister ( ){
+    this.reminderVisible = true
+    setTimeout(() => {
+      this.reminderVisible = false; // Close the dialog after 3 seconds
+    }, 2000); 
+
+    }
+  
+
 
   ngOnInit(): void {
     this.buildFilterPayload();
@@ -276,12 +336,14 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.fetchCompanyData();
 
 
+
     console.log('tttt', this.companyStatusCount);
     this.filterFormGroup = this.fb.group({
       bulkAction: [''],
       pageSize: new FormControl(10),
       sortBy: new FormControl('asc')
     });
+
     // this.items = [
     //   {
     //     items: [
@@ -330,6 +392,11 @@ export class SuperAdminCompanyComponent implements OnInit {
   getSvg(svgContent: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(svgContent);
   }
+  openDialog(companyId: string): void {
+    this.companyId = companyId; // Assign the company ID
+    console.log('Company ID in openDialog:', this.companyId); // Debugging log
+    this.dialogVisible = true; // Show the dialog
+  }
 
 
   onTabChange(event: any): void {
@@ -353,7 +420,7 @@ export class SuperAdminCompanyComponent implements OnInit {
       searchParameter: '',
       startDate: '',
       endDate: '',
-      status: [true],
+      status: [],
       planType: [],
       sortByNew: true,
       pageOffSet: 1,
@@ -367,19 +434,14 @@ export class SuperAdminCompanyComponent implements OnInit {
       searchParameter: '',
       startDate: '',
       endDate: '',
-      status: [true],
+      status: [],
       planType: [],
       sortByNew: true,
       pageOffSet: 1,
       pageSize: 10,
     }
   }
-  // initializeCheckedCompanyStatus() {
-  //   this.checkedCompanyStatus = {};
-  //   this.companyStatusCount?.forEach(status => {
-  //       this.checkedCompanyStatus[status.companyStatus] =true;
-  //   });
-  // }
+
   mapResponseTosubCompanyList(res: any): any[] {
     const companyProfiles = res?.data?.companyProfiles || [];
     return companyProfiles.map((profile: any) => ({
@@ -423,6 +485,59 @@ export class SuperAdminCompanyComponent implements OnInit {
     }
 
   }
+
+  fetchDeactivateData(companyId: string): void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getDeactivateData(companyId).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: 'Deactivate Data Fetched Successfully',
+        });
+        this.ngOnInit()
+        this.loadingService.hideLoading()
+
+      },
+      error: (error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to fetch Deactivate Data',
+        });
+        this.loadingService.hideLoading()
+      },
+    })
+  }
+
+
+  fetchActivateData(companyId: string): void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getActivateData(companyId).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: 'Activate Data Fetched Successfully',
+        });
+        this.ngOnInit()
+        this.loadingService.hideLoading()
+
+      },
+      error: (error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to fetch Activate Data ',
+        });
+        this.loadingService.hideLoading()
+      },
+
+    })
+  }
+
+
+
 
   fetchCompanyProfiles(): void {
     this.loadingService.showLoading()
@@ -571,23 +686,30 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onChangeCompanyStatus(companyStatus: { companyStatus: string; count: number }, event: Event) {
     // Update the checkbox state
+
     const isChecked = (event.target as HTMLInputElement).checked;
+    if (companyStatus.companyStatus === 'Active' && isChecked) {
+      this.checkedCompanyStatus['Inactive'] = false;
+    } else if (companyStatus.companyStatus === 'Inactive' && isChecked) {
+      this.checkedCompanyStatus['Active'] = false;
+    }
     this.checkedCompanyStatus[companyStatus.companyStatus] = (event.target as HTMLInputElement).checked;
     this.checkedCompanyStatus[companyStatus.companyStatus] = isChecked;
 
     // If the checkbox is checked, add the status to the filter parameters
-    if ((event.target as HTMLInputElement).checked) {
-      // Check if the status is Active or not, then map it to boolean
-      const status = companyStatus.companyStatus === 'Active'; // Example: 'Active' -> true, 'Inactive' -> false
-      this.filterPayload.status = [true];
-    } else {
-      // If unchecked, remove the status from the filter parameters
-      const status = companyStatus.companyStatus === 'Inactive'; // Example: 'Active' -> true, 'Inactive' -> false
-      this.filterPayload.status = [false];
-    }
+    // if ((event.target as HTMLInputElement).checked) {
+    //   // Check if the status is Active or not, then map it to boolean
+    //   const status = companyStatus.companyStatus === 'Active'; // Example: 'Active' -> true, 'Inactive' -> false
+    //   this.filterPayload.status = [true];
+    // } else {
+    //   // If unchecked, remove the status from the filter parameters
+    //   const status = companyStatus.companyStatus === 'Inactive'; // Example: 'Active' -> true, 'Inactive' -> false
+    //   this.filterPayload.status = [false];
+    // }
     const checkedStatuses = Object.keys(this.checkedCompanyStatus)
       .filter(key => this.checkedCompanyStatus[key]);
-    this.filterPayload.status = checkedStatuses.length > 0 ? [true] : [false];
+    this.filterPayload.status = checkedStatuses.includes('Active') ? [true] : [false];
+
   }
 
   onChangePlanType(planType: any, event: Event) {
@@ -699,9 +821,23 @@ export class SuperAdminCompanyComponent implements OnInit {
   onCancel() {
     this.dialogVisible = false;
   }
-  onConfirm() {
+
+  onConfirm(): void {
     this.dialogVisible = false;
+    if (this.selectedCompany.status?.toLowerCase() === 'active') {
+      this.fetchDeactivateData(this.selectedCompany.id);
+    } else if (this.selectedCompany?.status?.toLowerCase() === 'inactive') {
+      this.fetchActivateData(this.selectedCompany.id);
+    }
+
   }
+
+  getStatus(status: string) {
+    if (status == 'Active') {
+      return 'De-Activate'
+    } else return 'Activate'
+  }
+
 
 }
 

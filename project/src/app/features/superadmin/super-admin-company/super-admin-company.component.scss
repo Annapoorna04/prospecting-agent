@@ -204,3 +204,58 @@ p {
   gap: 5px;
   padding: 11px;
 }
+:host ::ng-deep .p-dialog .p-dialog-content{
+  padding: 32px 20px 70px 20px;
+}
+@media (max-width: 1060px) {
+  .company-card .d-flex.align-items-center {
+    flex-wrap: wrap;
+    align-items: flex-start; /* Ensures elements align properly at the top */
+  }
+
+  .company-card .info-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px; /* Adds spacing between elements */
+  }
+
+  .company-logo {
+    width: 60px; /* Fixed width for the logo */
+    height: 60px;
+    object-fit: cover;
+  }
+
+  .info-detail .w-100 {
+    flex: 1; /* Allows the text content to take the remaining space */
+  }
+
+  .info-detail h5 {
+    margin: 0;
+    font-size: 16px; /* Adjust font size for smaller screens */
+  }
+
+  .info-detail .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 5px;
+  }
+
+  .info-detail .row > div {
+    flex: 1 1 calc(50% - 10px); /* Distribute columns evenly */
+    max-width: calc(50% - 10px);
+  }
+
+  .ms-auto {
+    margin-left: auto; /* Push the menu to the far right */
+    position: relative;
+    top: 0;
+  }
+}
+
+
+
+
+
+

@@ -65,6 +65,7 @@
                            <ng-container *ngFor="let companyStatus of companyStatusCount; let i = index;">
                               <li class="filter mb-1">
                                 <input 
+                                
                                   [id]="'-companystatus' + i" 
                                   type="checkbox"
                                   [checked]="checkedCompanyStatus[companyStatus.companyStatus] "
@@ -81,6 +82,7 @@
                                   </span>
                                 </div>
                               </li>
+
                             </ng-container>
                             
                         </ul>
@@ -278,21 +280,26 @@
                                               </div>
                                               <div class="col-md-6">
                                                 <p class="mb-0 text-muted d-flex align-items-center">
-                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
+                                                  <i class="bi bi-geo-alt me-1"></i> {{ data.address }}
                                                 </p>
                                               </div>
                                             </div>
                                           </div>
+                                          
                                     
                                           <!-- Triple-dot Menu -->
                                           <div class="ms-auto" style="position: relative; top:-40px">
                                             <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
 
                                               <ng-template pTemplate="items" let-item>
-                                                <div class="options" style="cursor: pointer;">
+                                                <div class="options" style="cursor: pointer;" (click)="changeStatus(item.label, data)">
                                                   <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                                                   <div>
-                                                    {{item.label}}
+                                                    @if(item.label == 'status'){
+                                                      {{getStatus(data.status)}}
+                                                    } @else {
+                                                      {{item.label}}
+                                                    }
                                                   </div>
                                                 </div>
                                               </ng-template>
@@ -406,12 +413,17 @@
                                   
                                           <!-- Triple-dot Menu -->
                                           <div class="ms-auto" style="position: relative; top:-40px">
-                                            <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
-                                              <ng-template pTemplate="items" let-item>
-                                                <div class="options" style="cursor: pointer;">
-                                                  <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                                            <p-menu #menu [model]="reminder" [popup]="true" [appendTo]="block">
+                                              <ng-template pTemplate="reminder" let-reminder>
+                                                <div class="options" style="cursor: pointer;"  (click)="changeStatusRegister()">
+                                                  <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                                   <div>
-                                                    {{item.label}}
+                                                    @if(reminder.label == 'status'){
+                                                      {{getStatus(data.status)}}
+                                                    } @else {
+                                                      {{reminder.label}}
+                                                    }
+                                                    
                                                   </div>
                                                 </div>
                                               </ng-template>
@@ -459,6 +471,14 @@
     <button class="button-cancel" type="button" pButton label="Cancel"(click)="onCancel()"></button>
     <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
   </p-footer>
+</p-dialog>
+
+<p-dialog header="Confirmation" [(visible)]="reminderVisible" [closable]="true" [modal]="true" [style]="{ width: '737px' }">
+  <div class="mt-2">
+    <img src="../../../../assets/icons/reminder.svg" alt="Confirmation Icon" style="width: 186px; height: 186px; margin-bottom: 20px;">
+  </div>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;"> Remainder to complete the registration has been sent.</span>
+ 
 </p-dialog>
 
 <hb-spinner></hb-spinner>

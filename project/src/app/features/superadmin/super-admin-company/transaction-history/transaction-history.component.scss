@@ -1,5 +1,8 @@
 .creditBar {
   width: 450px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
 }
 
 .used-points {
@@ -21,7 +24,9 @@
   color: white;
   font-weight: 500;
 }
-
+:host ::ng-deep .p-progressbar .used-points{
+  background: #FF6C00;
+}
 .paymentHistory__title {
   background: white;
   box-shadow: 0px 0px 14px #bdd6f1;
@@ -100,4 +105,68 @@
   font-weight: 500;
   line-height: normal;
   cursor: pointer;
+}
+
+.export-button {
+  background-color: #E2FFE0;
+  border-radius: 8px;
+  border-color: #83D373;
+  border: 1px solid #DAF5D8;
+  height: 46px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.creditBar {
+  font-family: Arial, sans-serif;
+}
+
+.progress-container {
+  position: relative;
+  width: 100%;
+}
+
+.custom-progress-bar {
+  height: 36px !important;
+  background-color: #ff9800 !important;
+  /* Orange for used points */
+  position: relative;
+}
+
+.custom-progress-bar .p-progressbar-value {
+  background:#FF6C00!important;
+  /* Green for remaining points */
+}
+
+.used-points {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.remaining-points {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
 }

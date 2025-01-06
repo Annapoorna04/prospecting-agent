@@ -25,6 +25,7 @@ body {
 :root {
   --blue: #1ba80f;
   --gray: #627e9a;
+  --orange :#FF6C00;
   --light-bg: #f3f3f9;
   --gradient: linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%);
 }
@@ -816,6 +817,9 @@ textarea:focus,
 }
 
 .p-progressbar .p-progressbar-value {
+  background: var(--orange);
+}
+.p-progressbar {
   background: var(--blue);
 }
 

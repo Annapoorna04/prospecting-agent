@@ -1,0 +1,18 @@
+<svg width="187" height="186" viewBox="0 0 187 186" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="93.5" cy="93" r="93" fill="#14B206" fill-opacity="0.1"/>
+<circle cx="93.5003" cy="93" r="76.1575" fill="#14B206" fill-opacity="0.2"/>
+<circle cx="93.8898" cy="92.3898" r="55.3898" fill="#14B206" fill-opacity="0.4"/>
+<g clip-path="url(#clip0_14374_39724)">
+<g clip-path="url(#clip1_14374_39724)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M54 92.2756C54 81.5938 58.2433 71.3496 65.7964 63.7964C73.3496 56.2433 83.5938 52 94.2756 52C104.957 52 115.202 56.2433 122.755 63.7964C130.308 71.3496 134.551 81.5938 134.551 92.2756C134.551 102.957 130.308 113.202 122.755 120.755C115.202 128.308 104.957 132.551 94.2756 132.551C83.5938 132.551 73.3496 128.308 65.7964 120.755C58.2433 113.202 54 102.957 54 92.2756V92.2756ZM91.9772 109.514L115.165 80.5259L110.977 77.1749L91.2039 101.883L77.1987 90.2135L73.7619 94.3377L91.9772 109.519V109.514Z" fill="#14B306"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_14374_39724">
+<rect width="80.5512" height="80.5512" fill="white" transform="translate(53.957 52.7244)"/>
+</clipPath>
+<clipPath id="clip1_14374_39724">
+<rect width="81" height="81" fill="white" transform="translate(53.5039 51.9998)"/>
+</clipPath>
+</defs>
+</svg>
