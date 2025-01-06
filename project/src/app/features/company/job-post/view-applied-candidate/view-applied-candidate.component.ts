@@ -126,7 +126,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     {
       label: 'Special Round',
       command: (data: any) => {
-        this.showReasonForSpecialRoundPopup = true
+        //this.showReasonForSpecialRoundPopup = true
       },
     },
   ];
@@ -1076,14 +1076,22 @@ isSameDay(date1: Date, date2: Date): boolean {
           life: 2500
         });
         return
-
       }
     }
     this.manualScheduleData.totalRounds = data.totalRounds
     this.manualScheduleData.reason = data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID
-    if(mode === 'Special Round' && data?.status === 'SpecialInterviewScheduled'){
-      this.showReasonForSpecialRoundPopup = false
+    if(mode === 'Special Round'){
+      if(data?.status === 'SpecialInterviewScheduled'){
+        this.toastService.add({
+          severity: 'error',
+          detail: "Special Round",
+          summary: 'Currently scheduled for Special Round!',
+          life: 3000
+        });
+      } else {
+        this.showReasonForSpecialRoundPopup = true
+      }
     }
   }
 

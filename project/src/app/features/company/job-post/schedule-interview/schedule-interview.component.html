@@ -9,37 +9,28 @@
 
             <div style="padding: 20px;">
                 <div class="flex flex-row gap-4">
-
-                    <div *ngIf="isSpecialRound; else manualOrElse">
-                        <div class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'active-round'">
+                    <div *ngIf="isSpecialRound; else elseRound">
+                        <div class="py-2 px-4 flex justify-center items-center" [ngClass]="'active-round'">
                             Special Round
                         </div>
                     </div>
                     
-                    <ng-template #manualOrElse>
-                        <div *ngIf="isManualScheduleRound; else elseRound">
-                            <div class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'active-round'">
-                                Manual Round
-                            </div>
-                        </div>
-                    </ng-template>
-                    
                     <ng-template #elseRound>
                         <div *ngFor="let data of selectedJobDetails?.jobPostInterviewDetails"
-                            class="py-2 px-4 rounded-pill flex justify-center items-center" [ngClass]="'inactive-round '">
+                            class="py-2 px-4 flex justify-center items-center" [ngClass]="'inactive-round '">
                             Round {{data?.round}}
                         </div>
                     
-                        <div class="py-2 px-4 rounded-pill" style="cursor: pointer; border: 1px solid #D6363E;">
+                        <!-- <div class="py-2 px-4 " style="cursor: pointer; border: 1px solid #D6363E;">
                             <div class="d-flex justify-content-center">
                                 <span class="exp" style="color: #D6363E;">Reject Round</span>
                             </div>
-                        </div>
+                        </div> -->
                     </ng-template>
                     
                 </div>
-                    <div *ngIf="isSpecialRound" style="padding-top: 10px;">
-                        <b> Reason: {{reasonForSpecialRound}} </b>
+                    <div *ngIf="isSpecialRound && !isManualScheduleRound" style="padding-top: 10px;">
+                        <b> Reason:  </b> {{reasonForSpecialRound}}
                     </div>
             </div>
 
@@ -156,15 +147,15 @@
                                             <div class="flex flex-row gap-4" style="padding: 20px 0px;"
                                                 [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
 
-                                                <div class="flex items-center justify-end"
-                                                    style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 150px;">
+                                                <div class="flex items-center"
+                                                    style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
                                                     {{innerData.date | date:'mediumDate'}}
                                                 </div>
                                                 <div class="grid grid-cols-3 gap-3">
                                                     <div *ngFor="let nestedInnerData of innerData.availabilityTimeDTO"
                                                         class="flex flex-row "
                                                         (click)="selectInterviewerAvailability(mainData,innerData,nestedInnerData)">
-                                                        <div class="py-2 px-4 rounded-pill"
+                                                        <div class="py-2 px-2 rounded-pill"
                                                             style="cursor: pointer;border: 1px solid #1BA80F;"
                                                             [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                             <div class=" d-flex justify-content-center"
@@ -175,7 +166,7 @@
                                                         <div class="flex items-center" style="color: #1BA80F">
                                                             --
                                                         </div>
-                                                        <div class="py-2 px-4 rounded-pill"
+                                                        <div class="py-2 px-2 rounded-pill"
                                                             style="cursor: pointer;border: 1px solid #1BA80F;"
                                                             [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                             <div class=" d-flex justify-content-center"
@@ -268,15 +259,15 @@
                                         <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
                                             [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
 
-                                            <div class="flex items-center justify-end"
-                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 150px;">
+                                            <div class="flex items-center"
+                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
                                                 {{data.date | date:'mediumDate'}}
                                             </div>
                                             <div class="grid grid-cols-3 gap-3">
                                                 <div *ngFor="let innerData of data.availabilityTimeDTO"
                                                     class="flex flex-row"
                                                     (click)="selectCanddiateAvailability(data,innerData)">
-                                                    <div class="py-2 px-4 rounded-pill"
+                                                    <div class="py-2 px-2 rounded-pill"
                                                         style="cursor: pointer;border: 1px solid #1BA80F;"
                                                         [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                         <div class=" d-flex justify-content-center"
@@ -287,7 +278,7 @@
                                                     <div class="flex items-center" style="color: #1BA80F">
                                                         --
                                                     </div>
-                                                    <div class="py-2 px-4 rounded-pill"
+                                                    <div class="py-2 px-2 rounded-pill"
                                                         style="cursor: pointer;border: 1px solid #1BA80F;"
                                                         [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                         <div class=" d-flex justify-content-center"
