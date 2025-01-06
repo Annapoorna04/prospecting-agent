@@ -415,15 +415,18 @@
                                           <div class="ms-auto" style="position: relative; top:-40px">
                                             <p-menu #menu [model]="reminder" [popup]="true" [appendTo]="block">
                                               <ng-template pTemplate="reminder" let-reminder>
-                                                <div class="options" style="cursor: pointer;"  (click)="changeStatusRegister()">
+                                                <div class="options" style="cursor: pointer;"  (click)="changeStatusRegister( reminder.label, data)"
+                                                  *ngIf="!(reminder.label === 'Send Reminder' && data.status === 'Inactive')"
+                                                >
                                                   <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                                   <div>
-                                                    @if(reminder.label == 'status'){
-                                                      {{getStatus(data.status)}}
-                                                    } @else {
-                                                      {{reminder.label}}
-                                                    }
-                                                    
+                                                    <span *ngIf="reminder.label === 'status'">
+                                                      {{ getStatus(data.status) }}
+                                                    </span>
+                                                    <span *ngIf="reminder.label !== 'status'">
+                                                      {{ reminder.label }}
+                                                      
+                                                    </span>
                                                   </div>
                                                 </div>
                                               </ng-template>
@@ -452,7 +455,7 @@
                </div>
                <div class="d-flex justify-content-center mb-2">
                   <p-paginator (onPageChange)="onPageSubChange($event)" [first]="first" [rows]="rows"
-                     [totalRecords]="subscribeResponse?.totalRecords" [rowsPerPageOptions]="[10, 20, 30]" />
+                  [totalRecords]="activeIndex === 0 ? subscribeResponse?.totalRecords : registerResponse?.totalRecords" />
 
 
                </div>

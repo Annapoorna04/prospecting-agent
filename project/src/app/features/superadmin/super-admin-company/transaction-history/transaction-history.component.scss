@@ -170,3 +170,6 @@
   font-size: 14px;
   font-weight: bold;
 }
+:host ::ng-deep .sticky-top{
+  position:unset;
+}

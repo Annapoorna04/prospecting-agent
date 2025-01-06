@@ -279,6 +279,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   pageArray: Array<number> = [1];
   validImage = false;
   subscribeResponse: any;
+  registerResponse:any;
   startDate: any;
   endDate: any;
   companyID?: number;
@@ -316,12 +317,16 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
     }
   }
-  changeStatusRegister ( ){
-    this.reminderVisible = true
-    setTimeout(() => {
-      this.reminderVisible = false; // Close the dialog after 3 seconds
-    }, 2000); 
-
+  changeStatusRegister (label:string,data:any ){
+    if (label === 'status') {
+      this.dialogVisible = true; 
+      this.selectedCompany = data;
+    } else if (label === 'Send Reminder') {
+      this.reminderVisible = true; 
+      setTimeout(() => {
+        this.reminderVisible = false; 
+      }, 2000);
+    }
     }
   
 
@@ -401,6 +406,9 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onTabChange(event: any): void {
     this.activeIndex = event.index;
+    this.first = 0;
+    this.rows = 10; 
+    this.pageOffSet = 1; 
     this.buildRegisterPayload();
     this.buildFilterPayload();
     this.fetchCompanyData();
@@ -474,12 +482,18 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onPageSubChange(e: any): void {
     console.log({ e })
-    if (e.page + 1 !== this.pageOffSet || e.rows !== this.filterPayload.pageSize) {
-      this.filterPayload.pageOffSet = e.page + 1;
-      this.filterPayload.pageSize = e.rows;
-      if (this.isSubscription) {
-        this.fetchCompanyProfiles();
-      } else if (this.isRegistration) {
+    if (this.activeIndex === 0) {
+      if (e.page + 1 !== this.filterPayload.pageOffSet || e.rows !== this.filterPayload.pageSize) {
+        console.log('Updating Subscription Payload...');
+        this.filterPayload.pageOffSet = e.page + 1;
+        this.filterPayload.pageSize = e.rows;
+        this.fetchCompanyData();
+      }
+    } else {
+      if (e.page + 1 !== this.filterRegisteredPayload.pageOffSet || e.rows !== this.filterRegisteredPayload.pageSize) {
+        console.log('Updating Registration Payload...');
+        this.filterRegisteredPayload.pageOffSet = e.page + 1;
+        this.filterRegisteredPayload.pageSize = e.rows;
         this.fetchRegisterPendingCompanyProfiles();
       }
     }
@@ -618,7 +632,11 @@ export class SuperAdminCompanyComponent implements OnInit {
         this.loadingService.hideLoading()
         console.log('Fetched Register Pending Companies:', response);
         if (response.success && response.data) {
-          this.subscribeResponse = response.data;
+          // this.subscribeResponse = response.data;
+          this.registerResponse = response.data
+          this.totalPages = response.data.totalPages;
+          console.log(this.filterRegisteredPayload)
+          this.totalRecords = response.data.totalRecords;
           this.registerPendingCompanyList = this.mapResponseToRegisterCompanyList(response);
           this.registerPendingCompanyList.map((superData: any) => {
             if (superData?.logo) {
@@ -657,8 +675,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   onApplyFilterClick() {
-    this.filterPayload.pageOffSet = 1;
     this.filterRegisteredPayload.pageOffSet = 1;
+    this.filterPayload.pageOffSet = 1;
     if (this.activeIndex === 0) {
       this.fetchCompanyData();
     } else if (this.activeIndex === 1) {

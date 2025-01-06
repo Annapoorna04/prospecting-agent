@@ -86,8 +86,8 @@ export class TransactionHistoryComponent {
     this.superAdminServiceService.getPaymentHistoryData(this.paymentHistoryPayload).subscribe({
       next: (response) => {
         this.toastService.add({
-          summary: 'success',
-          severity: 'sucess',
+          summary: 'Success',
+          severity: 'success',
           detail: 'Payment History Data Fetched Successfully',
         });
         this.transactions = response.data
