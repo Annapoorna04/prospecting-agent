@@ -711,12 +711,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         jobId: this.jobId,
         jobPostCode: this.jobData.jobPostCode,
         scheduleRound: 'special',
-<<<<<<< HEAD
         currentRound: this.manualScheduleData.currentRound,
         totalRounds: this.manualScheduleData.totalRounds
-=======
-        currentRound: this.manualScheduleData.currentRound
->>>>>>> QA
       },
     })
   }
@@ -729,7 +725,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         jobId: this.jobData.jobPostID,
         jobPostCode: this.jobData.jobPostCode,
         scheduleRound: 'manual',
-        currentRound: data.currentRound
+        currentRound: data.currentRound,
+        totalRounds: this.manualScheduleData.totalRounds
       },
     })
   }
@@ -1098,10 +1095,7 @@ isSameDay(date1: Date, date2: Date): boolean {
       } else {
         this.showReasonForSpecialRoundPopup = true
         this.manualScheduleData.currentRound = data.currentRound;
-<<<<<<< HEAD
         this.manualScheduleData.totalRounds = data.totalRounds;
-=======
->>>>>>> QA
       }
     }
   }
