@@ -1085,8 +1085,8 @@ isSameDay(date1: Date, date2: Date): boolean {
       if(data?.status === 'SpecialInterviewScheduled'){
         this.toastService.add({
           severity: 'error',
-          detail: "Special Round",
-          summary: 'Currently scheduled for Special Round!',
+          detail: "Currently scheduled for Special Round!",
+          summary: 'Special Round',
           life: 3000
         });
       } else {
