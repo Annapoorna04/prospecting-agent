@@ -39,18 +39,20 @@
                 <div class="flex flex-col gap-2" style="border-right: 1px solid #CACDD1;min-width: 350px;">
                     <div class="flex flex-row gap-4">
                         <div>Interview Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewType |
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewType |
                             idToNamePipe : 'interviewTypeID' | async }}</div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Interview Round Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewingType}}
+
                         </div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Overall Interviewer Experience:</div>
                         <div>
-                            {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewerExperence}}
+                            {{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewerExperence}}
+
                             Years</div>
                     </div>
                 </div>
@@ -60,7 +62,7 @@
 
                     <div class="grid grid-cols-3 gap-4">
                         <div
-                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.jobPostInterviewRoundSkillDetails">
+                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.jobPostInterviewRoundSkillDetails">
                             <div class="flex flex-row gap-2">
                                 <span class="material-symbols-outlined" style="color: #1BA80F;">
                                     check_circle

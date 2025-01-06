@@ -200,7 +200,8 @@ export class ScheduleInterviewComponent implements OnInit {
   rowPerpage = 10
   addSlotType: any
   currentActiveRound = 0
-
+  currentRoundToSchedule = 0
+  totalRounds = 0
   availableSlot = [
     { value: "08:00 PM" },
     { value: "09:00 PM" },
@@ -272,19 +273,27 @@ export class ScheduleInterviewComponent implements OnInit {
           this.selectedJobId = params?.params?.jobId
           if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'special') {
             this.isSpecialRound = true;
-            let currentRound = +params?.params?.currentRound || 1
+            let currentRound = +params?.params?.currentRound || 0
             if (currentRound !== 0) {
               this.currentActiveRound = currentRound;
             } else if(currentRound === 0){
               this.currentActiveRound = 1
             }
+
+            this.currentRoundToSchedule = currentRound
+            this.totalRounds = +params?.params?.totalRounds || 0
           } else if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'manual') {
             this.isManualScheduleRound = true;
             this.isSpecialRound = true;
             let currentRound = +params?.params?.currentRound || 0
             if (currentRound !== 0) {
               this.currentActiveRound = currentRound;
+
+            } else if(currentRound === 0){
+              this.currentActiveRound = 1
             }
+            this.currentRoundToSchedule = currentRound
+            this.totalRounds = +params?.params?.totalRounds || 0
           }
           this.jobPostCode = params?.params?.jobPostCode
           if (this.isSpecialRound) {
@@ -648,7 +657,7 @@ export class ScheduleInterviewComponent implements OnInit {
       let payload: any = {
         "jobPostCode": this.jobPostCode,
         "startTime": startTimeUTC,
-        "round": this.currentActiveRound+1,
+        "round": this.currentRoundToSchedule,
         "candidateEmail": this.selectedCandidateDetails?.user?.email,
         "interviewerEmail": this.selectedInteviewerEmail,
         "duration": duration,
