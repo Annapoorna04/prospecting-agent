@@ -827,7 +827,7 @@ export class InterviewsComponent implements OnInit {
             } else {
               this.loader.hideLoading();
               this.confirmationService.confirm({
-                message: 'The interview failed to reschedule, would you like to sent email to interviewers to set in their availabilty?',
+                message: 'The interview failed to reschedule, would you like to sent email to interviewer or candidate to set in their availabilty?',
                 header: 'Confirmation',
                 icon: 'pi pi-info-circle',
                 accept: () => {
