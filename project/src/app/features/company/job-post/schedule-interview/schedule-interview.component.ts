@@ -2357,6 +2357,7 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       }
     })
+    this.markMatchingSlotWithInterviewer()
   }
 
   markMatchingSlotWithInterviewer() {
@@ -2391,6 +2392,7 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       });
     });
+    
   }
 
   sliceInterviewerSlotTime() {
@@ -2401,7 +2403,6 @@ export class ScheduleInterviewComponent implements OnInit {
     })
     this.newInterviewAndAvailabilityModel = [];
     this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
-    this.markMatchingSlotWithInterviewer()
     this.initializeInterviewerMenuItems()
   }
 
