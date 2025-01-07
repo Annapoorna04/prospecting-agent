@@ -677,8 +677,8 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.loadingService.showLoading();
     //reset company and registration 
     this.buildFilterPayload()
-    this.fetchCompanyData();
     this.buildRegisterPayload();
+    this.fetchCompanyData();
 
     // Reset company-related filters
     for (const planType of this.planTypeCount) {
@@ -728,8 +728,8 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.filterPayload.pageSize = event.value;
     this.fetchCompanyProfiles();
   }
-
   onChangeSortBy(event: any, activeTabIndex: number) {
+
     // this.filterPayload.sortByNew = event.value == 'asc' ? true : false;
     // this.fetchCompanyProfiles();
     // this.filterRegisteredPayload.sortByNew = event.value == 'asc' ? true : false;
