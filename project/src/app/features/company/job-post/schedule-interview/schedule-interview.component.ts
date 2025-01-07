@@ -238,6 +238,7 @@ export class ScheduleInterviewComponent implements OnInit {
   isNewInterviewer:boolean = false;
   isManualScheduleRound:boolean = false;
   isScheduleInterviewButtonDisabled:boolean = false
+  isComanyHasCreditBalance: boolean = true;
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -319,6 +320,8 @@ export class ScheduleInterviewComponent implements OnInit {
 
     this.timeArray = this.availabilityServuce.generateTimeArray()
     this.resetFilterParams();
+
+    this.checkCreditBalance();
 
     if (this.isSpecialRound) {
       this.routerSubscription = this.router.events.subscribe((event) => {
@@ -546,6 +549,15 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   scheduleInterview() {
+    if(!this.isComanyHasCreditBalance){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Credit Balance',
+        detail: `Please have sufficient credit points to schedule an interview!`,
+        life:3000
+      });  
+      return
+    }
     this.isScheduleInterviewButtonDisabled = true
     this.loader.showLoading()
     if (
@@ -2546,6 +2558,18 @@ export class ScheduleInterviewComponent implements OnInit {
   
     return updatedAvailability;
   }
-  
 
+  checkCreditBalance() {
+    this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
+      next: (res: any) => {
+        if (res.message) {
+          if (res.message === 'Insufficient Credit points') {
+            this.isComanyHasCreditBalance = false
+          }
+        }
+      }, error: (err: Error) => {
+        console.log("checkCreditBalance:: ERROR: " + err)
+      }
+    })
+  }
 }

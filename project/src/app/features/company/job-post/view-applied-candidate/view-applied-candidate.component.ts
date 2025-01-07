@@ -16,6 +16,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
 import { Subscription, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
+import { JobPostService } from '../job-post.service';
 
 
 @Component({
@@ -168,6 +169,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   appliedListData: any;
   reasonForSpecialRound: string ='';
   isInvalid: boolean = true;
+  isComanyHasCreditBalance: boolean = true;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -180,7 +182,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private confirmationService: ConfirmationService,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    private jobPostService: JobPostService) {
       this.minDateTime = new Date();
   }
   ngOnInit(): void {
@@ -255,6 +258,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     });
     console.log('get data', this.jobData, this.jobId)
+    this.checkCreditBalance()
   }
   
 // showManualButton(){
@@ -718,17 +722,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   redirectToManualScheduler(data: any) {
-    localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-    this.router.navigate([`/company/jobs/schedule-interview`], {
-      queryParams: {
-        userID: data.userID,
-        jobId: this.jobData.jobPostID,
-        jobPostCode: this.jobData.jobPostCode,
-        scheduleRound: 'manual',
-        currentRound: data.currentRound,
-        totalRounds: data.totalRounds
-      },
-    })
+    if (this.isComanyHasCreditBalance) {
+      localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+      this.router.navigate([`/company/jobs/schedule-interview`], {
+        queryParams: {
+          userID: data.userID,
+          jobId: this.jobData.jobPostID,
+          jobPostCode: this.jobData.jobPostCode,
+          scheduleRound: 'manual',
+          currentRound: data.currentRound,
+          totalRounds: data.totalRounds
+        },
+      })
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Credit Balance',
+        detail: `Please have sufficient credit points to schedule an interview!`,
+        life: 3000
+      });
+    }
   }
 
   getStatus(statusName: string) {
@@ -1084,8 +1097,8 @@ isSameDay(date1: Date, date2: Date): boolean {
     this.manualScheduleData.totalRounds = data.totalRounds
     this.manualScheduleData.reason = data.reason
     this.manualScheduleData.jobPostID = this.jobData.jobPostID
-    if(mode === 'Special Round'){
-      if(data?.status === 'SpecialInterviewScheduled'){
+    if (mode === 'Special Round') {
+      if (data?.status === 'SpecialInterviewScheduled') {
         this.toastService.add({
           severity: 'error',
           detail: "Currently scheduled for Special Round!",
@@ -1093,9 +1106,18 @@ isSameDay(date1: Date, date2: Date): boolean {
           life: 3000
         });
       } else {
-        this.showReasonForSpecialRoundPopup = true
-        this.manualScheduleData.currentRound = data.currentRound;
-        this.manualScheduleData.totalRounds = data.totalRounds;
+        if (!this.isComanyHasCreditBalance) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Credit Balance',
+            detail: `Please have sufficient credit points to schedule an interview!`,
+            life: 3000
+          });
+        } else {
+          this.showReasonForSpecialRoundPopup = true
+          this.manualScheduleData.currentRound = data.currentRound;
+          this.manualScheduleData.totalRounds = data.totalRounds;
+        }
       }
     }
   }
@@ -1119,6 +1141,20 @@ isSameDay(date1: Date, date2: Date): boolean {
 
   closesReasonForSpecialRoundPopup() {
     this.showReasonForSpecialRoundPopup = false
+  }
+
+  checkCreditBalance() {
+    this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
+      next: (res: any) => {
+        if (res.message) {
+          if (res.message === 'Insufficient Credit points') {
+            this.isComanyHasCreditBalance = false
+          }
+        }
+      }, error: (err: Error) => {
+        console.log("checkCreditBalance:: ERROR: " + err)
+      }
+    })
   }
 
 }
