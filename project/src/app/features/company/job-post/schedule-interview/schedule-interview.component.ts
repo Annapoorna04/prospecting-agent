@@ -237,6 +237,7 @@ export class ScheduleInterviewComponent implements OnInit {
   jobPostCode: string = '';
   isNewInterviewer:boolean = false;
   isManualScheduleRound:boolean = false;
+  isScheduleInterviewButtonDisabled:boolean = false
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -545,7 +546,8 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   scheduleInterview() {
-
+    this.isScheduleInterviewButtonDisabled = true
+    this.loader.showLoading()
     if (
       this.selectedCandidateAvailability == null ||
       this.seelctedCandidateInterviewDate == null ||
@@ -559,6 +561,8 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please select appropriate time slot.`,
         life: 2500
       });
+      this.isScheduleInterviewButtonDisabled = false
+      this.loader.hideLoading()
       return
     }
 
@@ -570,6 +574,8 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please select same date to schedule the interview for both interviewer and candidate.`,
         life: 2500
       });
+      this.isScheduleInterviewButtonDisabled = false
+      this.loader.hideLoading()
       return
     }
 
@@ -581,6 +587,8 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please select same time slot to schedule the interview for both interviewer and candidate.`,
         life: 2500
       });
+      this.isScheduleInterviewButtonDisabled = false
+      this.loader.hideLoading()
       return
     }
 
@@ -668,7 +676,7 @@ export class ScheduleInterviewComponent implements OnInit {
       }
       this.jobPostService.scheduleSpecialInterview(payload).subscribe({
         next: (data: any) => {
-
+          this.isScheduleInterviewButtonDisabled = true
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -694,7 +702,7 @@ export class ScheduleInterviewComponent implements OnInit {
     } else {
       this.jobPostService.scheduleInterview(formObject).subscribe({
         next: (data: any) => {
-
+          this.isScheduleInterviewButtonDisabled = true
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -792,6 +800,7 @@ export class ScheduleInterviewComponent implements OnInit {
     
     this.filteredCanddiateAvailibility = []
     this.loader.showLoading();
+    this.sliceCandidateSlotTime()
 
     if (this.selectedCanddiateAvailibility?.userAvailabilityDateTime) {
       this.selectedCanddiateAvailibility?.userAvailabilityDateTime.forEach((e: any) => {
@@ -1039,7 +1048,7 @@ export class ScheduleInterviewComponent implements OnInit {
         this.fetchCandidateAvailability()
         if (this.isSpecialRound) {
           this.addNewInterviewerIfExists()
-          this.sliceSlotTime()
+          this.sliceInterviewerSlotTime()
         }
       },
       error: (err: any) => {
@@ -1192,7 +1201,12 @@ export class ScheduleInterviewComponent implements OnInit {
       availTimeSlot.forEach((dat: any) => {
         this.addData(dat)
       })
+    }else{
+      this.addData(
+        {startTime:'',endTime:''}
+      )
     }
+    console.log("this.getDateArray::"+JSON.stringify(this.getDateArray.value))
   }
 
   generateAvailabilityData() {
@@ -1649,6 +1663,8 @@ export class ScheduleInterviewComponent implements OnInit {
         let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
         newInterviewAndAvailabilityModelTemp.push(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex]);
         localStorage.setItem('specialRound-newInterviewer', JSON.stringify(newInterviewAndAvailabilityModelTemp));
+        this.newInterviewAndAvailabilityModel = [];
+        this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
       }
       let interviewerEmail = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.user.email;
       let userAvailabilityDateTime = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability.userAvailabilityDateTime;
@@ -2179,8 +2195,7 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       })
       this.fetchCandidateAvailability()
-      this.initializeInterviewerMenuItems()
-      this.markMatchingSlotWithInterviewer()
+      this.sliceInterviewerSlotTime()
       localStorage.setItem('specialRound-newInterviewer', JSON.stringify(this.newInterviewAndAvailabilityModel));
       this.newInterviewAndAvailabilityModel.push(...newInterviewAndAvailabilityModelTemp);
     }
@@ -2364,17 +2379,22 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       });
     });
-    this.sliceSlotTime()
   }
 
-  sliceSlotTime() {
+  sliceInterviewerSlotTime() {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
     this.newInterviewAndAvailabilityModel.forEach(entry => {
-      entry.selectedInterviewerAvailability = this.generateHourlyAvailability(entry.selectedInterviewerAvailability);
+      entry.selectedInterviewerAvailability = this.generateHourlyAvailability(entry.selectedInterviewerAvailability, 'Interviewer');
       newInterviewAndAvailabilityModelTemp.push(entry);
     })
     this.newInterviewAndAvailabilityModel = [];
     this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
+    this.markMatchingSlotWithInterviewer()
+    this.initializeInterviewerMenuItems()
+  }
+
+  sliceCandidateSlotTime(){
+    this.selectedCanddiateAvailibility = this.generateHourlyAvailability(this.selectedCanddiateAvailibility, 'Candidate')
   }
 
   formatDate(dateString: string): string {
@@ -2429,7 +2449,7 @@ export class ScheduleInterviewComponent implements OnInit {
     const [hours, minutes] = time.split(':').map(Number);
     const period = hours >= 12 ? 'PM' : 'AM';
     const adjustedHours = hours % 12 || 12;
-    return `${adjustedHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+    return `${adjustedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${period}`;
   }
 
   convertTo24Hour(time: string): string {
@@ -2446,20 +2466,37 @@ export class ScheduleInterviewComponent implements OnInit {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
   }
 
-  generateHourlyAvailability(input: UserAvailability): UserAvailability {
+  generateHourlyAvailability(input: UserAvailability, userType: string): UserAvailability {
     const updatedAvailability: UserAvailability = {
       userAvailabilityDateTime: [],
       userAvailabilityDayTime: []
     };
+
+    const roundToNextHour = (startTime: string): Date => {
+      const date = new Date(`1970-01-01T${startTime}`);
+      const minutes = date.getMinutes();
+
+      if (minutes >= 15 && minutes < 60) {
+        date.setHours(date.getHours() + 1);
+        date.setMinutes(0);
+      }
+
+      return date;
+    };
   
     const generateHourlyIntervals = (startTime: string, endTime: string): AvailabilityTimeDTO[] => {
       const intervals: AvailabilityTimeDTO[] = [];
-      const start = new Date(`1970-01-01T${startTime}`);
+      const start = roundToNextHour(startTime);
+      //const start = new Date(`1970-01-01T${startTime}`);
       const end = new Date(endTime === '00:00' ? `1970-01-02T${endTime}` : `1970-01-01T${endTime}`);
   
       while (start < end) {
         const nextHour = new Date(start);
         nextHour.setHours(start.getHours() + 1);
+
+        if(end < nextHour){
+          break
+        }
   
         intervals.push({
           startTime: this.convertTo12HourFormat(start.toString().substring(16, 21)),

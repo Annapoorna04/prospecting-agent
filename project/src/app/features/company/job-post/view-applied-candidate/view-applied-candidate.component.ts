@@ -726,7 +726,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         jobPostCode: this.jobData.jobPostCode,
         scheduleRound: 'manual',
         currentRound: data.currentRound,
-        totalRounds: this.manualScheduleData.totalRounds
+        totalRounds: data.totalRounds
       },
     })
   }

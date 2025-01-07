@@ -554,8 +554,8 @@
                         (click)="postJob()"></button>  -->
                         <!-- view-applied-candidate.component.html -->
                         <button *ngIf="['shortlisted', 'emailsent', 'applied', 'actionneeded'].includes(appliedListData.status.toLowerCase()) && appliedListData?.interviewType != 1 && !appliedListData.isAutomatic" pButton class="me-1"
-                            label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="rescheduleInterview(indd)">
-                            <!-- redirectToManualScheduler(appliedListData) -->
+                            label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="redirectToManualScheduler(appliedListData)">
+                            <!--  rescheduleInterview(indd)-->
                         </button>
 
                     
