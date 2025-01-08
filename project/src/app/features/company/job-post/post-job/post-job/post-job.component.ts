@@ -213,6 +213,8 @@ export class PostJobComponent implements OnInit {
   };
   requiredExperienceInMonths: number = 0;
   desiredExperienceInMonths: number = 0;
+  IsVerifiedCandidate: boolean = false;
+  IsVerifiedExternalInterviewer: boolean = false;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -570,11 +572,13 @@ export class PostJobComponent implements OnInit {
             workPlace: data?.modeOfWork,
             // companyCode:
             jobBenefits: data?.jobPostBenefits,
-            POCIDs: data?.jobPostPOCDTOs?.map((poc: any) => poc.userId) || []
+            POCIDs: data?.jobPostPOCDTOs?.map((poc: any) => poc.userId) || [],
             // requiredSkills: this.requiredListSkills,
             // requiredExperience:
             // desiredExperience:
             // desiredSkills:
+            IsVerifiedCandidate: data?.IsVerifiedCandidate,
+            IsVerifiedExternalInterviewer: data?.IsVerifiedExternalInterviewer,
           });
           this.jobPostFormGroup.controls.expiryDate.markAsTouched()
           const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
@@ -583,6 +587,8 @@ export class PostJobComponent implements OnInit {
             const pocData = this.companyUsers.find((user: any) => user.userID === pocID);
             return pocData;
           }) || [];
+          this.IsVerifiedCandidate = data?.IsVerifiedCandidate
+          this.IsVerifiedExternalInterviewer = data?.IsVerifiedExternalInterviewer
           this.updateFiterSkill();
 
           console.log(this.jobInterviewRounds);
@@ -1180,6 +1186,7 @@ export class PostJobComponent implements OnInit {
     }
 
     data.includeExternalInterviewer = this.ExternalInterviewer;
+    data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
 
     if (!this.isEditing) {
       let count = this.countRound + 1;
@@ -1427,6 +1434,7 @@ export class PostJobComponent implements OnInit {
     const { intMedia, skillMedia } = selectedData;
     selectedFormGroup.patchValue(intMedia);
     this.ExternalInterviewer = intMedia?.includeExternalInterviewer;
+    this.IsVerifiedExternalInterviewer = intMedia?.IsVerifiedExternalInterviewer;
     this.isAutomatic = intMedia?.isAutomatic;
     this.isAutomaticOriginalState = this.isAutomatic;
     if (skillMedia) {
@@ -2059,6 +2067,7 @@ export class PostJobComponent implements OnInit {
       } as ICreateJobPostParams;
       const CompanyID = this.companyyID;
       console.log(params.jobPostInterviewDetails, params.reqSkillSelectionList)
+      console.log("params.formGroup:::"+params.formGroup)
       // return
       let missingSkills = false;
 
@@ -2721,5 +2730,17 @@ export class PostJobComponent implements OnInit {
         return false
       }
     }
+  }
+
+  addCandidateIdVerified() {
+    this.jobPostFormGroup.patchValue({
+      IsVerifiedCandidate: this.IsVerifiedCandidate,
+    });
+  }
+
+  addExternalInterviewerIdVerified() {
+    this.jobPostInterviewFormGroup.patchValue({
+      IsVerifiedExternalInterviewer: this.IsVerifiedExternalInterviewer,
+    });
   }
 }

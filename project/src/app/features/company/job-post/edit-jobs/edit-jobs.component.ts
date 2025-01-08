@@ -95,6 +95,8 @@ export class EditJobsComponent implements OnInit {
     aboutCompany: new FormControl('', []),
     status: new FormControl('', []),
     POCIDs: new FormControl<Array<number> | null>(null),
+    IsVerifiedCandidate: new FormControl(false),
+    IsVerifiedExternalInterviewer: new FormControl(false),
   });
   qualificationFormGroup = new FormGroup({
     qualification: new FormControl(0, []),
@@ -296,6 +298,8 @@ export class EditJobsComponent implements OnInit {
   currentDate: Date = new Date()
   requiredExperienceMonths: number = 0;
   desiredExperienceMonths: number = 0;
+  IsVerifiedCandidate: boolean = false;
+  IsVerifiedExternalInterviewer: boolean = false;
   constructor(
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
@@ -717,6 +721,8 @@ export class EditJobsComponent implements OnInit {
                   this.masterData.qualifications
                 );
 
+              this.IsVerifiedCandidate = this.jobPostData.IsVerifiedCandidate;
+              this.IsVerifiedExternalInterviewer = this.jobPostData.IsVerifiedExternalInterviewer;
               // this.setSpecializations();
               this.updateValidators();
             }),
@@ -1136,7 +1142,8 @@ export class EditJobsComponent implements OnInit {
       );
       data.botInterviewTotalMarks =
         beginerMarks + expertmarks + intermediateMarks;
-        data.includeExternalInterviewer = false
+        data.includeExternalInterviewer = false;
+        data.IsVerifiedExternalInterviewer = false;
 
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
@@ -1168,7 +1175,9 @@ export class EditJobsComponent implements OnInit {
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing] = data
       }
       this.ExternalInterviewer = false;
-      data.includeExternalInterviewer = false
+      data.includeExternalInterviewer = false;
+      this.IsVerifiedExternalInterviewer = false;
+      data.IsVerifiedExternalInterviewer = false;
       
       console.log({ data });
     } else {
@@ -1181,6 +1190,7 @@ export class EditJobsComponent implements OnInit {
         (val: any) => val.intRelExp
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
+      data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
     }
 
 
@@ -1232,6 +1242,7 @@ export class EditJobsComponent implements OnInit {
             (val: any) => this.applyMonthsToYearAndMonths(val.intRelExp*12)
           );
         formObject.includeExternalInterviewer = this.ExternalInterviewer;
+        formObject.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
 
         let indexOfClonedJobs =
           this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails.find(
@@ -1413,6 +1424,15 @@ export class EditJobsComponent implements OnInit {
         value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : 0,
         disabled: false,
       }),
+      IsVerifiedExternalInterviewer: new FormControl(
+        {
+          value: jobPostIntData
+            ? jobPostIntData.IsVerifiedExternalInterviewer
+            : false,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
     });
   }
 
@@ -1496,7 +1516,8 @@ export class EditJobsComponent implements OnInit {
       departmentID: this.jobPostData ? this.jobPostData?.departmentID : 0,
       expiryDate: this.jobPostData ? this.jobPostData?.expiryDate : null,
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
-      POCIDs:this.jobPostData ? this.jobPostData?.jobPostPOCDTOs?.map((poc: any) => poc.userId??poc.userID) : null
+      POCIDs:this.jobPostData ? this.jobPostData?.jobPostPOCDTOs?.map((poc: any) => poc.userId??poc.userID) : null,
+      IsVerifiedCandidate: this.jobPostData ? this.jobPostData?.IsVerifiedCandidate : false,
     });
     // this.jobPostData.expiryDate = new Date(this.jobPostFormGroup.get('expiryDate')?.value || '');
   }
@@ -1840,6 +1861,7 @@ export class EditJobsComponent implements OnInit {
         this.jobPostFormGroup.patchValue({
           expiryDate: this.jobPostData.expiryDate,
         });
+        this.jobPostData.IsVerifiedCandidate = this.jobPostFormGroup.controls.IsVerifiedCandidate.value;
         const {
           jobPostID,
           industryID,
@@ -1858,6 +1880,7 @@ export class EditJobsComponent implements OnInit {
           requirement,
           compensation,
           departmentID,
+          IsVerifiedCandidate,
         } = this.jobPostData;
         this.updatedBasicDetailParts = {
           jobPostID,
@@ -1877,6 +1900,7 @@ export class EditJobsComponent implements OnInit {
           requirement,
           compensation,
           departmentID,
+          IsVerifiedCandidate,
         };
 
         this.updatedBasicDetailParts['modifiedBy'] = this.loginData.email;
@@ -2794,6 +2818,7 @@ export class EditJobsComponent implements OnInit {
         'attitude',
         'appearance',
         'presentation',
+        'IsVerifiedExternalInterviewer',
       ])
     );
     const cloneInterviewDetail = JSON.parse(
@@ -2810,6 +2835,7 @@ export class EditJobsComponent implements OnInit {
         'attitude',
         'appearance',
         'presentation',
+        'IsVerifiedExternalInterviewer',
       ])
     );
     if (this.deepValueEqual(cloneInterviewDetail, updatedInterviewDetail)) {
@@ -2858,6 +2884,7 @@ export class EditJobsComponent implements OnInit {
         'jobBenefits',
         'aboutCompany',
         'status',
+        'IsVerifiedCandidate',
       ])
     );
     if (this.deepValueEqual(cloneBasicDetail, updatedBasicDetail)) {
@@ -2932,7 +2959,8 @@ export class EditJobsComponent implements OnInit {
         'jobBenefits',
         'aboutCompany',
         'status',
-        'POCIDs'
+        'POCIDs',
+        'IsVerifiedCandidate'
       ])
     );
     console.log('edit click', this.latestValueofParticularSection);
@@ -3090,6 +3118,8 @@ export class EditJobsComponent implements OnInit {
         this.interviewIndexSetForEditing = index;
         this.ExternalInterviewer =
         selectedData.includeExternalInterviewer ? selectedData.includeExternalInterviewer : false;
+        this.IsVerifiedExternalInterviewer =
+        selectedData.IsVerifiedExternalInterviewer ? selectedData.IsVerifiedExternalInterviewer : false;
         this.isAutomatic = selectedData.isAutomatic;
         this.byPassSkillSet = selectedData.byPassSkillSet;
         this.editCount = this.jobPostInterviewModel[index]?.round;
@@ -4232,4 +4262,18 @@ export class EditJobsComponent implements OnInit {
     }
     return year;
   }
+
+  addCandidateIdVerified() {
+    this.jobPostFormGroup.patchValue({
+      IsVerifiedCandidate: this.IsVerifiedCandidate,
+    });
+  }
+
+  addExternalInterviewerIdVerified() {
+    this.jobPostInterviewModel[this.interviewIndexSetForEditing].IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
+    this.jobPostInterviewFormGroup.patchValue({
+      IsVerifiedExternalInterviewer: this.IsVerifiedExternalInterviewer,
+    });
+  }
+
 }

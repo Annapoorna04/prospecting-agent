@@ -74,6 +74,39 @@
    </div>
 </p-dialog>
 
+<!-- <div class="card flex text-center">
+   <p-dialog [(visible)]="idVerificationRedirect" [modal]="true" header="Alert!"
+       [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
+       (onHide)="closesIdVerificationRedirectPopup()">
+       <div class="flex flex-col gap-4">
+         <p>Id were not Verified yet.</p>
+         <p>Would you like to verify your id to apply Job ?.</p>
+         <button pButton type="button" label="Cancel" (click)="idVerificationRedirect = false;"
+            class="p-button-outlined p-button-tertiary"></button>
+         <button  (click)="idVerificationRedirectTo()"
+         pButton type="button" label="Proceed" class="p-button-primary mb-3"></button>
+       </div>
+   </p-dialog>
+</div> -->
+
+<div class="card flex text-center">
+   <p-dialog [(visible)]="idVerificationRedirect" [modal]="true" header="Alert!"
+       [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
+       (onHide)="closesIdVerificationRedirectPopup()">
+       <div class="flex flex-col gap-4">
+         <p>Your ID has not been verified yet.</p>
+         <p>Would you like to verify your ID to apply for a job?</p>
+           <div class="button-container flex justify-end mt-auto">
+               <button pButton type="button" label="Cancel" (click)="idVerificationRedirect = false;"
+                   class="p-button-outlined p-button-tertiary mr-2"></button>
+               <button (click)="idVerificationRedirectTo()"
+                   pButton type="button" label="Proceed" class="p-button-primary"></button>
+           </div>
+       </div>
+   </p-dialog>
+ </div>
+ 
+
 
 
 <div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2 pb-2">

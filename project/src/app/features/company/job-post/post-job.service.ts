@@ -54,6 +54,8 @@ export class PostJobService {
       desiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
       desiredExperienceMonths: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
       jobBenefits: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
+      IsVerifiedCandidate: new FormControl({ value: jobPostData ? jobPostData.IsVerifiedCandidate : false, disabled: false }, { nonNullable: false }),
+      IsVerifiedExternalInterviewer: new FormControl({ value: jobPostData ? jobPostData.IsVerifiedExternalInterviewer : false, disabled: false }, { nonNullable: false }),
     });
   }
 
@@ -81,7 +83,8 @@ export class PostJobService {
       appearance: new FormControl({ value: jobPostIntData ? jobPostIntData.appearance : null, disabled: false }, { nonNullable: false }),
       presentation: new FormControl({ value: jobPostIntData ? jobPostIntData.presentation : null, disabled: false }, { nonNullable: false }),
       interviewRoundSkills: new FormArray([]),
-      jobPostBotInterviewRoundSkillDetails: new FormArray([])
+      jobPostBotInterviewRoundSkillDetails: new FormArray([]),
+      IsVerifiedExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.IsVerifiedExternalInterviewer : null, disabled: false }, { nonNullable: false }),
     });
   }
 
@@ -175,6 +178,7 @@ export class PostJobService {
           requirement: Number(params.formGroup.controls.requirement.value) || 1,
           companyCode: params.formGroup.controls.companyCode.value ?? '',  //Need to handle in login
           // companyCode: "admin12543",
+          IsVerifiedCandidate: params.formGroup.controls.IsVerifiedCandidate.value || false,
 
           jobPostQualifications,
           jobPostBenefits,
@@ -424,6 +428,7 @@ export class PostJobService {
         interviewerExperence: Number(j.interviewerExperence) || 5,
         maxCandidatesAccept: Number(j.maxCandidatesAccept) || 0,
         includeExternalInterviewer: Boolean(j.includeExternalInterviewer),
+        IsVerifiedExternalInterviewer: Boolean(j.IsVerifiedExternalInterviewer),
         isAutomatic: Boolean(j.isAutomatic) || false,
         byPassSkillSet: Boolean(j.byPassSkillSet) || false,
 

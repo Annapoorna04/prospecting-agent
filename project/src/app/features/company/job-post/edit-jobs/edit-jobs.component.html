@@ -656,6 +656,19 @@
                                                     [showClear]="false">
                                                 </hb-dropdown>
                                             </div>
+                                            <div>
+                                                <div>
+                                                    <label for="ID-Verified-Job-Seekers">ID Verified Job Seekers</label>
+                                                </div>
+                                                <label class="switch">
+                                                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedCandidate"
+                                                        (ngModelChange)="addCandidateIdVerified()" [ngModelOptions]="{standalone: true}">
+                                                    <div class="slider round">
+                                                        <span class="on">YES</span>
+                                                        <span class="off">NO</span>
+                                                    </div>
+                                                </label>
+                                            </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-12">
@@ -955,6 +968,19 @@
                                     field cannot be left blank.</small>
                             </ng-container>
                         </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6" *ngIf="ExternalInterviewer">
+                        <div>
+                            <label for="ID-Verified-External-Interviewer">ID Verified External Interviewer</label>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
+                                (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
+                            <div class="slider round">
+                                <span class="on">YES</span>
+                                <span class="off">NO</span>
+                            </div>
+                        </label>
                     </div>
                     }
 

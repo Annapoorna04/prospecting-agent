@@ -55,6 +55,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     checkedCheckbox = false
     loggedInCandidate: any
     comapnyCode: any
+    idVerificationRedirect = false;
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
@@ -256,34 +257,40 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         });
     }
     openApplyJobModal(jobData: SearchJobDataList) {
-        this.modalOptions.show = true;
-        this.modalOptions.title = jobData.companyName;
-        this.modalOptions.jobPostID = jobData.jobPostID;
-        this.checkedCheckbox = this.uploadedFileName ? true : false;
+        if(!('isActualKYC' in this.loginData)){
+            this.loginData.user.isActualKYC = true;
+        }
+        if (!this.loginData.user.isActualKYC && jobData.isVerifiedCandidate) {
+            this.idVerificationRedirect = true;
+        } else {
+            this.modalOptions.show = true;
+            this.modalOptions.title = jobData.companyName;
+            this.modalOptions.jobPostID = jobData.jobPostID;
+            this.checkedCheckbox = this.uploadedFileName ? true : false;
 
-        if(this.loginData?.user?.profilePhoto){
-            this.commonService.getFiles(this.loginData.user.profilePhoto).subscribe({
-              next: (res: Blob) => {
-                const url = URL.createObjectURL(res);
-                const img = new Image();
-                img.src = url;
-                img.onload = () => {
-                  this.userImageUrl = url;
-                };
-                img.onerror = () => {
-                  this.userImageUrl = "assets/images/dummy-user.png";
-                  URL.revokeObjectURL(url); 
-                };
-              },
-              error: (err) => {
+            if (this.loginData?.user?.profilePhoto) {
+                this.commonService.getFiles(this.loginData.user.profilePhoto).subscribe({
+                    next: (res: Blob) => {
+                        const url = URL.createObjectURL(res);
+                        const img = new Image();
+                        img.src = url;
+                        img.onload = () => {
+                            this.userImageUrl = url;
+                        };
+                        img.onerror = () => {
+                            this.userImageUrl = "assets/images/dummy-user.png";
+                            URL.revokeObjectURL(url);
+                        };
+                    },
+                    error: (err) => {
+                        this.userImageUrl = "assets/images/dummy-user.png";
+                        console.error('Error loading image', err);
+                    }
+                });
+            } else {
                 this.userImageUrl = "assets/images/dummy-user.png";
-                console.error('Error loading image', err);
-              }
-            });
-          }  else {
-            this.userImageUrl = "assets/images/dummy-user.png";
-          }
-
+            }
+        }
     }
 
     applyJob() {
@@ -452,5 +459,14 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     } else if(payScaleID == 5){
         return 'yr'
     } else return ''
+  }
+  closesIdVerificationRedirectPopup(){
+    this.idVerificationRedirect = false;
+  }
+  idVerificationRedirectTo(){
+    let userDetailObject = { ...this.loginData, isKYC: false }
+    localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+    this.loginData = userDetailObject;
+    this.router.navigate(['/interviewer/registration/3']);
   }
 }

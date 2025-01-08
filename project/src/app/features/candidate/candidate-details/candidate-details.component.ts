@@ -1429,7 +1429,12 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   skipVerification() {
-    let userDetailObject = { ...this.loginData, isKYC: true }
+    let userDetailObject = 
+    { 
+      ...this.loginData, 
+      isKYC: true, 
+      isActualKYC: false 
+    }
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
     this.router.navigate(['/jobseeker/candidate-dashboard'])

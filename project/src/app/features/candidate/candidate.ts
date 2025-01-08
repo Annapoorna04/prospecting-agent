@@ -65,6 +65,7 @@ export interface SearchJobDataList {
     savedDate?: string;
     appliedDate?: string;
     jobPostCode: string;
+    isVerifiedCandidate: boolean;
 }
 
 export interface CandidatePayload {
