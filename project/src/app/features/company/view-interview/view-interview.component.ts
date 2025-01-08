@@ -74,6 +74,20 @@ export class ViewInterviewComponent {
           this.interviewRoundDetails.manualShortListDetail.localTime = manualPushutcTime.time;
         }
         data.data.interviewRoundDetails.forEach((item: any, index: number) => {
+
+          if (item.isSpecialRound) {
+            this.items.push({
+              label: `Special Round ${item.specialRound}`,
+              command: (event: any) => {
+                this.interviewRoundDetails = item
+                let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+                this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+                this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+                this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+              }
+            })
+
+          }
           this.items.push({
             label: `Round ${index + 1}`,
             command: (event: any) => {

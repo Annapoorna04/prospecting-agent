@@ -127,6 +127,32 @@
             <div class="tile mt-2">
                @if(this.items.length){
                <p-steps class="steps" [model]="items" [(activeIndex)]="selectedStep" [readonly]="false" />
+               @if(this.items[selectedStep].label.includes('Special Round')){
+                  <p-tabView>
+                     <p-tabPanel>
+                        <ng-template pTemplate="header">
+                           Special Round Details 
+                        </ng-template>
+                        <div>
+                           <div class="row">
+                              <div class="row col-md-6 mt-2">
+                                 <div class="col-md-5 label">Sheduled By </div>
+                                 <div class="col-md-6 label-text">:
+                                    {{this.interviewRoundDetails?.specialRoundDetail?.sheduledByName || 'N/A'}}</div>
+                              </div>
+                              <div class="row col-md-6 mt-2">
+                                 <div class="col-md-5 label">Reason</div>
+                                 <div class="col-md-6 label-text">:
+                                    {{this.interviewRoundDetails?.specialRoundDetail?.reason ||
+                                    'N/A'}}</div>
+                              </div>                   
+                           </div>
+                       
+                        </div>
+                     </p-tabPanel>
+                  </p-tabView>
+               }
+               @else{
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
@@ -306,6 +332,7 @@
                   </p-tabPanel>
                </p-tabView>
                }
+            }
                } @else {
                <p>No Interview Details</p>
                }
