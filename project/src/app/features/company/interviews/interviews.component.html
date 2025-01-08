@@ -188,7 +188,7 @@
                   </div>
                </div>
                <div class="col-lg-9">
-                  <h2 class="mb-4">All Interviews ({{this.totalRecords || 0}})</h2>
+                  <h2 class="mb-4">{{ isSpecial ? 'Special' : 'All' }} Interviews ({{ totalRecords || 0 }})</h2>
                   <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap"
                      style="gap: 20px;">
                      <div class="center-text" style="gap:10px">

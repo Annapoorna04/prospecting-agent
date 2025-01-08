@@ -48,6 +48,7 @@ export class ViewJobsComponent implements OnInit {
   isAutomatic: boolean = true
   companyId: number | undefined;
   activeTabIndex = 0
+  activeTabSubIndex = 1
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -203,6 +204,9 @@ export class ViewJobsComponent implements OnInit {
     this.activatedRoute.queryParamMap.subscribe((params: any) => {
       if (params?.params?.activeTab) {
         this.activeTabIndex = params?.params?.activeTab
+      }
+      if (params?.params?.subTab) {
+        this.activeTabSubIndex = params?.params?.subTab
       }
     })
     this.activatedRoute.queryParams.subscribe((params: any) => {
@@ -570,7 +574,15 @@ export class ViewJobsComponent implements OnInit {
 
   changeIndex(index: any) {
     this.activeTabIndex = index.index
-    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
+    if(index.index == 2){
+      this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}&subTab=0`)
+    }else{
+      this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
+    }
+  }
+  changeSubIndex(event: any){
+    this.activeTabSubIndex = event.index
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=${event.index}`)
   }
 
   checkRole(): boolean {

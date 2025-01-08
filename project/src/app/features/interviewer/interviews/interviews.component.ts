@@ -29,6 +29,7 @@ export class InterviewsComponent implements OnInit {
   @Input() companyID!: any;
   @Input() userID!: any;
   @Input() fromInnerTab = false
+  @Input() isSpecial = false
 
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
@@ -332,7 +333,8 @@ export class InterviewsComponent implements OnInit {
       minDate: [],
       maxDate: [],
       companyID: [Number(this.companyID)],
-      userID: [Number(this.userID)]
+      userID: [Number(this.userID)],
+      IsSpecialRound: [this.isSpecial]
     })
   }
 
@@ -408,6 +410,11 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    if (this.isSpecial) {
+      this.filterForm.patchValue({IsSpecialRound: true})
+    } else {
+      this.filterForm.patchValue({IsSpecialRound: false})
+    }
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviews-filter",JSON.stringify(this.filterForm.value));
     }

@@ -45,6 +45,7 @@ import { InviteFreelancersComponent } from './invite-freelancers/invite-freelanc
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
+import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 
 
 @NgModule({
@@ -90,7 +91,8 @@ import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-
     InviteFreelancersComponent,
     CouponPageComponent,
     InviteJobseekersComponent,
-    ReinitiateInterviewComponent
+    ReinitiateInterviewComponent,
+    InterviewsTabComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [

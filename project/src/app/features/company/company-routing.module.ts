@@ -18,7 +18,6 @@ import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/up
 import { JobPostDashboardComponent } from './job-post/job-post-dashboard/job-post-dashboard.component';
 import { ViewUserProfileComponent } from './view-user-profile/view-user-profile.component';
 import { JobSeekerListComponent } from './job-seeker-list/job-seeker-list.component';
-import { InterviewsComponent } from './interviews/interviews.component';
 import { CompanySetAvailabilityComponent } from './company-set-availability/company-set-availability.component';
 import { CandidateProfileViewComponent } from './candidate-profile/candidate-profile.component';
 import { CuponComponent } from './cupon/cupon.component';
@@ -37,13 +36,14 @@ import { InviteFreelancersComponent } from './invite-freelancers/invite-freelanc
 import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
+import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'view-profile', component: ViewCompanyProfileComponent, data: { roles: roles.company } },
   { path: 'change-subscription', component: UpgradeSubscriptionComponent, data: { roles: roles.company } },
-  { path: 'interviews', component: InterviewsComponent },
+  { path: 'interviews', component: InterviewsTabComponent },
   { path: 'interviewers', component: InterviewersComponent },
   { path: 'profile', component: CompanyProfileComponent, data: { roles: roles.company } },
   { path: 'company-create-profile-second', component: CreateProfileSecondScreenComponent },
