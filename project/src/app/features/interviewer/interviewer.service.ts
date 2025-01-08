@@ -114,6 +114,9 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
+  candidatefeedback(data: any) {
+    return this.http.post(this.apiURL + `/ScheduleInterview/candidatefeedback`, data);
+  }
   getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | '', dateTo?: Date | '') {
     let startDate = dateFrom ? dateFrom.toISOString() : ''
     let endDate = dateTo ? dateTo.toISOString() : ''

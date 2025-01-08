@@ -20,6 +20,7 @@ import { CandidateJobDetailsComponent } from './features/candidate/candidate-job
 import { BotInterviewComponent } from './core/components/bot-interview/bot-interview.component';
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
+import { InterviewerFeedbackComponent } from './features/interviewer/interviewer-feedback/interviewer-feedback.component';
 
 
 export const routes: Routes = [
@@ -101,6 +102,9 @@ export const routes: Routes = [
   },
   {
     path: 'SetUserAvailability', component: RedirectedSetAvailability,
+  },
+  {
+    path: 'submit-interviewer-feedback', component: InterviewerFeedbackComponent,
   },
   {
     path: 'reschedule-set-availability', component: RedirectedSetAvailability,

@@ -48,7 +48,9 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
   }]
   masterService: any;
   roomInfo: any | undefined;
+  token: any;
 
+  isSpecRound: any;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -82,7 +84,24 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
    }
 
   ngOnInit() {
+  
+    this.route.queryParams.subscribe((params: any) => {
+      this.token = params['token'];
+      if (this.token) {
+       this.isSpecRound = params['IsSpecialRound']
+        this.feedFormInterview.patchValue({
+          evaluator: params['InterviewerName'] || '',
+          jobseekerName: params['CandidateName'] || '',
+          createdDate: new Date() || '',
+          modifiedBy:'',
+          interviewerID: Number(params['InterviewerID']) || 0,
+          candidateID : Number(params['CandidateID']) || 0,
+          interviewScheduleID : Number(params['InterviewScheduleID']) || 0,
+          token : this.token
 
+        })
+      }
+    });
     this.route.paramMap.subscribe((e: any) => {
       console.log(e)
       if (e.params) {
@@ -142,6 +161,30 @@ disagree(event: any) {
 }
 
 
+select(event: any) {
+  this.feedFormInterview.patchValue({
+    overallopinion: [event ? 'Shortlisted' : '']
+  })
+}
+
+reject(event: any) {
+  this.feedFormInterview.patchValue({
+    overallopinion: [event ? 'Rejected' : '']
+  })
+}
+
+onhold(event: any) {
+  this.feedFormInterview.patchValue({
+    overallopinion: [event ? 'Onhold' : '']
+  })
+}
+onboard(event: any) {
+  this.feedFormInterview.patchValue({
+    overallopinion: [event ? 'Onboard' : '']
+  })
+}
+
+
 onFeedbackInterviewSubmit() {
     if (!this.feedFormInterview.valid) {
       this.toastMessage.add({
@@ -163,6 +206,38 @@ onFeedbackInterviewSubmit() {
     // formDataToSend.modifiedBy = '';
     // console.log({formDataToSend});
     // this.loadingService.showLoading();
+
+  if (this.isSpecRound === 'true') {
+    formDataToSend.token = this.token
+    this.interviewerService.candidatefeedback(formDataToSend).subscribe((res: any) => {
+      if (res.success) {
+        this.loadingService.hideLoading();
+        this.toastMessage.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Candidate feedback recorded successfully.'
+        })
+        this.onBack();
+      } else {
+        this.loadingService.hideLoading();
+        this.toastMessage.add({
+          severity: 'error',
+          summary: 'Error - Interview Feedback',
+          detail: 'Candidate feedback failed.'
+
+        })
+      }
+    }, (error: any) => {
+      this.loadingService.hideLoading();
+      this.toastMessage.add({
+        severity: 'error',
+        summary: 'Error - Interview Feedback',
+        detail: this.userService.getErrorMassage()
+
+      })
+    })
+  } else {
+
     this.interviewerService.interviewerfeedback(formDataToSend).subscribe((res: any) => {
       if (res.success) {
         this.loadingService.hideLoading();
@@ -191,6 +266,7 @@ onFeedbackInterviewSubmit() {
       })
     })
   }
+   }
 
   ngOnDestroy(): void {
     if (isPlatformBrowser(this.platformId) && localStorage.getItem('interviewFeedDefaultValue')) {

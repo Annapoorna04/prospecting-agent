@@ -75,6 +75,7 @@ import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
 import { TitlecasePipe } from './pipes/titlecase.pipe';
 import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes.directive';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
+import { InterviewerFeedbackComponent } from '../features/interviewer/interviewer-feedback/interviewer-feedback.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -132,7 +133,8 @@ import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
     SlotSelectionPopupComponent,
     TrimDialCodeDirective,
     TitlecasePipe,
-    NoConsecutiveDashesDirective 
+    NoConsecutiveDashesDirective,
+    InterviewerFeedbackComponent 
   ],
   imports: [
     FullCalendarModule,
@@ -227,7 +229,8 @@ import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
     SlotSelectionPopupComponent,
     TitlecasePipe,
     NoConsecutiveDashesDirective,
-    NgxMaskDirective
+    NgxMaskDirective,
+    InterviewerFeedbackComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })
