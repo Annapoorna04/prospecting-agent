@@ -277,8 +277,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   checkedPlanType: { [key: string]: boolean } = {};
   selectedStates: { [key: string]: boolean } = {};
   pageArray: Array<number> = [1];
+  subscribeResponse :any
   validImage = false;
-  subscribeResponse: any;
   registerResponse: any;
   startDate: any;
   endDate: any;
@@ -372,14 +372,17 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onTabChange(event: any): void {
     this.activeIndex = event.index;
+    this.filterFormGroup.controls.sortBy.setValue('asc');
       if (this.activeIndex === 0) {
+        this.filterPayload.sortByNew = false;
         this.firstSubscription = 0;
         this.rowsSubscription = 10;
       } else {
+        this.filterRegisteredPayload.sortByNew = false; 
         this.firstRegistration = 0;
         this.rowsRegistration = 10;
       }
-      this.pageOffSet = 2; 
+      this.pageOffSet = 0; 
       this.buildRegisterPayload();
       this.buildFilterPayload();
       this.fetchCompanyData();
@@ -540,28 +543,27 @@ export class SuperAdminCompanyComponent implements OnInit {
 
 
   fetchCompanyProfiles(): void {
-    this.loadingService.showLoading()
+    this.loadingService.showLoading();
     const filters = { ...this.filterPayload };
     filters.startDate = filters.startDate ? this.formatDate(filters.startDate) : '';
     filters.endDate = filters.endDate ? this.formatDate(filters.endDate) : '';
     filters.searchParameter = filters.searchParameter?.trim();
+  
     this.superAdminServiceService.getSuperAdminProfile(filters).subscribe({
       next: (response) => {
-        this.toastService.add({
-          summary: 'Success',
-          severity: 'success',
-          detail: 'Company data fetched successfully.',
-        });
-        this.subscribeResponse = response.data
+        this.loadingService.hideLoading(); // Ensure loading is hidden when response is received
+  
         if (response.success && response.data) {
+          this.subscribeResponse = response.data;
           this.companyProfiles = response.data.companyProfiles;
           this.totalPages = response.data.totalPages;
           this.totalRecords = response.data.totalRecords;
           this.companyStatusCount = response.data.companyStatusCount;
           this.planTypeCount = response.data.planTypeCount;
-          // Map the respo  nse data to the desired format
+  
+          // Map the response data to the desired format
           this.subCompanyList = this.mapResponseTosubCompanyList(response);
-          this.subCompanyList.map((superData: any) => {
+          this.subCompanyList.forEach((superData: any) => {
             if (superData?.logo) {
               this.CommonService.getFiles(superData?.logo).subscribe({
                 next: (res: Blob) => {
@@ -576,25 +578,75 @@ export class SuperAdminCompanyComponent implements OnInit {
                     superData.logo = this.images.dummy;
                     URL.revokeObjectURL(url);
                   };
-                }, error: (err: Error) => {
+                },
+                error: () => {
                   superData.logo = this.images.dummy;
                 }
-              })
+              });
             }
-          })
-        }
-        this.loadingService.hideLoading()
-      },
-      error: (err) => {
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'Error',
-          severity: 'error',
-          detail: this.userService.getErrorMassage(),
-        });
-      },
+          });
+  
+          // Construct the dynamic toast message
+          let statusText = '';
+          if (filters.status && filters.status.length) {
+            statusText = filters.status
+              .map((status: boolean) => (status ? 'Active' : 'Inactive'))
+              .join(', ');
+          }
+          const startDateFormatted = filters.startDate ? new Date(filters.startDate).toDateString() : '';
+          const endDateFormatted = filters.endDate ? new Date(filters.endDate).toDateString() : '';
+  
+          // if (filters.startDate && filters.endDate) {
+          //   this.toastService.add({
+          //     summary: 'Success',
+          //     severity: 'success',
+          //     detail: `Date Range: ${startDateFormatted} to ${endDateFormatted}.`,
+          //   });
+          // // } else if (filters.searchParameter) {
+          // //   this.toastService.add({
+          // //     summary: 'Success',
+          // //     severity: 'success',
+          // //     detail: `Search: "${filters.searchParameter}".`,
+          // //   });
+          // } else if (filters.status && filters.status.length) {
+          //   this.toastService.add({
+          //     summary: 'Success',
+          //     severity: 'success',
+          //     detail: `Company Status: ${statusText}.`,
+          //   });
+          // } else if (filters.planType && filters.planType.length) {
+          //   this.toastService.add({
+          //     summary: 'Success',
+          //     severity: 'success',
+          //     detail: `Plan Type: ${filters.planType.join(', ')}.`,
+          //   });
+          } 
+          // else {
+          //   this.toastService.add({
+          //     summary: 'Warning',
+          //     severity: 'warn',
+          //     detail: 'No filters applied.',
+          //   });
+          // }
+      //   } else {
+      //     this.toastService.add({
+      //       summary: 'Warning',
+      //       severity: 'warn',
+      //       detail: 'No data returned from the server based on the applied filters.',
+      //     });
+      //   }
+      // },
+      // error: () => {
+      //   this.loadingService.hideLoading(); // Ensure loading is hidden in case of error
+      //   this.toastService.add({
+      //     summary: 'Error',
+      //     severity: 'error',
+      //     detail: this.userService.getErrorMassage(),
+      //   });
+      }
     });
   }
+  
 
   onCompanyNameClick(data: any): void {
     this.router.navigateByUrl(`superAdmin/company/view-superadmin-company?companyID=${data.id}`)
@@ -610,11 +662,11 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.loadingService.showLoading();
     this.superAdminServiceService.getRegisterAdminProfile(filters).subscribe({
       next: (response) => {
-        this.toastService.add({
-          summary: 'Success',
-          severity: 'success',
-          detail: 'Resgistration pending data fetched successfully.',
-        });
+        // this.toastService.add({
+        //   summary: 'Success',
+        //   severity: 'success',
+        //   detail: 'Resgistration pending data fetched successfully.',
+        // });
         this.loadingService.hideLoading()
         console.log('Fetched Register Pending Companies:', response);
         if (response.success && response.data) {
@@ -711,17 +763,21 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   onChangePlanType(planType: any, event: Event) {
+    const isChecked = (event.target as HTMLInputElement).checked;
     this.checkedPlanType[planType.planType] = (event.target as HTMLInputElement).checked;
-
+    console.log("check", this.checkedPlanType[planType.planType] )
+    
     if ((event.target as HTMLInputElement).checked) {
       this.filterPayload.planType.push(planType.planType);
     } else {
       this.filterPayload.planType = this.filterPayload.planType.filter(
         (type) => type !== planType.planType
       );
-    }
+    } 
+    this.checkedPlanType[planType.planType] = (event.target as HTMLInputElement).checked;
+    this.checkedPlanType[planType.planType] = isChecked;
     const planTypeCheck = Object.keys(this.checkedPlanType).filter(key => this.checkedPlanType[key]);
-    this.filterPayload.status = planTypeCheck.length > 0 ? [true] : [false];
+    // this.filterPayload.status = planTypeCheck.length > 0 ? [true] : [false];
   }
 
   onPageSizeChange(event: any) {
@@ -729,7 +785,6 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.fetchCompanyProfiles();
   }
   onChangeSortBy(event: any, activeTabIndex: number) {
-
     // this.filterPayload.sortByNew = event.value == 'asc' ? true : false;
     // this.fetchCompanyProfiles();
     // this.filterRegisteredPayload.sortByNew = event.value == 'asc' ? true : false;
@@ -737,6 +792,7 @@ export class SuperAdminCompanyComponent implements OnInit {
     const isAscending = event.value === 'asc';
     if (activeTabIndex === 0) {
       // Subscribed tab
+
       this.filterPayload.sortByNew = isAscending;
       this.fetchCompanyProfiles();
     } else if (activeTabIndex === 1) {
@@ -747,7 +803,13 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   formatDate(date: Date): Date {
+    const parsedDate = new Date(date);
+  const month = (parsedDate.getMonth() + 1).toString().padStart(2, '0'); // Add 1 because months are 0-based
+  const day = parsedDate.getDate().toString().padStart(2, '0');
+  const year = parsedDate.getFullYear();
+ ; `${month}/${day}/${year}`
     return new Date(new Date(date).getTime() -
+    
       new Date(date).getTimezoneOffset() * 60000
     )
   }
