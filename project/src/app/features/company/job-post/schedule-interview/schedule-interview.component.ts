@@ -239,6 +239,7 @@ export class ScheduleInterviewComponent implements OnInit {
   isManualScheduleRound:boolean = false;
   isScheduleInterviewButtonDisabled:boolean = false
   isComanyHasCreditBalance: boolean = true;
+  isSlotSelectedForNewInterviewer: boolean = false;
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -1155,6 +1156,9 @@ export class ScheduleInterviewComponent implements OnInit {
       const itemDate = new Date(data.date);
       if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
         availibilityRange.push(data);
+      }else if(this.isSlotSelectedForNewInterviewer){
+        availibilityRange.push(data);
+        this.isSlotSelectedForNewInterviewer = false;
       }
     });
 
@@ -1517,8 +1521,6 @@ export class ScheduleInterviewComponent implements OnInit {
         let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
         newInterviewAndAvailabilityModelTemp.push(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex]);
         localStorage.setItem('specialRound-newInterviewer', JSON.stringify(newInterviewAndAvailabilityModelTemp));
-        this.newInterviewAndAvailabilityModel = [];
-        this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
       }
 
       //let finalResult = this.finalPayload(finalData, initialData)
@@ -1556,6 +1558,7 @@ export class ScheduleInterviewComponent implements OnInit {
     } else if (this.addSlotType == 'newInterviewer') {
 
       let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
+      this.isSlotSelectedForNewInterviewer = true;
       let count = 0
       if (this.selectedInterviewerIndex === 0) {
         let specialRoundNewInterviewer = localStorage.getItem('specialRound-newInterviewer');
@@ -1675,8 +1678,8 @@ export class ScheduleInterviewComponent implements OnInit {
         let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
         newInterviewAndAvailabilityModelTemp.push(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex]);
         localStorage.setItem('specialRound-newInterviewer', JSON.stringify(newInterviewAndAvailabilityModelTemp));
-        this.newInterviewAndAvailabilityModel = [];
-        this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
+        // this.newInterviewAndAvailabilityModel = [];
+        // this.newInterviewAndAvailabilityModel = newInterviewAndAvailabilityModelTemp;
       }
       let interviewerEmail = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.user.email;
       let userAvailabilityDateTime = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability.userAvailabilityDateTime;
@@ -1997,7 +2000,6 @@ export class ScheduleInterviewComponent implements OnInit {
     localStorage.setItem('specialRound-newInterviewer', JSON.stringify(this.newInterviewAndAvailabilityModel));
     this.newInterviewAndAvailabilityModel.push(...newInterviewAndAvailabilityModelTemp);
     this.initializeInterviewerMenuItems()
-    this.markMatchingSlotWithInterviewer()
   }
 
   removeNewInterviewer() {
@@ -2361,38 +2363,34 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   markMatchingSlotWithInterviewer() {
-    this.newInterviewAndAvailabilityModel.forEach(entry => {
-      entry.filteredInterviewerAvailability.forEach((entry1: any) => {
-        let date = entry1.date
-        const candidateAvailable = this.filteredCanddiateAvailibility.some((candidate: any) => this.formatDate(candidate.date) === date);
-        if (candidateAvailable) {
-          const matchingCandidateAvailability = this.filteredCanddiateAvailibility.filter((item: any) => item.date === date);
-          for (const candidateTime of matchingCandidateAvailability) {
-            if (Array.isArray(candidateTime.availabilityTimeDTO)) {
-              candidateTime.availabilityTimeDTO.forEach((candidateTimeSlot: any) => {
-                const candidateStart = this.parseTime(date, candidateTimeSlot.startTime);
-                const candidateEnd = this.parseTime(date, candidateTimeSlot.endTime);
-                const matchinginterviewerAvailability = entry.filteredInterviewerAvailability.filter((item: any) => item.date === date);
-                for (const interviewerTime of matchinginterviewerAvailability) {
-                  if (Array.isArray(interviewerTime.availabilityTimeDTO)) {
-                      interviewerTime.availabilityTimeDTO.forEach((interviewerTimeSlot: any) => {
-                      const interviewerStart = this.parseTime(date, interviewerTimeSlot.startTime);
-                      const interviewerEnd = this.parseTime(date, interviewerTimeSlot.endTime);
+    if (this.filteredCanddiateAvailibility) {
+      this.newInterviewAndAvailabilityModel.forEach(entry => {
+        entry.filteredInterviewerAvailability.forEach((entry1: any) => {
+          let date = this.formatDate(entry1.date)
+          if (Array.isArray(entry1.availabilityTimeDTO)) {
+            entry1.availabilityTimeDTO.forEach((interviewerTimeSlot: any) => {
+              const interviewerStart = this.parseTime(date, interviewerTimeSlot.startTime);
+              const interviewerEnd = this.parseTime(date, interviewerTimeSlot.endTime);
+              const candidateAvailable = this.filteredCanddiateAvailibility.some((candidate: any) => this.formatDate(candidate.date) === date);
+              if (candidateAvailable) {
+                const matchingCandidateAvailability = this.filteredCanddiateAvailibility.filter((item: any) => this.formatDate(item.date) === date);
+                for (const candidateTime of matchingCandidateAvailability) {
+                  if (Array.isArray(candidateTime.availabilityTimeDTO) && this.formatDate(candidateTime.date) === date) {
+                    candidateTime.availabilityTimeDTO.forEach((candidateTimeSlot: any) => {
+                      const candidateStart = this.parseTime(this.formatDate(candidateTime.date), candidateTimeSlot.startTime);
+                      const candidateEnd = this.parseTime(this.formatDate(candidateTime.date), candidateTimeSlot.endTime);
                       if (candidateStart.getTime() === interviewerStart.getTime() && candidateEnd.getTime() === interviewerEnd.getTime()) {
                         interviewerTimeSlot.isMatchingDate = true;
-                      }else{
-                        interviewerTimeSlot.isMatchingDate = false;
                       }
                     });
                   }
                 }
-              });
-            }
+              }
+            });
           }
-        }
+        });
       });
-    });
-    
+    }
   }
 
   sliceInterviewerSlotTime() {
@@ -2572,5 +2570,23 @@ export class ScheduleInterviewComponent implements OnInit {
         console.log("checkCreditBalance:: ERROR: " + err)
       }
     })
+  }
+
+  applyMonthsToYearAndMonths(year: any): string {
+    if (year !== null) {
+      const months = year;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      return result || '0 yrs 0 months';
+    }
+    return year;
   }
 }

@@ -7,17 +7,19 @@
 
         <div style="padding: 20px;">
 
-            <div style="padding: 20px;">
+            <div style="padding: 20px;" class="tile gap-6">
                 <div class="flex flex-row gap-4">
                     <div *ngIf="isSpecialRound && !isManualScheduleRound; else elseRound">
-                        <div class="py-2 px-4 flex justify-center items-center" [ngClass]="'active-round'">
+                        <div class="py-2 px-4 flex justify-center items-center" 
+                        [ngClass]="'active-round'">
                             Special Round
                         </div>
                     </div>
                     
                     <ng-template #elseRound>
                         <div *ngFor="let data of selectedJobDetails?.jobPostInterviewDetails"
-                            class="py-2 px-4 flex justify-center items-center" [ngClass]="'active-round '">
+                            class="py-2 px-4 flex justify-center items-center" 
+                            [ngClass]="data?.round === currentActiveRound ? 'active-round' : 'inactive-round'">
                             Round {{data?.round}}
                         </div>
                     
@@ -34,24 +36,24 @@
                     </div>
             </div>
 
-            <div class="tile flex flex-row gap-6">
+            <div class="tile flex flex-row gap-6" *ngIf="isManualScheduleRound">
 
                 <div class="flex flex-col gap-2" style="border-right: 1px solid #CACDD1;min-width: 350px;">
                     <div class="flex flex-row gap-4">
                         <div>Interview Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewType |
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewType |
                             idToNamePipe : 'interviewTypeID' | async }}</div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Interview Round Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewingType}}
+                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
 
                         </div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Overall Interviewer Experience:</div>
                         <div>
-                            {{selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.interviewerExperence}}
+                            {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewerExperence}}
 
                             Years</div>
                     </div>
@@ -62,7 +64,7 @@
 
                     <div class="grid grid-cols-3 gap-4">
                         <div
-                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.totalRounds-1]?.jobPostInterviewRoundSkillDetails">
+                            *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.jobPostInterviewRoundSkillDetails">
                             <div class="flex flex-row gap-2">
                                 <span class="material-symbols-outlined" style="color: #1BA80F;">
                                     check_circle
@@ -70,8 +72,8 @@
                                 <div>
                                     {{skillData.skillID | idToNamePipe : 'skillID' | async }} <span
                                         style="font-size: small;color: #787b7d;">
-                                        ({{skillData?.candidateRelativeExperience}} yrs
-                                        of experience)</span>
+                                        ({{applyMonthsToYearAndMonths(skillData?.candidateRelativeExperience)}} of experience)
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -164,7 +166,8 @@
                                                                 selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
                                                                 selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
                                                                 seelctedInterviewerInterviewDate == innerData.date
-                                                            ) ? {'background-color': '#1BA80F', 'color': 'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})">
+                                                            ) ? {'background-color': '#1BA80F', 'color': 'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
+                                                            [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''" tooltipPosition="bottom">
                                                             <div class=" d-flex justify-content-center"
                                                                 style="min-width: 70px;">
                                                                 <span class="exp">{{nestedInnerData?.startTime}}</span>
@@ -175,7 +178,8 @@
                                                         </div>
                                                         <div class="py-2 px-2 rounded-pill"
                                                             style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})">
+                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
+                                                            [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''" tooltipPosition="bottom">
                                                             <div class=" d-flex justify-content-center"
                                                                 style="min-width: 70px;">
                                                                 <span class="exp">{{nestedInnerData?.endTime}}</span>
