@@ -2364,6 +2364,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
   markMatchingSlotWithInterviewer() {
     if (this.filteredCanddiateAvailibility) {
+      let candidateDateList: any = [];
       this.newInterviewAndAvailabilityModel.forEach(entry => {
         entry.filteredInterviewerAvailability.forEach((entry1: any) => {
           let date = this.formatDate(entry1.date)
@@ -2375,6 +2376,7 @@ export class ScheduleInterviewComponent implements OnInit {
               if (candidateAvailable) {
                 const matchingCandidateAvailability = this.filteredCanddiateAvailibility.filter((item: any) => this.formatDate(item.date) === date);
                 for (const candidateTime of matchingCandidateAvailability) {
+                  candidateDateList.push(this.formatDate(candidateTime.date))
                   if (Array.isArray(candidateTime.availabilityTimeDTO) && this.formatDate(candidateTime.date) === date) {
                     candidateTime.availabilityTimeDTO.forEach((candidateTimeSlot: any) => {
                       const candidateStart = this.parseTime(this.formatDate(candidateTime.date), candidateTimeSlot.startTime);
@@ -2390,6 +2392,18 @@ export class ScheduleInterviewComponent implements OnInit {
           }
         });
       });
+      //In Interviewer list, to show only candidate date matching slot only
+      this.newInterviewAndAvailabilityModel.forEach(entry => {
+        let filteredAvailability: any[] = [];
+        entry.filteredInterviewerAvailability.forEach((entry1: any) => {
+            if (candidateDateList.includes(entry1.date)) {
+                filteredAvailability.push(entry1); 
+            }
+        });
+        if (filteredAvailability.length > 0) {
+            entry.filteredInterviewerAvailability = filteredAvailability; 
+        }
+    });
     }
   }
 
