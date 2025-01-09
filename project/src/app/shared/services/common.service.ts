@@ -169,6 +169,11 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule?token=${token}`);
   }
 
+  notifyPocByEmail(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggereamiltopoc?token=${token}`);
+  }
+
+  
   candidatesubmitslots(data: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/candidatesubmitslots`, data);
   }
