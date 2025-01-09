@@ -223,6 +223,7 @@ export interface InterviewSchedule {
   localTime:any,
   localDate:any,
   resheduleCount: number;
+  isSpecialRound: boolean;
 }
 
 export interface CandidateDetails {
