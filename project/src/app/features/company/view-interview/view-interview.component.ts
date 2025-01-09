@@ -87,7 +87,7 @@ export class ViewInterviewComponent {
               }
             })
 
-          }
+          }else{
           this.items.push({
             label: `Round ${index + 1}`,
             command: (event: any) => {
@@ -98,6 +98,8 @@ export class ViewInterviewComponent {
               this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
             }
           })
+
+        }
         })
         
         this.toastService.add({
