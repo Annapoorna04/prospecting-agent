@@ -668,7 +668,7 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.isActive = true
     formObject.isDeleted = false
 
-    let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${this.selectedCandidateAvailability.startTime} UTC`).toISOString();
+    let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${formObject.startTime} UTC`).toISOString();
 
     if (this.isSpecialRound || this.isManualScheduleRound) {
       if(this.isManualScheduleRound){
