@@ -338,9 +338,6 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.loginData = this.userService.getLoginData()
     // this.fetchAndMapPlanTypeCount();
     this.fetchCompanyData();
-
-
-
     console.log('tttt', this.companyStatusCount);
     this.filterFormGroup = this.fb.group({
       bulkAction: [''],
@@ -372,12 +369,19 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onTabChange(event: any): void {
     this.activeIndex = event.index;
-    this.filterFormGroup.controls.sortBy.setValue('asc');
+    // this.filterFormGroup.controls.sortBy.setValue('asc'); 
+    // this.filterFormGroup.controls.pageSize.reset(null);
+    this.filterFormGroup = this.fb.group({
+      pageSize: new FormControl(10),
+      sortBy: new FormControl('asc')
+    });
       if (this.activeIndex === 0) {
+        this.filterPayload.pageSize = 10;
         this.filterPayload.sortByNew = false;
         this.firstSubscription = 0;
         this.rowsSubscription = 10;
       } else {
+        this.filterRegisteredPayload.pageSize = 10;
         this.filterRegisteredPayload.sortByNew = false; 
         this.firstRegistration = 0;
         this.rowsRegistration = 10;
@@ -389,7 +393,7 @@ export class SuperAdminCompanyComponent implements OnInit {
     
   }
 
-  fetchCompanyData(): void {
+  fetchCompanyData(): void {null
     console.log('this active', this.activeIndex)
     if (this.activeIndex === 0) {
       this.fetchCompanyProfiles();
