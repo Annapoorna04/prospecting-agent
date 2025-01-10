@@ -38,7 +38,7 @@ export class ChangePasswordComponent {
      private store: Store,
      private _store: Store<IAppState>, 
      private toastService: MessageService, 
-     private rotuer: Router,
+     private router: Router,
      private loadingService: LoadingSpinnerService,
      private userService: UserService,
      @Inject(PLATFORM_ID) private platformId: Object) {
@@ -129,6 +129,7 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
+            this.showDialog()
             this.userService.clearLoginUser();
           } else {
             this.toastService.add({
@@ -156,7 +157,14 @@ export class ChangePasswordComponent {
   visible: boolean = false;
   showDialog() {
       this.visible = false;
-      this.rotuer.navigateByUrl(`/home`);
+      // this.router.navigateByUrl(`/home`);
+      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+      const userType = storedData.userType || [];
+      if (userType.includes('SUPER_ADMIN')) {
+        this.router.navigate(['/login/superAdmin']);
+      } else {
+        this.router.navigate(['/home']);
+      }
   }
 
   onCancel(){

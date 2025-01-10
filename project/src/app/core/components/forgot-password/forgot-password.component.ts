@@ -88,6 +88,14 @@ export class ForgotPasswordComponent {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
-    this.router.navigateByUrl(`/home`);
+    // this.router.navigateByUrl(`/home`);
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}'); // Replace 'userData' with the actual key
+    const userType = storedData.userType || [];
+  
+    if (userType.includes('SUPER_ADMIN')) {
+      this.router.navigate(['/login/superAdmin']);
+    } else {
+      this.router.navigate(['/home']);
+    }
   }
 }

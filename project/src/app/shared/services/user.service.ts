@@ -246,7 +246,7 @@ export class UserService {
       this.store.dispatch(logOutUserAction());
       sessionStorage.setItem('showUnauthorized', showUnauthorized ? showUnauthorized : 'false')
       setTimeout(() => {
-        this.router.navigateByUrl('/home');
+        // this.router.navigateByUrl('/home');
       }, 5);
     }
   }
