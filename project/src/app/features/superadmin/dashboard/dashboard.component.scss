@@ -1,5 +1,5 @@
 .dashboard {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   
     .tile {
       width: 100%;
@@ -27,6 +27,7 @@
       gap: 14px;
       align-items: flex-start;
       flex: 1 0 0;
+      // height: 135px;
     }
     .divider {
       width: 1px;
@@ -34,6 +35,39 @@
       background-color: #ddd;
       margin: 0 1rem;
     }
-    
+    .text-verification{
+      color: #4846AA;
+    }
   }
+  @media screen and (min-width: 991px) and (max-width: 1368px) {
+    .details {
+       display: flex;
+       flex-direction: column;
+    }
+ }
+ @media screen and (max-width: 1129px) {
+  .title {
+    white-space: nowrap;
+
+}
+
+}
+
+
+@media screen and (max-width: 991px) {
+  .details {
+    flex-direction: none !important;
+}
+}
+@media screen and (max-width: 720px) {
+  .details {
+     width: 105% !important;
+     height: 47px !important;
+  }
+  .freelancer{
+    white-space: unset !important;
+    text-align: left !important;
+    height: 38px !important;
+  }
+}
   
