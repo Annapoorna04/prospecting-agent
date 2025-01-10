@@ -460,7 +460,7 @@ export class SuperAdminCompanyComponent implements OnInit {
     }));
   }
 
-  onPageSubChange(e: any): void {
+    onPageSubChange(e: any): void {
     console.log({ e })
     // if (this.activeIndex === 0) {
     //   if (e.page + 1 !== this.filterPayload.pageOffSet || e.rows !== this.filterPayload.pageSize) {
@@ -482,14 +482,14 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.rowsSubscription = e.rows;
 
       this.filterPayload.pageOffSet = e.page + 1;
-      this.filterPayload.pageSize = e.rows;
+      // this.filterPayload.pageSize = e.rows;
       this.fetchCompanyData();
     } else {
       this.firstRegistration = e.first;
       this.rowsRegistration = e.rows;
 
       this.filterRegisteredPayload.pageOffSet = e.page + 1;
-      this.filterRegisteredPayload.pageSize = e.rows;
+      // this.filterRegisteredPayload.pageSize = e.rows;
       this.fetchRegisterPendingCompanyProfiles();
     }
 
@@ -566,7 +566,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           this.totalRecords = response.data.totalRecords;
           this.companyStatusCount = response.data.companyStatusCount;
           this.planTypeCount = response.data.planTypeCount;
-  
+          
           // Map the response data to the desired format
           this.subCompanyList = this.mapResponseTosubCompanyList(response);
           this.subCompanyList.forEach((superData: any) => {
@@ -789,7 +789,12 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onPageSizeChange(event: any) {
     this.filterPayload.pageSize = event.value;
-    this.fetchCompanyProfiles();
+    this.filterRegisteredPayload.pageSize = event.value; 
+    if(this.activeIndex === 0) {
+      this.fetchCompanyProfiles()
+    }else if (this.activeIndex == 1) {
+      this.fetchRegisterPendingCompanyProfiles();
+    }
   }
   onChangeSortBy(event: any, activeTabIndex: number) {
     // this.filterPayload.sortByNew = event.value == 'asc' ? true : false;
