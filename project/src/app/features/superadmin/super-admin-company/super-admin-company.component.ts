@@ -283,6 +283,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   startDate: any;
   endDate: any;
   companyID?: number;
+  
 
   paginationArray: any[] = []
   interviewList: any = []
@@ -438,7 +439,8 @@ export class SuperAdminCompanyComponent implements OnInit {
       registrationDate: profile.registeredDate, 
       paymentDate: profile.paymentDate, 
       plan: profile.currentPlan, 
-      status: profile.status, 
+      status: profile.status,
+      location: profile.address || 'N/A',
       
     }));
   }
@@ -454,7 +456,7 @@ export class SuperAdminCompanyComponent implements OnInit {
         : 'N/A',
       plan: profile.currentPlan || 'N/A',
       status: profile.status,
-      location: profile.address || 'Location Not Available',
+      location: profile.address || 'N/A',
     }));
   }
 
@@ -704,6 +706,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           this.registerPendingCompanyProfiles = response.data.companyProfiles || [];
           this.companyStatusCount = response.data.companyStatusCount
           this.planTypeCount = response.data.planTypeCount
+          this.planTypeCount = response.data.totalRecords 
           this.registerPendingTotalPages = response.data.totalPages || 0;
           this.registerPendingTotalRecords = response.data.totalRecords || 0;
         }
