@@ -20,6 +20,7 @@ import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
+import { PaymentService } from '../../company/services/payment.service';
 
 
 @Component({
@@ -85,6 +86,10 @@ export class InterviewerDetailsComponent implements OnInit {
   cities?: ICity[] = [];
   filter = true
   activeSection = 1
+  routeData: any
+  transactionStatus: any
+  paymentId: any;
+  allowForIDVerification: any;
 
   gender: any[] = [
     { name: 'Male', value: 'male' },
@@ -207,6 +212,7 @@ export class InterviewerDetailsComponent implements OnInit {
     private companyService: CompanyService,
     private router: Router,
     private route: ActivatedRoute,
+    private paymentService: PaymentService,
     private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
@@ -272,6 +278,23 @@ export class InterviewerDetailsComponent implements OnInit {
       })
     });
     this.generateYears()
+
+    this.route.queryParamMap.subscribe((e: any) => {
+      this.transactionStatus = e.params.payment_status;
+      this.paymentId = e.params.paymentid;
+      if (this.transactionStatus == 'success') {
+        let userDetailObject = { ...this.loginData }
+        userDetailObject.isPaymentDoneForIDVerification = true;
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject;
+        this.handleSuccess()
+      } else if (this.transactionStatus == 'error') {
+        this.handleError()
+      }
+      // if (!this.routeData?.payment_status) {
+      //   alert("We are now proceeding to payment . Please make sure you have stable internet connection.")
+      // }
+    })
 
     this.route.params.subscribe((params: any) => {
 
@@ -948,7 +971,7 @@ export class InterviewerDetailsComponent implements OnInit {
                 localStorage.setItem('loginData', JSON.stringify(userDetailObject))
                 this.loginData = userDetailObject
                 this.is.initializeVariables();
-                this.router.navigateByUrl('/interviewer/dashboard')
+                this.router.navigateByUrl('/id-verification')
 
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
@@ -1598,6 +1621,42 @@ export class InterviewerDetailsComponent implements OnInit {
       this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
     }
     this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
+  }
+
+  handleError() {
+    // this.errorVisible = true
+    this.loadingService.hideLoading()
+  }
+
+  handleSuccess() {
+    console.log('success', this.paymentId)
+    let payload = {
+      paymentID: this.paymentId,
+      userID: this.loginData?.user.userID,
+      currency: 'usd',
+      createdBy: this.loginData?.user.email,
+      domain: window.location.origin
+    }
+    this.paymentService.sucessIdVerificationPayment(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          console.log('lasakyo')
+          this.buildThirdPageData();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
+        });
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+        this.loadingService.hideLoading();
+      }
+    })
   }
 
 }

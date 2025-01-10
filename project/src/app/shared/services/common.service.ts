@@ -319,7 +319,7 @@ export class CommonService {
       timeUTC = DateTime.fromFormat(time, format, { zone: 'UTC' });
       if (timeUTC.isValid) {
         break;
-      }  
+      }
     }
     if (!timeUTC.isValid) {
       return null;
@@ -330,7 +330,7 @@ export class CommonService {
 
   checkTime(start: any, end: any) {
     if (end.trim() === '12:00 AM') {
-        return false;
+      return false;
     }
     // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
@@ -339,7 +339,7 @@ export class CommonService {
     const spansMidnight = startTime.isAfter(endTime);
 
     return spansMidnight;
-}
+  }
 
 
   roundTime(time: string): string {
@@ -367,7 +367,7 @@ export class CommonService {
     return false;
   }
 
-  updateCreditPoints(){
+  updateCreditPoints() {
     let loginData: any = this.userService.getLoginData();
     this.GetCompanySubscriptionPlanDetails(loginData.companyID).subscribe({
       next: (res: any) => {
@@ -375,13 +375,13 @@ export class CommonService {
         this.creditBalance$.next({
           availableBalance: res.data.remainingPoints,
           usedBalance: Number(res.data.totalPoints) - Number(res.data.remainingPoints),
-          userPointsInPercentage : ((Number(res.data.totalPoints) - Number(res.data.remainingPoints)) / res.data.totalPoints) * 100
+          userPointsInPercentage: ((Number(res.data.totalPoints) - Number(res.data.remainingPoints)) / res.data.totalPoints) * 100
         })
       }
     })
   }
 
-  GetCompanySubscriptionPlanDetails(companyID: number){
+  GetCompanySubscriptionPlanDetails(companyID: number) {
     return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
   }
 
@@ -389,15 +389,15 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/Payment/getcompanypointlog?companyid=${companyID}`)
   }
 
-  getbotquestions(token: string){
+  getbotquestions(token: string) {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getbotquestions?token=${token}`)
   }
 
-  submitanswer(payload: any){
+  submitanswer(payload: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitanswer`, payload)
   }
 
-  submitbotinterview(token: string){
+  submitbotinterview(token: string) {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/submitbotinterview?token=${token}`)
   }
 
@@ -422,20 +422,35 @@ export class CommonService {
     const totalSeconds = hoursInSeconds + minutesInSeconds + secondsInSeconds + millisecondsInSeconds;
 
     return Math.round(totalSeconds);
-}
+  }
 
-getenquirycategory() {
-  return this.http.get(`${environment.aggBaseUrl}/Admin/getenquirycategory`)
-}
+  getenquirycategory() {
+    return this.http.get(`${environment.aggBaseUrl}/Admin/getenquirycategory`)
+  }
 
-  getservicechargeforinterview(){
+  getservicechargeforinterview() {
     return this.http.get(`${environment.aggBaseUrl}/common/getservicechargeforinterview`)
   }
 
-  getFiles(fileName: string){
+  getFiles(fileName: string) {
     return this.http.get(`${environment.aggBaseUrl}/Candidate/downloadfile?filePath=${fileName}`, { responseType: 'blob' })
   }
 
+  getPaymentStatus(userID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/Common/ispaymentdoneforidverifcation?userID=${userID}`)
+  }
+
+  verifyIdVerificationPayment(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/Common/getplaidverificationlink`, payload)
+  }
+
+  getPlaidVerificationLink(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Common/getplaidverificationlink`, payload);
+  }
+
+  checkKYCVerification(userProfileID: number){
+    return this.http.get(`${environment.aggBaseUrl}/Common/checkKYCVerification?userProfileID=${userProfileID}`)
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

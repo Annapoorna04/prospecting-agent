@@ -19,6 +19,7 @@ import { QuillEditorComponent } from 'ngx-quill';
 import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { PaymentService } from '../../company/services/payment.service';
 
 
 @Component({
@@ -217,6 +218,10 @@ export class CandidateDetailsComponent implements OnInit {
   RefrenceVerificationFromGroup: any
   locationSuggestionList: any = []
   showSuggestionDropdown = false
+  routeData: any
+  transactionStatus: any
+  paymentId: any;
+  allowForIDVerification: any;
   hideManualEntry = false;
 
   constructor(private userService: UserService,
@@ -230,6 +235,7 @@ export class CandidateDetailsComponent implements OnInit {
     private companyService: CompanyService,
     private route: ActivatedRoute,
     private otpVerificationService: OtpVerificationService,
+    private paymentService: PaymentService,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -259,8 +265,8 @@ export class CandidateDetailsComponent implements OnInit {
   filteredFormatedCityForJobPreferance: any[] = []
   parserDetails: any;
 
-  ngOnInit() {
 
+  ngOnInit() {
 
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
@@ -279,6 +285,20 @@ export class CandidateDetailsComponent implements OnInit {
       })
     });
     this.generateYears()
+
+    this.route.queryParamMap.subscribe((e: any) => {
+      this.transactionStatus = e.params.payment_status;
+      this.paymentId = e.params.paymentid;
+      if (this.transactionStatus == 'success') {
+        let userDetailObject = { ...this.loginData }
+        userDetailObject.isPaymentDoneForIDVerification = true;
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject;
+        this.handleSuccess()
+      } else if (this.transactionStatus == 'error') {
+        this.handleError()
+      }
+    })
 
     this.route.params.subscribe((params: any) => {
 
@@ -314,7 +334,6 @@ export class CandidateDetailsComponent implements OnInit {
         }
       })
     }
-
       // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       //   .pipe(debounceTime(500))
       //   .subscribe((data: any) => {
@@ -370,92 +389,92 @@ export class CandidateDetailsComponent implements OnInit {
           this.currentSelectedLocation.place_id
         )
       );
-    this.showSuggestionDropdown = false
-    this.currentSelectedLocation = result?.result
-    this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
+      this.showSuggestionDropdown = false
+      this.currentSelectedLocation = result?.result
+      this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
 
-    let temp = result?.result
-    let countryListTemp: any = this.masterData?.countries
-    let selectedCountry: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types?.includes("country")) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
-
-          let originalCountry = countryListTemp.filter((daat: any) => {
-            return daat.countryID == this.loginData?.user.countryID
+      let temp = result?.result
+      let countryListTemp: any = this.masterData?.countries
+      let selectedCountry: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types?.includes("country")) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
           })
-          this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
-          this.candidateFormGroup.get('stateID')?.setValue(null)
-          this.candidateFormGroup.get('cityID')?.setValue(null)
-          this.candidateFormGroup.get('postalCode')?.setValue(null)
-    
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Location',
-            detail: `Please select address inside ${originalCountry[0].countryName}`,
-            life: 3000
+          if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+
+            let originalCountry = countryListTemp.filter((daat: any) => {
+              return daat.countryID == this.loginData?.user.countryID
+            })
+            this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+            this.candidateFormGroup.get('stateID')?.setValue(null)
+            this.candidateFormGroup.get('cityID')?.setValue(null)
+            this.candidateFormGroup.get('postalCode')?.setValue(null)
+
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Location',
+              detail: `Please select address inside ${originalCountry[0].countryName}`,
+              life: 3000
+            });
+            this.candidateFormGroup.get('address')?.setValue('')
+            selectedCountry[0].countryID = this.loginData?.user.countryID
+            return
+          }
+          if (selectedCountry.length > 0) {
+            this.candidateFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+            this.setStates(selectedCountry[0]?.countryID)
+          }
+        }
+      })
+
+
+
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID
+      })
+
+      let selectedState: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedState.length > 0) {
+            this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+            this.setCities(selectedState[0].stateID)
+          }
+        }
+      })
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID
+      })
+
+      let selectedCity: any
+      for (const e of temp.address_components) {
+        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
           });
-          this.candidateFormGroup.get('address')?.setValue('')
-          selectedCountry[0].countryID = this.loginData?.user.countryID
-          return
-        }
-        if (selectedCountry.length > 0) {
-          this.candidateFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
-          this.setStates(selectedCountry[0]?.countryID)
+          if (selectedCity.length > 0) {
+            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
         }
       }
-    })
 
-    
-
-
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID
-    })
-
-    let selectedState: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        if (selectedState.length > 0) {
-          this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
-          this.setCities(selectedState[0].stateID)
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("postal_code")) {
+          this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
         }
-      }
-    })
+      })
+    } catch {
 
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID
-    })
-
-    let selectedCity: any
-    for (const e of temp.address_components) {
-      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCity.length > 0) {
-          this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+    } finally {
+      this.loadingService.hideLoading()
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("postal_code")) {
-        this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
-      }
-    })
-  } catch {
-
-  } finally {
-    this.loadingService.hideLoading()
-  }
   }
 
   async serachLocations(data: any) {
@@ -570,6 +589,7 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   buildThirdPageData() {
+    
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
     this.verificationFromGroup = new FormGroup({
       kycDetailID: new FormControl(0),
@@ -580,6 +600,7 @@ export class CandidateDetailsComponent implements OnInit {
       document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
     })
+    // }
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
 
     /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
@@ -718,7 +739,7 @@ export class CandidateDetailsComponent implements OnInit {
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       endDate: new FormControl('', { nonNullable: true }),
-      grade: new FormControl('',{ validators: [Validators.required] }),
+      grade: new FormControl('', { validators: [Validators.required] }),
       gradingsystemID: new FormControl(1, { validators: [Validators.required] }),
       activities: new FormControl('', { validators: [Validators.required] }),
       description: new FormControl('', { validators: [Validators.required] }),
@@ -882,8 +903,10 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid) return
       this.loadingService.showLoading()
 
-      let formObject = { ...this.candidateFormGroup.value,mobile:  `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      phone:  `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value }
+      let formObject = {
+        ...this.candidateFormGroup.value, mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+        phone: `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value
+      }
       formObject.language = formObject?.language?.toString()
       this.candidateservice.candidateProfileCreation(formObject).subscribe({
         next: (data: any) => {
@@ -982,6 +1005,7 @@ export class CandidateDetailsComponent implements OnInit {
           let userDetailObject = { ...this.loginData, educations: [...formObject.userEducation] }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
           this.loginData = userDetailObject
+          this.router.navigateByUrl('/jobseeker/jobseeker-registration/3')
           this.loadingService.hideLoading()
           this.activeSection = 3
           this.buildThirdPageData()
@@ -1040,7 +1064,7 @@ export class CandidateDetailsComponent implements OnInit {
                 localStorage.setItem('loginData', JSON.stringify(userDetailObject))
                 this.loginData = userDetailObject
                 this.cs.initializeVariables();
-                this.router.navigateByUrl('/jobseeker/candidate-dashboard')
+                this.router.navigateByUrl('/id-verification')
 
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
@@ -1055,6 +1079,13 @@ export class CandidateDetailsComponent implements OnInit {
               }
             })
           });
+        }, (error) => {
+          this.toastService.add({
+            summary: 'KYC Verification error',
+            severity: 'error',
+            detail: `Error ${this.userService.getErrorMassage()}`,
+          });
+          this.loadingService.hideLoading()
         })
       } catch (err) {
         let error: any = sessionStorage.getItem('errorMassage')
@@ -1429,12 +1460,8 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   skipVerification() {
-    let userDetailObject = 
-    { 
-      ...this.loginData, 
-      isKYC: true, 
-      isActualKYC: false 
-    }
+    let userDetailObject = { ...this.loginData, isKYC: true}
+    userDetailObject.user.isIDVerified = true;
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
     this.router.navigate(['/jobseeker/candidate-dashboard'])
@@ -1464,7 +1491,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   toggleFresher(e: any) {
     this.candidateFormGroup.get('overallExperience')?.setValue(null)
-    if(e.checked){
+    if (e.checked) {
       this.candidateFormGroup.get('overallExperience').clearValidators();
       this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
     } else {
@@ -1543,12 +1570,12 @@ export class CandidateDetailsComponent implements OnInit {
     return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
   }
 
-  onFileChange(pFileList: any){
+  onFileChange(pFileList: any) {
     this.inputFileName = pFileList[0].name;
     this.file = pFileList[0];
   }
 
-  onFileUpload(){
+  onFileUpload() {
     console.log("uploaded file", this.file)
     this.loadingService.showLoading()
     const fileSize = this.file?.size;
@@ -1617,8 +1644,9 @@ export class CandidateDetailsComponent implements OnInit {
     this.onFileUpload();
   }
 
-  setPageOneValuesFromParser(){
+  setPageOneValuesFromParser() {
     console.log(this.parserDetails)
+
     if(this.parserDetails?.basicDetails){
       let cityID : any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID; 
       let stateID : any = this.masterData?.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID; 
@@ -1634,6 +1662,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
       this.autoFill = true;
     }
+
 
     if(this.parserDetails?.personalDetails?.language){
       if (typeof this.parserDetails?.personalDetails?.language === 'string') {
@@ -1657,13 +1686,14 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
 
-  setPageTwoValuesFromParser(){
+  setPageTwoValuesFromParser() {
     console.log(this.parserDetails)
-    if(this.parserDetails?.education){
+    if (this.parserDetails?.education) {
       const educationalArrayData = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
       educationalArrayData.clear();
       this.parserDetails.education.forEach((edu: any) => {
         const newFormGroup = this.createEducationalQualificationArray();
+
         const degree: any = this.masterData?.degrees?.find(degreeItem => 
           edu?.degree
               ?.toLowerCase()
@@ -1687,12 +1717,12 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    if(this.parserDetails?.experience){
+    if (this.parserDetails?.experience) {
       const experienceArrayData = this.experienceFormGroup.get('experienceData') as FormArray;
       experienceArrayData.clear();
       this.parserDetails.experience.forEach((exp: any, index: number) => {
-        const newFormGroup = this.createxperienceFormArray(); 
-        let cityID : any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
+        const newFormGroup = this.createxperienceFormArray();
+        let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
         newFormGroup.patchValue({
           companyName: exp?.companyName,
           jobDescription: exp?.jobDescription,
@@ -1700,7 +1730,7 @@ export class CandidateDetailsComponent implements OnInit {
           isWorkingCurrently: exp?.isWorkingCurrently,
           cityID: cityID
         });
-        if(exp?.userProjects){
+        if (exp?.userProjects) {
           let projectFormGroup = newFormGroup.get('userProjects') as FormArray
           projectFormGroup.clear();
           const projectsArrayData = this.ProjectFormGroup.get('projectData') as FormArray;
@@ -1725,7 +1755,7 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    if(this.parserDetails?.skills){
+    if (this.parserDetails?.skills) {
       const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray
       keySkillsArrayData.clear();
 
@@ -1739,16 +1769,16 @@ export class CandidateDetailsComponent implements OnInit {
           .split(/[\s,]+/) // Split by spaces or commas
           .map((skill: any) => skill.trim().toLowerCase()) // Normalize case
       );
-      
+
       // Filter skillsList to find matches, ensuring no duplicate skillIDs
       const uniqueSkills = new Set();
       const matchedSkills = this.masterData?.skills?.filter(skillItem => {
-          const isMatch = flattenedUserSkills?.includes(skillItem?.skillName?.toLowerCase());
-          if (isMatch && !uniqueSkills?.has(skillItem?.skillID)) {
-              uniqueSkills?.add(skillItem?.skillID);
-              return true;
-          }
-          return false;
+        const isMatch = flattenedUserSkills?.includes(skillItem?.skillName?.toLowerCase());
+        if (isMatch && !uniqueSkills?.has(skillItem?.skillID)) {
+          uniqueSkills?.add(skillItem?.skillID);
+          return true;
+        }
+        return false;
       });
 
       matchedSkills?.forEach((skill: any) => {
@@ -1760,12 +1790,17 @@ export class CandidateDetailsComponent implements OnInit {
       })
 
       console.log(this.keySkillsFormGroup.value.keySkillData.length)
-      if(!this.keySkillsFormGroup.value.keySkillData?.length){
+      if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
           keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
         })
       }
     }
+  }
+
+  handleError() {
+    // this.errorVisible = true
+    this.loadingService.hideLoading()
   }
 
   clearValidatorsForResumeParser() {
@@ -1944,5 +1979,35 @@ export class CandidateDetailsComponent implements OnInit {
     this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
   }
 
+  handleSuccess() {
+    console.log('success', this.paymentId)
+    let payload = {
+      paymentID: this.paymentId,
+      userID: this.loginData?.user.userID,
+      currency: 'usd',
+      createdBy: this.loginData?.user.email,
+      domain: window.location.origin
+    }
+    this.paymentService.sucessIdVerificationPayment(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          console.log('lasakyo')
+          this.buildThirdPageData();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
+        });
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+        this.loadingService.hideLoading();
+      }
+    })
+  }
 }
 
