@@ -1917,7 +1917,6 @@ export class PostJobComponent implements OnInit {
   }
 
   applyMonthsToYearAndMonths(year: number): string {
-    console.log("year::"+year);
     const months = year;
     const years = Math.floor(months / 12);
     const remainingMonths = months % 12;
