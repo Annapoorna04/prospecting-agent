@@ -997,7 +997,7 @@ export class PostJobComponent implements OnInit {
       expertTimeDuration: new FormControl(null),
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
-      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.experience ?? null)),
+      candRelExperience: new FormControl(data.experience ? data.experience : null),
       checked: new FormControl(data?.checked ? data.checked : true),
     });
 
