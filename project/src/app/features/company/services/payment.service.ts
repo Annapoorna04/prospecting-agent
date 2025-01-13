@@ -45,7 +45,7 @@ export class PaymentService {
         }))
     }
 
-    getsubscriptionpackage(){
+    getsubscriptionpackage() {
         return this.http.get(`${environment.aggBaseUrl}/Common/getsubscriptionpackage`)
     }
 
@@ -73,8 +73,8 @@ export class PaymentService {
         return this.http.get<any>(`${environment.aggBaseUrl}/Payment/getPaymentDetails?paymentId=${paymentId}`,)
     }
 
-    savePaymentDetails(body:any) {
-        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success`,body)
+    savePaymentDetails(body: any) {
+        return this.http.post<any>(`${environment.aggBaseUrl}/Payment/success`, body)
     }
 
     createsubscriptionplan(body: any) {
@@ -115,65 +115,73 @@ export class PaymentService {
         }))
     }
 
-    post(url: string, body: any){
+    post(url: string, body: any) {
         return this.http.post<any>(`${environment.aggBaseUrl}/${url}`, body)
     }
 
-    GetCompanySubscriptionPlanDetails(companyID: number){
+    GetCompanySubscriptionPlanDetails(companyID: number) {
         return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
     }
 
-    degradesubscription(payload: any){
+    degradesubscription(payload: any) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/degradesubscription`, payload)
     }
 
-    upgradesubscription(payload: any){
+    upgradesubscription(payload: any) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/upgradesubscription`, payload)
     }
 
-    calculationforstartertoproupgrade(payload: any){
+    calculationforstartertoproupgrade(payload: any) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/calculationforstartertoproupgrade`, payload)
     }
 
-    buytopuprecharge(payload: any){
+    buytopuprecharge(payload: any) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/buytopuprecharge`, payload)
     }
 
-    gettopup(companyID: number, companySubscriptionPlanID: number){
-        return this.http.get(`${environment.aggBaseUrl}/common/gettopup?companyID=${companyID}&companySubscriptionPlanID=${companySubscriptionPlanID}`)    
+    gettopup(companyID: number, companySubscriptionPlanID: number) {
+        return this.http.get(`${environment.aggBaseUrl}/common/gettopup?companyID=${companyID}&companySubscriptionPlanID=${companySubscriptionPlanID}`)
     }
 
     getCompanyPointLogDetail(companyID: number): Observable<any> {
         const url = `${environment.aggBaseUrl}/Payment/getcompanypointlog?companyID=${companyID}`;
         return this.http.get<any>(url);
-      }
+    }
 
-      getprovidedservices(isEnterprise: boolean): Observable<any> {
+    getprovidedservices(isEnterprise: boolean): Observable<any> {
         const url = `${environment.aggBaseUrl}/Payment/getprovidedservices?isEnterprise=${isEnterprise}`;
         return this.http.get<any>(url);
     }
 
-    renewsubscription(payload: any){
+    renewsubscription(payload: any) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/renewsubscription`, payload)
     }
 
-    checkstripeaccountexists(userID: number){
+    checkstripeaccountexists(userID: number) {
         return this.http.get(`${environment.aggBaseUrl}/Payment/checkstripeaccountexists?userID=${userID}`)
     }
 
-    getupdateonboardinglink(userID: number){
+    getupdateonboardinglink(userID: number) {
         return this.http.get(`${environment.aggBaseUrl}/Payment/getupdateonboardinglink?userID=${userID}`)
     }
 
-    createstripeconnectaccount(payload: {email: string, userID: number, createdBy: string, countryCode: string}){
+    createstripeconnectaccount(payload: { email: string, userID: number, createdBy: string, countryCode: string }) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/createstripeconnectaccount`, payload)
     }
 
-    payout(payload: {amount: number, userID: number, createdBy: string, currency: string}){
+    payout(payload: { amount: number, userID: number, createdBy: string, currency: string }) {
         return this.http.post(`${environment.aggBaseUrl}/Payment/payout`, payload)
     }
 
-    transactionhistory(userID: number){
+    transactionhistory(userID: number) {
         return this.http.get(`${environment.aggBaseUrl}/Payment/transactionhistory?userID=${userID}`)
+    }
+
+    idVerificationPayment(payload: { paymentID: number, userID: number, currency: string, createdBy: string, domain: string, returnURL: string }) {
+        return this.http.post(`${environment.aggBaseUrl}/Payment/createidverificationpayment`, payload);
+    }
+
+    sucessIdVerificationPayment(payload: { paymentID: number, userID: number, currency: string, createdBy: string, domain: string }) {
+        return this.http.post(`${environment.aggBaseUrl}/Payment/sucesspaymentidverification`, payload);
     }
 }

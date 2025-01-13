@@ -81,22 +81,46 @@
                   <span class="mb-2">Plan Type</span>
                 </ng-template>
                 <ul>
-                  <ng-container *ngFor="let planType of planTypeCount; let i = index;">
+                  <ng-container *ngIf="planTypeCount.length > 0; else noData">
+                    <ng-container *ngFor="let planType of planTypeCount; let i = index;">
+                      <li class="filter mb-1">
+                        <input 
+                          [id]="'-plantype' + i" 
+                          type="checkbox" 
+                          [checked]="planType?.currentPlan ? checkedPlanType?.[planType.currentPlan] : false" 
+                          class="me-2 mb-2 checkbox" 
+                          (change)="planType?.currentPlan ? onChangePlanType(planType, $event) : null">
+                        <div class="filter-fields d-flex justify-content-between w-100">
+                          <span>
+                            <label>
+                              {{ planType?.planType ? getPlanName(planType.planType) : 'N/A' }}
+                            </label>
+                          </span>
+                          <span>
+                            {{ planType?.count }}
+                          </span>
+                        </div>
+                      </li>
+                    </ng-container>
+                  </ng-container>
+                  <ng-template #noData>
                     <li class="filter mb-1">
-                      <input [id]="'-plantype' + i" type="checkbox" [checked]="checkedPlanType[planType.currentPlan]"
-                        class="me-2 mb-2 checkbox" (change)="onChangePlanType(planType, $event)">
+                      <input 
+                        id="no-data-checkbox" 
+                        type="checkbox" 
+                        class="me-2 mb-2 checkbox">
                       <div class="filter-fields d-flex justify-content-between w-100">
                         <span>
                           <label>
-                            {{getPlanName(planType.planType)}}
+                            N/A
                           </label>
                         </span>
                         <span>
-                          {{ planType?.count }}
+                          {{registerResponse?.totalRecords}}
                         </span>
                       </div>
                     </li>
-                  </ng-container>
+                  </ng-template>
                 </ul>
               </p-panel>
               <hr>
@@ -231,14 +255,20 @@
 
                                 <!-- Second Row -->
                                 <div class="row mt-2">
-                                  <div class="col-md-6">
+                                  <div class=" payment-info col-md-6">
                                     <p class="mb-0 text-muted">
-                                      <strong>Payment date:</strong> {{ data.paymentDate | date: 'dd-MM-yyyy' }}
+                                      <strong>Payment date:</strong> 
+                                      {{ data.paymentDate | date: 'dd-MM-yyyy' }}
                                     </p>
                                   </div>
                                   <div class="col-md-6">
                                     <p class="mb-0 text-muted d-flex align-items-center">
-                                      <i class="bi bi-geo-alt me-1"></i> {{ data.address }}
+                                      <i class="me-1">
+                                        <img src="../../../../assets/icons/akar-icons_location.svg" alt="location" srcset="">
+                                      </i> 
+                                      <span  style="margin-left: -25px;" >
+                                        {{ data.location }}
+                                      </span>
                                     </p>
                                   </div>
                                 </div>
@@ -343,14 +373,20 @@
 
                                 <!-- Second Row -->
                                 <div class="row mt-2">
-                                  <div class="col-md-6">
-                                    <p class="mb-0 text-muted">
+                                  <div class=" payment-info col-md-6">
+                                    <p class="mb-0 text-muted"  >
                                       <strong>Payment date:</strong> {{ data.paymentDate | date: 'dd-MM-yyyy' }}
                                     </p>
                                   </div>
                                   <div class="col-md-6">
-                                    <p class="mb-0 text-muted d-flex align-items-center">
-                                      <i class="bi bi-geo-alt me-1"></i> {{ data.location }}
+                                    <p class="mb-0 text-muted d-flex align-items-center" >
+                                      <i class=" me-1">
+                                        <img src="../../../../assets/icons/akar-icons_location.svg" alt="location" srcset="">
+                                      </i> 
+                                      <span style="margin-left: -25px;">
+                                        {{ data.location }}
+                                      </span>
+                                        
                                     </p>
                                   </div>
                                 </div>

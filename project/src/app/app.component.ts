@@ -167,6 +167,10 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
 
+              // case !loginData?.isPaymentDoneForIDVerification:
+              //   this.navigateTo('/id-verification');
+              //   break;
+
               case !loginData.isKYC:
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
                 break;
@@ -217,10 +221,14 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/interviewer/registration/2');
 
                 break;
-
+            
               case !loginData.isKYC:
                 this.navigateTo('/interviewer/registration/3');
                 break;
+
+                // case !loginData?.isPaymentDoneForIDVerification:
+                //   this.navigateTo('/id-verification');
+                //   break;
 
               default:
                 if (
@@ -424,7 +432,7 @@ export class AppComponent implements OnInit {
   async requestNotificationPermission() {
     Notification.requestPermission().then(
       (notificationPermissions: NotificationPermission) => {
-        
+
       }
     );
 
@@ -442,6 +450,6 @@ export class AppComponent implements OnInit {
       });
     this.message$ = new Observable((sub) =>
       onMessage(this.msg, (msg: any) => sub.next(msg))
-    ).pipe(tap((msg) => {}));
+    ).pipe(tap((msg) => { }));
   }
 }

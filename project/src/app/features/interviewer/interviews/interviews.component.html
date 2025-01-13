@@ -254,13 +254,20 @@
                                             [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
                                     </div>
 
-                                    <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
-                                            Round:</span>
-                                        {{interviewData?.currentRound }}</div>
-
-                                    <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule
-                                            Count:</span>
-                                        {{interviewData?.resheduleCount }}</div>
+                                    <div *ngIf="interviewData?.isSpecialRound; else elseRound;" style="font-size: 14px;color: #1BA80F;"><span
+                                            style="color: black;"> Current
+                                            Round:</span>Special
+                                    </div>
+                                    
+                                    <ng-template #elseRound>
+                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
+                                                Round:</span>
+                                            {{interviewData?.currentRound }}</div>
+                                    
+                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule
+                                                Count:</span>
+                                            {{interviewData?.resheduleCount }}</div>
+                                    </ng-template>
                                 </div>
 
                             </div>

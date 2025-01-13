@@ -1,0 +1,36 @@
+
+<hb-email-header></hb-email-header>
+<p-dialog header="Title" header="Header" [visible]="openDialog" [style]="{width: 'clamp(40vw,80%,700px)'}"
+    [modal]="true" [contentStyle]="{'overflow':'visible'}">
+    <ng-template pTemplate="header">
+        <h2>{{'ID Verification' | titlecase}}</h2>
+    </ng-template>
+    <div style="width: 100%;" class="dialog-content">
+        <h3>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?</h3>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
+            <button pButton type="button" label="Verify Later" class="p-button-outlined p-button-tertiary add-more-btn"
+                style="color: #1ba80f" (click)="navigateToDashboard()"></button>
+            <button pButton type="submit"
+                class="p-button-primary " label="Proceed with Payment" (click)="goToStripePayment()"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="ID Verfication" [visible]="error" [style]="{width: 'clamp(40vw,80%,700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
+    <div>
+        ID Verification Failed! Please try again later.
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
+            <button pButton type="button" label="Okay" class="p-button-outlined p-button-tertiary add-more-btn"
+                style="color: #1ba80f" (click)="navigateToDashboard()"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<hb-spinner></hb-spinner>
+<p-toast></p-toast>

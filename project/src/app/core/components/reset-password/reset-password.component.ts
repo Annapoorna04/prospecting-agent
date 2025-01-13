@@ -165,8 +165,8 @@ export class ResetPasswordComponent {
       this.rotuer.navigateByUrl(`/login/candidate`);
     } else if(this.userType == 'EXTERNAL_INTERVIEWER'){
       this.rotuer.navigateByUrl(`/login/interviewer`);
-    } else {
-      this.rotuer.navigateByUrl(`/login/company`);
+    } else  if(this.userType == 'SUPER_ADMIN'){
+      this.rotuer.navigateByUrl(`/login/superAdmin`);
     }
   }
 }

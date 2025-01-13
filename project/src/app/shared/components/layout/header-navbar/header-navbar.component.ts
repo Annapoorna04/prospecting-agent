@@ -337,8 +337,17 @@ export class HeaderNavbarComponent implements OnInit {
       });
       return
     }
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}'); // Replace 'userData' with the actual key
+    const userType = storedData.userType || [];
+  
+    if (userType.includes('SUPER_ADMIN')) {
+      this.router.navigate(['/login/superAdmin']);
+    } else {
+      this.router.navigate(['/home']);
+    }
     this.userService.clearLoginUser();
-    this.router.navigate(['/home']);
+    // this.router.navigate(['/home']);
+   
     // this.loadingService.showLoading()
     // this.userService.logout().subscribe({
     //   next: (res: any) => {
