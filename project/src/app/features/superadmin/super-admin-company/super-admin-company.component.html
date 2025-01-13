@@ -182,7 +182,7 @@
                             <div class="d-flex flex-row align-items-center" style="gap: 10px;">
                               <span>Show</span>
                               <hb-dropdown [options]="pageSizeOption" [optionLabel]="'name'" [optionValue]="'value'"
-                                [control]="filterFormGroup.controls.pageSize" [showClear]="false" style="width: 100px;"
+                                [control]="filterFormGroup.controls.pageSize"  [showClear]="false" style="width: 100px;"
                                 (onChange)="onPageSizeChange($event)">
                               </hb-dropdown>
                             </div>
@@ -432,8 +432,8 @@
           <div style="position: absolute; top: 10%; right: 2%;">
           </div>
           <div class="d-flex justify-content-center mb-2">
-            <p-paginator *ngIf="activeIndex === 0" (onPageChange)="onPageSubChange($event)" [first]="firstSubscription"
-              [rows]="rowsSubscription" [totalRecords]="subscribeResponse?.totalRecords">
+            <p-paginator *ngIf="activeIndex === 0" (onPageChange)="onPageSubChange($event)" [first]="firstSubscription" 
+              [rows]="rowsSubscription" [totalRecords]='subscribeResponse?.totalRecords'>
             </p-paginator>
             <p-paginator *ngIf="activeIndex === 1" (onPageChange)="onPageSubChange($event)" [first]="firstRegistration"
               [rows]="rowsRegistration" [totalRecords]="registerResponse?.totalRecords">
@@ -441,7 +441,6 @@
           </div>
         </div>
       </div>
-      <hb-email-footer></hb-email-footer>
     </div>
   </div>
 </div>
