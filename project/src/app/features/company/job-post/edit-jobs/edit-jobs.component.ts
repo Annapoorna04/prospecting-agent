@@ -3959,7 +3959,7 @@ export class EditJobsComponent implements OnInit {
       expertTimeDuration: new FormControl(null),
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
-      candRelExperience: new FormControl(data.yearsOfExperience ?? null),
+      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience) ?? null),
       checked: new FormControl(data?.checked ? data.checked : true),
     });
 
