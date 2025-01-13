@@ -478,8 +478,8 @@ export class SuperAdminCompanyComponent implements OnInit {
     //   }
     // }
     if (this.activeIndex === 0) {
-      this.firstSubscription = e.first;
-      this.rowsSubscription = e.rows;
+      // this.firstSubscription = e.first;
+      // this.rowsSubscription = e.rows;
 
       this.filterPayload.pageOffSet = e.page + 1;
       // this.filterPayload.pageSize = e.rows;
@@ -790,6 +790,9 @@ export class SuperAdminCompanyComponent implements OnInit {
   onPageSizeChange(event: any) {
     this.filterPayload.pageSize = event.value;
     this.filterRegisteredPayload.pageSize = event.value; 
+    this.rowsSubscription = event.value
+    this.rowsRegistration = event.value
+    
     if(this.activeIndex === 0) {
       this.fetchCompanyProfiles()
     }else if (this.activeIndex == 1) {
