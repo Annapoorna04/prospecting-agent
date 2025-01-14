@@ -5,6 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
+import { PostJobService } from '../../company/job-post/post-job.service';
 
 @Component({
   selector: 'hb-super-admin-freelancers',
@@ -30,10 +31,11 @@ export class SuperAdminFreelancersComponent {
 
   deactiveConfirmation: boolean = false;
   associateCompaniesPopup: boolean = false;
+  selectedFreelancer: any;
 
   items: any[] = [
     {
-      label: 'De-activate',
+      label: 'status',
       svg: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
       <g clip-path="url(#clip0_14333_40553)">
       <path d="M5.13341 3.66663C5.5224 3.66663 5.89545 3.82115 6.1705 4.0962C6.44556 4.37126 6.60008 4.74431 6.60008 5.13329C6.60008 5.52228 6.44556 5.89533 6.1705 6.17038C5.89545 6.44544 5.5224 6.59996 5.13341 6.59996C4.74443 6.59996 4.37138 6.44544 4.09632 6.17038C3.82127 5.89533 3.66675 5.52228 3.66675 5.13329C3.66675 4.74431 3.82127 4.37126 4.09632 4.0962C4.37138 3.82115 4.74443 3.66663 5.13341 3.66663Z" stroke="#1BA80F" stroke-width="1.46667"/>
@@ -47,29 +49,22 @@ export class SuperAdminFreelancersComponent {
       </defs>
       </svg>
       `,
-      command: () => {
-        this.deactive();
-      },
     },
     {
       label: 'Payment History',
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.5491 12C14.5491 12.663 14.2857 13.2989 13.8168 13.7678C13.348 14.2366 12.7121 14.5 12.0491 14.5C11.386 14.5 10.7501 14.2366 10.2813 13.7678C9.81246 13.2989 9.54907 12.663 9.54907 12C9.54907 11.337 9.81246 10.7011 10.2813 10.2322C10.7501 9.76339 11.386 9.5 12.0491 9.5C12.7121 9.5 13.348 9.76339 13.8168 10.2322C14.2857 10.7011 14.5491 11.337 14.5491 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M18.51 12H18.5M5.5 12H5.491M2 12C2 8.463 2 6.694 3.053 5.513C3.22167 5.32367 3.40633 5.14967 3.607 4.991C4.862 4 6.741 4 10.5 4H13.5C17.259 4 19.138 4 20.392 4.99C20.5933 5.15 20.7783 5.32433 20.947 5.513C22 6.693 22 8.463 22 12C22 15.537 22 17.306 20.947 18.487C20.7774 18.6767 20.5917 18.8514 20.392 19.009C19.138 20 17.26 20 13.5 20H10.5C6.741 20 4.862 20 3.607 19.01C3.40756 18.852 3.2222 18.677 3.053 18.487C2 17.307 2 15.537 2 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-
-      `,
-      command: () => {},
+      <path d="M14.5491 12C14.5491 12.663 14.2857 13.2989 13.8168 13.7678C13.348 14.2366 12.7121 14.5 12.0491 14.5C11.386 14.5 10.7501 14.2366 10.2813 13.7678C9.81246 13.2989 9.54907 12.663 9.54907 12C9.54907 11.337 9.81246 10.7011 10.2813 10.2322C10.7501 9.76339 11.386 9.5 12.0491 9.5C12.7121 9.5 13.348 9.76339 13.8168 10.2322C14.2857 10.7011 14.5491 11.337 14.5491 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18.51 12H18.5M5.5 12H5.491M2 12C2 8.463 2 6.694 3.053 5.513C3.22167 5.32367 3.40633 5.14967 3.607 4.991C4.862 4 6.741 4 10.5 4H13.5C17.259 4 19.138 4 20.392 4.99C20.5933 5.15 20.7783 5.32433 20.947 5.513C22 6.693 22 8.463 22 12C22 15.537 22 17.306 20.947 18.487C20.7774 18.6767 20.5917 18.8514 20.392 19.009C19.138 20 17.26 20 13.5 20H10.5C6.741 20 4.862 20 3.607 19.01C3.40756 18.852 3.2222 18.677 3.053 18.487C2 17.307 2 15.537 2 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      command: () => { },
     },
     {
       label: 'Pay Now',
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M3.795 13.611L4.4955 14.991C4.0155 15.4635 3.75 15.978 3.75 16.5C3.75 18.429 7.3905 20.25 12 20.25C16.6095 20.25 20.25 18.429 20.25 16.5C20.25 15.978 19.983 15.465 19.5045 14.9925L20.2185 13.623C21.186 14.433 21.75 15.414 21.75 16.5C21.75 19.5405 17.331 21.75 12 21.75C6.669 21.75 2.25 19.5405 2.25 16.5C2.25 15.408 2.82 14.424 3.795 13.611Z" fill="#0465CB"/>
-<path d="M3.795 9.11096L4.4955 10.491C4.0155 10.965 3.75 11.4795 3.75 12C3.75 13.929 7.3905 15.75 12 15.75C16.6095 15.75 20.25 13.929 20.25 12C20.25 11.478 19.983 10.965 19.5045 10.4925L20.2185 9.12296C21.186 9.93296 21.75 10.914 21.75 12C21.75 15.0405 17.331 17.25 12 17.25C6.669 17.25 2.25 15.0405 2.25 12C2.25 10.908 2.82 9.92396 3.795 9.11096Z" fill="#0465CB"/>
-<path d="M12 12.75C6.669 12.75 2.25 10.5405 2.25 7.5C2.25 4.4595 6.669 2.25 12 2.25C17.331 2.25 21.75 4.4595 21.75 7.5C21.75 10.5405 17.331 12.75 12 12.75ZM12 11.25C16.6095 11.25 20.25 9.429 20.25 7.5C20.25 5.571 16.6095 3.75 12 3.75C7.3905 3.75 3.75 5.571 3.75 7.5C3.75 9.429 7.3905 11.25 12 11.25Z" fill="#0465CB"/>
-</svg>
-
-      `,
+      <path d="M3.795 13.611L4.4955 14.991C4.0155 15.4635 3.75 15.978 3.75 16.5C3.75 18.429 7.3905 20.25 12 20.25C16.6095 20.25 20.25 18.429 20.25 16.5C20.25 15.978 19.983 15.465 19.5045 14.9925L20.2185 13.623C21.186 14.433 21.75 15.414 21.75 16.5C21.75 19.5405 17.331 21.75 12 21.75C6.669 21.75 2.25 19.5405 2.25 16.5C2.25 15.408 2.82 14.424 3.795 13.611Z" fill="#0465CB"/>
+      <path d="M3.795 9.11096L4.4955 10.491C4.0155 10.965 3.75 11.4795 3.75 12C3.75 13.929 7.3905 15.75 12 15.75C16.6095 15.75 20.25 13.929 20.25 12C20.25 11.478 19.983 10.965 19.5045 10.4925L20.2185 9.12296C21.186 9.93296 21.75 10.914 21.75 12C21.75 15.0405 17.331 17.25 12 17.25C6.669 17.25 2.25 15.0405 2.25 12C2.25 10.908 2.82 9.92396 3.795 9.11096Z" fill="#0465CB"/>
+      <path d="M12 12.75C6.669 12.75 2.25 10.5405 2.25 7.5C2.25 4.4595 6.669 2.25 12 2.25C17.331 2.25 21.75 4.4595 21.75 7.5C21.75 10.5405 17.331 12.75 12 12.75ZM12 11.25C16.6095 11.25 20.25 9.429 20.25 7.5C20.25 5.571 16.6095 3.75 12 3.75C7.3905 3.75 3.75 5.571 3.75 7.5C3.75 9.429 7.3905 11.25 12 11.25Z" fill="#0465CB"/>
+      </svg>`,
       command: () => {
       },
     },
@@ -87,7 +82,11 @@ export class SuperAdminFreelancersComponent {
     },
   ];
 
-  selectDate: string = '';
+  selectDate: string | null = '';
+  freelancerList: any[] = [];
+  first: number = 1;
+  rows: number = 10;
+  totalRecords: number = 1;
 
   filterForm: FormGroup = new FormGroup({})
 
@@ -115,7 +114,7 @@ export class SuperAdminFreelancersComponent {
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
     private toastService: MessageService,
-    private cdRef: ChangeDetectorRef
+    private service: PostJobService
   ){
     this.user = {
       isVerified : true
@@ -125,6 +124,7 @@ export class SuperAdminFreelancersComponent {
   ngOnInit(){
     this.experienceRange = [0, 100];
     this.buildForm();
+    this.fetchAllFreelancers()
   }
 
   buildForm() {
@@ -143,7 +143,17 @@ export class SuperAdminFreelancersComponent {
   }
 
   fetchAllFreelancers(){
-
+    this.loadingService.showLoading()
+    this.service.getAllInterviewers(this.filterForm.value).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.freelancerList = res.data.searchInterviewersDTO;
+        this.totalRecords = res.data.totalRecords;
+        this.rows = res.data.searchInterviewersDTO?.length;
+      }, error: (err: any) => {
+        this.loadingService.hideLoading();
+      }
+    })
   }
 
   getSvg(item: any): SafeHtml {
@@ -170,7 +180,7 @@ export class SuperAdminFreelancersComponent {
   }
 
   onChangeDate() {
-    this.selectDate = '';
+    this.selectDate = null;
   }
 
   onChangeSelectDate(event: any) {
@@ -208,19 +218,50 @@ export class SuperAdminFreelancersComponent {
   }
 
   onApplyFilterClick(){
-
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
+    this.fetchAllFreelancers();
   }
 
-  onClearFilterClick(){
-
+  onClearFilterClick() {
+    this.buildForm()
+    this.filterForm.get('pageOffSet')?.setValue(1)
+    // this.searchStatus('')
+    this.selectDate = null
+    this.fetchAllFreelancers()
+    this.experienceRange = [0, 100];
   }
 
-  deactive() {
+  deactive(event: any) {
     this.deactiveConfirmation = true;
+    console.log(event)
   }
 
   associated(){
     this.associateCompaniesPopup = true;
+  }
+
+  onPageChange(event: any){
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllFreelancers();
+    }
+  }
+
+  getStatus(status: string) {
+    if (status == 'Active') {
+      return 'De-Activate'
+    } else return 'Activate'
+  }
+
+  changeStatus(status: string, data: any) {
+    if (status == 'status') {
+      this.deactiveConfirmation = true;
+      this.selectedFreelancer = data;
+    } else {
+      // this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
+    }
   }
 
 }

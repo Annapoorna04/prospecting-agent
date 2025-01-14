@@ -65,3 +65,16 @@
     border-radius: 50%;
     color: #2CA422;
   }
+
+  .page-content .sticky-filter {
+    position: sticky; 
+    top: -45px;
+    z-index: 1001;
+  }
+
+  .options{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 11px;
+  }
