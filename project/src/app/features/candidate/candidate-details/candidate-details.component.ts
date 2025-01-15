@@ -1460,7 +1460,12 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   skipVerification() {
-    let userDetailObject = { ...this.loginData, isKYC: true}
+    let userDetailObject = 
+    { 
+      ...this.loginData, 
+      isKYC: true, 
+      isActualKYC: false 
+    }
     userDetailObject.user.isIDVerified = true;
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
