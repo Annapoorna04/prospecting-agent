@@ -564,7 +564,7 @@
                     <td>{{ jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
                     <td>
                       {{ getMandatorySkills(jobInterviewRounds.skills, jobInterviewRounds.Mandatory,
-                      jobInterviewRounds.interviewerRelevantExperience) }}
+                      jobInterviewRounds.interviewerRelevantExperience, jobInterviewRounds.interviewType) }}
                     </td>
                     <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No' }}</td>
                     <td>{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
