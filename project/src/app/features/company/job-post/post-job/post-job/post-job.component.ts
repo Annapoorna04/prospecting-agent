@@ -2370,7 +2370,7 @@ export class PostJobComponent implements OnInit {
     return false;
   }
 
-  getMandatorySkills(skills: any, mandatory: any, exp: any) {
+  getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
     let temp: any[] = [];
     skills.forEach((skill: any, index: number) => {
       if (
@@ -2381,7 +2381,12 @@ export class PostJobComponent implements OnInit {
         let skillName =
           this.masterData?.skills?.find((c) => c.skillID === skills[index])
             ?.skillName ?? '';
-        let experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index]*12)
+        let experienceWithYrAndMonth;
+        if(interviewType == 2){
+          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index]*12)
+        }else{
+          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index])
+        }
         temp.push(` ${skillName}(${experienceWithYrAndMonth})`);
       }
     });

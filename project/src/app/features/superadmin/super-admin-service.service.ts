@@ -25,7 +25,7 @@ export class SuperAdminServiceService {
     return this.httpClient.post<RegisterCompany>(aggeBaseUrl, registercomapany)
   }
   getStatisticsData(companyId:string | undefined):Observable<any>{
-    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics??companyID=${companyId}`;
+    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics?companyID=${companyId}`;
     return this.httpClient.get<StatisticData>(aggeBaseUrl)
   }
   getPaymentHistoryData(paymentHistoryPayload:paymentHistoryPayload|{}):Observable <any>{

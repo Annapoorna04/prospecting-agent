@@ -580,7 +580,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
 
-    if (this.seelctedCandidateInterviewDate != this.seelctedInterviewerInterviewDate) {
+    if (this.seelctedCandidateInterviewDate != this.formatDate(this.seelctedInterviewerInterviewDate)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Availability error',

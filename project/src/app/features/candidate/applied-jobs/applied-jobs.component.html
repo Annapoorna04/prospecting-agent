@@ -74,18 +74,17 @@
    </div>
 </p-dialog>
 
-<p-dialog header="Title" header="ID Verification Required for Job Application" [(visible)]="idVerificationRedirect"
+<p-dialog header="Title" header="ID Verification" [(visible)]="idVerificationRedirect" 
    [modal]="true" [style]="{width: 'clamp(40vw, 80%, 700px)'}" [baseZIndex]="10000" [draggable]="false"
-   [resizable]="false">
+   [resizable]="false" [closable]="false">
    <ng-template pTemplate="body">
       <div style="display: flex;flex-direction: column;gap: 15px;">
-         <span>Your ID has not been verified yet.</span>
-         <span>Would you like to verify your ID to apply for a job?</span>
+         <span>Once your ID is verified, you'll be added to companies' preferred lists and given priority consideration.</span>
       </div>
       <div class="button-container flex justify-end mt-auto">
-         <button pButton type="button" label="Cancel" (click)="idVerificationRedirect = false;"
+         <button pButton type="button" label="Not Now" (click)="idVerificationRedirect = false;"
             class="p-button-outlined p-button-tertiary mr-2"></button>
-         <button (click)="idVerificationRedirectTo()" pButton type="button" label="Proceed"
+         <button (click)="idVerificationRedirectTo()" pButton type="button" label="Verify ID"
             class="p-button-primary"></button>
       </div>
    </ng-template>

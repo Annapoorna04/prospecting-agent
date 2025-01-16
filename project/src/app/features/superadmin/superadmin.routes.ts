@@ -9,6 +9,7 @@ import { ViewSuperAdminCompanyComponent } from './super-admin-company/view-super
 import { TransactionHistoryComponent } from './super-admin-company/transaction-history/transaction-history.component';
 import { PlanConfigurationComponent } from './plan-configuration/plan-configuration.component';
 import { AddPlanConfigComponent } from './plan-configuration/add-plan-config/add-plan-config.component';
+import { SupportManagementComponent } from './support-management/support-management.component';
 
 
 export const routes: Routes = [
@@ -20,10 +21,12 @@ export const routes: Routes = [
       { path: 'company', component: SuperAdminCompanyComponent },
       { path: 'jobseekers', component: SuperAdminJobseekersComponent },
       { path: 'freelancers', component: SuperAdminFreelancersComponent },
-      { path: 'company/view-superadmin-company', component :ViewSuperAdminCompanyComponent},
-      {path :'company/transaction-history', component: TransactionHistoryComponent},
-      {path: 'plan-configuration', component: PlanConfigurationComponent},
-      {path: 'plan-configuration/add-plan-configuration', component: AddPlanConfigComponent}
+      { path: 'company/view-superadmin-company', component: ViewSuperAdminCompanyComponent },
+      { path: 'company/transaction-history', component: TransactionHistoryComponent },
+      { path: 'plan-configuration', component: PlanConfigurationComponent },
+      { path: 'plan-configuration/add-plan-configuration', component: AddPlanConfigComponent },
+      { path: 'plan-configuration/edit-plan-configuration', component: AddPlanConfigComponent },
+      { path: 'support-management', component: SupportManagementComponent },
     ],
   },
 ];
@@ -32,4 +35,4 @@ export const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class SuperadminRoutingModule {}
+export class SuperadminRoutingModule { }

@@ -10,6 +10,7 @@ import { SuperAdminJobseekersComponent } from "./super-admin-jobseekers/super-ad
 import { TransactionHistoryComponent } from "./super-admin-company/transaction-history/transaction-history.component";
 import { PlanConfigurationComponent } from "./plan-configuration/plan-configuration.component";
 import { AddPlanConfigComponent } from "./plan-configuration/add-plan-config/add-plan-config.component";
+import { SupportManagementComponent } from './support-management/support-management.component';
 
 @NgModule({
     declarations: [
@@ -21,7 +22,8 @@ import { AddPlanConfigComponent } from "./plan-configuration/add-plan-config/add
         SuperAdminJobseekersComponent,
         TransactionHistoryComponent,
         PlanConfigurationComponent,
-        AddPlanConfigComponent
+        AddPlanConfigComponent,
+        SupportManagementComponent
         
         
     ],
