@@ -90,9 +90,9 @@
                         <input 
                           [id]="'-plantype' + i" 
                           type="checkbox" 
-                          [checked]="planType?.currentPlan ? checkedPlanType?.[planType.currentPlan] : false" 
+                          [checked]="checkedPlanType?.[planType.planType] || false" 
                           class="me-2 mb-2 checkbox" 
-                          (change)="planType?.currentPlan ? onChangePlanType(planType, $event) : null">
+                          (change)=" onChangePlanType(planType, $event) ">
                         <div class="filter-fields d-flex justify-content-between w-100">
                           <span>
                             <label>
