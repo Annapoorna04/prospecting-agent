@@ -3357,6 +3357,9 @@ export class EditJobsComponent implements OnInit {
   }
 
   getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
+    if(interviewType == 1){
+      return '';
+    }
     let temp: any[] = [];
 
     if (skills?.length > 0 && mandatory?.length > 0 && exp?.length > 0) {
