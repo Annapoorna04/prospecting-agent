@@ -370,7 +370,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       maxDate: [],
       companyID: [Number(this.companyID)],
       userID: [Number(this.userID)],
-      isSpecial: [false]
+      IsSpecialRound: [false]
     })
   }
 
