@@ -39,12 +39,12 @@
                 </ng-template>
                 <div class="mt-2">
                   <div class="d-flex mt-1">
-                    <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate"
-                      dataType="string" [maxDate]="currentDate" [appendTo]="'body'" 
+                    <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterPayload.startDate" [maxDate]="filterPayload.endDate" [appendTo]="'body'" 
                       >
                     </p-calendar>
-                    <p-calendar placeholder="End Date" [maxDate]="currentDate" [(ngModel)]="filterPayload.endDate"
-                      dataType="string" [appendTo]="'body'">
+                    <p-calendar placeholder="End Date" [maxDate]="currentDate"
+                     [(ngModel)]="filterPayload.endDate"
+                      [appendTo]="'body'"   >
                     </p-calendar>
                   </div>
                 </div>
@@ -106,7 +106,7 @@
                       </li>
                     </ng-container>
                   </ng-container>
-                  <ng-template #noData>
+                  <ng-template #noData>x  
                     <li class="filter mb-1">
                       <input 
                         id="no-data-checkbox" 
