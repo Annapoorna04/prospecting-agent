@@ -1156,7 +1156,7 @@ export class ScheduleInterviewComponent implements OnInit {
       const itemDate = new Date(data.date);
       if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
         availibilityRange.push(data);
-      }else if(this.isSlotSelectedForNewInterviewer){
+      }else{
         availibilityRange.push(data);
         this.isSlotSelectedForNewInterviewer = false;
       }
