@@ -172,29 +172,29 @@ export class PlanConfigurationComponent {
 
     },
     {
-      label: 'Payment History',
-       svg:`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M14.5491 12C14.5491 12.663 14.2857 13.2989 13.8168 13.7678C13.348 14.2366 12.7121 14.5 12.0491 14.5C11.386 14.5 10.7501 14.2366 10.2813 13.7678C9.81246 13.2989 9.54907 12.663 9.54907 12C9.54907 11.337 9.81246 10.7011 10.2813 10.2322C10.7501 9.76339 11.386 9.5 12.0491 9.5C12.7121 9.5 13.348 9.76339 13.8168 10.2322C14.2857 10.7011 14.5491 11.337 14.5491 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M18.51 12H18.5M5.5 12H5.491M2 12C2 8.463 2 6.694 3.053 5.513C3.22167 5.32367 3.40633 5.14967 3.607 4.991C4.862 4 6.741 4 10.5 4H13.5C17.259 4 19.138 4 20.392 4.99C20.5933 5.15 20.7783 5.32433 20.947 5.513C22 6.693 22 8.463 22 12C22 15.537 22 17.306 20.947 18.487C20.7774 18.6767 20.5917 18.8514 20.392 19.009C19.138 20 17.26 20 13.5 20H10.5C6.741 20 4.862 20 3.607 19.01C3.40756 18.852 3.2222 18.677 3.053 18.487C2 17.307 2 15.537 2 12Z" stroke="#5856D6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`,
+      label: 'Edit',
+       svg:`<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 4.00019L15 7.00019M10 18.0002H18M2 14.0002L1 18.0002L5 17.0002L16.586 5.41419C16.9609 5.03913 17.1716 4.53051 17.1716 4.00019C17.1716 3.46986 16.9609 2.96124 16.586 2.58619L16.414 2.41419C16.0389 2.03924 15.5303 1.82861 15 1.82861C14.4697 1.82861 13.9611 2.03924 13.586 2.41419L2 14.0002Z" stroke="#0465CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        `,
       command: (event: any) => {
-        this.router.navigate(['/superAdmin/plan-configuration/add-plan-configuration']);
+        this.router.navigate(['/superAdmin/plan-configuration/edit-plan-configuration']);
       }
     },
   ]
   dialogVisible : boolean = false;
   constructor(
-    private toastService: MessageService,
-    private router: Router,
-    private sanitizer: DomSanitizer
- )
-  {
-   
-  }
-  onCancel(){
-    this.dialogVisible = false;
+      private toastService: MessageService,
+      private router: Router,
+      private sanitizer: DomSanitizer
+  ){
 
   }
+
+  onCancel(){
+    this.dialogVisible = false;
+  }
+
   onConfirm(){
     this.dialogVisible = false;
 
@@ -206,11 +206,16 @@ export class PlanConfigurationComponent {
       console.log('Menu opened for row:', rowIndex);
       menu.toggle(event);
   }
+
   getMenuItems(transaction: any) {
     return this.items.map((item) => ({
       ...item,
       // command: () => item.command(transaction),
     }));
+  }
+
+  onAddPlanClick(){
+    this.router.navigate(['/superAdmin/plan-configuration/add-plan-configuration']);
   }
   
 

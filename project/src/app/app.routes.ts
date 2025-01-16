@@ -26,6 +26,7 @@ import { InterviewerFeedbackComponent } from './features/interviewer/interviewer
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
+  { path: 'id-verification', loadChildren: () => import('./features/id-verification/id-verification-popup.module').then(m => m.IdVerificationModule) },
   {
     path: 'company', canActivate: [HomeGuard], loadChildren: () => import('./features/company/company.module').then(m => m.CompanyModule),
     data: { roles: roles.company },

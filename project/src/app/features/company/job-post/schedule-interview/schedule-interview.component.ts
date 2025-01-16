@@ -580,7 +580,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
 
-    if (this.seelctedCandidateInterviewDate != this.seelctedInterviewerInterviewDate) {
+    if (this.seelctedCandidateInterviewDate != this.formatDate(this.seelctedInterviewerInterviewDate)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Availability error',
@@ -1867,7 +1867,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
     const selectedStartTime = this.selectedInterviewerAvailability.startTime;
     const selectedEndTime = this.selectedInterviewerAvailability.endTime;
-    const selectedDate = this.seelctedInterviewerInterviewDate;
+    const selectedDate = this.formatDate(this.seelctedInterviewerInterviewDate);
 
     for (const availability of this.filteredCanddiateAvailibility) {
       if (availability.date === selectedDate) {
@@ -2592,7 +2592,13 @@ export class ScheduleInterviewComponent implements OnInit {
       const start = roundToNextHour(startTime);
       //const start = new Date(`1970-01-01T${startTime}`);
       const end = new Date(endTime === '00:00' ? `1970-01-02T${endTime}` : `1970-01-01T${endTime}`);
-  
+      let duration = this.calculateDuration(startTime,endTime)
+      if(duration < 60){
+        intervals.push({
+          startTime: startTime,
+          endTime: endTime
+        });
+      }
       while (start < end) {
         const nextHour = new Date(start);
         nextHour.setHours(start.getHours() + 1);
@@ -2600,11 +2606,10 @@ export class ScheduleInterviewComponent implements OnInit {
         if(end < nextHour){
           break
         }
-  
+        
         intervals.push({
           startTime: this.convertTo12HourFormat(start.toString().substring(16, 21)),
-          endTime: this.convertTo12HourFormat(nextHour.toString().substring(16, 21)),
-          isInterviewScheduled: false 
+          endTime: this.convertTo12HourFormat(nextHour.toString().substring(16, 21))
         });
   
         start.setHours(start.getHours() + 1);

@@ -283,6 +283,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   startDate: any;
   endDate: any;
   companyID?: number;
+  
 
   paginationArray: any[] = []
   interviewList: any = []
@@ -316,15 +317,13 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
     }
   }
-  changeStatusRegister(label: string, data: any) {
+  changeStatusRegister(label: string, data: any) {  
     if (label === 'status') {
       this.dialogVisible = true;
       this.selectedCompany = data;
     } else if (label === 'Send Reminder') {
-      this.reminderVisible = true;
-      setTimeout(() => {
-        this.reminderVisible = false;
-      }, 2000);
+      this.fetchSendReminderData(data.email)
+      
     }
   }
 
@@ -438,7 +437,8 @@ export class SuperAdminCompanyComponent implements OnInit {
       registrationDate: profile.registeredDate, 
       paymentDate: profile.paymentDate, 
       plan: profile.currentPlan, 
-      status: profile.status, 
+      status: profile.status,
+      location: profile.address || 'N/A',
       
     }));
   }
@@ -454,11 +454,12 @@ export class SuperAdminCompanyComponent implements OnInit {
         : 'N/A',
       plan: profile.currentPlan || 'N/A',
       status: profile.status,
-      location: profile.address || 'Location Not Available',
+      location: profile.address || 'N/A',
+      email:profile.email 
     }));
   }
 
-  onPageSubChange(e: any): void {
+    onPageSubChange(e: any): void {
     console.log({ e })
     // if (this.activeIndex === 0) {
     //   if (e.page + 1 !== this.filterPayload.pageOffSet || e.rows !== this.filterPayload.pageSize) {
@@ -476,18 +477,18 @@ export class SuperAdminCompanyComponent implements OnInit {
     //   }
     // }
     if (this.activeIndex === 0) {
-      this.firstSubscription = e.first;
-      this.rowsSubscription = e.rows;
+      // this.firstSubscription = e.first;
+      // this.rowsSubscription = e.rows;
 
       this.filterPayload.pageOffSet = e.page + 1;
-      this.filterPayload.pageSize = e.rows;
+      // this.filterPayload.pageSize = e.rows;
       this.fetchCompanyData();
     } else {
       this.firstRegistration = e.first;
       this.rowsRegistration = e.rows;
 
       this.filterRegisteredPayload.pageOffSet = e.page + 1;
-      this.filterRegisteredPayload.pageSize = e.rows;
+      // this.filterRegisteredPayload.pageSize = e.rows;
       this.fetchRegisterPendingCompanyProfiles();
     }
 
@@ -542,6 +543,26 @@ export class SuperAdminCompanyComponent implements OnInit {
 
     })
   }
+  fetchSendReminderData(email:any ):void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getSendReminder(email).subscribe({next:(response:any)=>{
+      
+      this.ngOnInit()
+      this.loadingService.hideLoading()
+      this.reminderVisible = true;
+      setTimeout(() => {
+        this.reminderVisible = false;
+      }, 2000);
+    },
+    error:(error)=>{
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail:'Failed to Sent the Reminder'
+      })
+    }
+  })
+  }
 
 
 
@@ -564,7 +585,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           this.totalRecords = response.data.totalRecords;
           this.companyStatusCount = response.data.companyStatusCount;
           this.planTypeCount = response.data.planTypeCount;
-  
+          
           // Map the response data to the desired format
           this.subCompanyList = this.mapResponseTosubCompanyList(response);
           this.subCompanyList.forEach((superData: any) => {
@@ -704,6 +725,7 @@ export class SuperAdminCompanyComponent implements OnInit {
           this.registerPendingCompanyProfiles = response.data.companyProfiles || [];
           this.companyStatusCount = response.data.companyStatusCount
           this.planTypeCount = response.data.planTypeCount
+          this.planTypeCount = response.data.totalRecords 
           this.registerPendingTotalPages = response.data.totalPages || 0;
           this.registerPendingTotalRecords = response.data.totalRecords || 0;
         }
@@ -786,7 +808,15 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   onPageSizeChange(event: any) {
     this.filterPayload.pageSize = event.value;
-    this.fetchCompanyProfiles();
+    this.filterRegisteredPayload.pageSize = event.value; 
+    this.rowsSubscription = event.value
+    this.rowsRegistration = event.value
+    
+    if(this.activeIndex === 0) {
+      this.fetchCompanyProfiles()
+    }else if (this.activeIndex == 1) {
+      this.fetchRegisterPendingCompanyProfiles();
+    }
   }
   onChangeSortBy(event: any, activeTabIndex: number) {
     // this.filterPayload.sortByNew = event.value == 'asc' ? true : false;

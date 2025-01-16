@@ -455,7 +455,7 @@ export class EditJobsComponent implements OnInit {
                 jobInterviewRounds.interviewerRelevantExperience =
                   jobInterviewRounds.interviewRoundSkills.map(
                     (val: any) =>
-                      this.applyMonthsToYearAndMonths(val.interviewerRelativeExperience*12)
+                      val.interviewerRelativeExperience
                   );
                 jobInterviewRounds.skills =
                   jobInterviewRounds.interviewRoundSkills.map(
@@ -3356,7 +3356,7 @@ export class EditJobsComponent implements OnInit {
     });
   }
 
-  getMandatorySkills(skills: any, mandatory: any, exp: any) {
+  getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
     let temp: any[] = [];
 
     if (skills?.length > 0 && mandatory?.length > 0 && exp?.length > 0) {
@@ -3369,7 +3369,13 @@ export class EditJobsComponent implements OnInit {
           let skillName =
             this.masterData?.skills?.find((c) => c.skillID === skills[index])
               ?.skillName ?? '';
-          temp.push(` ${skillName}(${exp[index]})`);
+          let experienceWithYrAndMonth;
+          if(interviewType == 2){
+            experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index]*12)
+          }else{
+            experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index])
+          }
+          temp.push(` ${skillName}(${experienceWithYrAndMonth})`);
         }
       });
     }
@@ -3959,7 +3965,7 @@ export class EditJobsComponent implements OnInit {
       expertTimeDuration: new FormControl(null),
       passPercentage: new FormControl(null),
       isRequired: new FormControl(isRequired ? isRequired : false),
-      candRelExperience: new FormControl(data.yearsOfExperience ?? null),
+      candRelExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience) ?? null),
       checked: new FormControl(data?.checked ? data.checked : true),
     });
 
@@ -4246,6 +4252,12 @@ export class EditJobsComponent implements OnInit {
   }
 
   applyMonthsToYearAndMonths(year: any): string {
+    if (year === undefined) {
+      return '';
+  }
+    if (typeof year === 'string' && (year.includes('yr') || year.includes('month'))) {
+      return year;
+    }
     if (year !== null) {
       const months = year;
       const years = Math.floor(months / 12);

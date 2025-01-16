@@ -588,4 +588,30 @@ export class SlotSelectionComponent {
   contactUs(){
     this.router.navigate(['/home'], { fragment: 'contact-us' });
   }
+
+  notify(){
+    this.spinnerService.showLoading();
+    this.commonService.notifyPocByEmail(this.token).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Point of contact notified successfully!'
+          });
+        }
+      }, error: (err: any) => {
+        this.spinnerService.hideLoading();
+        if(this.isBrowser){
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      }
+    })
+
+  }
 }

@@ -1,7 +1,7 @@
 import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { UserService } from '../../../shared/services/user.service';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -19,6 +19,8 @@ import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
+import { PaymentService } from '../../company/services/payment.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -198,15 +200,22 @@ export class InterviewerProfileComponent implements OnInit {
   containerName: any
   telephoneNumber: any
   interviewTypes!: IInterviewType[];
-
+  routeData: any
+  transactionStatus: any
+  paymentId: any;
 
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
     private otpVerificationService: OtpVerificationService,
+    private confirmationService: ConfirmationService,
     private commonService: CommonService,
     private companyService: CompanyService,
-    private spinnerService: LoadingSpinnerService) {
+    private spinnerService: LoadingSpinnerService,
+    private paymentService: PaymentService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {
   }
 
   openBasicUpdateModal() {
@@ -226,6 +235,20 @@ export class InterviewerProfileComponent implements OnInit {
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData()
+
+    this.route.queryParamMap.subscribe((e: any) => {
+      this.transactionStatus = e.params.payment_status;
+      this.paymentId = e.params.paymentid;
+      if (this.transactionStatus == 'success') {
+        let userDetailObject = { ...this.loginData }
+        userDetailObject.isPaymentDoneForIDVerification = true;
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject;
+        this.handleSuccess()
+      } else if (this.transactionStatus == 'error') {
+        this.handleError()
+      }
+    })
 
 
     this.store.select(selectMasterData)?.subscribe(masterData => {
@@ -1718,5 +1741,165 @@ export class InterviewerProfileComponent implements OnInit {
         skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
     });
   }
+
+  verifyProfile(){
+    this.spinnerService.showLoading();
+    this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
+      next: (data: any) => {
+        if(data.data){
+          this.spinnerService.hideLoading();
+          this.checkPayment();
+        } else {
+          this.spinnerService.hideLoading();
+          let userDetailObject = { ...this.loginData, isKYC: false }
+          localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          this.loginData = userDetailObject
+          this.router.navigate(['/interviewer/registration/3'])
+        }
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+    
+  }
+
+  goToPayment(){
+    this.spinnerService.showLoading();
+    let payload = {
+      paymentID: 0,
+      userID: this.loginData?.user.userID,
+      currency: 'usd',
+      createdBy: this.loginData?.user.email,
+      domain: window.location.origin,
+      returnURL: window.location.origin + '/interviewer/view-profile'
+  }
+    this.paymentService.idVerificationPayment(payload).subscribe({
+        next: (res: any) => {
+          this.spinnerService.hideLoading();
+            window.location.href = res.data;
+        }, error: (err: Error) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: this.userService.getErrorMassage()
+            });
+        }
+    })
+  }
+
+  checkPayment(){
+    this.commonService.getPaymentStatus(this.loginData.userID).subscribe({
+      next: (data: any) => {
+        this.spinnerService.hideLoading();
+        if(!data.data.allowForIDVerification){
+          this.confirmationService.confirm({
+            message: 'Are you sure you want to verify?',
+            header: 'ID Verification',
+            icon: 'pi pi-info-circle',
+            accept: () => {
+              this.goToPayment()
+             
+            },
+            reject: () => {}
+            })
+        } else {
+          this.getPlaidURL();
+        }
+      },
+      error: (error: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error verifying profile',
+          detail: error.error.message,
+          life: 2500
+        });
+      }
+    })
+  }
+
+  handleSuccess() {
+    console.log('success', this.paymentId)
+    this.spinnerService.showLoading();
+    let payload = {
+      paymentID: this.paymentId,
+      userID: this.loginData?.user.userID,
+      currency: 'usd',
+      createdBy: this.loginData?.user.email,
+      domain: window.location.origin
+    }
+    this.paymentService.sucessIdVerificationPayment(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+            setTimeout(() => {
+                this.toastService.add({
+                  severity: 'success',
+                  summary: 'Success',
+                  detail: res.message
+              });
+            })
+       this.getPlaidURL();
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+        this.spinnerService.hideLoading();
+      }
+    })
+  }
+
+  handleError() {
+    this.spinnerService.hideLoading()
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Payment failed'
+    });
+  }
+
+  getPlaidURL(){
+    let payload = {
+      userID: this.loginData?.user?.userID,
+      selfieImage: '',
+      documentImage: '',
+      createdBy: this.loginData?.user.email,
+      userReferences: '',
+    };
+    this.commonService.getPlaidVerificationLink(payload).subscribe({
+      next: (response: any) => {
+          this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'KYC verification',
+          detail: response?.message,
+          life: 3000
+        });
+        let userDetailObject = { ...this.loginData }
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject
+        window.location.href = response.data.shareable_url;
+        this.spinnerService.hideLoading()
+      }, error: (err: any) => {
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'KYC verification error',
+          detail: error,
+          life: 3000
+        });
+        this.spinnerService.hideLoading()
+      }
+    })
+  }
+
 
 }

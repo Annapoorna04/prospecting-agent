@@ -25,7 +25,7 @@ export class SuperAdminServiceService {
     return this.httpClient.post<RegisterCompany>(aggeBaseUrl, registercomapany)
   }
   getStatisticsData(companyId:string | undefined):Observable<any>{
-    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics??companyID=${companyId}`;
+    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics?companyID=${companyId}`;
     return this.httpClient.get<StatisticData>(aggeBaseUrl)
   }
   getPaymentHistoryData(paymentHistoryPayload:paymentHistoryPayload|{}):Observable <any>{
@@ -36,10 +36,40 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
-
+  getBlockedData (userID:string| undefined ):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?userID=${userID}`
+    return this.httpClient.get(aggBaseUrl)
+  }
   getActivateData (companyId:string | undefined): Observable <any>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
+  
+  getJobseekersData(viewJobseeker:jobSeekersData| {}):Observable<jobSeekersData>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`
+    return this.httpClient.post<jobSeekersData>(aggBaseUrl,viewJobseeker)
+  }
+
+  getSendReminder(email:string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail?email=${email}`
+    return this.httpClient.get (aggBaseUrl)
+  }
 }
   
+
+export interface jobSeekersData{
+    searchParameter: string,
+    location: [],
+    skills:[],
+    minExp: number,
+    maxExp: number,
+    minSal: number,
+    maxSal: number,
+    currentCompany: string,
+    currentDesignation: string,
+    departmentAndRole: [],
+    industry: [ ],
+    pageOffSet: number,
+    pageSize: number,
+    sortBy: string
+}

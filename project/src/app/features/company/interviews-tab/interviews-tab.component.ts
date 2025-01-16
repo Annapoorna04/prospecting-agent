@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-interviews-tab',
@@ -10,7 +11,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class InterviewsTabComponent {
   @Input() fromInnerTab = false
   activeTabIndex = 0;
-  constructor(private router: Router, private route: ActivatedRoute) { }
+  companyID: any;
+  constructor(private router: Router,
+     private route: ActivatedRoute,
+     private userService: UserService
+    ) { 
+      this.companyID = this.userService.getLoginData()
+      this.companyID = this.companyID.companyID
+    }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {

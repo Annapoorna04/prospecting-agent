@@ -108,6 +108,7 @@ export interface UserData {
     modifiedDate: string;
     isActive: boolean;
     isDeleted: boolean;
+    isIDVerified: boolean;
 }
 
 export interface UserSkill {
