@@ -1,8 +1,23 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Inject, Input, input, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CoreModule } from "../../../core/core.module";
 import { SharedModule } from "../../../shared/shared.module";
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Panel } from 'primeng/panel';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { jobSeekersData, SuperAdminServiceService } from '../super-admin-service.service';
+import { response } from 'express';
+import { subscribe } from 'diagnostics_channel';
+import { CommonService } from '../../../shared/services/common.service';
+import { environment } from '../../../../environments/environment';
+import { number } from 'card-validator';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { IAppState } from '../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { isPlatformBrowser } from '@angular/common';
+import { MessageService } from 'primeng/api';
+
 
 @Component({
   selector: 'hb-super-admin-jobseekers',
@@ -10,6 +25,7 @@ import { Panel } from 'primeng/panel';
   styleUrl: './super-admin-jobseekers.component.scss'
 })
 export class SuperAdminJobseekersComponent {
+  @Input() userId!:string;
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePane2') toggleablePane2: Panel | any;
@@ -18,98 +34,10 @@ export class SuperAdminJobseekersComponent {
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
-  filterForm: FormGroup = new FormGroup({})// For search input
   // isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
-  candidateList: any[] = [
-    {
-      name: 'John Doe',
-      experience: 5,
-      expectedSalary: 120000,
-      currentLocationCityID: 101,
-      profilePhoto: 'https://via.placeholder.com/80',
-      employments: [
-        { companyName: 'Tech Solutions Ltd.', jobTitle: 'Senior Developer' }
-      ],
-      preferedLocationCityID: [102, 105],
-      skills: [{ skillName: 'Angular' }, { skillName: 'TypeScript' }, { skillName: 'Node.js' }],
-      number: '+1-123-456-7890',
-      email: 'john.doe@example.com',
-      checked: false,
-      educations: [
-        { degreeID: 1, school: 'University of Technology' }
-      ]
-    },
-    {
-      name: 'Jane Smith',
-      experience: 3,
-      expectedSalary: 90000,
-      currentLocationCityID: 102,
-      profilePhoto: 'https://via.placeholder.com/80',
-      employments: [
-        { companyName: 'InnovateX Inc.', jobTitle: 'Frontend Developer' }
-      ],
-      preferedLocationCityID: [101],
-      skills: [{ skillName: 'React' }, { skillName: 'Redux' }, { skillName: 'CSS' }],
-      number: '+1-987-654-3210',
-      email: 'jane.smith@example.com',
-      checked: false,
-      educations: [
-        { degreeID: 2, school: 'Creative Design Academy' }
-      ]
-  
-    },
-    {
-      name: 'Michael Johnson',
-      experience: 7,
-      expectedSalary: 150000,
-      currentLocationCityID: 103,
-      profilePhoto: 'https://via.placeholder.com/80',
-      employments: [
-        { companyName: 'CloudSoft Corp.', jobTitle: 'Tech Lead' }
-      ],
-      preferedLocationCityID: [104, 105],
-      skills: [{ skillName: 'AWS' }, { skillName: 'DevOps' }, { skillName: 'Python' }],
-      number: '+1-555-666-7777',
-      email: 'michael.johnson@example.com',
-      checked: false,
-      educations: [
-        { degreeID: 3, school: 'Global IT University' }
-      ]
-    },
-    {
-      name: 'Emily Davis',
-      experience: 2,
-      expectedSalary: 70000,
-      currentLocationCityID: 104,
-      profilePhoto: 'https://via.placeholder.com/80',
-      employments: [
-        { companyName: 'NextGen Systems', jobTitle: 'Junior Developer' }
-      ],
-      preferedLocationCityID: [101, 103],
-      skills: [{ skillName: 'HTML' }, { skillName: 'CSS' }, { skillName: 'JavaScript' }],
-      number: '+1-222-333-4444',
-      email: 'emily.davis@example.com',
-      checked: false,
-      educations: []
-    },
-    {
-      name: 'Emily Davis',
-      experience: 2,
-      expectedSalary: 70000,
-      currentLocationCityID: 104,
-      profilePhoto: 'https://via.placeholder.com/80',
-      employments: [
-        { companyName: 'NextGen Systems', jobTitle: 'Junior Developer' }
-      ],
-      preferedLocationCityID: [101, 103],
-      skills: [{ skillName: 'HTML' }, { skillName: 'CSS' }, { skillName: 'JavaScript' }],
-      number: '+1-222-333-4444',
-      email: 'emily.davis@example.com',
-      checked: false,
-      educations: []
-    },
-    
-  ];
+
+  candidateList: any = []
+  viewJobseeker!: jobSeekersData
   pageSizeList = [{ value: 10 }, { value: 20 }, { value: 50 }];
   sortByList = [{ name: 'Name', value: 'name' }, { name: 'Experience', value: 'experience' }];
   selectAllChecked = false;
@@ -118,49 +46,44 @@ export class SuperAdminJobseekersComponent {
   locationTemp: any
   totalRecords: number = 0;
   seletedNumber: any
-  isBlocked: boolean = false;
+  isBlocked: {[key:number]:boolean}= {};
   paginationArray: any[] = []
-  departmentTemp: string = ''; // Search term for filtering departments
+  departmentTemp: any // Search term for filtering departments
   showExtraDepartment: boolean = false;
   industryTemp: string = ''; // Search term for filtering industries
   showExtraInductry: boolean = false;
   selectAllState: boolean = false;
   first: number = 1;
   rows: number = 10;
-  locationFilterList = [
-    { cityID: 1, cityName: 'New York', count: 150, display: true },
-    { cityID: 2, cityName: 'Los Angeles', count: 120, display: true },
-    { cityID: 3, cityName: 'Chicago', count: 90, display: true },
-    { cityID: 4, cityName: 'Houston', count: 80, display: true },
-    { cityID: 5, cityName: 'San Francisco', count: 60, display: true },
-    { cityID: 6, cityName: 'Miami', count: 45, display: true },
-    { cityID: 7, cityName: 'Boston', count: 40, display: true },
-    { cityID: 8, cityName: 'Seattle', count: 35, display: true },
-    { cityID: 9, cityName: 'Denver', count: 30, display: true },
-    { cityID: 10, cityName: 'San Diego', count: 25, display: true }
-  ]
-  departmentFilterList = [
-    { departmentID: 1, departmentName: 'Engineering', count: 120, display: true, checked: false },
-    { departmentID: 2, departmentName: 'Human Resources', count: 45, display: true, checked: false },
-    { departmentID: 3, departmentName: 'Marketing', count: 78, display: true, checked: false },
-    { departmentID: 4, departmentName: 'Finance', count: 56, display: true, checked: false },
-    { departmentID: 5, departmentName: 'Sales', count: 89, display: true, checked: false },
-    { departmentID: 6, departmentName: 'Product Management', count: 34, display: true, checked: false },
-    { departmentID: 7, departmentName: 'Customer Support', count: 67, display: true, checked: false }
-  ];
-  IndustryFilterList = [
-    { industryID: 1, industryName: 'Information Technology', count: 200, display: true, checked: false },
-    { industryID: 2, industryName: 'Healthcare', count: 150, display: true, checked: false },
-    { industryID: 3, industryName: 'Finance', count: 130, display: true, checked: false },
-    { industryID: 4, industryName: 'Education', count: 100, display: true, checked: false },
-    { industryID: 5, industryName: 'Manufacturing', count: 90, display: true, checked: false },
-    { industryID: 6, industryName: 'Retail', count: 85, display: true, checked: false },
-    { industryID: 7, industryName: 'Transportation', count: 70, display: true, checked: false },
-    { industryID: 8, industryName: 'Construction', count: 50, display: true, checked: false }
-  ];
+  skillsTemp: any
+  departmentFilterListMaster: any = []
+  departmentFilterList: any = []
+  locationFilterList: any = []
+  locationFilterListMaster: any = []
+  IndustryFilterList: any = []
+  IndustryFilterListMaster: any = []
+  skillsFilterList: any = []
+  skillsFilterListMaster: any = []
+  dialogVisible: boolean = false;
+  selectedId: any = null;
+  selectedCandidate : any;
+  dialogMessage = ''; 
+  viewJobseekerForm: FormGroup = new FormGroup({})
+  masterData: IMasterData = getDefaultMasterData();
+  images = {
+    dummy: `${environment.imageSrc}/dummy-user.png`
+  };
   jobPostInterviewFormGroup: any;
+
+
   constructor(
     private fb: FormBuilder,
+    private loadingService: LoadingSpinnerService,
+    private superAdminServiceService: SuperAdminServiceService,
+    private commonService: CommonService,
+    private store: Store<IAppState>,
+    private toastService: MessageService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.jobPostInterviewFormGroup = this.fb.group({
       jobPostCode: [''],
@@ -171,9 +94,45 @@ export class SuperAdminJobseekersComponent {
       duration: ['']
     });
   }
-  ngOnInit() {
+  ngOnInit(): void {
+    this.store.select(selectMasterData).subscribe(masterData => {
+      this.masterData = masterData
+      this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
+      this.departmentFilterList = this.departmentFilterList.map((department: any) => {
+        let temp = { ...department }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
+      this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
+        let temp = { ...industry }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
+      this.locationFilterList = this.locationFilterList.map((city: any) => {
+        let temp = { ...city }
+        temp.count = 0
+        temp.display = false
+        return temp
+      })
+
+      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
+      this.skillsFilterList = this.skillsFilterList.map((city: any) => {
+        let temp = { ...city }
+        temp.count = 0
+        temp.display = true
+        return temp
+      })
+      this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+
+    })
     this.buildForm();
-    this.fetchAllCandidate();
+    this.fetchCandidate()
   }
   ngAfterViewInit(): void {
     this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
@@ -193,136 +152,326 @@ export class SuperAdminJobseekersComponent {
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
   }
-  searchLocation(event: Event) {
-    const query = this.locationTemp.toLowerCase();
-    this.locationFilterList.forEach(location => {
-      location.display = location.cityName.toLowerCase().includes(query);
-    });
+  fetchCandidate() {
+    this.loadingService.showLoading();
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-seeker-filter", JSON.stringify(this.viewJobseekerForm.value));
+    }
+    this.superAdminServiceService.getJobseekersData(this.viewJobseekerForm.value).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading()
+        Object.keys(data.data).forEach((key: any) => {
+          if (Array.isArray(data.data[key])) {
+            this.setValueCount(data.data[key])
+          }
+        })
+        this.paginationArray = []
+        // this.candidateList = []
+        this.candidateList = data.data.searchCandidatesDTO
+        this.totalRecords = data.data.totalRecords
+        this.candidateList = this.candidateList.map((e: any) => {
+          let formObject = { ...e }
+          if (formObject?.profilePhoto) {
+            this.commonService.getFiles(formObject.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  formObject['profilePhoto'] = url
+                }
+
+                img.onerror = () => {
+                  URL.revokeObjectURL(url);
+                  formObject['profilePhoto'] = this.images.dummy;
+                }
+              },
+              error: (err) => {
+                formObject['profilePhoto'] = this.images.dummy;
+              }
+            })
+          } else {
+            formObject['profilePhoto'] = this.images.dummy;
+          }
+          return formObject
+        })
+
+        for (let i = 1; i <= data.data.totalPages; i++) {
+          this.paginationArray.push(i)
+        }
+        this.loadingService.hideLoading()
+      },
+      error: (err: any) => {
+        //console.log(err);
+        this.loadingService.hideLoading()
+      }
+    })
 
   }
-  searchDepartment(event: any) {
-    const searchValue = this.departmentTemp.toLowerCase();
-    this.departmentFilterList.forEach((data) => {
-      data.display = data.departmentName.toLowerCase().includes(searchValue);
-    });
+  setValueCount(data: any) {
+    if (data.length == 0) return
+    let temp = Object.keys(data[0])[0]
+    if (temp.startsWith('department')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.departmentFilterList?.findIndex((department: any) => element.departmentID === department.departmentID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.departmentFilterList = formObject
+          this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
+        }
+      });
+    }
+
+    if (temp.startsWith('industry')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.IndustryFilterList?.findIndex((industry: any) => element.industryID === industry.industryID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.IndustryFilterList = formObject
+          this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
+        }
+      });
+    }
+
+    if (temp.startsWith('location')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.locationFilterList?.findIndex((cities: any) => element.locationID === cities.cityID)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.locationFilterList = formObject
+          this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
+        }
+      });
+    }
+
+    this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
+
   }
-  DepartmentClicked(event: any, department: any) {
-    department.checked = event.target.checked;
-    console.log('Selected Departments:', this.getSelectedDepartments());
+  searchLocation(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.locationFilterList = temp
+    }
+    else {
+      this.locationFilterList = this.locationFilterListMaster
+    }
+
   }
-  getSelectedDepartments() {
-    return this.departmentFilterList.filter((dept) => dept.checked);
+
+  searchDepartment(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.departmentName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.departmentFilterList = temp
+    }
+    else {
+      this.departmentFilterList = this.departmentFilterListMaster
+    }
   }
-  getCheckedDepartment(departmentID: number): boolean {
-    const dept = this.departmentFilterList.find((d) => d.departmentID === departmentID);
-    return dept ? dept.checked : false;
+  DepartmentClicked(e: any, data: any) {
+    let temp: any = this.viewJobseekerForm.value.departmentAndRole
+    if (e.target.checked) {
+      temp.push(data.departmentName)
+      this.viewJobseekerForm.get('departmentAndRole')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp?.findIndex((element: any) => element === data.departmentName)
+      temp.splice(ind, 1)
+      this.viewJobseekerForm.get('departmentAndRole')?.setValue(temp)
+    }
+    // getSelectedDepartments() {
+    //   return this.departmentFilterList.filter((dept) => dept.checked);
+    // }
+  }
+  getCheckedDepartment(id: any) {
+    let temp = this.viewJobseekerForm.value.departmentAndRole
+    let ind = 0
+    ind = temp?.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
   }
   getDepartmentCount(): number {
     return this.departmentFilterList.length;
   }
   buildForm() {
-    this.filterForm = this.fb.group({
-      searchParameter: [''],
+    this.viewJobseekerForm = this.fb.group({
+      searchParameter: '',
       location: [[]],
       skills: [[]],
-      minExp: [0],
-      maxExp: [''],
-      minSal: [0],
-      maxSal: [''],
-      currentCompany: [''],
-      currentDesignation: [''],
+      minExp: 0,
+      maxExp: 0,
+      minSal: 0,
+      maxSal: 0,
+      currentCompany: '',
+      currentDesignation: '',
       departmentAndRole: [[]],
       industry: [[]],
-      pageOffSet: [1],
-      pageSize: [10],
-      sortBy: ['Experience_Asc']
+      pageOffSet: 1,
+      pageSize: 10,
+      sortBy: 'Experience_Asc'
     })
+
   }
-  getCheckedLocation(cityID: number): boolean {
-    return false;
+  getCheckedLocation(id: any) {
+    let temp = this.viewJobseekerForm.value.location
+    let ind = 0
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
   }
-  locationClicked(event: Event, location: any) {
-    console.log('Location clicked:', location);
+  locationClicked(e: any, data: any) {
+    let temp: any = this.viewJobseekerForm.value.location || [];
+    if (e.target.checked) {
+      temp.push(data.cityID)
+      this.viewJobseekerForm.get('location')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp?.findIndex((element: any) => element === data.cityID)
+      temp.splice(ind, 1)
+      this.viewJobseekerForm.get('location')?.setValue(temp)
+    }
   }
   getLocationCount(): number {
-    return this.locationFilterList.filter(location => location.display).length;
+    let count = 0
+    if (this.locationFilterList.length > 0) {
+      this.locationFilterList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
   }
-  searchIndustry(event: any) {
-    const searchValue = this.industryTemp.toLowerCase();
-    this.IndustryFilterList.forEach((data) => {
-      data.display = data.industryName.toLowerCase().includes(searchValue);
-    });
+  searchIndustry(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.IndustryFilterList = temp
+    }
+    else {
+      this.IndustryFilterList = this.IndustryFilterListMaster
+    }
   }
 
-  getCheckedIndustry(industryID: number): boolean {
-    const industry = this.IndustryFilterList.find((d) => d.industryID === industryID);
-    return industry ? industry.checked : false;
+  getCheckedIndustry(id: any) {
+    let temp = this.viewJobseekerForm.value.industry
+    let ind = 0
+    ind = temp?.findIndex((element: any) => element === id)
+    if (ind != -1) {
+      return true
+    }
+    return false
   }
 
-  IndustryClicked(event: any, industry: any) {
-    industry.checked = event.target.checked;
-    console.log('Selected Industries:', this.getSelectedIndustries());
+  IndustryClicked(e: any, data: any) {
+    let temp: any = this.viewJobseekerForm.value.industry
+    if (e.target.checked) {
+      temp.push(data.industryID)
+      this.viewJobseekerForm.get('industry')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp?.findIndex((element: any) => element === data.industryID)
+      temp.splice(ind, 1)
+      this.viewJobseekerForm.get('industry')?.setValue(temp)
+    }
   }
-
-  getSelectedIndustries() {
-    return this.IndustryFilterList.filter((industry) => industry.checked);
-  }
+  // getSelectedIndustries() {
+  //   return this.IndustryFilterList.filter((industry) => industry.checked);
+  // }
 
   getIndustryCount(): number {
     return this.IndustryFilterList.length;
   }
   onApplyFilterClick() {
-    this.filterForm.get('pageOffSet')?.setValue(1);
-    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
+    this.viewJobseekerForm.get('pageOffSet')?.setValue(1);
+    this.viewJobseekerForm.get('searchParameter')?.setValue(this.viewJobseekerForm.get('searchParameter')?.value.trim());
+    this.fetchCandidate()
   }
   onClearFilterClick() {
     this.buildForm()
-    this.filterForm.get('pageOffSet')?.setValue(1)
+    this.viewJobseekerForm.get('pageOffSet')?.setValue(1)
     this.locationTemp = ''
     this.departmentTemp = ''
     this.industryTemp = ''
     this.searchDepartment('')
     this.searchIndustry('')
+    this.fetchCandidate()
   }
-  onSelectAll(event: any): void {
-    this.candidateList.forEach(data => {
+  onSelectAll(e: any): void {
+    this.candidateList.forEach((data: { selected: boolean; }) => {
       data.selected = this.selectAllState; 
     });
 
   }
   onCheckboxChange(data: any) {
     console.log(`${data.name} selection state:`, data.selected);
-  
+
     // Check if "Select All" should be updated
-    const allSelected = this.candidateList.every(item => item.selected);
-    const noneSelected = this.candidateList.every(item => !item.selected);
-  
-    if (allSelected) {
-      this.selectAllState = true; // All checkboxes are selected
-    } else if (noneSelected) {
-      this.selectAllState = false; // None of the checkboxes are selected
-    } else {
-      this.selectAllState = false; // Partial selection
-    }
+    // const allSelected = this.candidateList.every(item => item.selected);
+    // const noneSelected = this.candidateList.every(item => !item.selected);
+
+    // if (allSelected) {
+    //   this.selectAllState = true; // All checkboxes are selected
+    // } else if (noneSelected) {
+    //   this.selectAllState = false; // None of the checkboxes are selected
+    // } else {
+    //   this.selectAllState = false; // Partial selection
+    // }
   }
 
-  fetchAllCandidate() {
-    // Call API to fetch candidates
-    console.log('Fetching candidates...');
+
+
+  toggleBlockStatus( event: Event,appliedListData:any ): void {
+    event.preventDefault(); 
+    this.dialogVisible = true;
+    this.selectedId = appliedListData; 
+    // this.isBlocked[id] = !this.isBlocked[id];
+    this.dialogMessage =  appliedListData.isBlocked
+      ? 'Are you sure you want to Unblock?'
+      : 'Are you sure you want to Block?';
+      this.selectedId = appliedListData;
+      // this.selectedCandidate = data ;
   }
-  
-toggleBlockStatus(): void {
-  console.log('Current Status:', this.isBlocked ? 'Blocked' : 'Unblocked');
-}
 
   onPageSizeChange() {
     // Handle page size change
     console.log('Page size changed');
   }
 
-  toggleSelectAll() {
-    this.candidateList.forEach(candidate => candidate.checked = this.selectAllChecked);
-  }
+  // toggleSelectAll() {
+  //   this.candidateList.forEach(candidate => candidate.checked = this.selectAllChecked);
+  // }
 
   redirectTo(candidate: any) {
     console.log('Redirecting to candidate details:', candidate);
@@ -332,11 +481,82 @@ toggleBlockStatus(): void {
     console.log('Contact Details:', candidate?.number || 'N/A', candidate?.email || 'N/A');
   }
   onPageChange(event: any) {
-    console.log(event) 
+    console.log(event)
     this.first = event.first;
     this.rows = event.rows;
+    this.fetchCandidate()
 
   }
+  onConfirm() {
+    // this.isBlocked[id] = !this.isBlocked[id];
+    if (this.selectedId != null) {
+      this.selectedId.isBlocked = !this.selectedId.isBlocked;
+      if (this.selectedId.isBlocked) {
+        this.fetchBlockCandidate(this.selectedId);
+      } else {
+        this.fetchUnblockCandidate(this.selectedId);
+      }
+    }
+    // if(this.selectedId.isBlocked?.toLowerCase() === 'block'){
+    //   this.fetchBlockCandidate(this.selectedId.isBlocked)
+    // }else if ( this.selectedId.isBlocked?.toLowerCase() === 'unblocked'){
+    //   this.fetchUnblockCandidate(this.selectedId.isBlocked)
+    // }
+    this.dialogVisible = false; 
+    this.selectedId = null; 
+  }
+  onCancel() {
+    this.dialogVisible = false;
+  }
+  
+  fetchBlockCandidate(user: any): void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getBlockedData(this.candidateList.find((candidate:any)=>candidate.userID===user.userID).userID).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: 'Blocked Candidate Successfully',
+        });
+        this.ngOnInit()
+        this.loadingService.hideLoading()
+
+      },
+      error: (error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to fetch Deactivate Data',
+        });
+        this.loadingService.hideLoading()
+      },
+    })
+  }
+  fetchUnblockCandidate(companyId: string): void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getActivateData(companyId).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: 'Unblocked Candidate Successfully',
+        });
+        this.ngOnInit()
+        this.loadingService.hideLoading()
+
+      },
+      error: (error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to fetch Activate Data ',
+        });
+        this.loadingService.hideLoading()
+      },
+
+    })
+  }
+
 }
 
 

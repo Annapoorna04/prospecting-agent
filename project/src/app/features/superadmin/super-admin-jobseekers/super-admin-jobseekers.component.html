@@ -1,28 +1,28 @@
 <div class="page-container">
-    
+
     <div class="page-content color-bg" style="overflow:unset">
-<hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+        <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
         <div style="margin-top:20px">
             <div style="padding: 20px" class="d-flex flex-row justify-content-between">
                 <span style="font-size: 24px;font-weight: 500;">Job Seekers</span>
-                
+
             </div>
-            <div class="container-fluid row mt-4" style="height: 100%;" [formGroup]="filterForm">
+            <div class="container-fluid row mt-4" style="height: 100%;" [formGroup]="viewJobseekerForm">
                 <div class="col-lg-3">
                     <div class="title filter-panel sticky-filter">
                         <div class="d-flex">
                             <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
-                            xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-                            <rect width="22" height="22" fill="url(#pattern0)" />
-                            <defs>
-                                <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
-                                    <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
-                                </pattern>
-                                <image id="image0_2304_27209" width="512" height="512"
-                                    xlink:href="data:image/png;base64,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" />
-                            </defs>
-                        </svg>
-                        <h3 class="mb-0">Filter</h3>
+                                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                                <rect width="22" height="22" fill="url(#pattern0)" />
+                                <defs>
+                                    <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
+                                        <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
+                                    </pattern>
+                                    <image id="image0_2304_27209" width="512" height="512"
+                                        xlink:href="data:image/png;base64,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" />
+                                </defs>
+                            </svg>
+                            <h3 class="mb-0">Filter</h3>
                         </div>
                         <hr>
                         <div class="p-input-icon-right w-100">
@@ -133,7 +133,7 @@
                             <div class="d-flex flex-column">
                                 <div class="p-input-icon-right w-100">
                                     <i class="pi pi-search"></i>
-                                    <input pInputText type="text" formControlName="currentDesignation"
+                                    <input pInputText type="" formControlName="currentDesignation"
                                         placeholder="Search designation" style="padding-right: 35px;" />
                                 </div>
                             </div>
@@ -220,7 +220,8 @@
                         <hr>
                         <div class="mt-auto apply-clear-filter">
                             <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                                class="p-element p-button-primary  p-button p-component apply-filter-btn" style="width: 100%;">
+                                class="p-element p-button-primary  p-button p-component apply-filter-btn"
+                                style="width: 100%;">
                                 <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
                                 <span>Apply Filter</span>
                             </button>
@@ -233,22 +234,18 @@
                     </div>
                 </div>
                 <div class="col-lg-9">
-                    
+
                     <div class="d-flex flex-wrap flex-row w-full tile tab-tile justify-content-between"
                         style="gap: 20px;">
                         <div class="d-flex flex-row align-items-center flex-wrap" style="gap: 10px;">
                             <!-- Select All Checkbox -->
                             <div class="d-flex align-items-center" style="gap: 4px;">
-                              <p-checkbox 
-                                [(ngModel)]="selectAllState" 
-                                [ngModelOptions]="{standalone: true}" 
-                                [binary]="true"
-                                inputId="selectAllCheckbox" 
-                                (onChange)="onSelectAll($event)">
-                              </p-checkbox>
-                              <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
+                                <p-checkbox [(ngModel)]="selectAllState" [ngModelOptions]="{standalone: true}"
+                                    [binary]="true" inputId="selectAllCheckbox" (onChange)="onSelectAll($event)">
+                                </p-checkbox>
+                                <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
                             </div>
-                            
+
                             <!-- Bulk Action Dropdown -->
                             <!-- <div>
                               <hb-dropdown 
@@ -261,32 +258,33 @@
                                 placeholder="Bulk action">
                               </hb-dropdown>
                             </div> -->
-                          </div>
+                        </div>
 
                         <div class="center-text" style="gap:10px">
-                             <!-- <p-checkbox name="pizza" value="Cheese"
+                            <!-- <p-checkbox name="pizza" value="Cheese"
                                 [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
                             <span>Select All</span> -->
                         </div>
 
 
-                        
+
                         <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
                             <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
-                                <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap"
+                                    style="gap: 20px;">
                                     <!-- Select All Checkbox and Bulk Action -->
-                                
+
                                     <!-- Show and Sort By Options -->
-                                   
-                                  </div>
+
+                                </div>
                                 <span class="applied-jobs-body center-text">
                                     <span>
                                         Show
                                     </span>
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
                                             formControlName="pageSize"
-                                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)" optionValue="value"
-                                            (onChange)="fetchAllCandidate()"></p-dropdown></span>
+                                            (onChange)="viewJobseekerForm.get('pageOffSet')?.setValue(1)"
+                                            optionValue="value" (onChange)="fetchCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
                             <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
@@ -294,9 +292,10 @@
                                     <span style="white-space: nowrap;">
                                         Sort By
                                     </span>
-                                    <span style="width: 68%;"><p-dropdown [options]="sortByList" optionLabel="name"
-                                            formControlName="sortBy" optionValue="value"
-                                            (onChange)="fetchAllCandidate()"></p-dropdown></span>
+                                    <span style="width: 68%;">
+                                        <p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                            optionValue="value" placeholder="Experience"
+                                            (onChange)=" fetchCandidate()"></p-dropdown></span>
                                 </span>
                             </div>
 
@@ -311,20 +310,17 @@
                     <div *ngIf="candidateList.length > 0"
                         style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
 
-                        <div *ngFor="let appliedListData of candidateList"
+                        <div *ngFor="let appliedListData of candidateList; let i = index"
                             class="tile tab-tile d-flex flex-row w-full gap-2">
                             <div class="">
                                 <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                                     [ngModelOptions]="{standalone: true}"></p-checkbox> -->
-                                    <div class="me-3">
-                                        <p-checkbox 
-                                          [inputId]="'checkbox-' + appliedListData.selected"
-                                          [(ngModel)]="appliedListData.selected" 
-                                          [ngModelOptions]="{standalone: true}" 
-                                          (onChange)="onCheckboxChange(appliedListData)"
-                                          [binary]="true">
-                                        </p-checkbox>
-                                      </div>
+                                <div class="me-3">
+                                    <p-checkbox [inputId]="'checkbox-' + appliedListData.selected"
+                                        [(ngModel)]="appliedListData.selected" [ngModelOptions]="{standalone: true}"
+                                        (onChange)="onCheckboxChange(appliedListData)" [binary]="true">
+                                    </p-checkbox>
+                                </div>
                             </div>
                             <div class="w-100">
                                 <div class="w-100 applied-jobs-head-details">
@@ -336,47 +332,50 @@
                                                     style="font-weight: 600;font-size: 24px;cursor: pointer;overflow-wrap: anywhere;"
                                                     (click)="redirectTo(appliedListData)">
                                                     {{appliedListData?.name | customtitlecase}}</span>
-                                                     <!-- <span *ngIf="isScreenSizeGreaterThan500"
+                                                <!-- <span *ngIf="isScreenSizeGreaterThan500"
                                             [ngStyle]="{'font-weight': '600', 'color': user.isVerified ? '' : 'white'}">
                                             {{user.isVerified ? 'Verified' : 'Not Verified'}}
                                         </span> -->
-                                                    <div class="col-lg-4 col-md-6">
-                                                        <div class="d-flex align-items-center">
-                                                          <!-- Left Label -->
-                                                          <label   [ngClass]="{'text-success': isBlocked,}"for="jobseeker-toggle" class="me-2 mb-0" style ="color: #28a745;">Unblock</label>
-                                                      
-                                                          <!-- Toggle Switch -->
-                                                          <label class="switch">
+                                                <div class="col-lg-4 col-md-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <!-- Left Label -->
+                                                        <label
+                                                            [ngClass]="{'text-success': !isBlocked[appliedListData.id]}"
+                                                            for="jobseeker-toggle" class="me-2 mb-0"
+                                                            style="color: #28a745;">
+                                                            {{ isBlocked[appliedListData.id] ? 'Block' : 'Unblock' }}
+                                                        </label>
+
+                                                        <!-- Toggle Switch -->
+                                                        <label class="switch">
                                                             <input 
                                                               type="checkbox" 
-                                                              id="jobseeker-toggle" 
-                                                              [required]="true" 
-                                                              [(ngModel)]="isBlocked" 
-                                                              (ngModelChange)="toggleBlockStatus()" 
-                                                              [ngModelOptions]="{standalone: true}">
+                                                              [id]="'jobseeker-toggle'+i" 
+                                                              (click)="toggleBlockStatus($event, appliedListData)"
+                                                              [checked]="appliedListData.isBlocked"
+                                                            >
                                                             <div class="slider round"></div>
                                                           </label>
-                                                      
-                                                          <!-- Right Label -->
-                                                          <span 
-                                                            class="ms-2 mb-0 text-danger" 
-                                                            [ngClass]="{'text-danger': isBlocked, }">
-                                                            {{ isBlocked ? 'Block' : 'blocked' }}
-                                                          </span>
-                                                        </div>
-                                                        
-                                                        <!-- Error Message -->
-                                                        <ng-container errorMessages>
-                                                          <small 
-                                                            class="block text-danger"
+
+                                                        <!-- Right Label -->
+                                                        <span 
+                                                        class="ms-2 mb-0 text-danger" 
+                                                        [ngClass]="{'text-danger': isBlocked[appliedListData.id]}">
+                                                        {{ isBlocked[appliedListData.id] ? 'Unblock' : 'Blocked' }}
+                                                      </span>
+                                                    </div>
+
+                                                    <!-- Error Message -->
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger"
                                                             *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">
                                                             This field cannot be left blank.
-                                                          </small>
-                                                        </ng-container>
-                                                      </div>
-                                            </div> 
-                                            
-                                              
+                                                        </small>
+                                                    </ng-container>
+                                                </div>
+                                            </div>
+
+
                                             <div class="d-flex flex-row gap-4 flex-wrap" style="margin-top: 10px;">
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
@@ -390,7 +389,7 @@
 
                                                 <div class="d-flex flex-row">
                                                     <span class="center-text"><span class="material-symbols-outlined">
-                                                        attach_money
+                                                            attach_money
                                                         </span>{{appliedListData?.expectedSalary |
                                                         numberWithCommas}}</span>
                                                 </div>
@@ -447,24 +446,24 @@
 
 
                                             <div class="applied-jobs-body-head"> Key Skills</div>
-                                                <div class="applied-jobs-body-value" style="gap: 10px;">
+                                            <div class="applied-jobs-body-value" style="gap: 10px;">
 
-                                                    <div *ngIf="appliedListData.skills.length == 0;">
-                                                        N/A
-                                                    </div>
-
-                                                    <ng-container *ngIf="appliedListData.skills.length > 0;">
-                                                        <div style="display: flex;flex-wrap: wrap;">
-                                                            <span
-                                                                *ngFor="let skillData of appliedListData.skills;let last = last"
-                                                                style="white-space: nowrap;overflow-wrap: anywhere;">
-                                                                {{skillData?.skillName}} <ng-container
-                                                                    *ngIf="!last">|</ng-container>
-                                                            </span>
-                                                        </div>
-                                                    </ng-container>
-
+                                                <div *ngIf="appliedListData.skills.length == 0;">
+                                                    N/A
                                                 </div>
+
+                                                <ng-container *ngIf="appliedListData.skills.length > 0;">
+                                                    <div style="display: flex;flex-wrap: wrap;">
+                                                        <span
+                                                            *ngFor="let skillData of appliedListData.skills;let last = last"
+                                                            style="white-space: nowrap;overflow-wrap: anywhere;">
+                                                            {{skillData?.skillName}} <ng-container
+                                                                *ngIf="!last">|</ng-container>
+                                                        </span>
+                                                    </div>
+                                                </ng-container>
+
+                                            </div>
 
 
 
@@ -566,12 +565,8 @@
                                 {{i}}
                             </div> -->
 
-                            <p-paginator 
-                                (onPageChange)="onPageChange($event)" 
-                                [first]="first"
-                                [rows]="rows" 
-                                [totalRecords]="paginationArray.length" 
-                                [rowsPerPageOptions]="[10, 20, 30]" />
+                            <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
+                                [totalRecords]="paginationArray.length" />
                         </div>
                     </ng-container>
 
@@ -585,5 +580,18 @@
 
     </div>
 </div>
+<p-dialog header="Confirmation" [(visible)]="dialogVisible" [closable]="true" [modal]="true"
+    [style]="{ width: '737px' }">
+    <div class="mt-2 d-flex justify-content-center">
+        <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
+            style="width: 186px; height: 186px; margin-bottom: 20px;">
+    </div>
+    <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
+        {{dialogMessage}}
+    </span>
+    <p-footer class="dialog-footer">
+        <button class="button-cancel" type="button" pButton label="Cancel" (click)="onCancel()"></button>
+        <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
+    </p-footer>
+</p-dialog>
 <hb-spinner></hb-spinner>
-<hb-email-footer></hb-email-footer>
