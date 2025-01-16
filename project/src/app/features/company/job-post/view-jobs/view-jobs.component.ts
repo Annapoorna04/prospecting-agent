@@ -554,7 +554,10 @@ export class ViewJobsComponent implements OnInit {
     this.modalOptions.jobPostID = this.jobPostData.jobPostID;
   }
 
-  getMandatorySkills(skills: any) {
+  getMandatorySkills(skills: any, interviewType: any) {
+    if(interviewType == 1){
+      return '';
+    }
     let temp: any[] = [];
     if (skills?.length > 0) {
       skills.forEach((skill: any, index: number) => {

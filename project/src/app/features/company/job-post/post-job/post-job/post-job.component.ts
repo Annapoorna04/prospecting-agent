@@ -2371,6 +2371,9 @@ export class PostJobComponent implements OnInit {
   }
 
   getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
+    if(interviewType == 1){
+      return '';
+    }
     let temp: any[] = [];
     skills.forEach((skill: any, index: number) => {
       if (
