@@ -165,6 +165,7 @@ export class SuperAdminCompanyComponent implements OnInit {
     { name: '30', value: 30 },
     { name: '40', value: 40 },
   ];
+  currentDate: Date = new Date();
   sortByOption: any[] = [
     { name: 'Asc', value: 'asc' },
     { name: 'Desc', value: 'desc' },
@@ -273,6 +274,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   deactivate: any = null;
   activate: any = null
 
+  maxEndDate: Date | null = null; // Limit for End Date
+
   checkedCompanyStatus: { [key: string]: boolean } = {};
   checkedPlanType: { [key: string]: boolean } = {};
   selectedStates: { [key: string]: boolean } = {};
@@ -284,10 +287,11 @@ export class SuperAdminCompanyComponent implements OnInit {
   endDate: any;
   companyID?: number;
   
+  
 
   paginationArray: any[] = []
   interviewList: any = []
-  currentDate: Date = new Date();
+  // currentDate: Date = new Date();
   typesTemp: any;
   userImageUrl: any;
   filterParamsRegister!: FilterParametersRegisteredComapnyDashboard;
@@ -731,6 +735,9 @@ export class SuperAdminCompanyComponent implements OnInit {
     }
 
   }
+  getMaxEndDate(): Date {
+    return this.filterPayload.endDate ? this.filterPayload.endDate : this.currentDate;
+  }
   
   onClearCompanyFilterClick() {
     this.loadingService.showLoading();
@@ -785,6 +792,9 @@ export class SuperAdminCompanyComponent implements OnInit {
     this.checkedPlanType[planType.planType] = isChecked;
     const planTypeCheck = Object.keys(this.checkedPlanType).filter(key => this.checkedPlanType[key]);
     // this.filterPayload.status = planTypeCheck.length > 0 ? [true] : [false];
+  }
+  onChangeSelectDate(){
+    
   }
 
   onPageSizeChange(event: any) {
