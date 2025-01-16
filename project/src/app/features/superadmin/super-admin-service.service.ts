@@ -44,9 +44,15 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
+  
   getJobseekersData(viewJobseeker:jobSeekersData| {}):Observable<jobSeekersData>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`
     return this.httpClient.post<jobSeekersData>(aggBaseUrl,viewJobseeker)
+  }
+
+  getSendReminder(email:string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail?email=${email}`
+    return this.httpClient.get (aggBaseUrl)
   }
 }
   
