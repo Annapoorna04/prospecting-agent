@@ -326,12 +326,10 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.dialogVisible = true;
       this.selectedCompany = data;
     } else if (label === 'Send Reminder') {
-      this.reminderVisible = true;
-      setTimeout(() => {
-        this.reminderVisible = false;
-      }, 2000);
-    }
+     
+      this.fetchSendReminderData(data.email)
   }
+}
 
 
 
@@ -461,6 +459,7 @@ export class SuperAdminCompanyComponent implements OnInit {
       plan: profile.currentPlan || 'N/A',
       status: profile.status,
       location: profile.address || 'N/A',
+      email:profile.email
     }));
   }
 
@@ -497,6 +496,25 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.fetchRegisterPendingCompanyProfiles();
     }
 
+  }
+  fetchSendReminderData(email:any ):void {
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getSendReminder(email).subscribe({next:(response:any)=>{
+      this.ngOnInit()
+      this.loadingService.hideLoading()
+      this.reminderVisible = true;
+      setTimeout(() => {
+        this.reminderVisible = false;
+      }, 2000);
+    },
+    error:(error)=>{
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail:'Failed to Sent the Reminder'
+      })
+    }
+  })
   }
 
   fetchDeactivateData(companyId: string): void {
