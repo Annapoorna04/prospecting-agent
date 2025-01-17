@@ -898,6 +898,7 @@ reinitiateBot(interviewID: number){
       this.loader.hideLoading();
       this.rescheduleBotPopup = true;
     }, error: (err: Error) => {
+      this.loader.hideLoading();
       let error: any = sessionStorage.getItem('errorMassage')
       this.toastService.add({
         severity: 'error',
