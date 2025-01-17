@@ -177,6 +177,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   rowsSubscription: number = 10;
   firstRegistration: number = 0;
   rowsRegistration: number = 10;
+  confirmationMessage ='';
   block: any;
   selectedCompany: any
   items = [
@@ -317,16 +318,36 @@ export class SuperAdminCompanyComponent implements OnInit {
     if (status == 'status') {
       this.dialogVisible = true;
       this.selectedCompany = data;
-    } else {
+      if (this.activeIndex === 0) {
+        if(data.status === 'Active'){
+          
+          this.confirmationMessage = 'Are you sure you want to deactivate it?';
+        }
+       else if (data.status === 'Inactive') {
+        this.confirmationMessage = 'Are you sure you want to activate it?';
+      }
+    }
+    
+    }else {
       this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
     }
   }
+
   changeStatusRegister(label: string, data: any) {
     if (label === 'status') {
       this.dialogVisible = true;
+      if (this.activeIndex === 1){
+        if(data.status === 'Pending'){
+          this.confirmationMessage = 'Are you sure you want to Activate it?';
+        }else if (data.status === 'Active'){
+          this.confirmationMessage = 'Are you sure you  want to Deactivate it?';
+        }else if (data.status === 'Inactive'){
+          this.confirmationMessage = 'Are you sure you want to Activate it?';
+        }
+      }
+      // this.fetchDeactivateData(data.companyId) 
       this.selectedCompany = data;
     } else if (label === 'Send Reminder') {
-     
       this.fetchSendReminderData(data.email)
   }
 }
