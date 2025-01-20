@@ -10,6 +10,8 @@ import { TransactionHistoryComponent } from './super-admin-company/transaction-h
 import { PlanConfigurationComponent } from './plan-configuration/plan-configuration.component';
 import { AddPlanConfigComponent } from './plan-configuration/add-plan-config/add-plan-config.component';
 import { SupportManagementComponent } from './support-management/support-management.component';
+import { ManageServiceComponent } from './manage-service/manage-service.component';
+import { AddManageServiceComponent } from './manage-service/add-manage-service/add-manage-service.component';
 
 
 export const routes: Routes = [
@@ -27,6 +29,8 @@ export const routes: Routes = [
       { path: 'plan-configuration/add-plan-configuration', component: AddPlanConfigComponent },
       { path: 'plan-configuration/edit-plan-configuration', component: AddPlanConfigComponent },
       { path: 'support-management', component: SupportManagementComponent },
+      {path: 'manage-service',component: ManageServiceComponent},
+      {path:'manage-service/add-manage-service', component : AddManageServiceComponent}
     ],
   },
 ];
