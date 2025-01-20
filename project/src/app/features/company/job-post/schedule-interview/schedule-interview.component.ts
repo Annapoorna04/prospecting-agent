@@ -201,6 +201,7 @@ export class ScheduleInterviewComponent implements OnInit {
   addSlotType: any
   currentActiveRound = 0
   currentRoundToSchedule = 0
+  currentRoundToScheduleManual = 0
   totalRounds = 0
   availableSlot = [
     { value: "08:00 PM" },
@@ -297,6 +298,11 @@ export class ScheduleInterviewComponent implements OnInit {
             }
             this.currentRoundToSchedule = currentRound
             this.totalRounds = +params?.params?.totalRounds || 0
+            if(this.totalRounds>this.currentRoundToSchedule || this.totalRounds === 0){
+              this.currentRoundToScheduleManual = currentRound+1;
+            }else if(this.totalRounds === this.currentRoundToSchedule){
+              this.currentRoundToScheduleManual = this.totalRounds;
+            }
           }
           this.jobPostCode = params?.params?.jobPostCode
           if (this.isSpecialRound) {
@@ -673,6 +679,7 @@ export class ScheduleInterviewComponent implements OnInit {
     if (this.isSpecialRound || this.isManualScheduleRound) {
       if(this.isManualScheduleRound){
         this.isSpecialRound = false;
+        this.currentRoundToSchedule = this.currentRoundToScheduleManual;
       }
       let duration = this.calculateDuration(this.selectedCandidateAvailability.startTime, this.selectedCandidateAvailability.endTime);
       let payload: any = {
