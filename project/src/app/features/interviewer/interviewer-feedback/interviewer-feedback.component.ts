@@ -50,7 +50,7 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
   roomInfo: any | undefined;
   token: any;
 
-  isSpecRound: any;
+  isSpecRound : boolean = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -88,7 +88,7 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       if (this.token) {
-       this.isSpecRound = params['IsSpecialRound']
+        this.isSpecRound = params['IsSpecialRound'] === 'true' ? true : false
         this.feedFormInterview.patchValue({
           evaluator: params['InterviewerName'] || '',
           jobseekerName: params['CandidateName'] || '',
@@ -111,8 +111,10 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
     this.loginData = this.userService.getLoginData();
     if (isPlatformBrowser(this.platformId)) {
     let localInterviewData = localStorage.getItem('interviewFeedDefaultValue');
-    if(localInterviewData)
-    {this.localStorageInterviewData = JSON.parse(localInterviewData);}
+      if (localInterviewData) {
+        this.localStorageInterviewData = JSON.parse(localInterviewData);
+        this.isSpecRound = this.localStorageInterviewData?.IsSpecialRound || false;
+      }
     this.feedFormInterview.patchValue({
       evaluator: this.localStorageInterviewData.interviewer || '',
       jobseekerName: this.localStorageInterviewData.candidate || '',
@@ -207,7 +209,8 @@ onFeedbackInterviewSubmit() {
     // console.log({formDataToSend});
     // this.loadingService.showLoading();
 
-  if (this.isSpecRound === 'true') {
+  if (this.token) {
+    console.log("submitting from new api")
     formDataToSend.token = this.token
     this.interviewerService.candidatefeedback(formDataToSend).subscribe((res: any) => {
       if (res.success) {
@@ -237,6 +240,7 @@ onFeedbackInterviewSubmit() {
       })
     })
   } else {
+    console.log("submitting from old api")
 
     this.interviewerService.interviewerfeedback(formDataToSend).subscribe((res: any) => {
       if (res.success) {
