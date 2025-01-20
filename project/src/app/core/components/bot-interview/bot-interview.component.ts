@@ -45,6 +45,7 @@ export class BotInterviewComponent {
   interval: any;
   timerExpired: boolean = false;
   lastQuestion: any
+  isExpiredToastDisplayed: boolean = false;
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
@@ -84,13 +85,16 @@ export class BotInterviewComponent {
                 this.userService.clearLoginUser();
                 this.loadingService.hideLoading()
                 this.rotuer.navigate(['/home']);
-                setTimeout(() => {
-                  this.toastService.add({
-                    summary: 'Error',
-                    severity: 'error',
-                    detail: 'Token has expired'
-                  });
-                })
+                if (!this.isExpiredToastDisplayed) {
+                  setTimeout(() => {
+                    this.toastService.add({
+                      summary: 'Error',
+                      severity: 'error',
+                      detail: 'Token has expired'
+                    });
+                    this.isExpiredToastDisplayed = true;
+                  })
+                }
           } else {
             this.toastService.add({
               severity: 'error',
@@ -403,13 +407,16 @@ export class BotInterviewComponent {
                   this.userService.clearLoginUser();
                   this.loadingService.hideLoading()
                   this.rotuer.navigate(['/home']);
-                  setTimeout(() => {
-                    this.toastService.add({
-                      summary: 'Error',
-                      severity: 'error',
-                      detail: 'Token has expired'
-                    });
-                  })
+                  if (!this.isExpiredToastDisplayed) {
+                    setTimeout(() => {
+                      this.toastService.add({
+                        summary: 'Error',
+                        severity: 'error',
+                        detail: 'Token has expired'
+                      });
+                      this.isExpiredToastDisplayed = true
+                    })
+                  }
             } else {
               this.toastService.add({
                 severity: 'error',
@@ -451,13 +458,16 @@ export class BotInterviewComponent {
                   this.userService.clearLoginUser();
                   this.loadingService.hideLoading()
                   this.rotuer.navigate(['/home']);
-                  setTimeout(() => {
-                    this.toastService.add({
-                      summary: 'Error',
-                      severity: 'error',
-                      detail: 'Token has expired'
-                    });
-                  })
+                  if (!this.isExpiredToastDisplayed) {
+                    setTimeout(() => {
+                      this.toastService.add({
+                        summary: 'Error',
+                        severity: 'error',
+                        detail: 'Token has expired'
+                      });
+                      this.isExpiredToastDisplayed = true; 
+                    })
+                  }
             } else {
               this.toastService.add({
                 severity: 'error',
