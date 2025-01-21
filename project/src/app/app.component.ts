@@ -196,7 +196,22 @@ export class AppComponent implements OnInit {
             break;
             case loginData && loginData?.userType[0] === 'SUPER_ADMIN':
 
+            let superAdminRestrictedRoutes = [
+              '/home',
+              '/jobseeker',
+              '/company',
+              '/interviewer',
+            ];
+
+            if (
+              superAdminRestrictedRoutes.some((route) =>
+                data.startsWith(route)
+              )
+            ) {
+              this.navigateTo('/superAdmin/dashboard');
+            } else {
               this.navigateTo(data);
+            }
               break;
             // case loginData && loginData?.userType[0] === 'SUPER_ADMIN':
             //   this.navigateTo('/superAdmin/company');

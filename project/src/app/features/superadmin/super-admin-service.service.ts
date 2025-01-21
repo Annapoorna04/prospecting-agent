@@ -54,6 +54,11 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail?email=${email}`
     return this.httpClient.get (aggBaseUrl)
   }
+
+  getAllInterviewers(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancersuperadmin`;
+    return this.httpClient.post<any>(url, requestPayload);
+  }
 }
   
 

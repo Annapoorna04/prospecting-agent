@@ -225,20 +225,16 @@ export class LoginComponent {
                   this.router?.navigate(['/superAdmin/dashboard']);
                 }
                 if(this.loginForm.controls.rememberMe.value){
-                  this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+                  this.userService.saveRefreshToken(response?.data?.refreshToken);
                 } else {
-                  this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+                  this.userService.saveRefreshTokenOnSession(response?.data?.refreshToken)
                 }
                 this.userService.setLoginUser(email);
-                if (response.data.usersData?.isTemporaryPassword === true) {
+                if (response.data?.isTemporaryPassword === true) {
                   localStorage.setItem('TempPassword', JSON.stringify(true));
 
                   return;
                 }
-                localStorage.setItem(
-                  'loginData',
-                  JSON.stringify({ ...response.data, userID: response.data.user?.userID })
-                );
                 localStorage.setItem(
                   'loginData',
                   JSON.stringify(response.data)
