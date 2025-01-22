@@ -71,6 +71,7 @@
   display: inline-block;
   width: 34px;
   height: 18px;
+  margin-bottom: unset
 }
 
 .switch input {
@@ -125,6 +126,8 @@ input:checked+.slider::before {
   justify-content: space-between;
   text-align: center;
   align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
 }
 ::ng-deep .p-paginator  {
   background: unset;
@@ -175,8 +178,9 @@ input:checked+.slider::before {
   margin: 0 10px;
 }
 
-:host ::ng-deep .p-dialog {
-  text-align: center;
-}.toggle{
+:host ::ng-deep .p-dialog .toggle{
   pointer-events: none !important;
+}
+.responsive{
+  padding-right: 20px;
 }
