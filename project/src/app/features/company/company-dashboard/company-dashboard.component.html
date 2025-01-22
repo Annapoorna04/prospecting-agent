@@ -197,7 +197,15 @@
                             <div style="width: 70%;display: flex;flex-direction: row;">
                                 <div [ngStyle]="{'width.%': avgData.percent}"
                                     style="height: 4vh;background-color: #1BA80F;display: flex;align-items: center;justify-content: center;color: white;">
-                                    <span style="width: 100%; overflow-wrap: break-word; font-size: 12px; text-align: center" [pTooltip]="avgData.percent+'%'" tooltipPosition="top">{{avgData.percent}}%</span>
+                                    <span style="width: 100%; overflow-wrap: break-word; font-size: 12px; text-align: center" [pTooltip]="avgData.percent+'%'" tooltipPosition="top">
+                                        <div *ngIf="avgData.percent>=15">
+                                            {{avgData.percent}}%
+                                        </div>
+                                    </span>
+                                </div>
+                                <div *ngIf="avgData.percent<15 && avgData.percent != 0" 
+                                style="overflow-wrap: break-word; font-size: 12px;color: #1BA80F;padding-left: 3px; display: flex;align-items: center;justify-content: center">
+                                    {{avgData.percent}}%
                                 </div>
                             </div>
                         </div>

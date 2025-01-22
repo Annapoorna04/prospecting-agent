@@ -453,10 +453,9 @@
     <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
       style="width: 186px; height: 186px; margin-bottom: 20px;">
   </div>
-  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">Are you sure you want to
-    deactivate?</span>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">{{ confirmationMessage }}</span>
   <p-footer class="dialog-footer">
-    <button class="button-cancel" type="button" pButton label="Cancel" (click)="onCancel()"></button>
+    <button  style="color: #1BA80F; background-color: unset;"  class="button-cancel" type="button" pButton label="Cancel" (click)="onCancel()"></button>
     <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
   </p-footer>
 </p-dialog>

@@ -27,7 +27,7 @@
                         </div>
                         <div class="d-flex mt-3" style="gap: 5%;flex-wrap: wrap;">
 
-                            @if (this.isSpecRound ==='true'){
+                            @if (this.isSpecRound){
                             <div class="check">
                                 <p-checkbox class="me-2 " inputId="sel" value="Shortlisted" formControlName="overallopinion"
                                     (onChange)="select($event)"></p-checkbox>
@@ -155,7 +155,7 @@
                 </div>
                 
                     <div style="display: flex; gap: 10px;flex-direction: row;">
-                        @if(this.isSpecRound === 'true'){
+                        @if(this.token){
                         <button pButton pRipple label="Submit" class="p-button-primary" [style]="{'padding': '6px 20px'}"
                             (click)="onFeedbackInterviewSubmit()"></button>
                         } @else {

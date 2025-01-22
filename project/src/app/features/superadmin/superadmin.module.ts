@@ -11,6 +11,11 @@ import { TransactionHistoryComponent } from "./super-admin-company/transaction-h
 import { PlanConfigurationComponent } from "./plan-configuration/plan-configuration.component";
 import { AddPlanConfigComponent } from "./plan-configuration/add-plan-config/add-plan-config.component";
 import { SupportManagementComponent } from './support-management/support-management.component';
+<<<<<<< HEAD
+=======
+import { InquiryComponent } from './inquiry/inquiry.component';
+import { PointSetupComponent } from './point-setup/point-setup.component';
+>>>>>>> 7c4f0a6e14310cfff0a7264fb83ea72e761db4a5
 import { ManageServiceComponent } from "./manage-service/manage-service.component";
 import { AddManageServiceComponent } from "./manage-service/add-manage-service/add-manage-service.component";
 
@@ -26,11 +31,18 @@ import { AddManageServiceComponent } from "./manage-service/add-manage-service/a
         PlanConfigurationComponent,
         AddPlanConfigComponent,
         SupportManagementComponent,
+<<<<<<< HEAD
         ManageServiceComponent,
         AddManageServiceComponent
        
         
         
+=======
+        InquiryComponent,
+        PointSetupComponent,
+        ManageServiceComponent,
+        AddManageServiceComponent        
+>>>>>>> 7c4f0a6e14310cfff0a7264fb83ea72e761db4a5
     ],
     imports: [
         SharedModule,

@@ -26,12 +26,11 @@
         <ng-template pTemplate="header">
           <tr>
             <th>SN</th>
-            <th>Plan Name</th>
-            <th>Description</th>
-            <th>Interview Services</th>
-            <th>Plan Start Date</th>
-            <th>Discount (%)</th>
-            <th>Plan End Date</th>
+            <th>Employee ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Join Date</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -44,7 +43,6 @@
             <td>{{ transaction.interviewServices }}</td>
             <td>{{ transaction.planStartDate }}</td>
             <td>{{ transaction.discount }}</td>
-            <td>{{ transaction.planEndDate }}</td>
             <td>
               <span [ngStyle]="{color: transaction.status === 'Active' ? 'green' : 'red'}">
                 {{ transaction.status }}

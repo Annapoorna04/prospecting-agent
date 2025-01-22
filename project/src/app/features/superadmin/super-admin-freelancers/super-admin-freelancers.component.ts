@@ -6,6 +6,7 @@ import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
+import { SuperAdminServiceService } from '../super-admin-service.service';
 
 @Component({
   selector: 'hb-super-admin-freelancers',
@@ -32,6 +33,7 @@ export class SuperAdminFreelancersComponent {
   deactiveConfirmation: boolean = false;
   associateCompaniesPopup: boolean = false;
   selectedFreelancer: any;
+  interviewerStatus: any[] =[]
 
   items: any[] = [
     {
@@ -86,10 +88,11 @@ export class SuperAdminFreelancersComponent {
   freelancerList: any[] = [];
   first: number = 1;
   rows: number = 10;
-  totalRecords: number = 1;
+  totalRecords: number = 0;
+  checkedInterviewerStatus: { [key: string]: boolean } = {};
 
   filterForm: FormGroup = new FormGroup({})
-
+  message: string = '';
   displayMinExperience!: number;
   displayMaxExperience!: number;
   experienceRange: number[] = [];
@@ -103,8 +106,8 @@ export class SuperAdminFreelancersComponent {
   ]
 
   sortByList: {name: string, value: string}[] = [
-    { name: 'Total experience asc', value: 'Experience_Asc' },
-    { name: 'Total experience desc', value: 'Experience_Dsc' }
+    { name: 'Asc', value: 'true' },
+    { name: 'Desc', value: 'false' }
   ]
 
   constructor(
@@ -114,7 +117,7 @@ export class SuperAdminFreelancersComponent {
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
     private toastService: MessageService,
-    private service: PostJobService
+    private service: SuperAdminServiceService
   ){
     this.user = {
       isVerified : true
@@ -134,12 +137,20 @@ export class SuperAdminFreelancersComponent {
       maxExp: [30],
       pageOffSet: [1],
       pageSize: [10],
-      interviewerStatus: ['all'],
-      minDate: [],
-      maxDate: [],
-      sortBy: ['Experience_Asc'],
-      companyID: []
+      minJoiningDate: [],
+      maxJoiningDate: [],
+      sortByAsc: [false],
+      isIDVerified: [null]
     })
+  }
+
+  sortFreelancers(event: any) {
+    if(event.value == 'true'){
+      this.filterForm.get('sortByAsc')?.setValue(false)
+    } else {
+      this.filterForm.get('sortByAsc')?.setValue(true)
+    }
+    this.fetchAllFreelancers();
   }
 
   fetchAllFreelancers(){
@@ -147,9 +158,10 @@ export class SuperAdminFreelancersComponent {
     this.service.getAllInterviewers(this.filterForm.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
-        this.freelancerList = res.data.searchInterviewersDTO;
-        this.totalRecords = res.data.totalRecords;
-        this.rows = res.data.searchInterviewersDTO?.length;
+        this.freelancerList = res.data.freelancers;
+        this.totalRecords = res.data.totalCount;
+        this.rows = res.data.freelancers?.length;
+        this.interviewerStatus = res.data.idCounts;
       }, error: (err: any) => {
         this.loadingService.hideLoading();
       }
@@ -187,33 +199,33 @@ export class SuperAdminFreelancersComponent {
     if (event.value === 'Last 7 days') {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     } else if (event.value === 'Last 30 days') {
       const minDate = new Date();
       minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     } else if (event.value === 'Last 3 months') {
       const minDate = new Date();
       minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     } else if (event.value === 'Last 6 months') {
       const minDate = new Date();
       minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     } else if (event.value === 'Last 12 months') {
       const minDate = new Date();
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
+      this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     }
     else if (event.value === 'Next 6 months') {
       const maxDate = new Date();
       maxDate.setMonth(new Date().getMonth() + 6);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+      this.filterForm.patchValue({ minJoiningDate: new Date(), maxJoiningDate: maxDate });
     }
     else if (event.value === 'Next 12 months') {
       const maxDate = new Date();
       maxDate.setFullYear(new Date().getFullYear() + 1);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+      this.filterForm.patchValue({ minJoiningDate: new Date(), maxJoiningDate: maxDate });
     }
   }
 
@@ -233,8 +245,17 @@ export class SuperAdminFreelancersComponent {
   }
 
   deactive(event: any) {
-    this.deactiveConfirmation = true;
-    console.log(event)
+    let payload: {
+      status: string
+      userID: number
+      userType: string
+    } = {
+      status: this.selectedFreelancer.isActive ? 'Deactivate' : 'Activate',
+      userID: this.selectedFreelancer.userID,
+      userType: 'EXTERNAL_INTERVIEWER'
+    }
+
+    console.log(event, payload)
   }
 
   associated(){
@@ -249,18 +270,35 @@ export class SuperAdminFreelancersComponent {
     }
   }
 
-  getStatus(status: string) {
-    if (status == 'Active') {
+  getStatus(status: boolean) {
+    if (status) {
       return 'De-Activate'
     } else return 'Activate'
   }
 
   changeStatus(status: string, data: any) {
     if (status == 'status') {
+      if(data.isActive){
+        this.message = 'Are you sure you want to deactivate?'
+      } else {
+        this.message = 'Are you sure you want to activate?'
+      }
       this.deactiveConfirmation = true;
       this.selectedFreelancer = data;
     } else {
       // this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
+    }
+  }
+
+  onChangeInterviewerStatus(idStatus: string, event: Event): void {
+    const isChecked = (event.target as HTMLInputElement).checked;
+
+    if (idStatus === 'Verified' && isChecked) {
+      this.filterForm.patchValue({ isIDVerified: true });
+    } else if (idStatus === 'Not Verified' && isChecked) {
+      this.filterForm.patchValue({ isIDVerified: false });
+    } else {
+      this.filterForm.patchValue({ isIDVerified: null }); // Default if unchecked
     }
   }
 
