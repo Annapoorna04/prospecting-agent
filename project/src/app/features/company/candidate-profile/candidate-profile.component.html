@@ -1,7 +1,9 @@
 <div class="page-container">
-    <hb-sidebar></hb-sidebar>
+    @if(this.userType != 'SUPER_ADMIN'){
+        <hb-sidebar></hb-sidebar>
+    }
     <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
+        <hb-header-navbar [feature]="userType == 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'company'"></hb-header-navbar>
         <div style="width:100%">
             <div *ngIf="user" class="color-bg">
 

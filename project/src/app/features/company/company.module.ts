@@ -76,7 +76,7 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
     JobSeekerListComponent,
     CompanySetAvailabilityComponent,
     JobSeekerListComponent,
-    CandidateProfileViewComponent,
+    // CandidateProfileViewComponent,
     AddEditCuponComponent,
     CuponComponent,
     InterviewersComponent,

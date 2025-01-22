@@ -25,6 +25,9 @@ export class DashboardComponent {
   navigateToCompanies() {
     this.router.navigateByUrl('/superAdmin/company');
   }
+  navigateToJobseekers(){
+    this.router.navigateByUrl('/superAdmin/jobseekers')
+  }
  
 
 }

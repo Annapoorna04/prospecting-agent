@@ -2,13 +2,10 @@
 
     <div class="page-content color-bg" style="overflow:unset">
         <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
-        <div >
-            <div style="padding: 20px" class="d-flex flex-row justify-content-between">
-                <span style="font-size: 24px;font-weight: 500;">Job Seekers</span>
-
-            </div>
+        <div>
             <div class="container-fluid row mt-4" style="height: 100%;" [formGroup]="viewJobseekerForm">
-                <div class="col-lg-3">
+                <div class="col-lg-3 col-md-3 mb-4">
+                    <h2 style="font-size: 20px;font-weight: 500;" class="mb-4 filter-interviewer-head">Job Seekers</h2>
                     <div class="title filter-panel sticky-filter">
                         <div class="d-flex">
                             <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
@@ -87,7 +84,9 @@
                                             placeholder="Max experience" />
                                     </div>
                                 </div>
-
+                                <div *ngIf="experienceMismatch" class="text-danger">
+                                    Min experience must be less than or equal to Max experience.
+                                  </div>
                             </div>
                         </p-panel>
                         <hr>
@@ -109,6 +108,9 @@
                                             placeholder="Max salary" />
                                     </div>
                                 </div>
+                                <small class="text-danger" *ngIf="salaryMismatchError">
+                                    Minimum salary should be less than or equal to maximum salary.
+                                </small>
 
                             </div>
                         </p-panel>
@@ -233,7 +235,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-9">
+                <div class="col-lg-9 col-md-9">
+                    <h2 class="mb-4 filter-interviewer-head">All Interviewers ({{this.totalRecords || 0}})</h2>
 
                     <div class="d-flex flex-wrap flex-row w-full tile tab-tile justify-content-between"
                         style="gap: 20px;">
@@ -243,7 +246,8 @@
                                 <p-checkbox [(ngModel)]="selectAllState" [ngModelOptions]="{standalone: true}"
                                     [binary]="true" inputId="selectAllCheckbox" (onChange)="onSelectAll($event)">
                                 </p-checkbox>
-                                <label for="selectAllCheckbox" style="white-space: nowrap;">Select All</label>
+                                <label for="selectAllCheckbox"
+                                    style="white-space: nowrap;margin-left:9px;margin-bottom:unset">Select All</label>
                             </div>
 
                             <!-- Bulk Action Dropdown -->
@@ -269,7 +273,7 @@
 
 
                         <div class="d-flex flex-row flex-wrap" style="gap: 20px;">
-                            <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
+                            <div class="d-flex flex-wrap flex-row center-text" style="gap:unset">
                                 <div class="d-flex justify-content-between align-items-center flex-wrap"
                                     style="gap: 20px;">
                                     <!-- Select All Checkbox and Bulk Action -->
@@ -339,30 +343,25 @@
                                                 <div class="col-lg-4 col-md-6">
                                                     <div class="d-flex align-items-center">
                                                         <!-- Left Label -->
-                                                        <label
-                                                            [ngClass]="{'text-success': !isBlocked[appliedListData.id]}"
-                                                            for="jobseeker-toggle" class="me-2 mb-0"
+                                                        <label [ngClass]="{'text-success': appliedListData.isActive === true
+                                                            }" for="jobseeker-toggle" class="me-2 mb-0"
                                                             style="color: #28a745;">
-                                                            {{ isBlocked[appliedListData.id] ? 'Block' : 'Unblock' }}
+                                                            {{ 'Unblock' }}
                                                         </label>
 
                                                         <!-- Toggle Switch -->
                                                         <label class="switch">
-                                                            <input 
-                                                              type="checkbox" 
-                                                              [id]="'jobseeker-toggle'+i" 
-                                                              (click)="toggleBlockStatus($event, appliedListData)"
-                                                              [checked]="appliedListData.isBlocked"
-                                                            >
+                                                            <input type="checkbox" [id]="'jobseeker-toggle'+i"
+                                                                (click)="toggleBlockStatus($event, appliedListData)"
+                                                                [checked]="appliedListData.isActive">
                                                             <div class="slider round"></div>
-                                                          </label>
+                                                        </label>
 
                                                         <!-- Right Label -->
-                                                        <span 
-                                                        class="ms-2 mb-0 text-danger" 
-                                                        [ngClass]="{'text-danger': isBlocked[appliedListData.id]}">
-                                                        {{ isBlocked[appliedListData.id] ? 'Unblock' : 'Blocked' }}
-                                                      </span>
+                                                        <span class="ms-2 mb-0 text-danger"
+                                                            [ngClass]="{'text-danger':appliedListData.isActive === true}">
+                                                            {{ appliedListData.isActive ? 'Blocked' : 'Block' }}
+                                                        </span>
                                                     </div>
 
                                                     <!-- Error Message -->
@@ -566,7 +565,7 @@
                             </div> -->
 
                             <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
-                                [totalRecords]="paginationArray.length" />
+                                [totalRecords]="this.totalRecords" />
                         </div>
                     </ng-container>
 
@@ -595,3 +594,16 @@
     </p-footer>
 </p-dialog>
 <hb-spinner></hb-spinner>
+<p-dialog header="Title" header="Contact Details" [(visible)]="numberModal" [modal]="true"
+    [style]="{width: 'clamp(40vw, 80%, 700px)'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+    <ng-template pTemplate="body">
+        <div style="display:flex;flex-direction: column;gap: 15px;">
+            <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70; padding-right: 10px;">Phone
+                    Number:</span> {{seletedNumber.phoneNumber}}</span>
+            <span> <span style=" font-weight: 600;font-size: 14px;color: #686b70;padding-right: 10px;">Email
+                    Id:</span> {{seletedNumber.email}}</span>
+        </div>
+
+    </ng-template>
+
+</p-dialog>

@@ -5,10 +5,7 @@ import { ICountry } from '../../../../shared/models/master-data.model';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectCountries } from '../../../../core/store/master-data/master-data.selectors';
-<<<<<<< HEAD
-=======
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
->>>>>>> 7c4f0a6e14310cfff0a7264fb83ea72e761db4a5
 
 
 @Component({
@@ -28,18 +25,12 @@ export class AddManageServiceComponent {
   constructor(
     private fb: FormBuilder,
     private store: Store<IAppState>,
-<<<<<<< HEAD
-=======
     private loadingService: LoadingSpinnerService,
->>>>>>> 7c4f0a6e14310cfff0a7264fb83ea72e761db4a5
   ) {
 
   }
   ngOnInit(): void {
-<<<<<<< HEAD
-=======
     this.loadingService.showLoading()
->>>>>>> 7c4f0a6e14310cfff0a7264fb83ea72e761db4a5
     this.manageService = this.fb.group({
       service: ['', Validators.required],
       serviceStartDate: ['', Validators.required],

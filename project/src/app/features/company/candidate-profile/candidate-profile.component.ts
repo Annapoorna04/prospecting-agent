@@ -35,6 +35,7 @@ export class CandidateProfileViewComponent implements OnInit {
   safePdfUrl!: SafeResourceUrl;
   showPdfDialog: boolean = false;
   userImageUrl: any;
+  userType: string = '';
   validImage = false;
   images = {
     dummy: `${environment.imageSrc}/dummy-user.png`,
@@ -48,6 +49,9 @@ export class CandidateProfileViewComponent implements OnInit {
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
+    const storedData = JSON.parse(localStorage.getItem('loginData')|| '{}')
+    this.userType = storedData.userType[0]|| [];
+
 
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {

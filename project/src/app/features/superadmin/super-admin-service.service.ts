@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
 import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
+import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
 
 @Injectable({
   providedIn: 'root'
@@ -36,9 +37,9 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
-  getBlockedData (userID:string| undefined ):Observable<any>{
-    const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?userID=${userID}`
-    return this.httpClient.get(aggBaseUrl)
+activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Common/activatedeactivateusers`
+    return this.httpClient.post<activateDeactivatePayload>(aggBaseUrl,activateDeactivateUser)
   }
   getActivateData (companyId:string | undefined): Observable <any>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
