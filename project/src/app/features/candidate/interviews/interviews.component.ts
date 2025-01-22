@@ -387,6 +387,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
     this.filterForm.get('bulkAction')?.setValue('')
     this.fetchAllInterviews()
   }
@@ -427,15 +428,13 @@ export class JobSeekerInterviewsComponent implements OnInit {
   fetchAllInterviews() {
     this.loader.showLoading()
     if (this.isSpecial) {
-      this.filterForm.patchValue({IsSpecialRound: true})
+      this.filterForm.value.IsSpecialRound = true
     } else {
-      this.filterForm.patchValue({IsSpecialRound: false})
+      this.filterForm.value.IsSpecialRound = false
     }
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviews-filter",JSON.stringify(this.filterForm.value));
     }
-    let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
-    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     this.service.getInterviews(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {

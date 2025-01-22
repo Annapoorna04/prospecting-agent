@@ -384,12 +384,10 @@ export class InterviewsComponent implements OnInit {
   fetchAllInterviews() {
     this.loader.showLoading()
     if(this.isSpecial){
-      this.filterForm.patchValue({IsSpecialRound: true})
+      this.filterForm.value.IsSpecialRound = true
     }else{
-      this.filterForm.patchValue({IsSpecialRound: false})
+      this.filterForm.value.IsSpecialRound = false
     }
-    let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
-    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-interviews-filter",JSON.stringify(this.filterForm.value));
     }
