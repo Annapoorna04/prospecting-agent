@@ -78,3 +78,9 @@
     gap: 5px;
     padding: 11px;
   }
+
+  .company-logo {
+    width: 60px; /* Fixed width for the logo */
+    height: 60px;
+    object-fit: cover;
+  }

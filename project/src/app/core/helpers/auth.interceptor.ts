@@ -36,6 +36,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
                     userSrvc.toastMessage('Unauthorized', 'error', 'Please login again.');
                     userSrvc.clearLoginUser('true');
                     refreshingToken$ = null;
+                    userSrvc.clearLoginUser();
                     return throwError(() => refreshError);
                   }),
                   shareReplay(1)

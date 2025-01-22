@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
 import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
+import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
 
 @Injectable({
@@ -37,7 +38,7 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
-activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Observable<any>{
+  activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Observable<any>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Common/activatedeactivateusers`
     return this.httpClient.post<activateDeactivatePayload>(aggBaseUrl,activateDeactivateUser)
   }
@@ -59,6 +60,26 @@ activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Obs
   getAllInterviewers(requestPayload: any) {
     const url = `${environment.aggBaseUrl}/interviewer/getfreelancersuperadmin`;
     return this.httpClient.post<any>(url, requestPayload);
+  }
+
+  getfreelancerinterviewsuperadmin(payload: IFilterPayload){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerinterviewsuperadmin`;
+    return this.httpClient.post<any>(url, payload); 
+  }
+
+  getfreelancerpaymenthistoryforsuperadmin(payload: IFilterPayload){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerpaymenthistoryforsuperadmin`;
+    return this.httpClient.post<any>(url, payload); 
+  }
+
+  getfreelancercardsuperadmin(){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancercardsuperadmin`;
+    return this.httpClient.get<any>(url); 
+  }
+
+  getfreelancerassociatedcompanies(userID: number){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerassociatedcompanies?userID=${userID}`;
+    return this.httpClient.get<any>(url); 
   }
 }
   

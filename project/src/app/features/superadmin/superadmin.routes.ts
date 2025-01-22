@@ -14,6 +14,7 @@ import { InquiryComponent } from './inquiry/inquiry.component';
 import { PointSetupComponent } from './point-setup/point-setup.component';
 import { ManageServiceComponent } from './manage-service/manage-service.component';
 import { AddManageServiceComponent } from './manage-service/add-manage-service/add-manage-service.component';
+import { FreelancerPaymentHistoryComponent } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { CandidateProfileViewComponent } from '../company/candidate-profile/candidate-profile.component';
 
 
@@ -26,6 +27,7 @@ export const routes: Routes = [
       { path: 'company', component: SuperAdminCompanyComponent },
       { path: 'jobseekers', component: SuperAdminJobseekersComponent },
       { path: 'freelancers', component: SuperAdminFreelancersComponent },
+      { path: 'freelancers/payment-history', component: FreelancerPaymentHistoryComponent },
       { path: 'company/view-superadmin-company', component: ViewSuperAdminCompanyComponent },
       { path: 'company/transaction-history', component: TransactionHistoryComponent },
       { path: 'plan-configuration', component: PlanConfigurationComponent },

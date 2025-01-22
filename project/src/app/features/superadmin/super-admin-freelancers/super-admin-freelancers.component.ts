@@ -7,6 +7,18 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { UserService } from '../../../shared/services/user.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { SuperAdminServiceService } from '../super-admin-service.service';
+import { Router } from '@angular/router';
+import { PaymentService } from '../../company/services/payment.service';
+import { CommonService } from '../../../shared/services/common.service';
+import { environment } from '../../../../environments/environment';
+
+interface IFreelancerCardData {
+  paidAmount: number
+  pendingApproval: number
+  pendingCredits: number
+  totalEarned: number
+  totalFreelancers: number
+  }
 
 @Component({
   selector: 'hb-super-admin-freelancers',
@@ -34,6 +46,19 @@ export class SuperAdminFreelancersComponent {
   associateCompaniesPopup: boolean = false;
   selectedFreelancer: any;
   interviewerStatus: any[] =[]
+  cardData: IFreelancerCardData = {
+    paidAmount: 0,
+    pendingApproval: 0,
+    pendingCredits: 0,
+    totalEarned: 0,
+    totalFreelancers: 0
+  }
+
+  images = {
+      dummy: `${environment.imageSrc}/dummy-user.png`,
+      nodata: `${environment.imageSrc}/nodata.png`,
+      user: `${environment.imageSrc}/userimage-new.png`,
+    };
 
   items: any[] = [
     {
@@ -79,7 +104,6 @@ export class SuperAdminFreelancersComponent {
       <path d="M12 16.5C11.4033 16.5 10.831 16.2629 10.409 15.841C9.98705 15.419 9.75 14.8467 9.75 14.25V12.75C9.75 12.1533 9.98705 11.581 10.409 11.159C10.831 10.7371 11.4033 10.5 12 10.5C12.5967 10.5 13.169 10.7371 13.591 11.159C14.0129 11.581 14.25 12.1533 14.25 12.75V14.25C14.25 14.8467 14.0129 15.419 13.591 15.841C13.169 16.2629 12.5967 16.5 12 16.5ZM12 12C11.8011 12 11.6103 12.079 11.4697 12.2197C11.329 12.3603 11.25 12.5511 11.25 12.75V14.25C11.25 14.4489 11.329 14.6397 11.4697 14.7803C11.6103 14.921 11.8011 15 12 15C12.1989 15 12.3897 14.921 12.5303 14.7803C12.671 14.6397 12.75 14.4489 12.75 14.25V12.75C12.75 12.5511 12.671 12.3603 12.5303 12.2197C12.3897 12.079 12.1989 12 12 12Z" fill="#AF52DE"/>
       </svg>`,
       command: () => {
-        this.associated()
       },
     },
   ];
@@ -90,13 +114,16 @@ export class SuperAdminFreelancersComponent {
   rows: number = 10;
   totalRecords: number = 0;
   checkedInterviewerStatus: { [key: string]: boolean } = {};
-
+  associateCompanies: any;
   filterForm: FormGroup = new FormGroup({})
   message: string = '';
   displayMinExperience!: number;
   displayMaxExperience!: number;
   experienceRange: number[] = [];
-  
+  showAmtPopup: boolean= false;
+  bankDetails: any;
+  selectedBank: any;
+  amount: number = 0;
   pageSize: number = 10
   pageSizeList: {value: number}[] = [
     { value: 10 },
@@ -117,7 +144,10 @@ export class SuperAdminFreelancersComponent {
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
     private toastService: MessageService,
-    private service: SuperAdminServiceService
+    private service: SuperAdminServiceService,
+    private router: Router,
+    private paymentService: PaymentService,
+    private commonService: CommonService
   ){
     this.user = {
       isVerified : true
@@ -127,20 +157,37 @@ export class SuperAdminFreelancersComponent {
   ngOnInit(){
     this.experienceRange = [0, 100];
     this.buildForm();
-    this.fetchAllFreelancers()
+    this.fetchAllFreelancers();
+    this.getCardData();
   }
 
   buildForm() {
     this.filterForm = this.fb.group({
       searchParameter: [''],
       minExp: [0],
-      maxExp: [30],
+      maxExp: [null],
       pageOffSet: [1],
       pageSize: [10],
       minJoiningDate: [],
       maxJoiningDate: [],
       sortByAsc: [false],
       isIDVerified: [null]
+    })
+  }
+
+  getCardData(){
+    this.service.getfreelancercardsuperadmin().subscribe({
+      next: (res: any) => {
+        this.cardData = {
+          paidAmount: res.data.paidAmount,
+          pendingApproval: res.data.pendingApproval,
+          pendingCredits: res.data.pendingCredits,
+          totalEarned: res.data.totalEarned,
+          totalFreelancers: res.data.totalFreelancers
+        }
+      }, error: (err: Error) => {
+
+      }
     })
   }
 
@@ -245,21 +292,79 @@ export class SuperAdminFreelancersComponent {
   }
 
   deactive(event: any) {
+    this.deactiveConfirmation = false;
+    this.loadingService.showLoading();
     let payload: {
       status: string
       userID: number
-      userType: string
+      usersType: string
     } = {
       status: this.selectedFreelancer.isActive ? 'Deactivate' : 'Activate',
       userID: this.selectedFreelancer.userID,
-      userType: 'EXTERNAL_INTERVIEWER'
+      usersType: 'EXTERNAL_INTERVIEWER'
     }
 
-    console.log(event, payload)
+    this.service.activateDeactivateUser(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: this.selectedFreelancer.isActive ? 'Freelancer deactivated Successfully' : 'Freelancer activated Successfully'
+        });
+        this.selectedFreelancer = null;
+        this.ngOnInit();
+      }, error: (err: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }     
+    })
   }
 
-  associated(){
-    this.associateCompaniesPopup = true;
+  associated(freelancerDetail: any){
+    this.loadingService.showLoading();
+    this.service.getfreelancerassociatedcompanies(freelancerDetail.userID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.associateCompanies = res.data;
+        if(res.data.totalCount > 0){
+          this.associateCompanies.associatedCompanies.forEach((superData: any) => {
+            if (superData?.companyLogo) {
+              this.commonService.getFiles(superData?.companyLogo).subscribe({
+                next: (res: Blob) => {
+                  const url = URL.createObjectURL(res);
+                  const img = new Image();
+                  img.src = url;
+                  img.onload = () => {
+                    superData.logo = url;
+                  };
+                  img.onerror = () => {
+                    superData.logo = this.images.dummy;
+                    URL.revokeObjectURL(url);
+                  };
+                },
+                error: () => {
+                  superData.logo = this.images.dummy;
+                }
+              });
+            }
+          });
+          this.associateCompaniesPopup = true;
+        } else {
+          this.toastService.add({
+            summary: 'Not Found',
+            severity: 'error',
+            detail: 'No associated companies found.'
+          });
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+      }
+    })
   }
 
   onPageChange(event: any){
@@ -285,9 +390,42 @@ export class SuperAdminFreelancersComponent {
       }
       this.deactiveConfirmation = true;
       this.selectedFreelancer = data;
+    } else if(status == 'Payment History') {
+      this.router.navigateByUrl(`superAdmin/freelancers/payment-history?userID=${data.userID}&email=${data.email}`);
+    } else if(status == 'Pay Now') {
+      this.payNow(data)
     } else {
-      // this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
+      this.associated(data);
     }
+  }
+
+  payNow(data: any) {
+    this.loadingService.showLoading();
+    this.paymentService.checkstripeaccountexists(data.userID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        if(res.data.status === 'NotCreated' || res.data.status === 'InComplete') {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: "The user's stripe account has not been created!"
+          });
+          return;
+        } else if(res.data.status === 'Completed'){
+          this.bankDetails = res.data;
+          this.selectedBank = this.bankDetails.bankDetails.data[0]
+          this.selectedFreelancer = data;
+          this.showAmtPopup = true;
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 
   onChangeInterviewerStatus(idStatus: string, event: Event): void {
@@ -300,6 +438,70 @@ export class SuperAdminFreelancersComponent {
     } else {
       this.filterForm.patchValue({ isIDVerified: null }); // Default if unchecked
     }
+  }
+
+  onAmtChange(){
+    if(this.amount > this.selectedFreelancer.currentBalance){
+      setTimeout(() => {
+        this.amount = 0;
+      })
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Entered amount should be less or equal to the available balance.'
+      });
+    }
+  }
+
+  cancelCollect(){
+    this.amount = 0;
+    this.showAmtPopup = false;
+    this.selectedFreelancer = null;
+  }
+
+  payout(){
+    
+    if(this.amount < 1){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please enter amount to proceed.'
+      });
+    } 
+    if((Number(this.amount) - 1) < 1){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Total receivable amount should be more than 0.'
+      });
+      return
+    } 
+    this.loadingService.showLoading();
+    let payload = {
+      amount: this.amount,
+      currency: 'usd',
+      userID: this.selectedFreelancer.userID,
+      createdBy: this.selectedFreelancer.email
+    }
+    this.paymentService.payout(payload).subscribe({
+      next: (res: any) => {
+        this.showAmtPopup = false;
+        this.loadingService.hideLoading();
+        this.ngOnInit();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: res.message
+        });
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 
 }
