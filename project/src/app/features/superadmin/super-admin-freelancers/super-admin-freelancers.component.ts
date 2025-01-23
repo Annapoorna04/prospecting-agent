@@ -206,7 +206,7 @@ export class SuperAdminFreelancersComponent {
         this.loadingService.hideLoading();
         this.freelancerList = res.data.freelancers;
         this.totalRecords = res.data.totalCount;
-        this.rows = res.data.freelancers?.length;
+        // this.rows = res.data.freelancers?.length;
         this.interviewerStatus = res.data.idCounts;
       }, error: (err: any) => {
         this.loadingService.hideLoading();
@@ -367,9 +367,10 @@ export class SuperAdminFreelancersComponent {
   }
 
   onPageChange(event: any){
+    console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
-      this.filterForm.value.pageSize = event.rows;
+      this.filterForm.get('pageSize')?.setValue(event.rows);
       this.fetchAllFreelancers();
     }
   }
@@ -501,6 +502,15 @@ export class SuperAdminFreelancersComponent {
         });
       }
     })
+  }
+
+  changePageSize(){
+    this.rows = this.filterForm.value.pageSize;
+    this.fetchAllFreelancers();
+  }
+
+  onClickFreelancer(freelancer: any){
+    this.router.navigateByUrl(`superAdmin/freelancer-profile/${freelancer.userID}`)
   }
 
 }

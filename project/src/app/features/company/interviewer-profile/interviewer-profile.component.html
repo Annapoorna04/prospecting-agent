@@ -1,5 +1,5 @@
 <div class="page-container ">
-    <hb-sidebar></hb-sidebar>
+    <hb-sidebar *ngIf="loginData.userType[0] !== 'SUPER_ADMIN'"></hb-sidebar>
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
         <div style="width:100%;padding: 14px;">

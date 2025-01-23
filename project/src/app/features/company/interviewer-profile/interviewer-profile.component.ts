@@ -12,6 +12,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from "../../../core/store/master-data/master-data.selectors";
 import { CommonService } from '../../../shared/services/common.service';
+import { UserService } from '../../../shared/services/user.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -34,7 +35,7 @@ export class InterviewerProfileComponent implements OnInit {
   basicDetailsForm: any;
   showBasicDetailsModal = false;
   receivedUserId: any
-
+  loginData: any;
   filterForm: FormGroup = new FormGroup({})
   checkboxValue: any
   interviewRounds: any[] = []
@@ -67,13 +68,14 @@ export class InterviewerProfileComponent implements OnInit {
     private router: Router,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private spinnerService: LoadingSpinnerService) {
+    private spinnerService: LoadingSpinnerService,
+    private userService:UserService) {
   }
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
-
+    this.loginData = this.userService.getLoginData();
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
         this.receivedUserId = e.params.id

@@ -33,7 +33,6 @@ import { CandidateProfileViewComponent } from './candidate-profile/candidate-pro
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
 import { CuponComponent } from './cupon/cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
-import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
@@ -80,7 +79,6 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
     AddEditCuponComponent,
     CuponComponent,
     InterviewersComponent,
-    InterviewerProfileComponent,
     ViewInterviewerFeedbackComponent,
     RoleManagementComponent,
     ScheduleInterviewComponent,

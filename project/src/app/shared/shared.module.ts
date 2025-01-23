@@ -77,6 +77,7 @@ import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { InterviewerFeedbackComponent } from '../features/interviewer/interviewer-feedback/interviewer-feedback.component';
 import { CandidateProfileViewComponent } from '../features/company/candidate-profile/candidate-profile.component';
+import { InterviewerProfileComponent } from '../features/company/interviewer-profile/interviewer-profile.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -136,7 +137,8 @@ import { CandidateProfileViewComponent } from '../features/company/candidate-pro
     TitlecasePipe,
     NoConsecutiveDashesDirective,
     InterviewerFeedbackComponent,
-    CandidateProfileViewComponent 
+    CandidateProfileViewComponent,
+    InterviewerProfileComponent
   ],
   imports: [
     FullCalendarModule,
@@ -233,7 +235,8 @@ import { CandidateProfileViewComponent } from '../features/company/candidate-pro
     TitlecasePipe,
     NoConsecutiveDashesDirective,
     NgxMaskDirective,
-    InterviewerFeedbackComponent
+    InterviewerFeedbackComponent,
+    InterviewerProfileComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })
