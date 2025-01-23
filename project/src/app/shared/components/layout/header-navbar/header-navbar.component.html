@@ -37,7 +37,7 @@
                         </ng-container>
                     </ul>
                 </div>
-                <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin'" routerLink="/company/credit-point">
+                <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin' || (loggedInUser?.userType?.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))" routerLink="/company/credit-point">
                     <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span><span class="label">Credit Balance</span>
                 </div>
                 <ul class="navbar-nav"

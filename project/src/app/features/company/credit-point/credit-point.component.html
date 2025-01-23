@@ -19,12 +19,14 @@
                 </div>
                 <div class="creditButton">
                     <!-- [disabled]="this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID == 8" -->
-                    <button pButton class="p-button-primary" label="Renew Subscription"
-                        (click)="renewSubscription()" disabled></button>
-                    <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
-                        (click)="addCredits()"></button>
-                    <button pButton class="p-button-primary" label="Change Subscription"
-                        (click)="changeSubscription()" disabled></button>
+                     @if(companyService.getRoleManagementPrivilege(6,'Update')){
+                         <button pButton class="p-button-primary" label="Renew Subscription"
+                             (click)="renewSubscription()" disabled></button>
+                         <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
+                             (click)="addCredits()"></button>
+                         <button pButton class="p-button-primary" label="Change Subscription"
+                             (click)="changeSubscription()" disabled></button>
+                     }
                 </div>
             </div>
             <div class="mt-4">

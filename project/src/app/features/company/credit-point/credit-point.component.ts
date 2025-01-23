@@ -8,6 +8,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, Validators } from '@angular/forms';
+import { CompanyService } from '../services/company.service';
 
 @Component({
   selector: 'hb-credit-point',
@@ -61,6 +62,7 @@ export class CreditPointComponent {
     private toastService: MessageService,
     private commonService: CommonService,
     private paymentService: PaymentService,
+    public companyService: CompanyService,
     private loadingService: LoadingSpinnerService,
     @Inject(DOCUMENT) private document: Document,
     @Inject(PLATFORM_ID) private platformId: Object,
