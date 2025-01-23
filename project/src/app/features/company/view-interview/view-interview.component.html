@@ -398,7 +398,7 @@
       <ng-container *ngFor="let video of this.videoLinks; let i=index">
          <div class="d-flex flex-col align-items-center" style="width: 100%">
             <video class="w-100 thumbnail" (click)="onClickVideo(video)">
-               <source [src]='video.accessLink'>
+               <source [src]='video'>
             </video>
             <label class="mt-2" for="recording">Recording {{i+1}}</label>
          </div>

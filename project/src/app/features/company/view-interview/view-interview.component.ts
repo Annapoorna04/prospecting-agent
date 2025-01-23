@@ -176,7 +176,7 @@ export class ViewInterviewComponent {
   }
 
   onClickVideo(video: any) {
-    this.videoLink = video.accessLink;
+    this.videoLink = video;
   }
 
   onVideoBack(){
