@@ -183,6 +183,7 @@ export class SuperAdminJobseekersComponent {
         this.candidateList = data.data.searchCandidatesDTO
         this.totalRecords = data.data.totalRecords
         this.totalPages = data.data.totalPages
+        this.rows = data.data.searchCandidatesDTO?.length;
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
           if (formObject?.profilePhoto) {
