@@ -57,7 +57,6 @@ import { ICompany } from '../../../../../core/interfaces/company';
 import { selectMasterData } from '../../../../../core/store/master-data/master-data.selectors';
 import { RemoteLocationId } from '../../job-post-constants';
 import { CompanyService } from '../../../services/company.service';
-import { environment } from '../../../../../../environments/environment';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
@@ -128,7 +127,7 @@ export class PostJobComponent implements OnInit {
   companyyID: number | null;
   companyyCode: string | null | undefined;
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
+    nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
 

@@ -8,7 +8,6 @@ import { jobSeekersData, SuperAdminServiceService } from '../super-admin-service
 import { NavigationStart, Router } from '@angular/router';
 import { subscribe } from 'diagnostics_channel';
 import { CommonService } from '../../../shared/services/common.service';
-import { environment } from '../../../../environments/environment';
 import { number } from 'card-validator';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { IMasterData } from '../../../shared/models/master-data.model';
@@ -83,7 +82,7 @@ export class SuperAdminJobseekersComponent {
   viewJobseekerForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   jobPostInterviewFormGroup: any;
 

@@ -10,7 +10,6 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { environment } from '../../../../environments/environment';
 import { NavigationStart, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { isPlatformBrowser } from '@angular/common';
@@ -96,7 +95,7 @@ export class JobSeekerListComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   totalRecords: number = 0;
   public routerSubscription: Subscription | undefined;

@@ -5,7 +5,6 @@ import { MessageService } from 'primeng/api';
 import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification, CandidatePayload } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CommonService } from '../../../shared/services/common.service';
 
@@ -38,9 +37,9 @@ export class CandidateProfileViewComponent implements OnInit {
   userType: string = '';
   validImage = false;
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
 
   constructor(private toastService: MessageService, private candidateService: CandidateService,

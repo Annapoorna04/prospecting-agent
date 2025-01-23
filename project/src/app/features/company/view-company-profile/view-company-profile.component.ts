@@ -18,7 +18,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import { CompanyService } from '../services/company.service';
-import { environment } from '../../../../environments/environment';
 import { ICompanyBenefit } from '../job-post/models/job-post.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
@@ -90,8 +89,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   clonedCompanyDetails: any;
   phone: string = '';
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
   };
   loginData: any;
   companyLogoUrl: any;

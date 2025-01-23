@@ -32,7 +32,7 @@
     <div class="poh-content" style="width: 100%;">
         <p-carousel [value]="imagesData" class="home-slider">
             <ng-template let-data pTemplate="item">
-                <section class="home-box mt-3" [ngStyle]="{'background': 'url('+ imagePath + '/' + data.image +')'}">
+                <section class="home-box mt-3" [ngStyle]="{'background': 'url(' + data.image + ')'}">
                     <div class="container">
                         <div class="row home-slider-content">
                             <div class="col-lg-5 col-md-5">

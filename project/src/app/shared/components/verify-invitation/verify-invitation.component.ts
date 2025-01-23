@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { invitationStatus } from '../../constants/shared.constants';
 import { CommonService } from '../../services/common.service';
-import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-verify-invitation',
@@ -11,7 +10,7 @@ import { environment } from '../../../../environments/environment';
 })
 export class InvitationVerificationComponent {
   images = {
-    pending: `${environment.imageSrc}/pending.png`,
+    pending: `/assets/app-images/pending.png`,
   }
 
   constructor(private route: ActivatedRoute, private commonService: CommonService, private router: Router) {}

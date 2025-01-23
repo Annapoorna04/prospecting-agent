@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { selectLoggedInUser, selectShowCurrentSession, selectShowSidebar } from '../../../../core/store/core.selectors';
 import { IAppState } from '../../../../core/store/core.state';
-import { environment } from '../../../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
 import { coreActions } from '../../../../core/store/core.actions';
 import { CompanyService } from '../../../../features/company/services/company.service';
@@ -48,8 +47,8 @@ export class SidebarComponent {
 
 
   images = {
-    logo: `${environment.imageSrc}/logo-icon.png`,
-    logotext: `${environment.imageSrc}/logo-text.png`,
+    logo: `/assets/app-images/logo-icon.png`,
+    logotext: `/assets/app-images/logo-text.png`,
   }
 
   sidebarCollapse() {

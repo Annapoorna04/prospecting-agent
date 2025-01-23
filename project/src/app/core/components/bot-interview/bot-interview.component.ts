@@ -1,7 +1,6 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
@@ -20,8 +19,8 @@ export class BotInterviewComponent {
 
   apiresponse: any 
    images = {
-    logo: `${environment.imageSrc}/logo.png`,
-    white_logo: `${environment.imageSrc}/logo-white.png`,
+    logo: `/assets/app-images/logo.png`,
+    white_logo: `/assets/app-images/logo-white.png`,
   }
 
   @ViewChild("videoElement") public videoElement!: ElementRef;

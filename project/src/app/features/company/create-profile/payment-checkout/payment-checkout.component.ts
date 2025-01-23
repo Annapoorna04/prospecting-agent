@@ -1,7 +1,6 @@
 
 import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
-import { environment } from '../../../../../environments/environment';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import cardvalidator, { number } from 'card-validator'
 import { PaymentService } from '../../services/payment.service';
@@ -13,7 +12,6 @@ import { UserService } from '../../../../shared/services/user.service';
 import { ToastrService } from 'ngx-toastr';
 import { lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
-// import html2pdf from 'html2pdf.js';
 @Component({
   selector: 'hb-payment-checkout',
   templateUrl: './payment-checkout.component.html',
@@ -54,7 +52,7 @@ export class PaymentCheckoutComponent implements OnInit {
   }
 
   images = {
-    credit: `${environment.imageSrc}/credit.png`,
+    credit: `/assets/app-images/credit.png`,
   }
 
   routeData: any

@@ -2,7 +2,6 @@ import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild } f
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
-import { environment } from '../../../../../environments/environment';
 import { IAppState } from '../../../../core/store/core.state';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../../core/store/master-data/master-data.state';
@@ -155,7 +154,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   masterData: IMasterData = getDefaultMasterData();
   
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   loginData: any
   interviewerTypes = [

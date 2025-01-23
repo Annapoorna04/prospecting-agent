@@ -4,7 +4,6 @@ import { AbstractControl, AsyncValidatorFn, FormArray, FormBuilder, FormControl,
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
-import { environment } from '../../../../../environments/environment';
 import { Observable, Subject, Subscription, debounceTime, lastValueFrom, of } from 'rxjs';
 import { JobPostService } from '../job-post.service';
 import { CandidateService } from '../../../candidate/candidate.service';
@@ -211,13 +210,13 @@ export class ScheduleInterviewComponent implements OnInit {
   ]
 
   images = {
-    banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`,
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`,
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
-    error: `${environment.imageSrc}/error.gif`,
-    fp: `${environment.imageSrc}/forgot-password.png`,
+    banner2: `/assets/app-images/logo.png`,
+    companyDown: `/assets/app-images/dwn-comp-icon.png`,
+    jobDown: `/assets/app-images/dwn-job-icon.png`,
+    interviewerDown: `/assets/app-images/dwn-inter-icon.png`,
+    sucess: `/assets/app-images/sucess-icon.png`,
+    error: `/assets/app-images/error.gif`,
+    fp: `/assets/app-images/forgot-password.png`,
   };
   timeArray: any
   availabilityFormGroup: FormGroup = new FormGroup({})

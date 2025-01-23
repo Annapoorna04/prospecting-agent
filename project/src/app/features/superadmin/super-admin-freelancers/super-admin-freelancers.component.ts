@@ -10,7 +10,6 @@ import { SuperAdminServiceService } from '../super-admin-service.service';
 import { Router } from '@angular/router';
 import { PaymentService } from '../../company/services/payment.service';
 import { CommonService } from '../../../shared/services/common.service';
-import { environment } from '../../../../environments/environment';
 
 interface IFreelancerCardData {
   paidAmount: number
@@ -55,9 +54,9 @@ export class SuperAdminFreelancersComponent {
   }
 
   images = {
-      dummy: `${environment.imageSrc}/dummy-user.png`,
-      nodata: `${environment.imageSrc}/nodata.png`,
-      user: `${environment.imageSrc}/userimage-new.png`,
+      dummy: `/assets/app-images/dummy-user.png`,
+      nodata: `/assets/app-images/nodata.png`,
+      user: `/assets/app-images/userimage-new.png`,
     };
 
   items: any[] = [

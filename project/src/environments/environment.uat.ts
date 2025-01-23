@@ -7,9 +7,6 @@ export const environment = {
   tokenHeaderKeyNode: 'x-access-token',
   catpchaSiteKey: '6LfNmRskAAAAAEXFhOWMLR9sKT6dICwM285pJ5oz',
   captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
-  imageSrc: 'https://hbuatstorage.blob.core.windows.net/app-images',
-  companyLogoSrc: 'https://hbuatstorage.blob.core.windows.net/company-images/',
-  companyProfileImg: 'https://hbuatstorage.blob.core.windows.net/',
   firebaseConfig: {
     apiKey: "AIzaSyCQ7RZjfJM5W3jwmuVemWBpmNDCof8C4pw",
     authDomain: "notificationtest-10604.firebaseapp.com",

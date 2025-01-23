@@ -126,7 +126,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   benefitsmodal: boolean = false;
   socialMediaModel: boolean = false;
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
+    nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
   isPhoneValid = false;
@@ -141,7 +141,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   isVerified: string = '';
   otpPopup: boolean = false;
-  companyImageSrc = environment.companyLogoSrc;
 
   companyLogoUrl: string = '';
 
@@ -214,10 +213,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           this.companyProfileForm = companyFormGroup;
 
           this.currentCompany = currentCompany;
-          this.companyImageSrc =
-            environment.companyLogoSrc +
-            this.companyProfileForm.controls.additionalDetails.controls
-              .companyLogo.value;
           this.companyBenefits =
             currentCompany?.benefits?.map((m) => {
               return {

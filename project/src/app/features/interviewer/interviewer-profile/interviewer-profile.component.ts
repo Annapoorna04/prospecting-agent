@@ -10,7 +10,6 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
-import { environment } from '../../../../environments/environment';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { UserData, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
@@ -74,9 +73,9 @@ export class InterviewerProfileComponent implements OnInit {
   userImageUrl: any;
   validImage = false;
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
 
 

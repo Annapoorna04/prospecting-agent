@@ -3,7 +3,6 @@ import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID } from "@angul
 import { FormGroup, FormBuilder } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
-import { environment } from "../../../../environments/environment";
 import { IAppState } from "../../../core/store/core.state";
 import { selectMasterData } from "../../../core/store/master-data/master-data.selectors";
 import { getDefaultMasterData } from "../../../core/store/master-data/master-data.state";
@@ -199,7 +198,7 @@ export class InterviewsComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
   totalRecords: number = 0;
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   loginData: any
   fethedInterviewStatus: any

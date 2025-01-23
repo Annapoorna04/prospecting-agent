@@ -17,7 +17,6 @@ import { MessageService } from 'primeng/api';
 import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { environment } from '../../../../../environments/environment';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
@@ -146,7 +145,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
+    nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
 

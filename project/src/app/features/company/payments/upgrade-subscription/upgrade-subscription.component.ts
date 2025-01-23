@@ -1,7 +1,6 @@
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { PaymentService } from '../../services/payment.service';
-import { environment } from '../../../../../environments/environment';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import { UserService } from '../../../../shared/services/user.service';
@@ -24,13 +23,13 @@ export class UpgradeSubscriptionComponent {
   ];
 
   images = {
-    credit: `${environment.imageSrc}/credit.png`,
-    chat: `${environment.imageSrc}/chat.png`,
-    bi: `${environment.imageSrc}/bi.png`,
-    oi: `${environment.imageSrc}/oi.png`,
-    oi2: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    pi2: `${environment.imageSrc}/pi-2.png`,
+    credit: `/assets/app-images/credit.png`,
+    chat: `/assets/app-images/chat.png`,
+    bi: `/assets/app-images/bi.png`,
+    oi: `/assets/app-images/oi.png`,
+    oi2: `/assets/app-images/oi-2.png`,
+    pi: `/assets/app-images/pi.png`,
+    pi2: `/assets/app-images/pi-2.png`,
   };
 
   subscriptionPlan: any;

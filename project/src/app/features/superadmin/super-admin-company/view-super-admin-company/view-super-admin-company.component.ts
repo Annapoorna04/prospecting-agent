@@ -6,7 +6,6 @@ import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { UserService } from '../../../../shared/services/user.service';
-import { environment } from '../../../../../environments/environment';
 import { ILocation } from '../../../../shared/models/shared.models';
 import { ICountry, IMasterData} from '../../../../shared/models/master-data.model';
 import { getDefaultMasterData, IMasterDataState } from '../../../../core/store/master-data/master-data.state';
@@ -78,8 +77,8 @@ export class ViewSuperAdminCompanyComponent {
   };
   companyBenefits: ICompanyBenefit[] = [];
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
   };
   locationFormGroup = new FormGroup({
     countryID: new FormControl(0, [Validators.required]),

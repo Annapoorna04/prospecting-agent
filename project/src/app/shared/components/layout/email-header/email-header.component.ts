@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
 
 @Component({
@@ -31,7 +30,7 @@ skip(){
 }
 
 images = {
-  logo: `${environment.imageSrc}/logo.png`,
-  white_logo: `${environment.imageSrc}/logo-white.png`
+  logo: `/assets/app-images/logo.png`,
+  white_logo: `/assets/app-images/logo-white.png`
 }
 }

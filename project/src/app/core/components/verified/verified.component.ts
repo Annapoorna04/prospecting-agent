@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'hb-verified',
@@ -9,7 +8,7 @@ import { environment } from '../../../../environments/environment';
 })
 export class VerifiedComponent {
   images = {
-    verified: `${environment.imageSrc}/verified-icon.png`,
+    verified: `/assets/app-images/verified-icon.png`,
   }
 
   userType: string = '';

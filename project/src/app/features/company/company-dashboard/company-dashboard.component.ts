@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -6,7 +6,6 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
-import { environment } from '../../../../environments/environment';
 import { ECharts, EChartsOption } from 'echarts';
 import { provideEcharts } from 'ngx-echarts';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -28,14 +27,14 @@ export class CompanyDashboardComponent implements OnInit {
   @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
   images = {
-    oi: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    invitecollegue: `${environment.imageSrc}/invite-colleague.png`,
-    iapplication: `${environment.imageSrc}/interview-application.png`,
-    ischedule: `${environment.imageSrc}/interview-schedule.png`,
-    icompleted: `${environment.imageSrc}/interview-completed.png`,
-    icancel: `${environment.imageSrc}/interview-cancel.png`,
-    iyettobe: `${environment.imageSrc}/yts.png`,
+    oi: `/assets/app-images/oi-2.png`,
+    pi: `/assets/app-images/pi.png`,
+    invitecollegue: `/assets/app-images/invite-colleague.png`,
+    iapplication: `/assets/app-images/interview-application.png`,
+    ischedule: `/assets/app-images/interview-schedule.png`,
+    icompleted: `/assets/app-images/interview-completed.png`,
+    icancel: `/assets/app-images/interview-cancel.png`,
+    iyettobe: `/assets/app-images/yts.png`,
   }
 
   startDate: Date | '' = '';
@@ -291,7 +290,7 @@ export class CompanyDashboardComponent implements OnInit {
 
   users: any = []
   imagess = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   totalRecords: any
 

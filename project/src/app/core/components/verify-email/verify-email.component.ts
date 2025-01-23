@@ -52,7 +52,7 @@ export class VerifyEmailComponent implements OnInit {
 
   }
   images = {
-    verify: `${environment.imageSrc}/verify-mail.png`,
+    verify: `/assets/app-images/verify-mail.png`,
   }
 
   onCaptchaResponse(event: any) {

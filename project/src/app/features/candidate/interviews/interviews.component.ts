@@ -195,7 +195,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   roundTemp: any
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   loginData: any
   public routerSubscription: Subscription | undefined;

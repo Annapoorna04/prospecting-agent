@@ -13,7 +13,6 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 import { NavigationStart, Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
-import { environment } from '../../../../environments/environment';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
@@ -27,7 +26,6 @@ import { isPlatformBrowser } from "@angular/common";
 export class CompanyUsersComponent {
 
   loginData: any = localStorage.getItem('loginData')
-  userUploadTemplate: string = '';
 
   userListForm: FormGroup = new FormGroup({})
   public routerSubscription: Subscription | undefined;
@@ -43,7 +41,6 @@ export class CompanyUsersComponent {
   ) {
     if (this.loginData)
       this.loginData = JSON.parse(this.loginData);
-        this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
 
     this.userListForm = this.fb.group({
       data: new FormArray([])

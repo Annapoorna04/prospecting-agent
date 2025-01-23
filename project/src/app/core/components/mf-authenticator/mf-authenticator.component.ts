@@ -4,7 +4,6 @@ import {
   pageTypeConstants,
   userRoleConstants,
 } from '../../../shared/constants/shared.constants';
-import { environment } from '../../../../environments/environment';
 import { ActivatedRoute, Params, Router, UrlSegment } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -30,10 +29,10 @@ export class MfAuthenticatorComponent implements OnDestroy {
   isMfaCodeError: string = '';
   private _destroy = new Subject();
   images = {
-    compbg: `${environment.imageSrc}/compnay-log-bg.png`,
-    jobseeker: `${environment.imageSrc}/jobseeker.png`,
-    interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
-    interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
+    compbg: `$/assets/app-images/compnay-log-bg.png`,
+    jobseeker: `$/assets/app-images/jobseeker.png`,
+    interviewer: `$/assets/app-images/interviewer-icon.svg`,
+    interviewerimg: `$/assets/app-images/interviewer-image.png`,
   };
   constructor(
     private router: Router,

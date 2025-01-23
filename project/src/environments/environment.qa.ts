@@ -7,9 +7,6 @@ export const environment = {
   tokenHeaderKeyNode: 'x-access-token',
   catpchaSiteKey: '6LfNmRskAAAAAEXFhOWMLR9sKT6dICwM285pJ5oz',
   captchaVerifyUrl: 'https://www.google.com/recaptcha/api/siteverify',
-  imageSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/app-images',
-  companyLogoSrc: 'https://hiperbrainsstorageqa.blob.core.windows.net/company-images/',
-  companyProfileImg: 'https://hiperbrainsstorageqa.blob.core.windows.net/',
   firebaseConfig: {
     apiKey: "AIzaSyADty2DGZPbkwcAhcNTGfuZ5SeNTfzj-1o",
     authDomain: "hiperbrains-828f3.firebaseapp.com",

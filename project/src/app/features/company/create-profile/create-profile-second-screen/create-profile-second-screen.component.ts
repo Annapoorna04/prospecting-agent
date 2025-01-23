@@ -1,8 +1,7 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
-import { Observable, Subscription, debounceTime, filter, lastValueFrom, of, switchMap, take } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
+import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { IAppState } from '../../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../../core/store/core.selectors';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
@@ -68,8 +67,8 @@ export class CreateProfileSecondScreenComponent implements OnInit {
   });
   userUploadImage: string = '';
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
-    dummy: `${environment.imageSrc}/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
   };
   number: string = '';
   gender = [

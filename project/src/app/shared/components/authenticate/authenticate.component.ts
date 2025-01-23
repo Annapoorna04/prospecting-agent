@@ -8,7 +8,6 @@ import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { IAppState } from '../../../core/store/core.state';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../../core/store/core.selectors';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
-import { environment } from '../../../../environments/environment';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
@@ -83,10 +82,10 @@ export class AuthenticateComponent implements AfterViewInit {
     
   }
   images = {
-    compbg: `${environment.imageSrc}/compnay-log-bg.png`,
-    jobseeker: `${environment.imageSrc}/jobseeker.png`,
-    interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
-    interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
+    compbg: `/assets/app-images/compnay-log-bg.png`,
+    jobseeker: `/assets/app-images/jobseeker.png`,
+    interviewer: `/assets/app-images/interviewer-icon.svg`,
+    interviewerimg: `/assets/app-images/interviewer-image.png`,
   }  
 
   removeScriptFromIndex() {

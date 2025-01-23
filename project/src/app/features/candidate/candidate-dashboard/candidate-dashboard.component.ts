@@ -7,7 +7,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { RRule, RRuleSet } from 'rrule';
 import moment from 'moment';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
@@ -43,7 +42,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   @ViewChild("op") poverlayPanel !: OverlayPanel;
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
   containerName: string = ''
   user: any = {};

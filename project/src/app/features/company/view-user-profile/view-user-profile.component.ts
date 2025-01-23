@@ -1,5 +1,4 @@
 import { Component, ViewChild } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -79,9 +78,9 @@ export class ViewUserProfileComponent {
     userProfileFileType: "png",
   }
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
 
   filterForm: FormGroup = new FormGroup({})

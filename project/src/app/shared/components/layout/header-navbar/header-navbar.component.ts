@@ -173,8 +173,7 @@ export class HeaderNavbarComponent implements OnInit {
 
 
   images = {
-    logo: `${environment.imageSrc}/logo.png`,
-    // dummy: `${environment.imageSrc}/dummy-user.png`,
+    logo: `/assets/app-images/logo.png`,
     dummy: `./../../../../../assets/images/dummy-user.png`,
   }
   dashboardLink: string | null = null;
@@ -265,8 +264,6 @@ export class HeaderNavbarComponent implements OnInit {
           let data = change.doc.data();
           data.id = change.doc.id;
           this.allNotification.push(data)
-          // console.log('notifatcation',this.allNotification)
-          // console.log('notifatcation',this.allNotification)
         }
       });
 

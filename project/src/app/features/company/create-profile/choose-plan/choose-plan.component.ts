@@ -1,6 +1,5 @@
 import { Component, ElementRef, EventEmitter, Inject, OnInit, Output, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../../../../../environments/environment';
 import { SubscriptionPlanConstants } from '../../../../shared/constants/shared.constants';
 import { PaymentService } from '../../services/payment.service';
 import { MessageService } from 'primeng/api';
@@ -149,13 +148,13 @@ export class ChoosePlanComponent implements OnInit {
     }
   }
   images = {
-    credit: `${environment.imageSrc}/credit.png`,
-    chat: `${environment.imageSrc}/chat.png`,
-    bi: `${environment.imageSrc}/bi.png`,
-    oi: `${environment.imageSrc}/oi.png`,
-    oi2: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    pi2: `${environment.imageSrc}/pi-2.png`,
+    credit: `/assets/app-images/credit.png`,
+    chat: `/assets/app-images/chat.png`,
+    bi: `/assets/app-images/bi.png`,
+    oi: `/assets/app-images/oi.png`,
+    oi2: `/assets/app-images/oi-2.png`,
+    pi: `/assets/app-images/pi.png`,
+    pi2: `/assets/app-images/pi-2.png`,
   }
 
   selectDiv(val: string) {

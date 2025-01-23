@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { Subscription, debounceTime, forkJoin, lastValueFrom, map } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { ICompany } from '../../../core/interfaces/company';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -18,7 +17,6 @@ import { CompanyService } from '../services/company.service';
 export class RoleManagementComponent implements OnInit {
 
   loginData: any = localStorage.getItem('loginData')
-  userUploadTemplate: string = '';
 
   rolePermissonForm: FormGroup = new FormGroup({})
   roleAddForm: FormGroup = new FormGroup({})
@@ -33,7 +31,6 @@ export class RoleManagementComponent implements OnInit {
   ) {
     if (this.loginData)
       this.loginData = JSON.parse(this.loginData);
-        this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
   }
 
   currentCompany!: ICompany | null;

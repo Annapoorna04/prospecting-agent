@@ -8,7 +8,6 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MenuItem, MessageService } from 'primeng/api';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
-import { environment } from '../../../../environments/environment';
 import { Panel } from 'primeng/panel';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { response } from 'express';
@@ -257,9 +256,9 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
   registerPendingCompanyList: any[] = []; // Mapped list for display
   registerPendingTotalPages: number = 0; // Total pages for pagination

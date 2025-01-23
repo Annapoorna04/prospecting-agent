@@ -29,14 +29,14 @@ export class InterviewerDashboardComponent implements OnInit {
   availabilityDates = ['2024-06-24', '2024-06-20'];
   scheduleDates = ['2024-06-27', '2024-06-22'];
   images = {
-    oi: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    invitecollegue: `${environment.imageSrc}/invite-colleague.png`,
-    iapplication: `${environment.imageSrc}/interview-application.png`,
-    ischedule: `${environment.imageSrc}/interview-schedule.png`,
-    icompleted: `${environment.imageSrc}/interview-completed.png`,
-    icancel: `${environment.imageSrc}/interview-cancel.png`,
-    iyettobe: `${environment.imageSrc}/yts.png`,
+    oi: `/assets/app-images/oi-2.png`,
+    pi: `/assets/app-images/pi.png`,
+    invitecollegue: `/assets/app-images/invite-colleague.png`,
+    iapplication: `/assets/app-images/interview-application.png`,
+    ischedule: `/assets/app-images/interview-schedule.png`,
+    icompleted: `/assets/app-images/interview-completed.png`,
+    icancel: `/assets/app-images/interview-cancel.png`,
+    iyettobe: `/assets/app-images/yts.png`,
   }
   loginData: any
   currentUser$: Observable<ICurrentUser | null>;
@@ -158,18 +158,38 @@ export class InterviewerDashboardComponent implements OnInit {
             let utcTime = this.availabilityService.convertToUtc({ date: x?.inteviewDate, time: x?.startTime })
             x.localDate = utcTime.date
             x.localTime = utcTime.time
-                
-            let link = environment.companyProfileImg + `${x.containerName}` + `/${x.profilePhoto}`
-            this.commonService.isImageValid(link).then((e) => {
-              if (e) {
-                x.profileLink = link
-              } else {
-                const nameParts = x.jobSeekerName.trim().split(' ');
-                const firstInitial = nameParts[0][0];
-                const lastInitial = nameParts[nameParts.length - 1][0];
-                x.profileInitials = (firstInitial + lastInitial).toUpperCase();
-              }
-            })
+
+            if (x?.profilePhoto) {
+              this.commonService.getFiles(x.profilePhoto).subscribe({
+                next: (res: Blob) => {
+                  const url = URL.createObjectURL(res);
+                  const img = new Image();
+                  img.src = url;
+                  img.onload = () => {
+                    x['profileLink'] = url
+                  }
+    
+                  img.onerror = () => {
+                    URL.revokeObjectURL(url); 
+                    const nameParts = x?.jobSeekerName.trim().split(' ');
+                    const firstInitial = nameParts[0][0];
+                    const lastInitial = nameParts[nameParts.length - 1][0];
+                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+                  }
+                },
+                error: (err) => {
+                  const nameParts = x?.jobSeekerName.trim().split(' ');
+                    const firstInitial = nameParts[0][0];
+                    const lastInitial = nameParts[nameParts.length - 1][0];
+                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+                }
+              })
+            } else {
+              const nameParts = x?.jobSeekerName.trim().split(' ');
+                    const firstInitial = nameParts[0][0];
+                    const lastInitial = nameParts[nameParts.length - 1][0];
+                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+            }
           })
         }
       },

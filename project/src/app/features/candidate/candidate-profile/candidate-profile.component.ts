@@ -89,9 +89,9 @@ export class CandidateProfileComponent implements OnInit {
   userImageUrl: any;
   validImage = false;
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
 
   keySkillsFormGroup: any;

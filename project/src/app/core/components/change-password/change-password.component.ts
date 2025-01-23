@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { ICurrentUser } from '../../interfaces/current-user';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
@@ -26,11 +25,11 @@ export class ChangePasswordComponent {
   currentSession: string | null = null;
   temporaryPass: string | null = null;
   images = {
-    banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
+    banner2: `/assets/app-images/logo.png`,
+    companyDown: `/assets/app-images/dwn-comp-icon.png`,   
+    jobDown: `/assets/app-images/dwn-job-icon.png`, 
+    interviewerDown: `/assets/app-images/dwn-inter-icon.png`, 
+    sucess: `/assets/app-images/sucess-icon.png`,
   }
   currentUser$: Observable<ICurrentUser | null>;
   loggedInUser: ICurrentUser | null =null;

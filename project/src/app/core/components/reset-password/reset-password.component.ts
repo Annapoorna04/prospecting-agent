@@ -3,7 +3,6 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { MessageService } from 'primeng/api';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
@@ -18,12 +17,12 @@ export class ResetPasswordComponent {
   token: string = '';
   email: string = '';
   images = {
-    banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`,
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`,
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
-    fp: `${environment.imageSrc}/forgot-password.png`,
+    banner2: `/assets/app-images/logo.png`,
+    companyDown: `/assets/app-images/dwn-comp-icon.png`,
+    jobDown: `/assets/app-images/dwn-job-icon.png`,
+    interviewerDown: `/assets/app-images/dwn-inter-icon.png`,
+    sucess: `/assets/app-images/sucess-icon.png`,
+    fp: `/assets/app-images/forgot-password.png`,
   };
   resetPasswordForm: {
     newPassword: string | null;

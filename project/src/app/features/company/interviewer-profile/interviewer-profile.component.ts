@@ -2,10 +2,9 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
-import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification, CandidatePayload } from '../../candidate/candidate';
+import { UserData,UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, CandidatePayload } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { PostJobService } from '../job-post/post-job.service';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { IMasterData } from '../../../shared/models/master-data.model';
@@ -55,9 +54,9 @@ export class InterviewerProfileComponent implements OnInit {
   validImage = false;
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`,
-    nodata: `${environment.imageSrc}/nodata.png`,
-    user: `${environment.imageSrc}/userimage-new.png`,
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
   };
 
   masterData: IMasterData = getDefaultMasterData();

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -23,10 +22,10 @@ export class ForgotPasswordComponent {
   ) { }
 
   images = {
-    fp: `${environment.imageSrc}/forgot-password.png`,
+    fp: `/assets/app-images}/forgot-password.png`,
   };
   forgotimg = {
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
+    sucess: `/assets/app-images}/sucess-icon.png`,
   };
 
   userEmailFormGroup = new FormGroup({

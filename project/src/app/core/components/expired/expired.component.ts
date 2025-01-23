@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 
@@ -12,7 +11,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 })
 export class ExpiredComponent {
   images = {
-    expired: `${environment.imageSrc}/expired.png`,
+    expired: `/assets/app-images/expired.png`,
   }
 
   ciID = null;

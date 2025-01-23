@@ -190,7 +190,6 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
-    const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
       companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false, validators: [] }),
       companyLogoFileType: new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
@@ -210,14 +209,6 @@ export class CompanyService {
     });
   }
 
-  getLogoPath(): string {
-    const logoPath = `${environment.imageSrc}/`;
-    const logoFileIndex = this.currentCompany?.companyLogo?.lastIndexOf('/') ?? 0;
-    const logoFile = logoFileIndex > 0
-      ? this.currentCompany?.companyLogo?.substring(logoFileIndex + 1)
-      : 'dummy-user.png';
-    return logoPath + logoFile;
-  }
   createEditProfileFormGroup(company: ICompany | null, user: ICurrentUser | null): FormGroup<IEditCompanyFormGroup> {
     this.currentCompany = company;
     this.currentUser = user;

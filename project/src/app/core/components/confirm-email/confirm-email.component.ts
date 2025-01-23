@@ -2,7 +2,6 @@ import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { map, delay } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
@@ -21,7 +20,7 @@ export class ConfirmEmailComponent {
   isBrowser: boolean = false;
 
   images = {
-    verify: `${environment.imageSrc}/verify-mail.png`,
+    verify: `/assets/app-images/verify-mail.png`,
   }
 
   constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService, private userService: UserService,
