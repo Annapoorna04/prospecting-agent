@@ -371,7 +371,7 @@ export class SuperAdminFreelancersComponent {
   onPageChange(event: any){
     console.log(event)
     if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
       this.filterForm.get('pageSize')?.setValue(event.rows);
       this.fetchAllFreelancers();
     }
