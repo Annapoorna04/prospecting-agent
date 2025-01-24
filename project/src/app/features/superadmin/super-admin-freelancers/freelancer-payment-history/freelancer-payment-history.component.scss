@@ -131,4 +131,19 @@
     border-radius: 5px;
     background: #1BA80F;
     border: none;
+    height: max-content;
+}
+
+@media screen and (max-width: 700px) {
+    .creditBar {
+        flex-wrap: wrap !important;
+        width: 80% !important;
+    }
+    .credit-balance-search {
+        flex-direction: column !important;
+        align-items: start !important;
+    }
+    .main-credit-search {
+        width: 100% !important;
+    }
 }

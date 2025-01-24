@@ -19,6 +19,7 @@ import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
+// import { ClipboardModule } from '@angular/cdk/clipboard';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -181,6 +182,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService,
+    // private clipboard: Clipboard
   ) {
     // if (isPlatformBrowser(this.platformId)) {
     //   if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
@@ -868,5 +870,24 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  copyLink(){
+    const jobURL = window.location.origin + '/jobs/career' + `/${this.loginData.companyCode}`;
+    navigator.clipboard
+      .writeText(jobURL)
+      .then(() => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: `Public url: ${jobURL} copied to clipboard.`,
+        });
+      })
+      .catch((err) => {
+        this.toastService.add({
+          summary: 'Failed',
+          severity: 'error',
+          detail: 'Failed to copy',
+        });
+      });
+  }
 
 }

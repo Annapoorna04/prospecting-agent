@@ -135,6 +135,9 @@
                            Export Excel
                         </span>
                      </button> -->
+                     <button pButton class="me-1"
+                     label="Public Job Link" icon="pi pi-copy" style="background: #1BA80F;border-radius: 4px;"
+                     (click)="copyLink()"></button>
                      <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
                         label="Post Job" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
                         (click)="postJob()"></button>

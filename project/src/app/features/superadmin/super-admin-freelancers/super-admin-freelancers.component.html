@@ -213,6 +213,10 @@
 
 
           </div>
+          <div *ngIf="freelancerList.length === 0" class="d-flex justify-content-center align-items-center w-full nodata mt-3">
+            <span>No Data Found</span>
+
+          </div>
           <ng-container *ngFor="let freelancer of freelancerList">
             <div class="tile w-full d-flex justify-content-between mt-3">
               <div class="w-full">

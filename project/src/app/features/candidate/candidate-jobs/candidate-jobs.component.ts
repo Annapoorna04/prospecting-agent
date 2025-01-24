@@ -263,6 +263,7 @@ export class CandidateJobsComponent {
 
   }
   onerror(err: any): void {
+    if(isPlatformBrowser(this.platformId)){
     this.loaderService.hideLoading();
     let errorSummary = 'Error Occurred';
     let errorDetail = 'An unexpected error occurred. Please try again later.';
@@ -276,6 +277,7 @@ export class CandidateJobsComponent {
       detail: errorDetail,
       life: 2500
     });
+  }
   }
   validateParams(): string {
     if (!this.selectedCountry) {

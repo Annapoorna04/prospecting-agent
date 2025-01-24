@@ -343,6 +343,10 @@ export class AppComponent implements OnInit {
       if (!route) {
         return false;
       }
+
+      if(route.giveAccess){
+        return true
+      }
       if (route.adminAccessible) {
         return false;
       } else if (route.featureId && !route?.activityId) {
@@ -430,7 +434,7 @@ export class AppComponent implements OnInit {
       activityId: 6,
       featureId: 5,
     },
-    { route: '/company/interviews', featureId: 5 },
+    { route: '/company/interviews', featureId: 5, giveAccess: true },
     { route: '/company/interviewers', featureId: 8 },
     { route: '/company/job-seeker', featureId: 4 },
     { route: '/company/payments', featureId: 6 },
