@@ -53,6 +53,8 @@ export class SuperAdminFreelancersComponent {
     totalFreelancers: 0
   }
 
+  currentDate: Date = new Date();
+
   images = {
       dummy: `/assets/app-images/dummy-user.png`,
       nodata: `/assets/app-images/nodata.png`,
@@ -511,6 +513,12 @@ export class SuperAdminFreelancersComponent {
 
   onClickFreelancer(freelancer: any){
     this.router.navigateByUrl(`superAdmin/freelancer-profile/${freelancer.userID}`)
+  }
+
+  maxDateValidation(){
+    if(this.filterForm.value?.maxJoiningDate){
+      return this.filterForm.value?.maxJoiningDate
+    } else return this.currentDate
   }
 
 }
