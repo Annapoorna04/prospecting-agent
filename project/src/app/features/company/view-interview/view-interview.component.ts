@@ -158,7 +158,7 @@ export class ViewInterviewComponent {
             this.videoLink = null;
           } else if (res.data.length == 1) {
             this.videoLink = null
-            this.videoLink = res.data[0].accessLink;
+            this.videoLink = res.data[0];
             this.videoLinks = null
           }
           this.videoPopup = true;
