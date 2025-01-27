@@ -286,10 +286,10 @@ export class SuperAdminFreelancersComponent {
   onClearFilterClick() {
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    // this.searchStatus('')
     this.selectDate = null
     this.fetchAllFreelancers()
     this.experienceRange = [0, 100];
+    this.configureExperienceRange();
   }
 
   deactive(event: any) {
