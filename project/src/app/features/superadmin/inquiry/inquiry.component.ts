@@ -1,7 +1,23 @@
 import { Component } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { SuperAdminServiceService } from '../super-admin-service.service';
+import { MessageService } from 'primeng/api';
+import { debounceTime, Subscription } from 'rxjs';
+export interface enquiryPayload {
+  searchParameter: string,
+  startDate: number,
+  endDate: number,
+  pageOffSet: number,
+  pageSize: number
+}
+export interface sendEnquiry{
+  enquiryID: number;
+  email: string;
+  response: string;
+}
 
 @Component({
   selector: 'hb-inquiry',
@@ -14,7 +30,11 @@ export class InquiryComponent {
   inquiryData: any[] = [];
   successDialog: boolean = false;
   viewResponse: boolean = false;
+  transactions: any = []
+  dialogData: any = {};
+  obs: Subscription = new Subscription;
   response: string = '';
+  block: any;
 
   items = [
     {
@@ -32,21 +52,99 @@ export class InquiryComponent {
   constructor(
     private router: Router,
     private sanitizer: DomSanitizer,
-  ) {
+    private loadingService: LoadingSpinnerService,
+    private superAdminServiceService: SuperAdminServiceService,
+    private fb: FormBuilder,
+    private toastService: MessageService,
 
+  ) { }
+  ngOnInit() {
+    // this.obs = this.searchForm.controls['searchParameter'].valueChanges
+    //       .pipe(debounceTime(500))
+    //       .subscribe((data: any) => {
+    //         this.fetchEnquiryData()
+    //       });
+    this.buildForm();
+    this.fetchEnquiryData();
+    this.sendResponse
   }
 
+  buildForm() {
+    this.searchForm = this.fb.group({
+      searchParameter: null,
+      startDate: null,
+      endDate: null,
+      pageOffSet: 1,
+      pageSize: 10,
+
+    })
+  }
+
+  fetchEnquiryData() {
+    this.loadingService.showLoading();
+    // let formObject = <any>{}
+    // formObject.searchParameter = this.searchForm.value.searchParameter ? this.searchForm.value.searchParameter == '' ? null : this.searchForm.value.searchParameter : null
+    this.superAdminServiceService.getEnquirySuperadmin(this.searchForm.value).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.transactions = res.data.enquiryData;
+        this.response = '';
+      },
+      error: () => {
+        this.loadingService.hideLoading();
+      }
+    },
+    )
+  }
+
+  selectedItem: any;
+  viewStatus(item: any) {
+    console.log("data", item)
+    this.viewResponse = true
+    this.loadingService.showLoading();
+    this.selectedItem = item;
+  }
   getSvg(svgContent: string): SafeHtml {
-     return this.sanitizer.bypassSecurityTrustHtml(svgContent);
+    return this.sanitizer.bypassSecurityTrustHtml(svgContent);
   }
 
-  okay(){
+  okay() {
     this.successDialog = false;
   }
-
-  sendResponse(){
-
+  cancel(){
+    this.viewResponse = false
+    this.selectedItem.response = '';
+    this.response = '';
   }
+
+  sendResponse() {
+    console.log("test",this.response)
+    this.response = this.response.trim();
+    let viewpayload: {
+      enquiryID: number;
+      email: string;
+      response: string;
+    } = {
+      enquiryID: this.selectedItem.enquiryID,
+      email: this.selectedItem.email,
+      response: this.selectedItem.response ? this.selectedItem.response : this.response
+    };
+    console.log("data",viewpayload)
+    this.superAdminServiceService.getSendenquirySuperadmin(viewpayload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.ngOnInit();
+        this.response = ''
+        this.viewResponse = false;
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+      }
+    })
+  }
+  get responseText(): string {
+    return this.selectedItem?.response || '';
+}
 
 
 }

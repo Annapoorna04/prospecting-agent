@@ -69,3 +69,13 @@
   :host ::ng-deep .sticky-top {
     position: unset;
   }
+  td{
+    padding: 0 0.75rem
+  }
+  ::ng-deep .p-paginator{
+    border: unset;
+  }
+  
+  ::ng-deep .table .p-datatable-wrapper {
+    padding-bottom: 58px !important;
+  }

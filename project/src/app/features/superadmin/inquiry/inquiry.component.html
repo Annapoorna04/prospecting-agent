@@ -8,7 +8,7 @@
       <div class="d-flex flex-wrap align-items-center justify-end " style="margin-top: 24px; gap:23px;">
         <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
           <label for="searchInput" class="m-0" style="color: black;">Search:</label>
-          <input id="searchInput" type="text" [formControlName]="'searchStr'"
+          <input id="searchInput" type="text" [formControlName]="'searchParameter'"
             placeholder="Search by Name" class="form-control"
             style="width: 100%; max-width: 300px;">
         </div>
@@ -16,7 +16,7 @@
     </form>
 
     <div class="card">
-      <p-table [value]="inquiryData" [paginator]="true" [rows]="10" [responsiveLayout]="'scroll'" class="table">
+      <p-table [value]="transactions" [paginator]="true" [rows]="10" [responsiveLayout]="'scroll'" class="table" >
         <ng-template pTemplate="header">
           <tr>
             <th>SN</th>
@@ -28,16 +28,16 @@
         </ng-template>
         <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
           <tr>
-            <td>{{ rowIndex + 1 }}</td>
-            <td>{{ transaction.planName }}</td>
-            <td>{{ transaction.description }}</td>
-            <td>{{ transaction.interviewServices }}</td>
+            <td>{{ rowIndex + 1 }}  </td>
+            <td>{{ transaction?.firstName }}</td>
+            <td>{{ transaction?.lastName }}</td>
+            <td>{{ transaction?.enquiryMessage }}</td>
             <td>
               <button class="btn btn-link button">
-                <div class="ms-auto" style="position: relative">
-                  <p-menu #menu [model]="items" [popup]="true" appendTo="block">
+                <div class="ms-auto" style="position: relative " >
+                  <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
                     <ng-template pTemplate="items" let-item>
-                      <div class="options" style="cursor: pointer;;">
+                      <div class="options" style="cursor: pointer;" (click)="viewStatus(transaction)">
                         <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                         <div>
                           {{ item.label }}
@@ -56,7 +56,7 @@
         </ng-template>
       </p-table>
     </div>
-  </div>
+  </div>  
 </div>
 
 
@@ -82,30 +82,30 @@
     <div class="row mb-3">
         <div class="col-lg-6 d-flex flex-column">
             <label>First Name</label>
-            <span>Ramesh</span>
+            <span>{{ selectedItem?.firstName || 'N/A' }}</span>
         </div>
         <div class="col-lg-6 d-flex flex-column">
             <label>Last Name</label>
-            <span>Shrestha</span>
+            <span>{{ selectedItem?.lastName || 'N/A' }}</span>
         </div>
     </div>
     <div class="row mb-3">
         <div class="col-lg-12 d-flex flex-column">
             <label>Message</label>
             <span>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. 
+              {{ selectedItem?.enquiryMessage || 'No message available.' }}
             </span>
         </div>
     </div>
     <div class="row">
         <div class="col-lg-12 d-flex flex-column">
             <label>Response</label>
-            <textarea class="form-control" rows="5" style="height: 150px;" pInputTextarea [(ngModel)]="response" placeholder="Type your response here"></textarea>
+            <textarea class="form-control" rows="5" style="height: 150px;" pInputTextarea [(ngModel)]="response"[value]="selectedItem?.response||response" [readonly]="!!selectedItem?.response" placeholder="Type your response here"></textarea>
         </div>
     </div>
   </div>
   <p-footer>
-    <button class="button-cancel" type="button" pButton label="Cancel" (click)="viewResponse = false"></button>
+    <button class="button-cancel" type="button" pButton label="Cancel" (click)="cancel()"></button>
     <button class="p-button-primary" type="button" pButton label="Send Response" (click)="sendResponse()"></button>
   </p-footer>
 </p-dialog>

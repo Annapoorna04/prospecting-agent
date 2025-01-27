@@ -7,6 +7,7 @@ import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, Subscribed
 import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
 import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
+import { enquiryPayload, sendEnquiry } from './inquiry/inquiry.component';
 
 @Injectable({
   providedIn: 'root'
@@ -71,6 +72,14 @@ export class SuperAdminServiceService {
     const url = `${environment.aggBaseUrl}/interviewer/getfreelancerpaymenthistoryforsuperadmin`;
     return this.httpClient.post<any>(url, payload); 
   }
+  getEnquirySuperadmin(payload:enquiryPayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Admin/getenquirysuperadmin`;
+    return this.httpClient.post<enquiryPayload>(aggBaseUrl,payload)
+  }
+  getSendenquirySuperadmin(payload:sendEnquiry):Observable<any>{
+    const aggBaseUrl =`${environment.aggBaseUrl}/Admin/sendenquiryresponsesuperadmin`;
+    return this.httpClient.post<sendEnquiry>(aggBaseUrl,payload)
+  }
 
   getfreelancercardsuperadmin(){
     const url = `${environment.aggBaseUrl}/interviewer/getfreelancercardsuperadmin`;
@@ -81,6 +90,7 @@ export class SuperAdminServiceService {
     const url = `${environment.aggBaseUrl}/interviewer/getfreelancerassociatedcompanies?userID=${userID}`;
     return this.httpClient.get<any>(url); 
   }
+
 }
   
 
