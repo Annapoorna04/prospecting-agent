@@ -131,9 +131,9 @@
                   <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
                   <div class="d-flex mt-1">
                     <p-calendar class="me-2" placeholder="Start Date" formControlName="minJoiningDate"
-                      [maxDate]="maxDateValidation()" (ngModelChange)="onChangeDate()"></p-calendar>
+                      [maxDate]="maxDateValidation()" (onChange)="onDateChange()"></p-calendar>
                     <p-calendar placeholder="End Date" [minDate]="filterForm.value?.minJoiningDate" class="end-date" [maxDate]="currentDate"
-                      formControlName="maxJoiningDate" (ngModelChange)="onChangeDate()"></p-calendar>
+                      formControlName="maxJoiningDate" (onChange)="onDateChange()"></p-calendar>
                   </div>
                 </div>
               </p-panel>

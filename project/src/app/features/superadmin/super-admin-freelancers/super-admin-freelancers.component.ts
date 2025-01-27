@@ -37,8 +37,6 @@ export class SuperAdminFreelancersComponent {
     { label: 'Last 3 months' },
     { label: 'Last 6 months' },
     { label: 'Last 12 months' },
-    { label: 'Next 6 months' },
-    { label: 'Next 12 months' },
   ];
 
   deactiveConfirmation: boolean = false;
@@ -109,7 +107,7 @@ export class SuperAdminFreelancersComponent {
     },
   ];
 
-  selectDate: string | null = '';
+  selectDate: string | null = null;
   freelancerList: any[] = [];
   first: number = 1;
   rows: number = 10;
@@ -157,6 +155,7 @@ export class SuperAdminFreelancersComponent {
 
   ngOnInit(){
     this.experienceRange = [0, 100];
+    this.currentDate = this.formatDate(new Date())
     this.buildForm();
     this.fetchAllFreelancers();
     this.getCardData();
@@ -240,7 +239,14 @@ export class SuperAdminFreelancersComponent {
   }
 
   onChangeDate() {
-    this.selectDate = null;
+    // this.selectDate = null;
+  }
+
+  onDateChange(){
+    setTimeout(() => {
+      this.selectDate = null;
+      this.selectDate = '';
+    })
   }
 
   onChangeSelectDate(event: any) {
@@ -265,16 +271,6 @@ export class SuperAdminFreelancersComponent {
       minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
       this.filterForm.patchValue({ minJoiningDate: minDate, maxJoiningDate: new Date() });
     }
-    else if (event.value === 'Next 6 months') {
-      const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6);
-      this.filterForm.patchValue({ minJoiningDate: new Date(), maxJoiningDate: maxDate });
-    }
-    else if (event.value === 'Next 12 months') {
-      const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1);
-      this.filterForm.patchValue({ minJoiningDate: new Date(), maxJoiningDate: maxDate });
-    }
   }
 
   onApplyFilterClick(){
@@ -286,7 +282,10 @@ export class SuperAdminFreelancersComponent {
   onClearFilterClick() {
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    this.selectDate = null
+    setTimeout(() => {
+      this.selectDate = null;
+      this.selectDate = '';
+    })
     this.fetchAllFreelancers()
     this.experienceRange = [0, 100];
     this.configureExperienceRange();
@@ -519,6 +518,12 @@ export class SuperAdminFreelancersComponent {
     if(this.filterForm.value?.maxJoiningDate){
       return this.filterForm.value?.maxJoiningDate
     } else return this.currentDate
+  }
+
+  formatDate(date: Date): Date {
+    return new Date(new Date(date).getTime() -
+      new Date(date).getTimezoneOffset() * 60000
+    )
   }
 
 }
