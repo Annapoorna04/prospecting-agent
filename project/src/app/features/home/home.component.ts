@@ -62,7 +62,7 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentUser$.subscribe(userData => {
+    this.currentUser$?.subscribe(userData => {
       this.userData = userData
       if (!this.userData && isPlatformBrowser(this.platformId)) {
         let loginData: any = localStorage.getItem('loginData')
