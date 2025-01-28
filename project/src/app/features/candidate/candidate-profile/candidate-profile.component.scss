@@ -234,3 +234,15 @@
   .right-margin {
       margin: 10px 10px !important;
   }
+
+  .field-radiobutton {
+      margin: 0 10px;
+      display: flex;
+      line-height: 12px;
+  }
+
+  .field-radiobutton-order {
+      display: flex;
+      flex-direction: row;
+      column-gap: 14px;
+  }

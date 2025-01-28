@@ -116,6 +116,7 @@ export interface UserSkill {
     skillID: number;
     userProfileID: number;
     yearsOfExperience: number;
+    monthsOfExperience: number;
     formatedYearsOfExperience: string;
     isPrimary: boolean;
     createdBy: string;

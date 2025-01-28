@@ -194,7 +194,6 @@ export class CandidateProfileComponent implements OnInit {
   permitType: any[] = [
     { name: 'Work Permit', value: 'Work Permit' },
     { name: 'Permanent Residency', value: 'Permanent Residency' },
-    { name: 'Temporary Residency', value: 'Temporary Residency' },
   ];
 
   candidateFormGroup: any;
@@ -206,12 +205,6 @@ export class CandidateProfileComponent implements OnInit {
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
     { name: 'Others', value: 'others' },
-  ];
-
-  maritialArray: any[] = [
-    { name: 'Single', value: 'single' },
-    { name: 'Married', value: 'married' },
-    { name: 'Divorced', value: 'divorced' },
   ];
 
   items = [
@@ -227,11 +220,15 @@ export class CandidateProfileComponent implements OnInit {
     },
   ];
 
+  noticeTypeData = [
+    { label: 'Weeks', value: 'weeks' },
+    { label: 'Months', value: 'months' }
+  ];
+
   dataToBeDeleted: any;
   deleteModal = false;
   message = "You wont't be able to revert this.";
   containerName: any;
-  telephoneNumber: any;
 
   constructor(
     private toastService: MessageService,
@@ -315,7 +312,6 @@ export class CandidateProfileComponent implements OnInit {
     });
     this.candidateService.getCandidateData().subscribe({
       next: (candidatePayload: any) => {
-        this.telephoneNumber = candidatePayload.data.user.phone;
         this.userProfile = candidatePayload.data.user.profilePhoto;
         this.containerName = candidatePayload.data.user.containerName;
         if (candidatePayload.data.user.profilePhoto) {
@@ -595,15 +591,9 @@ export class CandidateProfileComponent implements OnInit {
           ],
         }
       ),
-      professionalSummary: new FormControl(
-        this.userDetails?.professionalSummary
-          ? this.userDetails?.professionalSummary
-          : '',
-        { nonNullable: true, validators: [Validators.required] }
-      ),
-      executiveSummary: new FormControl(
-        this.userDetails?.executiveSummary
-          ? this.userDetails?.executiveSummary
+      summary: new FormControl(
+        this.userDetails?.summary
+          ? this.userDetails?.summary
           : ''
       ),
       email: new FormControl(
@@ -625,13 +615,6 @@ export class CandidateProfileComponent implements OnInit {
           : ''
         , { nonNullable: true, validators: [Validators.required] }
       ),
-      phone: new FormControl(
-        this.telephoneNumber
-          ? this.telephoneNumber.startsWith('+')
-            ? this.telephoneNumber.split('-')[1]
-            : this.telephoneNumber
-          : ''
-      ),
       phoneISDCode: new FormControl(mobileisd),
       mobileISDCode: new FormControl(
         this.userDetails?.mobileISDCode ? this.userDetails?.mobileISDCode : ''
@@ -645,6 +628,7 @@ export class CandidateProfileComponent implements OnInit {
           : '',
         { nonNullable: true, validators: [Validators.required] }
       ),
+      openToWork: new FormControl(this.userDetails?.openToWork ? this.userDetails?.openToWork : true),
     });
 
     if (this.candidateFormGroup.value.isFresher) {
@@ -660,8 +644,6 @@ export class CandidateProfileComponent implements OnInit {
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
 
     mobileisd = this.user.mobile.split('-')[0];
-    this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
-
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(500))
@@ -682,9 +664,6 @@ export class CandidateProfileComponent implements OnInit {
       gender: new FormControl(
         this.userDetails?.gender ? this.userDetails?.gender : '',
         { nonNullable: true, validators: [Validators.required] }
-      ),
-      maritalStatus: new FormControl(
-        this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''
       ),
       dateOfBirth: new FormControl(
         this.userDetails?.dateOfBirth
@@ -739,14 +718,6 @@ export class CandidateProfileComponent implements OnInit {
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
   }
 
-  updateTelValue(e: any) {
-    this.candidateFormGroup?.get('phone')?.setValue(e.number);
-    this.candidateFormGroup
-      ?.get('phoneISDCode')
-      ?.setValue(e.countryCode);
-    this.isTelValid = e.validNumber;
-  }
-
   setStates(countryId: any): void {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
@@ -794,7 +765,11 @@ export class CandidateProfileComponent implements OnInit {
           : this.loginData?.userDetail?.userProfileID
       ),
       yearsOfExperience: new FormControl(
-        data?.yearsOfExperience ? data?.yearsOfExperience : null,
+        data?.yearsOfExperience != null ? data?.yearsOfExperience : null,
+        { nonNullable: true, validators: [Validators.required] }
+      ),
+      monthsOfExperience: new FormControl(
+        data?.monthsOfExperience != null ? data?.monthsOfExperience : null,
         { nonNullable: true, validators: [Validators.required] }
       ),
       isPrimary: new FormControl(data?.isPrimary ? data?.isPrimary : true),
@@ -878,8 +853,11 @@ export class CandidateProfileComponent implements OnInit {
       noticePeriod: new FormControl(
         data?.noticePeriod ? data?.noticePeriod : ''
       ),
+      noticeType: new FormControl(
+        data?.noticeType ? data?.noticeType : 'weeks'
+      ),
       media: new FormControl(''),
-      userProjects: new FormArray([this.createProjectArray()]),
+      userProjects: new FormArray([]),
     });
   }
 
@@ -972,7 +950,8 @@ export class CandidateProfileComponent implements OnInit {
         validators: [Validators.required],
       }),
       teamSize: new FormControl(data?.teamSize ? data?.teamSize : ''),
-      duration: new FormControl(data?.duration ? data?.duration : ''),
+      duration: new FormControl(data?.duration ? this.collectYearsFromMonthData(data?.duration) : ''),
+      monthDuration: new FormControl(data?.duration ? this.collectMonthsFromMonthData(data?.duration) : ''),
       skills: new FormControl(data?.skills ? data?.skills.split(',') : '', {
         nonNullable: true,
         validators: [Validators.required],
@@ -1053,10 +1032,6 @@ export class CandidateProfileComponent implements OnInit {
       gradingsystemID: new FormControl(
         data?.gradingsystemID ? data?.gradingsystemID : 1
       ),
-      activities: new FormControl(
-        data?.activities ? data?.activities.split(',') : ''
-      ),
-      description: new FormControl(data?.description ? data?.description : ''),
     });
   }
 
@@ -1145,7 +1120,6 @@ export class CandidateProfileComponent implements OnInit {
         nonNullable: true,
         validators: [Validators.required],
       }),
-      openToWork: new FormControl(data?.openToWork ? data?.openToWork : true),
     });
   }
 
@@ -1182,13 +1156,16 @@ export class CandidateProfileComponent implements OnInit {
       let updateObject: any = [];
       let createObject: any = [];
 
-      this.keySkillsFormGroup.value.keySkillData.forEach((data: any) => {
-        if (data.userSkillID == 0) {
-          createObject.push(data);
+      this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
+        const totalYears = (skill.yearsOfExperience * 12) + skill.monthsOfExperience;
+        skill.yearsOfExperience = totalYears;
+
+        if (skill.userSkillID == 0) {
+          createObject.push(skill);
         } else {
-          updateObject.push(data);
+          updateObject.push(skill);
         }
-      });
+      });    
 
       if (this.modalFunctionality == 'add') {
         this.candidateService
@@ -1281,6 +1258,14 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     if (type == 'Employment') {
+      this.experienceFormGroup.value.experienceData = this.experienceFormGroup.value.experienceData.map((item: any) => ({
+        ...item,
+        //noticePeriod: item.noticePeriod ? `${item.noticePeriod} ${item.noticeType}` : '',
+        userProjects: item.userProjects.map((project: any) => ({
+          ...project,
+          duration: (project.duration * 12) + project.monthDuration,
+        })),
+      }));
       let formObject: any = [...this.experienceFormGroup.value.experienceData];
 
       let updateObject: any = [];
@@ -1955,9 +1940,6 @@ export class CandidateProfileComponent implements OnInit {
     let formObject = {
       ...this.candidateFormGroup.value,
       mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      phone: this.candidateFormGroup.value.phone
-        ? `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`
-        : '',
       ...this.professionalDetailsFormGroup.value,
     };
     formObject.language = formObject?.language?.toString();
@@ -2225,8 +2207,29 @@ export class CandidateProfileComponent implements OnInit {
         if (remainingMonths > 0) {
           result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
         }
+        skill.yearsOfExperience = years;
+        skill.monthsOfExperience = remainingMonths;
         skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
     });
+  }
+
+  updateExperiencToSave() {
+    this.userSkills.forEach(skill => {
+        const months = skill.monthsOfExperience; 
+        const years = skill.yearsOfExperience;
+        const totalYears = (years * 12) + months;
+        skill.yearsOfExperience = totalYears;
+    });
+  }
+
+  collectYearsFromMonthData(monthData: any) {
+    const years = Math.floor(monthData / 12);
+    return years;
+  }
+
+  collectMonthsFromMonthData(monthData: any) {
+    const remainingMonths = monthData % 12;
+    return remainingMonths;
   }
 
   verifyProfile(){

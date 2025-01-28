@@ -956,7 +956,7 @@ export class CandidateDetailsComponent implements OnInit {
 
       this.experienceFormGroup.value.experienceData = this.experienceFormGroup.value.experienceData.map((item: any) => ({
         ...item,
-        noticePeriod: item.noticePeriod ? `${item.noticePeriod} ${item.noticeType}` : '',
+        //noticePeriod: item.noticePeriod ? `${item.noticePeriod} ${item.noticeType}` : '',
         userProjects: item.userProjects.map((project: any) => ({
           ...project,
           duration: (project.duration * 12) + project.monthDuration,
