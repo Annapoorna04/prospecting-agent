@@ -867,6 +867,7 @@ export class ScheduleInterviewComponent implements OnInit {
         {
           label: 'Request for availability',
           command: (data: any) => {
+            this.requestForAvailability('candidate' , 0)
             this.showMailsentPopup = true
           },
         },
@@ -884,6 +885,7 @@ export class ScheduleInterviewComponent implements OnInit {
         {
           label: 'Request for availability',
           command: (data: any) => {
+            this.requestForAvailability('candidate', 0)
             this.showMailsentPopup = true
           },
         },
@@ -981,6 +983,7 @@ export class ScheduleInterviewComponent implements OnInit {
                 {
                   label: 'Request for availability',
                   command: (data: any) => {
+                    this.requestForAvailability('interviewer', 0)
                     this.showMailsentPopup = true
                   },
                 },
@@ -1052,6 +1055,7 @@ export class ScheduleInterviewComponent implements OnInit {
               {
                 label: 'Request for availability',
                 command: (data: any) => {
+                  this.requestForAvailability('interviewer', index)
                   this.showMailsentPopup = true
                 },
               },
@@ -1076,6 +1080,7 @@ export class ScheduleInterviewComponent implements OnInit {
               {
                 label: 'Request for availability',
                 command: (data: any) => {
+                  this.requestForAvailability('interviewer', index)
                   this.showMailsentPopup = true
                 },
               },
@@ -1597,6 +1602,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -1626,6 +1632,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -1765,6 +1772,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -1794,6 +1802,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -2041,6 +2050,7 @@ export class ScheduleInterviewComponent implements OnInit {
           {
             label: 'Request for availability',
             command: (data: any) => {
+              this.requestForAvailability('interviewer', index)
               this.showMailsentPopup = true
             },
           },
@@ -2065,6 +2075,7 @@ export class ScheduleInterviewComponent implements OnInit {
           {
             label: 'Request for availability',
             command: (data: any) => {
+              this.requestForAvailability('interviewer', index)
               this.showMailsentPopup = true
             },
           },
@@ -2120,6 +2131,7 @@ export class ScheduleInterviewComponent implements OnInit {
         {
           label: 'Request for availability',
           command: (data: any) => {
+            this.requestForAvailability('interviewer', 0)
             this.showMailsentPopup = true
           },
         },
@@ -2260,6 +2272,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', 0)
                 this.showMailsentPopup = true
               },
             },
@@ -2324,6 +2337,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -2348,6 +2362,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -2436,7 +2451,8 @@ export class ScheduleInterviewComponent implements OnInit {
           },
           {
             label: 'Request for availability',
-            command: () => {
+            command: (data: any) => {
+              this.requestForAvailability('interviewer', index)
               this.showMailsentPopup = true;
             },
           },
@@ -2496,6 +2512,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -2520,6 +2537,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
+                this.requestForAvailability('interviewer', index)
                 this.showMailsentPopup = true
               },
             },
@@ -2776,7 +2794,22 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     return year;
   }
+  requestForAvailability(userType: any, index: any){
+    let email = '';
+    if(userType === 'candidate'){
+      email = this.selectedCandidateDetails?.user?.email;
+    }else{
+      email = this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.user.email;
+    }
+  }
 
+  trimName(name: string): string {
+    return name.length > 15 ? name.substring(0, 15) + '...' : name;
+  }
+
+  showTooltip(name: string): string {
+    return name.length > 15 ? name : '';
+  }
   excludeScheduledInterviews(filteredInterviewerAvailability: any, scheduledInterviews: any) {
     const scheduledInterviewDates = new Set(scheduledInterviews.map((interview:any) =>
       new Date(interview.date).toISOString().split('T')[0]

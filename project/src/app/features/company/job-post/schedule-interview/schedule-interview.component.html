@@ -126,10 +126,9 @@
                         <div class=" flex flex-row gap-6 w-full" style="padding: 10px 0px;">
 
                             <div class="flex flex-col gap-1">
-                                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;">
-                                    {{mainData?.selectedInterviewerDetails.user?.firstName |
-                                    customtitlecase}}&nbsp;{{mainData?.selectedInterviewerDetails?.user?.lastname |
-                                    customtitlecase}}
+                                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;"
+                                    [pTooltip]="showTooltip((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase))">
+                                    {{ trimName((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase)) }}
                                 </div>
                                 <div class="text-lg flex flex-row gap-2 items-center"
                                     style="font-size: 12px;color: #787b7d;">
