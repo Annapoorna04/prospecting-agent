@@ -553,7 +553,7 @@
                         label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
                         (click)="postJob()"></button>  -->
                         <!-- view-applied-candidate.component.html -->
-                        <button *ngIf="(['shortlisted', 'emailsent', 'applied'].includes(appliedListData.status.toLowerCase()) 
+                        <button *ngIf="(['shortlisted', 'emailsent'].includes(appliedListData.status.toLowerCase()) 
                         && appliedListData?.interviewType != 1 && !appliedListData.isAutomatic) 
                         || ['actionneeded'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
                             label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="redirectToManualScheduler(appliedListData)">
