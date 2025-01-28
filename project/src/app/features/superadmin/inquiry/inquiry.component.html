@@ -106,6 +106,6 @@
   </div>
   <p-footer>
     <button class="button-cancel" type="button" pButton label="Cancel" (click)="cancel()"></button>
-    <button class="p-button-primary" type="button" pButton label="Send Response" (click)="sendResponse()"></button>
+    <button [disabled]="selectedItem?.response?.trim().length > 0"   class="p-button-primary" type="button" pButton label="Send Response" (click)="sendResponse()"></button>
   </p-footer>
 </p-dialog>

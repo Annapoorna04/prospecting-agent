@@ -132,6 +132,11 @@ export class InquiryComponent {
     console.log("data",viewpayload)
     this.superAdminServiceService.getSendenquirySuperadmin(viewpayload).subscribe({
       next: (res: any) => {
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: res?.message ,
+        });
         this.loadingService.hideLoading();
         this.ngOnInit();
         this.response = ''
