@@ -20,7 +20,6 @@ export interface activateDeactivatePayload {
   status: string,
   userID: number,
   usersType: string,
-
 }
 @Component({
   selector: 'hb-super-admin-jobseekers',
@@ -37,7 +36,6 @@ export class SuperAdminJobseekersComponent {
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
-  // isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
 
   candidateList: any = []
   viewJobseeker!: jobSeekersData
@@ -64,7 +62,7 @@ export class SuperAdminJobseekersComponent {
   first: number = 1;
   rows: number = 10;
   skillsTemp: any
-  
+
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
   locationFilterList: any = []
@@ -76,7 +74,7 @@ export class SuperAdminJobseekersComponent {
   dialogVisible: boolean = false;
   selectedId: any = null;
   selectedCandidate: any;
-  totalPages:number =0
+  totalPages: number = 0
   dialogMessage = '';
   activateDeactivate!: activateDeactivatePayload
   viewJobseekerForm: FormGroup = new FormGroup({})
@@ -86,14 +84,13 @@ export class SuperAdminJobseekersComponent {
   };
   jobPostInterviewFormGroup: any;
 
-
   constructor(
     private fb: FormBuilder,
     private loadingService: LoadingSpinnerService,
     private superAdminServiceService: SuperAdminServiceService,
     private commonService: CommonService,
     private store: Store<IAppState>,
-     private router: Router,
+    private router: Router,
     private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
@@ -106,6 +103,7 @@ export class SuperAdminJobseekersComponent {
       duration: ['']
     });
   }
+
   ngOnInit(): void {
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -146,6 +144,7 @@ export class SuperAdminJobseekersComponent {
     this.buildForm();
     this.fetchCandidate()
   }
+
   ngAfterViewInit(): void {
     this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
@@ -164,9 +163,9 @@ export class SuperAdminJobseekersComponent {
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
   }
+
   fetchCandidate() {
     this.loadingService.showLoading();
-   
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.viewJobseekerForm.value));
     }
@@ -179,7 +178,6 @@ export class SuperAdminJobseekersComponent {
           }
         })
         this.paginationArray = []
-        // this.candidateList = []
         this.candidateList = data.data.searchCandidatesDTO
         this.totalRecords = data.data.totalRecords
         this.totalPages = data.data.totalPages
@@ -217,7 +215,6 @@ export class SuperAdminJobseekersComponent {
         this.loadingService.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.loadingService.hideLoading()
       }
     })
@@ -254,25 +251,24 @@ export class SuperAdminJobseekersComponent {
 
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
-        
-         let indexTemp = this.locationFilterList?.findIndex((cities: any) => element.locationID === cities.cityID)
+
+        let indexTemp = this.locationFilterList?.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count
           formObject[indexTemp].display = true
-          
+
           this.locationFilterList = formObject
           this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
         }
       });
     }
-    
 
     this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
-
   }
+
   searchLocation(e: any) {
     let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
     if (e?.target?.value.length >= 1) {
@@ -287,7 +283,6 @@ export class SuperAdminJobseekersComponent {
     else {
       this.locationFilterList = this.locationFilterListMaster
     }
-
   }
 
   searchDepartment(e: any) {
@@ -305,6 +300,7 @@ export class SuperAdminJobseekersComponent {
       this.departmentFilterList = this.departmentFilterListMaster
     }
   }
+
   DepartmentClicked(e: any, data: any) {
     let temp: any = this.viewJobseekerForm.value.departmentAndRole
     if (e.target.checked) {
@@ -317,10 +313,8 @@ export class SuperAdminJobseekersComponent {
       temp.splice(ind, 1)
       this.viewJobseekerForm.get('departmentAndRole')?.setValue(temp)
     }
-    // getSelectedDepartments() {
-    //   return this.departmentFilterList.filter((dept) => dept.checked);
-    // }
   }
+
   getCheckedDepartment(id: any) {
     let temp = this.viewJobseekerForm.value.departmentAndRole
     let ind = 0
@@ -330,18 +324,20 @@ export class SuperAdminJobseekersComponent {
     }
     return false
   }
+
   getDepartmentCount(): number {
     return this.departmentFilterList.length;
   }
+
   buildForm() {
     this.viewJobseekerForm = this.fb.group({
       searchParameter: '',
       location: [[]],
       skills: [[]],
-      minExp: [0,[Validators.required, Validators.min(0)]],
+      minExp: [0, [Validators.required, Validators.min(0)]],
       maxExp: [null, [Validators.required, Validators.min(0)]],
       minSal: [0, [Validators.required, Validators.min(0)]],
-      maxSal: [null,[Validators.required, Validators.min(0)]],
+      maxSal: [null, [Validators.required, Validators.min(0)]],
       currentCompany: [null],
       currentDesignation: [null],
       departmentAndRole: [[]],
@@ -350,31 +346,29 @@ export class SuperAdminJobseekersComponent {
       pageSize: 10,
       sortBy: 'Experience_Asc'
     },
-    {
-      validators: [
-        this.validateSalaryRange,
-        this.validateExperienceRange // Add another custom validator here
-      ]
-    },
-   
-  );
+      {
+        validators: [
+          this.validateSalaryRange,
+          this.validateExperienceRange // Add another custom validator here
+        ]
+      },
 
+    );
   }
-  validateExperienceRange(formGroup: FormGroup){
+
+  validateExperienceRange(formGroup: FormGroup) {
     const minExp = formGroup.get('minExp')?.value;
     const maxExp = formGroup.get('maxExp')?.value;
-  
-    // Check if minExp is greater than maxExp
     if (minExp !== null && maxExp !== null && minExp > maxExp) {
       return { experienceMismatch: true }; // Return custom error
     }
     return null; // No error
   }
 
-  get experienceMismatch():boolean{
+  get experienceMismatch(): boolean {
     return this.viewJobseekerForm?.errors?.['experienceMismatch'] || false;
   }
- 
+
   get salaryMismatchError(): boolean {
     return this.viewJobseekerForm?.errors?.['salaryMismatch'] || false;
   }
@@ -460,9 +454,6 @@ export class SuperAdminJobseekersComponent {
       this.viewJobseekerForm.get('industry')?.setValue(temp)
     }
   }
-  // getSelectedIndustries() {
-  //   return this.IndustryFilterList.filter((industry) => industry.checked);
-  // }
 
   getIndustryCount(): number {
     return this.IndustryFilterList.length;
@@ -489,45 +480,19 @@ export class SuperAdminJobseekersComponent {
 
   }
   onCheckboxChange(data: any) {
-    console.log(`${data.name} selection state:`, data.selected);
 
-    // Check if "Select All" should be updated
-    // const allSelected = this.candidateList.every(item => item.selected);
-    // const noneSelected = this.candidateList.every(item => !item.selected);
-
-    // if (allSelected) {
-    //   this.selectAllState = true; // All checkboxes are selected
-    // } else if (noneSelected) {
-    //   this.selectAllState = false; // None of the checkboxes are selected
-    // } else {
-    //   this.selectAllState = false; // Partial selection
-    // }
   }
-
-
 
   toggleBlockStatus(event: Event, appliedListData: any): void {
 
     event.preventDefault();
     this.dialogVisible = true;
     this.selectedId = appliedListData;
-    // this.isBlocked[id] = !this.isBlocked[id];
     this.dialogMessage = appliedListData.isActive
       ? 'Are you sure you want to unblock the user ?'
       : 'Are you sure you want to block the user?';
     this.selectedId = appliedListData;
-    // this.selectedCandidate = data ;
-
   }
-
-  onPageSizeChange() {
-    // Handle page size change
-    console.log('Page size changed');
-  }
-
-  // toggleSelectAll() {
-  //   this.candidateList.forEach(candidate => candidate.checked = this.selectAllChecked);
-  // }
 
   redirectTo(data: any) {
     this.router.navigateByUrl(`superAdmin/job-seeker-profile/${data.userID}`)
@@ -536,8 +501,8 @@ export class SuperAdminJobseekersComponent {
   viewContactDetails(candidate: any) {
     console.log('Contact Details:', candidate?.number || 'N/A', candidate?.email || 'N/A');
   }
+
   onPageChange(event: any) {
-    console.log(event)
     this.first = event.first;
     this.rows = event.rows;
     if (event.page + 1 !== this.viewJobseekerForm.value.pageOffSet || event.rows != this.viewJobseekerForm.value.pageSize) {
@@ -548,22 +513,10 @@ export class SuperAdminJobseekersComponent {
   }
 
   onConfirm() {
-    // this.isBlocked[id] = !this.isBlocked[id];
     if (this.selectedId != null) {
       this.selectedId.isActive = !this.selectedId.isActive;
-      // if (this.selectedId.isActive === 'true') {
-      //   this.fetchBlockCandidate(this.selectedId, event);
-      // } else (this.selectedId.isActive === 'false')
-      // {
-      //   this.fetchBlockCandidate(this.selectedId,event);
-      // }
-      this.fetchBlockCandidate(this.selectedId,event);
+      this.fetchBlockCandidate(this.selectedId, event);
     }
-    // if(this.selectedId.isBlocked?.toLowerCase() === 'block'){
-    //   this.fetchBlockCandidate(this.selectedId.isBlocked)
-    // }else if ( this.selectedId.isBlocked?.toLowerCase() === 'unblocked'){
-    //   this.fetchUnblockCandidate(this.selectedId.isBlocked)
-    // }
     this.dialogVisible = false;
     this.selectedId = null;
   }
@@ -575,18 +528,15 @@ export class SuperAdminJobseekersComponent {
   fetchBlockCandidate(appliedListData: {
     isActive: boolean; userID: number
   }, event: any): void {
-  //   const isToggled = (event.target as HTMLInputElement).checked;
-  // appliedListData.isActive = isToggled;
     const payload: activateDeactivatePayload = {
       status: appliedListData.isActive ? 'Activate' : 'Deactivate',
       userID: appliedListData.userID,
       usersType: "CANDIDATE",
     };
-   
+
     this.loadingService.showLoading()
     this.superAdminServiceService.activateDeactivateUser(payload).subscribe({
       next: (response: any) => {
-        // appliedListData.isActive = !isToggled;
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
@@ -610,7 +560,7 @@ export class SuperAdminJobseekersComponent {
     this.loadingService.showLoading()
     this.superAdminServiceService.getActivateData(companyId).subscribe({
       next: (response: any) => {
-        
+
         this.toastService.add({
           summary: 'Success',
           severity: 'success',

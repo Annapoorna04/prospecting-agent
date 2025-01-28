@@ -13,7 +13,7 @@ export interface enquiryPayload {
   pageOffSet: number,
   pageSize: number
 }
-export interface sendEnquiry{
+export interface sendEnquiry {
   enquiryID: number;
   email: string;
   response: string;
@@ -34,6 +34,7 @@ export class InquiryComponent {
   dialogData: any = {};
   obs: Subscription = new Subscription;
   response: string = '';
+  selectedItem: any;
   block: any;
 
   items = [
@@ -66,7 +67,6 @@ export class InquiryComponent {
     //       });
     this.buildForm();
     this.fetchEnquiryData();
-    this.sendResponse
   }
 
   buildForm() {
@@ -97,11 +97,9 @@ export class InquiryComponent {
     )
   }
 
-  selectedItem: any;
+
   viewStatus(item: any) {
-    console.log("data", item)
     this.viewResponse = true
-    this.loadingService.showLoading();
     this.selectedItem = item;
   }
   getSvg(svgContent: string): SafeHtml {
@@ -111,14 +109,14 @@ export class InquiryComponent {
   okay() {
     this.successDialog = false;
   }
-  cancel(){
+  cancel() {
     this.viewResponse = false
     this.selectedItem.response = '';
     this.response = '';
   }
 
   sendResponse() {
-    console.log("test",this.response)
+    this.loadingService.showLoading();
     this.response = this.response.trim();
     let viewpayload: {
       enquiryID: number;
@@ -129,13 +127,12 @@ export class InquiryComponent {
       email: this.selectedItem.email,
       response: this.selectedItem.response ? this.selectedItem.response : this.response
     };
-    console.log("data",viewpayload)
     this.superAdminServiceService.getSendenquirySuperadmin(viewpayload).subscribe({
       next: (res: any) => {
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
-          detail: res?.message ,
+          detail: res?.message,
         });
         this.loadingService.hideLoading();
         this.ngOnInit();
@@ -149,7 +146,7 @@ export class InquiryComponent {
   }
   get responseText(): string {
     return this.selectedItem?.response || '';
-}
+  }
 
 
 }
