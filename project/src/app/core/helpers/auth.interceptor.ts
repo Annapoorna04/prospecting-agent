@@ -3,6 +3,7 @@ import { UserService } from '../../shared/services/user.service';
 import { inject } from '@angular/core';
 import { catchError, Observable, switchMap, tap, throwError } from 'rxjs';
 import { shareReplay } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 let refreshingToken$: Observable<any> | null;
 
@@ -10,6 +11,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const userSrvc = inject(UserService);
   const tokenData = userSrvc.getToken();
   const refreshToken = userSrvc.getRefreshToken();
+  const router = inject(Router)
 
   const authReq = req.url.includes('paypal')
     ? req
@@ -33,10 +35,9 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
                   }),
                   catchError((refreshError) => {
                     // If token refresh fails, log out and notify the user
-                    userSrvc.toastMessage('Unauthorized', 'error', 'Please login again.');
-                    userSrvc.clearLoginUser('true');
+                    userSrvc.clearLoginUser('error');
                     refreshingToken$ = null;
-                    userSrvc.clearLoginUser();
+                    router.navigate(['/home']);
                     return throwError(() => refreshError);
                   }),
                   shareReplay(1)

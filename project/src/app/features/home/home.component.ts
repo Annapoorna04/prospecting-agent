@@ -75,18 +75,18 @@ export class HomeComponent implements OnInit {
         }
       }
     })
-    // if (this.isBrowser) {
-    //   if (sessionStorage.getItem('showUnauthorized') && sessionStorage.getItem('showUnauthorized') == 'true') {
-    //     setTimeout(() => {
-    //       this.toastService.add({
-    //         summary: 'Unauthorized or session expired',
-    //         severity: 'error',
-    //         detail: 'Please login again.'
-    //       });
-    //       sessionStorage.removeItem('showUnauthorized')
-    //     }, 100)
-    //   }
-    // }
+    if (this.isBrowser) {
+      if (sessionStorage.getItem('status') == 'error') {
+        setTimeout(() => {
+          this.toastService.add({
+            summary: 'Unauthorized or session expired',
+            severity: 'error',
+            detail: 'Please login again.'
+          });
+          sessionStorage.removeItem('status')
+        })
+      }
+    }
   }
 
   private stream: MediaStream | null = null;

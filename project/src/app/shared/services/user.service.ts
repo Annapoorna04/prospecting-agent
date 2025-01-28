@@ -244,10 +244,9 @@ export class UserService {
       this.clearLocalStorageExcept(keysToExclude);
       this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
-      sessionStorage.setItem('showUnauthorized', showUnauthorized ? showUnauthorized : 'false')
-      setTimeout(() => {
-        // this.router.navigateByUrl('/home');
-      }, 5);
+      if(showUnauthorized === 'error'){
+        sessionStorage.setItem("status", "error")
+      }
     }
   }
 
@@ -566,7 +565,8 @@ export class UserService {
     let loginData: any = this.getLoginData();
     let payload = {
       email: loginData.email,
-      refreshToken: refreshToken
+      refreshToken: refreshToken,
+      userType: loginData.userType[0]
     }
     return this.http.post(`${environment.aggBaseUrl}/Account/refresh-token`, payload);
   }
