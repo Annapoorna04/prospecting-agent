@@ -4,7 +4,7 @@
     <span class="title-text">Inquiry</span>
   </div>
   <div class="planConfig__title mt-3">
-    <form [formGroup]="searchForm" class="companyUser__content">
+    <form  [formGroup]="searchForm" class="companyUser__content">
       <div class="d-flex flex-wrap align-items-center justify-end " style="margin-top: 24px; gap:23px;">
         <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
           <label for="searchInput" class="m-0" style="color: black;">Search:</label>
@@ -100,10 +100,18 @@
     <div class="row">
         <div class="col-lg-12 d-flex flex-column">
             <label>Response</label>
-            <textarea class="form-control" rows="5" style="height: 150px;" pInputTextarea [(ngModel)]="response"[value]="selectedItem?.response||response" [readonly]="!!selectedItem?.response" placeholder="Type your response here"></textarea>
+            <textarea class="form-control" rows="5" style="height: 150px;" pInputTextarea [(ngModel)]="response"[value]="selectedItem?.response||response" [readonly]="!!selectedItem?.response" placeholder="Type your response here"   [maxlength]="160"></textarea>
+
+            <!-- <small *ngIf="wordCount > 160" class="text-danger">
+              Response cannot exceed 160 words. ({{ wordCount }}/160)
+            </small>
+            
+            <small *ngIf="searchForm.controls['response'].hasError('wordLimitExceeded')" class="text-danger">
+              Maximum 160 words allowed.
+            </small> -->
+          </div>
         </div>
     </div>
-  </div>
   <p-footer>
     <button class="button-cancel" type="button" pButton label="Cancel" (click)="cancel()"></button>
     <button [disabled]="selectedItem?.response?.trim().length > 0"   class="p-button-primary" type="button" pButton label="Send Response" (click)="sendResponse()"></button>

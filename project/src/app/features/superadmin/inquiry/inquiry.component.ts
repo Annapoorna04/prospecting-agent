@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -26,7 +26,8 @@ export interface sendEnquiry {
 })
 export class InquiryComponent {
 
-  searchForm!: FormGroup;
+  searchForm!: FormGroup 
+  responseForm !:FormGroup
   inquiryData: any[] = [];
   successDialog: boolean = false;
   viewResponse: boolean = false;
@@ -36,7 +37,7 @@ export class InquiryComponent {
   response: string = '';
   selectedItem: any;
   block: any;
-
+  maxWords: number = 160;
   items = [
     {
       label: 'View',
@@ -60,30 +61,45 @@ export class InquiryComponent {
 
   ) { }
   ngOnInit() {
-    // this.obs = this.searchForm.controls['searchParameter'].valueChanges
-    //       .pipe(debounceTime(500))
-    //       .subscribe((data: any) => {
-    //         this.fetchEnquiryData()
-    //       });
-    this.buildForm();
-    this.fetchEnquiryData();
+    this.responseForm = this.fb.group({
+      response: ['', [Validators.required, this.wordLimitValidator(this.maxWords)]]
+    });
+      this.buildForm();
+      this.fetchEnquiryData();
+      this.obs = this.searchForm.controls['searchParameter'].valueChanges
+            .pipe(debounceTime(500))
+            .subscribe((data: any) => {
+              this.fetchEnquiryData()
+            });
+    }
+  wordLimitValidator(maxWords: number) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value) {
+        const words = control.value.trim().split(/\s+/);
+        return words.length > maxWords ? { wordLimitExceeded: true } : null;
+      }
+      return null;
+    };
+  }
+  get wordCount() {
+    return this.response ? this.response.trim().split(/\s+/).length : 0;
   }
 
   buildForm() {
     this.searchForm = this.fb.group({
-      searchParameter: null,
-      startDate: null,
-      endDate: null,
-      pageOffSet: 1,
-      pageSize: 10,
+      searchParameter: [null],
+      startDate: [null],
+      endDate: [null],
+      pageOffSet: [1],
+      pageSize: [10],
 
     })
   }
 
   fetchEnquiryData() {
     this.loadingService.showLoading();
-    // let formObject = <any>{}
-    // formObject.searchParameter = this.searchForm.value.searchParameter ? this.searchForm.value.searchParameter == '' ? null : this.searchForm.value.searchParameter : null
+    let formObject = <any>{}
+    formObject.searchParameter = this.searchForm.value.searchParameter ? this.searchForm.value.searchParameter == '' ? null : this.searchForm.value.searchParameter : null
     this.superAdminServiceService.getEnquirySuperadmin(this.searchForm.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
