@@ -123,3 +123,16 @@ h3{
 //    font-size: large;
 //    margin-right: 10px;
 // }
+
+
+.field-radiobutton {
+  margin: 0 10px;
+  display: flex;
+  line-height: 12px;
+}
+
+.field-radiobutton-order {
+  display: flex;
+  flex-direction: row;
+  column-gap: 14px;
+}
