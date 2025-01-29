@@ -2495,6 +2495,7 @@ export class ScheduleInterviewComponent implements OnInit {
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability  = this.excludeScheduledInterviewsForInterviewer(this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability);
+        this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.filter((item:any) => item.availabilityTimeDTO.length > 0);
         if (this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.length == 0) {
           this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
             {
@@ -2556,49 +2557,51 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   markMatchingSlotWithInterviewer() {
-    if (this.filteredCanddiateAvailibility) {
-      let candidateDateList: any = [];
-      this.newInterviewAndAvailabilityModel.forEach(entry => {
-        entry.filteredInterviewerAvailability.forEach((entry1: any) => {
-          let date = this.formatDate(entry1.date)
-          if (Array.isArray(entry1.availabilityTimeDTO)) {
-            entry1.availabilityTimeDTO.forEach((interviewerTimeSlot: any) => {
-              const interviewerStart = this.parseTime(date, interviewerTimeSlot.startTime);
-              const interviewerEnd = this.parseTime(date, interviewerTimeSlot.endTime);
-              const candidateAvailable = this.filteredCanddiateAvailibility.some((candidate: any) => this.formatDate(candidate.date) === date);
-              if (candidateAvailable) {
-                const matchingCandidateAvailability = this.filteredCanddiateAvailibility.filter((item: any) => this.formatDate(item.date) === date);
-                for (const candidateTime of matchingCandidateAvailability) {
-                  candidateDateList.push(this.formatDate(candidateTime.date))
-                  if (Array.isArray(candidateTime.availabilityTimeDTO) && this.formatDate(candidateTime.date) === date) {
-                    candidateTime.availabilityTimeDTO.forEach((candidateTimeSlot: any) => {
-                      const candidateStart = this.parseTime(this.formatDate(candidateTime.date), candidateTimeSlot.startTime);
-                      const candidateEnd = this.parseTime(this.formatDate(candidateTime.date), candidateTimeSlot.endTime);
-                      if (candidateStart.getTime() === interviewerStart.getTime() && candidateEnd.getTime() === interviewerEnd.getTime()) {
-                        interviewerTimeSlot.isMatchingDate = true;
-                      }
-                    });
-                  }
+    if (!this.filteredCanddiateAvailibility) return;
+
+    const candidateDateSet = new Set<string>();
+
+    const candidateAvailabilityMap = this.filteredCanddiateAvailibility.reduce((acc: any, candidate: any) => {
+      const formattedDate = this.formatDate(candidate.date);
+      if (!acc[formattedDate]) {
+        acc[formattedDate] = [];
+      }
+      acc[formattedDate].push(candidate.availabilityTimeDTO);
+      candidateDateSet.add(formattedDate);
+      return acc;
+    }, {});
+
+    this.newInterviewAndAvailabilityModel.forEach(entry => {
+      entry.filteredInterviewerAvailability.forEach((entry1: any) => {
+        const date = this.formatDate(entry1.date);
+        if (candidateDateSet.has(date)) {
+          entry1.availabilityTimeDTO.forEach((interviewerTimeSlot: any) => {
+            const interviewerStart = this.parseTime(date, interviewerTimeSlot.startTime);
+            const interviewerEnd = this.parseTime(date, interviewerTimeSlot.endTime);
+
+            candidateAvailabilityMap[date]?.forEach((candidateTimeSlots: any) => {
+              candidateTimeSlots.forEach((candidateTimeSlot: any) => {
+                const candidateStart = this.parseTime(date, candidateTimeSlot.startTime);
+                const candidateEnd = this.parseTime(date, candidateTimeSlot.endTime);
+
+                if (candidateStart.getTime() === interviewerStart.getTime() &&
+                  candidateEnd.getTime() === interviewerEnd.getTime()) {
+                  interviewerTimeSlot.isMatchingDate = true;
                 }
-              }
+              });
             });
-          }
-        });
-      });
-      //In Interviewer list, to show only candidate date matching slot only
-      this.newInterviewAndAvailabilityModel.forEach(entry => {
-        let filteredAvailability: any[] = [];
-        entry.filteredInterviewerAvailability.forEach((entry1: any) => {
-            if (candidateDateList.includes(entry1.date)) {
-                filteredAvailability.push(entry1); 
-            }
-        });
-        if (filteredAvailability.length > 0) {
-            entry.filteredInterviewerAvailability = filteredAvailability; 
+          });
         }
+      });
     });
-    }
+
+    this.newInterviewAndAvailabilityModel.forEach(entry => {
+      entry.filteredInterviewerAvailability = entry.filteredInterviewerAvailability.filter((entry1: any) =>
+        candidateDateSet.has(this.formatDate(entry1.date))
+      );
+    });
   }
+
 
   sliceInterviewerSlotTime() {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
@@ -2794,6 +2797,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     return year;
   }
+
   requestForAvailability(userType: any, index: any){
     let email = '';
     if(userType === 'candidate'){
@@ -2810,21 +2814,42 @@ export class ScheduleInterviewComponent implements OnInit {
   showTooltip(name: string): string {
     return name.length > 15 ? name : '';
   }
+
   excludeScheduledInterviews(filteredInterviewerAvailability: any, scheduledInterviews: any) {
-    const scheduledInterviewDates = new Set(scheduledInterviews.map((interview:any) =>
-      new Date(interview.date).toISOString().split('T')[0]
-    ));
+    const scheduledInterviewDates = new Set(
+      scheduledInterviews.map((interview: any) =>
+        new Date(interview.date).toISOString().split('T')[0]
+      )
+    );
+
+    // Create a Map to quickly access scheduled interviews by date
+    const scheduledInterviewsByDate = scheduledInterviews.reduce((acc: any, interview: any) => {
+      const interviewDate = new Date(interview.date).toISOString().split('T')[0];
+      if (!acc[interviewDate]) {
+        acc[interviewDate] = [];
+      }
+      acc[interviewDate].push(interview);
+      return acc;
+    }, {});
+
     return filteredInterviewerAvailability.map((slot: any) => {
       const availabilityDate = new Date(slot.date).toISOString().split('T')[0];
+
+      // If the date has scheduled interviews, filter the availability slots
       if (scheduledInterviewDates.has(availabilityDate)) {
-        const interview = scheduledInterviews.find((interview:any) =>
-          new Date(interview.date).toISOString().split('T')[0] === availabilityDate
-        );
+        const scheduledForDate = scheduledInterviewsByDate[availabilityDate] || [];
+
         return {
           date: slot.date,
-          availabilityTimeDTO: this.filterAvailability(slot.availabilityTimeDTO, interview.startTime, interview.endTime)
+          availabilityTimeDTO: slot.availabilityTimeDTO.filter((availabilitySlot: any) =>
+            !scheduledForDate.some((interview: any) =>
+              this.isOverlapping(availabilitySlot.startTime, availabilitySlot.endTime, interview.startTime, interview.endTime)
+            )
+          )
         };
       }
+
+      // Return the slot unchanged if there are no scheduled interviews
       return slot;
     });
   }
@@ -2833,8 +2858,8 @@ export class ScheduleInterviewComponent implements OnInit {
     return this.excludeScheduledInterviews(filteredInterviewerAvailability, this.interviewerScheduledDateTime);
   }
 
-  excludeScheduledInterviewsForCandidate(filteredInterviewerAvailability: any) {
-    return this.excludeScheduledInterviews(filteredInterviewerAvailability, this.candidateScheduledDateTime);
+  excludeScheduledInterviewsForCandidate(filteredCanddiateAvailibility: any) {
+    return this.excludeScheduledInterviews(filteredCanddiateAvailibility, this.candidateScheduledDateTime);
   }
 
   convertToMinute(time: string): number {
@@ -2849,12 +2874,6 @@ export class ScheduleInterviewComponent implements OnInit {
     return (
       this.convertToMinute(startTime) < this.convertToMinute(inputEndTime) &&
       this.convertToMinute(inputStartTime) < this.convertToMinute(endTime)
-    );
-  }
-
-  filterAvailability(availability: any[], inputStartTime: string, inputEndTime: string): any[] {
-    return availability.filter(slot =>
-      !this.isOverlapping(slot.startTime, slot.endTime, inputStartTime, inputEndTime)
     );
   }
 }
