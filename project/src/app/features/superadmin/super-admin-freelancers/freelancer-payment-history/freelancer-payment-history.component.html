@@ -102,7 +102,7 @@
                                 <td>{{ transaction.transactionID }}</td>
                                 <td>{{ transaction.paidDate | date: 'mediumDate' }}</td>
                                 <td>{{ transaction.amount }}</td>
-                                <td>{{ transaction.transactionStatus }}</td>
+                                <td style="font-weight: 500;" [ngStyle]="transaction.transactionStatus?.toLowerCase() == 'success' ? {'color':'#18B50A'} : {'color': '#FF0909'}">{{ transaction.transactionStatus }}</td>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="emptymessage" let-columns >
