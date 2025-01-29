@@ -186,3 +186,8 @@ input:checked+.slider::before {
   top: -630px;
   z-index: 1001;
 }
+::ng-deep .p-dialog .p-dialog-content{
+  display: flex;
+    justify-content: center;
+    flex-direction: column;
+}

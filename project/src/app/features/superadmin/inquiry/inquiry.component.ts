@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -26,8 +26,8 @@ export interface sendEnquiry {
 })
 export class InquiryComponent {
 
-  searchForm!: FormGroup 
-  responseForm !:FormGroup
+  searchForm!: FormGroup;
+  payloadInquiry!:enquiryPayload;
   inquiryData: any[] = [];
   successDialog: boolean = false;
   viewResponse: boolean = false;
@@ -36,8 +36,12 @@ export class InquiryComponent {
   obs: Subscription = new Subscription;
   response: string = '';
   selectedItem: any;
+  totalCount: number = 0; 
   block: any;
-  maxWords: number = 160;
+  first: number = 0;
+  rows: number = 10;
+  page: number = 1; 
+
   items = [
     {
       label: 'View',
@@ -61,28 +65,13 @@ export class InquiryComponent {
 
   ) { }
   ngOnInit() {
-    this.responseForm = this.fb.group({
-      response: ['', [Validators.required, this.wordLimitValidator(this.maxWords)]]
-    });
-      this.buildForm();
-      this.fetchEnquiryData();
-      this.obs = this.searchForm.controls['searchParameter'].valueChanges
-            .pipe(debounceTime(500))
-            .subscribe((data: any) => {
-              this.fetchEnquiryData()
-            });
-    }
-  wordLimitValidator(maxWords: number) {
-    return (control: AbstractControl): ValidationErrors | null => {
-      if (control.value) {
-        const words = control.value.trim().split(/\s+/);
-        return words.length > maxWords ? { wordLimitExceeded: true } : null;
-      }
-      return null;
-    };
-  }
-  get wordCount() {
-    return this.response ? this.response.trim().split(/\s+/).length : 0;
+    this.buildForm();
+    this.fetchEnquiryData();
+    this.obs = this.searchForm.controls['searchParameter'].valueChanges
+          .pipe(debounceTime(500))
+          .subscribe((data: any) => {
+            this.fetchEnquiryData()
+          });
   }
 
   buildForm() {
@@ -92,7 +81,6 @@ export class InquiryComponent {
       endDate: [null],
       pageOffSet: [1],
       pageSize: [10],
-
     })
   }
 
@@ -104,6 +92,7 @@ export class InquiryComponent {
       next: (res: any) => {
         this.loadingService.hideLoading();
         this.transactions = res.data.enquiryData;
+        this.totalCount = res.data.totalCount;
         this.response = '';
       },
       error: () => {
@@ -112,12 +101,21 @@ export class InquiryComponent {
     },
     )
   }
+  onPageChange(event: any) {
+    this.searchForm.patchValue({
+      pageOffSet: event.page + 1,
+      pageSize: event.rows       
+    });
+    this.fetchEnquiryData();
+  }
 
 
-  viewStatus(item: any) {
+  viewStatus(item: any) { 
     this.viewResponse = true
     this.selectedItem = item;
   }
+
+  
   getSvg(svgContent: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(svgContent);
   }
@@ -145,12 +143,15 @@ export class InquiryComponent {
     };
     this.superAdminServiceService.getSendenquirySuperadmin(viewpayload).subscribe({
       next: (res: any) => {
-        this.toastService.add({
-          summary: 'Success',
-          severity: 'success',
-          detail: res?.message,
-        });
+        // this.toastService.add({
+        //   summary: 'Success',
+        //   severity: 'success',
+        //   detail: res?.message,
+        // });
         this.loadingService.hideLoading();
+        setTimeout(()=>{
+          this.successDialog = true; 
+        },1500)
         this.ngOnInit();
         this.response = ''
         this.viewResponse = false;

@@ -16,7 +16,7 @@
     </form>
 
     <div class="card">
-      <p-table [value]="transactions" [paginator]="true" [rows]="10" [responsiveLayout]="'scroll'" class="table" >
+      <p-table [value]="transactions" [rows]="10" [responsiveLayout]="'scroll'" class="table" >
         <ng-template pTemplate="header">
           <tr>
             <th>SN</th>
@@ -56,6 +56,9 @@
         </ng-template>
       </p-table>
     </div>
+    <p-paginator (onPageChange)="onPageChange($event)" [first]="0"
+    [rows]="searchForm.controls['pageSize'].value"  [totalRecords]="totalCount"
+    [rowsPerPageOptions]="[10,20,30]"></p-paginator>
   </div>  
 </div>
 
