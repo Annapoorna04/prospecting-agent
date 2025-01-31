@@ -589,8 +589,19 @@ export class ViewJobsComponent implements OnInit {
 
   checkRole(): boolean {
     if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+      let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
+      if(poc){
+        return true
+      }
       return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
+  }
+
+  checkPOC(){
+    let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
+    if(poc){
+      return true
+    } else return false; 
   }
 
   ngOnDestroy(){

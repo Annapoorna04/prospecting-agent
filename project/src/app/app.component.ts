@@ -400,6 +400,7 @@ export class AppComponent implements OnInit {
       activityId: 1,
       featureId: 2,
       checkMail: true,
+      giveAccess: true,
     },
     { route: '/company/jobs/schedule-interview', activityId: 5, featureId: 2 },
     {
@@ -407,6 +408,7 @@ export class AppComponent implements OnInit {
       activityId: 2,
       featureId: 2,
       checkMail: true,
+      giveAccess: true,
     },
     {
       route: '/company/jobs/view-jobs',
@@ -414,6 +416,7 @@ export class AppComponent implements OnInit {
       featureId: 2,
       checkMail: true,
       hasMultipleEntryPoint: [4, 5],
+      giveAccess: true,
     },
     { route: '/company/users/add-user', activityId: 6, featureId: 3 },
     { route: '/company/users/update-user', activityId: 10, featureId: 3 },

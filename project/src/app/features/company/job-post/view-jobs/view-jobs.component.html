@@ -355,13 +355,13 @@
 
                     </p-tabPanel>
 
-                    <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
                         header="Job Seekers Applied">
                         <div *ngIf="activeTabIndex == 1">
                             <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter"></hb-view-applied-candidate>
                         </div>
                     </p-tabPanel>
-                    <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Interviews">
+                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Interviews">
                         <div *ngIf="activeTabIndex == 2">
                             <p-tabView (onChange)="changeSubIndex($event);" [activeIndex]="activeTabSubIndex"> 
                                 <p-tabPanel header="All Interviews">
@@ -380,7 +380,7 @@
                         </div>
                     </p-tabPanel>
 
-                    <p-tabPanel *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Job Summary">
+                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Job Summary">
                         <hb-round-wise-summary [jobPostID]="jobPostID"></hb-round-wise-summary>
                     </p-tabPanel>
                 </p-tabView>

@@ -189,7 +189,7 @@
                <!-- {{data?.menuItemList?.length }} -->
 
                <div
-                  *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Update') || companySerice.getRoleManagementPrivilege(2,'Job Close') || data?.postedBY == loginData?.email"
+                  *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Update') || companySerice.getRoleManagementPrivilege(2,'Job Close') || data?.postedBY == loginData?.email || data?.pociDs?.includes(loginData.userID)"
                   style="position: absolute; top: 10%; right: 2%;">
                   <!-- <p-menu #menu [model]="items" [popup]="true">                    
                   </p-menu> -->
@@ -233,7 +233,7 @@
                         <div class="d-flex flex-row" style="gap: 10px;">
 
                            <div class="job-title-portion" [pTooltip]="data?.title" tooltipPosition="top"
-                              (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') )  ? onJobTitleClick(data) : showUnauthorized()">
+                              (click)="(companySerice.getRoleManagementPrivilege(2,'View Job Details') || data?.postedBY == loginData?.email || companySerice.getRoleManagementPrivilege(2,'Job Interview Details') || data?.pociDs?.includes(loginData.userID) )  ? onJobTitleClick(data) : showUnauthorized()">
                               {{data?.title | customtitlecase }}</div>
                         </div>
                         <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
