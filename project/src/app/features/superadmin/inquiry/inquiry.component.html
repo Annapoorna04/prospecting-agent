@@ -28,7 +28,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
           <tr>
-            <td>{{ rowIndex + 1 }}  </td>
+            <td>{{ first + rowIndex + 1 }}  </td>
             <td>{{ transaction?.firstName }}</td>
             <td>{{ transaction?.lastName }}</td>
             <td>{{ transaction?.enquiryMessage }}</td>

@@ -102,10 +102,12 @@ export class InquiryComponent {
     )
   }
   onPageChange(event: any) {
+    this.first = event.page * event.rows; 
     this.searchForm.patchValue({
       pageOffSet: event.page + 1,
-      pageSize: event.rows       
+      pageSize: event.rows 
     });
+    console.log("check",event)
     this.fetchEnquiryData();
   }
 
