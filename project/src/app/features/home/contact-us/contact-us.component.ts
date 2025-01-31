@@ -27,7 +27,7 @@ export class ContactUsComponent implements OnInit {
       firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3),  Validators.maxLength(50)]),
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'),validateEmailWithTwoDotsMax]),
-      enquiryMessage: new FormControl('', [Validators.required,Validators.maxLength(2000)])
+      enquiryMessage: new FormControl('', [Validators.required,Validators.maxLength(160)])
     });
   }
 
