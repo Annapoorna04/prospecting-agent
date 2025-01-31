@@ -176,7 +176,7 @@ export class ScheduleInterviewComponent implements OnInit {
     {
       label: 'Request for availability',
       command: (data: any) => {
-        this.showMailsentPopup = true
+        
       },
     },
     {
@@ -198,7 +198,7 @@ export class ScheduleInterviewComponent implements OnInit {
     {
       label: 'Request for availability',
       command: (data: any) => {
-        this.showMailsentPopup = true
+        
       },
     },
   ];
@@ -868,7 +868,6 @@ export class ScheduleInterviewComponent implements OnInit {
           label: 'Request for availability',
           command: (data: any) => {
             this.requestForAvailability('candidate' , 0)
-            this.showMailsentPopup = true
           },
         },
       ];
@@ -886,7 +885,6 @@ export class ScheduleInterviewComponent implements OnInit {
           label: 'Request for availability',
           command: (data: any) => {
             this.requestForAvailability('candidate', 0)
-            this.showMailsentPopup = true
           },
         },
       ];
@@ -984,7 +982,7 @@ export class ScheduleInterviewComponent implements OnInit {
                   label: 'Request for availability',
                   command: (data: any) => {
                     this.requestForAvailability('interviewer', 0)
-                    this.showMailsentPopup = true
+                    
                   },
                 },
                 {
@@ -1056,7 +1054,7 @@ export class ScheduleInterviewComponent implements OnInit {
                 label: 'Request for availability',
                 command: (data: any) => {
                   this.requestForAvailability('interviewer', index)
-                  this.showMailsentPopup = true
+                  
                 },
               },
               {
@@ -1081,7 +1079,7 @@ export class ScheduleInterviewComponent implements OnInit {
                 label: 'Request for availability',
                 command: (data: any) => {
                   this.requestForAvailability('interviewer', index)
-                  this.showMailsentPopup = true
+                  
                 },
               },
               {
@@ -1603,7 +1601,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -1633,7 +1631,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -1773,7 +1771,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -1803,7 +1801,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -1980,7 +1978,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2051,7 +2049,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              this.showMailsentPopup = true
+              
             },
           },
           {
@@ -2076,7 +2074,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              this.showMailsentPopup = true
+              
             },
           },
           {
@@ -2132,7 +2130,7 @@ export class ScheduleInterviewComponent implements OnInit {
           label: 'Request for availability',
           command: (data: any) => {
             this.requestForAvailability('interviewer', 0)
-            this.showMailsentPopup = true
+            
           },
         },
         {
@@ -2273,7 +2271,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', 0)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2338,7 +2336,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2363,7 +2361,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2453,7 +2451,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              this.showMailsentPopup = true;
+              ;
             },
           },
           {
@@ -2514,7 +2512,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2539,7 +2537,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                this.showMailsentPopup = true
+                
               },
             },
             {
@@ -2798,12 +2796,37 @@ export class ScheduleInterviewComponent implements OnInit {
     return year;
   }
 
-  requestForAvailability(userType: any, index: any){
-    let email = '';
-    if(userType === 'candidate'){
-      email = this.selectedCandidateDetails?.user?.email;
-    }else{
-      email = this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.user.email;
+  requestForAvailability(userType: any, index: any) {
+    let userId;
+    if (userType === 'candidate') {
+      userId = this.selectedCandidateDetails?.user?.userID;
+    } else {
+      userId = this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.user.userID;
+    }
+    if (userId !== -1001) {
+      this.loader.showLoading()
+      this.candidateService.getRequestforavailability(userId, this.selectedJobId).subscribe({
+        next: (data: any) => {
+          this.showMailsentPopup = true
+          this.loader.hideLoading();
+        },
+        error: (err: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: err,
+            life: 2500
+          });
+          this.loader.hideLoading();
+        }
+      });
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'We do not have new interviewer details in our record.',
+        life: 2500
+      });
     }
   }
 

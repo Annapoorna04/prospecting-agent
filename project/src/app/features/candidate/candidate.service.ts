@@ -1109,6 +1109,10 @@ export class CandidateService {
             })
         );
     }
+    getRequestforavailability(userID: any, jobPostID: any) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/requestforavailability?userID=${userID}&jobPostID=${jobPostID}`;
+        return this.http.get<any>(url);
+    }
 }
 
 export type TUserDetail = {
