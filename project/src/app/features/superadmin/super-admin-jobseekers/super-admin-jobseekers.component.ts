@@ -489,8 +489,8 @@ export class SuperAdminJobseekersComponent {
     this.dialogVisible = true;
     this.selectedId = appliedListData;
     this.dialogMessage = appliedListData.isActive
-      ? 'Are you sure you want to unblock the user ?'
-      : 'Are you sure you want to block the user?';
+      ? 'Are you sure you want to block the user ?'
+      : 'Are you sure you want to unblock the user?';
     this.selectedId = appliedListData;
   }
 

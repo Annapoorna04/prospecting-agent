@@ -317,7 +317,7 @@
                                                 <div>
                                                     <div class=" responsive d-flex align-items-center">
                                                         <!-- Left Label -->
-                                                        <label [ngClass]="{'text-success': appliedListData.isActive === true
+                                                        <label [ngClass]="{'text-success': appliedListData.isActive === false
                                                             }" for="jobseeker-toggle" class="me-2 mb-0"
                                                             style="color: #28a745;">
                                                             {{ 'Unblock' }}
@@ -327,13 +327,13 @@
                                                         <label class="switch">
                                                             <input type="checkbox" [id]="'jobseeker-toggle'+i"
                                                                 (click)="toggleBlockStatus($event, appliedListData)"
-                                                                [checked]="appliedListData.isActive">
+                                                                [checked]="!appliedListData.isActive">
                                                             <div class="slider round"></div>
                                                         </label>
 
                                                         <!-- Right Label -->
-                                                        <span class="ms-2 mb-0 text-danger"
-                                                            [ngClass]="{'text-danger':appliedListData.isActive === true}">
+                                                        <span class="ms-2 mb-0 block text-danger"
+                                                            [ngClass]="{'text-danger':appliedListData.isActive === false}" >
                                                             {{ appliedListData.isActive ? 'Blocked' : 'Block' }}
                                                         </span>
                                                     </div>

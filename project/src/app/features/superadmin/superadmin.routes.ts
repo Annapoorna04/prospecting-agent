@@ -17,6 +17,8 @@ import { AddManageServiceComponent } from './manage-service/add-manage-service/a
 import { FreelancerPaymentHistoryComponent } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { CandidateProfileViewComponent } from '../company/candidate-profile/candidate-profile.component';
 import { InterviewerProfileComponent } from '../company/interviewer-profile/interviewer-profile.component';
+import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice-plan-setup.component';
+import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
 
 
 export const routes: Routes = [
@@ -41,6 +43,8 @@ export const routes: Routes = [
       {path:'manage-service/add-manage-service', component : AddManageServiceComponent},
       {path:'job-seeker-profile/:id', component:CandidateProfileViewComponent},
       { path: 'freelancer-profile/:id', component: InterviewerProfileComponent},
+      { path:'enterprise-plansetup', component: EnterpricePlanSetupComponent},
+      {path:'enterprise-plansetup/add-enterprise',component:AddEnterpricePlanComponent}
     ],
   },
 ];
