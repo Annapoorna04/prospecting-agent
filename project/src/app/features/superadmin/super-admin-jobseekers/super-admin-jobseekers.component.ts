@@ -74,7 +74,7 @@ export class SuperAdminJobseekersComponent {
   dialogVisible: boolean = false;
   selectedId: any = null;
   selectedCandidate: any;
-  totalPages: number = 0
+  totalPagesJob: number = 0
   dialogMessage = '';
   activateDeactivate!: activateDeactivatePayload
   viewJobseekerForm: FormGroup = new FormGroup({})
@@ -178,10 +178,9 @@ export class SuperAdminJobseekersComponent {
           }
         })
         this.paginationArray = []
-        this.candidateList = data.data.searchCandidatesDTO
-        this.totalRecords = data.data.totalRecords
-        this.totalPages = data.data.totalPages
-        this.rows = data.data.searchCandidatesDTO?.length;
+        this.candidateList = data.data.searchCandidatesDTO;
+        this.totalRecords = data.data.totalRecords;
+        this.totalPagesJob = data.data.totalPages;
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
           if (formObject?.profilePhoto) {
@@ -349,7 +348,7 @@ export class SuperAdminJobseekersComponent {
       {
         validators: [
           this.validateSalaryRange,
-          this.validateExperienceRange // Add another custom validator here
+          this.validateExperienceRange 
         ]
       },
 
@@ -503,13 +502,17 @@ export class SuperAdminJobseekersComponent {
   }
 
   onPageChange(event: any) {
-    this.first = event.first;
-    this.rows = event.rows;
+    console.log("checking the event", event)
     if (event.page + 1 !== this.viewJobseekerForm.value.pageOffSet || event.rows != this.viewJobseekerForm.value.pageSize) {
-      this.viewJobseekerForm.value.pageOffSet = event.page + 1;
-      this.viewJobseekerForm.value.pageSize = event.rows;
+      this.viewJobseekerForm.get('pageOffSet')?.setValue(event.page + 1);
+      this.viewJobseekerForm.get('pageSize')?.setValue(event.rows);
       this.fetchCandidate()
     }
+  }
+
+  changePageSize(){
+    this.rows = this.viewJobseekerForm.value.pageSize;
+    this.fetchCandidate();
   }
 
   onConfirm() {

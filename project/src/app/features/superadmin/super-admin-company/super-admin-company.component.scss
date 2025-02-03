@@ -83,16 +83,11 @@ p {
 }
 
 .page-content .sticky-filter {
-  position: sticky;
-  top: -300px;
-  z-index: 1001;
+  position: sticky !important;
+  top: -49px !important;
+  z-index: 1001 !important;
 }
 
-.page-content .sticky-filter {
-  position: sticky;
-  top: -300px;
-  z-index: 1001;
-}
 
 .job-title-portion {
   max-width: max-content;
@@ -109,9 +104,9 @@ p {
     display: none;
   }
 
-  .page-content .sticky-filter {
-    position: unset;
-  }
+  // .page-content .sticky-filter {
+  //   position: unset;
+  // }
 
   .page-content {
     overflow: auto !important;
@@ -144,6 +139,10 @@ p {
   ::ng-deep .p-panel-header {
     margin-bottom: 6px;
   }
+}
+
+.filter-interviewer-head {
+  height: max-content;
 }
 
 .info-detail {

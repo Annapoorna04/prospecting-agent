@@ -267,7 +267,7 @@
                                     <span><p-dropdown [options]="pageSizeList" optionLabel="value"
                                             formControlName="pageSize"
                                             (onChange)="viewJobseekerForm.get('pageOffSet')?.setValue(1)"
-                                            optionValue="value" (onChange)="fetchCandidate()"></p-dropdown></span>
+                                            optionValue="value" (onChange)="changePageSize()"></p-dropdown></span>
                                 </span>
                             </div>
                             <div class="d-flex flex-wrap flex-row center-text" style="gap:10px">
@@ -480,7 +480,7 @@
                     <ng-container *ngIf="paginationArray.length > 0">
                         <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
                             <p-paginator (onPageChange)="onPageChange($event)" [first]="first" [rows]="rows"
-                                [totalRecords]="this.totalRecords" />
+                                [totalRecords]="totalRecords" />
                         </div>
                     </ng-container>
 
