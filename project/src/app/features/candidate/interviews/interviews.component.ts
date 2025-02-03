@@ -199,6 +199,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
   };
   loginData: any
   public routerSubscription: Subscription | undefined;
+  showReasonForCancelPopup: boolean = false;
+  reasonForCancel: string ='';
+  isInvalidCancelReason: boolean = true;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -735,41 +738,45 @@ export class JobSeekerInterviewsComponent implements OnInit {
       });
       return;
     }
+    this.interviewData = interviewData;
+    this.showReasonForCancelPopup = true;
+  }
 
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to cancel this interview?',
-      header: 'Confirmation',
-      icon: 'pi pi-info-circle',
-      accept: () => {
-        this.loader.showLoading();
-        let payload = {
-          interviewScheduleID: interviewData.interviewScheduleID,
-          userID: this.loginData.user.userID,
-          candidateUserID: interviewData.candidateID,
-          interviewerUserID: interviewData.interviewerID,
-          jobPostID: interviewData.jobPostID
+  validateReasonForCancelInput() {
+    this.isInvalidCancelReason = !this.reasonForCancel.trim();
+  }
+
+  closesReasonForCancelPopup(){
+    this.showReasonForCancelPopup = false;
+  }
+
+  addReasonForCancelAndSubmit() {
+    this.loader.showLoading();
+    let payload = {
+      interviewScheduleID: this.interviewData.interviewScheduleID,
+      userID: this.loginData.user.userID,
+      candidateUserID: this.interviewData.candidateID,
+      interviewerUserID: this.interviewData.interviewerID,
+      jobPostID: this.interviewData.jobPostID,
+      CancellationReason: this.reasonForCancel
+    }
+    this.candidateService.cancelinterviewbycandidate(payload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loader.hideLoading();
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success - Cancel Interview',
+            detail: 'Interview cancelled successfully!'
+          });
         }
-        this.candidateService.cancelinterviewbycandidate(payload).subscribe({
-          next: (res: any) => {
-            if (res.success) {
-              this.loader.hideLoading();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Success - Cancel Interview',
-                detail: 'Interview cancelled successfully!'
-              });
-            }
-          }, error: (err: any) => {
-            this.loader.hideLoading();
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error - Cancel Interview',
-              detail: this.userService.getErrorMassage()
-            });
-          }
-        })
-      },
-      reject: () => {
+      }, error: (err: any) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Cancel Interview',
+          detail: this.userService.getErrorMassage()
+        });
       }
     })
   }
