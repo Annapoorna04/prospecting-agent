@@ -772,7 +772,7 @@ export class InterviewsComponent implements OnInit {
     this.loader.showLoading();
     let payload = {
       interviewScheduleID: this.interviewDataToCancel.interviewScheduleID,
-      userID: this.loginData.user.userID,
+      userID: this.loginData.userID,
       candidateUserID: this.interviewDataToCancel.candidateID,
       interviewerUserID: this.interviewDataToCancel.interviewerID,
       jobPostID: this.interviewDataToCancel.jobPostID,
@@ -782,6 +782,7 @@ export class InterviewsComponent implements OnInit {
       next: (res: any) => {
         if (res.success) {
           this.loader.hideLoading();
+          this.showReasonForCancelPopup = false;
           this.toastService.add({
             severity: 'success',
             summary: 'Success - Cancel Interview',
@@ -790,6 +791,7 @@ export class InterviewsComponent implements OnInit {
         }
       }, error: (err: any) => {
         this.loader.hideLoading();
+        this.showReasonForCancelPopup = false;
         this.toastService.add({
           severity: 'error',
           summary: 'Error - Cancel Interview',

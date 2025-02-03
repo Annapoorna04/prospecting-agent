@@ -764,6 +764,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       next: (res: any) => {
         if (res.success) {
           this.loader.hideLoading();
+          this.showReasonForCancelPopup = false;
           this.toastService.add({
             severity: 'success',
             summary: 'Success - Cancel Interview',
@@ -772,6 +773,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
         }
       }, error: (err: any) => {
         this.loader.hideLoading();
+        this.showReasonForCancelPopup = false;
         this.toastService.add({
           severity: 'error',
           summary: 'Error - Cancel Interview',
