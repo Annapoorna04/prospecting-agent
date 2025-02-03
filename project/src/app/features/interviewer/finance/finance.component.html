@@ -92,7 +92,7 @@
                                                         formControlName="pageSize"
                                                         (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
                                                         optionValue="value"
-                                                        (onChange)="fetchAllData()"></p-dropdown></span>
+                                                        (onChange)="changePageSize()"></p-dropdown></span>
                                             </span>
                                         </div>
                                         <div class="d-flex flex-row center-text">
@@ -134,7 +134,15 @@
                                             </div>
                                         </div>
                                     </div>
-                                </ng-container>        
+                                </ng-container>    
+                                <div class="d-flex flex-row gap-4 mt-4 mb-3 w-100 justify-content-center">
+                                    <p-paginator 
+                                        (onPageChange)="onPageChange($event)" 
+                                        [first]="first"
+                                        [rows]="rows" 
+                                        [totalRecords]="totalInterviews" 
+                                        [rowsPerPageOptions]="[10, 20, 30, 40]" />
+                                </div>    
                             </div>
                         </div>
                     </div>
@@ -169,6 +177,8 @@
             </p-tabView>
             
         </div>
+
+        <hb-email-footer></hb-email-footer>
     </div>
 </div>
 

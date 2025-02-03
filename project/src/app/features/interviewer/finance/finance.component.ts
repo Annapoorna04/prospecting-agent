@@ -53,6 +53,10 @@ export class FinanceComponent {
     { name: 'Interview date desc', value: false },
   ]
 
+  first: number = 1;
+  rows: number = 10;
+  totalRecords: number = 0;
+
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
@@ -96,6 +100,11 @@ export class FinanceComponent {
   ngAfterViewInit(): void {
     this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+  }
+
+  changePageSize(){
+    this.rows = this.filterForm.value.pageSize;
+    this.fetchAllData();
   }
 
   fetchAllData(){
@@ -306,6 +315,15 @@ export class FinanceComponent {
         summary: 'Error',
         detail: 'Entered amount should be less or equal to the available balance.'
       });
+    }
+  }
+
+  onPageChange(event: any){
+    console.log(event)
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
+      this.filterForm.get('pageSize')?.setValue(event.rows);
+      this.fetchAllData();
     }
   }
 }
