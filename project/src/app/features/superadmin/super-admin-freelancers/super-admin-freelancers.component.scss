@@ -4,11 +4,32 @@
   gap: 20px;
   justify-content: space-between;
 
-  .title {
-    background: white;
-    box-shadow: 0px 0px 14px #bdd6f1;
-    padding: 26px 20px 26px 20px;
+  .tile {
+    width: 100%;
+    cursor: pointer;
+    flex: 1 1 calc(20% - 20px); /* 20% width for 5 cards with spacing */
+    border-radius: 8px;
+    text-align: center;
+
+    .title {
+      font-size: 18px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .count {
+      font-size: 25px;
+      font-weight: 600;
+    }
   }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+    gap: 14px;
+    align-items: flex-start;
+    flex: 1 0 0;
+}
 }
 
 .apply-clear-filter {
