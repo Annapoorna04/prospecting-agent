@@ -56,7 +56,7 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
     CreateProfileSecondScreenComponent,
     PaymentsComponent,
     UpgradeSubscriptionComponent,
-    InterviewsComponent,
+    //InterviewsComponent,
     InvoiceComponent,
     CompanyDashboardComponent,
     PaymentCheckoutComponent,

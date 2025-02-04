@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -22,6 +22,13 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 })
 export class ViewUserProfileComponent {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
+  activeTabIndex = 0;
+
+  @Input() candidateID!: any;
+  @Input() fromInnerTab = false
+  @Input() isSpecial = false
+
+
   isVerified = '';
   otpPopup: boolean = false;
   selectedCountry: any;
@@ -167,6 +174,7 @@ export class ViewUserProfileComponent {
   }
 
   ngOnInit() {
+    console.log("candidateID:"+this.candidateID);
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
@@ -918,6 +926,11 @@ export class ViewUserProfileComponent {
       setTimeout(() => {
         formControl?.setValue(e.target.valueAsNumber)
       }, 100)
+    }
+
+    changeIndex(index: any) {
+      this.activeTabIndex = index.index
+      this.router.navigateByUrl(`company/interviews?activeTab=${index.index}`)
     }
 
 }

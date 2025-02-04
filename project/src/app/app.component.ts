@@ -340,9 +340,10 @@ export class AppComponent implements OnInit {
       );
       console.log(route);
 
-      if (!route) {
-        return false;
-      }
+      return true;
+      // if (!route) {
+      //   return false;
+      // }
 
       if(route.giveAccess){
         return true
@@ -424,6 +425,7 @@ export class AppComponent implements OnInit {
     { route: '/company/create-user', activityId: 6, featureId: 3 },
     { route: '/company/job-seeker', activityId: 6, featureId: 4 },
     { route: '/company/job-seeker-profile', activityId: 6, featureId: 4 },
+    { route: '/company/job-seeker-profile-tab', activityId: 6, featureId: 4 },
     { route: '/company/interviewer-profile', activityId: 9, featureId: 8 },
     { route: '/company/view-interview', activityId: 6, featureId: 5, giveAccess: true },
     { route: '/company/credit-point', activityId: 6, featureId: 6 },

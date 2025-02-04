@@ -1,9 +1,9 @@
 <div class="page-container">
     @if(this.userType != 'SUPER_ADMIN'){
-        <hb-sidebar></hb-sidebar>
+        <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
     }
     <div class="page-content color-bg">
-        <hb-header-navbar [feature]="userType == 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'company'"></hb-header-navbar>
+        <hb-header-navbar  *ngIf="!fromInnerTab" [feature]="userType == 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'company'"></hb-header-navbar>
         <div style="width:100%">
             <div *ngIf="user" class="color-bg">
 
@@ -340,7 +340,7 @@
                 </div>
             </div>
         </div>
-        <hb-email-footer></hb-email-footer>
+        <hb-email-footer  *ngIf="!fromInnerTab"></hb-email-footer>
         <hb-spinner></hb-spinner>
         <hb-spinner></hb-spinner>
     </div>

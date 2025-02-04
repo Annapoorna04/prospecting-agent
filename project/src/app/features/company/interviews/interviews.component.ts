@@ -33,6 +33,8 @@ export class InterviewsComponent implements OnInit {
   @Input() userID!: any;
   @Input() fromInnerTab = false
   @Input() isSpecial = false
+  @Input() isJobSeekerProfileTab = false
+  @Input() candidateID!: any;
 
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
@@ -338,7 +340,9 @@ export class InterviewsComponent implements OnInit {
       companyID: [Number(this.companyID)],
       userID: [Number(this.loginData?.userID)],
       isNoAccess: [false],
-      IsSpecialRound: [this.isSpecial]
+      IsSpecialRound: [this.isSpecial],
+      isJobSeekerProfileTab: [this.isJobSeekerProfileTab],
+      candidateId: [this.candidateID]
     })
   }
 
@@ -390,6 +394,10 @@ export class InterviewsComponent implements OnInit {
       this.filterForm.value.IsSpecialRound = true
     }else{
       this.filterForm.value.IsSpecialRound = false
+    }
+    if(this.isJobSeekerProfileTab){
+      this.filterForm.value.isJobSeekerProfileTab = true
+      this.filterForm.value.candidateId = this.candidateID
     }
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-interviews-filter",JSON.stringify(this.filterForm.value));
@@ -691,7 +699,7 @@ export class InterviewsComponent implements OnInit {
 
 
   redirectToCandidate(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
   }
 
   redirectToJob(data: any) {

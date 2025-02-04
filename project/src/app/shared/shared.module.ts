@@ -78,6 +78,8 @@ import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { InterviewerFeedbackComponent } from '../features/interviewer/interviewer-feedback/interviewer-feedback.component';
 import { CandidateProfileViewComponent } from '../features/company/candidate-profile/candidate-profile.component';
 import { InterviewerProfileComponent } from '../features/company/interviewer-profile/interviewer-profile.component';
+import { JobSeekerTabComponent } from '../features/company/job-seeker-tab/job-seeker-tab.component';
+import { InterviewsComponent } from '../features/company/interviews/interviews.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -138,7 +140,9 @@ import { InterviewerProfileComponent } from '../features/company/interviewer-pro
     NoConsecutiveDashesDirective,
     InterviewerFeedbackComponent,
     CandidateProfileViewComponent,
-    InterviewerProfileComponent
+    InterviewerProfileComponent,
+    JobSeekerTabComponent,
+    InterviewsComponent,
   ],
   imports: [
     FullCalendarModule,
@@ -236,7 +240,9 @@ import { InterviewerProfileComponent } from '../features/company/interviewer-pro
     NoConsecutiveDashesDirective,
     NgxMaskDirective,
     InterviewerFeedbackComponent,
-    InterviewerProfileComponent
+    InterviewerProfileComponent,
+    JobSeekerTabComponent,
+    InterviewsComponent,
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

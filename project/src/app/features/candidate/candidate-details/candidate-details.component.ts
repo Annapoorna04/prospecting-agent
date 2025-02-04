@@ -316,7 +316,6 @@ export class CandidateDetailsComponent implements OnInit {
           this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
         }
       })
-      this.setFresherExperienceData()
     }
       // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       //   .pipe(debounceTime(500))
@@ -935,7 +934,6 @@ export class CandidateDetailsComponent implements OnInit {
               this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
             }
           })
-          this.setFresherExperienceData()
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -1996,26 +1994,6 @@ export class CandidateDetailsComponent implements OnInit {
         this.loadingService.hideLoading();
       }
     })
-  }
-  setFresherExperienceData() {
-    const overallExperience = this.loginData?.userDetail?.overallExperience;
-    if (this.educationalQualificationFormGroup) {
-      console.log(this.educationalQualificationFormGroup);
-      if (typeof overallExperience !== 'undefined' && overallExperience !== 0) {
-        this.experienceFormArray.controls.forEach((data, index) => {
-          this.EducationalQualificationArray.controls[index].get('grade')?.disable();
-          this.EducationalQualificationArray.controls[index].get('gradingsystemID')?.disable();
-        })
-      } else {
-        this.isFresher = true;
-        this.experienceFormArray.controls.forEach((data, index) => {
-          this.EducationalQualificationArray.controls[index].get('grade')?.enable();
-          this.EducationalQualificationArray.controls[index].get('gradingsystemID')?.enable();
-        })
-      }
-    } else {
-      console.error('candidateFormGroup is not initialized');
-    }
   }
 }
 

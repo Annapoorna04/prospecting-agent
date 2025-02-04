@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -15,6 +15,10 @@ import { CommonService } from '../../../shared/services/common.service';
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileViewComponent implements OnInit {
+  activeTabIndex = 0; 
+  @Input() candidateID!: any;
+  @Input() fromInnerTab = false
+
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   user!: UserData;
@@ -57,6 +61,8 @@ export class CandidateProfileViewComponent implements OnInit {
         this.receivedUserId = e.params.id
       }
     })
+    
+    this.receivedUserId = this.candidateID 
 
     this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
       next: (candidatePayload: any) => {

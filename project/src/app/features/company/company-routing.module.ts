@@ -37,6 +37,7 @@ import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.co
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
+import { JobSeekerTabComponent } from './job-seeker-tab/job-seeker-tab.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -74,6 +75,7 @@ const routes: Routes = [
   { path: 'reschedule-slot-selection', component: SlotSelectionComponent },
   { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'job-seeker-profile-tab/:id', component: JobSeekerTabComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'interviewer-profile/:id', component: InterviewerProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'view-interview/:id', component: ViewInterviewComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'view-interview/interviewer-feedback/:id', component: ViewInterviewerFeedbackComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
