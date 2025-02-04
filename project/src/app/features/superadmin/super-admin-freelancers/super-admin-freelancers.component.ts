@@ -229,6 +229,12 @@ export class SuperAdminFreelancersComponent {
 
   fetchAllFreelancers(){
     this.loadingService.showLoading()
+    if(this.filterForm.get('minJoiningDate')?.value){
+      this.filterForm.get('minJoiningDate')?.setValue(this.formatDate(this.filterForm.get('minJoiningDate')?.value))
+    }
+    if(this.filterForm.get('maxJoiningDate')?.value){
+      this.filterForm.get('maxJoiningDate')?.setValue(this.formatDate(this.filterForm.get('maxJoiningDate')?.value))
+    }
     this.service.getAllInterviewers(this.filterForm.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
