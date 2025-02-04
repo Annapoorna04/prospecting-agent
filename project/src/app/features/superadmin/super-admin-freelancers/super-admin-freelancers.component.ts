@@ -28,6 +28,8 @@ export class SuperAdminFreelancersComponent {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+  @ViewChild('toggleablePanel8') toggleablePanel8: Panel | any;
+  @ViewChild('toggleablePanel9') toggleablePanel9: Panel | any;
 
   user: any
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
@@ -38,11 +40,20 @@ export class SuperAdminFreelancersComponent {
     { label: 'Last 6 months' },
     { label: 'Last 12 months' },
   ];
-
+  rejectReason: string = ''
   deactiveConfirmation: boolean = false;
   associateCompaniesPopup: boolean = false;
   selectedFreelancer: any;
   interviewerStatus: any[] =[]
+  activeStatus: any[] = [
+    { label: 'Active', count: 0 },
+    { label: 'In Active', count: 0 },
+  ]
+  approvalStatus: any[] = [
+    { label: 'Pending', status: 'ApprovalPending', count: 0 },
+    { label: 'Approved', status: 'Approved', count: 0 },
+    { label: 'Rejected', status: 'Rejected', count: 0 },
+  ];
   cardData: IFreelancerCardData = {
     paidAmount: 0,
     pendingApproval: 0,
@@ -50,6 +61,8 @@ export class SuperAdminFreelancersComponent {
     totalEarned: 0,
     totalFreelancers: 0
   }
+  rejectMessageBox: boolean = false;
+  selectedStatus: string | null = null;
 
   currentDate: Date = new Date();
 
@@ -59,6 +72,15 @@ export class SuperAdminFreelancersComponent {
       user: `/assets/app-images/userimage-new.png`,
     };
 
+  approveMenu: any = {
+    label: 'Approve',
+      svg: `<svg width="20" height="20" viewBox="3 3 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4.89163 13.2687L9.16582 17.5427L18.7085 8" stroke="#1BA80F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>`,
+  }
+
+  rejectMenu: any = {
+    label: 'Reject',
+      svg: `<svg width="20" height="20" viewBox="4 4 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" fill="#ff0000"></path> </g></svg>`,
+  }
   items: any[] = [
     {
       label: 'status',
@@ -136,6 +158,8 @@ export class SuperAdminFreelancersComponent {
     { name: 'Desc', value: 'false' }
   ]
 
+  loginData: any;
+
   constructor(
     private fb: FormBuilder,
     private sanitizer: DomSanitizer,
@@ -159,6 +183,7 @@ export class SuperAdminFreelancersComponent {
     this.buildForm();
     this.fetchAllFreelancers();
     this.getCardData();
+    this.loginData = this.userService.getLoginData();
   }
 
   buildForm() {
@@ -171,7 +196,9 @@ export class SuperAdminFreelancersComponent {
       minJoiningDate: [],
       maxJoiningDate: [],
       sortByAsc: [false],
-      isIDVerified: [null]
+      isIDVerified: [null],
+      isActive: [null],
+      approvalPendingStatus: [null]
     })
   }
 
@@ -209,6 +236,27 @@ export class SuperAdminFreelancersComponent {
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
         this.interviewerStatus = res.data.idCounts;
+        this.activeStatus[0].count = res.data.activeCount;
+        this.activeStatus[1].count = res.data.inActiveCount;
+        this.approvalStatus = this.approvalStatus.map(item => {
+          const matchingCount = res.data.approvalFlowCounts.find((countItem: any) => countItem.status === item.status);
+          return {
+              ...item,
+              count: matchingCount ? matchingCount.count : item.count
+          };
+        });
+        this.freelancerList.forEach((freelancer: any) => {
+          freelancer.menuItemList = JSON.parse(JSON.stringify(this.items));
+          if (!this.checkApproval(freelancer)) {
+            freelancer.menuItemList.unshift(this.rejectMenu);
+            freelancer.menuItemList.unshift(this.approveMenu);
+          } else if (freelancer.isApproved) {
+            freelancer.menuItemList.unshift(this.rejectMenu); 
+          } else {
+            freelancer.menuItemList.unshift(this.approveMenu); 
+          }
+        })
+
       }, error: (err: any) => {
         this.loadingService.hideLoading();
       }
@@ -236,6 +284,10 @@ export class SuperAdminFreelancersComponent {
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel8.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel8.expandIcon = 'pi pi-chevron-up';
+    this.toggleablePanel9.collapseIcon = 'pi pi-chevron-down';
+    this.toggleablePanel9.expandIcon = 'pi pi-chevron-up';
   }
 
   onChangeDate() {
@@ -395,9 +447,73 @@ export class SuperAdminFreelancersComponent {
       this.router.navigateByUrl(`superAdmin/freelancers/payment-history?userID=${data.userID}&email=${data.email}`);
     } else if(status == 'Pay Now') {
       this.payNow(data)
+    } else if(status == 'Reject'){
+      this.selectedFreelancer = data;
+      this.rejectMessageBox = true;
+    } else if(status == 'Approve'){
+      this.approveFreelancer(data);
     } else {
       this.associated(data);
     }
+  }
+
+  approveFreelancer(data: any) {
+    this.loadingService.showLoading();
+    let payload = {
+      userId: data.userID,
+      approvedByUserId: this.loginData.userID,
+      interviewerEmail: data.email,
+      rejcetReason: null
+    }
+    this.service.approveinterviewer(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Freelancer approved successfully.'
+        });
+        this.selectedFreelancer = null;
+        this.ngOnInit();
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+        this.selectedFreelancer = null;
+      }
+    })
+  }
+
+  rejectFreelancer() {
+    this.loadingService.showLoading();
+    let payload = {
+      userId: this.selectedFreelancer.userID,
+      approvedByUserId: this.loginData.userID,
+      interviewerEmail: this.selectedFreelancer.email,
+      rejcetReason: this.rejectReason
+    }
+    this.service.rejectinterviewer(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Freelancer rejected successfully.'
+        });
+        this.ngOnInit();
+        this.rejectMessageBox = false;
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });``
+      }
+    })
   }
 
   payNow(data: any) {
@@ -439,6 +555,31 @@ export class SuperAdminFreelancersComponent {
     } else {
       this.filterForm.patchValue({ isIDVerified: null }); // Default if unchecked
     }
+  }
+
+  onChangeActiveStatus(status: string, event: Event): void {
+    const isChecked = (event.target as HTMLInputElement).checked;
+
+    if (status === 'Active' && isChecked) {
+      this.filterForm.patchValue({ isActive: true });
+    } else if (status === 'In Active' && isChecked) {
+      this.filterForm.patchValue({ isActive: false });
+    } else {
+      this.filterForm.patchValue({ isActive: null }); // Default if unchecked
+    }
+  }
+
+  onChangeApprovalStatus(status: any, event: Event): void {
+    const isChecked = (event.target as HTMLInputElement).checked;
+
+    if (isChecked) {
+      this.selectedStatus = status.status; // Set selected status
+      this.filterForm.patchValue({ approvalPendingStatus: status.status });
+    } else {
+      this.selectedStatus = null; // Deselect if unchecked
+      this.filterForm.patchValue({ approvalPendingStatus: null });
+    }
+  
   }
 
   onAmtChange(){
@@ -524,6 +665,12 @@ export class SuperAdminFreelancersComponent {
     return new Date(new Date(date).getTime() -
       new Date(date).getTimezoneOffset() * 60000
     )
+  }
+
+  checkApproval(freelancer: any) {
+    if(freelancer.hasOwnProperty('isApproved')){
+      return true
+    } else return false
   }
 
 }

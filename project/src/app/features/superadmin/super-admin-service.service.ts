@@ -91,6 +91,16 @@ export class SuperAdminServiceService {
     return this.httpClient.get<any>(url); 
   }
 
+  approveinterviewer(payload: any){
+    const url = `${environment.aggBaseUrl}/interviewer/approveinterviewer`;
+    return this.httpClient.put<any>(url, payload); 
+  }
+
+  rejectinterviewer(payload: any){
+    const url = `${environment.aggBaseUrl}/interviewer/rejectinterviewer`;
+    return this.httpClient.put<any>(url, payload); 
+  }
+
 }
   
 
