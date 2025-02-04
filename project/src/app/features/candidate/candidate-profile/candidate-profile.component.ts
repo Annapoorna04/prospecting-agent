@@ -94,6 +94,14 @@ export class CandidateProfileComponent implements OnInit {
     user: `/assets/app-images/userimage-new.png`,
   };
 
+  isExpiring: {
+    isExpiringSoon: boolean,
+    daysUntilExpiration: string
+  } = {
+    isExpiringSoon: false,
+    daysUntilExpiration: ''
+  };
+
   keySkillsFormGroup: any;
   experienceFormGroup: any;
   ProjectFormGroup: any;
@@ -314,6 +322,7 @@ export class CandidateProfileComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.userProfile = candidatePayload.data.user.profilePhoto;
         this.containerName = candidatePayload.data.user.containerName;
+        this.isExpiring = this.checkExpiringSoon(candidatePayload.data?.candidateIDVerifications?.idExpirationDate);
         if (candidatePayload.data.user.profilePhoto) {
           this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
             next: (res: Blob) => {
@@ -2389,6 +2398,23 @@ export class CandidateProfileComponent implements OnInit {
         this.spinnerService.hideLoading()
       }
     })
+  }
+
+  checkExpiringSoon(idExpirationDate: any) {
+    const expirationDate: any = new Date(idExpirationDate);
+    const today: any = new Date();
+
+    // Calculate the difference in days
+    const timeDifference = expirationDate - today;
+    const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+    // Check if it's expiring within a week
+    const isExpiringSoon = daysUntilExpiration <= 7;
+
+    return {
+        isExpiringSoon,
+        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+    };
   }
 
 }

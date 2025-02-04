@@ -202,6 +202,13 @@ export class InterviewerProfileComponent implements OnInit {
   routeData: any
   transactionStatus: any
   paymentId: any;
+  isExpiring: {
+    isExpiringSoon: boolean,
+    daysUntilExpiration: string
+  } = {
+    isExpiringSoon: false,
+    daysUntilExpiration: ''
+  };
 
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
@@ -215,6 +222,23 @@ export class InterviewerProfileComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router
   ) {
+  }
+
+  checkExpiringSoon(idExpirationDate: any) {
+    const expirationDate: any = new Date(idExpirationDate);
+    const today: any = new Date();
+
+    // Calculate the difference in days
+    const timeDifference = expirationDate - today;
+    const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+    // Check if it's expiring within a week
+    const isExpiringSoon = daysUntilExpiration <= 7;
+
+    return {
+        isExpiringSoon,
+        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+    };
   }
 
   openBasicUpdateModal() {
@@ -270,7 +294,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.telephoneNumber = interviewerDetails.data.user.phone
         this.userProfile = interviewerDetails.data.user.profilePhoto
         this.containerName = interviewerDetails.data.user.containerName
-
+        this.isExpiring = this.checkExpiringSoon(interviewerDetails.data?.interviewerIDVerification?.idExpirationDate);
         if (interviewerDetails.data.user.profilePhoto) {
           this.commonService.getFiles(interviewerDetails.data.user.profilePhoto).subscribe({
             next: (res: Blob) => {
