@@ -546,7 +546,7 @@ export class JobSeekerListComponent implements OnInit {
   }
 
   redirectTo(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
   }
 
   showExtraLocation = false

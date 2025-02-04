@@ -701,7 +701,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
   }
 
   

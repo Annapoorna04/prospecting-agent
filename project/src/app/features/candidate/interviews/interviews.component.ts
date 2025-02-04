@@ -711,7 +711,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
 
 
   redirectToCandidate(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.candidateID}`)
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
   }
 
   redirectToJob(data: any) {
