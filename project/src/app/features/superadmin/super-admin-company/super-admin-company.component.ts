@@ -133,6 +133,9 @@ export interface PaginatorEvent {
   page: number;
   pageCount: number;
 }
+export interface sendReminderPayload{
+email: string;
+}
 interface PlanTypeItem {
   planType: number | string; 
   count: number;  
@@ -150,8 +153,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
-  filterPayload!: SubscribedSuperAdminPayload
-  filterRegisteredPayload!: RegisterCompanySuperAdminPayload
+  filterPayload!: SubscribedSuperAdminPayload;
+  filterRegisteredPayload!: RegisterCompanySuperAdminPayload;
   companyProfiles: any[] = [];
   totalPages: number = 0;
   totalRecords: number = 0;
@@ -286,7 +289,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   startDate: any;
   endDate: any;
   companyID?: number;
-  
+  email?:string
   
 
   paginationArray: any[] = []
@@ -360,7 +363,7 @@ export class SuperAdminCompanyComponent implements OnInit {
     // this.fetchRegisterPendingCompanyProfiles();
     this.loginData = this.userService.getLoginData()
     // this.fetchAndMapPlanTypeCount();
-    this.fetchCompanyData();
+    this.fetchCompanyData()
     console.log('tttt', this.companyStatusCount);
     this.filterFormGroup = this.fb.group({
       bulkAction: [''],
@@ -516,10 +519,16 @@ export class SuperAdminCompanyComponent implements OnInit {
       this.fetchRegisterPendingCompanyProfiles();
     }
 
-  }
+  } 
+
   fetchSendReminderData(email:any ):void {
     this.loadingService.showLoading()
-    this.superAdminServiceService.getSendReminder(email).subscribe({next:(response:any)=>{
+    const payload :{
+      email: string
+    } = {
+      email: email
+    }
+    this.superAdminServiceService.getSendReminder(payload).subscribe({next:(response:any)=>{
       this.ngOnInit()
       this.loadingService.hideLoading()
       this.reminderVisible = true;
@@ -721,7 +730,6 @@ export class SuperAdminCompanyComponent implements OnInit {
           // this.subscribeResponse = response.data;
           this.registerResponse = response.data
           this.totalPages = response.data.totalPages;
-          console.log(this.filterRegisteredPayload)
           this.totalRecords = response.data.totalRecords;
           this.registerPendingCompanyList = this.mapResponseToRegisterCompanyList(response);
           this.registerPendingCompanyList.map((superData: any) => {

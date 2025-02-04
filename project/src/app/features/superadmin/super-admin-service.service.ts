@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Payload } from 'echarts';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { RegisterCompany, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
+import { RegisterCompany, sendReminderPayload, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
 import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
 import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
@@ -53,9 +53,9 @@ export class SuperAdminServiceService {
     return this.httpClient.post<jobSeekersData>(aggBaseUrl,viewJobseeker)
   }
 
-  getSendReminder(email:string | undefined):Observable<any>{
-    const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail?email=${email}`
-    return this.httpClient.get (aggBaseUrl)
+  getSendReminder(reminderPayload: sendReminderPayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail`
+    return this.httpClient.post<sendReminderPayload>(aggBaseUrl,reminderPayload)
   }
 
   getAllInterviewers(requestPayload: any) {
