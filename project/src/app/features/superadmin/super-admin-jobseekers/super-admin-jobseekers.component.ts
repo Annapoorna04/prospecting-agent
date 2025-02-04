@@ -255,6 +255,7 @@ export class SuperAdminJobseekersComponent {
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = element.count > 0; 
           formObject[indexTemp].display = true
 
           this.locationFilterList = formObject
@@ -274,13 +275,14 @@ export class SuperAdminJobseekersComponent {
       temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
-        formObject.display = true
+        formObject.display = formObject.count > 0;
         return formObject
       })
-      this.locationFilterList = temp
+      this.locationFilterList = temp.filter((item: any) => item.display);
     }
     else {
-      this.locationFilterList = this.locationFilterListMaster
+      this.locationFilterList = this.locationFilterListMaster.filter(
+        (item: any) => item.count > 0 );
     }
   }
 
@@ -543,7 +545,7 @@ export class SuperAdminJobseekersComponent {
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
-          detail: appliedListData.isActive ? 'Candidate Blocked Successfully' : 'Candidate Unblocked Successfully'
+          detail: appliedListData.isActive ? 'Candidate Unblocked Successfully' : 'Candidate Blocked Successfully'
         });
         this.ngOnInit();
         this.loadingService.hideLoading()
