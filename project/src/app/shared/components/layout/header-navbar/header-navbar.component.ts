@@ -426,7 +426,7 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    console.log("notificationData.CategoryId::"+notificationData.CategoryId);
+    console.log("notificationData.CategoryId::"+notificationData);
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
@@ -455,6 +455,8 @@ export class HeaderNavbarComponent implements OnInit {
           }
 
         }
+      } else if(notificationData.CategoryId === 4 && (this.loggedInUser?.userType == 'COMPANY_USER' || this.loggedInUser?.userType == 'COMPANY_ADMIN')){
+        this.router.navigateByUrl(`/company/credit-point`)
       }
     }
     this.openNotification = false;
