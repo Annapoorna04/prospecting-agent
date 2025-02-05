@@ -148,7 +148,7 @@ export class ViewInterviewComponent {
 
   onClickInterviewVideo(interviewScheduleID: number){
     this.spinnerService.showLoading();
-    this.companyService.getinterviewrecordingsaccesslink(interviewScheduleID).subscribe({
+    this.companyService.getinterviewrecordingslink(3148).subscribe({
       next: (res: any) => {
         if(res.success) {
           this.spinnerService.hideLoading();

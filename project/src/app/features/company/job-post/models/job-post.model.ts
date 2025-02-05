@@ -128,6 +128,7 @@ export interface IJobPostInterviewDetails {
   isDeleted?: boolean;
   jobPostBotInterviewRoundSkillDetails?: any[];
   IsVerifiedExternalInterviewer: boolean;
+  internalInterviewerIds?: number[] | [];
 }
 
 export interface IJobPostDetailView {

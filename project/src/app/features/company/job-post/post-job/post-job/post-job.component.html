@@ -614,12 +614,14 @@
                   requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
-              <div class="col-lg-4 col-md-6">
+              @if(jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'){
+              <div class="col-lg-4 col-md-6" >
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                           jobPostInterviewFormGroup.controls.interviewerExperence
                         " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
                 </hb-numeric>
               </div>
+            }
               }
               <div class="col-lg-4 col-md-6">
                 <hb-numeric [label]="'Max Candidates To Interview'" [control]="
@@ -640,9 +642,31 @@
                   </div>
                 </label>
               </div>
-              <div class="col-lg-4 col-md-6"></div>
-
               @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
+              @if(jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical'){
+              <div class="col-lg-4 col-md-6">
+                <hb-multi-select [options]="reorderedCompanyUsers"
+                  [control]="jobPostInterviewFormGroup.controls.internalInterviewerIds" [required]="true" optionLabel="poc"
+                  optionValue="userID" placeholder="Select internal interviewers" [label]="'Internal Interviewer'" appendTo="body"
+                  (onChange)="reorderOptions()" requiredErrorMessage="This field cannot be left blank.">
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostInterviewFormGroup.controls.internalInterviewerIds?.errors?.['required']">This field cannot be
+                      left
+                      blank.</small>
+                  </ng-container>
+                </hb-multi-select>
+                @if((this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value ?
+                this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value.length : 0)>5){
+                <ng-container>
+                  <small class="block text-danger">
+                    Please select maximum 5 interviewers.
+                  </small>
+                </ng-container>
+                }
+            </div>
+          }@else{
+
               <div class="col-lg-4 col-md-6">
                 <div>
                   <div>
@@ -677,7 +701,7 @@
                   </label>
                 </div>
               }
-
+            }
               
               <div class="col-lg-4 col-md-6" style="display: flex; align-items: center;" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1 && showByPass(jobPostInterviewFormGroup)">
                 <div>

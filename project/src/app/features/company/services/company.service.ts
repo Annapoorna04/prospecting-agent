@@ -1091,6 +1091,11 @@ export class CompanyService {
     return this.http.get<any>(url)
   }
 
+  getinterviewrecordingslink(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getRecordings?interviewID=${interviewScheduleID}`;
+    return this.http.get<any>(url)
+  }
+
   getCompanyDahboardCardData(body: any) {
     const url = `${environment.aggBaseUrl}/Company/companydashboardcarddata`;
     return this.http.post<any>(url, body)

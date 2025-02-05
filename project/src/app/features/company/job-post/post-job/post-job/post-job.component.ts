@@ -140,6 +140,7 @@ export class PostJobComponent implements OnInit {
   aboutCompanyy!: string | null;
   checkurl: string = '';
   companyUsers: ICompanyUser[] = [];
+  reorderedCompanyUsers : ICompanyUser[] = [];
   requiredListSkills: IJobPostSkill[] = [];
   desiredListSKills: IJobPostSkill[] = [];
   jobPostID: number = 0;
@@ -647,6 +648,10 @@ export class PostJobComponent implements OnInit {
         field: 'includeExternalInterviewer',
       },
       {
+        title: 'Internal Interviewer',
+        field: 'includeInternalInterviewer',
+      },
+      {
         title: 'Automatic Schedule',
         field: 'isAutomatic',
       },
@@ -804,6 +809,8 @@ export class PostJobComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
+        this.reorderedCompanyUsers = res.data;
+
       },
       error: (err) => {
         this.toastService.add({
@@ -858,6 +865,8 @@ export class PostJobComponent implements OnInit {
     this.byPassSkillSet = false;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
+    this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+
     this.setDefaultRadio();
   }
 
@@ -1183,7 +1192,7 @@ export class PostJobComponent implements OnInit {
       );
       
     }
-
+    data.internalInterviewerIds= this.jobPostInterviewFormGroup.controls.internalInterviewerIds?this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value:[]
     data.includeExternalInterviewer = this.ExternalInterviewer;
     data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
 
@@ -1211,6 +1220,8 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
+    this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+
     this.ExternalInterviewer = false;
     this.isAutomatic = true;
     this.isAutomaticOriginalState = this.isAutomatic;
@@ -2101,6 +2112,8 @@ export class PostJobComponent implements OnInit {
         .getCreateJobPostPayload(params, CompanyID)
         .pipe(
           switchMap((payload: IJobPost) => {
+
+            console.log("payload from save click"+payload)
             return this.jobPostService.createJobPost(payload);
           }),
           map((response) => {
@@ -2472,6 +2485,15 @@ export class PostJobComponent implements OnInit {
   }
 
   onChangeInterviewRound(event: any) {
+    if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([Validators.required, Validators.maxLength(5)])
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+
+    } else {
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
+    }
     if (event.value !== 'Technical') {
       this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
         this.interviewRoundFromArray.controls[index]
@@ -2749,4 +2771,16 @@ export class PostJobComponent implements OnInit {
       IsVerifiedExternalInterviewer: this.IsVerifiedExternalInterviewer,
     });
   }
+
+  
+  
+    reorderOptions() {
+      const selectedIds =  this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value || [];
+      this.reorderedCompanyUsers = [
+        ...this.companyUsers.filter(user => selectedIds.includes(user.userID?user.userID:0)),
+        ...this.companyUsers.filter(user => !selectedIds.includes(user.userID?user.userID:0))
+      ];
+    }
+  
+  
 }

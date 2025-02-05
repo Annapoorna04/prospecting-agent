@@ -67,7 +67,7 @@ export class PostJobService {
       interviewingRole: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewingRole : null, disabled: false }, { nonNullable: false }),
       jobPostInterviewDetailID: new FormControl({ value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : null, disabled: false }, { nonNullable: false }),
       // interviewerCount: new FormControl({value: jobPostIntData ? jobPostIntData.interviewerCount : null, disabled: false}, {nonNullable: false}),
-      interviewerExperence: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
+      interviewerExperence: new FormControl({ value: jobPostIntData ? jobPostIntData.interviewerExperence : null, disabled: false }, { nonNullable: false, validators: [] }),
       maxCandidatesAccept: new FormControl({ value: jobPostIntData ? jobPostIntData?.maxCandidatesAccept : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       includeExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
@@ -85,6 +85,8 @@ export class PostJobService {
       interviewRoundSkills: new FormArray([]),
       jobPostBotInterviewRoundSkillDetails: new FormArray([]),
       IsVerifiedExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.IsVerifiedExternalInterviewer : null, disabled: false }, { nonNullable: false }),
+      internalInterviewerIds: new FormControl({ value: jobPostIntData ? jobPostIntData?.internalInterviewerIds : [], disabled: false }, { nonNullable: true, validators: [] }),
+   
     });
   }
 
@@ -444,7 +446,7 @@ export class PostJobService {
         attitude: Number(j.attitude) ?? 0,
         appearance: Number(j.appearance) ?? 0,
         presentation: Number(j.presentation) ?? 0,
-
+        internalInterviewerIds: j.internalInterviewerIds || [],
         interviewRoundSkills: j.interviewRoundSkills.map(x => {
           return {
             jobPostInterviewerSkillID: 0,

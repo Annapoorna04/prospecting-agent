@@ -294,6 +294,7 @@ export interface IJobPostInterviewDetails {
     interviewRoundSkills: IJobPostInterviewerSkills[],
     jobPostBotInterviewRoundSkillDetails: [],
     IsVerifiedExternalInterviewer: boolean | null,
+    internalInterviewerIds: number[] | null
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -305,6 +306,7 @@ export interface IJobPostInterviewDetailsControls {
     interviewerExperence: FormControl<number | null>,
     maxCandidatesAccept: FormControl<number | null>,
     includeExternalInterviewer: FormControl<boolean | null>,
+    internalInterviewerIds:FormControl<Array<number> | null | [] >;
     isAutomatic?: FormControl<boolean | null>;
     byPassSkillSet?: FormControl<boolean | null>;
     // botInterviewTopic: FormControl<number | null>,

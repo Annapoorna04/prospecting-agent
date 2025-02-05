@@ -69,6 +69,7 @@ export class EditJobsComponent implements OnInit {
   workPlaceTypes: IWorkplace[] = [];
   selectedWorkPlaceType: any;
   companyUsers: ICompanyUser[] = [];
+  reorderedCompanyUsers : ICompanyUser[] = [];
   remoteLocationId = RemoteLocationId;
   jobPostFormGroup = new FormGroup({
     industry: new FormControl(0, []),
@@ -828,6 +829,7 @@ export class EditJobsComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
+        this.reorderedCompanyUsers = res.data;
       },
       error: (err) => {
         this.toastService.add({
@@ -1432,6 +1434,16 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false }
       ),
+      internalInterviewerIds:  new FormControl(
+        {
+          value: jobPostIntData
+            ? jobPostIntData.internalInterviewerIds?jobPostIntData.internalInterviewerIds: []
+            : [],
+          disabled: false,
+        },
+        { nonNullable: true }
+      ),
+
     });
   }
 
@@ -3386,6 +3398,15 @@ export class EditJobsComponent implements OnInit {
   }
 
   onChangeInterviewRound(event: any) {
+
+    if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([Validators.required, Validators.maxLength(5)])
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+    } else {
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
+    }
     if (event.value !== 'Technical') {
       this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
         this.interviewRoundFromArray.controls[index]
@@ -4288,6 +4309,14 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.patchValue({
       IsVerifiedExternalInterviewer: this.IsVerifiedExternalInterviewer,
     });
+  }
+
+  reorderOptions() {
+    const selectedIds = this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value || [];
+    this.reorderedCompanyUsers = [
+      ...this.companyUsers.filter(user => selectedIds.includes(user.userID ? user.userID : 0)),
+      ...this.companyUsers.filter(user => !selectedIds.includes(user.userID ? user.userID : 0))
+    ];
   }
 
 }
