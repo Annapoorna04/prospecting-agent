@@ -178,6 +178,7 @@ export class SuperAdminFreelancersComponent {
   }
 
   ngOnInit(){
+    this.selectedStatus = null;
     this.experienceRange = [0, 100];
     this.currentDate = this.formatDate(new Date())
     this.buildForm();
@@ -344,6 +345,7 @@ export class SuperAdminFreelancersComponent {
       this.selectDate = null;
       this.selectDate = '';
     })
+    this.selectedStatus = null;
     this.fetchAllFreelancers()
     this.experienceRange = [0, 100];
     this.configureExperienceRange();

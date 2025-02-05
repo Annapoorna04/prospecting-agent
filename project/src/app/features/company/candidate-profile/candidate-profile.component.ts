@@ -62,7 +62,9 @@ export class CandidateProfileViewComponent implements OnInit {
       }
     })
     
-    this.receivedUserId = this.candidateID 
+    if(this.fromInnerTab){
+      this.receivedUserId = this.candidateID 
+    }
 
     this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
       next: (candidatePayload: any) => {
