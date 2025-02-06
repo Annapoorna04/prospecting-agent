@@ -752,7 +752,8 @@ export class InterviewerProfileComponent implements OnInit {
       skillID: new FormControl(data?.skillID ? data?.skillID : '', { nonNullable: true, validators: [Validators.required] }),
       userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
       userProfileID: new FormControl(this.interviewerDetails?.data?.userProfileID ? this.interviewerDetails?.data?.userProfileID : this.loginData?.userDetail?.userProfileID),
-      yearsOfExperience: new FormControl(data?.yearsOfExperience ? data?.yearsOfExperience : null, { nonNullable: true, validators: [Validators.required] }),
+      yearsOfExperience: new FormControl(data?.yearsOfExperience ? data?.yearsOfExperience : 0, { nonNullable: true, validators: [Validators.required] }),
+      monthsOfExperience: new FormControl(data?.monthsOfExperience ? data?.monthsOfExperience : 0, { nonNullable: true, validators: [Validators.required] }),
       isPrimary: new FormControl(data?.isPrimary ? data?.isPrimary : true),
     })
   }
@@ -1005,6 +1006,17 @@ export class InterviewerProfileComponent implements OnInit {
           updateObject.push(data)
         }
       })
+
+      const transformSkills = (skills:any) => {
+        return skills.map((skill:any) => ({
+          skillID: skill.skillID,
+          userSkillID: skill.userSkillID,
+          userProfileID: skill.userProfileID,
+          yearsOfExperience: (skill.yearsOfExperience * 12) + skill.monthsOfExperience,
+          isPrimary: skill.isPrimary
+        }));
+      };
+      this.keySkillsFormGroup.value.keySkillData = transformSkills(this.keySkillsFormGroup.value.keySkillData)
 
       if (this.modalFunctionality == 'add') {
         this.candidateService.postInterviewerSkills(this.keySkillsFormGroup.value.keySkillData).subscribe({
@@ -1761,6 +1773,8 @@ export class InterviewerProfileComponent implements OnInit {
         if (remainingMonths > 0) {
           result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
         }
+        skill.yearsOfExperience = years;
+        skill.monthsOfExperience = remainingMonths;
         skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
     });
   }
@@ -1923,6 +1937,5 @@ export class InterviewerProfileComponent implements OnInit {
       }
     })
   }
-
 
 }

@@ -297,6 +297,8 @@
                                         <thead>
                                             <tr>
                                                 <th scope="col" style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
+                                                <th scope="col" style="padding: 10px;">Years of Experience<span
+                                                        class="mandatory">*</span></th>
                                                 <th scope="col" style="padding: 10px;">Month of Experience<span
                                                         class="mandatory">*</span></th>
                                                 <th scope="col" style="padding: 10px;text-align: center;">Is Primary</th>
@@ -328,6 +330,17 @@
                                                             (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('yearsOfExperience'))" />
                                                         <small
                                                             *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"
+                                                            class="block text-danger">
+                                                            Please
+                                                            enter years of experience.
+                                                        </small>
+                                                    </td>
+                                                    <td style="padding: 10px;">
+                                                        <input type="number" formControlName="monthsOfExperience" pInputText
+                                                            appNumberRange [range]="'extended'" [min]="0" [max]="1000"
+                                                            (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('monthsOfExperience'))" />
+                                                        <small
+                                                            *ngIf="keySkillsFormArray.controls[pointIndex].get('monthsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('monthsOfExperience')?.touched"
                                                             class="block text-danger">
                                                             Please
                                                             enter month of experience.

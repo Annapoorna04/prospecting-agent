@@ -615,6 +615,7 @@ export class InterviewerDetailsComponent implements OnInit {
       userSkillID: new FormControl(0),
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID),
       yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      monthsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
       isPrimary: new FormControl(true),
     })
   }
@@ -1449,6 +1450,17 @@ export class InterviewerDetailsComponent implements OnInit {
     this.keySkillsFormGroup.markAllAsTouched()
     if (this.keySkillsFormGroup.invalid) return
 
+    const transformSkills = (skills:any) => {
+      return skills.map((skill:any) => ({
+        skillID: skill.skillID,
+        userSkillID: skill.userSkillID,
+        userProfileID: skill.userProfileID,
+        yearsOfExperience: (skill.yearsOfExperience * 12) + skill.monthsOfExperience,
+        monthsOfExperience: skill.monthsOfExperience,
+        isPrimary: skill.isPrimary
+      }));
+    };
+    this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value))
     this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]).subscribe({
       next: (data: any) => {
         
@@ -1526,6 +1538,17 @@ export class InterviewerDetailsComponent implements OnInit {
         let preferanceTemp = await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }))
       }
       if (this.keySkillsFormArray.value.length > 0) {
+        const transformSkills = (skills:any) => {
+          return skills.map((skill:any) => ({
+            skillID: skill.skillID,
+            userSkillID: skill.userSkillID,
+            userProfileID: skill.userProfileID,
+            yearsOfExperience: (skill.yearsOfExperience * 12) + skill.monthsOfExperience,
+            monthsOfExperience: skill.monthsOfExperience,
+            isPrimary: skill.isPrimary
+          }));
+        };
+        this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value))
         let skillsTemp = await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]))
       }
       if (this.experienceFormArray.value.length > 0) {
