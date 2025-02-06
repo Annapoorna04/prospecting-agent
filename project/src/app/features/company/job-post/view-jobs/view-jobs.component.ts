@@ -129,7 +129,7 @@ export class ViewJobsComponent implements OnInit {
   countryId: number = 0;
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
-
+  startCheckRole: boolean = false;
   applyForm: any;
   modalOptions = {
     show: false,
@@ -236,6 +236,7 @@ export class ViewJobsComponent implements OnInit {
             map((resp) => {
               console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
+              this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
             
