@@ -198,7 +198,7 @@
                                         <ng-container *ngIf="data.display">
                                             <li class="d-flex align-items-center mb-1">
                                                 <input type="checkbox" class="me-2 checkbox"
-                                                    [checked]="getCheckedIndustry(data.industryID)"
+                                                [checked]="viewJobseekerForm.value.industry?.includes(data.industryID)"
                                                     (change)="IndustryClicked($event,data)">
                                                 <div class="filter-fields d-flex justify-content-between w-100">
                                                     <span>{{data?.industryName}}</span>

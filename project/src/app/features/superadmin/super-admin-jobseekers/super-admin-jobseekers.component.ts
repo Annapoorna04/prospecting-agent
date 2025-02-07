@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { jobSeekersData, SuperAdminServiceService } from '../super-admin-service.service';
-import { NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { subscribe } from 'diagnostics_channel';
 import { CommonService } from '../../../shared/services/common.service';
 import { number } from 'card-validator';
@@ -92,6 +92,7 @@ export class SuperAdminJobseekersComponent {
     private store: Store<IAppState>,
     private router: Router,
     private toastService: MessageService,
+    private activatedRoute: ActivatedRoute,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.jobPostInterviewFormGroup = this.fb.group({
@@ -103,7 +104,7 @@ export class SuperAdminJobseekersComponent {
       duration: ['']
     });
   }
-
+  
   ngOnInit(): void {
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -114,7 +115,7 @@ export class SuperAdminJobseekersComponent {
         temp.display = false
         return temp
       })
-
+      
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
         let temp = { ...industry }
@@ -122,7 +123,7 @@ export class SuperAdminJobseekersComponent {
         temp.display = false
         return temp
       })
-
+      
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
         let temp = { ...city }
@@ -130,7 +131,7 @@ export class SuperAdminJobseekersComponent {
         temp.display = false
         return temp
       })
-
+      
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
         let temp = { ...city }
@@ -139,10 +140,66 @@ export class SuperAdminJobseekersComponent {
         return temp
       })
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
-
+      
     })
     this.buildForm();
-    this.fetchCandidate()
+    // this.fetchCandidate();
+    this.activatedRoute.queryParams.subscribe((params) => {
+      if (Object.keys(params).length) {
+        const location = params['location'] ? params['location'].split(',') : [];
+        const industry = params['industry'] ? params['industry'].split(',') : [];
+        this.viewJobseekerForm.patchValue({
+          searchParameter: params['searchParameter'] || '',
+          minExp: params['minExp'] || 0,
+          maxExp: params['maxExp'] || null,
+          pageOffSet: params['pageOffSet'] || 1,
+          pageSize: params['pageSize'] || 10,
+          minSal: params['minSal'] || null,
+          maxSal: params['maxSal'] || null,
+          sortByAsc: params['sortByAsc'] === 'true', 
+          currentCompany: params['currentCompany'] || null,
+          currentDesignation: params['currentDesignation'] || null,
+          departmentAndRole: params['departmentAndRole'] || null,
+          industry: industry,
+          location:location,
+        });
+      }
+      else {
+        this.viewJobseekerForm.reset({
+          searchParameter: '',
+          minExp: 0,
+          maxExp: null,
+          pageOffSet: 1,
+          pageSize: 10,
+          minSal: null,
+          maxSal: null,
+          sortByAsc: false,
+          currentCompany: null,
+          currentDesignation: null,
+          departmentAndRole: null,
+          industry: null,
+        });
+      }
+    })
+    this.fetchCandidate();
+
+  }
+  
+  ngOnDestory():void {
+    this.viewJobseekerForm.reset({
+      searchParameter: '',
+      minExp: 0,
+      maxExp: null,
+      pageOffSet: 1,
+      pageSize: 10,
+      minSal: null,
+      maxSal: null,
+      sortByAsc: false,
+      currentCompany: null,
+      currentDesignation: null,
+      departmentAndRole: null,
+      industry: null,
+    });
   }
 
   ngAfterViewInit(): void {
@@ -169,12 +226,16 @@ export class SuperAdminJobseekersComponent {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seeker-filter", JSON.stringify(this.viewJobseekerForm.value));
     }
-    this.superAdminServiceService.getJobseekersData(this.viewJobseekerForm.value).subscribe({
+    const viewJobseekerForm = this.viewJobseekerForm.value;
+    const queryParams = {
+      filter: encodeURIComponent(JSON.stringify(viewJobseekerForm ))
+    }
+    this.superAdminServiceService.getJobseekersData(viewJobseekerForm).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
-            this.setValueCount(data.data[key])
+            this.setValueCount(data.data[key])  
           }
         })
         this.paginationArray = []
@@ -384,9 +445,9 @@ export class SuperAdminJobseekersComponent {
     return null;
   }
   getCheckedLocation(id: any) {
-    let temp = this.viewJobseekerForm.value.location
+    let temp = this.viewJobseekerForm.value.location || [];
     let ind = 0
-    ind = temp.findIndex((element: any) => element === id)
+    ind = temp?.findIndex((element: any) => element === id)
     if (ind != -1) {
       return true
     }
@@ -417,7 +478,7 @@ export class SuperAdminJobseekersComponent {
     return count
   }
   searchIndustry(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
+    let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster)) 
     if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
@@ -428,52 +489,74 @@ export class SuperAdminJobseekersComponent {
       this.IndustryFilterList = temp
     }
     else {
-      this.IndustryFilterList = this.IndustryFilterListMaster
+      this.IndustryFilterList = this.IndustryFilterListMaster 
     }
   }
 
   getCheckedIndustry(id: any) {
-    let temp = this.viewJobseekerForm.value.industry
-    let ind = 0
-    ind = temp?.findIndex((element: any) => element === id)
-    if (ind != -1) {
-      return true
-    }
-    return false
+    // let temp = this.viewJobseekerForm.value.industry || [];
+    // let ind = 0
+    // ind = temp?.findIndex((element: any) => element === id)
+    // if (ind != -1) {
+    //   return true
+    // }
+    // return false
+    return this.viewJobseekerForm.value.industry?.includes(id) ?? false;
   }
-
+  
   IndustryClicked(e: any, data: any) {
-    let temp: any = this.viewJobseekerForm.value.industry
+    let temp: any = this.viewJobseekerForm.value.industry ||[]
     if (e.target.checked) {
-      temp.push(data.industryID)
-      this.viewJobseekerForm.get('industry')?.setValue(temp)
+      if (!temp.includes(data.industryID)) {
+        temp = [...temp, data.industryID]; // Immutable update
+      }
+    } else {
+      temp = temp.filter((id: any) => id !== data.industryID); // Remove without mutating
     }
-    else {
-      let ind = 0
-      ind = temp?.findIndex((element: any) => element === data.industryID)
-      temp.splice(ind, 1)
-      this.viewJobseekerForm.get('industry')?.setValue(temp)
-    }
+    this.viewJobseekerForm.get('industry')?.setValue(temp);
   }
 
   getIndustryCount(): number {
     return this.IndustryFilterList.length;
   }
   onApplyFilterClick() {
-    this.viewJobseekerForm.get('pageOffSet')?.setValue(1);
-    this.viewJobseekerForm.get('searchParameter')?.setValue(this.viewJobseekerForm.get('searchParameter')?.value.trim());
-    this.fetchCandidate()
-  }
-  onClearFilterClick() {
-    this.buildForm()
-    this.viewJobseekerForm.get('pageOffSet')?.setValue(1)
-    this.locationTemp = ''
-    this.departmentTemp = ''
-    this.industryTemp = ''
-    this.searchDepartment('')
-    this.searchIndustry('')
-    this.fetchCandidate()
-  }
+    const formValues = this.viewJobseekerForm.value;
+      const queryParams = {
+        searchParameter: formValues.searchParameter || '',
+        location: formValues.location?.join(',') || '',
+        skills: formValues.skills || '',
+        minExp: formValues.minExp || '',
+        maxExp: formValues.maxExp || '',
+        minSal: formValues.minSal || '',
+        maxSal: formValues.maxSal|| '',
+        currentCompany: formValues.currentCompany|| '',
+        currentDesignation : formValues.currentDesignation || '',
+        departmentAndRole: formValues.departmentAndRole || '',
+        industry: formValues.industry?.join(',') || '',
+      };
+      this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams: queryParams,
+      });
+  
+      this.viewJobseekerForm.get('pageOffSet')?.setValue(1);
+      this.viewJobseekerForm.get('searchParameter')?.setValue(this.viewJobseekerForm.get('searchParameter')?.value.trim());
+      this.fetchCandidate()
+    }
+    onClearFilterClick() {
+      this.buildForm()
+      this.viewJobseekerForm.get('pageOffSet')?.setValue(1)
+      this.locationTemp = ''
+      this.departmentTemp = ''
+      this.industryTemp = ''
+      this.searchDepartment('')
+      this.searchIndustry('')
+      this.fetchCandidate()
+      this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams: {},
+      });
+    }
   onSelectAll(e: any): void {
     this.candidateList.forEach((data: { selected: boolean; }) => {
       data.selected = this.selectAllState;
