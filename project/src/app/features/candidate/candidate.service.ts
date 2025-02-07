@@ -1088,7 +1088,6 @@ export class CandidateService {
 
         return this.http.get(url).pipe(
             mergeMap(async (response: any) => {
-                console.log("response:::"+ JSON.stringify(response.data));
                 let resolvedData = response.data
                 return resolvedData;
                 // let UpdatedData: any = []

@@ -219,6 +219,11 @@ export class InterviewsComponent implements OnInit {
   reasonForCancel: string ='';
   isInvalidCancelReason: boolean = true;
   interviewDataToCancel: any;
+  
+  slotSelectionPopup = false;
+  slotData: any;
+  interviewData: any;  
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -952,6 +957,46 @@ export class InterviewsComponent implements OnInit {
       localStorage.removeItem('job-interviews-filter');
       localStorage.removeItem('job-summary-filter');
       localStorage.removeItem('job-seekers-applied-filter');
+    }
+  }
+
+  rescheduleInterviewSlotSelection(interviewData: InterviewSchedule) {
+    this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
+      next: (res: any) => {
+        if (res.data) {
+          if (res.success) {
+            this.slotSelectionPopup = true;
+            this.slotData = res.data;
+            this.interviewData = interviewData;
+          }
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Reschedule Interview',
+          detail: this.userService.getErrorMassage()
+        })
+      }
+    })
+  }
+
+  closePopup(){
+    this.slotSelectionPopup = false;
+  }
+
+  showToastMessage(message: any) {
+    this.toastService.add({
+      severity: message.severity,
+      summary: message.summary,
+      detail: message.detail
+    })
+  }
+  showLoading(event: any) {
+    if (event) {
+      this.loader.showLoading();
+    } else {
+      this.fetchAllInterviews();
+      this.loader.hideLoading();
     }
   }
 

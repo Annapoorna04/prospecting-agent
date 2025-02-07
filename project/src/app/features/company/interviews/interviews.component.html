@@ -311,7 +311,7 @@
 
                                     <span *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')"
                                        class="material-symbols-outlined" pTooltip="Reschedule Interview"
-                                       tooltipPosition="left" (click)="rescheduleInterview(interviewData)"
+                                       tooltipPosition="left" (click)="rescheduleInterviewSlotSelection(interviewData)"
                                        [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' ||interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
                                        [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' ||interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2  || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        event_available
@@ -446,3 +446,13 @@
        </div>
    </p-dialog>
 </div>
+
+<p-dialog [showHeader]="false" class="slot-selection" [(visible)]="slotSelectionPopup"
+   [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw', minHeight: '75vh' }" [draggable]="false"
+   [contentStyle]="{'overflow': 'auto'}" [resizable]="false" [modal]="true">
+   <ng-container *ngIf="slotSelectionPopup">
+      <hb-slot-selection-popup [slots]="slotData" [interviewData]="interviewData"
+         (toastMessage)="showToastMessage($event)" (closeModal)="closePopup()"
+         (showLoading)="showLoading($event)"></hb-slot-selection-popup>
+   </ng-container>
+</p-dialog>
