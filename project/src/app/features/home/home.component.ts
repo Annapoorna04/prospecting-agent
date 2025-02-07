@@ -76,12 +76,12 @@ export class HomeComponent implements OnInit {
       }
     })
     if (this.isBrowser) {
-      if (sessionStorage.getItem('status') == 'error') {
+      if (sessionStorage.getItem('status')) {
         setTimeout(() => {
           this.toastService.add({
-            summary: 'Unauthorized or session expired',
+            summary: 'Unauthorized',
             severity: 'error',
-            detail: 'Please login again.'
+            detail: sessionStorage.getItem('status') || ''
           });
           sessionStorage.removeItem('status')
         })

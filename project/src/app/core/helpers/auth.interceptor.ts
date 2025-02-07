@@ -35,7 +35,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
                   }),
                   catchError((refreshError) => {
                     // If token refresh fails, log out and notify the user
-                    userSrvc.clearLoginUser('error');
+                    userSrvc.clearLoginUser('error', refreshError.error.message);
                     refreshingToken$ = null;
                     router.navigate(['/home']);
                     return throwError(() => refreshError);

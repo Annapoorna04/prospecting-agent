@@ -232,7 +232,7 @@ export class UserService {
     } else return '';
   }
 
-  clearLoginUser(showUnauthorized?: string): void {
+  clearLoginUser(showUnauthorized?: string, message?: string): void {
     const keysToExclude = [
       'payment-transaction-detils',
       'errorPaymentApi',
@@ -245,7 +245,7 @@ export class UserService {
       this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
       if(showUnauthorized === 'error'){
-        sessionStorage.setItem("status", "error")
+        sessionStorage.setItem("status", message || '')
       }
     }
   }
