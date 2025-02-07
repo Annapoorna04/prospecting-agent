@@ -19,7 +19,7 @@
 
 <p-dialog header="ID Verfication" [visible]="error" [style]="{width: 'clamp(40vw,80%,700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
     <div>
-        ID Verification Failed! Please try again later.
+        {{errorMessage ? errorMessage : 'ID Verification Failed! Please try again later.'}} 
     </div>
 
     <ng-template pTemplate="footer">

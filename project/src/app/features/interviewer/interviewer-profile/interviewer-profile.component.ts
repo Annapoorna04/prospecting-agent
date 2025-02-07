@@ -1923,7 +1923,7 @@ export class InterviewerProfileComponent implements OnInit {
         let userDetailObject = { ...this.loginData }
         localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         this.loginData = userDetailObject
-        window.location.href = response.data.shareable_url;
+        window.open(response.data.shareable_url, '_blank');
         this.spinnerService.hideLoading()
       }, error: (err: any) => {
         let error: any = sessionStorage.getItem('errorMassage')

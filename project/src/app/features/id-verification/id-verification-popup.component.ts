@@ -21,6 +21,7 @@ export class IdVerificationComponent implements OnInit {
   transactionStatus: any
   paymentId: any;
   error: boolean = false;
+  errorMessage: string | null = null;
 
   constructor(
     private router: Router,
@@ -140,11 +141,13 @@ export class IdVerificationComponent implements OnInit {
               let userDetailObject = { ...this.loginData }
               localStorage.setItem('loginData', JSON.stringify(userDetailObject))
               this.loginData = userDetailObject
-              window.location.href = response.data.shareable_url;
+              this.navigateToDashboard();
+              window.open(response.data.shareable_url, '_blank');
               this.loadingService.hideLoading()
             }, error: (err: any) => {
               this.error = true;
               let error: any = sessionStorage.getItem('errorMassage')
+              this.errorMessage = error;
               this.toastService.add({
                 severity: 'error',
                 summary: 'KYC verification error',
