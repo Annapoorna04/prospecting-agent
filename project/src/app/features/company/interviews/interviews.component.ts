@@ -293,6 +293,9 @@ export class InterviewsComponent implements OnInit {
         return temp
       })
     })
+    if (this.isJobSeekerProfileTab) {
+      this.candidateID = Number(this.candidateID);
+    }
     this.buildForm()
     if(this.startDate && this.startDate != "" && this.endDate && this.endDate != ""){
       this.filterForm.patchValue({

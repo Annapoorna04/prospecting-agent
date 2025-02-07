@@ -174,7 +174,6 @@ export class ViewUserProfileComponent {
   }
 
   ngOnInit() {
-    console.log("candidateID:"+this.candidateID);
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
