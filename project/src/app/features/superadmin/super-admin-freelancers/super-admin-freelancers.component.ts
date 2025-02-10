@@ -183,7 +183,7 @@ export class SuperAdminFreelancersComponent {
     this.experienceRange = [0, 100];
     this.currentDate = this.formatDate(new Date())
     this.buildForm();
-    this.fetchAllFreelancers();
+    
     this.getCardData();
     this.loginData = this.userService.getLoginData();
     this.activatedRoute.queryParams.subscribe((params) => {
@@ -197,28 +197,13 @@ export class SuperAdminFreelancersComponent {
           minJoiningDate: params['minJoiningDate'] || null,
           maxJoiningDate: params['maxJoiningDate'] || null,
           sortByAsc: params['sortByAsc'] === 'true', 
-          isIDVerified: params['isIDVerified'] || null,
-          isActive: params['isActive'] || null,
+          isIDVerified: params['isIDVerified'] && (params['isIDVerified'] == 'true' ? true : false) || null,
+          isActive: params['isActive'] && (params['isActive'] == 'true' ? true : false) || null,
           approvalPendingStatus: params['approvalPendingStatus'] || null,
-        });
-        this.fetchAllFreelancers();
-      }
-      else {
-        this.filterForm.reset({
-          searchParameter: '',
-          minExp: 0,
-          maxExp: null,
-          pageOffSet: 1,
-          pageSize: 10,
-          minJoiningDate: null,
-          maxJoiningDate: null,
-          sortByAsc: false,
-          isIDVerified: null,
-          isActive: null,
-          approvalPendingStatus: null,
         });
       }
     })
+    this.fetchAllFreelancers();
     console.log("checking ",)
   }
 
@@ -405,7 +390,7 @@ export class SuperAdminFreelancersComponent {
     });
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value.trim());
-    // this.fetchAllFreelancers();
+    this.fetchAllFreelancers();
   }
 
   onClearFilterClick() {
