@@ -753,7 +753,7 @@ export class InterviewerProfileComponent implements OnInit {
       userSkillID: new FormControl(data?.userSkillID ? data?.userSkillID : 0),
       userProfileID: new FormControl(this.interviewerDetails?.data?.userProfileID ? this.interviewerDetails?.data?.userProfileID : this.loginData?.userDetail?.userProfileID),
       yearsOfExperience: new FormControl(data?.yearsOfExperience ? data?.yearsOfExperience : 0, { nonNullable: true, validators: [Validators.required] }),
-      monthsOfExperience: new FormControl(data?.monthsOfExperience ? data?.monthsOfExperience : 0, { nonNullable: true, validators: [Validators.required] }),
+      monthsOfExperience: new FormControl(data?.monthsOfExperience ? data?.monthsOfExperience : 0),
       isPrimary: new FormControl(data?.isPrimary ? data?.isPrimary : true),
     })
   }
@@ -1012,7 +1012,7 @@ export class InterviewerProfileComponent implements OnInit {
           skillID: skill.skillID,
           userSkillID: skill.userSkillID,
           userProfileID: skill.userProfileID,
-          yearsOfExperience: (skill.yearsOfExperience * 12) + skill.monthsOfExperience,
+          yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
           isPrimary: skill.isPrimary
         }));
       };
