@@ -5,6 +5,7 @@ import { SuperAdminServiceService } from '../../super-admin-service.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { response } from 'express';
 import { MessageService } from 'primeng/api';
+import { debounceTime } from 'rxjs';
 
 interface PageEvent {
   first: number;
@@ -13,8 +14,9 @@ interface PageEvent {
   pageCount: number;
 }
 export interface paymentHistoryPayload {
+  searchParameter: string,
   companyId: string | number;
-  pageOffset: number | string;
+  pageNumber: number | string;
   pageSize: number | string;
 }
 @Component({
@@ -27,13 +29,14 @@ export class TransactionHistoryComponent {
   currentPlanDetails = {
     currentPlan: "Starter Hub",
     userPointsInPercentage: 18, // Percentage of used points out of total
-    usedPoints: 450, // Points that have been used
+    totalPoints: 450, // Points that have been used
     remainingPoints: 2000, // Points remaining
   };
   transactions: any;
   paymentHistoryPayload: paymentHistoryPayload = {
+    searchParameter: '',
     companyId: 0,
-    pageOffset: 0,
+    pageNumber: 0,
     pageSize: 10,
   };
   searchForm!: FormGroup;// Array to hold transaction data
@@ -43,6 +46,10 @@ export class TransactionHistoryComponent {
   first: number = 0;
   rows: number = 10;
   paymentHistory: any;
+  currentPlan:any
+  currentPlanExpiryDate: string = '';
+  remainingDays: number = 0;
+  obs: any;
 
   // paymentHistoryPayload!: paymentHistoryPayload;
 
@@ -53,12 +60,16 @@ export class TransactionHistoryComponent {
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
     private activatedRoute: ActivatedRoute,
+    
 
   ) {
 
   }
   ngOnInit(): void {
     // this.fetchPaymentHistoryData(this.companyId);
+    this.searchForm = this.fb.group({
+      searchParameter: ['']
+    });
     this.activatedRoute.queryParams.subscribe((params) => {
       console.log('params', params);
       this.companyID = +params['companyID'];
@@ -70,27 +81,42 @@ export class TransactionHistoryComponent {
       }
       // this.buildFilterPayload();
     });
+    this.obs = this.searchForm.controls['searchParameter'].valueChanges
+              .pipe(debounceTime(500))
+              .subscribe((data: any) => {
+                this.fetchPaymentHistoryData()
+              });
   }
 
   buildFilterPayload(companyID: number) {
     const today = new Date()
     this.paymentHistoryPayload = {
+      searchParameter: '',
       companyId: companyID,
-      pageOffset: 1,
+      pageNumber: 1,
       pageSize: 10,
     }
   }
 
   fetchPaymentHistoryData() {
     this.loadingService.showLoading();
+    let searchParameter = this.searchForm.controls['searchParameter'].value;
+
+    this.paymentHistoryPayload.searchParameter = searchParameter
+      ? searchParameter.toLowerCase()
+      : null;
     this.superAdminServiceService.getPaymentHistoryData(this.paymentHistoryPayload).subscribe({
       next: (response) => {
-        this.toastService.add({
-          summary: 'Success',
-          severity: 'success',
-          detail: 'Payment History Data Fetched Successfully',
-        });
-        this.transactions = response.data
+        // this.toastService.add({
+        //   summary: 'Success',
+        //   severity: 'success',
+        //   detail: 'Payment History Data Fetched Successfully',
+        // });
+        this.transactions = response.data.transactionDatas
+        this.currentPlan = response.data.currentPlan
+        this.currentPlanExpiryDate = response.data.currentPlanExpiryDate
+        this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.totalPoints / (this.currentPlanDetails.totalPoints - this.currentPlanDetails.remainingPoints)) * 100;
+        this.calculateRemainingDays()
         this.loadingService.hideLoading();
 
       },
@@ -103,6 +129,23 @@ export class TransactionHistoryComponent {
         this.loadingService.hideLoading();
       },
     });
+  }
+  formatTransactionTime(timeString: string): string {
+    if (!timeString) return 'Invalid Time';
+  
+    // Remove extra spaces and ensure format consistency
+    let cleanedTime = timeString.replace(/\s+/g, ' ').trim();
+  
+    return cleanedTime; // Returns cleaned-up time string (e.g., "11:00 AM")
+  }
+  calculateRemainingDays() {
+    if (this.currentPlanExpiryDate) {
+      const expiryDate = new Date(this.currentPlanExpiryDate);
+      const currentDate = new Date();
+      const diffTime = expiryDate.getTime() - currentDate.getTime();
+      this.remainingDays = Math.max(Math.ceil(diffTime / (1000 * 60 * 60 * 24)), 0);
+    }
+    console.log("check",this.currentPlanExpiryDate)
   }
   onPageChange(event: PageEvent) {
     this.first = event.first;
