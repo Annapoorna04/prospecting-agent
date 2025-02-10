@@ -785,6 +785,12 @@ export class SuperAdminCompanyComponent implements OnInit {
                 }
               })
             }
+
+            if(superData?.status?.toLowerCase() == 'pending'){
+              superData.menuList = this.reminder.filter(x => x.label != 'status')
+            } else {
+              superData.menuList = this.reminder
+            }
           })
           this.registerPendingCompanyProfiles = response.data.companyProfiles || [];
           this.companyStatusCount = response.data.companyStatusCount

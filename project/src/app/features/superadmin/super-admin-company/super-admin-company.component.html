@@ -397,7 +397,7 @@
 
                               <!-- Triple-dot Menu -->
                               <div class="ms-auto" style="position: relative; top:-40px">
-                                <p-menu #menu [model]="reminder" [popup]="true" [appendTo]="block">
+                                <p-menu #menu [model]="data.menuList" [popup]="true" [appendTo]="block">
                                   <ng-template pTemplate="reminder" let-reminder>
                                     <div class="options" style="cursor: pointer;"
                                       (click)="changeStatusRegister( reminder.label, data)"
