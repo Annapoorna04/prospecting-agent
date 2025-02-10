@@ -123,9 +123,8 @@
                                   </div>
                                   <div class="col-lg-9 col-md-6 col-12">
                                     <div class="grid-item">
-                                      :&nbsp;{{
-                                        replaceUnderScore(currentUser?.userType)
-                                      }}
+                                      :
+                                      Company Admin
                                     </div>
                                   </div>
                                 </div>
@@ -292,7 +291,7 @@
                                     <div class="grid-title">Current plan</div>
                                   </div>
                                   <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;Basic</div>
+                                    <div class="grid-item">:&nbsp;{{accountDetails?.currentPlan}}</div>
                                   </div>
                                 </div>
                               </div>
@@ -302,7 +301,7 @@
                                     <div class="grid-title">Amount Paid</div>
                                   </div>
                                   <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;$19</div>
+                                    <div class="grid-item">:&nbsp;{{accountDetails?.amountPaid}}</div>
                                   </div>
                                 </div>
                               </div>
@@ -312,7 +311,7 @@
                                     <div class="grid-title">Payment Method</div>
                                   </div>
                                   <div class="col-lg-9 col-md-6">
-                                    <div class="grid-item">:&nbsp;Paypal</div>
+                                    <div class="grid-item">:&nbsp;{{accountDetails?.paymentMethod}}</div>
                                   </div>
                                 </div>
                               </div>

@@ -18,6 +18,7 @@ import { selectMasterData } from '../../../../core/store/master-data/master-data
 import { ActivatedRoute } from '@angular/router';
 import { HeaderNavbarComponent } from '../../../../shared/components/layout/header-navbar/header-navbar.component';
 import { CommonService } from '../../../../shared/services/common.service';
+import { response } from 'express';
 export interface SubscribedSuperAdminPayload {
   searchParameter: string;
   startDate: string;
@@ -65,6 +66,7 @@ export class ViewSuperAdminCompanyComponent {
   countryId: number = 0;
   isAlive = true;
   statistics: any = null;
+  accountDetails:any ;
   companyLogoUrl: any;
   validImage: boolean = false;
   clonedCompanyDetails: any;
@@ -142,6 +144,7 @@ export class ViewSuperAdminCompanyComponent {
     });
     console.log('hello', typeof (this.companyID))
     this.getStatistic(this.companyID);
+    this.getAccountDeatails(this.companyID)
   }
   getcompany(companyID: string): void {
     this.loadingService.showLoading()
@@ -195,6 +198,14 @@ export class ViewSuperAdminCompanyComponent {
         this.statistics = response.data
       }
     })
+  }
+  getAccountDeatails(companyId:string | undefined):void{
+    this.superAdminServiceService.getAccountDetails(companyId).subscribe({next:(response:any) =>{
+      this.accountDetails = response.data
+    }})
+  
+  
+  
   }
 
   loadCompanyData(companyID: string): void {

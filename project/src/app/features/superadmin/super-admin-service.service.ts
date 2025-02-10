@@ -47,6 +47,10 @@ export class SuperAdminServiceService {
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
     return this.httpClient.get(aggBaseUrl)
   }
+  getAccountDetails(companyId:string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcompanyaccountdetailssuperadmin?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
   
   getJobseekersData(viewJobseeker:jobSeekersData| {}):Observable<jobSeekersData>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`
@@ -100,6 +104,7 @@ export class SuperAdminServiceService {
     const url = `${environment.aggBaseUrl}/interviewer/rejectinterviewer`;
     return this.httpClient.put<any>(url, payload); 
   }
+
 
 }
   
