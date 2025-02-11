@@ -15,7 +15,8 @@ export class PaymentService {
     private clientSecret = 'EP0n3nhx_CniSRuZ8-vOASl77mfISvc2lPbeD7au_a4zp1xdS53HG0fg2P8tww0jiJF-Xen6jeuiyfAy'; // roshan
     // private clientId = 'AVuMAlMnL3nObce02DIhrNrtJ_Qr5mw5x6w-Gr7_vk6lFo_4CaQydqvo1Se7qyVL9GVV95k8qQx-p9sJ'; // sacdea
     // private clientSecret = 'EATeJGh5GQ4tsr0TwiqKW6Xw_5puVMp6wczNQhz8SUrtyDoMriEJlwpGL83AqofWjExY4I3Sj_5hI7MZ'; // sacdea
-    private paypalTokenUrl = 'https://api-m.sandbox.paypal.com/v1/oauth2/token';
+    // private paypalTokenUrl = 'https://api-m.sandbox.paypal.com/v1/oauth2/token';
+    private paypalTokenUrl = '';
     currentCompany: any
 
     paymentErrorHaldlingSubject = new BehaviorSubject<boolean>(false);

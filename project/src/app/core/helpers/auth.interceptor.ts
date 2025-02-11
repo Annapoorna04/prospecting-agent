@@ -55,7 +55,9 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
               );
             } else {
               userSrvc.clearLoginUser()
-              router.navigate(['/home']);
+              setTimeout(() => {
+                router.navigate(['/home']);
+              }, 100)
             }
           } else if (err instanceof HttpErrorResponse) {
             console.error('HTTP error:', err);
