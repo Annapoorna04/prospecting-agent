@@ -778,9 +778,7 @@ export class CandidateProfileComponent implements OnInit {
         { nonNullable: true, validators: [Validators.required] }
       ),
       monthsOfExperience: new FormControl(
-        data?.monthsOfExperience != null ? data?.monthsOfExperience : null,
-        { nonNullable: true, validators: [Validators.required] }
-      ),
+        data?.monthsOfExperience != null ? data?.monthsOfExperience : null),
       isPrimary: new FormControl(data?.isPrimary ? data?.isPrimary : true),
     });
   }
@@ -1166,7 +1164,7 @@ export class CandidateProfileComponent implements OnInit {
       let createObject: any = [];
 
       this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
-        const totalYears = (skill.yearsOfExperience * 12) + skill.monthsOfExperience;
+        const totalYears = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
         skill.yearsOfExperience = totalYears;
 
         if (skill.userSkillID == 0) {

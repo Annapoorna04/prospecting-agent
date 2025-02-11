@@ -343,9 +343,10 @@
                               <!-- Company Details -->
                               <div class="w-100">
                                 <h5 class="job-title-portion" [pTooltip]="data?.name" tooltipPosition="top"
-                                  (click)="onCompanyNameClick(data)">
+                                  >
                                   {{ data.name }}
                                 </h5>
+                                <!-- (click)="onCompanyNameClick(data)" yet to implement  -->
 
                                 <!-- Bootstrap Grid for Layout -->
                                 <div class="row mt-2">
@@ -400,7 +401,7 @@
                                   <ng-template pTemplate="reminder" let-reminder>
                                     <div class="options" style="cursor: pointer;"
                                       (click)="changeStatusRegister( reminder.label, data)"
-                                      *ngIf="!(reminder.label === 'Send Reminder' && data.status === 'Inactive')">
+                                      *ngIf="!(reminder.label === 'Send Reminder' && (data.status === 'Inactive'))">
                                       <div [innerHTML]="getSvg(reminder.svg)" class="me-2"></div>
                                       <div>
                                         <span *ngIf="reminder.label === 'status'">

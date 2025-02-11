@@ -19,8 +19,8 @@
           [styleClass]="'custom-progress-bar'"></p-progressBar>
 
         <!-- Used Points -->
-        <div class="used-points" *ngIf="currentPlanDetails.usedPoints > 0" pTooltip="Used Points" tooltipPosition="top">
-          {{ currentPlanDetails.usedPoints }}
+        <div class="used-points" *ngIf="currentPlanDetails.totalPoints > 0" pTooltip="Used Points" tooltipPosition="top">
+          {{ currentPlanDetails.totalPoints }}
         </div>
 
         <!-- Remaining Points -->
@@ -38,18 +38,18 @@
         <!-- Current Plan and Days Remaining -->
         <div class="d-flex flex-column flex-md-row gap-3 align-items-center mb-3 mb-md-0">
           <div class="current-plan bg-light-green text-dark p-2 rounded" style="font-weight: bold;">
-            Current Plan: <span style="color: green;">Starter Hub</span>
+            Current Plan: <span style="color: green;">{{currentPlan}}</span>
           </div>
           <div class="days-remain bg-light p-2 rounded d-flex align-items-center gap-2" style="font-weight: bold;">
             <img src="../../../../../assets/icons/Animation - 1729138378516 1.svg" alt="">
-            <span style="color: black;">12 Days Remaining</span>
+            <span style="color: black;">{{ remainingDays }} Days Remaining</span>
           </div>
         </div>
 
         <!-- Search Input -->
         <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
           <label for="searchInput" class="m-0" style="color: black;">Search:</label>
-          <input id="searchInput" type="text" [formControlName]="'searchStr'"
+          <input id="searchInput" type="text" [formControlName]="'searchParameter'"
             placeholder="Search, Name, Services, Start date..." class="form-control"
             style="width: 100%; max-width: 300px;">
         </div>
@@ -83,17 +83,17 @@
         </ng-template>
         <ng-template pTemplate="body" let-transaction>
           <tr>
-            <td>{{ transaction.subscriptionName }}</td>
+            <td>{{ transaction.planName }}</td>
             <td>{{ transaction.activity }}</td>
-            <td>{{ transaction.time | date: 'hh:mm:ss a' }}</td>
+            <td>{{  formatTransactionTime(transaction.time)  }}</td>
             <td>{{ transaction.planStartDate | date: 'M-d-yyyy' }}</td>
-            <td>{{ transaction.planEndDate||'N/A'  }}</td>
+            <td>{{ transaction.planEndDate | date:'M-d-yyyy'  }}</td>
             <td>{{ transaction.amount }}</td>
-            <td>{{ transaction.subscriptionID }}</td>
+            <td>{{ transaction.transactionID }}</td>
             <td>{{ transaction.createdBy }}</td>
             <td>
-              <span [ngStyle]="{color: transaction.status === 'paid' ? 'green' : 'red'}">
-                {{ transaction.status }}
+              <span [ngStyle]="{color: transaction.status === 'sucess' ? 'red' : 'green'}">
+                {{ transaction.paymentStatus }}
               </span>
             </td>
           </tr>

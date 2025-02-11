@@ -603,7 +603,7 @@ export class CandidateDetailsComponent implements OnInit {
       userSkillID: new FormControl(0),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
       yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
-      monthsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      monthsOfExperience: new FormControl(0),
       isPrimary: new FormControl(true),
     })
   }
@@ -898,7 +898,7 @@ export class CandidateDetailsComponent implements OnInit {
           skillID: skill.skillID,
           userSkillID: skill.userSkillID,
           userProfileID: skill.userProfileID,
-          yearsOfExperience: (skill.yearsOfExperience * 12) + skill.monthsOfExperience,
+          yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
           isPrimary: skill.isPrimary
         }));
       };

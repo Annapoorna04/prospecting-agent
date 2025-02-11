@@ -1042,9 +1042,19 @@ export class SuperAdminCompanyComponent implements OnInit {
       return 'De-Activate'
     } else return 'Activate'
   }
+  shouldShowReminder(reminderLabel: string, status: string): boolean {
+   
+    if (reminderLabel?.trim().toLowerCase() === 'Status' && status?.toLowerCase() === 'Pending') {
+      return false;
+    }
+    // if (reminderLabel.trim() === 'Send Reminder' && status === 'Inactive') {
+    //   return false;
+    // }
+    return true;
+  }
+   
+  }
 
-
-}
 
 
 

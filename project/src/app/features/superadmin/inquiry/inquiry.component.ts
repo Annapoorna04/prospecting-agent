@@ -80,7 +80,7 @@ export class InquiryComponent {
       startDate: [null],
       endDate: [null],
       pageOffSet: [1],
-      pageSize: [10],
+      pageSize: [10], 
     })
   }
 

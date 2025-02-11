@@ -552,6 +552,7 @@ export class SuperAdminJobseekersComponent {
       this.searchDepartment('')
       this.searchIndustry('')
       this.fetchCandidate()
+      this.searchLocation('')
       this.router.navigate([], {
         relativeTo: this.activatedRoute,
         queryParams: {},

@@ -1126,8 +1126,8 @@
                         </div>
 
 
-                        <label class="radio-label" for="appearance">Appearance</label>
-                        <div class="rating-evaluation-criteria">
+                        <label class="radio-label" for="appearance" style="display: none">Appearance</label>
+                        <div class="rating-evaluation-criteria" style="display: none">
                             <div class="field-radiobutton" *ngFor="let category of categories">
                                 <p-radioButton [value]="category.catagoriesCode" [required]="true"
                                     formControlName="appearance"></p-radioButton>
