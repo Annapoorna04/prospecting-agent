@@ -13,8 +13,8 @@ export class HomeGuard implements CanActivate {
             if (typeof window !== "undefined") {
         let loginData: any = sessionStorage.getItem('auth-token');
         if (!loginData) {
-                this.router.navigateByUrl("/404");
-                this.userService.clearLoginUser();
+            this.userService.clearLoginUser();
+            this.router.navigateByUrl("/home");
                 return false;
         }
     }

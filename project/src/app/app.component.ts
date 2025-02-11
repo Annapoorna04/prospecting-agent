@@ -125,7 +125,7 @@ export class AppComponent implements OnInit {
   private async handleRoute(data: any) {
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
-      let loginData: any;
+      let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
 
       let afterLoginRestictedRoutes = [
@@ -144,6 +144,8 @@ export class AppComponent implements OnInit {
         '/confirmemail',
         '/resetpassword',
         '/jobseeker',
+        '/interviewer',
+        '/superAdmin'
       ];
 
       let candidateRestrictedRoutes = [
@@ -153,6 +155,7 @@ export class AppComponent implements OnInit {
         '/jobseeker/jobseeker-registration/3',
         '/company',
         '/interviewer',
+        '/superAdmin'
       ];
 
       if (loginData) {
@@ -166,10 +169,6 @@ export class AppComponent implements OnInit {
               case !loginData?.educations || loginData?.educations?.length < 1:
                 this.navigateTo('/jobseeker/jobseeker-registration/2');
                 break;
-
-              // case !loginData?.isPaymentDoneForIDVerification:
-              //   this.navigateTo('/id-verification');
-              //   break;
 
               case !loginData.isKYC:
                 this.navigateTo('/jobseeker/jobseeker-registration/3');
@@ -224,6 +223,7 @@ export class AppComponent implements OnInit {
               '/jobseeker',
               '/company',
               '/interviewer/registration',
+              '/superAdmin'
             ];
 
             switch (true) {
@@ -240,10 +240,6 @@ export class AppComponent implements OnInit {
               case !loginData.isKYC:
                 this.navigateTo('/interviewer/registration/3');
                 break;
-
-                // case !loginData?.isPaymentDoneForIDVerification:
-                //   this.navigateTo('/id-verification');
-                //   break;
 
               default:
                 if (
@@ -341,7 +337,7 @@ export class AppComponent implements OnInit {
       );
       console.log(route);
 
-      return true;
+      // return true;
       // if (!route) {
       //   return false;
       // }
