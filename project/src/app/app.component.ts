@@ -125,7 +125,7 @@ export class AppComponent implements OnInit {
   private async handleRoute(data: any) {
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
-      let loginData: any = {};
+      let loginData: any;
       if (logdata) loginData = JSON.parse(logdata);
 
       let afterLoginRestictedRoutes = [
@@ -313,7 +313,8 @@ export class AppComponent implements OnInit {
         if (
           data.startsWith('/company') ||
           data.startsWith('/interviewer') ||
-          data.startsWith('/jobseeker')
+          data.startsWith('/jobseeker') || 
+          data.startsWith('/superAdmin')
         ) {
           this.navigateTo('/home');
         } else {

@@ -13,7 +13,6 @@ export class LoadingSpinnerService {
 
   showLoading(): void {
     try {
-      console.log("check",this.showLoading)
       this.loadingSubject.next(true);
     } catch (error) {
       console.error('Error while showing loading:', error);
