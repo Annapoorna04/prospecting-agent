@@ -44,8 +44,8 @@
                                         <ng-container *ngIf="data.display">
                                             <li class="d-flex align-items-center mb-1">
                                                 <input type="checkbox" class="me-2 checkbox"
-                                                    [checked]="getCheckedLocation(data.cityID)"
-                                                    (change)="locationClicked($event,data)">
+                                                [checked]="getCheckedLocation(data.cityID)"
+                                                (change)="locationClicked($event,data)">
                                                 <div class="filter-fields d-flex justify-content-between w-100">
                                                     <span>{{data?.cityName}}</span>
                                                     <span>{{data?.count}}</span>
@@ -198,7 +198,7 @@
                                         <ng-container *ngIf="data.display">
                                             <li class="d-flex align-items-center mb-1">
                                                 <input type="checkbox" class="me-2 checkbox"
-                                                [checked]="viewJobseekerForm.value.industry?.includes(data.industryID)"
+                                                [checked]="getCheckedIndustry(data.industryID)"
                                                     (change)="IndustryClicked($event,data)">
                                                 <div class="filter-fields d-flex justify-content-between w-100">
                                                     <span>{{data?.industryName}}</span>
@@ -505,7 +505,7 @@
     </span>
     <p-footer class="dialog-footer">
         <button class="button-cancel p-button-outlined p-button-danger" type="button" pButton label="Cancel" (click)="onCancel()"></button>
-        <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
+        <button class="button-save" type="button" pButton label="Yes"  (click)="onConfirm()"></button>
     </p-footer>
 </p-dialog>
 <hb-spinner></hb-spinner>
