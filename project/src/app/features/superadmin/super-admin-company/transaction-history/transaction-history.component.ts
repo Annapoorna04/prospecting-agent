@@ -45,6 +45,7 @@ export class TransactionHistoryComponent {
   currentPlan:any
   currentPlanExpiryDate: string = '';
   remainingDays: number = 0;
+  totalCount: number = 0; 
   obs: any;
 
   // paymentHistoryPayload!: paymentHistoryPayload;
@@ -66,6 +67,7 @@ export class TransactionHistoryComponent {
     
     // this.fetchPaymentHistoryData(this.companyId);
     
+    // this.buildFilterPayload();
     this.searchForm = this.fb.group({
       searchParameter: ['']
     });
@@ -78,7 +80,6 @@ export class TransactionHistoryComponent {
       } else {
         console.error('Company ID is missing in query parameters.');
       }
-      // this.buildFilterPayload();
     });
     this.obs = this.searchForm.controls['searchParameter'].valueChanges
               .pipe(debounceTime(500))
@@ -117,6 +118,7 @@ export class TransactionHistoryComponent {
         // });
         this.transactions = response.data.transactionDatas
         this.currentPlan = response.data.currentPlan
+        this.totalCount = response.data.totalCount
         this.currentPlanExpiryDate = response.data.currentPlanExpiryDate
         this.currentPlanDetails = {
           totalPoints: response.data.totalPoints ?? 0, 
@@ -172,9 +174,11 @@ export class TransactionHistoryComponent {
     console.log("check",this.currentPlanExpiryDate)
   }
 
-  onPageChange(event: PageEvent) {
+  onPageChange(event: any) {
     this.first = event.first;
     this.rows = event.rows;
+   this.paymentHistoryPayload.pageNumber = event.page + 1;
+   this.fetchPaymentHistoryData();
   }
   
   onBack() {

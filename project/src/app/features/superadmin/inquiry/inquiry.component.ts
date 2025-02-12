@@ -117,6 +117,7 @@ export class InquiryComponent {
     this.selectedItem = item;
   }
 
+
   
   getSvg(svgContent: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(svgContent);
