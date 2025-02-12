@@ -455,6 +455,11 @@ export class CommonService {
   triggerRescheduleEmailToPoc(candidateEmail: string, jobPostID: number, candidateUserID: number, round: number, interviewScheduledID: number) {
     return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggerrescheduleeamiltopoc?email=${candidateEmail}&jobPostID=${jobPostID}&roundID=${round}&candidateUserID=${candidateUserID}&interviewScheduledID=${interviewScheduledID}`)
   }
+
+  getInterviewDetails(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/get?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

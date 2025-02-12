@@ -1007,7 +1007,7 @@ export class InterviewsComponent implements OnInit {
     }
   }
   getInterviewDetails(interviewData: InterviewSchedule){
-    this.companySerice.getInterviewDetails(interviewData.interviewScheduleID).subscribe({
+    this.commonService.getInterviewDetails(interviewData.interviewScheduleID).subscribe({
       next: (res: any) => {
         if (res.data) {
           if (res.success) {
