@@ -451,6 +451,10 @@ export class CommonService {
   checkKYCVerification(userProfileID: number){
     return this.http.get(`${environment.aggBaseUrl}/Common/checkKYCVerification?userProfileID=${userProfileID}`)
   }
+
+  triggerRescheduleEmailToPoc(candidateEmail: string, jobPostID: number, candidateUserID: number, round: number, interviewScheduledID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggerrescheduleeamiltopoc?email=${candidateEmail}&jobPostID=${jobPostID}&roundID=${round}&candidateUserID=${candidateUserID}&interviewScheduledID=${interviewScheduledID}`)
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

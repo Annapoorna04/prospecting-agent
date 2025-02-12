@@ -968,9 +968,13 @@ export class InterviewsComponent implements OnInit {
       next: (res: any) => {
         if (res.data) {
           if (res.success) {
-            this.slotSelectionPopup = true;
             this.slotData = res.data;
             this.interviewData = interviewData;
+            if(this.slotData.length === 0){
+              this.getInterviewDetails(interviewData)
+            }else{
+              this.slotSelectionPopup = true;
+            }
           }
         }
       }, error: (err: Error) => {
@@ -1001,6 +1005,44 @@ export class InterviewsComponent implements OnInit {
       this.fetchAllInterviews();
       this.loader.hideLoading();
     }
+  }
+  getInterviewDetails(interviewData: InterviewSchedule){
+    this.companySerice.getInterviewDetails(interviewData.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        if (res.data) {
+          if (res.success) {
+            this.triggerRescheduleEmailToPoc(res.data.candidateDetails.email, interviewData);
+          }
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Get Interview Details',
+          detail: this.userService.getErrorMassage()
+        })
+      }
+    })
+  }
+  triggerRescheduleEmailToPoc(candidateEmail:string, interviewData: InterviewSchedule){
+    this.commonService.triggerRescheduleEmailToPoc(candidateEmail, interviewData.jobPostID, interviewData.candidateID, interviewData.currentRound, interviewData.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        if (res.data) {
+          if (res.success) {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success - Trigger Reschedule Email',
+              detail: 'A request email as been sent to all the suitable interviewers to give their available time to reschedule this interview.'
+            })
+          }
+        }
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Trigger Reschedule Email',
+          detail: this.userService.getErrorMassage()
+        })
+      }
+    })
   }
 
 }

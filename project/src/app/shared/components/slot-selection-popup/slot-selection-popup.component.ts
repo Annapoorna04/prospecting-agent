@@ -21,8 +21,9 @@ export class SlotSelectionPopupComponent {
     userID: string,
     jobPostID: number,
     level: number,
-    interviewScheduleID: number
-  } = { selectedSlotEmail: [], userID: '', jobPostID: 0, level: 0, interviewScheduleID: 0 }
+    interviewScheduleID: number,
+    interviewResheduledBy: number
+  } = { selectedSlotEmail: [], userID: '', jobPostID: 0, level: 0, interviewScheduleID: 0, interviewResheduledBy: 0 }
   loginData: any;
   originalData: any
   clonedOriginalData: any
@@ -113,7 +114,8 @@ export class SlotSelectionPopupComponent {
       userID: this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID,
       jobPostID: this.interviewData.jobPostID,
       level: this.interviewData?.currentRound,
-      interviewScheduleID: this.interviewData.interviewScheduleID
+      interviewScheduleID: this.interviewData.interviewScheduleID,
+      interviewResheduledBy: this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID
     }
     this.commonService.SubmitPreferredSlotsForReschedulePopup(this.submitPayload).subscribe({
       next: (res: any) => {
