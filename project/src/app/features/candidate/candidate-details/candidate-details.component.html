@@ -1709,6 +1709,11 @@
                         <label for="isfresher" style="margin-bottom: 0px !important;">Is Fresher?</label>
                     </div>
 
+                    <div class="col-lg-2" style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
+                        <p-checkbox formControlName="openToWork" [binary]="true" inputId="binary"></p-checkbox>
+                        <label for="opentowork" style="margin-bottom: 0px !important;">Open to work</label>
+                    </div>
+
                     <div class="col-lg-4 mt-lg-3" *ngIf="!candidateFormGroup.value.isFresher">
                         <label for="overallexp">Overall experience (In years) <span class="mandatory">*</span></label>
                         <input type="number" formControlName="overallExperience" pInputText [min]="0"

@@ -1688,6 +1688,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.professionalDetailsFormGroup.patchValue({
         gender: this.parserDetails?.personalDetails?.gender?.toLowerCase() || '',
         language: this.parserDetails?.personalDetails?.language || [],
+        dateOfBirth: this.parserDetails?.personalDetails?.dateOfBirth ? new Date(this.parserDetails?.personalDetails?.dateOfBirth) : null
       })
     }
 
@@ -1759,7 +1760,9 @@ export class CandidateDetailsComponent implements OnInit {
           school: edu?.institute,
           degreeID: degree?.degreeID, // Assuming you set degree name here; replace with actual degree ID if applicable
           fieldOfStudy: edu?.fieldOfStudy,
-          gradingsystemID: numericValue || ''
+          gradingsystemID: numericValue || '',
+          startDate: edu.startDate ? new Date(edu.startDate) : '' as any,
+          endDate: edu.endDate ? new Date(edu.endDate) : '' as any,
         });
         educationalArrayData.push(newFormGroup);
       })
@@ -1776,7 +1779,9 @@ export class CandidateDetailsComponent implements OnInit {
           jobDescription: exp?.jobDescription,
           jobTitle: exp?.jobTitle,
           isWorkingCurrently: exp?.isWorkingCurrently,
-          cityID: cityID
+          cityID: cityID,
+          startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
+          endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
         });
         // if (exp?.userProjects) {
         //   let projectFormGroup = newFormGroup.get('userProjects') as FormArray
@@ -1890,7 +1895,6 @@ export class CandidateDetailsComponent implements OnInit {
       }
 
       console.log(payload)
-      return;
       this.loadingService.showLoading()
       this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
         next: (res: any) => {
