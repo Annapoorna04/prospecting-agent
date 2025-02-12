@@ -495,7 +495,7 @@ export class CandidateDetailsComponent implements OnInit {
     })
 
     this.keySkillsFormGroup = new FormGroup({
-      keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
+      keySkillData: new FormArray([this.createKeySkillFormArray()])
       // this.createKeySkillFormArray()
     })
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
@@ -1659,7 +1659,7 @@ export class CandidateDetailsComponent implements OnInit {
       let stateID : any = this.masterData?.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID; 
       let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
       this.candidateFormGroup.patchValue({
-        professionalSummary: this.parserDetails.basicDetails.professionalSummary,
+        summary: this.parserDetails.basicDetails.professionalSummary,
         overallExperience: overAllExp || '',
         isFresher: this.parserDetails.basicDetails.isFresher || false,
         address: this.parserDetails.basicDetails.streetAddress || '',
@@ -1728,7 +1728,7 @@ export class CandidateDetailsComponent implements OnInit {
       console.log(this.keySkillsFormGroup.value.keySkillData.length)
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
-          keySkillData: this.loginData?.userDetail?.overallExperience > 0 ? new FormArray([this.createKeySkillFormArray()]) : new FormArray([])
+          keySkillData: new FormArray([this.createKeySkillFormArray()])
         })
       }
     }
@@ -1890,6 +1890,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
 
       console.log(payload)
+      return;
       this.loadingService.showLoading()
       this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
         next: (res: any) => {
