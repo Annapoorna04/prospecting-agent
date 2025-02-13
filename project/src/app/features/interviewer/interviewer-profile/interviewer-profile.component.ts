@@ -26,7 +26,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   templateUrl: './interviewer-profile.component.html',
   styleUrls: ['./interviewer-profile.component.scss']
 })
-export class InterviewerProfileComponent implements OnInit {
+export class InterviewerProfileComponent implements OnInit { 
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
   otpPopup: boolean = false;
