@@ -46,8 +46,33 @@ export class CandidateProfileViewComponent implements OnInit {
     user: `/assets/app-images/userimage-new.png`,
   };
 
+  isExpiring: {
+    isExpiringSoon: boolean,
+    daysUntilExpiration: string
+  } = {
+    isExpiringSoon: false,
+    daysUntilExpiration: ''
+  };
+
   constructor(private toastService: MessageService, private candidateService: CandidateService,
     private route: ActivatedRoute, private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer, private commonService: CommonService) {
+  }
+
+  checkExpiringSoon(idExpirationDate: any) {
+    const expirationDate: any = new Date(idExpirationDate);
+    const today: any = new Date();
+
+    // Calculate the difference in days
+    const timeDifference = expirationDate - today;
+    const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+    // Check if it's expiring within a week
+    const isExpiringSoon = daysUntilExpiration <= 7;
+
+    return {
+        isExpiringSoon,
+        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+    };
   }
 
   ngOnInit(): void {
@@ -70,7 +95,7 @@ export class CandidateProfileViewComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
-
+        this.isExpiring = this.checkExpiringSoon(candidatePayload?.data?.interviewerIDVerification?.idExpirationDate)
         if(candidatePayload.data.user.profilePhoto){
           this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
             next: (res: Blob) => {

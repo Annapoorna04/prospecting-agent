@@ -53,6 +53,13 @@ export class InterviewerProfileComponent implements OnInit {
 
   userImageUrl: any;
   validImage = false;
+  isExpiring: {
+    isExpiringSoon: boolean,
+    daysUntilExpiration: string
+  } = {
+    isExpiringSoon: false,
+    daysUntilExpiration: ''
+  };
 
   images = {
     dummy: `/assets/app-images/dummy-user.png`,
@@ -72,6 +79,23 @@ export class InterviewerProfileComponent implements OnInit {
     private userService:UserService) {
   }
 
+  checkExpiringSoon(idExpirationDate: any) {
+    const expirationDate: any = new Date(idExpirationDate);
+    const today: any = new Date();
+
+    // Calculate the difference in days
+    const timeDifference = expirationDate - today;
+    const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+    // Check if it's expiring within a week
+    const isExpiringSoon = daysUntilExpiration <= 7;
+
+    return {
+        isExpiringSoon,
+        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+    };
+  }
+
   ngOnInit(): void {
     this.spinnerService.showLoading();
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData.interviewTypes))
@@ -88,6 +112,7 @@ export class InterviewerProfileComponent implements OnInit {
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
         this.pdfUrl = candidatePayload.data?.user?.resume;
+        this.isExpiring = this.checkExpiringSoon(candidatePayload?.data?.interviewerIDVerification?.idExpirationDate)
         //console.log(this.pdfUrl);
         console.log(this.userDetails);
 
