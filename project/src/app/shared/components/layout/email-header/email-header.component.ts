@@ -23,6 +23,7 @@ ngOnInit() {
 
 logOut() {
   this.userService.clearLoginUser();
+  this.router.navigateByUrl('/home')
 }
 
 skip(){

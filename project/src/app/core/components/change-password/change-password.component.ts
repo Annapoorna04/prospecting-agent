@@ -130,6 +130,7 @@ export class ChangePasswordComponent {
             });
             this.showDialog()
             this.userService.clearLoginUser();
+            this.router.navigateByUrl('/home')
           } else {
             this.toastService.add({
               severity: 'error',
