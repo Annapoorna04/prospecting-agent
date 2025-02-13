@@ -6,6 +6,7 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { response } from 'express';
 import { MessageService } from 'primeng/api';
 import { debounceTime } from 'rxjs';
+import { AvailabilityService } from '../../../../shared/components/weekly-hours/weekly-hour.service';
 
 interface PageEvent {
   first: number;
@@ -26,12 +27,7 @@ export interface paymentHistoryPayload {
 })
 export class TransactionHistoryComponent {
   companyID?: number;
-  currentPlanDetails = {
-    currentPlan: "Starter Hub",
-    userPointsInPercentage: 18, // Percentage of used points out of total
-    totalPoints: 450, // Points that have been used
-    remainingPoints: 2000, // Points remaining
-  };
+  currentPlanDetails :any;
   transactions: any;
   paymentHistoryPayload: paymentHistoryPayload = {
     searchParameter: '',
@@ -49,6 +45,7 @@ export class TransactionHistoryComponent {
   currentPlan:any
   currentPlanExpiryDate: string = '';
   remainingDays: number = 0;
+  totalCount: number = 0; 
   obs: any;
 
   // paymentHistoryPayload!: paymentHistoryPayload;
@@ -60,13 +57,17 @@ export class TransactionHistoryComponent {
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
     private activatedRoute: ActivatedRoute,
+    private availabilityService: AvailabilityService,
     
 
   ) {
 
   }
   ngOnInit(): void {
+    
     // this.fetchPaymentHistoryData(this.companyId);
+    
+    // this.buildFilterPayload();
     this.searchForm = this.fb.group({
       searchParameter: ['']
     });
@@ -79,7 +80,6 @@ export class TransactionHistoryComponent {
       } else {
         console.error('Company ID is missing in query parameters.');
       }
-      // this.buildFilterPayload();
     });
     this.obs = this.searchForm.controls['searchParameter'].valueChanges
               .pipe(debounceTime(500))
@@ -101,7 +101,11 @@ export class TransactionHistoryComponent {
   fetchPaymentHistoryData() {
     this.loadingService.showLoading();
     let searchParameter = this.searchForm.controls['searchParameter'].value;
-
+    this.currentPlanDetails = {
+      totalPoints: 0,
+      remainingPoints: 0,
+      userPointsInPercentage: 0
+  };
     this.paymentHistoryPayload.searchParameter = searchParameter
       ? searchParameter.toLowerCase()
       : null;
@@ -114,9 +118,32 @@ export class TransactionHistoryComponent {
         // });
         this.transactions = response.data.transactionDatas
         this.currentPlan = response.data.currentPlan
+        this.totalCount = response.data.totalCount
         this.currentPlanExpiryDate = response.data.currentPlanExpiryDate
-        this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.totalPoints / (this.currentPlanDetails.totalPoints - this.currentPlanDetails.remainingPoints)) * 100;
+        this.currentPlanDetails = {
+          totalPoints: response.data.totalPoints ?? 0, 
+          remainingPoints: response.data.remainingPoints ?? 0,
+          userPointsInPercentage: 0
+        };
+        if (this.currentPlanDetails.totalPoints > 0) {
+          let usedPoints = this.currentPlanDetails.totalPoints - this.currentPlanDetails.remainingPoints;
+          this.currentPlanDetails.userPointsInPercentage = 
+            this.currentPlanDetails.totalPoints > 0 
+            ? (usedPoints / this.currentPlanDetails.totalPoints) * 100 
+            : 0;
+        }
         this.calculateRemainingDays()
+        this.transactions = this.transactions.map((data: any) => {
+          if (data?.transactionTime
+            && data?.time) {
+            let utcTime = this.availabilityService.convertToUtc({ 
+              date: data.transactionTime, 
+              time: data.time 
+            });
+            return { ...data, localTime: utcTime.time }; 
+          }
+          return data;
+        });
         this.loadingService.hideLoading();
 
       },
@@ -130,14 +157,13 @@ export class TransactionHistoryComponent {
       },
     });
   }
+
   formatTransactionTime(timeString: string): string {
     if (!timeString) return 'Invalid Time';
-  
-    // Remove extra spaces and ensure format consistency
     let cleanedTime = timeString.replace(/\s+/g, ' ').trim();
-  
-    return cleanedTime; // Returns cleaned-up time string (e.g., "11:00 AM")
+    return cleanedTime; 
   }
+
   calculateRemainingDays() {
     if (this.currentPlanExpiryDate) {
       const expiryDate = new Date(this.currentPlanExpiryDate);
@@ -147,10 +173,14 @@ export class TransactionHistoryComponent {
     }
     console.log("check",this.currentPlanExpiryDate)
   }
-  onPageChange(event: PageEvent) {
+
+  onPageChange(event: any) {
     this.first = event.first;
     this.rows = event.rows;
+   this.paymentHistoryPayload.pageNumber = event.page + 1;
+   this.fetchPaymentHistoryData();
   }
+  
   onBack() {
     window.history.back();
   }

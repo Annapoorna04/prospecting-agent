@@ -19,11 +19,11 @@ import { CommonService } from '../../../shared/services/common.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'hb-interviews',
+  selector: 'hb-interviewer-interviews',
   templateUrl: './interviews.component.html',
   styleUrl: './interviews.component.scss'
 })
-export class InterviewsComponent implements OnInit {
+export class InterviewsInterviewerComponent implements OnInit {
   @Input() jobPostID!: any;
   @Input() companyID!: any;
   @Input() userID!: any;

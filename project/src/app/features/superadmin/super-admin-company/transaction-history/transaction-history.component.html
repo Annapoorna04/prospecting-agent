@@ -15,12 +15,12 @@
       <label for="credit-balance" style="white-space: nowrap;">Credit Balance</label>
       <div class="progress-container">
         <!-- Progress Bar -->
-        <p-progressBar [value]="currentPlanDetails.userPointsInPercentage" [style]="{ height: '36px' }"
+        <p-progressBar [value]="currentPlanDetails?.userPointsInPercentage" [style]="{ height: '36px' }"
           [styleClass]="'custom-progress-bar'"></p-progressBar>
 
         <!-- Used Points -->
         <div class="used-points" *ngIf="currentPlanDetails.totalPoints > 0" pTooltip="Used Points" tooltipPosition="top">
-          {{ currentPlanDetails.totalPoints }}
+          {{ currentPlanDetails.totalPoints - currentPlanDetails.remainingPoints }}
         </div>
 
         <!-- Remaining Points -->
@@ -67,7 +67,7 @@
 
 
     <div class="card" >
-      <p-table [value]="transactions" [paginator]="true" [rows]="10" [responsiveLayout]="'scroll'" class="table">
+      <p-table [value]="transactions" [rows]="10" [responsiveLayout]="'scroll'" class="table">
         <ng-template pTemplate="header">
           <tr>
             <th>Plan Name</th>
@@ -85,9 +85,9 @@
           <tr>
             <td>{{ transaction.planName }}</td>
             <td>{{ transaction.activity }}</td>
-            <td>{{  formatTransactionTime(transaction.time)  }}</td>
-            <td>{{ transaction.planStartDate | date: 'M-d-yyyy' }}</td>
-            <td>{{ transaction.planEndDate | date:'M-d-yyyy'  }}</td>
+            <td>{{  formatTransactionTime(transaction.localTime || transaction.time)  }}</td>
+            <td>{{ transaction.planStartDate | date: 'mediumDate' }}</td>
+            <td>{{ transaction.planEndDate | date:'mediumDate'  }}</td>
             <td>{{ transaction.amount }}</td>
             <td>{{ transaction.transactionID }}</td>
             <td>{{ transaction.createdBy }}</td>
@@ -100,6 +100,9 @@
         </ng-template>
       </p-table>
     </div>
+    <p-paginator (onPageChange)="onPageChange($event)" [first]="0"
+    [rows]="paymentHistoryPayload?.pageSize"  [totalRecords]="totalCount"
+    ></p-paginator>
   </div>
 
 

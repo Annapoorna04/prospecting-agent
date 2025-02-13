@@ -148,7 +148,7 @@ export class ViewInterviewComponent {
 
   onClickInterviewVideo(interviewScheduleID: number){
     this.spinnerService.showLoading();
-    this.companyService.getinterviewrecordingslink(3148).subscribe({
+    this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
       next: (res: any) => {
         if(res.success) {
           this.spinnerService.hideLoading();
@@ -161,7 +161,15 @@ export class ViewInterviewComponent {
             this.videoLink = res.data[0];
             this.videoLinks = null
           }
-          this.videoPopup = true;
+          if(this.videoLink){
+            this.videoPopup = true;
+          }else{
+            this.toastService.add({
+              summary: 'Error - View Recording',
+              severity: 'error',
+              detail: 'No recordings found!'
+            });
+          }
         }
       }, error: (err: Error) => {
         this.spinnerService.hideLoading();
