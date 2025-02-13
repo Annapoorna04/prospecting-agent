@@ -168,6 +168,7 @@ export class SlotSelectionComponent {
 
   onHomeRoute() {
     this.userService.clearLoginUser();
+    this.router.navigateByUrl('/home');
   }
 
   onSlotClick(slot: any, time: any) {

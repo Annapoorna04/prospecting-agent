@@ -110,6 +110,7 @@ export class PaymentCheckoutComponent implements OnInit {
             })
             setTimeout(() => {
               this.userService.clearLoginUser()
+              this.router.navigateByUrl('/home')
             }, 500)
           })
         }
@@ -327,6 +328,7 @@ export class PaymentCheckoutComponent implements OnInit {
             })
             setTimeout(() => {
               this.userService.clearLoginUser()
+              this.router.navigateByUrl('/home')
             }, 500)
           })
           this.loadingService.hideLoading();

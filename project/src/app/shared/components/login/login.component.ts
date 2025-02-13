@@ -332,5 +332,6 @@ export class LoginComponent {
 
   logout() {
     this.userService.clearLoginUser();
+    this.router.navigateByUrl('/home')
   }
 }
