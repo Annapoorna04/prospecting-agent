@@ -369,7 +369,7 @@
          </div>
       </div>
 
-      <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '50vw'}"
+      <p-dialog header="Edit Basic Details" [(visible)]="visible" [style]="{width: '75vw'}"
          [contentStyle]="{'overflow': 'auto'}">
          <form [formGroup]="basicDetailsFormGroup">
             <div class="row">
@@ -524,32 +524,35 @@
                   </div>
                </div>
 
-               <div class="row col-lg-12 mt-4">
+               <div class="row col-lg-12 mt-4 d-flex align-items-center">
                   <div class="col-lg-4">
-                     <hb-dropdown optionLabel="skillName" optionValue="skillID" label="Skill" [filter]=true
-                        placeholder="Select" [control]="basicDetailsFormGroup.controls['userSkills']"
-                        [showClear]="false" [required]="true" [options]="masterData?.skills ?? []"
-                        requiredErrorMessage="Please select skills.">
-                     </hb-dropdown>
+                      <hb-dropdown optionLabel="skillName" optionValue="skillID" label="Skill" [filter]="true"
+                          placeholder="Select" [control]="basicDetailsFormGroup.controls['userSkills']"
+                          [showClear]="false" [required]="true" [options]="masterData?.skills ?? []"
+                          requiredErrorMessage="Please select skills.">
+                      </hb-dropdown>
                   </div>
-                  <div class="col-lg-5">
-                     <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
-                        [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [maxValue]="100" [value]="initialYearsOfExperience"></hb-numeric>
+                  <div class="col-lg-3">
+                      <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
+                          [control]="basicDetailsFormGroup.controls['yearsOfExperience']" [maxValue]="100"
+                          [value]="initialYearsOfExperience"></hb-numeric>
                   </div>
-                  <div class="col-lg-5">
-                     <hb-numeric [label]="'Overall Experience(In Months)'" [minValue]="0" [required]="true"
-                        [control]="basicDetailsFormGroup.controls['monthsOfExperience']" [maxValue]="11" [value]="initialMonthsOfExperience"></hb-numeric>
+                  <div class="col-lg-3">
+                      <hb-numeric [label]="'Overall Experience(In Months)'" [minValue]="0" [required]="false"
+                          [control]="basicDetailsFormGroup.controls['monthsOfExperience']" [maxValue]="11"
+                          [value]="initialMonthsOfExperience"></hb-numeric>
                   </div>
-                  <div class="col-lg-1 d-flex align-items-center justify-content-center">
-                     <p-checkbox formControlName="isPrimary" [binary]="true" inputId="binary"></p-checkbox>
+                  <div class="col-lg-1 d-flex justify-content-center">
+                      <p-checkbox formControlName="isPrimary" [binary]="true" inputId="binary"></p-checkbox>
                   </div>
-                  <div class="col-lg-2 d-flex align-items-center">
-                     <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
-                        (click)="addSkills()"
-                        [disabled]="basicDetailsFormGroup.controls['userSkills'].value == '' || (basicDetailsFormGroup.controls['yearsOfExperience'].value == 0 && basicDetailsFormGroup.controls['monthsOfExperience'].value == 0) ">
-                     </button>
+                  <div class="col-lg-1">
+                      <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
+                          (click)="addSkills()"
+                          [disabled]="basicDetailsFormGroup.controls['userSkills'].value == '' || 
+                                       (basicDetailsFormGroup.controls['yearsOfExperience'].value == 0)">
+                      </button>
                   </div>
-               </div>
+              </div>              
 
                <div class="col-lg-12 mb-2 companyprofile-location-popup">
                   <button pButton type="submit" class="p-button-primary me-2" (click)="onUpdate()"
