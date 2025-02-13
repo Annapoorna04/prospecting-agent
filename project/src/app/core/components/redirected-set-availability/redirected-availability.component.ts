@@ -152,6 +152,7 @@ export class RedirectedSetAvailability implements OnInit {
               .subscribe({
                 next: (res: any) => {
                   if (data.success) {
+                    this.loaderService.hideLoading();
                     this.toastService.add({
                       severity: 'success',
                       summary: 'Success',
@@ -163,6 +164,7 @@ export class RedirectedSetAvailability implements OnInit {
                   }, 100);
                 },
                 error: (err: Error) => {
+                  this.loaderService.hideLoading();
                   this.toastService.add({
                     severity: 'error',
                     summary: 'Error',
@@ -174,6 +176,7 @@ export class RedirectedSetAvailability implements OnInit {
             this.setAvailabilityForReschedule(ev, mode);
           }
         } else {
+          this.loaderService.hideLoading();
           setTimeout(() => {
             this.router.navigate(['/home']);
           }, 100);
@@ -217,6 +220,7 @@ export class RedirectedSetAvailability implements OnInit {
     this.commonService.rescheduleinterviewtoken(token).subscribe({
       next: (data: any) => {
         if (data.success) {
+          this.loaderService.hideLoading();
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -228,6 +232,7 @@ export class RedirectedSetAvailability implements OnInit {
         }, 100);
       },
       error: (err: any) => {
+        this.loaderService.hideLoading();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
