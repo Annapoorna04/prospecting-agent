@@ -3041,15 +3041,11 @@ export class EditJobsComponent implements OnInit {
       // console.log(this.desiredListSKills);
       // console.log(selectedData);
       // return;
-      console.log("method called requiredListSkills shubham 1")
-
       this.requiredListSkills.forEach((reqSkil: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
           (tempReqSkill: any) => tempReqSkill.skillID == reqSkil.skillID
         );
         if (ind == -1) {
-          console.log("method called requiredListSkills shubham2")
-
           let fo = <any>{};
           fo.beginner = null;
           fo.beginnerTimeDuration = null;
@@ -3068,20 +3064,16 @@ export class EditJobsComponent implements OnInit {
           fo.isRequired = true;
           fo.skillID = reqSkil.skillID;
           selectedData.jobPostBotInterviewRoundSkillDetails.push(fo);
-          console.log("method called requiredListSkills shubham 3")
         }
 
 
       });
-      console.log("method called requiredListSkills shubham 4")
 
       this.desiredListSKills.forEach((desired: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
           (temDesired: any) => temDesired.skillID == desired.skillID
         );
         if (ind == -1) {
-          console.log("method called requiredListSkills shubham 5")
-
           let fo = <any>{};
           fo.beginner = null;
           fo.beginnerTimeDuration = null;
@@ -3100,13 +3092,8 @@ export class EditJobsComponent implements OnInit {
           fo.isRequired = false;
           fo.skillID = desired.skillID;
           selectedData.jobPostBotInterviewRoundSkillDetails.push(fo);
-          console.log("method called desired shubham 6")
-
         }
       });
-
-      console.log("method called requiredListSkills shubham 7")
-
       selectedData.jobPostBotInterviewRoundSkillDetails.forEach((x: any) => {
         this.addBotInterviewRoundArray(x, false);
       });
