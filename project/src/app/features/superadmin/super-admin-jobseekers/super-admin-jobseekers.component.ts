@@ -500,10 +500,10 @@ export class SuperAdminJobseekersComponent {
   }
 
   getCheckedIndustry(id: any) {
-    let temp = this.IndustryFilterList || [];
+    let temp = this.viewJobseekerForm.value.industry || []
     let ind = 0
-    ind = temp?.findIndex((element: any) => element.industryID === id)
-    if (ind != -1 && temp[ind].selected) {
+    ind = temp.findIndex((element: any) => element === id)
+    if (ind != -1) {
       return true
     }
     return false
