@@ -1022,6 +1022,28 @@
                             </div>
                         </label>
                     </div>
+                    <div style="position: relative;" *ngIf="ExternalInterviewer">
+                        <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
+                        <input class="w-100" type="number" pInputText appNumberRange [min]="1"
+                            [max]="10000000" [range]="'salary'" step="0.01" [required]="true"
+                            [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
+                            formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
+                            (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
+                        
+                            />
+                        <ng-container errorMessages>
+                            <small class="block text-danger"
+                                *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
+                                Please enter the max accepted rate/hour for the interviewer.
+                            </small>
+                            <small class="block text-danger"
+                                *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
+                                The rate entered is invalid.
+                            </small>
+                        </ng-container>
+                      </div>
+
+
                     }
                 }
 
@@ -1290,3 +1312,11 @@
         </p-dialog>
     </ng-container>
 </div>
+<p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}" 
+header="Title" header=" Interviewers Count "
+          [(visible)]="interviewerRateModelDisplay" [modal]="true"
+[style]="{ width: '45vw'}">
+<form [formGroup]="jobPostInterviewFormGroup">
+Total {{this.interviewerRateResp?.data}} interviewers available.
+</form>
+</p-dialog>

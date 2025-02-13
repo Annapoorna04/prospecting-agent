@@ -31,7 +31,7 @@ import {
   ISpecialization,
   IState,
 } from '../../../../shared/models/master-data.model';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
 import { MessageService } from 'primeng/api';
 import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
@@ -212,6 +212,8 @@ export class EditJobsComponent implements OnInit {
     description: string | null;
   }[] = [];
   interviewModelDisplay: boolean = false;
+  interviewerRateModelDisplay: boolean = false;
+  interviewerRateResp: any;
   ExternalInterviewer: boolean = false;
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -1273,6 +1275,8 @@ export class EditJobsComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('interviewType')?.reset();
       this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+
       this.ExternalInterviewer = false;
       this.isAutomatic = false;
       this.resetRadio();
@@ -1330,6 +1334,15 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.patchValue({
       includeExternalInterviewer: this.ExternalInterviewer,
     });
+    if (this.ExternalInterviewer) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required])
+    }
+    else {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.updateValueAndValidity();
+    }
+
   }
 
   getJobPostInterviewDetailsFormGroup(
@@ -1442,6 +1455,12 @@ export class EditJobsComponent implements OnInit {
           disabled: false,
         },
         { nonNullable: true }
+      ),      hourlyRate: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.hourlyRate : null,
+          disabled: false,
+        },
+        { nonNullable: false }
       ),
 
     });
@@ -3022,12 +3041,15 @@ export class EditJobsComponent implements OnInit {
       // console.log(this.desiredListSKills);
       // console.log(selectedData);
       // return;
+      console.log("method called requiredListSkills shubham 1")
 
       this.requiredListSkills.forEach((reqSkil: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
           (tempReqSkill: any) => tempReqSkill.skillID == reqSkil.skillID
         );
         if (ind == -1) {
+          console.log("method called requiredListSkills shubham2")
+
           let fo = <any>{};
           fo.beginner = null;
           fo.beginnerTimeDuration = null;
@@ -3046,14 +3068,20 @@ export class EditJobsComponent implements OnInit {
           fo.isRequired = true;
           fo.skillID = reqSkil.skillID;
           selectedData.jobPostBotInterviewRoundSkillDetails.push(fo);
+          console.log("method called requiredListSkills shubham 3")
         }
+
+
       });
+      console.log("method called requiredListSkills shubham 4")
 
       this.desiredListSKills.forEach((desired: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
           (temDesired: any) => temDesired.skillID == desired.skillID
         );
         if (ind == -1) {
+          console.log("method called requiredListSkills shubham 5")
+
           let fo = <any>{};
           fo.beginner = null;
           fo.beginnerTimeDuration = null;
@@ -3072,8 +3100,12 @@ export class EditJobsComponent implements OnInit {
           fo.isRequired = false;
           fo.skillID = desired.skillID;
           selectedData.jobPostBotInterviewRoundSkillDetails.push(fo);
+          console.log("method called desired shubham 6")
+
         }
       });
+
+      console.log("method called requiredListSkills shubham 7")
 
       selectedData.jobPostBotInterviewRoundSkillDetails.forEach((x: any) => {
         this.addBotInterviewRoundArray(x, false);
@@ -3088,7 +3120,10 @@ export class EditJobsComponent implements OnInit {
         },
         {}
       );
-
+      selectedData.jobPostBotInterviewRoundSkillDetails.forEach((test: any) => {
+        if (test.beginner ==0 )
+          test.beginner=null;
+      });
       // Update array `b` with `isRequired` values
       console.log(selectedData);
       // console.log(this.jobPostData?.jobPostSkills);
@@ -3177,6 +3212,7 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
     this.ExternalInterviewer = false;
     this.isAutomatic = false;
     this.byPassSkillSet = false;
@@ -4317,6 +4353,79 @@ export class EditJobsComponent implements OnInit {
       ...this.companyUsers.filter(user => selectedIds.includes(user.userID ? user.userID : 0)),
       ...this.companyUsers.filter(user => !selectedIds.includes(user.userID ? user.userID : 0))
     ];
+  }
+
+      setValue(e: any, formControl: AbstractControl | null) {
+        const value = (e.target as HTMLInputElement).value;
+        if (!this.interviewerRateModelDisplay) {
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+        }
+        if (isNaN(Number(value))) {
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+        } else {
+          formControl?.setValue(Number(value));
+          setTimeout(() => {
+            if (formControl !== null) {
+              if (formControl.value > 0) {
+                this.fetchExternalInterviewerRateAndCount(formControl.value)
+              }
+              else {
+                this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+              }
+            }
+          }, 100)
+        }
+     
+      }
+      
+  resetRateData() {
+    this.interviewerRateModelDisplay=false;
+     this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+     this.interviewerRateResp=null;
+  }
+
+  fetchExternalInterviewerRateAndCount(rate: number | null): void {
+    this.loadingService.showLoading();
+    this.companyService.getInterviewersRateCount(rate).subscribe({
+      next: (res) => {
+        this.interviewerRateResp = res
+        if (this.interviewerRateResp.data === 0) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'No interviewers available.Please update the max accepted rate',
+          });
+          this.resetRateData();
+          return;
+        }
+        if (this.interviewerRateResp.data < 3) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
+          });
+          this.resetRateData();
+
+          return;
+        } else {
+          this.loadingService.hideLoading();
+          this.interviewerRateModelDisplay = true;
+        }
+      },
+      error: (err) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Get External Interviewers Count',
+          detail: 'Get external interviewer count rate failed...',
+          life: 3000,
+        });
+      },
+    });
   }
 
 }

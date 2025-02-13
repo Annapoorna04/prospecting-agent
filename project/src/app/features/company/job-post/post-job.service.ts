@@ -86,7 +86,7 @@ export class PostJobService {
       jobPostBotInterviewRoundSkillDetails: new FormArray([]),
       IsVerifiedExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.IsVerifiedExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       internalInterviewerIds: new FormControl({ value: jobPostIntData ? jobPostIntData?.internalInterviewerIds : [], disabled: false }, { nonNullable: true, validators: [] }),
-   
+      hourlyRate: new FormControl({ value: jobPostIntData ? jobPostIntData.hourlyRate : null, disabled: false }, { nonNullable: false }),
     });
   }
 
@@ -447,6 +447,7 @@ export class PostJobService {
         appearance: Number(j.appearance) ?? 0,
         presentation: Number(j.presentation) ?? 0,
         internalInterviewerIds: j.internalInterviewerIds || [],
+        hourlyRate:j.hourlyRate ?? 0 ,
         interviewRoundSkills: j.interviewRoundSkills.map(x => {
           return {
             jobPostInterviewerSkillID: 0,

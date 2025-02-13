@@ -295,6 +295,7 @@ export interface IJobPostInterviewDetails {
     jobPostBotInterviewRoundSkillDetails: [],
     IsVerifiedExternalInterviewer: boolean | null,
     internalInterviewerIds: number[] | null
+    hourlyRate: number | null,
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -325,6 +326,7 @@ export interface IJobPostInterviewDetailsControls {
     jobPostBotInterviewRoundSkillDetails: any,
     jobPostInterviewDetailID: any,
     IsVerifiedExternalInterviewer: FormControl<boolean | null>,
+    hourlyRate: FormControl<number | null>,
 }
 
 export interface IInterviewType {

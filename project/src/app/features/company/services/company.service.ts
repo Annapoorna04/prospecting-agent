@@ -446,6 +446,11 @@ export class CompanyService {
     return this.http.get<getCompanyBenefitsResponse>(url);
   }
 
+  
+  getInterviewersRateCount (maxRate: number | null | undefined){
+    return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount?maxRate=${maxRate}`)
+  }
+
   updateCompanyprofile(companyDetails: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }

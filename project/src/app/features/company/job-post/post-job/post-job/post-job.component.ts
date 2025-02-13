@@ -18,6 +18,7 @@ import {
   FormControl,
   FormBuilder,
   FormArray,
+  AbstractControl,
 } from '@angular/forms';
 import {
   ICatagories,
@@ -124,6 +125,9 @@ export class PostJobComponent implements OnInit {
   message: string = '';
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
+  interviewerRateModelDisplay: boolean = false;
+  interviewerRateResp: any;
+
   companyyID: number | null;
   companyyCode: string | null | undefined;
   images = {
@@ -753,6 +757,15 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.patchValue({
       includeExternalInterviewer: this.ExternalInterviewer,
     });
+    if (this.ExternalInterviewer) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.reset()
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required])
+    }
+    else {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.updateValueAndValidity();
+
+    }
   }
   checkAutomatic() {
     this.isAutomaticOriginalState = this.isAutomatic;
@@ -866,7 +879,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
-
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
     this.setDefaultRadio();
   }
 
@@ -1221,6 +1234,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+    this.jobPostInterviewFormGroup.get('interviewType')?.reset();
 
     this.ExternalInterviewer = false;
     this.isAutomatic = true;
@@ -2259,6 +2273,8 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+
     this.ExternalInterviewer = false;
     // this.isAutomatic = false;
     this.isAutomatic = this.isAutomaticOriginalState;
@@ -2781,6 +2797,77 @@ export class PostJobComponent implements OnInit {
         ...this.companyUsers.filter(user => !selectedIds.includes(user.userID?user.userID:0))
       ];
     }
-  
-  
+    setValue(e: any, formControl: AbstractControl | null) {
+      const value = (e.target as HTMLInputElement).value;
+      if (!this.interviewerRateModelDisplay) {
+        this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+      }
+      if (isNaN(Number(value))) {
+        this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+      } else {
+        formControl?.setValue(Number(value));
+        setTimeout(() => {
+          if (formControl !== null) {
+            if (formControl.value > 0) {
+              this.fetchExternalInterviewerRateAndCount(formControl.value)
+            }
+            else {
+              this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+            }
+          }
+        }, 100)
+      }
+   
+    }
+
+    resetRateData() {
+      this.interviewerRateModelDisplay=false;
+       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+       this.interviewerRateResp=null;
+    }
+
+    fetchExternalInterviewerRateAndCount(rate: number | null): void {
+      this.loadingService.showLoading();
+      this.companyService.getInterviewersRateCount(rate).subscribe({
+        next: (res) => {
+          this.interviewerRateResp = res
+          if (this.interviewerRateResp.data === 0) {
+            this.loadingService.hideLoading();
+            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+            this.toastService.add({
+              summary: 'Job Interview Details',
+              severity: 'error',
+              detail: 'No interviewers available.Please update the max accepted rate',
+            });
+            this.resetRateData();
+            return;
+          }
+          if (this.interviewerRateResp.data < 3) {
+            this.loadingService.hideLoading();
+            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+            this.toastService.add({
+              summary: 'Job Interview Details',
+              severity: 'error',
+              detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
+            });
+            this.resetRateData();
+
+            return;
+          } else {
+            this.loadingService.hideLoading();
+            this.interviewerRateModelDisplay = true;
+          }
+        },
+        error: (err) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Get External Interviewers Count',
+            detail: 'Get external interviewer count rate failed...',
+            life: 3000,
+          });
+
+        },
+      });
+    }
 }
